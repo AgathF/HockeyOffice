@@ -135,7 +135,7 @@ namespace HockeyOffice
         {
             return incoming!=null && outgoing!=null && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
-                Payroll(Club)+incoming.Wage-outgoing.Wage<=950 && Payroll(incoming.Team)+outgoing.Wage-incoming.Wage<=950;
+                Payroll(Club)+CapCharge(incoming)-CapCharge(outgoing)<=950 && Payroll(incoming.Team)+CapCharge(outgoing)-CapCharge(incoming)<=950;
         }
         double TradeValue(Player p,int observer)
         {

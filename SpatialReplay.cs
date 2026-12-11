@@ -12,6 +12,7 @@ namespace HockeyOffice
         readonly List<byte> frames=new List<byte>();
         internal byte[] ArchivedSheet;
         int parkedFrameCount;
+        internal bool FramesParked {get{return parkedFrameCount>0;}}
         internal void ParkReplay(){
             if(ArchivedSheet==null || frames.Count==0)return;
             parkedFrameCount=frames.Count/FrameSize;

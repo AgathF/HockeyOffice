@@ -73,7 +73,15 @@ namespace HockeyOffice
                 string guide=(keeper?"ОБ — отражённые броски, %ОБ — их доля в процентах. КН — пропущенные шайбы за 60 минут игры. ":"Г — голы, П — передачи, О — очки, Бр — броски в створ. ")+"Прочерк — нет данных. Выберите строку для источника.";
                 note.Text=guide;
                 table.SelectedIndexChanged+=(s,e)=>note.Text=guide+(table.SelectedItems.Count==0?"":"\r\n"+table.SelectedItems[0].Tag);
-                dialog.Controls.Add(table);dialog.Controls.Add(top);dialog.Controls.Add(note);dialog.ShowDialog(this);
+                top.Height=68;top.Text+="\r\n"+LeagueAssessment.Basis(p)+(p.FaceoffRating>0?" · вбрасывания "+game.VisibleAttribute(p,p.FaceoffRating):"");
+                dialog.Controls.Add(table);dialog.Controls.Add(top);dialog.Controls.Add(note);
+                if(p.Team==game.Club){
+                    var focus=new ComboBox{Dock=DockStyle.Bottom,DropDownStyle=ComboBoxStyle.DropDownList};
+                    focus.Items.Add("Индивидуальная тренировка · выбор штаба");
+                    foreach(var skill in keeper?Hockey.GoalieSkills:Hockey.Skills)focus.Items.Add("Индивидуальная тренировка · "+skill);
+                    focus.SelectedIndex=p.TrainingFocus+1;
+                    focus.SelectedIndexChanged+=(s,e)=>{p.TrainingFocus=focus.SelectedIndex-1;Saves.Write(game,activeSave);};dialog.Controls.Add(focus);
+                }dialog.ShowDialog(this);
             }
         }
 

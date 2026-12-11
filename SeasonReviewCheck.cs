@@ -15,6 +15,8 @@ namespace HockeyOffice
             var forward=c.Players.Single(p=>p.Id=="sim100403");
             Expect(c.ProposeSwap(leader,forward,0).Contains("доплат"),"leading scorer requires compensation");
             var old=LeagueData.ReadRows("SeasonReview.csv").Single(r=>r[0]==forward.Id)[13].Split(',').Select(int.Parse).ToArray();
+            forward.Attributes=(int[])old.Clone();
+            SeasonReview.For(forward.Id).Apply(forward);
             var expected=(int[])forward.Attributes.Clone();
             forward.Attributes=old;forward.Attributes[1]++;forward.Team=0;
             c.Season2025Reviewed=false;c.ReviewStartingSkills();c.ReviewStartingSkills();

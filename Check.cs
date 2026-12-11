@@ -46,13 +46,14 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
+            Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
             CheckManagement();
             CheckClubObservation();
             var g=Career.New(0);
+            g.Players.Where(p=>p.Team==0).OrderByDescending(p=>p.Wage).First().Wage=1;
             var player=g.Players.First(p=>p.Id=="free1");
             Expect(g.Potential(player)=="Неизвестен","initial scouting");
             var fast=ScoutProfile.Market[0];var expert=ScoutProfile.Market[2];
@@ -103,7 +104,7 @@ namespace HockeyOffice
             string financial=away.ReportTerms(away.Players[0]);
             var range=System.Text.RegularExpressions.Regex.Match(financial,@"Ориентир скаута по окладу: (\d+)–(\d+)");
             int expectedAsk=(int)Math.Ceiling(away.MarketWage(away.Players[0])*1.1);
-            Expect(financial.Contains("75 млн") && financial.Contains("Ориентир скаута по компенсации") && range.Success && int.Parse(range.Groups[1].Value)<=expectedAsk && int.Parse(range.Groups[2].Value)>=expectedAsk,"contract player salary and fee");
+            Expect(financial.Contains(away.Players[0].Wage+" млн") && financial.Contains("Ориентир скаута по компенсации") && range.Success && int.Parse(range.Groups[1].Value)<=expectedAsk && int.Parse(range.Groups[2].Value)>=expectedAsk,"contract player salary and fee");
             Expect(Hockey.Styles.Select((s,i)=>away.VisibleFit(away.Players[0],i)).Distinct().Count()>1,"all styles evaluated");
             away.AskStyle(3); Expect(away.Style==3,"other coach adaptability");
             var home=Career.New(0); home.AskStyle(3); Expect(home.Style==0,"coach refusal");

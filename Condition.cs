@@ -89,7 +89,7 @@ namespace HockeyOffice
                         p.PracticeProgress-=24;
                         if(p.Overall<p.Ceiling){
                             var eligible=Enumerable.Range(0,p.Attributes.Length).Where(i=>p.Attributes[i]<Math.Min(99,p.Ceiling+3) && p.CanTrainSkill(Date.Year,i)).ToArray();
-                            if(eligible.Length>0){p.Attributes[eligible[random.Next(eligible.Length)]]++;p.Overall=People.Rating(p.Position,p.Attributes);}
+                            if(eligible.Length>0){int train=eligible.Contains(p.TrainingFocus) && random.NextDouble()<.55?p.TrainingFocus:eligible[random.Next(eligible.Length)];p.Attributes[train]++;p.Overall=People.Rating(p.Position,p.Attributes);}
                         }
                     }
                     double chance=new[]{0,.00013,.00046,.0011}[load]*(.5+p.InjuryRisk/100.0)*(1+p.Fatigue/100);
