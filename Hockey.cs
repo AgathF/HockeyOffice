@@ -51,6 +51,8 @@ namespace HockeyOffice
         public int Leadership, Discipline, Teamwork, FightTendency;
         public bool Known, Signed;
         public int[] Attributes;
+        public int ClubEntryDay=-1;
+        public List<int> AppearanceDays=new List<int>();
     }
 
     public static class People
@@ -148,6 +150,7 @@ namespace HockeyOffice
         public static Career New(int club)
         {
             var c = new Career { Club=club, Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
+            c.RestoreClubEntryDays();
             c.GrantStarterScout();
             c.Log("Открыта предсезонная подготовка клубов.");
             c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
@@ -254,19 +257,60 @@ namespace HockeyOffice
         }
         static int Low(int value,int span) {return 1+(value-1)/span*span;}
         static int High(int value,int span) {return Math.Min(100,Low(value,span)+span-1);}
-        int SkillSpan(Player p)
-        {var best=Best(p);return Math.Min(p.Known?8:16,best==null?16:best.Span);}
-        public string Skill(Player p,int i)
+        public void RestoreClubEntryDays()
         {
-            int span=SkillSpan(p),v=p.Attributes[i]; return Low(v,span)+"–"+High(v,span);
+            foreach(var p in Players.Where(x=>x.Team==Club && x.ClubEntryDay<0)){
+                var arrival=Inbox.LastOrDefault(m=>m.Sender==p.Name && m.Subject=="После подписания");
+                var news=arrival==null && p.Signed ? News.LastOrDefault(n=>n.Text.Contains("Подписан "+p.Name+":")) : null;
+                p.ClubEntryDay=!p.Signed?0:arrival!=null?arrival.Day:news!=null?news.Day:Day;
+            }
         }
+        public void SaveFriendlyLineup(IEnumerable<string> participants)
+        {
+            var ids=new HashSet<string>(participants);
+            var roster=Players.Where(p=>p.Team==Club).ToList();
+            if(!ids.IsSubsetOf(roster.Select(p=>p.Id)))throw new ArgumentException("В протоколе есть игрок другого клуба.");
+            foreach(var p in roster){
+                if(!ids.Contains(p.Id))p.AppearanceDays.Remove(Day);
+                else if(!p.AppearanceDays.Contains(Day))p.AppearanceDays.Add(Day);
+            }
+        }
+        int ObservationPoints(Player p)
+        {
+            int days=Math.Max(0,Day-p.ClubEntryDay);
+            return days+4*p.AppearanceDays.Count+(p.Signed?0:14);
+        }
+        int StaffSkillSpan(Player p)
+        {
+            int points=ObservationPoints(p);
+            if(points>=84 && p.AppearanceDays.Count>=5)return 1;
+            return points>=14?2:4;
+        }
+        int StaffPotentialSpan(Player p)
+        {int points=ObservationPoints(p);return points>=42?2:points>=14?4:8;}
+        public string ObservationSummary(Player p)
+        {
+            return "Наблюдения штаба · дней под наблюдением: "+Math.Max(0,Day-p.ClubEntryDay)+
+                " · матчей за клуб: "+p.AppearanceDays.Count+(p.Signed?"":" · знаком штабу к началу сборов");
+        }
+        int SkillSpan(Player p)
+        {
+            var best=Best(p);
+            int span=Math.Min(p.Known?8:16,best==null?16:best.Span);
+            return p.Team==Club?Math.Min(span,StaffSkillSpan(p)):span;
+        }
+        static string Range(int low,int high) {return low==high?low.ToString():low+"–"+high;}
+        public string VisibleAttribute(Player p,int value)
+        {int span=SkillSpan(p);return Range(Low(value,span),High(value,span));}
+        public string Skill(Player p,int i)
+        {return VisibleAttribute(p,p.Attributes[i]);}
         public string VisibleFit(Player p)
         { return VisibleFit(p,Style); }
         public string VisibleFit(Player p,int style)
         {
             int span=SkillSpan(p);
-            return Hockey.Fit(p.Position,style,p.Attributes.Select(v=>Low(v,span)).ToArray())+"–"+
-                Hockey.Fit(p.Position,style,p.Attributes.Select(v=>High(v,span)).ToArray());
+            return Range(Hockey.Fit(p.Position,style,p.Attributes.Select(v=>Low(v,span)).ToArray()),
+                Hockey.Fit(p.Position,style,p.Attributes.Select(v=>High(v,span)).ToArray()));
         }
         static int RequestedWage(Player p,int years,int role)
         {return Math.Max(1,(int)Math.Ceiling(p.Wage*(p.Team<0?1:1.1))+(2-years)*2+(1-role)*3);}
@@ -296,10 +340,13 @@ namespace HockeyOffice
         public string Potential(Player p)
         {
             var report=Best(p);
-            if(report!=null || p.Known){
+            if(report!=null || p.Known || p.Team==Club){
                 int span=report==null?16:report.Span;
-                return Math.Max(p.Overall,Low(p.Ceiling,span))+"–"+High(p.Ceiling,span)+
-                    (report==null?" · публичная оценка":" · отчёт скаута "+report.Author);
+                string source=report==null?"публичная оценка":"отчёт скаута "+report.Author;
+                if(p.Team==Club && (report==null || StaffPotentialSpan(p)<span)){
+                    span=StaffPotentialSpan(p);source="оценка штаба";
+                }
+                return Range(Math.Max(p.Overall,Low(p.Ceiling,span)),High(p.Ceiling,span))+" · "+source;
             }
             var work=Reports.Find(r=>r.PlayerId==p.Id && r.ReadyDay>Day);
             return work==null?"Неизвестен":"Отчёт к "+DateOf(work.ReadyDay);
@@ -348,6 +395,7 @@ namespace HockeyOffice
                 if(p.Team>=0) Cash[p.Team]+=fee;
                 Cash[Club]-=fee;
                 p.Team=Club; p.Wage=wage; p.Years=years; p.Role=Hockey.Roles[role]; p.Signed=true;
+                p.ClubEntryDay=Day;p.AppearanceDays.Clear();
                 Talks.Remove(talk);
                 reply="Подписан "+p.Name+": "+wage+" млн ₽/сезон, срок "+years+" г., "+p.Role+".";
                 Log(Hockey.Clubs[Club]+". "+reply);
@@ -385,6 +433,7 @@ namespace HockeyOffice
             {
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
                 career.ImportLegacyJournal();
+                career.RestoreClubEntryDays();
                 career.ImportLegacyReports();
                 career.GrantStarterScout();
                 // Older completed reports had no dated financial snapshot. Permit a new observation.

@@ -87,6 +87,7 @@ namespace HockeyOffice
             roster.Columns.Add("Хоккеист",160); roster.Columns.Add("Амплуа",106); roster.Columns.Add("Уровень",68); roster.Columns.Add("Стиль",54); roster.Columns.Add("млн ₽/год",85);
             Place(squad,roster,16,60,485,360); Place(squad,rosterCard,520,62,454,290);
             Place(squad,rosterNote,16,437,480,64);
+            ActionAt(squad,"Протокол контрольного матча",520,437,330,(s,e)=>OpenFriendlySheet());
             ActionAt(squad,"Выбрать скаута",520,376,215,(s,e)=>OpenScouts(tabs,SelectedFrom(roster)));
             ActionAt(squad,"Стили и условия",748,376,205,(s,e)=>OpenProfile(SelectedFrom(roster)));
             roster.SelectedIndexChanged+=(s,e)=>{if(!refreshing) ShowRosterCard();};
@@ -219,6 +220,26 @@ namespace HockeyOffice
             base.Dispose(disposing);
             if(disposing && normalFont!=null){normalFont.Dispose();titleFont.Dispose();sectionFont.Dispose();normalFont=null;}
         }
+        void OpenFriendlySheet()
+        {
+            using(var dialog=new Form{Text="Контрольный матч · "+game.DateOf(game.Day),Font=canvas.Font,
+                ClientSize=new Size(520,365),MinimumSize=new Size(420,340),StartPosition=FormStartPosition.CenterParent})
+            {
+                var prompt=new Label{Dock=DockStyle.Top,Height=66,Padding=new Padding(10),Text=
+                    "Отметьте только тех, кто выходил на лёд. За дату можно учесть один контрольный матч клуба. Сегодняшний протокол можно исправить."};
+                var list=new CheckedListBox{Dock=DockStyle.Fill,CheckOnClick=true};
+                var squad=game.Players.Where(p=>p.Team==game.Club).OrderBy(p=>p.Name).ToList();
+                foreach(var p in squad)list.Items.Add(p.Name,p.AppearanceDays.Contains(game.Day));
+                var buttons=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=49,FlowDirection=FlowDirection.RightToLeft,Padding=new Padding(5)};
+                var save=new Button{Text="Сохранить",AutoSize=true,DialogResult=DialogResult.OK};
+                var cancel=new Button{Text="Отмена",AutoSize=true,DialogResult=DialogResult.Cancel};
+                buttons.Controls.Add(save);buttons.Controls.Add(cancel);
+                dialog.Controls.Add(list);dialog.Controls.Add(prompt);dialog.Controls.Add(buttons);
+                dialog.AcceptButton=save;dialog.CancelButton=cancel;
+                if(dialog.ShowDialog(this)==DialogResult.OK)
+                    Change(()=>{game.SaveFriendlyLineup(list.CheckedIndices.Cast<int>().Select(i=>squad[i].Id));return "";});
+            }
+        }
         void OpenProfile(Player player)
         {
             if(player==null)return;
@@ -228,6 +249,8 @@ namespace HockeyOffice
                 var body=new TextBox{ReadOnly=true,Multiline=true,Dock=DockStyle.Fill,ScrollBars=ScrollBars.Vertical,BackColor=Color.White};
                 body.Text=player.Name+"   ·   "+player.Position+"\r\n\r\n"+
                     string.Join("\r\n",Hockey.Styles.Select((s,i)=>s+"   "+game.VisibleFit(player,i)+(i==game.Style?"   · текущая система":"")).ToArray())+
+                    (player.Team==game.Club?"\r\n\r\n"+game.ObservationSummary(player)+
+                        "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.":"")+
                     "\r\n\r\nФинансовые условия\r\n"+game.ReportTerms(player);
                 dialog.Controls.Add(body);body.Select(0,0);dialog.ShowDialog(this);
             }
@@ -334,7 +357,7 @@ namespace HockeyOffice
         }
         void ShowRosterCard()
         {
-            var p=SelectedFrom(roster); rosterCard.Text=p==null?"Выберите хоккеиста.":CardText(p);
+            var p=SelectedFrom(roster); rosterCard.Text=p==null?"Выберите хоккеиста.":CardText(p)+"\r\n\r\n"+game.ObservationSummary(p);
         }
         void OpenCareer(int idx)
         {
@@ -415,7 +438,7 @@ namespace HockeyOffice
         string CardText(Player p)
         {
             var names=p.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills;
-            string character=p.Id.StartsWith("free")?"Лидерство "+p.Leadership+" · Дисциплина "+p.Discipline+" · Поддержка "+p.Teamwork+" · Драки "+p.FightTendency:"Черты характера: индивидуальной оценки пока нет.";
+            string character=p.Id.StartsWith("free")?"Лидерство "+game.VisibleAttribute(p,p.Leadership)+" · Дисциплина "+game.VisibleAttribute(p,p.Discipline)+" · Поддержка "+game.VisibleAttribute(p,p.Teamwork)+" · Драки "+game.VisibleAttribute(p,p.FightTendency):"Черты характера: индивидуальной оценки пока нет.";
             return p.Name+"   /   "+p.Position+"   /   "+p.Overall+" из 100\r\n"+
                 "Потенциал: "+game.Potential(p)+"\r\n"+
                 string.Join("   ·   ",names.Take(3).Select((n,i)=>n+" "+game.Skill(p,i)).ToArray())+"\r\n"+

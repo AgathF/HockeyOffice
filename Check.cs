@@ -11,8 +11,41 @@ namespace HockeyOffice
         static void Expect(bool ok,string name) { if(!ok)throw new Exception(name); }
         static IEnumerable<Control> Children(Control root)
         {foreach(Control c in root.Controls){yield return c;foreach(var child in Children(c))yield return child;}}
+        static void CheckClubObservation()
+        {
+            var club=Career.New(0);var rival=Career.New(1);
+            var defender=club.Players.Single(p=>p.Id=="sev");
+            var outside=rival.Players.Single(p=>p.Id=="sev");
+            Expect(club.Potential(defender).Contains("штаба") && rival.Potential(outside)=="Неизвестен","private staff forecast for original squad");
+            Expect(club.Skill(defender,0)=="79–80" && rival.Skill(outside,0)=="65–80","staff knows original roster");
+            var signing=club.Players.Single(p=>p.Id=="free1");club.Advance();
+            Expect(club.Skill(signing,0)=="81–96","market skill");
+            club.Offer(signing,18,2,1,0);
+            Expect(signing.ClubEntryDay==1 && club.Skill(signing,0)=="85–88" && club.Potential(signing).StartsWith("81–88"),"immediate assessment on signing");
+            for(int i=0;i<10;i++)club.Advance();
+            Expect(club.Skill(signing,0)=="85–88","ten days alone");
+            club.SaveFriendlyLineup(new[]{signing.Id});club.SaveFriendlyLineup(new[]{signing.Id});
+            Expect(signing.AppearanceDays.Count==1 && club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("85–88"),"one appearance counts once");
+            club.SaveFriendlyLineup(new[]{defender.Id});
+            Expect(signing.AppearanceDays.Count==0 && club.Skill(signing,0)=="85–88","corrected lineup excludes bench");
+            while(club.Day<85)club.Advance();
+            Expect(club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("87–88"),"long observation without matches");
+            for(int i=0;i<5;i++){club.SaveFriendlyLineup(new[]{signing.Id});club.Advance();}
+            Expect(club.Skill(signing,0)=="88" && club.Potential(signing).StartsWith("87–88") && signing.Ceiling==87,"skills and forecast mature differently");
+            var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xml");
+            try{
+                Saves.Write(club,file);var restored=Saves.Read(file);
+                var copy=restored.Players.Single(p=>p.Id==signing.Id);
+                Expect(copy.AppearanceDays.Count==5 && copy.ClubEntryDay==1 && restored.Skill(copy,0)=="88","club observation roundtrip");
+                var xml=new System.Xml.XmlDocument();xml.Load(file);
+                foreach(System.Xml.XmlNode node in xml.SelectNodes("//Player/ClubEntryDay | //Player/AppearanceDays"))node.ParentNode.RemoveChild(node);
+                xml.Save(file);restored=Saves.Read(file);copy=restored.Players.Single(p=>p.Id==signing.Id);
+                Expect(copy.ClubEntryDay==1 && copy.AppearanceDays.Count==0 && restored.Players.First(p=>p.Id=="sev").ClubEntryDay==0,"legacy dates from signing and no invented games");
+            }finally{if(File.Exists(file))File.Delete(file);}
+        }
         [STAThread] static void Main()
         {
+            CheckClubObservation();
             var g=Career.New(0);
             var player=g.Players.First(p=>p.Id=="free1");
             Expect(g.Potential(player)=="Неизвестен","initial scouting");
@@ -92,6 +125,13 @@ namespace HockeyOffice
                 zoom.SelectedItem="100%";form.ClientSize=new System.Drawing.Size(1040,690);Application.DoEvents();
                 var list=tabs.TabPages[0].Controls.OfType<ListView>().Single();
                 Expect(list.Items.Count==3 && list.SelectedItems.Count==1,"desktop roster selection");
+                form.BeginInvoke(new Action(()=>{
+                    var sheet=form.OwnedForms.Single();
+                    sheet.Controls.OfType<CheckedListBox>().Single().SetItemChecked(0,true);
+                    ((Button)sheet.AcceptButton).PerformClick();
+                }));
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Протокол контрольного матча").PerformClick();
+                Expect(Saves.Read(slot(0)).Players.Sum(p=>p.AppearanceDays.Count)==1,"desktop friendly participation saved");
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
                 Application.DoEvents();Expect(tabs.SelectedTab.Text=="Скауты","scout navigation");
                 var hire=tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Нанять на 30 дней");
