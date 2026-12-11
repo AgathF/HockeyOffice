@@ -74,7 +74,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.11"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.12"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -136,7 +136,8 @@ namespace HockeyOffice
             var coachTitle=LabelAt(coaches,"Работа со штабом",22,23,720,44); Title(coachTitle,17);
             Place(coaches,staff,23,81,925,225); Place(coaches,style,23,320,205,30);
             ActionAt(coaches,"Обсудить смену стиля",247,316,238,(s,e)=>{string result=Change(()=>game.AskStyle(style.SelectedIndex)); MessageBox.Show(this,result,"Ответ тренера");});
-            LabelAt(coaches,"Запросы главного тренера приходят во «Входящие клуба». Оценки тренеров и игроков заданы для симуляции.",23,394,800,70);
+            ActionAt(coaches,"Встреча с психологом",530,316,245,(s,e)=>OpenPsychologist());
+            Place(coaches,staffRoles,23,373,925,136);
             Title(LabelAt(history,"События дня",16,14,400,40),16);
             Place(history,newsDay,16,63,175,30);
             journal.ReadOnly=true; journal.Multiline=true; journal.ScrollBars=ScrollBars.Vertical;
@@ -151,9 +152,11 @@ namespace HockeyOffice
             });
             Place(inbox,response,580,302,370,30);
             Title(LabelAt(tactics,"Решение главного тренера",16,12,650,40),16);
-            SetupTable(lines);lines.Columns.Add("Место",180);lines.Columns.Add("Хоккеист",226);lines.Columns.Add("Амплуа",130);lines.Columns.Add("Освоение",145);
+            SetupTable(lines);lines.Columns.Add("Место",120);lines.Columns.Add("Хоккеист",186);lines.Columns.Add("Амплуа",115);lines.Columns.Add("Освоение",95);lines.Columns.Add("Задача",135);
             Place(tactics,lines,16,66,715,343);
-            LabelAt(tactics,"В атаке тренер формирует тройки, в обороне — пары. Вратари ранжируются отдельно. Игроки ниже четвёртой тройки и третьей пары составляют резерв.",749,72,225,236);
+            Place(tactics,benchPolicy,749,72,225,243);
+            lines.SelectedIndexChanged+=(s,e)=>{if(!refreshing && game!=null)DescribeSelection();};
+            ActionAt(tactics,"Спецбригады",749,325,218,(s,e)=>ViewBrigades());
             ActionAt(tactics,"Попросить поднять игрока",16,427,280,(s,e)=>{var p=SelectedFrom(lines);if(p!=null)lineReply.Text=Change(()=>game.DiscussLine(p));});
             ActionAt(tactics,"Вероятности матча",323,427,215,(s,e)=>tabs.SelectedTab=matchTab);
             ActionAt(tactics,"Планы двух клубов",554,427,210,(s,e)=>OpenClubPlans());
@@ -452,7 +455,7 @@ namespace HockeyOffice
         }
         void ShowRosterCard()
         {
-            var p=SelectedFrom(roster); rosterCard.Text=p==null?"Выберите хоккеиста.":CardText(p)+"\r\n\r\n"+game.ObservationSummary(p)+
+            var p=SelectedFrom(roster); rosterCard.Text=p==null?"Выберите хоккеиста.":CardText(p)+"\r\nНастроение "+p.Morale.ToString("F1")+"/100\r\n"+game.ObservationSummary(p)+
                 (p.Signed?"\r\nДоверие владельцу "+p.TrustOwner+" · тренеру "+p.TrustCoach+"\r\n"+(p.RoleReview??"Проверка роли после трёх матчей."):"");
         }
         void OpenCareer(int idx)
@@ -501,11 +504,11 @@ namespace HockeyOffice
                 foreach(var p in game.DepthChart(position)){
                     string slot=(position=="Нападающий" && i>=12 || position=="Защитник" && i>=6 || position=="Вратарь" && i>=2)?"Резерв":position=="Нападающий"?"Тройка "+(i/3+1)+" · "+(i%3+1):
                         position=="Защитник"?"Пара "+(i/2+1)+" · "+(i%2+1):"Вратарь № "+(i+1);
-                    var row=new ListViewItem(new[]{slot,p.Name,position,game.FamiliarityText(p,game.Style)}){Tag=p};
+                    var row=new ListViewItem(new[]{slot,p.Name,position,game.FamiliarityText(p,game.Style),Career.Assignment(game.Club,position,i)}){Tag=p};
                     lines.Items.Add(row);if(previous==p)row.Selected=true;i++;
                 }
             }
-            lines.EndUpdate();ResetPreview();
+            lines.EndUpdate();DescribeSelection();ResetPreview();
             rosterNote.Text=Hockey.Clubs[game.Club]+" · "+game.Players.Count(p=>p.Team==game.Club)+" игроков · показано "+roster.Items.Count+"\r\nОсвоение — насколько игрок привык к системе.";
             players.BeginUpdate(); players.Items.Clear();
             foreach(var p in game.Players.Where(p=>p.Team!=game.Club).OrderByDescending(p=>game.AgentOffers.Any(o=>o.PlayerId==p.Id)).ThenBy(p=>p.Team<0?0:1).ThenByDescending(p=>p.Overall))
@@ -520,6 +523,8 @@ namespace HockeyOffice
                 string.Join("\r\n",Hockey.Styles.Select((st,i)=>st+"   "+Hockey.CoachSkill(game.Club,i)+"/100   ·   "+Hockey.StyleDetails[i]).ToArray())+
                 "\r\n\r\nГибкость "+Hockey.CoachAdaptability[game.Club]+" · Общение с составом "+Hockey.CoachCommunication[game.Club]+
                 ". Оценки стилей — предпочтения тренера. Общение и доверие состава влияют на исполнение тактики.";
+            var coaches=game.Staff[game.Club];
+            staffRoles.Text=string.Format("Большинство   {0}/100  ·  две бригады для розыгрыша и завершения.\r\nМеньшинство   {1}/100  ·  две четвёрки для отбора и защиты ворот.\r\nТренер вратарей   {2}/100  ·  подготовка стартового и сменщика.\r\nПсихолог   {3}/100  ·  восстановление настроения после игр.\r\nПрофили специалистов и оценки — игровые.",coaches.PowerPlay,coaches.PenaltyKill,coaches.Goalkeeping,coaches.Psychology);
             var selectedMessage=SelectedLetter; letters.BeginUpdate(); letters.Items.Clear();
             foreach(var m in game.Inbox.AsEnumerable().Reverse())
             {

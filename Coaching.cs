@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace HockeyOffice
+{
+    // Club-specific design profiles. Values are fictional and travel with the career.
+    public class ClubStaff
+    {
+        public int PowerPlay,PenaltyKill,Goalkeeping,Psychology;
+        public int LastSession=-1;
+        public static ClubStaff[] Start()
+        {
+            return new[]{
+                new ClubStaff{PowerPlay=85,PenaltyKill=76,Goalkeeping=82,Psychology=78},
+                new ClubStaff{PowerPlay=78,PenaltyKill=86,Goalkeeping=79,Psychology=84}};
+        }
+        public static string Approach(int team)
+        {
+            return team==0?"СКА ищет завершителя, распасовщика и партнёра для подстраховки. В концовке чаще доверяет лидерам.":
+                "Северсталь сочетает скорость с отбором, распределяет смены ровнее и использует сдерживающую тройку.";
+        }
+    }
+    public partial class Career
+    {
+        public ClubStaff[] Staff=ClubStaff.Start();
+        public static string Assignment(int team,string position,int index)
+        {
+            if(position=="Вратарь")return index==0?"Старт":index==1?"Сменщик":"Резерв";
+            if(position=="Защитник")return index>=6?"Резерв":index%2==0?"Первый пас":"Страховка";
+            if(index>=12)return "Резерв";
+            if(index/3==2)return new[]{"Давление","Отбор","Страховка"}[index%3];
+            return (team==0?new[]{"Завершение","Последний пас","Страховка"}:new[]{"Скорость","Последний пас","Отбор"})[index%3];
+        }
+        static double JobSkill(Player p,string job)
+        {
+            var a=p.Attributes;
+            switch(job){
+                case "Завершение":return .8*a[1]+.2*a[3];
+                case "Последний пас":return .7*a[2]+.3*a[3];
+                case "Первый пас":return .7*a[2]+.3*a[0];
+                case "Скорость":return .8*a[0]+.2*a[3];
+                case "Давление":return .55*a[0]+.45*a[5];
+                case "Отбор":return .55*a[5]+.45*a[4];
+                default:return .8*a[4]+.2*a[0];
+            }
+        }
+        public double RecentSelection(Player p,int team)
+        {
+            if(p.Position=="Вратарь")return 0;
+            var games=Games.AsEnumerable().Reverse().Where(m=>m.Period==3 && m.Day<Day).Take(3);
+            double sum=0;int appearances=0;
+            foreach(var m in games){
+                var sk=m.Squad.FirstOrDefault(x=>x.Id==p.Id && x.Played && (x.Side==0?m.Home:1-m.Home)==team);
+                if(sk==null)continue;
+                appearances++;
+                sum+=team==0?.8*sk.Goals+.65*sk.Assists+.08*sk.Shots-.07*sk.Minutes:
+                    .45*(sk.Goals+sk.Assists)+Math.Min(1.3,sk.KillSeconds/120.0)-.18*sk.Minutes;
+            }
+            return appearances==0?0:Math.Max(-2,Math.Min(3,sum/appearances));
+        }
+        double SelectionBase(Player p,int team,int style)
+        {
+            double preferred=team==Club && p.Id==CoachPick && Day<CoachPickUntil?10:0;
+            return .50*CoachScore(p,team,style)+.055*(p.Morale-50)+RecentSelection(p,team)+preferred;
+        }
+        Player[] RankUnit(int team,string position,int style,int count)
+        {
+            var pool=Players.Where(p=>p.Team==team && p.Position==position).ToList();
+            var baseScore=pool.ToDictionary(p=>p,p=>SelectionBase(p,team,style));
+            if(position=="Вратарь"){
+                var recent=Games.Where(m=>m.Period==3 && m.BenchVersion>0 && m.Day==Day-1)
+                    .SelectMany(m=>m.Squad).Where(x=>x.Goalie && x.IceSeconds>=2400).Select(x=>x.Id).ToList();
+                return pool.OrderByDescending(p=>baseScore[p]+.5*PreparedKeeper(p,team,style)
+                    -(recent.Contains(p.Id)?4.5:0)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(count).ToArray();
+            }
+            var result=new List<Player>();
+            while(result.Count<count && pool.Count!=0){
+                string job=Assignment(team,position,result.Count);
+                var best=pool.OrderByDescending(p=>baseScore[p]+.50*(job=="Резерв"?p.Overall:JobSkill(p,job)))
+                    .ThenBy(p=>p.Id,StringComparer.Ordinal).First();
+                result.Add(best);pool.Remove(best);
+            }
+            return result.ToArray();
+        }
+        double PreparedKeeper(Player p,int team,int style)
+        {
+            return Hockey.Weighted(p.Attributes,new[]{2,4,0,3,4,2})+.06*(p.Familiarity[style]-65)
+                +.1*(Staff[team].Goalkeeping-75)+.045*(p.Morale-50);
+        }
+        static int SpecialSkill(Player p,int team,bool power)
+        {
+            int[] a=p.Attributes;
+            double skill=power?(team==0?.50*a[2]+.30*a[1]+.20*a[3]:.50*a[1]+.30*a[2]+.20*a[0]):
+                (team==0?.55*a[4]+.30*a[0]+.15*a[5]:.50*a[4]+.30*a[5]+.20*a[0]);
+            return (int)Math.Round(10*skill);
+        }
+        public string Session(Player p)
+        {
+            if(p==null || p.Team!=Club)return "Выберите игрока своего клуба.";
+            if(p.Morale>=50)return "Настроение игрока устойчивое. Сегодня помощь не требуется.";
+            var staff=Staff[Club];
+            if(staff.LastSession==Day)return "Сегодня психолог уже провёл индивидуальную встречу.";
+            staff.LastSession=Day;
+            p.Morale=Math.Min(50,p.Morale+staff.Psychology/14.0);
+            string result="Психолог провёл встречу с "+p.Name+". Настроение "+p.Morale.ToString("F0")+"/100.";
+            Log(result);return result;
+        }
+        void RecoverMorale()
+        {
+            foreach(var p in Players.Where(x=>x.Team>=0)){
+                if(p.Morale<50)p.Morale=Math.Min(50,p.Morale+Staff[p.Team].Psychology/100.0);
+                else p.Morale=Math.Max(50,p.Morale-.6);
+            }
+        }
+        void MatchMood(PeriodGame m)
+        {
+            foreach(var sk in m.Squad.Where(s=>s.Played)){
+                var p=Players.FirstOrDefault(x=>x.Id==sk.Id);
+                int team=sk.Side==0?m.Home:1-m.Home;
+                if(p==null || p.Team!=team)continue;
+                int difference=m.Score[sk.Side]-m.Score[1-sk.Side];
+                double change=Math.Sign(difference)*3+Math.Min(2,sk.Goals+sk.Assists);
+                if(sk.Goalie && sk.Against>=4)change-=2;
+                if(!sk.Goalie && p.Role==Hockey.Roles[2] && sk.IceSeconds<900)change-=2;
+                if(change<0)change*=1-Staff[team].Psychology/300.0;
+                p.Morale=Math.Max(0,Math.Min(100,p.Morale+change));
+            }
+        }
+    }
+}

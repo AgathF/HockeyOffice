@@ -19,7 +19,7 @@ namespace HockeyOffice
                 Expect(game.Events.SequenceEqual(loaded.Games[0].Events),"resume deterministic second period");
                 c.Advance();loaded.Advance();
                 Expect(game.Period==3&&c.Games.Count==1&&!c.PlayPeriod(game),"finish once on advance");
-                Expect(game.Events.SequenceEqual(loaded.Games[0].Events),"auto-finish and restore");
+                Expect(game.Events.SequenceEqual(loaded.Games[0].Events) && game.Squad.Select(x=>x.IceSeconds).SequenceEqual(loaded.Games[0].Squad.Select(x=>x.IceSeconds)),"auto-finish and restore");
                 for(int side=0;side<2;side++){
                     var own=game.Squad.Where(p=>p.Side==side).ToArray();
                     var other=game.Squad.Where(p=>p.Side!=side).ToArray();

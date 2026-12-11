@@ -171,7 +171,10 @@ namespace HockeyOffice
                     try{
                         var advance=Children(dialog).OfType<Button>().Single();
                         for(int i=0;i<3;i++)advance.PerformClick();
-                        played=!advance.Enabled&&Children(dialog).OfType<TextBox>().Single().Text.Contains("после 60 мин");
+                        var output=Children(dialog).OfType<TextBox>().Single();
+                        played=!advance.Enabled&&output.Text.Contains("после 60 мин");
+                        var view=Children(dialog).OfType<ComboBox>().Single(b=>b.Items.Contains("Смены гостей"));
+                        view.SelectedIndex=2;played=played&&output.Text.Contains("ББ 1")&&output.Text.Contains("БМ 2")&&output.Text.Contains("Тройка 4");
                     }catch(Exception ex){periodError=ex;}finally{dialog.Close();}
                 }));
                 tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Контрольный матч по периодам").PerformClick();

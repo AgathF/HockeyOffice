@@ -49,7 +49,8 @@ namespace HockeyOffice
                 foreach(var g in played){
                     table.Items.Insert(0,new ListViewItem(new[]{g.Key.Year+"/"+(g.Key.Year+1),Hockey.Clubs[g.Key.Team],"Карьера","Контрольные",g.Count().ToString(),
                         g.Sum(x=>x.Goals).ToString(),g.Sum(x=>x.Assists).ToString(),g.Sum(x=>x.Goals+x.Assists).ToString(),g.Sum(x=>x.Minutes).ToString(),
-                        p.Position=="Вратарь"?g.Sum(x=>x.Against).ToString():"—"}){Tag="Контрольные матчи этой карьеры. Броски в створ: "+g.Sum(x=>x.Shots)+" · отражённые броски: "+g.Sum(x=>x.Saves)});
+                        p.Position=="Вратарь"?g.Sum(x=>x.Against).ToString():"—"}){Tag="Контрольные матчи этой карьеры. Броски в створ: "+g.Sum(x=>x.Shots)+" · отражённые броски: "+g.Sum(x=>x.Saves)+
+                            (g.Any(x=>x.IceSeconds>0)?" · время на льду в "+g.Count(x=>x.IceSeconds>0)+" матчах с учётом смен: "+MatchPlayer.Clock(g.Sum(x=>x.IceSeconds))+" · ББ "+MatchPlayer.Clock(g.Sum(x=>x.PowerSeconds))+" · БМ "+MatchPlayer.Clock(g.Sum(x=>x.KillSeconds)):" · время на льду не записывалось")});
                 }
                 const string guide="РЧ — регулярный чемпионат, ПО — плей-офф, ПШ — пропущенные шайбы. Прочерк означает, что показатель отсутствует. Выберите строку для источника.";
                 note.Text=guide;
@@ -77,6 +78,7 @@ namespace HockeyOffice
                 var archiveGames=new[]{match}.Concat(game.Games.Where(g=>g!=match).OrderByDescending(g=>g.Day)).ToList();
                 foreach(var g in archiveGames)archive.Items.Add(game.DateOf(g.Day)+" · "+Hockey.Clubs[g.Home]+" — "+Hockey.Clubs[1-g.Home]);
                 bar.Controls.Add(archive);archive.SelectedIndex=0;
+                var view=Choice(new[]{"События","Смены хозяев","Смены гостей"});bar.Controls.Add(view);
                 Action render=()=>{
                     var g=archiveGames[archive.SelectedIndex];
                     top.Text=string.Format("{0}   {1}:{2}   {3}     ·     {4}\r\nБроски {5}:{6}   ·   удаления {7}:{8}   ·   голы в большинстве {9}:{10}   ·   в меньшинстве {11}:{12}",
@@ -85,11 +87,12 @@ namespace HockeyOffice
                         g.Penalties[0],g.Penalties[1],g.PowerGoals[0],g.PowerGoals[1],g.ShortGoals[0],g.ShortGoals[1]);
                     events.Text=g.Events.Count==0?"Стартовые вратари: "+string.Join(" и ",g.Squad.Where(p=>p.Goalie&&p.Played).Select(p=>p.Name))+
                         "\r\nТри периода по 20 минут. При переходе на следующий день начатая встреча доигрывается автоматически.":string.Join("\r\n",g.Events);
-                    events.SelectionStart=events.TextLength;events.ScrollToCaret();
+                    if(view.SelectedIndex>0)events.Text=BenchReport.Text(g,view.SelectedIndex-1);
+                    events.SelectionStart=view.SelectedIndex==0?events.TextLength:0;events.ScrollToCaret();
                     next.Text=g.Period>=3?"Матч завершён":"Сыграть период "+(g.Period+1);
                     next.Enabled=g==match && g.Period<3;
                 };
-                archive.SelectedIndexChanged+=(s,e)=>render();
+                view.SelectedIndexChanged+=(s,e)=>render();archive.SelectedIndexChanged+=(s,e)=>render();
                 next.Click+=(s,e)=>{Change(()=>{game.PlayPeriod(match);return "";});render();};
                 dialog.Controls.Add(events);dialog.Controls.Add(top);dialog.Controls.Add(bar);render();dialog.ShowDialog(this);
             }

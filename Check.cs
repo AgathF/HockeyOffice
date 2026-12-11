@@ -45,7 +45,8 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
+            CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
+            if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
             CheckManagement();
             CheckClubObservation();
             var g=Career.New(0);

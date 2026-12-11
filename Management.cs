@@ -53,8 +53,7 @@ namespace HockeyOffice
         int ClubStyle(int team) {return team==Club?Style:team==0?0:1;}
         public IEnumerable<Player> DepthChart(string position)
         {
-            return Players.Where(p=>p.Team==Club && p.Position==position).OrderByDescending(p=>
-                CoachScore(p,Club,Style)+(p.Id==CoachPick && Day<CoachPickUntil?10:0)).ThenBy(p=>p.Id,StringComparer.Ordinal);
+            return Unit(Club,position,Style,int.MaxValue);
         }
         public string DiscussLine(Player p)
         {

@@ -55,6 +55,7 @@ namespace HockeyOffice
         public double[] Familiarity;
         public int ClubEntryDay=-1;
         public List<int> AppearanceDays=new List<int>();
+        public double Morale=50;
         public int TrustOwner=50, TrustCoach=50, ReviewFrom=-1;
         public string RoleReview;
     }
@@ -214,6 +215,7 @@ namespace HockeyOffice
             if(open!=null)while(open.Period<3)PlayPeriod(open);
             SubmitComputerResponses();
             TrainStyles();
+            RecoverMorale();
             Day++;
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
