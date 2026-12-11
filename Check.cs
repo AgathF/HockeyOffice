@@ -178,6 +178,21 @@ namespace HockeyOffice
                 var market=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 int marketCount=Saves.Read(slot(0)).Players.Count(p=>p.Team!=0);
                 var search=tabs.SelectedTab.Controls.OfType<TextBox>().Single(t=>!t.ReadOnly);
+                var marketPage=tabs.SelectedTab;
+                var boxes=marketPage.Controls.OfType<ComboBox>().ToArray();
+                var pos=boxes.Single(b=>b.Items.Contains("Все амплуа"));
+                var skill=boxes.Single(b=>b.Items.Contains("Отбор"));
+                var marketSystem=boxes.Single(b=>b.Items.Contains("Любой стиль"));
+                var bounds=marketPage.Controls.OfType<NumericUpDown>().Where(n=>n.Maximum==100).OrderBy(n=>n.Left).ToArray();
+                pos.SelectedItem="Защитник";skill.SelectedItem="Отбор";bounds[1].Value=60;bounds[2].Value=80;
+                marketSystem.SelectedIndex=1;bounds[0].Value=65;
+                var initial=Saves.Read(slot(0));
+                var expected=initial.Players.Where(p=>p.Team!=0 && p.Position=="Защитник" && initial.MeetsStyle(p,0,65) &&
+                    initial.FilterBand(p,"Отбор")[0]>=60 && initial.FilterBand(p,"Отбор")[1]<=80).Select(p=>p.Id).OrderBy(i=>i);
+                Expect(market.Items.Count>0 && market.Items.Cast<ListViewItem>().Select(row=>((Player)row.Tag).Id).OrderBy(i=>i).SequenceEqual(expected),"combined visible market bounds");
+                pos.SelectedItem="Вратарь";Expect(!skill.Items.Contains("Отбор")&&skill.Items.Contains("Реакция"),"keeper-specific filters");
+                marketPage.Controls.OfType<Button>().Single(b=>b.Text=="Сбросить").PerformClick();
+                search.Text="иванов";Expect(!market.Items.Cast<ListViewItem>().Any(item=>item.Text=="Иван Дроздов"),"surname query ignores fuzzy first-name matches");
                 search.Text="скаранов";Expect(market.Items.Cast<ListViewItem>().Any(item=>((Player)item.Tag).Id=="sko"),"fuzzy market UI");
                 search.Text="неттакогоимени";Expect(market.Items.Count==0,"empty market UI");search.Clear();
                 Expect(market.Items.Count==marketCount && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
@@ -206,8 +221,21 @@ namespace HockeyOffice
                 var saved=Saves.Read(slot(0));
                 Expect(saved.Inbox.Single(m=>m.Subject=="После подписания").Resolution=="Подтверждаю роль","private response persisted");
                 tabs.SelectedIndex=3; Application.DoEvents();
-                var feed=tabs.SelectedTab.Controls.OfType<TextBox>().Single();var dates=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();
+                var feed=Children(tabs.SelectedTab).OfType<LinkLabel>().Single();var dates=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();
                 Expect(feed.Text.Contains("Подписан")&&!feed.Text.Contains("подтвердить"),"public feed");
+                var playerLink=feed.Links.Cast<LinkLabel.Link>().First(l=>l.LinkData is Player && ((Player)l.LinkData).Id=="free1");
+                bool profileOpened=false,clubOpened=false;
+                form.BeginInvoke(new Action(()=>{
+                    var profile=form.OwnedForms.Single();profileOpened=profile.Text.Contains("Вершинин");
+                    var team=profile.Controls.OfType<LinkLabel>().Single();
+                    profile.BeginInvoke(new Action(()=>{
+                        var clubPage=profile.OwnedForms.Single();clubOpened=clubPage.Text.Contains("СКА") &&
+                            clubPage.Controls.OfType<ListView>().Single().Items.Cast<ListViewItem>().Any(i=>((Player)i.Tag).Id=="free1");
+                        clubPage.Close();
+                    }));
+                    ClickLink(team,team.Links[0]);profile.Close();
+                }));
+                ClickLink(feed,playerLink);Expect(profileOpened&&clubOpened,"news to player to current club and back");
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 Expect(dates.Items.Count==3 && !feed.Text.Contains("Подписан"),"quiet day");
                 dates.SelectedIndex=1; Expect(feed.Text.Contains("Подписан"),"previous day");

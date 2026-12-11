@@ -32,6 +32,7 @@ namespace HockeyOffice
             if(index/3==2)return new[]{"Давление","Отбор","Страховка"}[index%3];
             return (team==0?new[]{"Завершение","Последний пас","Страховка"}:new[]{"Скорость","Последний пас","Отбор"})[index%3];
         }
+        static double Takeaway(int defence,int physical){return .55*physical+.45*defence;}
         static double JobSkill(Player p,string job)
         {
             var a=p.Attributes;
@@ -41,7 +42,7 @@ namespace HockeyOffice
                 case "Первый пас":return .7*a[2]+.3*a[0];
                 case "Скорость":return .8*a[0]+.2*a[3];
                 case "Давление":return .55*a[0]+.45*a[5];
-                case "Отбор":return .55*a[5]+.45*a[4];
+                case "Отбор":return Takeaway(a[4],a[5]);
                 default:return .8*a[4]+.2*a[0];
             }
         }

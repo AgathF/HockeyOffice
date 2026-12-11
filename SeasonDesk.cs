@@ -29,6 +29,7 @@ namespace HockeyOffice
                 calendar.Controls.Add(travel);
                 var ranking=grid(table,new[]{"Место","Клуб","И","В","ВО","ВБ","Шайбы","Очки"});
                 var series=grid(cup,new[]{"Стадия","Хозяева","Гости","Серия"});
+                LinkClubTable(schedule,f,1,2);LinkClubTable(ranking,f,1);LinkClubTable(series,f,1,2);
                 var clubFilter=Choice(new[]{"Все клубы"}.Concat(Hockey.Clubs).ToArray());clubFilter.Dock=DockStyle.Top;clubFilter.SelectedIndex=game.Club+1;calendar.Controls.Add(clubFilter);
                 var conference=Choice(new[]{"Общая таблица","Запад","Восток"});conference.Dock=DockStyle.Top;conference.SelectedIndex=0;table.Controls.Add(conference);
                 var actions=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=54,Padding=new Padding(5),AutoScroll=true};

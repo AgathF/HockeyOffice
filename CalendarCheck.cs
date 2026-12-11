@@ -3,6 +3,11 @@ namespace HockeyOffice
 {
     static partial class Check
     {
+        static void ClickLink(LinkLabel label,LinkLabel.Link link)
+        {
+            typeof(LinkLabel).GetMethod("OnLinkClicked",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                .Invoke(label,new object[]{new LinkLabelLinkClickedEventArgs(link)});
+        }
         static void CalendarWindow()
         {
             var urgent=Career.New(0);

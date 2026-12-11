@@ -65,7 +65,7 @@ namespace HockeyOffice
         }
         void ApproachPlayer(Player p){
             if(p==null||p.Team==game.Club)return;
-            marketQuery.Clear();pages.SelectedTab=pages.TabPages[1];
+            ResetMarket();pages.SelectedTab=pages.TabPages[1];
             foreach(ListViewItem row in players.Items)row.Selected=(row.Tag as Player)==p;
             if(players.SelectedItems.Count>0)players.SelectedItems[0].EnsureVisible();Defaults();Details();wage.Focus();
         }

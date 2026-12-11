@@ -50,9 +50,11 @@ namespace HockeyOffice
         {
             var words=Words(query);
             if(words.Length==0)return players;
-            return players.Select(p=>{
+            var candidates=players.ToArray();
+            bool surnameQuery=words.Length==1 && candidates.Any(p=>Words(p.Name).LastOrDefault()==words[0]);
+            return candidates.Select(p=>{
                 var name=Words(p.Name);
-                int rank=MatchWords(words,name,0,0);
+                int rank=surnameQuery?WordCost(words[0],name.Last()):MatchWords(words,name,0,0);
                 if(words.SequenceEqual(name))rank=-1;
                 return new {Player=p,Rank=rank};
             }).Where(x=>x.Rank<3*EditCost).OrderBy(x=>x.Rank).Select(x=>x.Player);
