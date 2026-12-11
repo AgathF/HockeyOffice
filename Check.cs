@@ -46,7 +46,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
+            Check029();Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
@@ -136,11 +136,16 @@ namespace HockeyOffice
                     Expect(!title.Bounds.IntersectsWith(roleFilter.Bounds)&&roleFilter.SelectedItem.ToString()=="Все амплуа","zoom keeps filter clear "+level);
                 }
                 zoom.SelectedItem="100%";
-                int startWidth=tabs.Width;form.ClientSize=new System.Drawing.Size(1480,860);Application.DoEvents();
+                // A headless Windows agent can clamp the top-level window to a narrow virtual display.
+                // Exercise the same resize event with a controlled viewport on every monitor.
+                var view=(ScrollableControl)tabs.Parent.Parent;
+                var docking=view.Dock;view.Dock=DockStyle.None;
+                view.Size=new System.Drawing.Size(1040,690);Application.DoEvents();
+                int startWidth=tabs.Width;view.Size=new System.Drawing.Size(1480,860);Application.DoEvents();
                 Expect(tabs.Width>startWidth+200,"large window expands content");
-                form.ClientSize=new System.Drawing.Size(830,600);zoom.SelectedItem="150%";Application.DoEvents();
+                view.Size=new System.Drawing.Size(830,600);zoom.SelectedItem="150%";Application.DoEvents();
                 Expect(tabs.Width>=1300 && ((ScrollableControl)tabs.Parent.Parent).HorizontalScroll.Visible,"small window and zoom support scrolling");
-                zoom.SelectedItem="100%";form.ClientSize=new System.Drawing.Size(1040,690);Application.DoEvents();
+                view.Dock=docking;zoom.SelectedItem="100%";form.ClientSize=new System.Drawing.Size(1040,690);Application.DoEvents();
                 var list=tabs.TabPages[0].Controls.OfType<ListView>().Single();
                 Expect(list.Items.Count==24 && list.SelectedItems.Count==1,"desktop roster selection");
                 bool cardRead=false;

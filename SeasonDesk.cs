@@ -14,7 +14,9 @@ namespace HockeyOffice
                 var tabs=new TabControl{Dock=DockStyle.Fill};
                 var calendar=new TabPage("Календарь");var table=new TabPage("Таблица");var cup=new TabPage("Кубок Гагарина");
                 var honours=new TabPage("Награды");var coaches=new TabPage("Вклад тренера");
-                tabs.TabPages.AddRange(new[]{calendar,table,cup,honours,coaches});
+                var stats=new TabPage("Статистика игроков");
+                var leaders=new ScoringTable();stats.Controls.Add(leaders);
+                tabs.TabPages.AddRange(new[]{calendar,table,cup,honours,coaches,stats});
                 Func<TabPage,string[],ListView> grid=(page,columns)=>{
                     var list=new ListView{View=View.Details,FullRowSelect=true,Dock=DockStyle.Fill,HideSelection=false};
                     foreach(string name in columns)list.Columns.Add(name,name=="Хозяева"||name=="Гости"||name=="Клуб"?165:name=="Стадия"?160:name=="Дата"?92:70);
@@ -57,6 +59,7 @@ namespace HockeyOffice
                     f.Text="Сезон КХЛ "+Career.SeasonName(shownYear);
                     var bracket=game.Bracket(shownYear);
                     var seasonGames=game.SeasonMatches(shownYear);
+                    if(tabs.SelectedTab==stats)leaders.ShowSeason(seasonGames);
                     if(tabs.SelectedTab==honours){
                         bool history=source.SelectedIndex==1,finished=bracket.Any(p=>p.Stage==5 && p.Champion()>=0);
                         prizeNote.Text=history?"Итоги КХЛ. Лидер по передачам — статистическая категория.":(finished?"Лауреаты сезона. ":"Текущие лидеры регулярного чемпионата. ")+"Вратарь: от 900 минут, сейвы сверх среднего.";

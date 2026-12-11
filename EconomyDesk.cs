@@ -110,14 +110,22 @@ namespace HockeyOffice
                 next=new Fixture{Day=series.NextDay(),Home=game.Club,Away=series.Home==game.Club?series.Away:series.Home};stage=series.Stage;
             }
             int width=right.Width-42;
-            right.Controls.Add(Line("Прогноз по действующим ценам",width));
+            right.Controls.Add(Line("Прогноз при выбранных ценах",width));
             if(next!=null){
-                var quote=game.Gate(game.Club,next.Away,next.Day,stage,false);
-                var win=game.Gate(game.Club,next.Away,next.Day,stage,true);
-                right.Controls.Add(Line(game.DateOf(next.Day)+" · "+Hockey.Clubs[next.Away]+"\r\n"+quote.Crowd.ToString("N0")+" из "+quote.Capacity.ToString("N0")+
+                var estimate=Line("",width);
+                right.Controls.Add(estimate);
+                Action preview=()=>{
+                    var terms=new ClubAccount{Ticket=(int)fields[0].Value,Food=(int)fields[1].Value,Drink=(int)fields[2].Value,
+                        Shirt=(int)fields[3].Value,ParkingFee=(int)fields[4].Value,Parking=b.Parking,Shops=b.Shops,Sponsor=sponsor.SelectedIndex};
+                    var quote=game.Gate(game.Club,next.Away,next.Day,stage,false,terms);
+                    var win=game.Gate(game.Club,next.Away,next.Day,stage,true,terms);
+                    estimate.Text=game.DateOf(next.Day)+" · "+Hockey.Clubs[next.Away]+"\r\n"+quote.Crowd.ToString("N0")+" из "+quote.Capacity.ToString("N0")+
                     " мест\r\nБилеты   "+Rubles(quote.Tickets)+"\r\nЕда и напитки   "+Rubles(quote.Food+quote.Drinks)+
                     "\r\nМерч   "+Rubles(quote.Merch)+"\r\nПарковка   "+Rubles(quote.Parking)+"\r\nРасходы   "+Rubles(quote.Costs)+
-                    "\r\nИтог с рекламой   "+Rubles(quote.Net)+(win.Net==quote.Net?"":"\r\nПри победе   "+Rubles(win.Net)),width));
+                    "\r\nИтог с рекламой   "+Rubles(quote.Net)+(win.Net==quote.Net?"":"\r\nПри победе   "+Rubles(win.Net));
+                };
+                foreach(var field in fields)field.ValueChanged+=(s,e)=>preview();
+                sponsor.SelectedIndexChanged+=(s,e)=>preview();preview();
             }else right.Controls.Add(Line("Ближайшая домашняя игра ещё не назначена.",width));
             right.Controls.Add(Line("Партнёр платит 1,05 млн ₽ за игру, 140 ₽ за зрителя или 1,95 млн ₽ за победу и 0,25 млн ₽ за поражение.",width));
             economyBody.Controls.Add(left);economyBody.Controls.Add(right);

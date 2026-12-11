@@ -34,7 +34,7 @@ namespace HockeyOffice
                 // An annual owner contribution agreed at career start. Match revenue and wages can then diverge.
                 int gate=(int)Math.Round(a.Seats*a.Ticket*a.Demand*34/1000000.0);
                 Accounts[team]=new ClubAccount{Ticket=a.Ticket,Condition=a.Condition,Opened=Day,
-                    OpeningMillions=Cash[team],LastCash=Cash[team],BaseFunding=Math.Max(120,Payroll(team)+70-(int)(gate*.85))};
+                    OpeningMillions=Cash[team],LastCash=Cash[team],BaseFunding=Math.Max(120,Payroll(team)+30-(int)(gate*1.10))};
             }
         }
         internal int VenueOwner(int team){return team==21?0:team;}
@@ -65,12 +65,11 @@ namespace HockeyOffice
             Post(team,new ClubEntry{Day=Day,Travel=fare,Description=Arena.All[from].City+" → "+Arena.All[to].City+" · "+km.ToString("N0")+" км"});
         }
         internal static readonly string[] SponsorNames={"Фиксированная ставка","За посещаемость","За победы"};
-        internal long SponsorFee(int team,int crowd,bool won){
-            int deal=Accounts[team].Sponsor;
+        internal long SponsorFee(int deal,int crowd,bool won){
             return deal==0?1050000L:deal==1?crowd*140L:won?1950000L:250000L;
         }
-        internal ClubEntry Gate(int team,int opponent,int day,int stage,bool won){
-            var book=Accounts[team];var building=Building(team);var a=Arena.All[team];
+        internal ClubEntry Gate(int team,int opponent,int day,int stage,bool won,ClubAccount terms=null){
+            var book=terms??Accounts[team];var building=Building(team);var a=Arena.All[team];
             int seats=Capacity(team);
             var date=Fixture.Start.AddDays(day);
             int weekend=date.DayOfWeek==DayOfWeek.Saturday||date.DayOfWeek==DayOfWeek.Sunday?1:0;
@@ -93,7 +92,7 @@ namespace HockeyOffice
             return new ClubEntry{Day=day,Opponent=opponent,Description=StageName(stage)+" · "+Hockey.Clubs[opponent],
                 Crowd=crowd,Capacity=seats,Tickets=(long)crowd*book.Ticket,Food=(long)food*book.Food,
                 Drinks=(long)drinks*book.Drink,Merch=(long)merch*book.Shirt,Parking=(long)parked*book.ParkingFee,
-                Partners=SponsorFee(team,crowd,won),
+                Partners=SponsorFee(book.Sponsor,crowd,won),
                 Costs=550000L+seats*85L+crowd*76L+food*165L+drinks*61L+merch*1580L+parked*45L+book.Shops*45000L};
         }
         internal void SettleGate(PeriodGame match){
