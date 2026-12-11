@@ -101,7 +101,8 @@ namespace HockeyOffice
     public class Talk
     {
         public string PlayerId, LastReply;
-        public int Round, BlockedUntil;
+        public int Round, BlockedUntil, PreviousFee, PreviousWage, PreviousYears, PreviousRole;
+        public int FeeSteps,WageSteps; public int Seller=-2;
     }
 
     public class Report
@@ -146,6 +147,7 @@ namespace HockeyOffice
         public int Club, Day, Style, LastStyleDay=-10;
         public string CareerName, SaveLabel;
         public List<Player> Players = new List<Player>();
+        public int BargainingSeed=Guid.NewGuid().GetHashCode();
         public List<Talk> Talks = new List<Talk>();
         public List<Report> Reports = new List<Report>();
         public List<string> Watchlist = new List<string>();
@@ -216,7 +218,7 @@ namespace HockeyOffice
             SubmitComputerResponses();
             TrainStyles();
             RecoverMorale();
-            Day++;
+            Day++;ExpireStaff();
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
             RunMarketDay();
@@ -240,7 +242,7 @@ namespace HockeyOffice
                 string request=new[]{"найдите игрока с хорошим пасом и контролем шайбы.","нужен быстрый нападающий для выхода из обороны.","ищем игрока для давления и борьбы у борта.","нужен защитник с хорошим выбором позиции."}[Style];
                 var candidate=Players.Where(p=>p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>EstimatedFit(p,Club,Style)).FirstOrDefault();
                 if(Day%18==12 && candidate!=null) request+=" Предлагаю рассмотреть: "+candidate.Name+".";
-                Receive(Hockey.Coaches[Club],"Запрос на усиление",request,Day);
+                Receive(HeadName(Club),"Запрос на усиление",request,Day);
             }
         }
         Report Best(Player p)
@@ -351,8 +353,8 @@ namespace HockeyOffice
         {
             string current=p.Team<0?"Свободный агент. Действующего клубного оклада нет.":"Оклад в «"+Hockey.Clubs[p.Team]+"»: "+p.Wage+" млн ₽/сезон ("+(p.Signed?"игровой контракт":p.Source!=null && p.Source.StartsWith("Июльский")?"игровая оценка":"оценка прессы")+").";
             if(p.Team==Club)return current+"\r\nИгрок входит в ваш состав.";
-            return current+"\r\nЗапрос игрока: "+MoneyRange(RequestedWage(p,2,1),span)+" за сезон (2 года, основной состав).\r\n"+
-                (p.Team<0?"Компенсация клубу: 0 ₽.":"Запрос клуба: "+MoneyRange(ClubFee(p),span)+" единовременно.");
+            return current+"\r\nОриентир скаута по окладу: "+MoneyRange(RequestedWage(p,2,1),Math.Max(6,span))+" за сезон (2 года, основной состав).\r\n"+
+                (p.Team<0?"Компенсация клубу: 0 ₽.":"Ориентир скаута по компенсации: "+MoneyRange(ClubFee(p),Math.Max(6,span))+" единовременно.");
         }
         public string ReportTerms(Player p)
         {
@@ -392,16 +394,17 @@ namespace HockeyOffice
             if(style==Style) return "Штаб уже использует этот стиль.";
             if(Day-LastStyleDay<3) return "Следующее обсуждение — через "+(3-Day+LastStyleDay)+" дн.";
             LastStyleDay=Day;
-            int skill=Hockey.CoachSkill(Club,style);
-            bool accepts=skill+Hockey.CoachAdaptability[Club]/5>=81;
+            int skill=HeadStyle(Club,style);
+            bool accepts=skill+HeadFlex(Club)/5>=81;
             string response=accepts ? "Тренер принял предложение. Новый стиль: "+Hockey.Styles[style]+"." :
                 "Тренер отказался: эта система слишком далека от его специализации.";
             if(accepts) Style=style;
             if(accepts) Log(Hockey.Clubs[Club]+" переходит на стиль «"+Hockey.Styles[style]+"».");
-            Receive(Hockey.Coaches[Club],"Ответ по игровой системе",response,Day); return response;
+            Receive(HeadName(Club),"Ответ по игровой системе",response,Day); return response;
         }
         public string Offer(Player p,int wage,int years,int role,int fee)
         {
+            if(p==null||!Players.Contains(p))return "Выберите хоккеиста.";
             if(p.Team==Club) return "Игрок уже в вашем клубе.";
             if(wage<1||years<1||years>4||role<0||role>2||fee<0) return "Проверьте условия.";
             if(p.Team<0) fee=0;
@@ -409,16 +412,22 @@ namespace HockeyOffice
             if(fee>Cash[Club]) return "Для компенсации недостаточно денег. Раунд не потрачен.";
             Talk talk=Talks.Find(t=>t.PlayerId==p.Id);
             if(talk==null) { talk=new Talk{PlayerId=p.Id}; Talks.Add(talk); }
+            if(talk.Seller!=-2 && talk.Seller!=p.Team){Talks.Remove(talk);talk=new Talk{PlayerId=p.Id};Talks.Add(talk);}
+            talk.Seller=p.Team;
             if(talk.BlockedUntil>Day) return talk.LastReply;
-            if(talk.BlockedUntil>0) { talk.Round=0; talk.BlockedUntil=0; }
+            if(talk.BlockedUntil>0) { talk.Round=0; talk.BlockedUntil=0;talk.WageSteps=talk.FeeSteps=talk.PreviousWage=talk.PreviousFee=0; }
             talk.Round++;
-            int minimumFee=ClubFee(p);
-            int target=RequestedWage(p,years,role);
+            if(talk.Round>1 && fee>talk.PreviousFee)talk.FeeSteps++;
+            if(years!=talk.PreviousYears || role!=talk.PreviousRole)talk.WageSteps=0;
+            else if(talk.Round>1 && wage>talk.PreviousWage)talk.WageSteps++;
+            talk.PreviousFee=fee;talk.PreviousWage=wage;talk.PreviousYears=years;talk.PreviousRole=role;
+            var agent=Quote(p,Club,false,years,role,talk.WageSteps);
+            var seller=Quote(p,Club,true,years,role,talk.FeeSteps);
             string reply;
             if(p.Position=="Вратарь" && p.Team>=0 && Players.Count(x=>x.Team==p.Team && x.Position==p.Position)==1)
                 reply="Клубу нужен вратарь взамен. Предложите обмен.";
-            else if(fee<minimumFee) reply="Клуб просит компенсацию не ниже "+minimumFee+" млн ₽.";
-            else if(wage<target) reply="Представитель просит "+target+" млн ₽ за сезон при этих сроке и роли.";
+            else if(fee<seller.Accept || wage<agent.Accept) reply=(p.Team<0?"":(fee>=seller.Accept?"Клуб согласен на компенсацию "+fee:"Встречный запрос клуба: "+seller.Ask)+" млн ₽.\r\n")+
+                (wage>=agent.Accept?"Игрок согласен на оклад "+wage:"Встречный запрос агента: "+agent.Ask)+" млн ₽/сезон при предложенных сроке и роли.";
             else if(p.Team<0){
                 Talks.Remove(talk);return SubmitFreeAgentOffer(p,Club,wage,years,role);
             }

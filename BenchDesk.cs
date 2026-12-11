@@ -14,10 +14,10 @@ namespace HockeyOffice
             var squad=match.Squad.Where(x=>x.Side==side).ToArray();
             var s=new StringBuilder();
             int team=side==0?match.Home:1-match.Home;
-            s.AppendLine(ClubStaff.Approach(team));
-            if(match.Period>0)s.AppendLine(string.Format("Большинство: {0}/{1}, время {2}. Меньшинство: выдержано {3}/{4}.",
+            s.AppendLine(ClubStaff.Approach(match.LiveModel?match.BenchProfile[side]:team));
+            if(match.ClockSeconds>0)s.AppendLine(string.Format("Большинство: {0}/{1}, время {2}. Меньшинство: выдержано {3}/{4}.",
                 match.PowerGoals[side],match.Penalties[1-side],MatchPlayer.Clock(match.PowerSeconds[side]),
-                match.Penalties[side]-match.PowerGoals[1-side]-(match.InBox!=null && match.PenaltyEnd>match.Period*1200 && match.Period<3 && squad.Any(p=>p.Id==match.InBox)?1:0),match.Penalties[side]));
+                match.Penalties[side]-match.PowerGoals[1-side]-(match.InBox!=null && match.PenaltyEnd>match.ClockSeconds && match.Period<3 && squad.Any(p=>p.Id==match.InBox)?1:0),match.Penalties[side]));
             for(int special=0;special<2;special++){
                 bool power=special==0;int forwards=power?3:2;
                 var f=ShiftRotation.SpecialOrder(squad.Where(p=>!p.Goalie&&!p.Defender),power);
@@ -30,7 +30,7 @@ namespace HockeyOffice
             s.AppendLine();
             foreach(var p in squad){
                 string slot=p.Goalie?"Вратарь":p.Defender?"Пара "+(p.Order/2+1):"Тройка "+(p.Order/3+1);
-                string time=match.Period==0?"":("    "+MatchPlayer.Clock(p.IceSeconds)+(p.Goalie?"":"    ББ "+MatchPlayer.Clock(p.PowerSeconds)+"    БМ "+MatchPlayer.Clock(p.KillSeconds)));
+                string time=match.ClockSeconds==0?"":("    "+MatchPlayer.Clock(p.IceSeconds)+(p.Goalie?"":"    ББ "+MatchPlayer.Clock(p.PowerSeconds)+"    БМ "+MatchPlayer.Clock(p.KillSeconds)));
                 s.AppendLine(slot+"   "+p.Name+time);
             }
             return s.ToString();
@@ -42,7 +42,7 @@ namespace HockeyOffice
         void DescribeSelection()
         {
             var p=SelectedFrom(lines);
-            string policy=ClubStaff.Approach(game.Club)+" В последние 10 минут распределение смен зависит от счёта.";
+            string policy=ClubStaff.Approach(game.HeadProfile(game.Club))+" В последние 10 минут распределение смен зависит от счёта.";
             if(p!=null){
                 policy+="\r\n\r\n"+p.Name+" · "+lines.SelectedItems[0].SubItems[4].Text;
                 if(p.Position=="Вратарь")policy+=". После 40 минут накануне тренер чаще выбирает сменщика.";

@@ -17,8 +17,8 @@ namespace HockeyOffice
         }
         public static string Approach(int team)
         {
-            return team==0?"СКА ищет завершителя, распасовщика и партнёра для подстраховки. В концовке чаще доверяет лидерам.":
-                "Северсталь сочетает скорость с отбором, распределяет смены ровнее и использует сдерживающую тройку.";
+            return team==0?"Тренер ищет завершителя, распасовщика и партнёра для подстраховки. В концовке чаще доверяет лидерам.":
+                "Тренер сочетает скорость с отбором, распределяет смены ровнее и использует сдерживающую тройку.";
         }
     }
     public partial class Career
@@ -54,7 +54,7 @@ namespace HockeyOffice
                 var sk=m.Squad.FirstOrDefault(x=>x.Id==p.Id && x.Played && (x.Side==0?m.Home:1-m.Home)==team);
                 if(sk==null)continue;
                 appearances++;
-                sum+=team==0?.8*sk.Goals+.65*sk.Assists+.08*sk.Shots-.07*sk.Minutes:
+                sum+=HeadProfile(team)==0?.8*sk.Goals+.65*sk.Assists+.08*sk.Shots-.07*sk.Minutes:
                     .45*(sk.Goals+sk.Assists)+Math.Min(1.3,sk.KillSeconds/120.0)-.18*sk.Minutes;
             }
             return appearances==0?0:Math.Max(-2,Math.Min(3,sum/appearances));
@@ -66,7 +66,11 @@ namespace HockeyOffice
         }
         Player[] RankUnit(int team,string position,int style,int count)
         {
-            var pool=Players.Where(p=>p.Team==team && p.Position==position).ToList();
+            return ProjectUnit(team,position,style,count,Players.Where(p=>p.Team==team && p.Position==position));
+        }
+        Player[] ProjectUnit(int team,string position,int style,int count,IEnumerable<Player> candidates)
+        {
+            var pool=candidates.ToList();
             var baseScore=pool.ToDictionary(p=>p,p=>SelectionBase(p,team,style));
             if(position=="Вратарь"){
                 var recent=Games.Where(m=>m.Period==3 && m.BenchVersion>0 && m.Day==Day-1)
@@ -76,7 +80,7 @@ namespace HockeyOffice
             }
             var result=new List<Player>();
             while(result.Count<count && pool.Count!=0){
-                string job=Assignment(team,position,result.Count);
+                string job=Assignment(HeadProfile(team),position,result.Count);
                 var best=pool.OrderByDescending(p=>baseScore[p]+.50*(job=="Резерв"?p.Overall:JobSkill(p,job)))
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).First();
                 result.Add(best);pool.Remove(best);

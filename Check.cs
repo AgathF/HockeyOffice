@@ -45,7 +45,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
+            CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
             CheckManagement();
             CheckClubObservation();
@@ -97,7 +97,7 @@ namespace HockeyOffice
             var away=Career.New(1); Expect(away.Scouts.Count==1 && away.EmployedThrough(fast)==30,"Severstal starter");
             away.Assign(away.Players[0],fast); away.Advance();away.Advance();
             string financial=away.ReportTerms(away.Players[0]);
-            Expect(financial.Contains("75 млн") && financial.Contains("Запрос клуба") && financial.Contains("81–88"),"contract player salary and fee");
+            Expect(financial.Contains("75 млн") && financial.Contains("Ориентир скаута по компенсации") && financial.Contains("81–88"),"contract player salary and fee");
             Expect(Hockey.Styles.Select((s,i)=>away.VisibleFit(away.Players[0],i)).Distinct().Count()>1,"all styles evaluated");
             away.AskStyle(3); Expect(away.Style==3,"other coach adaptability");
             var home=Career.New(0); home.AskStyle(3); Expect(home.Style==0,"coach refusal");
@@ -156,11 +156,24 @@ namespace HockeyOffice
                 Expect(Saves.Read(slot(0)).Players.Sum(p=>p.AppearanceDays.Count)==1,"desktop friendly participation saved");
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
                 Application.DoEvents();Expect(tabs.SelectedTab.Text=="Скауты","scout navigation");
-                var hire=tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Нанять на 30 дней");
+                var back=Children(form).OfType<Button>().Single(b=>b.Text=="←");
+                var forward=Children(form).OfType<Button>().Single(b=>b.Text=="→");
+                back.PerformClick();Expect(tabs.SelectedIndex==0&&forward.Enabled,"back to roster");
+                forward.PerformClick();Expect(tabs.SelectedIndex==5,"forward to assignment");
+                back.PerformClick();tabs.SelectedIndex=4;Expect(!forward.Enabled,"new tab discards forward branch");
+                back.PerformClick();tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
+                var scoutMarket=tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Рынок скаутов");
                 var assign=tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Поручить наблюдение");
-                Expect(assign.Enabled && !hire.Enabled,"starter selected and available");
-                tabs.SelectedTab.Controls.OfType<ListBox>().Single().SelectedItem=fast;
-                Expect(!assign.Enabled,"assignment locked before hire");hire.PerformClick();assign.PerformClick();
+                var owned=tabs.SelectedTab.Controls.OfType<ListBox>().Single();
+                Expect(assign.Enabled && owned.Items.Count==1 && !owned.Items.Contains(fast),"only hired scouts in assignment");
+                Exception hiringError=null;
+                form.BeginInvoke(new Action(()=>{
+                    var dlg=form.OwnedForms.Single();try{
+                    var available=Children(dlg).OfType<ListView>().Single();
+                    available.Items.Cast<ListViewItem>().Single(x=>x.Tag==fast).Selected=true;
+                    Children(dlg).OfType<Button>().Single().PerformClick();}catch(Exception ex){hiringError=ex;}finally{dlg.Close();}
+                }));
+                scoutMarket.PerformClick();if(hiringError!=null)throw hiringError;owned.SelectedItem=fast;assign.PerformClick();
                 var active=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 Expect(active.Items.Count==1 && active.Items[0].Text==list.SelectedItems[0].Text && !assign.Enabled && Saves.Read(slot(0)).Reports.Count==1,"active assignments only");
                 tabs.SelectedIndex=0; Application.DoEvents();
@@ -177,8 +190,10 @@ namespace HockeyOffice
                 Expect(watched.Items.Count==1 && ((Player)watched.Items[0].Tag).Id=="free1","manual shortlist independent of reports");
                 filter.Text="___";Expect(watched.Items.Count==0,"name filter");filter.Clear();
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
-                Expect(tabs.SelectedIndex==5 && !assign.Enabled,"busy scout cannot take a second player");
-                tabs.SelectedIndex=1;Application.DoEvents();
+                Expect(tabs.SelectedIndex==5 && assign.Enabled,"available hired scout chosen first");
+                assign.PerformClick();active.Items.Cast<ListViewItem>().Single(x=>((Player)x.Tag).Id=="free1").Selected=true;
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="К переговорам").PerformClick();
+                Expect(tabs.SelectedIndex==1&&((Player)market.SelectedItems[0].Tag).Id=="free1","approach scouted player directly");
                 tabs.SelectedTab.Controls.OfType<NumericUpDown>().Single(n=>n.Minimum==1 && n.Maximum==300).Value=40;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
                 Application.DoEvents();
@@ -200,7 +215,8 @@ namespace HockeyOffice
                 tabs.SelectedIndex=5;Application.DoEvents();Expect(active.Items.Count==0,"finished observation leaves active table");
                 tabs.SelectedIndex=6;Application.DoEvents();
                 tabs.SelectedTab.Controls.OfType<ComboBox>().Single().SelectedIndex=1;
-                Expect(watched.Items.Count==1 && watched.Items[0].Text==list.Items[0].Text,"unmarked player in archive");
+                Expect(watched.Items.Count==2 && watched.Items.Cast<ListViewItem>().Any(x=>x.Text==list.Items[0].Text),"unmarked player and signed target in archive");
+                watched.Items.Cast<ListViewItem>().Single(x=>x.Text==list.Items[0].Text).Selected=true;
                 Expect(tabs.SelectedTab.Controls.OfType<TextBox>().Single(t=>t.ReadOnly).Text.Contains("Оклад"),"archived terms available");
                 tabs.SelectedTab.Controls.OfType<ComboBox>().Single().SelectedIndex=0;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Убрать из интересов").PerformClick();

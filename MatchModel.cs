@@ -39,7 +39,7 @@ namespace HockeyOffice
             var attack=new[]{2,4,3,2,0,0};
             var defence=new[]{1,0,1,0,5,2};
             double trust=unit.Select(p=>(double)p.TrustCoach).DefaultIfEmpty(50).Average();
-            double communication=(Hockey.CoachCommunication[team]-70)*.045+(trust-50)*.045;
+            double communication=(HeadCommunication(team)-70)*.045+(trust-50)*.045;
             double mood=unit.Select(p=>p.Morale).DefaultIfEmpty(50).Average();
             double execution=(learning-65)*.12+communication+.055*(mood-50);
             return new SideProfile{

@@ -65,7 +65,7 @@ namespace HockeyOffice
         }
         List<OfferEvaluation> Ranked(Player p,IEnumerable<AgentOffer> offers,int due)
         {
-            return offers.Where(o=>Payroll(o.Club)+o.Wage<=950 && o.Wage>=RequestedWage(p,o.Years,o.Role))
+            return offers.Where(o=>Payroll(o.Club)+o.Wage<=950)
                 .Select(o=>EvaluateOffer(p,o)).OrderByDescending(v=>v.Total).ThenByDescending(v=>v.Offer.Wage)
                 .ThenBy(v=>(v.Offer.Club+due+p.Id.Length)%2).ToList();
         }
@@ -91,7 +91,7 @@ namespace HockeyOffice
         internal string SubmitFreeAgentOffer(Player p,int buyer,int wage,int years,int role)
         {
             if(p==null || !Players.Contains(p) || p.Team>=0 || buyer<0 || buyer>1 || years<1 || years>4 || role<0 || role>2 ||
-                wage<RequestedWage(p,years,role) || wage>950-Payroll(buyer))return "Предложение не соответствует условиям агента или потолку.";
+                wage<Quote(p,buyer,false,years,role,2).Accept || wage>950-Payroll(buyer))return "Предложение не соответствует условиям агента или потолку.";
             var window=AgentOffers.Where(o=>o.PlayerId==p.Id).ToArray();
             var offer=window.FirstOrDefault(o=>o.Club==buyer);
             if(offer==null){

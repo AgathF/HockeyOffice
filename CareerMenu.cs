@@ -41,8 +41,8 @@ namespace HockeyOffice
         {
             game=next;activeSave=path;refreshing=true;club.SelectedIndex=game.Club;
             lastClub=lastDay=-1;refreshing=false;
-            RefreshAll(null);Defaults();Details();
-            Text="Клубный офис 0.12 · "+SlotName(game);
+            ResetVisits();RefreshAll(null);Defaults();Details();
+            Text="Клубный офис 0.13 · "+SlotName(game);
         }
         internal void StartCareer(int team,string name)
         {

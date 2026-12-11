@@ -1,0 +1,57 @@
+using System;
+using System.Linq;
+
+namespace HockeyOffice
+{
+    public partial class PeriodGame
+    {
+        public bool LiveModel;
+        public int Elapsed,Owner=-1;
+        public int[] BenchProfile=new int[2],Systems=new int[2],PeriodStart=new int[2];
+        public int[] ControlSeconds=new int[2],PassAttempts=new int[2],CompletedPasses=new int[2];
+        public int LooseSeconds;
+        public string Carrier,LastPass,SecondPass;
+        public string[] HomeIce=new string[0],AwayIce=new string[0];
+        void Possession(int side){Owner=side;Carrier=LastPass=SecondPass=null;}
+        // Each interval has its own reproducible stream, independent of playback speed or saving.
+        Random Interval(int t){
+            uint h=unchecked((uint)Seed+0x9e3779b9u*(uint)(1+t/5));
+            unchecked{h^=h>>16;h*=0x85ebca6bu;h^=h>>13;h*=0xc2b2ae35u;h^=h>>16;}
+            return new Random((int)(h&0x7fffffff));
+        }
+        int MovePuck(Random random,MatchPlayer[][] active,int box){
+            if(Owner<0){
+                LooseSeconds+=5;
+                double home=.5+(Systems[0]==0?.035:0)-(Systems[1]==0?.035:0)+(box==0?-.12:box==1?.12:0);
+                Possession(random.NextDouble()<home?0:1);return -1;
+            }
+            int side=Owner;var group=active[side];ControlSeconds[side]+=5;
+            var player=group.FirstOrDefault(p=>p.Id==Carrier)??Pick(random,group,p=>p.ShotSkill);
+            if(player==null){Possession(-1);return -1;}Carrier=player.Id;
+            if(random.NextDouble()<(Systems[side]==0?.80:.68) && group.Length>1){
+                PassAttempts[side]++;
+                double accuracy=Math.Min(.95,.70+.002*(player.PassSkill-50)+(box==side?-.08:box>=0?.035:0));
+                if(random.NextDouble()>=accuracy){Possession(random.Next(3)==0?-1:1-side);return -1;}
+                CompletedPasses[side]++;var target=Pick(random,group.Where(p=>p!=player).ToArray(),p=>p.ShotSkill);
+                SecondPass=LastPass;LastPass=player.Id;Carrier=target.Id;
+            }else if(random.NextDouble()<.23){Possession(1-side);return -1;}
+            return side;
+        }
+        string CreditPasses(MatchPlayer[] skaters,MatchPlayer shooter){
+            var helpers=new[]{LastPass,SecondPass}.Where(id=>id!=null&&id!=shooter.Id).Distinct()
+                .Select(id=>skaters.FirstOrDefault(p=>p.Id==id)).Where(p=>p!=null).ToArray();
+            foreach(var p in helpers)p.Assists++;
+            return string.Join(", ",helpers.Select(p=>p.Name));
+        }
+        public int ClockSeconds {get{return LiveModel?Elapsed:Period*1200;}}
+        public string LiveNumbers(){
+            if(!LiveModel)return "Владение и передачи для этого протокола не записывались.";
+            int total=ControlSeconds.Sum();
+            string possession=total==0?"—":string.Format("{0:F1}% / {1:F1}%",100.0*ControlSeconds[0]/total,100.0*ControlSeconds[1]/total);
+            string[] pass=new string[2];
+            for(int i=0;i<2;i++)pass[i]=CompletedPasses[i]+" / "+PassAttempts[i]+(PassAttempts[i]==0?"":" ("+(100.0*CompletedPasses[i]/PassAttempts[i]).ToString("F0")+"%)");
+            return "Владение шайбой "+possession+ "  ·  без контроля "+MatchPlayer.Clock(LooseSeconds)+
+                "\r\nПередачи (точные / попытки)   "+pass[0]+"     —     "+pass[1];
+        }
+    }
+}

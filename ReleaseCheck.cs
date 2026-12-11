@@ -169,7 +169,10 @@ namespace HockeyOffice
                 form.BeginInvoke(new Action(()=>{
                     var dialog=form.OwnedForms.Single();
                     try{
-                        var advance=Children(dialog).OfType<Button>().Single();
+                        var advance=Children(dialog).OfType<Button>().Single(x=>x.Text=="До перерыва");
+                        var play=Children(dialog).OfType<Button>().Single(x=>x.Text=="Сыграть период 1");
+                        play.PerformClick();Expect(play.Text=="Пауза","live period starts");
+                        play.PerformClick();Expect(play.Text=="Продолжить период","live period pauses");
                         for(int i=0;i<3;i++)advance.PerformClick();
                         var output=Children(dialog).OfType<TextBox>().Single();
                         played=!advance.Enabled&&output.Text.Contains("после 60 мин");

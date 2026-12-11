@@ -63,7 +63,7 @@ namespace HockeyOffice
             if(Day-LastLineRequest<7)return "Следующий разговор о звеньях возможен "+DateOf(LastLineRequest+7)+".";
             LastLineRequest=Day;
             double gap=CoachScore(first,Club,Style)-CoachScore(p,Club,Style);
-            if(gap>Hockey.CoachAdaptability[Club]/12.0)
+            if(gap>HeadFlex(Club)/12.0)
                 return "Тренер отказал: конкурент сильнее подходит под текущую систему.";
             CoachPick=p.Id;CoachPickUntil=Day+7;
             return "Тренер согласился поднять "+p.Name+" в порядке выбора до "+DateOf(CoachPickUntil)+".";
@@ -125,6 +125,7 @@ namespace HockeyOffice
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
                 Payroll(Club)+incoming.Wage-outgoing.Wage<=950 && Payroll(1-Club)+outgoing.Wage-incoming.Wage<=950;
         }
+        public List<Talk> SwapTalks=new List<Talk>();
         public string ProposeSwap(Player wanted,Player offered,int compensation)
         {
             int seller=1-Club;
@@ -135,7 +136,19 @@ namespace HockeyOffice
                 return "Отказ: при таком обмене у клуба не останется игрока этой позиции.";
             int required=(int)Math.Ceiling(Math.Max(0,loss)*(seller==0?4:3));
             if(wanted.Position!=offered.Position)required+=ReplacementPremium(wanted);
-            if(compensation<required)return "Клубу потребуется более подходящая замена или доплата "+required+" млн ₽.";
+            string key=wanted.Id+"/"+offered.Id;
+            var talk=SwapTalks.FirstOrDefault(x=>x.PlayerId==key);
+            if(talk!=null&&talk.BlockedUntil>Day)return talk.LastReply;
+            if(talk!=null&&talk.BlockedUntil>0){SwapTalks.Remove(talk);talk=null;}
+            if(talk==null){talk=new Talk{PlayerId=key};SwapTalks.Add(talk);}
+            if(talk.Round>0 && compensation>talk.PreviousFee)talk.FeeSteps++;
+            talk.PreviousFee=compensation;talk.Round++;
+            var price=PriceBand(required,key,Club,true,talk.FeeSteps);
+            if(compensation<price.Accept){
+                talk.LastReply="Клуб предлагает обсудить доплату "+price.Ask+" млн ₽ или другого игрока взамен.";
+                if(talk.Round>=3){talk.BlockedUntil=Day+5;talk.LastReply+=" К этому варианту клуб вернётся "+DateOf(talk.BlockedUntil)+".";}
+                return talk.LastReply;
+            }
             Cash[Club]-=compensation;Cash[seller]+=compensation;
             Exchange(wanted,offered,compensation);
             return "Обмен согласован.";
@@ -168,6 +181,7 @@ namespace HockeyOffice
         }
         void Exchange(Player get,Player give,int compensation)
         {
+            SwapTalks.RemoveAll(t=>t.PlayerId.Split('/').Any(id=>id==get.Id||id==give.Id));
             get.Team=Club;give.Team=1-Club;
             foreach(var p in new[]{get,give}){
                 p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustCoach=p.TrustOwner=50;
