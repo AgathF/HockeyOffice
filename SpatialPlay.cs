@@ -12,7 +12,8 @@ namespace HockeyOffice
     }
     public partial class PeriodGame
     {
-        public bool Spatial;
+        public bool Spatial,PressureMovement;
+        public string PressuredRecovery;
         public double PuckX=30,PuckY=14;
         MatchPlayer passFrom,passTo,passCut;
         double fromX,fromY,aimX,aimY,passChance;
@@ -103,7 +104,10 @@ namespace HockeyOffice
                         double weight=Math.Exp(-.77*travel+.017*(p.PuckControl-78)+.012*(p.Strength-78));
                         sum+=weight;if(rng.NextDouble()*sum<weight)winner=p;
                     }
-                    if(winner!=null){winner.Recoveries++;winner.X=PuckX;winner.Y=PuckY;winner.Vx=winner.Vy=0;Hold(winner);if(winner.Side!=ReboundSide)ReboundSide=-1;}
+                    if(winner!=null){
+                        PressuredRecovery=PressureMovement && box<0 && Forward(winner.Side,PuckX)<18 &&
+                            units[1-winner.Side].Any(d=>Length(d.X-PuckX,d.Y-PuckY)<=4)?winner.Id:null;
+                        winner.Recoveries++;winner.X=PuckX;winner.Y=PuckY;winner.Vx=winner.Vy=0;Hold(winner);if(winner.Side!=ReboundSide)ReboundSide=-1;}
                     return -1;
                 }
                 MatchPlayer best=null;double first=double.MaxValue;
@@ -114,7 +118,7 @@ namespace HockeyOffice
                 }
                 Hold(best);return -1;
             }
-            int own=Owner;ControlSeconds[own]+=5;Hold(player);
+            int own=Owner;ControlSeconds[own]+=5;Hold(player);PressuredRecovery=null;
             var opponents=units[1-own];
             if(ClearZone(rng,player,box))return -1;
             if(group.Length>1 && rng.NextDouble()<(Systems[own]==0?.78:.66)){

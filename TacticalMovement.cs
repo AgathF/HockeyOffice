@@ -34,6 +34,13 @@ namespace HockeyOffice
             int side=p.Side,style=Systems[side];
             double depth=Forward(side,px),wing=py<14?-1:1;
             bool possess=Owner==side,loose=Owner<0;
+            if(PressureMovement && possess && PressuredRecovery==Carrier && box<0 && depth<18){
+                // First touch under forecheck: turn toward the boards and offer a short outlet.
+                if(p.Id==Carrier){x=depth+2+(p.PuckControl-65)*.065;y=py+wing*2;}
+                else if(p.Defender){x=depth+1;y=14-wing*7;}
+                else{x=Math.Min(x,depth+7+slot*2);y=.6*y+.4*py;}
+                return;
+            }
             if(box>=0){
                 bool power=box!=side;
                 if(power && depth>=39 && (possess||loose)){
@@ -52,7 +59,7 @@ namespace HockeyOffice
                     if(count==3){x=slot==0?16:7;y=slot==0?14:slot==1?9:19;}
                     else{x=shape[slot,0];y=shape[slot,1];}
                     // Only the nearest high defender pressures; partners keep the slot protected.
-                    x+=.19*(depth-12);y+=.27*(py-14);
+                    x+=.19*(depth-12);y+=(PressureMovement?.40:.27)*(py-14);
                     if(slot<2 && Math.Abs(y-py)<5){x+=.27*(depth-x);y+=.27*(py-y);}
                     return;
                 }
