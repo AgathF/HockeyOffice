@@ -172,6 +172,7 @@ namespace HockeyOffice
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
+            c.PrepareAccounts();
             c.Log("Открыта предсезонная подготовка клубов.");
             c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
             return c;
@@ -228,7 +229,7 @@ namespace HockeyOffice
             RecoverMorale();PracticeDay();
             Day++;
             if(Day>=August(SeasonYear+1))OpenNewSeason(true);
-            ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
+            FinanceDay();ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
@@ -496,6 +497,7 @@ namespace HockeyOffice
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
                 PilotRoster.Expand(career);LeagueExpansion.Prepare(career);career.PrepareStyles();career.RepairNumbers();career.PrepareStaffMarket();
                 career.RestoreCalendar();
+                career.PrepareAccounts();
                 if(career.Players.Any(p=>p.StartingMarketRating==0))career.PrepareMarketOrigins(Career.New(career.Club));
                   career.ImportLegacyJournal();
                 career.RestoreClubEntryDays();

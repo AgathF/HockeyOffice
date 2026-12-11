@@ -21,6 +21,15 @@ internal static class CareerSimulationCheck
                 var youth=c.Players.Where(p=>!p.Retired && p.AgeIn(year)<=22).ToArray();
                 int youthRating=youth.Sum(p=>p.Overall);
                 int skating=older.Sum(p=>p.Attributes[0]),passing=older.Sum(p=>p.Attributes[2]),sense=older.Sum(p=>p.HockeySense);
+                Require(!c.Players.Any(p=>p.Id.StartsWith("academy-")),"no synthetic recruits");
+                foreach(var team in Hockey.Teams){
+                    c.Reconcile(team);
+                    var account=c.Accounts[team];
+                    Require(c.Money(team)==account.OpeningMillions*1000000L+account.Journal.Sum(j=>j.Net),"cash reconciliation");
+                    Require(account.Journal.Count(j=>j.Day>=Career.August(year) && j.Capacity>0)==
+                        c.SeasonMatches(year).Count(m=>m.Home==team && m.Stage>0 && !m.Forfeit),"one settlement per home game");
+                }
+                Console.WriteLine("Cash min {0}, max {1}, mean {2:F1}, clubs in debt {3}",c.Cash.Min(),c.Cash.Max(),c.Cash.Average(),c.Cash.Count(m=>m<0));
                 var champion=c.Series.Last().Champion();
                 c.Advance();
                 Require(c.Day==end && c.SeasonYear==year+1 && c.Standings().All(r=>r.Played==0) && c.Series.Count==0,"separate seasons");

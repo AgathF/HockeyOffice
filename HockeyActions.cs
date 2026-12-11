@@ -18,8 +18,10 @@ namespace HockeyOffice
             {1.109,1.144,.928,1.250},{.903,.933,.812,1.028},
             {1.179,1.194,.965,1.341},{1.002,1.045,.807,1.092}};
         public double[] TravelLoad;
+        public bool RouteModel;
         double VolumeFactor(int side){
-            double travel=TravelLoad==null?0:TravelLoad[side]-TravelLoad[1-side];
+            // New games already include physical fatigue and clock shift in frozen skills and projected goals.
+            double travel=RouteModel||TravelLoad==null?0:TravelLoad[side]-TravelLoad[1-side];
             // New unit shapes spend longer regrouping after clears. Compensate in shot volume.
             return (UnitMovement?1.055:1)*StyleVolume[Systems[side],Systems[1-side]]*Math.Exp(.004*Limit(travel,-20,20));
         }
