@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace HockeyOffice
 {
-    static class Check
+    static partial class Check
     {
         static void Expect(bool ok,string name) { if(!ok)throw new Exception(name); }
         static IEnumerable<Control> Children(Control root)
@@ -20,15 +20,15 @@ namespace HockeyOffice
             Expect(club.Skill(defender,0)=="79–80" && rival.Skill(outside,0)=="65–80","staff knows original roster");
             var signing=club.Players.Single(p=>p.Id=="free1");club.Advance();
             Expect(club.Skill(signing,0)=="81–96","market skill");
-            club.Offer(signing,18,2,1,0);
-            Expect(signing.ClubEntryDay==1 && club.Skill(signing,0)=="85–88" && club.Potential(signing).StartsWith("81–88"),"immediate assessment on signing");
+            club.Offer(signing,26,2,1,0);club.Advance();club.Advance();
+            Expect(signing.ClubEntryDay==3 && club.Skill(signing,0)=="85–88" && club.Potential(signing).StartsWith("81–88"),"immediate assessment on signing");
             for(int i=0;i<10;i++)club.Advance();
             Expect(club.Skill(signing,0)=="85–88","ten days alone");
             club.SaveFriendlyLineup(new[]{signing.Id});club.SaveFriendlyLineup(new[]{signing.Id});
             Expect(signing.AppearanceDays.Count==1 && club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("85–88"),"one appearance counts once");
             club.SaveFriendlyLineup(new[]{defender.Id});
             Expect(signing.AppearanceDays.Count==0 && club.Skill(signing,0)=="85–88","corrected lineup excludes bench");
-            while(club.Day<85)club.Advance();
+            while(club.Day<87)club.Advance();
             Expect(club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("87–88"),"long observation without matches");
             for(int i=0;i<5;i++){club.SaveFriendlyLineup(new[]{signing.Id});club.Advance();}
             Expect(club.Skill(signing,0)=="88" && club.Potential(signing).StartsWith("87–88") && signing.Ceiling==87,"skills and forecast mature differently");
@@ -36,15 +36,16 @@ namespace HockeyOffice
             try{
                 Saves.Write(club,file);var restored=Saves.Read(file);
                 var copy=restored.Players.Single(p=>p.Id==signing.Id);
-                Expect(copy.AppearanceDays.Count==5 && copy.ClubEntryDay==1 && restored.Skill(copy,0)=="88","club observation roundtrip");
+                Expect(copy.AppearanceDays.Count==5 && copy.ClubEntryDay==3 && restored.Skill(copy,0)=="88","club observation roundtrip");
                 var xml=new System.Xml.XmlDocument();xml.Load(file);
                 foreach(System.Xml.XmlNode node in xml.SelectNodes("//Player/ClubEntryDay | //Player/AppearanceDays"))node.ParentNode.RemoveChild(node);
                 xml.Save(file);restored=Saves.Read(file);copy=restored.Players.Single(p=>p.Id==signing.Id);
-                Expect(copy.ClubEntryDay==1 && copy.AppearanceDays.Count==0 && restored.Players.First(p=>p.Id=="sev").ClubEntryDay==0,"legacy dates from signing and no invented games");
+                Expect(copy.ClubEntryDay==3 && copy.AppearanceDays.Count==0 && restored.Players.First(p=>p.Id=="sev").ClubEntryDay==0,"legacy dates from signing and no invented games");
             }finally{if(File.Exists(file))File.Delete(file);}
         }
         [STAThread] static void Main()
         {
+            ReleaseScenarios();MatchDeskSmoke();
             CheckManagement();
             CheckClubObservation();
             var g=Career.New(0);
@@ -65,7 +66,7 @@ namespace HockeyOffice
             Expect(g.ReportTerms(player).Contains("Предварительный") && g.ReportTerms(player).Contains("0 ₽"),"free agent preliminary estimate");
             g.Advance();g.Advance();
             Expect(g.ReportTerms(player).Contains("Итоговый") && g.ReportTerms(player).Contains("17–24"),"free agent final estimate");
-            Expect(g.Potential(player).Contains("скаута") && g.Inbox.Last().Subject=="Запрос на усиление" && g.News.Count==1,"scouting and private coach inbox");
+            Expect(g.Potential(player).Contains("скаута") && g.Inbox.Any(m=>m.Subject=="Запрос на усиление") && g.News.Count>=1,"scouting and private coach inbox");
             Expect(g.Working(fast)==null && g.Skill(player,1)!=beforeSkill,"release and improve estimates");
             g.Assign(player,fast);Expect(g.Reports.Count==2,"repeat offers no improvement");
             g.Assign(player,expert);Expect(g.Reports.Count==3 && g.Working(expert)!=null,"stronger scout second opinion");
@@ -79,7 +80,7 @@ namespace HockeyOffice
             Expect(g.Talks[0].BlockedUntil==8,"cooldown set");
             g.Offer(player,25,2,2,0); Expect(player.Team==-1,"cooldown respected");
             for(int i=0;i<5;i++) g.Advance();
-            g.Offer(player,25,2,2,0);
+            g.Offer(player,25,2,2,0);g.Advance();g.Advance();
             Expect(player.Team==0 && g.Payroll(0)==payroll+25,"free agent signed once");
             g.Offer(player,25,2,2,0); Expect(g.Payroll(0)==payroll+25,"duplicate");
             var other=g.Players.First(p=>p.Id=="lis"); int before=g.Cash[0],seller=g.Payroll(1);
@@ -90,7 +91,7 @@ namespace HockeyOffice
             try {
                 Saves.Write(g,path); Saves.Write(g,path);
                 var restored=Saves.Read(path);
-                Expect(restored.Day==8 && restored.Payroll(0)==g.Payroll(0) && restored.Potential(restored.Players.First(p=>p.Id=="free1")).Contains("скаута"),"save and load");
+                Expect(restored.Day==10 && restored.Payroll(0)==g.Payroll(0) && restored.Potential(restored.Players.First(p=>p.Id=="free1")).Contains("скаута"),"save and load");
             } finally { if(File.Exists(path))File.Delete(path); }
             var away=Career.New(1); Expect(away.Scouts.Count==1 && away.EmployedThrough(fast)==30,"Severstal starter");
             away.Assign(away.Players[0],fast); away.Advance();away.Advance();
@@ -169,9 +170,10 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
                 Expect(tabs.SelectedIndex==5 && !assign.Enabled,"busy scout cannot take a second player");
                 tabs.SelectedIndex=1;Application.DoEvents();
-                tabs.SelectedTab.Controls.OfType<NumericUpDown>().Single(n=>n.Minimum==1 && n.Maximum==300).Value=18;
+                tabs.SelectedTab.Controls.OfType<NumericUpDown>().Single(n=>n.Minimum==1 && n.Maximum==300).Value=40;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
                 Application.DoEvents();
+                var advance=Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день");advance.PerformClick();advance.PerformClick();
                 Expect(market.Items.Count==27 && list.Items.Count==25,"signed player moves across tabs");
                 tabs.SelectedIndex=2; Application.DoEvents();
                 var messages=tabs.SelectedTab.Controls.OfType<ListView>().Single();
@@ -183,7 +185,7 @@ namespace HockeyOffice
                 var feed=tabs.SelectedTab.Controls.OfType<TextBox>().Single();var dates=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();
                 Expect(feed.Text.Contains("Подписан")&&!feed.Text.Contains("подтвердить"),"public feed");
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
-                Expect(dates.Items.Count==2 && feed.Text.Contains("пока нет"),"quiet day");
+                Expect(dates.Items.Count==4 && !feed.Text.Contains("Подписан"),"quiet day");
                 dates.SelectedIndex=1; Expect(feed.Text.Contains("Подписан"),"previous day");
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 tabs.SelectedIndex=5;Application.DoEvents();Expect(active.Items.Count==0,"finished observation leaves active table");
@@ -195,7 +197,7 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Убрать из интересов").PerformClick();
                 Expect(watched.Items.Count==0 && Saves.Read(slot(0)).Watchlist.Count==0,"remove saved interest");
                 tabs.SelectedIndex=0; Application.DoEvents();
-                Children(form).OfType<ComboBox>().Single(c=>c.Items.Contains("СКА")).SelectedIndex=1;
+                Children(form).OfType<ComboBox>().Single(c=>c.Items.Contains("СКА") && !(c.Parent is TabPage)).SelectedIndex=1;
                 Expect(list.Items.Count==25 && list.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team==1),"desktop switch club");
                 form.Close();
             }
@@ -226,7 +228,7 @@ namespace HockeyOffice
             Expect(Math.Abs(equal.AwayWin-equal.HomeWin)<1e-10 && Math.Abs(1-better.AwayWin-better.HomeWin-better.Draw)<1e-10,"probabilities sum to one");
             Expect(Math.Abs(better.HomeWin-worse.AwayWin)<1e-10 && better.AwayWin>.24 && better.HomeWin>.58,"neutral rink mirror and upsets");
             var club=Career.New(0);var rookie=club.Players.Single(p=>p.Id=="free1");
-            club.Offer(rookie,30,2,2,0);
+            club.Offer(rookie,30,2,2,0);club.Advance();club.Advance();
             for(int i=0;i<3;i++){club.SaveFriendlyLineup(new[]{"aim"});club.Advance();}
             var letter=club.Inbox.Single(m=>m.Subject=="Обещанная роль");
             Expect(rookie.TrustOwner==46 && rookie.TrustCoach==47 && rookie.RoleReview.Contains("0 из 3"),"promise assessed from actual games");
@@ -244,7 +246,7 @@ namespace HockeyOffice
             var older=club.Players.Single(p=>p.Id=="free3");int speed=older.Attributes[0];
             Expect(club.SkillOutlook(older,0,false)=="Неизвестно","unscouted market outlook hidden");
             while(club.Day<17)club.Advance();
-            Expect(club.News.Any(x=>x.Text.Contains("на 2 года")),"opponent signs free agent");
+            Expect(club.Players.Any(x=>x.Team==1 && x.Id.StartsWith("free")),"opponent signs free agent");
             club.Day=364;club.Advance();Expect(older.Attributes[0]<speed,"ageing affects speed");
             var human=Career.New(0);var want=human.Players.Single(p=>p.Id=="lis");var offer=human.Players.Single(p=>p.Id=="aim");
             int oldCash=human.Cash.Sum();human.ProposeSwap(want,offer,60);

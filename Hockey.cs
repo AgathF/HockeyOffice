@@ -214,6 +214,8 @@ namespace HockeyOffice
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
             RunMarketDay();
+            ResolveAgents();
+            ComputerAgentDay();
             foreach(var r in Reports.Where(r=>r.StartedDay>=0 && r.ReadyDay>Day && r.PreliminaryTerms==null &&
                 Day>=r.StartedDay+(r.ReadyDay-r.StartedDay+1)/2))
             {
@@ -340,7 +342,7 @@ namespace HockeyOffice
         }
         string FinancialEstimate(Player p,int span)
         {
-            string current=p.Team<0?"Свободный агент. Действующего клубного оклада нет.":"Оклад в «"+Hockey.Clubs[p.Team]+"»: "+p.Wage+" млн ₽/сезон ("+(p.Signed?"игровой контракт":"оценка прессы")+").";
+            string current=p.Team<0?"Свободный агент. Действующего клубного оклада нет.":"Оклад в «"+Hockey.Clubs[p.Team]+"»: "+p.Wage+" млн ₽/сезон ("+(p.Signed?"игровой контракт":p.Source!=null && p.Source.StartsWith("Июльский")?"игровая оценка":"оценка прессы")+").";
             if(p.Team==Club)return current+"\r\nИгрок входит в ваш состав.";
             return current+"\r\nЗапрос игрока: "+MoneyRange(RequestedWage(p,2,1),span)+" за сезон (2 года, основной состав).\r\n"+
                 (p.Team<0?"Компенсация клубу: 0 ₽.":"Запрос клуба: "+MoneyRange(ClubFee(p),span)+" единовременно.");
@@ -410,6 +412,9 @@ namespace HockeyOffice
                 reply="Клубу нужен вратарь взамен. Предложите обмен.";
             else if(fee<minimumFee) reply="Клуб просит компенсацию не ниже "+minimumFee+" млн ₽.";
             else if(wage<target) reply="Представитель просит "+target+" млн ₽ за сезон при этих сроке и роли.";
+            else if(p.Team<0){
+                Talks.Remove(talk);return SubmitAgent(p,Club,wage,years,role);
+            }
             else
             {
                 if(p.Team>=0) Cash[p.Team]+=fee;
@@ -436,6 +441,10 @@ namespace HockeyOffice
     public static class Saves
     {
         public static string FileFor(int club)
+        {
+            return Path.Combine(Path.GetDirectoryName(LegacyFileFor(club)),"v0.9","club-"+club+".xml");
+        }
+        public static string LegacyFileFor(int club)
         {
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HockeyOfficePrototype","club-"+club+".xml");
         }

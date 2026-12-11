@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace HockeyOffice
 {
-    class Office : Form
+    partial class Office : Form
     {
         Career game;
         readonly Func<int,string> savePath;
@@ -69,11 +69,12 @@ namespace HockeyOffice
             b.FlatAppearance.BorderSize=0; b.Click+=action; Place(par,b,x,y,w,34); return b;
         }
         void Title(Label l,int size) { l.Font=new Font("Segoe UI",size,FontStyle.Bold); l.ForeColor=ink; }
-        public Office() : this(Saves.FileFor) {}
-        internal Office(Func<int,string> savePath)
+        public Office() : this(Saves.FileFor, Saves.LegacyFileFor) {}
+        readonly Func<int,string> previousSave;
+        internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
-            this.savePath=savePath;
-            Text="Клубный офис · КХЛ 0.8"; AutoScaleMode=AutoScaleMode.None;
+            this.savePath=savePath;this.previousSave=previousSave;
+            Text="Клубный офис · КХЛ 0.9"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -86,7 +87,8 @@ namespace HockeyOffice
             zoom.SelectedIndex=1; Place(bar,zoom,940,29,83,30);
             var tabs=new TabControl(); Place(canvas,tabs,15,91,1010,579);
             var squad=new TabPage("Мой состав"); var market=new TabPage("Рынок"); var coaches=new TabPage("Тренерский штаб"); var history=new TabPage("Лента дня");
-            foreach(var tab in new[]{squad,market,inbox,history,coaches,scouting,recruiting,tactics}) { tab.BackColor=Color.White; tabs.TabPages.Add(tab); }
+            foreach(var tab in new[]{squad,market,inbox,history,coaches,scouting,recruiting,tactics,matchTab}) { tab.BackColor=Color.White; tabs.TabPages.Add(tab); }
+            BuildMatchDesk();
             var squadTitle=LabelAt(squad,"Мой состав",16,12,465,38); Title(squadTitle,16);
             Place(squad,positionFilter,299,17,200,30);
             positionFilter.SelectedIndexChanged+=(s,e)=>{if(!refreshing && game!=null)RefreshAll(null);};
@@ -121,10 +123,11 @@ namespace HockeyOffice
             LabelAt(market,"Лет",590,224,50,24); LabelAt(market,"Роль",654,224,145,24); LabelAt(market,"Клубу, млн ₽",833,224,150,24);
             Place(market,wage,423,252,126,30); Place(market,years,590,252,52,30);
             Place(market,role,654,252,165,30); Place(market,fee,833,252,130,30);
-            Place(market,terms,422,294,550,60);
+            Place(market,terms,422,287,551,70);
+            ActionAt(market,"Отозвать",886,363,88,(s,e)=>{if(Selected!=null)Change(()=>game.Withdraw(Selected));});
             send.Text="Сделать предложение"; send.BackColor=blue; send.ForeColor=Color.White; send.FlatStyle=FlatStyle.Flat;
             Place(market,send,422,363,230,35); send.Click+=(s,e)=>{var p=Selected;if(p!=null) Change(()=>game.Offer(p,(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value));};
-            ActionAt(market,"Предложить обмен",668,363,224,(s,e)=>OpenSwap(Selected));
+            ActionAt(market,"Предложить обмен",660,363,215,(s,e)=>OpenSwap(Selected));
             reply.Multiline=true; reply.ReadOnly=true; reply.ScrollBars=ScrollBars.Vertical;
             Place(market,reply,422,410,551,99);
             var coachTitle=LabelAt(coaches,"Работа со штабом",22,23,720,44); Title(coachTitle,17);
@@ -149,7 +152,8 @@ namespace HockeyOffice
             Place(tactics,lines,16,66,715,343);
             LabelAt(tactics,"В атаке тренер формирует тройки, в обороне — пары. Вратари ранжируются отдельно. Игроки ниже четвёртой тройки и третьей пары составляют резерв.",749,72,225,236);
             ActionAt(tactics,"Попросить поднять игрока",16,427,280,(s,e)=>{var p=SelectedFrom(lines);if(p!=null)lineReply.Text=Change(()=>game.DiscussLine(p));});
-            ActionAt(tactics,"Вероятности матча",323,427,215,(s,e)=>OpenOdds());
+            ActionAt(tactics,"Вероятности матча",323,427,215,(s,e)=>tabs.SelectedTab=matchTab);
+            ActionAt(tactics,"Планы двух клубов",554,427,210,(s,e)=>OpenClubPlans());
             Place(tactics,lineReply,16,473,940,60);
             letters.SelectedIndexChanged+=(s,e)=>{if(!refreshing) ShowLetter();};
             Title(LabelAt(scouting,"Скаутский отдел",16,16,600,40),16);
@@ -447,7 +451,9 @@ namespace HockeyOffice
         }
         void OpenCareer(int idx)
         {
-            string path=savePath(idx); game=File.Exists(path)?Saves.Read(path):Career.New(idx);
+            string path=savePath(idx);
+            if(!File.Exists(path) && previousSave!=null)path=previousSave(idx);
+            game=File.Exists(path)?Saves.Read(path):Career.New(idx);
             reply.Text="Выберите игрока для просмотра карточки или переговоров.";
             RefreshAll(null); Defaults(); Details();
         }
@@ -482,16 +488,16 @@ namespace HockeyOffice
             foreach(var position in new[]{"Нападающий","Защитник","Вратарь"}){
                 int i=0;
                 foreach(var p in game.DepthChart(position)){
-                    string slot=position=="Нападающий"?"Тройка "+(i/3+1)+" · "+(i%3+1):
+                    string slot=(position=="Нападающий" && i>=12 || position=="Защитник" && i>=6 || position=="Вратарь" && i>=2)?"Резерв":position=="Нападающий"?"Тройка "+(i/3+1)+" · "+(i%3+1):
                         position=="Защитник"?"Пара "+(i/2+1)+" · "+(i%2+1):"Вратарь № "+(i+1);
                     var row=new ListViewItem(new[]{slot,p.Name,position,game.FamiliarityText(p,game.Style)}){Tag=p};
                     lines.Items.Add(row);if(previous==p)row.Selected=true;i++;
                 }
             }
-            lines.EndUpdate();
+            lines.EndUpdate();ResetPreview();
             rosterNote.Text=Hockey.Clubs[game.Club]+" · "+game.Players.Count(p=>p.Team==game.Club)+" игроков · показано "+roster.Items.Count+"\r\nОсвоение — насколько игрок привык к системе.";
             players.BeginUpdate(); players.Items.Clear();
-            foreach(var p in game.Players.Where(p=>p.Team!=game.Club).OrderBy(p=>p.Team<0?0:1))
+            foreach(var p in game.Players.Where(p=>p.Team!=game.Club).OrderByDescending(p=>game.AgentOffers.Any(o=>o.PlayerId==p.Id)).ThenBy(p=>p.Team<0?0:1).ThenByDescending(p=>p.Overall))
             {
                 var item=new ListViewItem(new[]{p.Name,p.Team<0?"Своб. агент":Hockey.Clubs[p.Team],p.Overall.ToString(),game.VisibleFit(p)});
                 item.Tag=p; players.Items.Add(item);
@@ -557,8 +563,9 @@ namespace HockeyOffice
         {
             if(game==null||refreshing)return;
             var p=Selected;if(p==null||p.Team==game.Club){terms.Text="Игрок вашего клуба.";return;}
-            terms.Text="После сделки: "+(950-game.Payroll(game.Club)-(int)wage.Value)+" млн ₽ под потолком; на счету после компенсации — "+
-                (game.Cash[game.Club]-(p.Team<0?0:(int)fee.Value))+" млн ₽. Оклад занимает место под потолком.";
+            string pending=game.OfferStatus(p);
+            terms.Text=(pending.Length==0?"":pending+"\r\n")+"После сделки: "+(950-game.Payroll(game.Club)-(int)wage.Value)+" млн ₽ под потолком; на счету после компенсации — "+
+                (game.Cash[game.Club]-(p.Team<0?0:(int)fee.Value))+" млн ₽.";
         }
     }
     static class Program

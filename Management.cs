@@ -11,7 +11,11 @@ namespace HockeyOffice
         {
             double d=Math.Max(-30,Math.Min(30,difference));
             if(baseline<1 || baseline>4 || sensitivity<30 || sensitivity>100)throw new ArgumentOutOfRangeException();
-            var odds=new MatchOdds{HomeGoals=baseline*Math.Exp(d/sensitivity),AwayGoals=baseline*Math.Exp(-d/sensitivity)};
+            return FromRates(baseline*Math.Exp(d/sensitivity),baseline*Math.Exp(-d/sensitivity));
+        }
+        internal static MatchOdds FromRates(double homeRate,double awayRate)
+        {
+            var odds=new MatchOdds{HomeGoals=homeRate,AwayGoals=awayRate};
             double home=Math.Exp(-odds.HomeGoals);
             for(int h=0;h<40;h++){
                 double away=Math.Exp(-odds.AwayGoals);
@@ -119,6 +123,7 @@ namespace HockeyOffice
         bool CanSwap(Player incoming,Player outgoing)
         {
             return incoming!=null && outgoing!=null && incoming.Team==1-Club && outgoing.Team==Club &&
+                !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
                 Payroll(Club)+incoming.Wage-outgoing.Wage<=950 && Payroll(1-Club)+outgoing.Wage-incoming.Wage<=950;
         }
         public string ProposeSwap(Player wanted,Player offered,int compensation)
@@ -154,14 +159,7 @@ namespace HockeyOffice
                     Inbox.Last().PlayerId=offer.wanted.Id;Inbox.Last().OfferedId=offer.give.Id;
                 }
             }
-            if(Day<14 || Day%14!=3)return;
-            var agent=Players.Where(x=>x.Team<0 && Payroll(buyer)+x.Wage<=950 &&
-                BenefitsRoster(x,buyer))
-                .OrderByDescending(x=>RecruitmentValue(x,buyer)).FirstOrDefault();
-            if(agent==null)return;
-            agent.Team=buyer;agent.Signed=true;agent.Years=2;agent.Role=Hockey.Roles[1];
-            Talks.RemoveAll(t=>t.PlayerId==agent.Id);
-            Log(Hockey.Clubs[buyer]+" подписывает "+agent.Name+" на 2 года за "+agent.Wage+" млн ₽ в сезон.");
+
         }
         string CompleteSwap(ClubMessage m)
         {
