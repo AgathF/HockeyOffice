@@ -9,13 +9,14 @@ namespace HockeyOffice
     {
         static void ReleaseScenarios()
         {
+            CheckCareerMenu();CheckPreferences();
             var c=Career.New(0);
             var p=c.Players.Single(x=>x.Id=="free1");
             int initial=c.Payroll(0);
             c.Offer(p,42,2,1,0);c.Offer(p,43,2,1,0);
             Expect(c.AgentOffers.Count==1 && p.Team<0 && c.Payroll(0)==initial,"replace uncommitted offer");
-            c.Advance();
-            Expect(c.AgentOffers.Count==2 && c.AgentOffers.All(o=>o.Due==2),"two competing clubs share deadline");
+            c.SubmitFreeAgentOffer(p,1,20,2,1);
+            Expect(c.AgentOffers.Count==2 && c.AgentOffers.All(o=>o.Due==1),"two managers share one day");
             string file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xml");
             try{
                 Saves.Write(c,file);c=Saves.Read(file);p=c.Players.Single(x=>x.Id=="free1");
@@ -23,7 +24,7 @@ namespace HockeyOffice
                 Expect(p.Team==0 && c.Payroll(0)==initial+43 && c.News.Count(n=>n.Text.Contains("Подписан "+p.Name))==1,"one winner after reload and repeat advance");
             }finally{if(File.Exists(file))File.Delete(file);}
             var fail=Career.New(0);p=fail.Players.Single(x=>x.Id=="free1");
-            fail.Offer(p,45,3,2,0);fail.Advance();fail.OtherPayroll[0]+=950-fail.Payroll(0);
+            fail.Offer(p,45,3,2,0);fail.OtherPayroll[0]+=950-fail.Payroll(0);
             fail.Advance();Expect(p.Team==1 && fail.Payroll(0)==950,"cap rechecked at award, second eligible bidder wins");
             var lost=Career.New(0);p=lost.Players.Single(x=>x.Id=="free1");
             lost.Offer(p,18,2,1,0);lost.Advance();lost.Advance();
@@ -56,6 +57,82 @@ namespace HockeyOffice
                 var odds=Career.Forecast(ca.Profile(home,ca.SystemFor(home),starters[home]),ca.Profile(1-home,ca.SystemFor(1-home),starters[1-home]),true);
                 Console.WriteLine("Reference {0}: {1:F3} {2:F3} {3:F3}, goals {4:F2}/{5:F2}",home,odds.HomeWin,odds.Draw,odds.AwayWin,odds.HomeGoals,odds.AwayGoals);
             }
+        }
+        static void CheckPreferences()
+        {
+            foreach(bool reverse in new[]{false,true}){
+                var c=Career.New(0);var p=c.Players.Single(x=>x.Id=="free3");
+                // Give the second team a clear competitive advantage at both ends.
+                foreach(var skater in c.Players.Where(x=>x.Team==1)){
+                    skater.Attributes=Enumerable.Repeat(97,6).ToArray();
+                    skater.Overall=97;
+                }
+                foreach(int team in (reverse?new[]{1,0}:new[]{0,1}))
+                    c.SubmitFreeAgentOffer(p,team,team==0?42:36,2,1);
+                Expect(c.OfferStatus(p).Contains("предварительно — Северсталь") && p.Team==-1,"cup ambition outweighs bigger salary");
+                c.Advance();
+                Expect(p.Team==1 && c.Inbox.Any(m=>m.Body.Contains("преимущество — сила состава")),"one-day choice independent of manager order");
+            }
+            var room=Career.New(0);var youngster=room.Players.Single(x=>x.Id=="free1");
+            foreach(var p in room.Players.Where(x=>x.Team>=0 && x.Position==youngster.Position)){
+                int skill=p.Team==0?95:59;p.Attributes=Enumerable.Repeat(skill,6).ToArray();p.Overall=skill;
+            }
+            room.SubmitFreeAgentOffer(youngster,0,20,2,1);room.SubmitFreeAgentOffer(youngster,1,18,2,1);
+            room.Advance();
+            Expect(youngster.Team==1 && room.Inbox.Any(m=>m.Body.Contains("преимущество — ожидаемое игровое время")),"realistic opportunity matters at equal promised role");
+            var legacy=Career.New(0);var agent=legacy.Players.Single(x=>x.Id=="free1");
+            legacy.SubmitFreeAgentOffer(agent,0,35,2,1);legacy.AgentOffers[0].Due=2;
+            legacy.Advance();Expect(agent.Team==-1,"existing two-day deadline respected");
+            legacy.Advance();Expect(agent.Team==0,"legacy window settles");
+            var initiated=Career.New(0);initiated.Advance();initiated.Advance();
+            var ai=initiated.AgentOffers.Single(o=>o.Club==1);
+            var target=initiated.Players.Single(x=>x.Id==ai.PlayerId);
+            Expect(target.Team==-1 && ai.Due==3,"manager can answer AI opening bid");
+            initiated.Offer(target,90,2,1,0);initiated.Advance();Expect(target.Team==0,"human can win AI-initiated auction");
+        }
+
+        static void CheckCareerMenu()
+        {
+            string dir=Path.Combine(Path.GetTempPath(),"HockeySlots-"+Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            Func<int,string> slot=t=>Path.Combine(dir,"club-"+t+".xml");
+            var old=Career.New(0);old.Advance();Saves.Write(old,slot(0));
+            using(var form=new Office(slot)){
+                form.Opacity=0;form.ShowInTaskbar=false;form.Show();Application.DoEvents();
+                Action<string,System.Action<Form>> press=(caption,action)=>{
+                    Exception error=null;
+                    using(var timer=new System.Windows.Forms.Timer{Interval=160}){
+                        timer.Tick+=(s,e)=>{
+                            timer.Stop();var dlg=form.OwnedForms.Single();
+                            try{action(dlg);}catch(Exception ex){error=ex;}finally{if(dlg.Visible)dlg.Close();}
+                        };
+                        timer.Start();Children(form).OfType<Button>().Single(x=>x.Text==caption).PerformClick();
+                    }
+                    if(error!=null)throw error;
+                };
+                press("Карьера",dlg=>{
+                    var name=Children(dlg).OfType<TextBox>().Single();name.Text="Перед переговорами";
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Сохранить копию").PerformClick();
+                    var table=Children(dlg).OfType<ListView>().Single();Expect(table.Items.Cast<ListViewItem>().Any(r=>r.Text==name.Text),"named snapshot in career menu");
+                    name.Text="Вторая карьера";Children(dlg).OfType<ComboBox>().Single().SelectedIndex=1;
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Новая карьера").PerformClick();
+                });
+                string snapshot=Directory.GetFiles(dir,"save-*.xml",SearchOption.AllDirectories).Single();
+                byte[] frozen=File.ReadAllBytes(snapshot);
+                Expect(form.Text.Contains("Вторая карьера") && Saves.Read(slot(0)).Day==1,"first career retained");
+                Children(form).OfType<Button>().Single(x=>x.Text=="Следующий день").PerformClick();
+                press("Карьера",dlg=>{
+                    var table=Children(dlg).OfType<ListView>().Single();
+                    table.Items.Cast<ListViewItem>().Single(r=>r.Text=="Перед переговорами").Selected=true;
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Загрузить выбранное").PerformClick();
+                });
+                Expect(form.Text.Contains("Перед переговорами"),"loaded snapshot in its own branch");
+                Children(form).OfType<Button>().Single(x=>x.Text=="Следующий день").PerformClick();
+                Expect(frozen.SequenceEqual(File.ReadAllBytes(snapshot)) && Saves.Read(slot(0)).Day==1,"snapshot and previous timeline untouched");
+                var careers=Directory.GetFiles(dir,"auto-*.xml",SearchOption.AllDirectories).Select(Saves.Read).ToArray();
+                Expect(careers.Any(c=>c.Club==1 && c.Day==1) && careers.Any(c=>c.Club==0 && c.Day==2),"independent autosaves");
+            }
+            using(var form=new Office(slot)){Expect(form.Text.Contains("Перед переговорами"),"resume last played on restart");}
         }
         static void MatchDeskSmoke()
         {

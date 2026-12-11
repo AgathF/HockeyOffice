@@ -20,15 +20,15 @@ namespace HockeyOffice
             Expect(club.Skill(defender,0)=="79–80" && rival.Skill(outside,0)=="65–80","staff knows original roster");
             var signing=club.Players.Single(p=>p.Id=="free1");club.Advance();
             Expect(club.Skill(signing,0)=="81–96","market skill");
-            club.Offer(signing,26,2,1,0);club.Advance();club.Advance();
-            Expect(signing.ClubEntryDay==3 && club.Skill(signing,0)=="85–88" && club.Potential(signing).StartsWith("81–88"),"immediate assessment on signing");
+            club.Offer(signing,26,2,1,0);club.Advance();
+            Expect(signing.ClubEntryDay==2 && club.Skill(signing,0)=="85–88" && club.Potential(signing).StartsWith("81–88"),"immediate assessment on signing");
             for(int i=0;i<10;i++)club.Advance();
             Expect(club.Skill(signing,0)=="85–88","ten days alone");
             club.SaveFriendlyLineup(new[]{signing.Id});club.SaveFriendlyLineup(new[]{signing.Id});
             Expect(signing.AppearanceDays.Count==1 && club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("85–88"),"one appearance counts once");
             club.SaveFriendlyLineup(new[]{defender.Id});
             Expect(signing.AppearanceDays.Count==0 && club.Skill(signing,0)=="85–88","corrected lineup excludes bench");
-            while(club.Day<87)club.Advance();
+            while(club.Day<86)club.Advance();
             Expect(club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("87–88"),"long observation without matches");
             for(int i=0;i<5;i++){club.SaveFriendlyLineup(new[]{signing.Id});club.Advance();}
             Expect(club.Skill(signing,0)=="88" && club.Potential(signing).StartsWith("87–88") && signing.Ceiling==87,"skills and forecast mature differently");
@@ -36,11 +36,11 @@ namespace HockeyOffice
             try{
                 Saves.Write(club,file);var restored=Saves.Read(file);
                 var copy=restored.Players.Single(p=>p.Id==signing.Id);
-                Expect(copy.AppearanceDays.Count==5 && copy.ClubEntryDay==3 && restored.Skill(copy,0)=="88","club observation roundtrip");
+                Expect(copy.AppearanceDays.Count==5 && copy.ClubEntryDay==2 && restored.Skill(copy,0)=="88","club observation roundtrip");
                 var xml=new System.Xml.XmlDocument();xml.Load(file);
                 foreach(System.Xml.XmlNode node in xml.SelectNodes("//Player/ClubEntryDay | //Player/AppearanceDays"))node.ParentNode.RemoveChild(node);
                 xml.Save(file);restored=Saves.Read(file);copy=restored.Players.Single(p=>p.Id==signing.Id);
-                Expect(copy.ClubEntryDay==3 && copy.AppearanceDays.Count==0 && restored.Players.First(p=>p.Id=="sev").ClubEntryDay==0,"legacy dates from signing and no invented games");
+                Expect(copy.ClubEntryDay==2 && copy.AppearanceDays.Count==0 && restored.Players.First(p=>p.Id=="sev").ClubEntryDay==0,"legacy dates from signing and no invented games");
             }finally{if(File.Exists(file))File.Delete(file);}
         }
         [STAThread] static void Main()
@@ -173,7 +173,7 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<NumericUpDown>().Single(n=>n.Minimum==1 && n.Maximum==300).Value=40;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
                 Application.DoEvents();
-                var advance=Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день");advance.PerformClick();advance.PerformClick();
+                var advance=Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день");advance.PerformClick();
                 Expect(market.Items.Count==27 && list.Items.Count==25,"signed player moves across tabs");
                 tabs.SelectedIndex=2; Application.DoEvents();
                 var messages=tabs.SelectedTab.Controls.OfType<ListView>().Single();
@@ -185,7 +185,7 @@ namespace HockeyOffice
                 var feed=tabs.SelectedTab.Controls.OfType<TextBox>().Single();var dates=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();
                 Expect(feed.Text.Contains("Подписан")&&!feed.Text.Contains("подтвердить"),"public feed");
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
-                Expect(dates.Items.Count==4 && !feed.Text.Contains("Подписан"),"quiet day");
+                Expect(dates.Items.Count==3 && !feed.Text.Contains("Подписан"),"quiet day");
                 dates.SelectedIndex=1; Expect(feed.Text.Contains("Подписан"),"previous day");
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 tabs.SelectedIndex=5;Application.DoEvents();Expect(active.Items.Count==0,"finished observation leaves active table");

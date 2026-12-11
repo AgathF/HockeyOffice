@@ -143,6 +143,7 @@ namespace HockeyOffice
     {
         public bool StarterScoutGranted;
         public int Club, Day, Style, LastStyleDay=-10;
+        public string CareerName, SaveLabel;
         public List<Player> Players = new List<Player>();
         public List<Talk> Talks = new List<Talk>();
         public List<Report> Reports = new List<Report>();
@@ -209,13 +210,14 @@ namespace HockeyOffice
         }
         public void Advance()
         {
+            SubmitComputerResponses();
             TrainStyles();
             Day++;
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
-            ComputerAgentDay();
+            OpenComputerSearch();
             foreach(var r in Reports.Where(r=>r.StartedDay>=0 && r.ReadyDay>Day && r.PreliminaryTerms==null &&
                 Day>=r.StartedDay+(r.ReadyDay-r.StartedDay+1)/2))
             {
@@ -413,7 +415,7 @@ namespace HockeyOffice
             else if(fee<minimumFee) reply="Клуб просит компенсацию не ниже "+minimumFee+" млн ₽.";
             else if(wage<target) reply="Представитель просит "+target+" млн ₽ за сезон при этих сроке и роли.";
             else if(p.Team<0){
-                Talks.Remove(talk);return SubmitAgent(p,Club,wage,years,role);
+                Talks.Remove(talk);return SubmitFreeAgentOffer(p,Club,wage,years,role);
             }
             else
             {
@@ -442,7 +444,12 @@ namespace HockeyOffice
     {
         public static string FileFor(int club)
         {
-            return Path.Combine(Path.GetDirectoryName(LegacyFileFor(club)),"v0.9","club-"+club+".xml");
+            return Path.Combine(Path.GetDirectoryName(LegacyFileFor(club)),"v0.10","club-"+club+".xml");
+        }
+        public static string PreviousFileFor(int club)
+        {
+            string path=Path.Combine(Path.GetDirectoryName(LegacyFileFor(club)),"v0.9","club-"+club+".xml");
+            return File.Exists(path)?path:LegacyFileFor(club);
         }
         public static string LegacyFileFor(int club)
         {
@@ -451,7 +458,7 @@ namespace HockeyOffice
         public static void Write(Career c,string path)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            string tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+            string tmp=Path.Combine(Path.GetDirectoryName(path),Guid.NewGuid().ToString("N")+".tmp");
             try {
                 using(var f=File.Create(tmp)) new XmlSerializer(typeof(Career)).Serialize(f,c);
                 if(File.Exists(path)) File.Replace(tmp,path,null); else File.Move(tmp,path);

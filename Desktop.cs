@@ -69,18 +69,19 @@ namespace HockeyOffice
             b.FlatAppearance.BorderSize=0; b.Click+=action; Place(par,b,x,y,w,34); return b;
         }
         void Title(Label l,int size) { l.Font=new Font("Segoe UI",size,FontStyle.Bold); l.ForeColor=ink; }
-        public Office() : this(Saves.FileFor, Saves.LegacyFileFor) {}
+        public Office() : this(Saves.FileFor, Saves.PreviousFileFor) {}
         readonly Func<int,string> previousSave;
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.9"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.10"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
             var bar=new Panel{BackColor=ink}; Place(canvas,bar,0,0,1040,76);
             header.Font=new Font("Segoe UI",16,FontStyle.Bold); header.ForeColor=Color.White;
-            Place(bar,header,16,16,326,48); Place(bar,club,345,24,158,32);
+            Place(bar,header,16,16,205,48);
+            ActionAt(bar,"Карьера",227,18,103,(s,e)=>OpenCareerMenu()); Place(bar,club,345,24,158,32);
             ActionAt(bar,"Следующий день",517,18,161,(s,e)=>Change(()=>{game.Advance(); return ""; }));
             finances.ForeColor=Color.White; Place(bar,finances,690,9,236,63);
             var zoomLabel=LabelAt(bar,"Масштаб",940,4,87,22); zoomLabel.ForeColor=Color.White;
@@ -198,7 +199,8 @@ namespace HockeyOffice
             }
             viewport.ClientSizeChanged+=(s,e)=>ScaleWorkspace();
             zoom.SelectedIndexChanged+=(s,e)=>ScaleWorkspace();
-            OpenCareer(0);
+            int initial=Enumerable.Range(0,2).Where(t=>Latest(t)!=null).OrderByDescending(t=>File.GetLastWriteTimeUtc(Latest(t))).FirstOrDefault();
+            OpenCareer(initial);
             Shown+=(s,e)=>{ScaleWorkspace();RefreshAll(null); Defaults(); Details();};
         }
         void CaptureLayout(Control parent)
@@ -451,22 +453,27 @@ namespace HockeyOffice
         }
         void OpenCareer(int idx)
         {
-            string path=savePath(idx);
-            if(!File.Exists(path) && previousSave!=null)path=previousSave(idx);
-            game=File.Exists(path)?Saves.Read(path):Career.New(idx);
-            reply.Text="Выберите игрока для просмотра карточки или переговоров.";
-            RefreshAll(null); Defaults(); Details();
+            string current=Latest(idx), target=current??savePath(idx);
+            string source=current??(previousSave==null?null:previousSave(idx));
+            try{
+                var next=File.Exists(source)?Saves.Read(source):Career.New(idx);
+                Activate(next,target);
+            }catch(Exception ex){
+                MessageBox.Show(this,ex.Message,"Не удалось открыть карьеру");
+                if(game==null)Activate(Career.New(idx),NewSlot(idx,false));
+                else {refreshing=true;club.SelectedIndex=game.Club;refreshing=false;}
+            }
         }
         string Change(Func<string> action)
         {
             string id=Selected==null?null:Selected.Id, message=action();
-            try { Saves.Write(game,savePath(game.Club)); }
+            try { Saves.Write(game,activeSave); }
             catch(Exception ex){ MessageBox.Show(this,"Сохранение не удалось: "+ex.Message); }
             RefreshAll(id); if(!string.IsNullOrEmpty(message))reply.Text=message; return message;
         }
         void RefreshAll(string id)
         {
-            refreshing=true; header.Text="Клубный офис   /   "+game.Date.ToString("dd.MM.yyyy");
+            refreshing=true; header.Text=game.Date.ToString("dd.MM.yyyy");
             if(lastClub!=game.Club)
             {
                 lineReply.Text="";
@@ -547,7 +554,7 @@ namespace HockeyOffice
                 "Потенциал: "+game.Potential(p)+"\r\n"+
                 string.Join("   ·   ",names.Take(3).Select((n,i)=>n+" "+game.Skill(p,i)).ToArray())+"\r\n"+
                 string.Join("   ·   ",names.Skip(3).Select((n,i)=>n+" "+game.Skill(p,i+3)).ToArray())+"\r\n"+character+"\r\n"+
-                (p.Team<0?"Свободный агент. Ориентиры — в отчёте скаута.":"За сезон: "+p.Wage+" млн ₽. "+(p.Signed?"Игровой контракт, "+p.Years+" г., "+p.Role+".":p.Source));
+                (p.Team<0?"Свободный агент. Приоритет — "+Career.PlayerPriority(p)+".":"За сезон: "+p.Wage+" млн ₽. "+(p.Signed?"Игровой контракт, "+p.Years+" г., "+p.Role+".":p.Source));
         }
         void Details()
         {
@@ -566,6 +573,7 @@ namespace HockeyOffice
             string pending=game.OfferStatus(p);
             terms.Text=(pending.Length==0?"":pending+"\r\n")+"После сделки: "+(950-game.Payroll(game.Club)-(int)wage.Value)+" млн ₽ под потолком; на счету после компенсации — "+
                 (game.Cash[game.Club]-(p.Team<0?0:(int)fee.Value))+" млн ₽.";
+            if(p.Team<0 && pending.Length==0)terms.Text+="\r\nОценка игрового времени: "+game.IceTimeEstimate(p,role.SelectedIndex)+".";
         }
     }
     static class Program
