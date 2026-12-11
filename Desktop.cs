@@ -86,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.28"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.29"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -210,6 +210,7 @@ namespace HockeyOffice
             role.SelectedIndex=1; role.SelectedIndexChanged+=(s,e)=>Preview();
             club.SelectedIndexChanged+=(s,e)=>{if(!refreshing) OpenCareer(club.SelectedIndex);};
             CaptureLayout(canvas);
+            BuildEconomy();
             using(var graphics=CreateGraphics()){
                 float dpi=graphics.DpiX/96f;
                 var screen=Screen.FromControl(this).WorkingArea;
@@ -486,7 +487,7 @@ namespace HockeyOffice
         }
         void ShowRosterCard()
         {
-            var p=SelectedFrom(roster);ShowPortrait(p); rosterCard.Text=p==null?"Выберите хоккеиста.":"№"+p.Jersey+" · "+CardText(p)+"\r\nУсталость "+p.Fatigue.ToString("F0")+"/100 · "+Career.FormNames[p.FormTier()]+"\r\nНастроение "+p.Morale.ToString("F1")+"/100\r\n"+PositionStats.Current(game,p)+"\r\n"+game.ObservationSummary(p)+
+            var p=SelectedFrom(roster);ShowPortrait(p); rosterCard.Text=p==null?"Выберите хоккеиста.":"№"+p.Jersey+" · "+CardText(p)+"\r\nУсталость "+p.Fatigue.ToString("F0")+"/100 · "+Career.FormNames[p.FormTier()]+"\r\n"+p.JetLagText()+"\r\nНастроение "+p.Morale.ToString("F1")+"/100\r\n"+PositionStats.Current(game,p)+"\r\n"+game.ObservationSummary(p)+
                 (p.Signed?"\r\nДоверие владельцу "+p.TrustOwner+" · тренеру "+p.TrustCoach+"\r\n"+(p.RoleReview??"Проверка роли после трёх матчей."):"");
         }
         void OpenCareer(int idx)
@@ -576,7 +577,7 @@ namespace HockeyOffice
             lastDay=game.Day; lastClub=game.Club;
             refreshing=false;
             if(Selected==null||Selected.Id!=id)Defaults();
-            ShowRosterCard(); ShowLetter(); ShowNews(); Details(); ShowScout(); RefreshShortlist();ShowPractice();ApplyOfficeTools();
+            ShowRosterCard(); ShowLetter(); ShowNews(); Details(); ShowScout(); RefreshShortlist();ShowPractice();ApplyOfficeTools();RenderEconomy();
         }
         void FillMarket(string id)
         {
