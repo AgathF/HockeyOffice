@@ -48,11 +48,14 @@ namespace HockeyOffice
     {
         public string Id, Name, Position, Source, Role;
         public int Team, Overall, Ceiling, Wage, Years;
+        public int BirthYear;
         public int Leadership, Discipline, Teamwork, FightTendency;
         public bool Known, Signed;
         public int[] Attributes;
         public int ClubEntryDay=-1;
         public List<int> AppearanceDays=new List<int>();
+        public int TrustOwner=50, TrustCoach=50, ReviewFrom=-1;
+        public string RoleReview;
     }
 
     public static class People
@@ -60,11 +63,14 @@ namespace HockeyOffice
         private static Player Make(string id, string name, int club, string pos, int wage, string source,
                                    int ceiling, bool known, int[] skills, int[] character)
         {
-            int[] importance = pos == "Защитник" ? new[]{2,1,3,2,5,2} :
-                pos == "Вратарь" ? new[]{2,4,1,3,4,2} : new[]{3,3,3,2,1,1};
             return new Player { Id=id, Name=name, Team=club, Position=pos, Wage=wage, Source=source,
-                Ceiling=ceiling, Known=known, Attributes=skills, Overall=Hockey.Weighted(skills,importance),
+                Ceiling=ceiling, Known=known, Attributes=skills, Overall=Rating(pos,skills),
                 Leadership=character[0], Discipline=character[1], Teamwork=character[2], FightTendency=character[3] };
+        }
+        public static int Rating(string pos,int[] skills)
+        {
+            return Hockey.Weighted(skills,pos=="Защитник"?new[]{2,1,3,2,5,2}:
+                pos=="Вратарь"?new[]{2,4,1,3,4,2}:new[]{3,3,3,2,1,1});
         }
         public static List<Player> Start()
         {
@@ -72,7 +78,7 @@ namespace HockeyOffice
             const string demo="Вымышленный свободный агент. Ориентир для переговоров задан для игры.";
             // Behaviour ratings are neutral for real players until individually researched.
             int[] neutral = {50,50,50,50};
-            return new List<Player> {
+            var players=new List<Player> {
                 Make("aim","Данил Аймурзин",0,"Нападающий",75,se+" Также «Фонтанка».",92,true,new[]{87,85,88,86,71,70},neutral),
                 Make("ata","Василий Атанасов",0,"Нападающий",50,se,91,true,new[]{91,86,81,88,69,64},neutral),
                 Make("sev","Егор Савиков",0,"Защитник",15,se,89,false,new[]{79,68,78,75,82,76},neutral),
@@ -84,6 +90,9 @@ namespace HockeyOffice
                 Make("free2","Илья Северин",-1,"Защитник",28,demo,84,false,new[]{70,62,75,69,89,91},new[]{82,66,85,61}),
                 Make("free3","Марк Речкин",-1,"Нападающий",36,demo,89,false,new[]{80,86,90,88,67,59},new[]{73,88,84,12})
             };
+            int[] years={2002,2002,2002,1999,1999,1998,1997,2005,2000,1991};
+            for(int i=0;i<players.Count;i++)players[i].BirthYear=years[i];
+            return players;
         }
     }
 
@@ -126,9 +135,10 @@ namespace HockeyOffice
     {
         public int Day;
         public string Sender, Subject, Body, Resolution;
+        public string PlayerId, OfferedId;
     }
 
-    public class Career
+    public partial class Career
     {
         public bool StarterScoutGranted;
         public int Club, Day, Style, LastStyleDay=-10;
@@ -149,7 +159,7 @@ namespace HockeyOffice
         public int[] OtherPayroll, Cash;
         public static Career New(int club)
         {
-            var c = new Career { Club=club, Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
+            var c = new Career { Club=club, Style=club==0?0:1, Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
             c.Log("Открыта предсезонная подготовка клубов.");
@@ -198,6 +208,9 @@ namespace HockeyOffice
         public void Advance()
         {
             Day++;
+            if(Date.Month==8 && Date.Day==1)DevelopPlayers();
+            ReviewRoles();
+            RunMarketDay();
             foreach(var r in Reports.Where(r=>r.StartedDay>=0 && r.ReadyDay>Day && r.PreliminaryTerms==null &&
                 Day>=r.StartedDay+(r.ReadyDay-r.StartedDay+1)/2))
             {
@@ -214,7 +227,7 @@ namespace HockeyOffice
             if (Day%9==3)
             {
                 string request=new[]{"найдите игрока с хорошим пасом и контролем шайбы.","нужен быстрый нападающий для выхода из обороны.","ищем игрока для давления и борьбы у борта.","нужен защитник с хорошим выбором позиции."}[Style];
-                var candidate=Players.Where(p=>p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>Hockey.Fit(p,Style)).FirstOrDefault();
+                var candidate=Players.Where(p=>p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>EstimatedFit(p,Club,Style)).FirstOrDefault();
                 if(Day%18==12 && candidate!=null) request+=" Предлагаю рассмотреть: "+candidate.Name+".";
                 Receive(Hockey.Coaches[Club],"Запрос на усиление",request,Day);
             }
@@ -270,6 +283,8 @@ namespace HockeyOffice
             var ids=new HashSet<string>(participants);
             var roster=Players.Where(p=>p.Team==Club).ToList();
             if(!ids.IsSubsetOf(roster.Select(p=>p.Id)))throw new ArgumentException("В протоколе есть игрок другого клуба.");
+            if(ids.Count==0)MatchDays.Remove(Day);
+            else if(!MatchDays.Contains(Day))MatchDays.Add(Day);
             foreach(var p in roster){
                 if(!ids.Contains(p.Id))p.AppearanceDays.Remove(Day);
                 else if(!p.AppearanceDays.Contains(Day))p.AppearanceDays.Add(Day);
@@ -314,7 +329,7 @@ namespace HockeyOffice
         }
         static int RequestedWage(Player p,int years,int role)
         {return Math.Max(1,(int)Math.Ceiling(p.Wage*(p.Team<0?1:1.1))+(2-years)*2+(1-role)*3);}
-        static int ClubFee(Player p) {return p.Team<0?0:(int)Math.Ceiling(p.Wage*.65);}
+        int ClubFee(Player p) {return p.Team<0?0:(int)Math.Ceiling(p.Wage*.65)+ReplacementPremium(p);}
         static string MoneyRange(int amount,int span)
         {
             int low=Low(amount,span);
@@ -388,7 +403,9 @@ namespace HockeyOffice
             int minimumFee=ClubFee(p);
             int target=RequestedWage(p,years,role);
             string reply;
-            if(fee<minimumFee) reply="Клуб просит компенсацию не ниже "+minimumFee+" млн ₽.";
+            if(p.Position=="Вратарь" && p.Team>=0 && Players.Count(x=>x.Team==p.Team && x.Position==p.Position)==1)
+                reply="Клубу нужен вратарь взамен. Предложите обмен.";
+            else if(fee<minimumFee) reply="Клуб просит компенсацию не ниже "+minimumFee+" млн ₽.";
             else if(wage<target) reply="Представитель просит "+target+" млн ₽ за сезон при этих сроке и роли.";
             else
             {
@@ -396,6 +413,7 @@ namespace HockeyOffice
                 Cash[Club]-=fee;
                 p.Team=Club; p.Wage=wage; p.Years=years; p.Role=Hockey.Roles[role]; p.Signed=true;
                 p.ClubEntryDay=Day;p.AppearanceDays.Clear();
+                p.ReviewFrom=Day;
                 Talks.Remove(talk);
                 reply="Подписан "+p.Name+": "+wage+" млн ₽/сезон, срок "+years+" г., "+p.Role+".";
                 Log(Hockey.Clubs[Club]+". "+reply);
@@ -434,6 +452,10 @@ namespace HockeyOffice
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
                 career.ImportLegacyJournal();
                 career.RestoreClubEntryDays();
+                var seed=People.Start().ToDictionary(p=>p.Id);
+                foreach(var p in career.Players.Where(x=>x.BirthYear==0 && seed.ContainsKey(x.Id)))p.BirthYear=seed[p.Id].BirthYear;
+                foreach(int day in career.Players.Where(p=>p.Team==career.Club).SelectMany(p=>p.AppearanceDays).Distinct())
+                    if(!career.MatchDays.Contains(day))career.MatchDays.Add(day);
                 career.ImportLegacyReports();
                 career.GrantStarterScout();
                 // Older completed reports had no dated financial snapshot. Permit a new observation.

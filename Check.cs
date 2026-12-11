@@ -45,6 +45,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
+            CheckManagement();
             CheckClubObservation();
             var g=Career.New(0);
             var player=g.Players.First(p=>p.Id=="free1");
@@ -83,8 +84,8 @@ namespace HockeyOffice
             g.Offer(player,25,2,2,0); Expect(g.Payroll(0)==payroll+25,"duplicate");
             var other=g.Players.First(p=>p.Id=="lis"); int before=g.Cash[0],seller=g.Payroll(1);
             g.Offer(other,45,2,1,0); Expect(other.Team==1,"club compensation");
-            g.Offer(other,45,2,1,30);
-            Expect(other.Team==0 && g.Cash[0]==before-30 && g.Payroll(1)==seller-40,"transfer");
+            g.Offer(other,45,2,1,90);
+            Expect(other.Team==0 && g.Cash[0]==before-90 && g.Payroll(1)==seller-40,"transfer");
             string path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xml");
             try {
                 Saves.Write(g,path); Saves.Write(g,path);
@@ -125,6 +126,17 @@ namespace HockeyOffice
                 zoom.SelectedItem="100%";form.ClientSize=new System.Drawing.Size(1040,690);Application.DoEvents();
                 var list=tabs.TabPages[0].Controls.OfType<ListView>().Single();
                 Expect(list.Items.Count==3 && list.SelectedItems.Count==1,"desktop roster selection");
+                bool cardRead=false;
+                form.BeginInvoke(new Action(()=>{
+                    var dialog=form.OwnedForms.Single();var table=dialog.Controls.OfType<ListView>().Single();
+                    cardRead=table.Items.Count==10 && table.Columns.Count==4 && table.Groups.Count>=4;
+                    dialog.Close();
+                }));
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Характеристики").PerformClick();
+                Expect(cardRead,"grouped player skills with current and future ranges");
+                tabs.SelectedIndex=7;Application.DoEvents();
+                Expect(tabs.SelectedTab.Controls.OfType<ListView>().Single().Items.Count==3,"coach draws partial units");
+                tabs.SelectedIndex=0;Application.DoEvents();
                 form.BeginInvoke(new Action(()=>{
                     var sheet=form.OwnedForms.Single();
                     sheet.Controls.OfType<CheckedListBox>().Single().SetItemChecked(0,true);
@@ -207,6 +219,41 @@ namespace HockeyOffice
             }
             File.Delete(slot(0));
             Console.WriteLine("Passed: negotiation, scouting, tactics, budget, save/load and desktop smoke checks.");
+        }
+        static void CheckManagement()
+        {
+            var equal=MatchOdds.Calculate(0);var better=MatchOdds.Calculate(10);var worse=MatchOdds.Calculate(-10);
+            Expect(Math.Abs(equal.AwayWin-equal.HomeWin)<1e-10 && Math.Abs(1-better.AwayWin-better.HomeWin-better.Draw)<1e-10,"probabilities sum to one");
+            Expect(Math.Abs(better.HomeWin-worse.AwayWin)<1e-10 && better.AwayWin>.24 && better.HomeWin>.58,"neutral rink mirror and upsets");
+            var club=Career.New(0);var rookie=club.Players.Single(p=>p.Id=="free1");
+            club.Offer(rookie,30,2,2,0);
+            for(int i=0;i<3;i++){club.SaveFriendlyLineup(new[]{"aim"});club.Advance();}
+            var letter=club.Inbox.Single(m=>m.Subject=="Обещанная роль");
+            Expect(rookie.TrustOwner==46 && rookie.TrustCoach==47 && rookie.RoleReview.Contains("0 из 3"),"promise assessed from actual games");
+            club.Respond(letter,"Поддержать выбор тренера");club.Respond(letter,"Поддержать выбор тренера");
+            Expect(rookie.TrustOwner==44,"one response only");
+            while(club.Day<10)club.Advance();
+            var bid=club.Inbox.First(m=>m.Subject=="Предложение обмена");
+            string take=bid.OfferedId,give=bid.PlayerId;
+            club.Respond(bid,"Принять обмен");club.Respond(bid,"Принять обмен");
+            Expect(club.Players.Single(p=>p.Id==take).Team==0 && club.Players.Single(p=>p.Id==give).Team==1,"AI initiates atomic swap");
+            var goalie=club.Players.Single(p=>p.Id=="sam");
+            club.Offer(goalie,60,2,1,120);
+            Expect(goalie.Team==1,"last goalie protected");
+            var older=club.Players.Single(p=>p.Id=="free3");int speed=older.Attributes[0];
+            Expect(club.SkillOutlook(older,0,false)=="Неизвестно","unscouted market outlook hidden");
+            while(club.Day<17)club.Advance();
+            Expect(club.News.Any(x=>x.Text.Contains("на 2 года")),"opponent signs free agent");
+            club.Day=364;club.Advance();Expect(older.Attributes[0]<speed,"ageing affects speed");
+            var human=Career.New(0);var want=human.Players.Single(p=>p.Id=="lis");var offer=human.Players.Single(p=>p.Id=="aim");
+            int oldCash=human.Cash.Sum();human.ProposeSwap(want,offer,60);
+            Expect(want.Team==0 && offer.Team==1 && oldCash==human.Cash.Sum(),"human swaps with cash");
+            string basis=Path.Combine(Environment.CurrentDirectory,"KHL_2026-08-01_research.json");
+            if(File.Exists(basis))using(var book=new ResearchBook(basis)){
+                var table=Children(book).OfType<ListView>().Single();var filters=Children(book).OfType<ComboBox>().Single();
+                Expect(table.Items.Count>=600,"desktop league reference loaded");filters.SelectedItem="Свободные агенты";Expect(table.Items.Count==8,"historical UFA separate from June");
+                filters.SelectedItem="НСА на 1 июня";Expect(table.Items.Count==327,"dated league register");
+            }
         }
     }
 }

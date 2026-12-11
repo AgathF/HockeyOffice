@@ -1,0 +1,211 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+
+namespace HockeyOffice
+{
+    public class MatchOdds
+    {
+        public double HomeGoals,AwayGoals,HomeWin,Draw,AwayWin;
+        public static MatchOdds Calculate(double difference,double baseline=2.5,double sensitivity=50)
+        {
+            double d=Math.Max(-30,Math.Min(30,difference));
+            if(baseline<1 || baseline>4 || sensitivity<30 || sensitivity>100)throw new ArgumentOutOfRangeException();
+            var odds=new MatchOdds{HomeGoals=baseline*Math.Exp(d/sensitivity),AwayGoals=baseline*Math.Exp(-d/sensitivity)};
+            double home=Math.Exp(-odds.HomeGoals);
+            for(int h=0;h<40;h++){
+                double away=Math.Exp(-odds.AwayGoals);
+                for(int a=0;a<40;a++){
+                    if(h>a)odds.HomeWin+=home*away;
+                    else if(h==a)odds.Draw+=home*away;
+                    else odds.AwayWin+=home*away;
+                    away*=odds.AwayGoals/(a+1);
+                }
+                home*=odds.HomeGoals/(h+1);
+            }
+            return odds;
+        }
+    }
+    public partial class Career
+    {
+        public string CoachPick;
+        public int CoachPickUntil=-1, LastLineRequest=-7;
+        public List<int> MatchDays=new List<int>();
+
+        public int EstimatedFit(Player player,int observer,int style)
+        {
+            int span=observer==Club?SkillSpan(player):player.Team==observer?2:player.Known?8:16;
+            return Hockey.Fit(player.Position,style,player.Attributes.Select(v=>(Low(v,span)+High(v,span))/2).ToArray());
+        }
+        double CoachScore(Player p,int club,int style)
+        {return .55*p.Overall+.45*EstimatedFit(p,club,style);}
+        int ReplacementPremium(Player p)
+        {
+            int style=ClubStyle(p.Team);
+            var peers=Players.Where(x=>x!=p && x.Team==p.Team && x.Position==p.Position).ToList();
+            double gap=peers.Count==0?8:Math.Max(0,CoachScore(p,p.Team,style)-peers.Max(x=>CoachScore(x,p.Team,style)));
+            return (int)Math.Ceiling(gap*(p.Team==0?4:3));
+        }
+        int ClubStyle(int team) {return team==Club?Style:team==0?0:1;}
+        public IEnumerable<Player> DepthChart(string position)
+        {
+            return Players.Where(p=>p.Team==Club && p.Position==position).OrderByDescending(p=>
+                CoachScore(p,Club,Style)+(p.Id==CoachPick && Day<CoachPickUntil?10:0)).ThenBy(p=>p.Id,StringComparer.Ordinal);
+        }
+        public string DiscussLine(Player p)
+        {
+            if(p==null || p.Team!=Club)return "Выберите игрока своего клуба.";
+            var first=DepthChart(p.Position).First();
+            if(first==p)return "Тренер уже ставит этого игрока первым на его позиции.";
+            if(Day-LastLineRequest<7)return "Следующий разговор о звеньях возможен "+DateOf(LastLineRequest+7)+".";
+            LastLineRequest=Day;
+            double gap=CoachScore(first,Club,Style)-CoachScore(p,Club,Style);
+            if(gap>Hockey.CoachAdaptability[Club]/12.0)
+                return "Тренер отказал: конкурент сильнее подходит под текущую систему.";
+            CoachPick=p.Id;CoachPickUntil=Day+7;
+            return "Тренер согласился поднять "+p.Name+" в порядке выбора до "+DateOf(CoachPickUntil)+".";
+        }
+        static int Trust(int value) {return Math.Min(100,Math.Max(0,value));}
+        void ReviewRoles()
+        {
+            foreach(var p in Players.Where(x=>x.Team==Club && x.Signed && !string.IsNullOrEmpty(x.Role))){
+                if(p.ReviewFrom<0)p.ReviewFrom=Math.Max(0,p.ClubEntryDay);
+                var days=MatchDays.Where(d=>d>=p.ReviewFrom && d<Day).OrderBy(d=>d).Take(3).ToArray();
+                if(days.Length<3)continue;
+                int target=Array.IndexOf(Hockey.Roles,p.Role)+1;
+                int played=days.Count(d=>p.AppearanceDays.Contains(d));
+                bool kept=played>=target;
+                p.TrustOwner=Trust(p.TrustOwner+(kept?2:-4));
+                p.TrustCoach=Trust(p.TrustCoach+(kept?2:-3));
+                p.RoleReview=p.Role+" · выходы "+played+" из 3, обещано минимум "+target+".";
+                p.ReviewFrom=days.Last()+1;
+                if(!kept && !Inbox.Any(m=>m.PlayerId==p.Id && m.Subject=="Обещанная роль" && string.IsNullOrEmpty(m.Resolution))){
+                    Receive(p.Name,"Обещанная роль",p.RoleReview+" Хочу обсудить своё место в составе.",Day);
+                    Inbox.Last().PlayerId=p.Id;
+                }
+            }
+        }
+        public string Respond(ClubMessage m,string choice)
+        {
+            if(m==null || !Inbox.Contains(m) || !string.IsNullOrEmpty(m.Resolution))return "";
+            if(m.Subject=="Предложение обмена"){
+                if(choice=="Принять обмен")return CompleteSwap(m);
+                if(choice!="Отказаться")return "";
+            }
+            if(m.Subject=="Обещанная роль"){
+                var p=Players.Find(x=>x.Id==m.PlayerId && x.Team==Club);
+                if(p==null)choice="Игрок покинул клуб";
+                else if(choice=="Обсудить с тренером"){
+                    string response=DiscussLine(p);
+                    p.TrustOwner=Trust(p.TrustOwner+1);
+                    choice+=". "+response;
+                }else if(choice=="Поддержать выбор тренера"){p.TrustOwner=Trust(p.TrustOwner-2);}
+                else return "";
+            }
+            Resolve(m,choice);return choice;
+        }
+        double RecruitmentValue(Player p,int buyer)
+        {
+            int depth=Players.Count(x=>x.Team==buyer && x.Position==p.Position);
+            int places=p.Position=="Вратарь"?2:p.Position=="Защитник"?8:12;
+            return CoachScore(p,buyer,ClubStyle(buyer))+6*Math.Max(0,1.0-depth/(double)places)-p.Wage*(buyer==0?.08:.18);
+        }
+        bool CanSwap(Player incoming,Player outgoing)
+        {
+            return incoming!=null && outgoing!=null && incoming.Team==1-Club && outgoing.Team==Club &&
+                Payroll(Club)+incoming.Wage-outgoing.Wage<=950 && Payroll(1-Club)+outgoing.Wage-incoming.Wage<=950;
+        }
+        public string ProposeSwap(Player wanted,Player offered,int compensation)
+        {
+            int seller=1-Club;
+            if(!CanSwap(wanted,offered))return "Проверьте клубы игроков и остаток под потолком у обеих сторон.";
+            if(compensation<0 || compensation>Cash[Club])return "Компенсация превышает доступные средства.";
+            double loss=RecruitmentValue(wanted,seller)-RecruitmentValue(offered,seller);
+            if(wanted.Position!=offered.Position && Players.Count(x=>x.Team==seller && x.Position==wanted.Position)<=1)
+                return "Отказ: при таком обмене у клуба не останется игрока этой позиции.";
+            int required=(int)Math.Ceiling(Math.Max(0,loss)*(seller==0?4:3));
+            if(wanted.Position!=offered.Position)required+=ReplacementPremium(wanted);
+            if(compensation<required)return "Клубу потребуется более подходящая замена или доплата "+required+" млн ₽.";
+            Cash[Club]-=compensation;Cash[seller]+=compensation;
+            Exchange(wanted,offered,compensation);
+            return "Обмен согласован.";
+        }
+        void RunMarketDay()
+        {
+            foreach(var m in Inbox.Where(x=>x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) && Day>x.Day+5))
+                m.Resolution="Срок предложения истёк";
+            int buyer=1-Club;
+            if(Day%14==10){
+                var offers=from wanted in Players where wanted.Team==Club
+                           from give in Players where CanSwap(give,wanted) && give.Position==wanted.Position
+                           let gain=RecruitmentValue(wanted,buyer)-RecruitmentValue(give,buyer)
+                           where gain>0 && !Inbox.Any(x=>x.Subject=="Предложение обмена" && x.PlayerId==wanted.Id && x.OfferedId==give.Id && Day-x.Day<30)
+                           orderby gain descending select new{wanted,give};
+                var offer=offers.FirstOrDefault();
+                if(offer!=null){
+                    Receive(Hockey.Clubs[buyer],"Предложение обмена","Предлагаем "+offer.give.Name+" ("+offer.give.Wage+" млн ₽/год) в обмен на "+offer.wanted.Name+
+                        " ("+offer.wanted.Wage+" млн ₽/год). Оклады сохраняются. Ответ ждём до "+DateOf(Day+5)+".",Day);
+                    Inbox.Last().PlayerId=offer.wanted.Id;Inbox.Last().OfferedId=offer.give.Id;
+                }
+            }
+            if(Day<14 || Day%14!=3)return;
+            var agent=Players.Where(x=>x.Team<0 && Payroll(buyer)+x.Wage<=950 &&
+                Players.Count(p=>p.Team==buyer && p.Position==x.Position)<(x.Position=="Защитник"?8:x.Position=="Вратарь"?2:12))
+                .OrderByDescending(x=>RecruitmentValue(x,buyer)).FirstOrDefault();
+            if(agent==null)return;
+            agent.Team=buyer;agent.Signed=true;agent.Years=2;agent.Role=Hockey.Roles[1];
+            Talks.RemoveAll(t=>t.PlayerId==agent.Id);
+            Log(Hockey.Clubs[buyer]+" подписывает "+agent.Name+" на 2 года за "+agent.Wage+" млн ₽ в сезон.");
+        }
+        string CompleteSwap(ClubMessage m)
+        {
+            var get=Players.Find(p=>p.Id==m.OfferedId);var give=Players.Find(p=>p.Id==m.PlayerId);
+            if(Day>m.Day+5 || !CanSwap(get,give)){Resolve(m,"Обмен потерял силу");return m.Resolution;}
+            Exchange(get,give,0);Resolve(m,"Обмен принят");return m.Resolution;
+        }
+        void Exchange(Player get,Player give,int compensation)
+        {
+            get.Team=Club;give.Team=1-Club;
+            foreach(var p in new[]{get,give}){
+                p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustCoach=p.TrustOwner=50;
+                p.ReviewFrom=Day;p.RoleReview=null;
+            }
+            Talks.RemoveAll(t=>t.PlayerId==get.Id || t.PlayerId==give.Id);
+            Log("Обмен: "+get.Name+" переходит в "+Hockey.Clubs[Club]+", "+give.Name+" — в "+Hockey.Clubs[1-Club]+". Доплата "+compensation+" млн ₽.");
+        }
+        static int AnnualDelta(Player p,int year,int index,int overall)
+        {
+            if(p.BirthYear==0)return 0;
+            int age=year-p.BirthYear;
+            if(age>=32)return index==0||index==5?-2:index==2?0:-1;
+            int room=Math.Max(0,p.Ceiling-overall);
+            return Math.Min(room,age<=25?2:age<=29?1:0);
+        }
+        static int[] NextSkills(Player p,int year,int[] values)
+        {
+            int overall=People.Rating(p.Position,values);
+            return values.Select((v,i)=>Math.Max(1,Math.Min(100,v+AnnualDelta(p,year,i,overall)))).ToArray();
+        }
+        void DevelopPlayers()
+        {
+            foreach(var p in Players){
+                p.Attributes=NextSkills(p,Date.Year,p.Attributes);p.Overall=People.Rating(p.Position,p.Attributes);
+            }
+        }
+        public string SkillOutlook(Player p,int index,bool peak)
+        {
+            var report=Best(p);
+            if(p.Team!=Club && !p.Known && report==null)return "Неизвестно";
+            int span=p.Team==Club?StaffPotentialSpan(p):16;
+            if(report!=null)span=Math.Min(span,report.Span);
+            int next=Date.Year+(Date.Month>=8?1:0);
+            int projected=p.Attributes[index];
+            var values=p.Attributes;
+            for(int i=0;i<(peak?10:2);i++){
+                values=NextSkills(p,next+i,values);
+                projected=peak?Math.Max(projected,values[index]):values[index];
+            }
+            return Range(Low(projected,span),High(projected,span));
+        }
+    }
+}
