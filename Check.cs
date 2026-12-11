@@ -125,7 +125,7 @@ namespace HockeyOffice
                 Expect(tabs.Width>=1300 && ((ScrollableControl)tabs.Parent.Parent).HorizontalScroll.Visible,"small window and zoom support scrolling");
                 zoom.SelectedItem="100%";form.ClientSize=new System.Drawing.Size(1040,690);Application.DoEvents();
                 var list=tabs.TabPages[0].Controls.OfType<ListView>().Single();
-                Expect(list.Items.Count==3 && list.SelectedItems.Count==1,"desktop roster selection");
+                Expect(list.Items.Count==24 && list.SelectedItems.Count==1,"desktop roster selection");
                 bool cardRead=false;
                 form.BeginInvoke(new Action(()=>{
                     var dialog=form.OwnedForms.Single();var table=dialog.Controls.OfType<ListView>().Single();
@@ -135,7 +135,7 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Характеристики").PerformClick();
                 Expect(cardRead,"grouped player skills with current and future ranges");
                 tabs.SelectedIndex=7;Application.DoEvents();
-                Expect(tabs.SelectedTab.Controls.OfType<ListView>().Single().Items.Count==3,"coach draws partial units");
+                Expect(tabs.SelectedTab.Controls.OfType<ListView>().Single().Items.Count==24,"coach draws partial units");
                 tabs.SelectedIndex=0;Application.DoEvents();
                 form.BeginInvoke(new Action(()=>{
                     var sheet=form.OwnedForms.Single();
@@ -157,7 +157,7 @@ namespace HockeyOffice
                 Expect(tabs.TabPages[0].Controls.OfType<Label>().Any(l=>l.Text.Contains("Потенциал:")),"desktop player card");
                 tabs.SelectedIndex=1; Application.DoEvents();
                 var market=tabs.SelectedTab.Controls.OfType<ListView>().Single();
-                Expect(market.Items.Count==7 && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
+                Expect(market.Items.Count==28 && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
                 market.Items.Cast<ListViewItem>().Single(item=>((Player)item.Tag).Id=="free1").Selected=true;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="В список интересов").PerformClick();
                 Expect(Saves.Read(slot(0)).Watchlist.SequenceEqual(new[]{"free1"}),"interest persists");
@@ -172,7 +172,7 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<NumericUpDown>().Single(n=>n.Minimum==1 && n.Maximum==300).Value=18;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
                 Application.DoEvents();
-                Expect(market.Items.Count==6 && list.Items.Count==4,"signed player moves across tabs");
+                Expect(market.Items.Count==27 && list.Items.Count==25,"signed player moves across tabs");
                 tabs.SelectedIndex=2; Application.DoEvents();
                 var messages=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 var welcome=messages.Items.Cast<ListViewItem>().Single(item=>((ClubMessage)item.Tag).Subject=="После подписания");
@@ -196,7 +196,7 @@ namespace HockeyOffice
                 Expect(watched.Items.Count==0 && Saves.Read(slot(0)).Watchlist.Count==0,"remove saved interest");
                 tabs.SelectedIndex=0; Application.DoEvents();
                 Children(form).OfType<ComboBox>().Single(c=>c.Items.Contains("СКА")).SelectedIndex=1;
-                Expect(list.Items.Count==4 && list.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team==1),"desktop switch club");
+                Expect(list.Items.Count==25 && list.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team==1),"desktop switch club");
                 form.Close();
             }
             if(File.Exists(slot(0)))File.Delete(slot(0));
@@ -238,6 +238,7 @@ namespace HockeyOffice
             club.Respond(bid,"Принять обмен");club.Respond(bid,"Принять обмен");
             Expect(club.Players.Single(p=>p.Id==take).Team==0 && club.Players.Single(p=>p.Id==give).Team==1,"AI initiates atomic swap");
             var goalie=club.Players.Single(p=>p.Id=="sam");
+            club.Players.RemoveAll(p=>p.Team==1 && p.Position=="Вратарь" && p!=goalie);
             club.Offer(goalie,60,2,1,120);
             Expect(goalie.Team==1,"last goalie protected");
             var older=club.Players.Single(p=>p.Id=="free3");int speed=older.Attributes[0];

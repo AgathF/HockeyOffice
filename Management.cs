@@ -38,7 +38,7 @@ namespace HockeyOffice
             return Hockey.Fit(player.Position,style,player.Attributes.Select(v=>(Low(v,span)+High(v,span))/2).ToArray());
         }
         double CoachScore(Player p,int club,int style)
-        {return .55*p.Overall+.45*EstimatedFit(p,club,style);}
+        {return .55*p.Overall+.35*EstimatedFit(p,club,style)+.10*(p.Team==club?p.Familiarity[style]:EstimatedFit(p,club,style));}
         int ReplacementPremium(Player p)
         {
             int style=ClubStyle(p.Team);
@@ -110,6 +110,12 @@ namespace HockeyOffice
             int places=p.Position=="Вратарь"?2:p.Position=="Защитник"?8:12;
             return CoachScore(p,buyer,ClubStyle(buyer))+6*Math.Max(0,1.0-depth/(double)places)-p.Wage*(buyer==0?.08:.18);
         }
+        bool BenefitsRoster(Player target,int buyer)
+        {
+            int slots=target.Position=="Вратарь"?2:target.Position=="Защитник"?6:12;
+            var depth=Players.Where(p=>p.Team==buyer && p.Position==target.Position).OrderByDescending(p=>RecruitmentValue(p,buyer)).ToArray();
+            return depth.Length<slots || (depth.Length<slots+4 && RecruitmentValue(target,buyer)>RecruitmentValue(depth[slots-1],buyer)+1);
+        }
         bool CanSwap(Player incoming,Player outgoing)
         {
             return incoming!=null && outgoing!=null && incoming.Team==1-Club && outgoing.Team==Club &&
@@ -150,7 +156,7 @@ namespace HockeyOffice
             }
             if(Day<14 || Day%14!=3)return;
             var agent=Players.Where(x=>x.Team<0 && Payroll(buyer)+x.Wage<=950 &&
-                Players.Count(p=>p.Team==buyer && p.Position==x.Position)<(x.Position=="Защитник"?8:x.Position=="Вратарь"?2:12))
+                BenefitsRoster(x,buyer))
                 .OrderByDescending(x=>RecruitmentValue(x,buyer)).FirstOrDefault();
             if(agent==null)return;
             agent.Team=buyer;agent.Signed=true;agent.Years=2;agent.Role=Hockey.Roles[1];

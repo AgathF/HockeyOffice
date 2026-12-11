@@ -52,6 +52,7 @@ namespace HockeyOffice
         public int Leadership, Discipline, Teamwork, FightTendency;
         public bool Known, Signed;
         public int[] Attributes;
+        public double[] Familiarity;
         public int ClubEntryDay=-1;
         public List<int> AppearanceDays=new List<int>();
         public int TrustOwner=50, TrustCoach=50, ReviewFrom=-1;
@@ -160,6 +161,7 @@ namespace HockeyOffice
         public static Career New(int club)
         {
             var c = new Career { Club=club, Style=club==0?0:1, Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
+            PilotRoster.Expand(c);c.PrepareStyles();
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
             c.Log("Открыта предсезонная подготовка клубов.");
@@ -207,6 +209,7 @@ namespace HockeyOffice
         }
         public void Advance()
         {
+            TrainStyles();
             Day++;
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
@@ -450,6 +453,7 @@ namespace HockeyOffice
             using(var f=File.OpenRead(path))
             {
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
+                PilotRoster.Expand(career);career.PrepareStyles();
                 career.ImportLegacyJournal();
                 career.RestoreClubEntryDays();
                 var seed=People.Start().ToDictionary(p=>p.Id);
