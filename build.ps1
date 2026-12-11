@@ -1,0 +1,48 @@
+[CmdletBinding()]
+param([switch]$Test,[switch]$Package,[switch]$Analysis)
+$ErrorActionPreference = 'Stop'
+Push-Location $PSScriptRoot
+try {
+    $out = Join-Path $PSScriptRoot 'build'
+    $app = Join-Path $out 'HockeyOffice'
+    New-Item -ItemType Directory -Force $app | Out-Null
+    $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+    if (!(Test-Path $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
+    $sources = (Get-ChildItem *.cs).FullName
+    $csv = Get-ChildItem *.csv
+    $resources = @($csv | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" })
+    $flags = '/nologo','/codepage:65001','/optimize+','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll'
+    & $csc @flags /target:winexe /main:HockeyOffice.Program /win32manifest:HockeyOffice.manifest "/out:$app\HockeyOffice.exe" @resources @sources
+    if ($LASTEXITCODE) { throw 'Application compilation failed.' }
+    $csv | Copy-Item -Destination $app -Force
+    Copy-Item -LiteralPath 'KHL_2026-08-01_research.json' -Destination $app -Force
+    Copy-Item -LiteralPath 'Portraits' -Destination $app -Recurse -Force
+    foreach ($name in 'README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','changes','docs') {
+        if (Test-Path $name) { Copy-Item -LiteralPath $name -Destination $app -Recurse -Force }
+    }
+    if ($Analysis) {
+        foreach ($type in 'TrackingSampleCheck','ModelComparisonCheck') {
+            & $csc @flags /target:exe "/main:$type" "/out:$out\$type.exe" @resources @sources
+            if ($LASTEXITCODE) { throw "Analysis compilation failed: $type" }
+        }
+    }
+    if ($Test) {
+        # Keep test executable alongside application data for WinForms and resource smoke checks.
+        $runner = Join-Path $app 'HockeyOffice.Check.exe'
+        & $csc @flags /target:exe /main:HockeyOffice.Check "/out:$runner" @resources @sources
+        if ($LASTEXITCODE) { throw 'Test compilation failed.' }
+        Push-Location $app
+        try {
+            & $runner
+            if ($LASTEXITCODE) { throw "Regression suite failed ($LASTEXITCODE)." }
+        } finally { Pop-Location; Remove-Item -LiteralPath $runner }
+    }
+    if ($Package) {
+        $version = (Get-Content -Raw -Encoding UTF8 VERSION).Trim()
+        if ($version -notmatch '^\d+\.\d+(\.\d+)?$') { throw 'Invalid VERSION.' }
+        # Explicit inputs also keep local saves and old test files out of the distribution.
+        $ship = @('HockeyOffice.exe','Portraits','KHL_2026-08-01_research.json','README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','changes','docs') + $csv.Name
+        $paths = $ship | ForEach-Object { Join-Path $app $_ }
+        Compress-Archive -LiteralPath $paths -DestinationPath (Join-Path $out "HockeyOffice-Windows-$version.zip") -Force
+    }
+} finally { Pop-Location }
