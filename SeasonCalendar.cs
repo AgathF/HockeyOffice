@@ -8,6 +8,7 @@ using System.Xml.Serialization;
 
 namespace HockeyOffice
 {
+    internal delegate PeriodGame OfficialViewer(Func<string,PeriodGame> lineup);
     internal sealed class Fixture
     {
         internal int Day,Home,Away;
@@ -71,10 +72,10 @@ namespace HockeyOffice
             for(int i=0;i<teams.Length/2;i++)Series.Add(new CupSeries{Stage=stage,Home=teams[i],Away=teams[teams.Length-1-i],FirstDay=first});
         }
         internal static string StageName(int stage){return new[]{"Контрольные","Регулярный чемпионат","1/8 финала","Четвертьфинал","Полуфинал","Финал"}[stage];}
-        void PlayLeagueDay()
+        void PlayLeagueDay(OfficialViewer viewer)
         {
             if(Day<Fixture.Regular[0].Day)return;
-            foreach(var f in Fixture.Regular.Where(x=>x.Day==Day))OfficialMatch(1,f.Home,f.Away);
+            foreach(var f in Fixture.Regular.Where(x=>x.Day==Day))OfficialMatch(1,f.Home,f.Away,viewer);
             if(Day<Fixture.Regular.Last().Day)return;
             if(Series.Count==0){
                 var table=Standings().Select(r=>r.Club).ToArray();
@@ -83,7 +84,7 @@ namespace HockeyOffice
             foreach(var series in Series.Where(s=>s.Champion()<0 && s.NextDay()==Day).ToArray()){
                 int home=series.Venue(),away=home==series.Home?series.Away:series.Home;
                 if(!EligibleOfficial(home) && !EligibleOfficial(away)){series.FirstDay++;continue;}
-                var m=OfficialMatch(series.Stage,home,away);
+                var m=OfficialMatch(series.Stage,home,away,viewer);
                 series.Winners.Add(m.Score[0]>m.Score[1]?home:away);
                 if(series.Stage==5 && series.Champion()>=0)Log("Кубок Гагарина выиграл клуб "+Hockey.Clubs[series.Champion()]+".");
             }
@@ -94,14 +95,19 @@ namespace HockeyOffice
                 AddRound(stage+1,Standings().Select(r=>r.Club).Where(qualified.Contains),Day+3);
             }
         }
-        PeriodGame OfficialMatch(int stage,int home,int away)
+        PeriodGame OfficialMatch(int stage,int home,int away,OfficialViewer viewer)
         {
             int seed=unchecked(BargainingSeed+Day*7919+home*193+away*499+stage*65537);
             var g=new PeriodGame{Day=Day,Home=home,Away=away,Stage=stage,Seed=seed,Period=3};
             if(CanPlay(home,away)){
-                var keepers=new Player[2];
-                if(home==Club||away==Club)keepers[home==Club?0:1]=Players.FirstOrDefault(p=>p.Id==NextStartingGoalie&&p.Team==Club&&p.Position=="Вратарь"&&p.ReturnDay<=Day);
-                g=CreateMatch(home,away,new[]{SystemFor(home),SystemFor(away)},keepers,true,seed);g.Stage=stage;
+                bool mine=home==Club||away==Club;
+                Func<string,PeriodGame> lineup=goalieId=>{
+                    var keepers=new Player[2];
+                    if(mine)keepers[home==Club?0:1]=Players.FirstOrDefault(p=>p.Id==goalieId&&p.Team==Club&&p.Position=="Вратарь"&&p.ReturnDay<=Day);
+                    var match=CreateMatch(home,away,new[]{SystemFor(home),SystemFor(away)},keepers,true,seed);
+                    match.Stage=stage;return match;
+                };
+                g=mine && viewer!=null?viewer(lineup):lineup(NextStartingGoalie);
                 Arrive(g);while(g.NextPeriod()){}Games.Add(g);FinishPlayedMatch(g);
             }else{
                 bool homeReady=EligibleOfficial(home),awayReady=EligibleOfficial(away);

@@ -75,7 +75,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.17"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.19"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -83,11 +83,12 @@ namespace HockeyOffice
             header.Font=new Font("Segoe UI",16,FontStyle.Bold); header.ForeColor=Color.White;
             Place(bar,header,94,16,138,48);
             ActionAt(bar,"Карьера",227,18,103,(s,e)=>OpenCareerMenu()); Place(bar,club,345,24,158,32);
-            ActionAt(bar,"Следующий день",517,18,161,(s,e)=>Change(()=>{game.Advance(); return ""; }));
+            ActionAt(bar,"Следующий день",517,18,161,(s,e)=>ManualDay(this));
             finances.ForeColor=Color.White; Place(bar,finances,690,9,236,63);
             var zoomLabel=LabelAt(bar,"Масштаб",940,4,87,22); zoomLabel.ForeColor=Color.White;
             zoom.SelectedIndex=1; Place(bar,zoom,940,29,83,30);
-            var tabs=new TabControl(); Place(canvas,tabs,15,91,1010,579);
+            BuildAgenda();
+            var tabs=new TabControl(); Place(canvas,tabs,15,126,1010,549);
             var squad=new TabPage("Мой состав"); var market=new TabPage("Рынок"); var coaches=new TabPage("Тренерский штаб"); var history=new TabPage("Лента дня");
             foreach(var tab in new[]{squad,market,inbox,history,coaches,scouting,recruiting,tactics,matchTab}) { tab.BackColor=Color.White; tabs.TabPages.Add(tab); }
             InitNavigation(tabs,bar);BuildMatchDesk();BuildTraining(tabs);
@@ -505,6 +506,7 @@ namespace HockeyOffice
         void RefreshAll(string id)
         {
             refreshing=true; header.Text=game.Date.ToString("dd.MM.yyyy");
+            RefreshAgenda();
             if(lastClub!=game.Club)
             {
                 lineReply.Text="";

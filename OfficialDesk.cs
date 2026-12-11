@@ -1,0 +1,86 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    partial class Office
+    {
+        static string MatchForecast(PeriodGame m)
+        {
+            var odds=CloseGames.Forecast(m.Rates[0],m.Rates[1],m.TiedPace);
+            return string.Format("Прогноз за 60 минут    П1 {0:P0}    Х {1:P0}    П2 {2:P0}    ·    Ожидаемые шайбы {3:F2} — {4:F2}",
+                odds.HomeWin,odds.Draw,odds.AwayWin,odds.HomeGoals,odds.AwayGoals);
+        }
+        static string MatchFigures(PeriodGame m)
+        {
+            var sides=Enumerable.Range(0,2).Select(side=>{
+                var squad=m.Squad.Where(p=>p.Side==side).ToArray();
+                return Hockey.Clubs[m.TeamAt(side)]+"   ·   броски "+squad.Sum(p=>p.Shots)+"   ·   удаления "+m.Penalties[side]+
+                    "   ·   голы в большинстве "+m.PowerGoals[side]+"   ·   "+
+                    string.Join(", ",squad.Where(p=>p.Goalie&&p.Played).Select(p=>p.Name+" — сейвы "+p.Saves));
+            });
+            return string.Join("\r\n",sides);
+        }
+        string MatchLineup(PeriodGame m)
+        {
+            var blocks=Enumerable.Range(0,2).Select(side=>{
+                var rows=m.Squad.Where(p=>p.Side==side).Select(sk=>{
+                    var p=game.Players.Find(x=>x.Id==sk.Id);
+                    string unit=sk.Goalie?(sk.Played?"Стартовый вратарь":"Запасной вратарь"):sk.Defender?"Пара "+(1+sk.Order/2):"Тройка "+(1+sk.Order/3);
+                    return unit+"   ·   №"+sk.Jersey+" "+sk.Name+string.Format("   ·   усталость {0:F0}/100   ·   {1}",p.Fatigue,Career.FormNames[p.FormTier()]);
+                });
+                return Hockey.Clubs[m.TeamAt(side)]+"   ·   "+Hockey.Styles[m.Systems[side]]+"\r\n"+string.Join("\r\n",rows);
+            });
+            return string.Join("\r\n\r\n",blocks);
+        }
+        PeriodGame ViewOfficial(IWin32Window owner,Func<string,PeriodGame> lineup)
+        {
+            var match=lineup(game.NextStartingGoalie);
+            using(var f=new Form{Text=Career.StageName(match.Stage)+" · "+game.DateOf(game.Day),
+                ClientSize=new Size(900,575),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
+            using(var timer=new Timer{Interval=140}){
+                var heading=new Label{Dock=DockStyle.Top,Height=63,Padding=new Padding(8,4,0,0)};
+                var stats=new Label{Dock=DockStyle.Top,Height=61,Padding=new Padding(8,2,0,0)};
+                var panel=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(900,360),SplitterDistance=537};
+                var body=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill};
+                var ice=new IcePanel{Dock=DockStyle.Fill};
+                panel.Panel1.Controls.Add(body);panel.Panel2.Controls.Add(ice);
+                var actions=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=60,AutoScroll=true};
+                var keepers=game.Players.Where(p=>p.Team==game.Club&&p.Position=="Вратарь"&&p.ReturnDay<=game.Day).ToArray();
+                var choose=Choice(new[]{"Вратарь · выбор тренера"}.Concat(keepers.Select(p=>p.Name)).ToArray());choose.Width=176;
+                choose.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;
+                var period=new Button{Text="Смотреть период",AutoSize=true};
+                var quick=new Button{Text="Быстрый результат",AutoSize=true};
+                actions.Controls.AddRange(new Control[]{choose,period,quick});
+                f.Controls.Add(panel);f.Controls.Add(stats);f.Controls.Add(heading);f.Controls.Add(actions);
+                string forecast=MatchForecast(match);
+                Action render=()=>{
+                    bool finished=match.Period>=3;
+                    heading.Text=Hockey.Clubs[match.Home]+"   "+match.Score[0]+" : "+match.Score[1]+"   "+Hockey.Clubs[match.Visitors]+
+                        "     ·     "+(finished?match.Outcome():MatchPlayer.Clock(match.ClockSeconds))+"\r\n"+forecast;
+                    stats.Text=MatchFigures(match);ice.ShowShift(match);
+                    body.Text=match.ClockSeconds==0?MatchLineup(match):string.Join("\r\n",match.Events);
+                    if(match.ClockSeconds>0){body.SelectionStart=body.TextLength;body.ScrollToCaret();}
+                    choose.Enabled=match.ClockSeconds==0&&!timer.Enabled;
+                    period.Enabled=!finished&&!timer.Enabled;quick.Text=finished?"В клуб":"Быстрый результат";
+                };
+                choose.SelectedIndexChanged+=(s,e)=>{
+                    match=lineup(choose.SelectedIndex==0?null:keepers[choose.SelectedIndex-1].Id);forecast=MatchForecast(match);render();
+                };
+                timer.Tick+=(s,e)=>{int before=match.Period;match.Step(30);if(match.Period!=before)timer.Stop();render();};
+                period.Click+=(s,e)=>{timer.Start();render();};
+                quick.Click+=(s,e)=>{
+                    timer.Stop();if(match.Period>=3){f.Close();return;}
+                    while(match.NextPeriod()){}render();
+                };
+                f.FormClosing+=(s,e)=>{
+                    if(match.Period<3){e.Cancel=true;quick.Focus();}
+                };
+                render();f.ShowDialog(owner);
+            }
+            return match;
+        }
+    }
+}

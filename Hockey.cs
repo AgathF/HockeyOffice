@@ -216,12 +216,16 @@ namespace HockeyOffice
         }
         public void Advance()
         {
+            Advance(null);
+        }
+        internal void Advance(OfficialViewer viewer)
+        {
             var open=Games.FirstOrDefault(g=>g.Day==Day && g.Period<3);
             if(open!=null)while(open.Period<3)PlayPeriod(open);
             SubmitComputerResponses();
             TrainStyles();
             RecoverMorale();PracticeDay();
-            Day++;ReportRecoveries();ExpireStaff();PlayLeagueDay();
+            Day++;ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
             RunMarketDay();

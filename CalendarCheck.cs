@@ -5,11 +5,29 @@ namespace HockeyOffice
     {
         static void CalendarWindow()
         {
+            var urgent=Career.New(0);
+            urgent.Receive("Клуб","Предложение обмена","Тест срока",0);
+            urgent.Day=4;
+            Expect(urgent.AdvanceToEvent()!=null && urgent.Day==4,"stop before an unanswered offer expires");
+            urgent.Respond(urgent.Inbox.Last(),"Отказаться");
+            urgent.AdvanceToEvent();Expect(urgent.Day==5,"resolved offer releases event skip");
+            var training=Career.New(0);training.PracticePlan[0]=3;training.BargainingSeed=717171;
+            bool sawInjury=false;
+            for(int i=0;i<130&&!sawInjury;i++){
+                if(training.EventBeforeDay()!=null){training.Advance();continue;}
+                int count=training.Injuries.Count;
+                string reason=training.AdvanceToEvent();
+                var own=training.Injuries.Skip(count).FirstOrDefault(inj=>training.Players.Any(p=>p.Id==inj.PlayerId&&p.Team==0));
+                if(own!=null){sawInjury=true;Expect(reason!=null&&reason.Contains(own.Description),"injury interrupts event skip");}
+            }
+            Expect(sawInjury,"observed an injury in event mode");
             string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
             Func<int,string> slot=t=>Path.Combine(root,"club-"+t+".xml");
             var career=Career.New(0);career.BargainingSeed=717171;
             while(career.Day<34)career.Advance();Saves.Write(career,slot(0));
+            Expect(career.AdvanceToEvent()!=null && career.Day==34,"event stops on eve of debut");
+            var baseline=Saves.Read(slot(0));
             using(var form=new Office(slot)){
                 form.Opacity=0;form.ShowInTaskbar=false;form.Show();Application.DoEvents();
                 var tabs=Children(form).OfType<TabControl>().Single();tabs.SelectedTab=tabs.TabPages.Cast<TabPage>().Single(p=>p.Text=="Матч-центр");
@@ -22,19 +40,51 @@ namespace HockeyOffice
                         Expect(schedule.Items.Count==68,"club season schedule");
                         var roster=Children(dialog).OfType<ComboBox>().Single(b=>b.Items.Contains("Выбор тренера"));roster.SelectedIndex=roster.Items.Count-1;
                         string selected=roster.Text;
-                        Children(dialog).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
+                        baseline.NextStartingGoalie=baseline.Players.Single(p=>p.Team==0&&p.Name==selected).Id;
+                        baseline.Advance();
+                        bool watched=false;
+                        using(var matchTimer=new System.Windows.Forms.Timer{Interval=100}){
+                            matchTimer.Tick+=(a,b)=>{
+                                var live=dialog.OwnedForms.FirstOrDefault();if(live==null)return;
+                                var buttons=Children(live).OfType<Button>().ToArray();
+                                if(!watched){buttons.Single(x=>x.Text=="Смотреть период").PerformClick();watched=true;return;}
+                                if(!buttons.Single(x=>x.Text=="Смотреть период").Enabled)return;
+                                matchTimer.Stop();buttons.Single(x=>x.Text=="Быстрый результат").PerformClick();
+                                buttons.Single(x=>x.Text=="В клуб").PerformClick();
+                            };
+                            matchTimer.Start();Children(dialog).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
+                        }
                         var loaded=Saves.Read(slot(0));var games=loaded.Games.Where(m=>m.Stage!=0).ToArray();
                         Expect(loaded.Day==35&&games.Length==6&&loaded.Standings().Sum(r=>r.Played)==12,"opening day committed by desktop control");
                         var mine=games.Single(m=>m.Home==0);Expect(mine.Squad.First(p=>p.Side==0&&p.Goalie).Name==selected,"chosen starting goalie");
                         Expect(mine.Squad.Any(p=>p.Played&&loaded.Players.Single(x=>x.Id==p.Id).Fatigue>0),"league fatigue");
+                        Expect(watched && loaded.OfficialSheets.Zip(baseline.OfficialSheets,(a,b)=>a.SequenceEqual(b)).All(b=>b),"period and quick produce identical signed sheets");
+                        Expect(loaded.Players.Zip(baseline.Players,(a,b)=>a.Fatigue==b.Fatigue && a.Rhythm==b.Rhythm).All(b=>b),"same match load once");
                         panels.SelectedIndex=1;Expect(panels.SelectedTab.Controls.OfType<ListView>().Single().Items.Count==22,"standings visible");
+                        panels.SelectedIndex=0;
+                        var filter=panels.TabPages[0].Controls.OfType<ComboBox>().Single();filter.SelectedIndex=0;
+                        Expect(schedule.Items.Count==748,"whole league calendar");
+                        schedule.Items.Cast<ListViewItem>().First(x=>x.Name=="37").Selected=true;
+                        var picker=Children(dialog).OfType<DateTimePicker>().Single();
+                        Expect(picker.Value.Date==Fixture.Start.AddDays(37),"future fixture sets skip date");
+                        using(var wait=new System.Windows.Forms.Timer{Interval=90}){
+                            wait.Tick+=(a,b)=>{
+                                var progress=dialog.OwnedForms.FirstOrDefault();if(progress==null)return;
+                                var finish=Children(progress).OfType<Button>().FirstOrDefault(x=>x.Text=="Вернуться в клуб");
+                                if(finish!=null){wait.Stop();finish.PerformClick();}
+                            };
+                            wait.Start();Children(dialog).OfType<Button>().Single(b=>b.Text=="Симулировать до даты").PerformClick();
+                        }
+                        baseline.Advance();baseline.Advance();loaded=Saves.Read(slot(0));
+                        Expect(loaded.Day==37 && loaded.OfficialSheets.Count==baseline.OfficialSheets.Count &&
+                            loaded.OfficialSheets.Zip(baseline.OfficialSheets,(a,b)=>a.SequenceEqual(b)).All(b=>b),"inclusive skip exactly matches daily simulation after reload");
                     }catch(Exception ex){error=ex;}finally{dialog.Close();}
                 };timer.Start();
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Календарь и таблица").PerformClick();
                 timer.Dispose();if(error!=null)throw error;
                 // The ordinary office day button must update the same career as the calendar.
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
-                var next=Saves.Read(slot(0));Expect(next.Day==36&&next.Games.Count(g=>g.Stage==1)==Fixture.Regular.Count(x=>x.Day<=36),"second day through main office");
+                var next=Saves.Read(slot(0));Expect(next.Day==38&&next.Games.Count(g=>g.Stage==1)==Fixture.Regular.Count(x=>x.Day<=38),"next day through main office");
                 var newPhoto=next.Players.First(p=>p.Id.StartsWith("sim1")&&File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Portraits",p.Id+".jpg")));
                 using(var picture=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Portraits",newPhoto.Id+".jpg")))Expect(picture.Width>=80,"new portrait");
             }
