@@ -99,6 +99,10 @@ namespace HockeyOffice
         public string Respond(ClubMessage m,string choice)
         {
             if(m==null || !Inbox.Contains(m) || !string.IsNullOrEmpty(m.Resolution))return "";
+            if(m.Subject=="Взаимопонимание в звене" && choice=="Совместная тренировка" && Players.Any(p=>p.Id==m.PlayerId&&p.Team==Club) && Players.Any(p=>p.Id==m.OfferedId&&p.Team==Club)){
+                NoteBond(Bond(m.PlayerId,m.OfferedId,true),3,"Партнёры вместе отработали розыгрыш");Resolve(m,choice);return choice;
+            }
+            if(m.Subject==Grievance)return ReplyComplaint(m,choice);
             if(m.Subject=="Предложение обмена"){
                 if(choice=="Принять обмен")return CompleteSwap(m);
                 if(choice!="Отказаться")return "";
@@ -202,7 +206,7 @@ namespace HockeyOffice
             SwapTalks.RemoveAll(t=>t.PlayerId.Split('/').Any(id=>id==get.Id||id==give.Id));
             int seller=get.Team;MovePlayer(get,Club);MovePlayer(give,seller);
             foreach(var p in new[]{get,give}){
-                p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustCoach=p.TrustOwner=50;
+                EndPlayerCommitments(p);p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustCoach=p.TrustOwner=50;
                 p.ReviewFrom=Day;p.RoleReview=null;
             }
             Talks.RemoveAll(t=>t.PlayerId==get.Id || t.PlayerId==give.Id);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -120,6 +120,7 @@ namespace HockeyOffice
                     double chance=DeliveryChance(player,to,Length(x-player.X,y-player.Y),risk,box<0?0:box==own?-1:1);
                     int wall=0;
                     if(DetailedActions)ConsiderBank(player,to,x,y,opponents,box<0?0:box==own?-1:1,ref chance,ref risk,ref cut,out wall);
+                    chance=Limit(chance+player.PassAdjustment(to),.08,.98);
                     double weight=Math.Pow(chance,4)*(to.Defender?.78:1.2)*(.6+Forward(own,x)/55)*Math.Max(.45,to.Release/78);
                     total+=weight;if(rng.NextDouble()*total>=weight)continue;
                     bankWall=wall;passTo=to;passCut=cut;passChance=chance;chosenRisk=risk;aimX=x;aimY=y;

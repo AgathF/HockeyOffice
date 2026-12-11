@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -63,7 +63,7 @@ namespace HockeyOffice
                     if(ResolveShot(rng,t+5,sideOnPuck,shooter,goalie,Math.Min(.60,Rates[sideOnPuck]/20),out location,units[1-sideOnPuck])){
                         shooter.Goals++;goalie.Against++;Score[sideOnPuck]++;
                         var helpers=CreditPasses(Spatial?skaters[sideOnPuck]:units[sideOnPuck],shooter);
-                        if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;InBox=null;}
+                        if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;ReleasePenalty(t+5);}
                         if(box==sideOnPuck)ShortGoals[sideOnPuck]++;
                         Event(t+5,Club(sideOnPuck)+" · решающая шайба · "+shooter.Name+(helpers.Length>0?" ("+helpers+")":"")+location);
                         if(Spatial)AfterSpatialShot(rng,sideOnPuck,true,goalie,t+5);

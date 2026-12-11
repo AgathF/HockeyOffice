@@ -57,6 +57,7 @@ namespace HockeyOffice
         }
         void PracticeDay()
         {
+            PruneMentors();
             var random=new Random(unchecked(BargainingSeed+Day*7919+167));
             foreach(int team in Hockey.Teams){
                 var match=Games.FirstOrDefault(g=>g.Day==Day&&(g.Home==team||g.Visitors==team));
@@ -78,7 +79,7 @@ namespace HockeyOffice
                     p.Rhythm=Math.Max(0,Math.Min(100,p.Rhythm+(target-p.Rhythm)*(load==3?.07:.05)));
                     if(p.Fatigue>65)p.Morale=Math.Max(0,p.Morale-.65*MoraleLossFactor(team));
                     if(load==0)continue;
-                    p.PracticeProgress+=new[]{0,.4,1,1.65}[load]*(1+GroupEffect(coach,p,Date.Year)*.009);
+                    p.PracticeProgress+=new[]{0,.4,1,1.65}[load]*(1+GroupEffect(coach,p,Date.Year)*.009)*MentorPractice(p);
                     if(p.PracticeProgress>=24){
                         p.PracticeProgress-=24;
                         if(p.Overall<p.Ceiling){

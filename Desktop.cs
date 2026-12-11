@@ -20,6 +20,16 @@ namespace HockeyOffice
         readonly TextBox reply=new TextBox();
         readonly LinkLabel journal=new LinkLabel(),letterBody=new LinkLabel();
         readonly Button send=new Button();
+        readonly ComboBox mailCategory=Choice(new[]{"Все обращения","Трансферы","Запросы тренера","Запросы игроков","Сообщения игроков","Службы клуба"});
+        static int MailCategory(ClubMessage m){
+            switch(m.Subject){
+                case "Предложение обмена":case "Ответ по предложению":case "Решение по контракту":case "Переговоры завершены":case "Конкуренция за игрока":return 1;
+                case "Запрос на усиление":case "План на сборы":case "Ответ по игровой системе":return 2;
+                case "Обещанная роль":case "Разговор о работе с тренером":case "После подписания":return 3;
+                case "Итог разговора":case "Взаимопонимание в звене":return 4;
+                default:return 5;
+            }
+        }
         readonly ListView roster=new SortableTable(), letters=new SortableTable();
         readonly ComboBox positionFilter=Choice(new[]{"Все амплуа","Нападающий","Защитник","Вратарь"});
         readonly Label rosterCard=new Label(), rosterNote=new Label();
@@ -76,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.25"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.26"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -123,7 +133,8 @@ namespace HockeyOffice
             });
             players.View=View.Details; players.FullRowSelect=true; players.MultiSelect=false; players.HideSelection=false;
             BuildMarket(market,tabs);
-            var coachTitle=LabelAt(coaches,"Работа со штабом",22,23,470,44); Title(coachTitle,17);
+            ActionAt(coaches,"Раздевалка",344,25,178,(s,e)=>OpenRoom());
+            var coachTitle=LabelAt(coaches,"Работа со штабом",22,23,300,44); Title(coachTitle,17);
             ActionAt(coaches,"Обсудить кандидата",745,25,229,(s,e)=>ConsultHead());
             ActionAt(coaches,"Досье тренера",540,25,190,(s,e)=>OpenCoachCard(game.HeadCard(game.Club)));
             Place(coaches,staff,23,81,925,225); Place(coaches,style,23,320,205,30);
@@ -138,7 +149,8 @@ namespace HockeyOffice
             newsDay.SelectedIndexChanged+=(s,e)=>{if(!refreshing) ShowNews();};
             letters.View=View.Details; letters.FullRowSelect=true; letters.HideSelection=false; letters.MultiSelect=false;
             letters.Columns.Add("Дата",65); letters.Columns.Add("Отправитель",183); letters.Columns.Add("Тема",183); letters.Columns.Add("Статус",100);
-            Place(inbox,letters,15,20,546,436); PlaceLinkedText(inbox,letterBody,568,24,408,265);
+            Place(inbox,mailCategory,15,17,300,30);mailCategory.SelectedIndexChanged+=(s,e)=>{if(!refreshing)RefreshAll(null);};
+            Place(inbox,letters,15,53,546,403); PlaceLinkedText(inbox,letterBody,568,24,408,265);
             answer=ActionAt(inbox,"Принять к сведению",580,344,202,(s,e)=>{
                 var msg=SelectedLetter;
                 if(msg!=null) Change(()=>game.Respond(msg,msg.Subject=="Предложение обмена"?"Принять обмен":response.Visible?response.Text:AnswerFor(msg)));
@@ -245,7 +257,7 @@ namespace HockeyOffice
                         lastScale=scale;
                     }
                     foreach(var pair in designBounds){
-                        var b=pair.Value;
+                        var b=UserBounds(pair.Key,pair.Value);
                         pair.Key.SetBounds((int)Math.Round(b.X*sx),(int)Math.Round(b.Y*sy),
                             (int)Math.Round(b.Width*sx),(int)Math.Round(b.Height*sy));
                     }
@@ -443,6 +455,7 @@ namespace HockeyOffice
         ClubMessage SelectedLetter {get {return letters.SelectedItems.Count==0?null:(ClubMessage)letters.SelectedItems[0].Tag;}}
         static string AnswerFor(ClubMessage m)
         {
+            if(m.Subject=="Взаимопонимание в звене")return "Совместная тренировка";
             if(m.Subject=="После подписания")return "Подтверждаю роль";
             if(m.Subject=="Запрос на усиление")return "Принято в работу";
             return "Принято к сведению";
@@ -454,11 +467,11 @@ namespace HockeyOffice
             answer.Enabled=m!=null && string.IsNullOrEmpty(m.Resolution);
             bool trade=m!=null && answer.Enabled && m.Subject=="Предложение обмена";
             decline.Visible=trade;
-            bool choice=m!=null && answer.Enabled && m.Subject=="Обещанная роль";
+            bool choice=m!=null && answer.Enabled && (m.Subject=="Обещанная роль"||m.Subject=="Разговор о работе с тренером");
             response.Visible=choice;
             if(choice){
                 response.Items.Clear();
-                response.Items.AddRange(new[]{"Обсудить с тренером","Поддержать выбор тренера"});
+                response.Items.AddRange(m.Subject=="Разговор о работе с тренером"?new[]{"Согласовать пробу на три матча","Поддержать решение штаба"}:new[]{"Обсудить с тренером","Поддержать выбор тренера"});
                 response.SelectedIndex=0;
             }
             answer.Text=trade?"Принять обмен":choice?"Ответить":m==null?"Принять к сведению":AnswerFor(m);
@@ -543,7 +556,7 @@ namespace HockeyOffice
             var hires=game.StaffDeals.Where(d=>d.Club==game.Club&&d.Role>0).OrderBy(d=>d.Role).ToArray();
             if(hires.Length>0)staffRoles.Text+="\r\nКонтракты: "+string.Join(" · ",hires.Select(d=>StaffCandidate.Roles[d.Role]+" — "+d.Name));
             var selectedMessage=SelectedLetter; letters.BeginUpdate(); letters.Items.Clear();
-            foreach(var m in game.Inbox.AsEnumerable().Reverse())
+            foreach(var m in game.Inbox.AsEnumerable().Reverse().Where(x=>mailCategory.SelectedIndex<=0||MailCategory(x)==mailCategory.SelectedIndex))
             {
                 var date=game.Date.AddDays(m.Day-game.Day);
                 var item=new ListViewItem(new[]{date.ToString("dd.MM"),m.Sender,m.Subject,string.IsNullOrEmpty(m.Resolution)?"Открыто":"Отвечено"});
@@ -563,7 +576,7 @@ namespace HockeyOffice
             lastDay=game.Day; lastClub=game.Club;
             refreshing=false;
             if(Selected==null||Selected.Id!=id)Defaults();
-            ShowRosterCard(); ShowLetter(); ShowNews(); Details(); ShowScout(); RefreshShortlist();ShowPractice();
+            ShowRosterCard(); ShowLetter(); ShowNews(); Details(); ShowScout(); RefreshShortlist();ShowPractice();ApplyOfficeTools();
         }
         void FillMarket(string id)
         {

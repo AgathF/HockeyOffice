@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -40,7 +40,7 @@ namespace HockeyOffice
             var match=lineup(game.NextStartingGoalie);
             using(var f=new Form{Text=Career.StageName(match.Stage)+" · "+game.DateOf(game.Day),
                 ClientSize=new Size(1080,640),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
-            using(var timer=new Timer{Interval=160}){
+            using(var timer=new Timer{Interval=200}){
                 var heading=new Label{Dock=DockStyle.Top,Height=63,Padding=new Padding(8,4,0,0)};
                 var stats=new Label{Dock=DockStyle.Top,Height=61,Padding=new Padding(8,2,0,0)};
                 var panel=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1080,360),SplitterDistance=380};
@@ -54,7 +54,8 @@ namespace HockeyOffice
                 var period=new Button{Text="Смотреть период",AutoSize=true};
                 var quick=new Button{Text="Быстрый результат",AutoSize=true};
                 var shotView=Choice(new[]{"События","Голы и моменты","Броски по зонам","Действия игроков"});
-                actions.Controls.AddRange(new Control[]{choose,period,quick,shotView});
+                var speed=Choice(MatchSpeeds);speed.Width=78;speed.SelectedIndex=2;speed.SelectedIndexChanged+=(s,e)=>timer.Interval=MatchIntervals[speed.SelectedIndex];
+                actions.Controls.AddRange(new Control[]{choose,period,quick,shotView,speed});
                 f.Controls.Add(panel);f.Controls.Add(stats);f.Controls.Add(heading);f.Controls.Add(actions);
                 string forecast=MatchForecast(match);
                 Action render=()=>{
@@ -80,7 +81,7 @@ namespace HockeyOffice
                 f.FormClosing+=(s,e)=>{
                     if(match.Period<3){e.Cancel=true;quick.Focus();}
                 };
-                render();f.ShowDialog(owner);
+                render();MatchPageSettings(f,actions,ice,panel,"official",timer,render);f.ShowDialog(owner);
             }
             return match;
         }

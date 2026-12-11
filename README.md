@@ -1,6 +1,16 @@
-﻿# Клубный офис · версия 0.25
+﻿# Клубный офис · версия 0.26
 
 Распакуйте архив целиком и запустите HockeyOffice.exe. Папка Portraits содержит портреты для просмотра без интернета.
+
+## Изменения 0.26
+
+Рынок штаба включает 4 свободных главных тренеров, 32 тренеров НХЛ, 30 тренеров ВХЛ и 6 наставников клубов Швейцарии, Германии и Финляндии. Выберите категорию сверху и откройте досье. Клубы и опыт относятся к старту 1 августа 2026 года. Оклады, компенсации, спортивные оценки и решение агента об интересе к переезду — параметры симуляции. Стартовый иностранный контракт требует выплат клубу и надбавки к окладу. Интерес агента определяется на 90 дней с учётом лиги и последних официальных результатов команды до начала этого периода. Повторный запрос с той же датой сохраняет ответ.
+
+В «Тренерском штабе» появилась «Раздевалка». После сыгранного матча обновляются отношения партнёров по фактическим передачам и совместным сменам. Поддержка тренера зависит от игрового времени и роли. Отношения меняют вероятность паса, выбор состава и исполнение системы. При нехватке льда игрок может попросить встречи. Пробу на три матча штаб оценивает по достаточному времени минимум в двух играх. Травмы приостанавливают отсчёт. У игрока может быть наставник старше минимум на восемь лет. Совместные тренировки развивают отношения и ускоряют прогресс. Для новых карьер и старых сохранений история начинается с нейтрального значения.
+
+Во входящих есть фильтр по трансферам, запросам тренера и игроков, сообщениям игроков и клубным службам. В матчах карточки обеих команд расположены над доской. Штрафной бокс показывает игрока и время до окончания удаления. Таймер очищается при окончании срока или досрочном освобождении. В повторе показывается состояние в выбранный момент. Скорости просмотра — ×5, ×10, ×25 и ×100.
+
+Esc в матче открывает настройки страницы с кнопками изменения размеров, порядка и видимости блоков и кнопок. В клубном офисе Esc открывает меню карьеры, откуда доступны настройки активной вкладки. Сброс восстанавливает исходное расположение. Настройки сохраняются в карьере.
 
 ## Изменения 0.25
 
@@ -388,7 +398,7 @@ Hockey.cs содержит игровое ядро и сохранения. Desk
 ```powershell
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $sources = (Get-ChildItem *.cs | Where-Object { $_.Name -notlike '*Check.cs' }).Name
-$resources = 'Calendar.csv LeaguePlayers.csv LeagueClubs.csv PlayerEvidence.csv SeasonReview.csv ScoringLeaders.csv TeamCalibration.csv LeagueScores_2026-12-06.csv MatchSheets.csv Matches_2026-27.csv MarketLines.csv MarketValidation.csv ArchivePlayers.csv GoalieHistory.csv CupWinners.csv PreviousRegular.csv CoachEvidence.csv' -split ' ' | ForEach-Object { '/resource:' + $_ }
+$resources = 'Calendar.csv LeaguePlayers.csv LeagueClubs.csv PlayerEvidence.csv SeasonReview.csv ScoringLeaders.csv TeamCalibration.csv LeagueScores_2026-12-06.csv MatchSheets.csv Matches_2026-27.csv MarketLines.csv MarketValidation.csv ArchivePlayers.csv GoalieHistory.csv CupWinners.csv PreviousRegular.csv CoachEvidence.csv OutsideCoaches.csv' -split ' ' | ForEach-Object { '/resource:' + $_ }
 & $compiler /nologo /codepage:65001 /target:winexe /main:HockeyOffice.Program /win32manifest:HockeyOffice.manifest /out:HockeyOffice.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll @sources @resources
 ```
 

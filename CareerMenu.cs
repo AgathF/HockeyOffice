@@ -41,8 +41,8 @@ namespace HockeyOffice
         {
             game=next;activeSave=path;refreshing=true;club.SelectedIndex=game.Club;
             lastClub=lastDay=-1;refreshing=false;
-            homeClub.SelectedIndex=game.Club;awayClub.SelectedIndex=Hockey.DefaultOpponent(game.Club);ResetVisits();RefreshAll(null);Defaults();Details();
-            Text="Клубный офис 0.25 · "+SlotName(game);
+            homeClub.SelectedIndex=game.Club;awayClub.SelectedIndex=Hockey.DefaultOpponent(game.Club);ResetVisits();ScaleWorkspace();RefreshAll(null);Defaults();Details();
+            Text="Клубный офис 0.26 · "+SlotName(game);
         }
         internal void StartCareer(int team,string name)
         {
@@ -87,6 +87,8 @@ namespace HockeyOffice
                 bottom.Controls.Add(title);bottom.Controls.Add(save);bottom.Controls.Add(copy);bottom.Controls.Add(load);bottom.SetFlowBreak(load,true);
                 bottom.Controls.Add(new Label{Text="Клуб новой карьеры",AutoSize=true,Margin=new Padding(3,7,3,3)});
                 bottom.Controls.Add(team);bottom.Controls.Add(start);
+                var settings=new Button{Text="Настройки страницы",AutoSize=true};bottom.Controls.Add(settings);
+                settings.Click+=(s,e)=>{var tab=pages.SelectedTab;ConfigurePage(dialog,TabKey(tab),PageButtons(tab),()=>{ScaleWorkspace();ApplyOfficeTools();},false);};
                 Action<string> render=select=>{
                     current.Text="Открыта: "+SlotName(game)+" · "+game.DateOf(game.Day);
                     var previous=previousSave==null?new string[0]:Enumerable.Range(0,2).Select(previousSave).Where(File.Exists).ToArray();
@@ -114,7 +116,7 @@ namespace HockeyOffice
                 Action<Action> attempt=action=>{try{action();}catch(Exception ex){MessageBox.Show(dialog,ex.Message,"Операция с сохранением");}};
                 save.Click+=(s,e)=>attempt(()=>{
                     if(!string.IsNullOrWhiteSpace(title.Text))game.CareerName=title.Text.Trim();
-                    Saves.Write(game,activeSave);Text="Клубный офис 0.25 · "+SlotName(game);render(activeSave);
+                    Saves.Write(game,activeSave);Text="Клубный офис 0.26 · "+SlotName(game);render(activeSave);
                 });
                 copy.Click+=(s,e)=>attempt(()=>{
                     if(list.SelectedItems.Count==0)return;

@@ -22,7 +22,7 @@ namespace HockeyOffice
                     role==0?16:4+(skill-75)/3,team==0||team==3?0:1);
                 if(role==0)specialist.Profile=Hockey.StartingStyle[team]==0?0:1;
                 specialist.Native=team;return specialist;
-            }))).ToArray();
+            }))).Concat(OutsideMarket.Rows.Select(OutsideMarket.Candidate)).ToArray();
         internal void PrepareStaffMarket()
         {
             int first=StaffMarketReady?Math.Max(4,StaffClubs):0;
@@ -45,9 +45,9 @@ namespace HockeyOffice
             if(fee<(int)Math.Ceiling(asking*.84))return Hockey.Clubs[seller]+" отклоняет предложение. Встречная цена "+Math.Max((int)Math.Ceiling(asking*.84),asking-(int)Math.Ceiling(fee*.1))+" млн ₽.";
             if(salary<p.Price)return p.Name+" согласует переход за "+p.Price+" млн ₽ в год.";
             if((long)fee+salary>Cash[Club])return "Клубу не хватает средств на компенсацию и контракт.";
-            StaffDeals.Remove(deal);SetStaffValue(p.Role,seller,70);
+            EndStaffContract(deal);SetStaffValue(p.Role,seller,70);
             var old=StaffDeals.FirstOrDefault(d=>d.Club==Club&&d.Role==p.Role);
-            if(old!=null)StaffDeals.Remove(old);
+            if(old!=null)EndStaffContract(old);
             Cash[Club]-=fee+salary;Cash[seller]+=fee;
             StaffDeals.Add(new StaffContract{Name=p.Name,Role=p.Role,Club=Club,Previous=70,Until=Day+365,Salary=salary});
             SetStaffValue(p.Role,Club,p.Skill);

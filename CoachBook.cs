@@ -16,7 +16,7 @@ namespace HockeyOffice
         internal const int Baseline=75;
         internal const string SeasonSource="https://www.sport-express.net/hockey/L/khl/2025-2026/trainers/";
         static readonly Dictionary<string,CoachCard> Cards=LeagueData.ReadRows("CoachEvidence.csv")
-            .Select(r=>new CoachCard(r)).ToDictionary(c=>c.Name,StringComparer.Ordinal);
+            .Concat(OutsideMarket.Rows.Select(OutsideMarket.CardRow)).Select(r=>new CoachCard(r)).ToDictionary(c=>c.Name,StringComparer.Ordinal);
 
         CoachCard(string[] r)
         {

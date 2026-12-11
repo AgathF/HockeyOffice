@@ -140,7 +140,7 @@ namespace HockeyOffice
     {
         public int Day;
         public string Sender, Subject, Body, Resolution;
-        public string PlayerId, OfferedId;
+        public string PlayerId, OfferedId, CoachAtIssue;
     }
 
     public partial class Career

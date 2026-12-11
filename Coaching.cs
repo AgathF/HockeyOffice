@@ -67,7 +67,9 @@ namespace HockeyOffice
         double SelectionBase(Player p,int team,int style,CoachCard coach)
         {
             double preferred=team==Club && p.Id==CoachPick && Day<CoachPickUntil?10:0;
-            return .50*CoachScore(p,team,style)+.055*(p.Morale-50)+RecentSelection(p,team)+preferred+.08*GroupEffect(coach,p,Date.Year)+70*(p.Efficiency()-1);
+            var relationship=Bond(p.Id,CoachKey(HeadName(team)));
+            if(relationship!=null && relationship.ReviewGames>0)preferred+=6;
+            return .06*BondLevel(relationship)+.50*CoachScore(p,team,style)+.055*(p.Morale-50)+RecentSelection(p,team)+preferred+.08*GroupEffect(coach,p,Date.Year)+70*(p.Efficiency()-1);
         }
         Player[] RankUnit(int team,string position,int style,int count)
         {

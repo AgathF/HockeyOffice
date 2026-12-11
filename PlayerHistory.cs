@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -95,12 +95,12 @@ namespace HockeyOffice
             using(var timer=new System.Windows.Forms.Timer{Interval=200}){
                 var top=new Label{Dock=DockStyle.Top,Height=110,Padding=new Padding(8)};
                 var events=new MatchReportBox();
-                var rink=new MatchIceView(game){Dock=DockStyle.Right,Width=570};
-                dialog.ClientSizeChanged+=(s,e)=>rink.Width=(int)(dialog.ClientSize.Width*.57);
+                var split=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1000,360),SplitterDistance=400};
+                var rink=new MatchIceView(game){Dock=DockStyle.Fill};split.Panel1.Controls.Add(events);split.Panel2.Controls.Add(rink);
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=80,Padding=new Padding(4)};
                 var next=new Button{AutoSize=true};
                 var finish=new Button{AutoSize=true,Text="До перерыва"};
-                var speed=Choice(new[]{"×5","×25","×100"});speed.Width=78;speed.SelectedIndex=1;
+                var speed=Choice(MatchSpeeds);speed.Width=78;speed.SelectedIndex=2;
                 var archive=new ComboBox{Width=260,DropDownStyle=ComboBoxStyle.DropDownList};
                 var archiveGames=new[]{match}.Concat(game.Games.Where(g=>!test&&g!=match).OrderByDescending(g=>g.Day)).ToList();
                 foreach(var g in archiveGames)archive.Items.Add(game.DateOf(g.Day)+" · "+Hockey.Clubs[g.Home]+" — "+Hockey.Clubs[g.Visitors]);
@@ -136,7 +136,7 @@ namespace HockeyOffice
                     render();
                 };
                 timer.Tick+=(s,e)=>tick(5);
-                speed.SelectedIndexChanged+=(s,e)=>timer.Interval=speed.SelectedIndex==0?1000:speed.SelectedIndex==2?50:200;
+                speed.SelectedIndexChanged+=(s,e)=>timer.Interval=MatchIntervals[speed.SelectedIndex];
                 view.SelectedIndexChanged+=(s,e)=>render();
                 archive.SelectedIndexChanged+=(s,e)=>{timer.Stop();save();render();};
                 next.Click+=(s,e)=>{
@@ -148,8 +148,8 @@ namespace HockeyOffice
                 toEnd.Click+=(s,e)=>{timer.Stop();while(match.Period<3)match.NextPeriod();archive.SelectedIndex=archiveGames.IndexOf(match);render();};
                 repeat.Click+=(s,e)=>{timer.Stop();match=fresh();archiveGames.Add(match);archive.Items.Add("Тест "+archiveGames.Count+" · "+Hockey.Clubs[match.Home]+" — "+Hockey.Clubs[match.Visitors]);archive.SelectedIndex=archiveGames.Count-1;render();};
                 dialog.FormClosing+=(s,e)=>{timer.Stop();save();if(dirty)e.Cancel=true;};
-                dialog.Controls.Add(events);dialog.Controls.Add(rink);dialog.Controls.Add(top);dialog.Controls.Add(bar);
-                render();dialog.ShowDialog(this);RefreshAll(null);
+                dialog.Controls.Add(split);dialog.Controls.Add(top);dialog.Controls.Add(bar);
+                render();MatchPageSettings(dialog,bar,rink,split,test?"test":"career-match",timer,render);dialog.ShowDialog(this);RefreshAll(null);
             }
         }
     }

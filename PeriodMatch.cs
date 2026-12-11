@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -72,7 +72,7 @@ namespace HockeyOffice
                     int side=random.Next(2);
                     var onIce=bench==null?skaters[side]:bench[side].OnIce(t,Score[side]-Score[1-side],0,null);
                     var penalized=Pick(random,onIce,p=>Math.Max(10,110-p.Discipline));
-                    InBox=penalized.Id;PenaltyEnd=t+120;Penalties[side]++;penalized.Minutes+=2;
+                    InBox=penalized.Id;PenaltyEnd=t+120;BoxVisits.Add(new PenaltyVisit{Player=penalized.Id,Side=side,Start=t,Released=t+120});Penalties[side]++;penalized.Minutes+=2;
                     if(LiveModel)Possession(-1);
                     Event(t,Club(side)+" · удаление на 2 минуты · "+penalized.Name);
                 }
@@ -135,7 +135,7 @@ namespace HockeyOffice
                             var second=Pick(random,passers,p=>p.PassSkill);second.Assists++;helpers+=", "+second.Name;
                         }
                     }
-                    if(pp){PowerGoals[side]++;InBox=null;}
+                    if(pp){PowerGoals[side]++;ReleasePenalty(t+5);}
                     if(pk)ShortGoals[side]++;
                     Event(Spatial?t+5:t,Score[0]+":"+Score[1]+"   "+Club(side)+" · "+shooter.Name+
                         (helpers==""?"":" ("+helpers+")")+location+(pp?" · большинство":pk?" · меньшинство":" · равные составы"));
@@ -198,6 +198,7 @@ namespace HockeyOffice
             }
             match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;match.TiedPace=Calibration.TiedPace;
             match.Rates=new[]{Calibration.Goals(sides[0],sides[1],homeIce?1:0),Calibration.Goals(sides[1],sides[0],homeIce?-1:0)};
+            SnapshotRelationships(match);
             match.BalanceShotOpportunities();
             return match;
         }
@@ -225,7 +226,7 @@ namespace HockeyOffice
                     int team=match.TeamAt(skater.Side);
                     if(player!=null && player.Team==team && !player.AppearanceDays.Contains(match.Day))player.AppearanceDays.Add(match.Day);
                 }
-                if(match.BenchVersion>0){MatchMood(match);MatchLoad(match);}
+                if(match.BenchVersion>0){MatchMood(match);ReviewDressingRoom(match);MatchLoad(match);}
                 if(match.MedicalReview)ReviewInjuries(match);
                 Log((match.Stage==0?"Контрольный матч":match.Stage==1?"КХЛ":"Кубок Гагарина")+" · "+Hockey.Clubs[match.Home]+" "+match.Score[0]+":"+match.Score[1]+" "+Hockey.Clubs[match.Visitors]);
         }

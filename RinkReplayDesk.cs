@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -16,6 +16,7 @@ namespace HockeyOffice
         internal RinkBoard(){DoubleBuffered=true;ResizeRedraw=true;BackColor=Color.White;}
         protected override void OnPaint(PaintEventArgs e){
             base.OnPaint(e);if(Game!=null && Game.FrameCount>0)Draw(e.Graphics,ClientRectangle,Game,Frame,Mode);
+            else if(Game!=null)TextRenderer.DrawText(e.Graphics,"Доска начнёт показывать движение после вбрасывания",Font,ClientRectangle,Color.SlateGray,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak);
         }
         static void Label(Graphics g,string value,float size,float x,float y,Color color,FontStyle style){
             using(var font=new Font("Segoe UI",size,style,GraphicsUnit.Pixel))
@@ -24,10 +25,10 @@ namespace HockeyOffice
         internal static void Draw(Graphics g,Rectangle bounds,PeriodGame m,int frame,int mode){
             var state=g.Save();
             g.TranslateTransform(bounds.Left,bounds.Top);
-            float scale=Math.Min(bounds.Width/680f,bounds.Height/400f);
-            g.TranslateTransform((bounds.Width-680*scale)/2,(bounds.Height-400*scale)/2);
+            float scale=Math.Min(bounds.Width/680f,bounds.Height/450f);
+            g.TranslateTransform((bounds.Width-680*scale)/2,(bounds.Height-450*scale)/2);
             g.ScaleTransform(scale,scale);g.SmoothingMode=SmoothingMode.AntiAlias;
-            using(var bg=new SolidBrush(Color.FromArgb(248,250,251)))g.FillRectangle(bg,0,0,680,400);
+            using(var bg=new SolidBrush(Color.FromArgb(248,250,251)))g.FillRectangle(bg,0,0,680,450);
             int second=5*(frame+1);
             var shot=m.ShotLog.LastOrDefault(s=>s.Second==second);
             Label(g,Views[mode],21,16,6,Ink,FontStyle.Bold);
@@ -90,6 +91,28 @@ namespace HockeyOffice
             g.FillEllipse(Brushes.White,puck.X-5,puck.Y-5,10,10);g.FillEllipse(Brushes.Black,puck.X-3,puck.Y-3,6,6);
             Label(g,shot==null?m.PassCaption(frame):m.Squad.First(p=>p.Id==shot.Shooter).Name+" · "+(shot.Goal?"ГОЛ":shot.Frozen?"Вратарь зафиксировал шайбу":"Сейв")+" · шанс гола "+shot.Chance.ToString("P0"),15,17,354,Ink,FontStyle.Regular);
             if(mode==0)Label(g,"Номер — игрок на льду · чёрная точка — шайба",13,18,376,Ink,FontStyle.Regular);
+            for(int side=0;side<2;side++){
+                int x=side==0?16:345;
+                g.FillRectangle(Brushes.AliceBlue,x,401,318,40);g.DrawRectangle(Pens.LightSlateGray,x,401,318,40);
+                var visit=m.BoxAt(side,second);
+                string name=visit==null?"Свободно":m.Squad.Where(p=>p.Id==visit.Player).Select(p=>"№"+p.Jersey+" "+p.Name.Split(' ').Last()).FirstOrDefault();
+                Label(g,"Штрафной бокс · "+Hockey.Clubs[m.TeamAt(side)],12,x+6,403,Ink,FontStyle.Regular);
+                if(visit!=null){
+                    var player=m.Squad.First(p=>p.Id==visit.Player);
+                    float bx=x+292,by=421;
+                    if(second-visit.Start<=5 && visit.Start>=5){
+                        int slot=m.Squad.IndexOf(player),previous=visit.Start/5-1;
+                        for(int j=0;j<12;j++){int k=12+3*j;if(m.FrameValue(previous,k)!=slot)continue;
+                            var pos=xy(m.FrameValue(previous,k+1)/4.0,m.FrameValue(previous,k+2)/4.0);
+                            using(var pen=new Pen(Color.DarkOrange,1.8f)){pen.EndCap=LineCap.ArrowAnchor;g.DrawLine(pen,pos,new PointF(bx,by));}break;}
+                    }
+                    using(var brush=new SolidBrush(side==0?HomeColor:AwayColor))g.FillEllipse(brush,bx-13,by-13,26,26);
+                    using(var f=new Font("Segoe UI",11,FontStyle.Bold,GraphicsUnit.Pixel))
+                    using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center})
+                        g.DrawString(player.Jersey.ToString(),f,Brushes.White,new RectangleF(bx-13,by-13,26,26),fmt);
+                }
+                Label(g,name+(visit==null?"":"   "+MatchPlayer.Clock(visit.Start+120-second)),15,x+6,419,side==0?HomeColor:AwayColor,FontStyle.Bold);
+            }
             g.Restore(state);
         }
         static void DrawPass(Graphics g,PeriodGame m,int frame,Func<double,double,PointF> xy,int opacity,bool stamp){
@@ -114,21 +137,32 @@ namespace HockeyOffice
 
     internal sealed class MatchIceView : UserControl
     {
-        readonly IcePanel cards=new IcePanel{Dock=DockStyle.Fill};
-        readonly RinkBoard board=new RinkBoard{Dock=DockStyle.Fill};
-        readonly CheckBox show=new CheckBox{Dock=DockStyle.Top,Height=27,Text="Тактическая доска",AutoSize=false};
+        readonly IcePanel cards=new IcePanel();
+        readonly RinkBoard board=new RinkBoard{Mode=1};
+        readonly CheckBox show=new CheckBox{Height=25,Text="Тактическая доска",AutoSize=true};
+        readonly Career career;
         PeriodGame current;
         internal MatchIceView(Career game){
-            show.Checked=!game.HideTacticalBoard;board.Mode=1;
-            Controls.Add(cards);Controls.Add(board);Controls.Add(show);
-            show.CheckedChanged+=(s,e)=>{game.HideTacticalBoard=!show.Checked;ShowShift(current);};
+            career=game;show.Checked=!game.HideTacticalBoard;
+            Controls.AddRange(new Control[]{cards,board,show});
+            show.CheckedChanged+=(s,e)=>{game.HideTacticalBoard=!show.Checked;Arrange();};
+            Resize+=(s,e)=>Arrange();
+        }
+        internal void Arrange(){
+            if(career==null)return;
+            bool available=current!=null&&current.Spatial;
+            show.Enabled=available;show.Checked=!career.HideTacticalBoard;
+            board.Visible=available&&show.Checked;
+            cards.Visible=!career.HideIceCards||!board.Visible;
+            int y=26,h=Math.Max(0,ClientSize.Height-y),w=ClientSize.Width;
+            int card=cards.Visible?(board.Visible?h*Math.Max(20,Math.Min(80,career.CardsPercent))/100:h):0;
+            if(career.BoardFirst&&board.Visible){
+                board.SetBounds(0,y,w,h-card);cards.SetBounds(0,y+h-card,w,card);
+            }else{cards.SetBounds(0,y,w,card);board.SetBounds(0,y+card,w,h-card);}
         }
         internal void ShowShift(PeriodGame game){
-            current=game;if(game==null)return;
-            show.Enabled=game.Spatial;board.Visible=show.Checked && game.FrameCount>0;
-            cards.Visible=!board.Visible;
-            if(cards.Visible)cards.ShowShift(game);
-            else{board.Game=game;board.Frame=game.FrameCount-1;board.Invalidate();}
+            current=game;cards.ShowShift(game);board.Game=game;
+            board.Frame=game==null?0:Math.Max(0,game.FrameCount-1);board.Invalidate();Arrange();
         }
     }
 

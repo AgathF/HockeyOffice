@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Drawing;
@@ -20,7 +20,7 @@ namespace HockeyOffice
         internal IEnumerable<ClubMessage> Decisions()
         {
             return Inbox.Where(m=>string.IsNullOrEmpty(m.Resolution) &&
-                (m.Subject=="Предложение обмена" || m.Subject=="После подписания" || m.Subject=="Обещанная роль" ||
+                (m.Subject==Grievance || m.Subject=="Предложение обмена" || m.Subject=="После подписания" || m.Subject=="Обещанная роль" ||
                  m.Subject=="Запрос на усиление" || (m.Subject=="Конкуренция за игрока" && m.Day==Day)));
         }
         internal string EventBeforeDay()
@@ -51,7 +51,7 @@ namespace HockeyOffice
         {
             Place(canvas,nextFixture,17,78,419,41);
             decisions=ActionAt(canvas,"Дела клуба",441,81,218,(s,e)=>{
-                pages.SelectedTab=inbox;
+                mailCategory.SelectedIndex=0;pages.SelectedTab=inbox;
                 var priority=OrderedDecisions().FirstOrDefault();
                 var row=letters.Items.Cast<ListViewItem>().FirstOrDefault(i=>i.Tag==priority);
                 if(row!=null){row.Selected=true;row.Focused=true;row.EnsureVisible();}

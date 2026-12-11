@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -16,7 +16,7 @@ namespace HockeyOffice
         public IcePanel()
         {
             AutoScroll=true;DoubleBuffered=true;BackColor=Color.FromArgb(239,244,248);
-            AutoScrollMinSize=new Size(0,346);
+            Resize+=(s,e)=>{AutoScrollMinSize=new Size(0,(int)(329*Math.Max(.54f,Math.Min(1.35f,ClientSize.Height/329f))));Invalidate();};
         }
         public void ShowShift(PeriodGame game){match=game;Invalidate();}
         internal static MatchPlayer[] OnIce(PeriodGame g,int side)
@@ -73,11 +73,14 @@ namespace HockeyOffice
         {
             base.OnPaint(e);labels.Clear();if(match==null)return;
             Graphics g=e.Graphics;g.TranslateTransform(0,AutoScrollPosition.Y);
-            int y=4,cell=(ClientSize.Width-10)/3;
+            float zoom=Math.Max(.54f,Math.Min(1.35f,ClientSize.Height/329f));
+            g.ScaleTransform(zoom,zoom);
+            int width=(int)(ClientSize.Width/zoom);
+            int y=4,cell=(width-10)/3;
             for(int side=0;side<2;side++){
                 var ice=OnIce(match,side);
                 string title=Hockey.Clubs[match.TeamAt(side)]+" · "+(match.Period==3?"последняя смена":match.ClockSeconds==0?"стартовая смена":"на льду");
-                TextAt(g,title,new Rectangle(5,y,ClientSize.Width-10,23),Color.MidnightBlue,TextFormatFlags.Left);
+                TextAt(g,title,new Rectangle(5,y,width-10,23),Color.MidnightBlue,TextFormatFlags.Left);
                 y+=24;
                 var forwards=ice.Where(p=>!p.Goalie&&!p.Defender).ToArray();
                 var backs=ice.Where(p=>p.Defender).ToArray();
@@ -89,17 +92,18 @@ namespace HockeyOffice
                 ordered.Add(ice.FirstOrDefault(p=>p.Goalie));
                 for(int i=0;i<ordered.Count;i++)
                     if(ordered[i]!=null)Card(g,ordered[i],5+(i%3)*cell,y+(i/3)*61,cell);
-                if(ice.Length==0)TextAt(g,"Смена в протоколе не записана",new Rectangle(6,y,ClientSize.Width-12,30),Color.DimGray,TextFormatFlags.Left);
+                if(ice.Length==0)TextAt(g,"Смена в протоколе не записана",new Rectangle(6,y,width-12,30),Color.DimGray,TextFormatFlags.Left);
                 y+=125;
             }
             var owner=match.Squad.FirstOrDefault(p=>p.Id==match.Carrier);
             string possession=match.Owner<0?"Шайба свободна":"Шайба у "+Hockey.Clubs[match.TeamAt(match.Owner)]+(owner==null?"":" · "+owner.Name);
-            if(match.LiveModel && match.Elapsed>0 && match.Period<3)TextAt(g,possession,new Rectangle(5,y,ClientSize.Width-10,26),Color.MidnightBlue,TextFormatFlags.Left);
+            if(match.LiveModel && match.Elapsed>0 && match.Period<3)TextAt(g,possession,new Rectangle(5,y,width-10,26),Color.MidnightBlue,TextFormatFlags.Left);
         }
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            var pos=new Point(e.X,e.Y-AutoScrollPosition.Y);
+            float zoom=Math.Max(.54f,Math.Min(1.35f,ClientSize.Height/329f));
+            var pos=new Point((int)(e.X/zoom),(int)((e.Y-AutoScrollPosition.Y)/zoom));
             string value=labels.FirstOrDefault(pair=>pair.Key.Contains(pos)).Value??"";
             if(tip.GetToolTip(this)!=value)tip.SetToolTip(this,value);
         }
