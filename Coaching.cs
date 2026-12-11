@@ -62,7 +62,7 @@ namespace HockeyOffice
         double SelectionBase(Player p,int team,int style)
         {
             double preferred=team==Club && p.Id==CoachPick && Day<CoachPickUntil?10:0;
-            return .50*CoachScore(p,team,style)+.055*(p.Morale-50)+RecentSelection(p,team)+preferred;
+            return .50*CoachScore(p,team,style)+.055*(p.Morale-50)+RecentSelection(p,team)+preferred+70*(p.Efficiency()-1);
         }
         Player[] RankUnit(int team,string position,int style,int count)
         {
@@ -87,9 +87,9 @@ namespace HockeyOffice
             }
             return result.ToArray();
         }
-        double PreparedKeeper(Player p,int team,int style)
+        double PreparedKeeper(Player p,int team,int style,int venue=-1)
         {
-            return Hockey.Weighted(p.Attributes,new[]{2,4,0,3,4,2})+.06*(p.Familiarity[style]-65)
+            return p.Efficiency(Trip(p,venue))*Hockey.Weighted(p.Attributes,new[]{2,4,0,3,4,2})+.06*(p.Familiarity[style]-65)
                 +.1*(Staff[team].Goalkeeping-75)+.045*(p.Morale-50);
         }
         static int SpecialSkill(Player p,int team,bool power)
@@ -127,7 +127,7 @@ namespace HockeyOffice
                 double change=Math.Sign(difference)*3+Math.Min(2,sk.Goals+sk.Assists);
                 if(sk.Goalie && sk.Against>=4)change-=2;
                 if(!sk.Goalie && p.Role==Hockey.Roles[2] && sk.IceSeconds<900)change-=2;
-                if(change<0)change*=1-Staff[team].Psychology/300.0;
+                if(change<0)change*=MoraleLossFactor(team);
                 p.Morale=Math.Max(0,Math.Min(100,p.Morale+change));
             }
         }

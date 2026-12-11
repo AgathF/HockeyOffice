@@ -32,7 +32,7 @@ namespace HockeyOffice
             var withdrawn=Career.New(1);p=withdrawn.Players.Single(x=>x.Id=="free3");
             withdrawn.Offer(p,50,2,1,0);withdrawn.Withdraw(p);withdrawn.Withdraw(p);
             Expect(!withdrawn.AgentOffers.Any(),"withdraw once or twice");
-            var styles=Career.New(0);var skater=styles.Players.Single(x=>x.Id=="aim");
+            var styles=Career.New(0);styles.PracticePlan[0]=0;var skater=styles.Players.Single(x=>x.Id=="aim");
             double initialFast=skater.Familiarity[1],initialControl=skater.Familiarity[0];
             for(int day=0;day<14;day++)styles.Advance();
             Expect(skater.Familiarity[0]>initialControl && skater.Familiarity[1]<initialFast,"unused style decays");
@@ -115,18 +115,26 @@ namespace HockeyOffice
                 };
                 press("Карьера",dlg=>{
                     var name=Children(dlg).OfType<TextBox>().Single();name.Text="Перед переговорами";
-                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Сохранить копию").PerformClick();
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Сохранить игру").PerformClick();
+                    Expect(Saves.Read(slot(0)).CareerName==name.Text,"save in open slot");
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Создать копию").PerformClick();
                     var table=Children(dlg).OfType<ListView>().Single();Expect(table.Items.Cast<ListViewItem>().Any(r=>r.Text==name.Text),"named snapshot in career menu");
                     name.Text="Вторая карьера";Children(dlg).OfType<ComboBox>().Single().SelectedIndex=1;
                     Children(dlg).OfType<Button>().Single(x=>x.Text=="Новая карьера").PerformClick();
                 });
+                var tabs=Children(form).OfType<TabControl>().Single();
+                Expect(KeyAt(form,tabs,Keys.D0)&&tabs.SelectedTab.Text=="Тренировки","keyboard training page");
+                Expect(KeyAt(form,tabs,Keys.NumPad1)&&tabs.SelectedIndex==0,"keyboard roster page");
+                bool escapeMenu=false;
+                form.BeginInvoke(new Action(()=>{var menu=form.OwnedForms.Single();escapeMenu=Children(menu).OfType<Button>().Any(b=>b.Text=="Сохранить игру");menu.Close();}));
+                Expect(KeyAt(form,tabs,Keys.Escape)&&escapeMenu,"escape opens careers");
                 string snapshot=Directory.GetFiles(dir,"save-*.xml",SearchOption.AllDirectories).Single();
                 byte[] frozen=File.ReadAllBytes(snapshot);
                 Expect(form.Text.Contains("Вторая карьера") && Saves.Read(slot(0)).Day==1,"first career retained");
                 Children(form).OfType<Button>().Single(x=>x.Text=="Следующий день").PerformClick();
                 press("Карьера",dlg=>{
                     var table=Children(dlg).OfType<ListView>().Single();
-                    table.Items.Cast<ListViewItem>().Single(r=>r.Text=="Перед переговорами").Selected=true;
+                    table.Items.Cast<ListViewItem>().Single(r=>r.Text=="Перед переговорами"&&r.SubItems[3].Text=="Ручная копия").Selected=true;
                     Children(dlg).OfType<Button>().Single(x=>x.Text=="Загрузить выбранное").PerformClick();
                 });
                 Expect(form.Text.Contains("Перед переговорами"),"loaded snapshot in its own branch");

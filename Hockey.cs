@@ -47,7 +47,7 @@ namespace HockeyOffice
         }
     }
 
-    public class Player
+    public partial class Player
     {
         public string Id, Name, Position, Source, Role;
         public int Team, Overall, Ceiling, Wage, Years;
@@ -168,7 +168,7 @@ namespace HockeyOffice
         public static Career New(int club)
         {
             var c = new Career { Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
-            PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.PrepareStyles();
+            PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
             c.Log("Открыта предсезонная подготовка клубов.");
@@ -220,7 +220,7 @@ namespace HockeyOffice
             if(open!=null)while(open.Period<3)PlayPeriod(open);
             SubmitComputerResponses();
             TrainStyles();
-            RecoverMorale();
+            RecoverMorale();PracticeDay();
             Day++;ReportRecoveries();ExpireStaff();
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
@@ -486,7 +486,7 @@ namespace HockeyOffice
             using(var f=File.OpenRead(path))
             {
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
-                PilotRoster.Expand(career);LeagueExpansion.Prepare(career);career.PrepareStyles();
+                PilotRoster.Expand(career);LeagueExpansion.Prepare(career);career.PrepareStyles();career.RepairNumbers();career.PrepareStaffMarket();
                 career.ImportLegacyJournal();
                 career.RestoreClubEntryDays();
                 var seed=People.Start().ToDictionary(p=>p.Id);

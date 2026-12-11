@@ -1,0 +1,100 @@
+using System;
+using System.Linq;
+
+namespace HockeyOffice
+{
+    public partial class Player
+    {
+        public double Fatigue, Rhythm=50, PracticeProgress;
+        public int LocationClub=-1;
+        public int FormTier(){return Rhythm<25?0:Rhythm<43?1:Rhythm<60?2:Rhythm<80?3:4;}
+        public double Efficiency(double travel=0)
+        {
+            return Career.FormFactors[FormTier()]*(1-.0015*Math.Min(100,Fatigue+travel));
+        }
+    }
+
+    public partial class Career
+    {
+        public static readonly string[] FormNames={"Без практики","Набирает форму","Нейтральная","В тонусе","Пик формы"};
+        public static readonly double[] FormFactors={.94,.97,1,1.025,1.05};
+        public static readonly string[] Loads={"Восстановление","Лёгкая","Обычная","Интенсивная"};
+        public int[] PracticePlan={-1,-1,-1,-1};
+        static readonly int[,] Distance={{0,442,607,1200},{442,0,238,835},{607,238,0,651},{1200,835,651,0}};
+        internal static double Trip(Player p,int venue)
+        {
+            int from=p.LocationClub<0?p.Team:p.LocationClub;
+            if(venue<0||from<0||venue==from)return 0;
+            return 2+Distance[from,venue]/300.0;
+        }
+        public int LoadFor(int team)
+        {
+            if(PracticePlan[team]>=0)return PracticePlan[team];
+            var latest=Games.LastOrDefault(g=>g.Period==3&&(g.Home==team||g.Visitors==team));
+            if(latest!=null && Day-latest.Day<=1)return 0;
+            double tired=Players.Where(p=>p.Team==team).Select(p=>p.Fatigue).DefaultIfEmpty().Average();
+            if(tired>=35)return 1;
+            return Day%7==6?0:Day%7==4?1:Date.Month==8 && Day%3==0?3:2;
+        }
+        internal void Arrive(PeriodGame m)
+        {
+            foreach(var sk in m.Squad){
+                var p=Players.Find(x=>x.Id==sk.Id);
+                if(p==null)continue;
+                p.Fatigue=Math.Min(100,p.Fatigue+Trip(p,m.Home));p.LocationClub=m.Home;
+            }
+        }
+        internal void MatchLoad(PeriodGame m)
+        {
+            foreach(var sk in m.Squad.Where(s=>s.IceSeconds>0)){
+                var p=Players.Find(x=>x.Id==sk.Id);
+                if(p==null)continue;
+                double minutes=sk.IceSeconds/60.0;
+                p.Fatigue=Math.Min(100,p.Fatigue+minutes*(sk.Goalie?.48:1.28));
+                p.Rhythm=Math.Min(100,p.Rhythm+Math.Min(8,minutes/(sk.Goalie?7:2.5)));
+            }
+        }
+        void PracticeDay()
+        {
+            var random=new Random(unchecked(BargainingSeed+Day*7919+167));
+            foreach(int team in Hockey.Teams){
+                var match=Games.FirstOrDefault(g=>g.Day==Day&&(g.Home==team||g.Visitors==team));
+                int mode=LoadFor(team);
+                foreach(var p in Players.Where(x=>x.Team==team)){
+                    if(match!=null && match.Squad.Any(s=>s.Id==p.Id&&s.IceSeconds>0)){
+                        p.Fatigue=Math.Max(0,p.Fatigue-5);continue;
+                    }
+                    if(match==null && p.AppearanceDays.Contains(Day)){
+                        p.Fatigue=Math.Min(100,p.Fatigue+(p.Position=="Вратарь"?22:17));p.Rhythm=Math.Min(100,p.Rhythm+6);continue;
+                    }
+                    bool rehab=p.ReturnDay>Day;
+                    int load=rehab||match!=null?0:mode;
+                    double travel=match==null?Trip(p,team):0;
+                    if(match==null)p.LocationClub=team;
+                    p.Fatigue=Math.Min(100,Math.Max(0,p.Fatigue+travel-new[]{18,12,8,2}[load])+new[]{0,2,7,10}[load]);
+                    double target=new[]{24,39,54,67}[load];
+                    p.Rhythm=Math.Max(0,Math.Min(100,p.Rhythm+(target-p.Rhythm)*(load==3?.07:.05)));
+                    if(p.Fatigue>65)p.Morale=Math.Max(0,p.Morale-.65*MoraleLossFactor(team));
+                    if(load==0)continue;
+                    p.PracticeProgress+=new[]{0,.4,1,1.65}[load];
+                    if(p.PracticeProgress>=24){
+                        p.PracticeProgress-=24;
+                        if(p.Overall<p.Ceiling){
+                            var eligible=Enumerable.Range(0,p.Attributes.Length).Where(i=>p.Attributes[i]<Math.Min(99,p.Ceiling+3)).ToArray();
+                            if(eligible.Length>0){p.Attributes[eligible[random.Next(eligible.Length)]]++;p.Overall=People.Rating(p.Position,p.Attributes);}
+                        }
+                    }
+                    double chance=new[]{0,.00013,.00046,.0011}[load]*(.5+p.InjuryRisk/100.0)*(1+p.Fatigue/100);
+                    if(random.NextDouble()<chance){
+                        var injury=Health.Diagnose(random,p.Id,Day);
+                        injury.Source="Тренировка";Injuries.Add(injury);p.ReturnDay=injury.ReturnDay;
+                        string message=p.Name+" · "+injury.Description+". Допуск "+DateOf(p.ReturnDay)+".";
+                        Log("Травма на тренировке · "+message);
+                        if(team==Club)Receive("Врач клуба","Травма на тренировке",message,Day);
+                    }
+                }
+            }
+        }
+        double MoraleLossFactor(int team){return 1-Staff[team].Psychology/300.0;}
+    }
+}

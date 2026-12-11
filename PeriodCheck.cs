@@ -23,7 +23,7 @@ namespace HockeyOffice
                 for(int side=0;side<2;side++){
                     var own=game.Squad.Where(p=>p.Side==side).ToArray();
                     var other=game.Squad.Where(p=>p.Side!=side).ToArray();
-                    Expect(own.Sum(p=>p.Goals)==game.Score[side]&&other.Sum(p=>p.Against)==game.Score[side],"goal attribution");
+                    Expect(own.Sum(p=>p.Goals)==game.Score[side]-(game.Shootout&&game.MatchPoints[side]==2?1:0)&&other.Sum(p=>p.Against)==own.Sum(p=>p.Goals),"goal attribution");
                     Expect(own.Sum(p=>p.Shots)==other.Sum(p=>p.Saves+p.Against),"shots accounted");
                     Expect(own.Sum(p=>p.Minutes)==2*game.Penalties[side],"minor penalties");
                 }
@@ -50,7 +50,7 @@ namespace HockeyOffice
             for(int i=0;i<n;i++){
                 var m=c.CreateMatch(0,styles,keepers,true,random.Next());
                 while(m.NextPeriod()){}
-                int h=m.Score[0],a=m.Score[1];hg+=h;ag+=a;
+                int h=m.Regulation[0],a=m.Regulation[1];hg+=h;ag+=a;
                 if(Math.Min(h,a)==1){if(Math.Max(h,a)==7)seven++;if(Math.Max(h,a)==8)eight++;}
                 if(m.Squad.Count(p=>p.Played&&p.Goalie)>2)changes++;
             }

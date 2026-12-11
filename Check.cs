@@ -13,7 +13,7 @@ namespace HockeyOffice
         {foreach(Control c in root.Controls){yield return c;foreach(var child in Children(c))yield return child;}}
         static void CheckClubObservation()
         {
-            var club=Career.New(0);var rival=Career.New(1);
+            var club=Career.New(0);club.PracticePlan[0]=0;var rival=Career.New(1);
             var defender=club.Players.Single(p=>p.Id=="sev");
             var outside=rival.Players.Single(p=>p.Id=="sev");
             Expect(club.Potential(defender).Contains("штаба") && rival.Potential(outside)=="Неизвестен","private staff forecast for original squad");
@@ -45,7 +45,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
+            CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
             CheckManagement();
             CheckClubObservation();
@@ -177,7 +177,7 @@ namespace HockeyOffice
                 var active=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 Expect(active.Items.Count==1 && active.Items[0].Text==list.SelectedItems[0].Text && !assign.Enabled && Saves.Read(slot(0)).Reports.Count==1,"active assignments only");
                 tabs.SelectedIndex=0; Application.DoEvents();
-                Expect(tabs.TabPages[0].Controls.OfType<Label>().Any(l=>l.Text.Contains("Потенциал:")),"desktop player card");
+                Expect(Children(tabs.TabPages[0]).OfType<Label>().Any(l=>l.Text.Contains("Потенциал:")) && Children(tabs.TabPages[0]).OfType<PictureBox>().Single().Image!=null,"desktop player card");
                 tabs.SelectedIndex=1; Application.DoEvents();
                 var market=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 int marketCount=Saves.Read(slot(0)).Players.Count(p=>p.Team!=0);
@@ -256,7 +256,7 @@ namespace HockeyOffice
             var equal=MatchOdds.Calculate(0);var better=MatchOdds.Calculate(10);var worse=MatchOdds.Calculate(-10);
             Expect(Math.Abs(equal.AwayWin-equal.HomeWin)<1e-10 && Math.Abs(1-better.AwayWin-better.HomeWin-better.Draw)<1e-10,"probabilities sum to one");
             Expect(Math.Abs(better.HomeWin-worse.AwayWin)<1e-10 && better.AwayWin>.24 && better.HomeWin>.58,"neutral rink mirror and upsets");
-            var club=Career.New(0);var rookie=club.Players.Single(p=>p.Id=="free1");
+            var club=Career.New(0);club.PracticePlan[0]=0;var rookie=club.Players.Single(p=>p.Id=="free1");
             club.Offer(rookie,30,2,2,0);club.Advance();club.Advance();
             for(int i=0;i<3;i++){club.SaveFriendlyLineup(new[]{"aim"});club.Advance();}
             var letter=club.Inbox.Single(m=>m.Subject=="Обещанная роль");

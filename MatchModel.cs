@@ -17,18 +17,18 @@ namespace HockeyOffice
         {
             return RankUnit(team,position,style,count);
         }
-        static double UnitSkill(Player[] unit,int[] weights)
+        static double UnitSkill(Player[] unit,int[] weights,int venue)
         {
             if(unit.Length==0)return 55;
             double sum=0,minutes=0;
             for(int i=0;i<unit.Length;i++){
                 double weight=1-.35*i/Math.Max(1,unit.Length-1);
-                sum+=weight*Hockey.Weighted(unit[i].Attributes,weights);
+                sum+=weight*unit[i].Efficiency(Trip(unit[i],venue))*Hockey.Weighted(unit[i].Attributes,weights);
                 minutes+=weight;
             }
             return sum/minutes;
         }
-        public SideProfile Profile(int team,int style,Player goalie)
+        public SideProfile Profile(int team,int style,Player goalie,int venue=-1)
         {
             var forwards=Unit(team,"Нападающий",style,12);
             var defenders=Unit(team,"Защитник",style,6);
@@ -45,9 +45,9 @@ namespace HockeyOffice
             return new SideProfile{
                 PowerPlay=Staff[team].PowerPlay,PenaltyKill=Staff[team].PenaltyKill,
                 Style=style,Learning=learning,Tempo=new[]{.98,1.06,1.09,.91}[style],
-                Attack=.78*UnitSkill(forwards,attack)+.22*UnitSkill(defenders,attack)+execution+new[]{1,2,2,-2}[style],
-                Defence=.68*UnitSkill(defenders,defence)+.32*UnitSkill(forwards,defence)+execution+new[]{1,-1,-2,3}[style],
-                Goalie=goalie==null?55:PreparedKeeper(goalie,team,style),
+                Attack=.78*UnitSkill(forwards,attack,venue)+.22*UnitSkill(defenders,attack,venue)+execution+new[]{1,2,2,-2}[style],
+                Defence=.68*UnitSkill(defenders,defence,venue)+.32*UnitSkill(forwards,defence,venue)+execution+new[]{1,-1,-2,3}[style],
+                Goalie=goalie==null?55:PreparedKeeper(goalie,team,style,venue),
                 Starter=goalie==null?"Резерв (оценка 55)":goalie.Name};
         }
         internal static double ExpectedSpecialFactor(double factor){return 1+.15*(factor-1);}

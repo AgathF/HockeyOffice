@@ -28,8 +28,8 @@ namespace HockeyOffice
                 var head=StaffCandidate.Pool.First(x=>x.Role==0&&x.Profile==1);c.SignStaff(head);
                 var target=c.Players.First(x=>x.Team<0);
                 Expect(c.HeadProfile(0)==1&&c.CoachOpinion(target).Contains(head.Name),"new head consulted about external player");
-                Saves.Write(c,path);c=Saves.Read(path);Expect(c.StaffDeals.Count==2,"contracts saved");
-                c.Day=364;c.Advance();Expect(c.StaffDeals.Count==0&&c.Staff[0].PowerPlay==85&&c.HeadName(0)==Hockey.Coaches[0],"contract expiration restores club staff");
+                Saves.Write(c,path);c=Saves.Read(path);Expect(c.StaffDeals.Count==20,"contracts saved");
+                c.Day=364;c.Advance();Expect(c.StaffDeals.Count==18&&c.Staff[0].PowerPlay==70&&c.HeadName(0)=="Исполняющий обязанности","contract expiration restores club staff");
 
                 c=Career.New(0);var styles=new[]{c.SystemFor(0),c.SystemFor(1)};
                 var m=c.CreateMatch(0,styles,new Player[2],true,7741);
@@ -40,7 +40,7 @@ namespace HockeyOffice
                 while(m.Period<3)c.PlaySlice(m,35);while(quick.NextPeriod()){}
                 Expect(m.Events.SequenceEqual(quick.Events)&&m.Score.SequenceEqual(quick.Score)&&m.ControlSeconds.SequenceEqual(quick.ControlSeconds)
                     &&m.CompletedPasses.SequenceEqual(quick.CompletedPasses)&&m.Squad.Select(x=>x.IceSeconds).SequenceEqual(quick.Squad.Select(x=>x.IceSeconds)),"speed and mid-shift restore preserve game");
-                Expect(m.ControlSeconds.Sum()+m.LooseSeconds==3600&&m.CompletedPasses.All(x=>x>0)&&m.CompletedPasses.Zip(m.PassAttempts,(a,b)=>a<=b).All(x=>x),"possession and pass ledger");
+                Expect(m.ControlSeconds.Sum()+m.LooseSeconds==m.ClockSeconds&&m.CompletedPasses.All(x=>x>0)&&m.CompletedPasses.Zip(m.PassAttempts,(a,b)=>a<=b).All(x=>x),"possession and pass ledger");
                 Expect(!c.PlaySlice(m,5)&&c.MatchDays.Count==1,"one completed match");
                 string source=Environment.GetEnvironmentVariable("HOCKEY_012_FIXTURE");
                 if(!string.IsNullOrEmpty(source)){

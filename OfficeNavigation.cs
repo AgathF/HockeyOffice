@@ -53,6 +53,14 @@ namespace HockeyOffice
         protected override bool ProcessCmdKey(ref Message msg,Keys keys){
             if(keys==(Keys.Alt|Keys.Left)||keys==Keys.BrowserBack){Navigate(-1);return true;}
             if(keys==(Keys.Alt|Keys.Right)||keys==Keys.BrowserForward){Navigate(1);return true;}
+            if(keys==Keys.Escape && pages!=null){OpenCareerMenu();return true;}
+            Control focus=FromHandle(msg.HWnd);
+            if(pages!=null && !(focus is TextBoxBase) && !(focus is NumericUpDown) && !(focus!=null && focus.Parent is NumericUpDown)){
+                int key=(int)keys;
+                int digit=key>=(int)Keys.D0&&key<=(int)Keys.D9?key-(int)Keys.D0:
+                    key>=(int)Keys.NumPad0&&key<=(int)Keys.NumPad9?key-(int)Keys.NumPad0:-1;
+                if(digit>=0){int index=(digit+9)%10;if(index<pages.TabCount){pages.SelectedIndex=index;return true;}}
+            }
             return base.ProcessCmdKey(ref msg,keys);
         }
         void ApproachPlayer(Player p){

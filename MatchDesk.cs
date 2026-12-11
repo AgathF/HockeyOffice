@@ -64,13 +64,13 @@ namespace HockeyOffice
             for(int i=0;i<2;i++){
                 int team=i==0?homeClub.SelectedIndex:awayClub.SelectedIndex;
                 var keeper=game.Players.FirstOrDefault(p=>p.Team==team && p.Name==trialGoalie[i].Text);
-                sides[i]=game.Profile(team,trialStyle[i].SelectedIndex,keeper);
+                sides[i]=game.Profile(team,trialStyle[i].SelectedIndex,keeper,homeClub.SelectedIndex);
                 var side=sides[i];
                 profiles[i].Text=string.Format("{0}  ·  {1}\r\nАтака {2:F1}    Оборона {3:F1}    Вратарь {4:F1}\r\n{5}  ·  освоение системы {6:F0}/100",
                     Hockey.Clubs[team],i==0?"хозяева":"гости",side.Attack,side.Defence,side.Goalie,side.Starter,side.Learning);
             }
             var odds=Career.Forecast(sides[0],sides[1],homeAdvantage.Checked);
-            projection.Text=string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nП1   {3:P1}        Ничья   {4:P1}        П2   {5:P1}",
+            projection.Text=string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nП1   {3:P1}        Ничья за 60 мин   {4:P1}        П2   {5:P1}",
                 odds.HomeGoals,odds.AwayGoals,odds.HomeGoals+odds.AwayGoals,odds.HomeWin,odds.Draw,odds.AwayWin);
             matchContext.Text="В расчёте четыре тройки, три пары и один вратарь. Атака каждой стороны сопоставляется с обороной и вратарём соперника. Темп обеих систем меняет число моментов. Общение с составом и доверие тренеру влияют на исполнение тактики.";
         }
@@ -86,7 +86,7 @@ namespace HockeyOffice
             for(int i=0;i<2;i++){
                 int team=i==0?homeClub.SelectedIndex:awayClub.SelectedIndex;
                 var keeper=game.Players.FirstOrDefault(p=>p.Team==team&&p.Name==trialGoalie[i].Text);
-                sides[i]=game.Profile(team,trialStyle[i].SelectedIndex,keeper);
+                sides[i]=game.Profile(team,trialStyle[i].SelectedIndex,keeper,homeClub.SelectedIndex);
             }
             var o=Career.Forecast(sides[0],sides[1],homeAdvantage.Checked);
             string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"LeagueScores_2026-12-06.csv");

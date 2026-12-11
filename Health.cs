@@ -6,7 +6,7 @@ namespace HockeyOffice
 {
     public class Injury
     {
-        public string PlayerId,Description;
+        public string PlayerId,Description,Source="Матч";
         public int Day,ReturnDay;
     }
     internal static class Health
@@ -26,11 +26,15 @@ namespace HockeyOffice
         public static Injury Draw(Random random,MatchPlayer p,int risk,int day)
         {
             if(random.NextDouble()>=Probability(p,risk))return null;
+            return Diagnose(random,p.Id,day);
+        }
+        public static Injury Diagnose(Random random,string id,int day)
+        {
             double severity=random.NextDouble();
             int days=severity<.45?random.Next(1,5):severity<.75?random.Next(5,22):
                 severity<.95?random.Next(22,43):random.Next(43,91);
             string diagnosis=days<=4?"Ушиб":days<=21?"Повреждение мышц":days<=42?"Повреждение связок":"Тяжёлая травма";
-            return new Injury{PlayerId=p.Id,Day=day,ReturnDay=day+1+days,Description=diagnosis};
+            return new Injury{PlayerId=id,Day=day,ReturnDay=day+1+days,Description=diagnosis};
         }
     }
     public partial class Career

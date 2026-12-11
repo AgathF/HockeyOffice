@@ -17,6 +17,11 @@ namespace HockeyOffice
                     .Skip(1).Select(row=>row.Split(';')).ToArray();
             }
         }
+        internal static int OriginalNumber(string id,int club)
+        {
+            var row=Players.FirstOrDefault(r=>r[0]==id && r[1]==club.ToString());
+            return row==null?0:int.Parse(row[4]);
+        }
         static Player NewPlayer(string[] row)
         {
             int club=int.Parse(row[1]),salary=int.Parse(row[5]);
@@ -54,6 +59,27 @@ namespace HockeyOffice
     public partial class Career
     {
         public bool ExpandedLeague;
+        internal void RepairNumbers()
+        {
+            foreach(var p in Players.Where(x=>x.Team>=0&&x.Jersey==0)){
+                p.Jersey=LeagueExpansion.OriginalNumber(p.Id,p.Team);AssignJersey(p,p.Team);
+            }
+            foreach(var g in Games)
+                foreach(var sk in g.Squad.Where(s=>s.Jersey==0)){
+                    int team=g.TeamAt(sk.Side);
+                    sk.Jersey=LeagueExpansion.OriginalNumber(sk.Id,team);
+                    if(sk.Jersey==0){
+                        var p=Players.Find(x=>x.Id==sk.Id&&x.Team==team);
+                        if(p!=null)sk.Jersey=p.Jersey;
+                    }
+                }
+        }
+        internal string ChangeNumber(Player p,int number)
+        {
+            if(p==null||p.Team!=Club||number<1||number>99)return "Выберите игрока своего клуба и номер от 1 до 99.";
+            if(Players.Any(x=>x!=p&&x.Team==Club&&x.Jersey==number))return "Этот номер занят другим игроком клуба.";
+            p.Jersey=number;return "Номер изменён.";
+        }
         internal void AssignJersey(Player p,int club)
         {
             var used=new HashSet<int>(Players.Where(q=>q!=p && q.Team==club).Select(q=>q.Jersey));
@@ -62,6 +88,7 @@ namespace HockeyOffice
         }
         internal void MovePlayer(Player p,int club)
         {
+            if(p.LocationClub<0)p.LocationClub=p.Team;
             AssignJersey(p,club);p.Team=club;
         }
     }

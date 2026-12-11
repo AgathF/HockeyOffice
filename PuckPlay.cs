@@ -44,7 +44,7 @@ namespace HockeyOffice
             foreach(var p in helpers)p.Assists++;
             return string.Join(", ",helpers.Select(p=>p.Name));
         }
-        public int ClockSeconds {get{return LiveModel?Elapsed:Period*1200;}}
+        public int ClockSeconds {get{return (LiveModel?Elapsed:Period*1200)+OvertimeSeconds;}}
         public string LiveNumbers(){
             if(!LiveModel)return "Владение и передачи для этого протокола не записывались.";
             int total=ControlSeconds.Sum();

@@ -1,0 +1,100 @@
+using System;
+using System.Linq;
+
+namespace HockeyOffice
+{
+    public partial class PeriodGame
+    {
+        public int[] Regulation, MatchPoints;
+        public int OvertimeSeconds;
+        public bool Shootout;
+        public string DecidingShooter;
+        public string Outcome()
+        {
+            if(Regulation==null)return "Архивный матч";
+            return Shootout?"Победа по буллитам":OvertimeSeconds>0?"Победа в овертайме":"Победа в основное время";
+        }
+        void DecideResult(MatchPlayer[][] skaters,MatchPlayer[] keepers)
+        {
+            Regulation=(int[])Score.Clone();
+            if(Score[0]==Score[1]){
+                Events.Add("Овертайм · до первой шайбы, максимум 5 минут");
+                Possession(-1);
+                for(int t=3600;t<3900 && Score[0]==Score[1];t+=5){
+                    var rng=Interval(t);OvertimeSeconds+=5;
+                    if(t>=PenaltyEnd)InBox=null;
+                    int box=InBox==null?-1:skaters[0].Any(p=>p.Id==InBox)?0:1;
+                    var units=new MatchPlayer[2][];
+                    for(int side=0;side<2;side++){
+                        var available=skaters[side].Where(p=>p.Id!=InBox).ToArray();
+                        int shift=(t-3600)/40;
+                        int count=box==1-side?4:3;
+                        var forwards=available.Where(p=>!p.Defender).ToArray();
+                        var defenders=available.Where(p=>p.Defender).ToArray();
+                        var chosen=Rotate(forwards,shift*(count-1)).Take(count-1).Concat(Rotate(defenders,shift).Take(1));
+                        units[side]=chosen.Concat(available).Distinct().Take(count).ToArray();
+                        foreach(var p in units[side].Concat(new[]{keepers[side]})){
+                            p.Played=true;p.IceSeconds+=5;
+                            if(box==side)p.KillSeconds+=5;
+                            if(box==1-side)p.PowerSeconds+=5;
+                        }
+                        if(box==1-side)PowerSeconds[side]+=5;
+                    }
+                    HomeIceIds=units[0].Concat(new[]{keepers[0]}).Select(p=>p.Id).ToArray();
+                    AwayIceIds=units[1].Concat(new[]{keepers[1]}).Select(p=>p.Id).ToArray();
+                    HomeIce=units[0].Select(p=>p.Name).Concat(new[]{keepers[0].Name+" (вр.)"}).ToArray();
+                    AwayIce=units[1].Select(p=>p.Name).Concat(new[]{keepers[1].Name+" (вр.)"}).ToArray();
+                    int sideOnPuck=MovePuck(rng,units,box);
+                    if(sideOnPuck<0||rng.NextDouble()>=.15*(box==1-sideOnPuck?1.5:1))continue;
+                    var shooter=units[sideOnPuck].FirstOrDefault(p=>p.Id==Carrier);
+                    if(shooter==null)continue;
+                    shooter.Shots++;
+                    var goalie=keepers[1-sideOnPuck];
+                    if(rng.NextDouble()<Math.Min(.60,Rates[sideOnPuck]/20)){
+                        shooter.Goals++;goalie.Against++;Score[sideOnPuck]++;
+                        var helpers=CreditPasses(units[sideOnPuck],shooter);
+                        if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;InBox=null;}
+                        if(box==sideOnPuck)ShortGoals[sideOnPuck]++;
+                        Event(t+5,Club(sideOnPuck)+" · решающая шайба · "+shooter.Name+(helpers.Length>0?" ("+helpers+")":""));
+                    }else{goalie.Saves++;Possession(-1);}
+                }
+                if(Score[0]==Score[1])ResolveShootout(skaters,keepers);
+            }
+            int winner=Score[0]>Score[1]?0:1;
+            MatchPoints=new int[2];MatchPoints[winner]=2;MatchPoints[1-winner]=OvertimeSeconds>0?1:0;
+            Events.Add(Outcome()+" · "+Club(winner)+" · итог "+Score[0]+":"+Score[1]+
+                ". Очки по правилам регулярного чемпионата "+MatchPoints[0]+":"+MatchPoints[1]+" (контрольный матч).");
+        }
+        static MatchPlayer[] Rotate(MatchPlayer[] players,int offset)
+        {
+            if(players.Length==0)return players;
+            int start=offset%players.Length;
+            return players.Skip(start).Concat(players.Take(start)).ToArray();
+        }
+        void ResolveShootout(MatchPlayer[][] skaters,MatchPlayer[] goalies)
+        {
+            Shootout=true;Events.Add("Буллиты · по три попытки, затем до разницы после пары");
+            var rng=Interval(3900);
+            int first=rng.Next(2);
+            var scorers=new[]{new System.Collections.Generic.List<MatchPlayer>(),new System.Collections.Generic.List<MatchPlayer>()};
+            int[] goals={0,0},attempts={0,0};
+            var order=skaters.Select(group=>group.Where(p=>p.Id!=InBox||PenaltyEnd<=3900)
+                .OrderByDescending(p=>p.AttackSkill).ThenBy(p=>p.Id).ToArray()).ToArray();
+            for(int round=0;;round++){
+                for(int turn=0;turn<2;turn++){
+                    int side=(first+turn+(round>=3?1:0))%2;
+                    var p=order[side][round<3?round%order[side].Length:0];attempts[side]++;
+                    double chance=Math.Max(.12,Math.Min(.65,.32+(p.AttackSkill-goalies[1-side].KeeperRating)*.008));
+                    bool goal=rng.NextDouble()<chance;
+                    if(goal){goals[side]++;scorers[side].Add(p);}
+                    Events.Add("Б"+(round+1)+" · "+Club(side)+" · "+p.Name+" — "+(goal?"гол":"мимо или сейв")+" ("+goals[0]+":"+goals[1]+")");
+                    if(round<3 && (goals[0]>goals[1]+3-attempts[1]||goals[1]>goals[0]+3-attempts[0]))break;
+                }
+                if(round>=2?goals[0]!=goals[1]:goals[0]>goals[1]+3-attempts[1]||goals[1]>goals[0]+3-attempts[0])break;
+            }
+            int winner=goals[0]>goals[1]?0:1;
+            var deciding=scorers[winner][goals[1-winner]];
+            deciding.WinningShootout=true;DecidingShooter=deciding.Id;Score[winner]++;Events.Add("Решающий буллит · "+deciding.Name);
+        }
+    }
+}

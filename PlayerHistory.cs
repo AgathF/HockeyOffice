@@ -50,6 +50,7 @@ namespace HockeyOffice
                     table.Items.Insert(0,new ListViewItem(new[]{g.Key.Year+"/"+(g.Key.Year+1),Hockey.Clubs[g.Key.Team],"Карьера","Контрольные",g.Count().ToString(),
                         g.Sum(x=>x.Goals).ToString(),g.Sum(x=>x.Assists).ToString(),g.Sum(x=>x.Goals+x.Assists).ToString(),g.Sum(x=>x.Minutes).ToString(),
                         p.Position=="Вратарь"?g.Sum(x=>x.Against).ToString():"—"}){Tag="Контрольные матчи этой карьеры. Броски в створ: "+g.Sum(x=>x.Shots)+" · отражённые броски: "+g.Sum(x=>x.Saves)+
+                            " · решающие буллиты: "+g.Count(x=>x.WinningShootout)+
                             (g.Any(x=>x.IceSeconds>0)?" · время на льду в "+g.Count(x=>x.IceSeconds>0)+" матчах с учётом смен: "+MatchPlayer.Clock(g.Sum(x=>x.IceSeconds))+" · ББ "+MatchPlayer.Clock(g.Sum(x=>x.PowerSeconds))+" · БМ "+MatchPlayer.Clock(g.Sum(x=>x.KillSeconds)):" · время на льду не записывалось")});
                 }
                 const string guide="РЧ — регулярный чемпионат, ПО — плей-офф, ПШ — пропущенные шайбы. Прочерк означает, что показатель отсутствует. Выберите строку для источника.";
@@ -89,7 +90,7 @@ namespace HockeyOffice
                     var g=archiveGames[archive.SelectedIndex];
                     top.Text=string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n",
                         Hockey.Clubs[g.Home],g.Score[0],g.Score[1],Hockey.Clubs[g.Visitors],MatchPlayer.Clock(g.ClockSeconds),
-                        g.Period==3?"Матч завершён":g.ClockSeconds%1200==0&&!timer.Enabled?"Перерыв / до начала периода":"Период "+(g.Period+1),
+                        g.Period==3?g.Outcome():g.ClockSeconds%1200==0&&!timer.Enabled?"Перерыв / до начала периода":"Период "+(g.Period+1),
                         g.Squad.Where(p=>p.Side==0).Sum(p=>p.Shots),g.Squad.Where(p=>p.Side==1).Sum(p=>p.Shots),
                         g.Penalties[0],g.Penalties[1],g.PowerGoals[0],g.PowerGoals[1],g.ShortGoals[0],g.ShortGoals[1])+g.LiveNumbers();
                     rink.ShowShift(g);

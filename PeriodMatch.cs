@@ -9,7 +9,7 @@ namespace HockeyOffice
         public string Id,Name;
         public int Jersey;
         public int Side, ShotSkill, PassSkill, Discipline, Goals, Assists, Shots, Minutes, Against, Saves;
-        public bool Goalie, Played, Defender;
+        public bool Goalie, Played, Defender, WinningShootout;
         public int Order,PowerSkill,KillSkill,IceSeconds,PowerSeconds,KillSeconds;
         public double AttackSkill,DefenceSkill;
         public static string Clock(int seconds){return string.Format("{0}:{1:00}",seconds/60,seconds%60);}
@@ -139,6 +139,7 @@ namespace HockeyOffice
             if(end<start+1200)return true;
             Period++;
             Events.Add(string.Format("За период {0}:{1}   ·   после {2} мин {3}:{4}",Score[0]-PeriodStart[0],Score[1]-PeriodStart[1],Period*20,Score[0],Score[1]));
+            if(Period==3)DecideResult(skaters,current);
             return true;
         }
     }
@@ -155,7 +156,7 @@ namespace HockeyOffice
             var match=new PeriodGame{Day=Day,Home=home,Away=away,MedicalReview=true,Seed=seed,BenchVersion=1,LiveModel=true};
             for(int i=0;i<2;i++){
                 int team=match.TeamAt(i),style=styles[i];
-                sides[i]=Profile(team,style,goalies[i]);match.Systems[i]=style;match.BenchProfile[i]=HeadProfile(team);
+                sides[i]=Profile(team,style,goalies[i],home);match.Systems[i]=style;match.BenchProfile[i]=HeadProfile(team);
                 var keepers=Unit(team,"Вратарь",style,int.MaxValue).OrderByDescending(p=>p.Name==sides[i].Starter).Take(2).ToArray();
                 var skaters=Unit(team,"Нападающий",style,12).Concat(Unit(team,"Защитник",style,6)).ToArray();
                 if(keepers.Length==0 || skaters.Length<2)throw new InvalidOperationException("Для матча клубу нужны вратарь и как минимум два полевых игрока.");
@@ -163,12 +164,13 @@ namespace HockeyOffice
                 int forward=0,defender=0;
                 foreach(var p in skaters.Concat(keepers)){
                     bool goalie=p.Position=="Вратарь";
+                    double fit=p.Efficiency(Trip(p,home));
                     match.Squad.Add(new MatchPlayer{Id=p.Id,Name=p.Name,Jersey=p.Jersey,Side=i,Goalie=goalie,Played=p==keepers[0],
                         Defender=p.Position=="Защитник",Order=p.Position=="Защитник"?defender++:forward++,
-                        AttackSkill=.55*p.Attributes[1]+.45*p.Attributes[2],DefenceSkill=.75*p.Attributes[4]+.25*p.Attributes[5],
+                        AttackSkill=fit*(.55*p.Attributes[1]+.45*p.Attributes[2]),DefenceSkill=fit*(.75*p.Attributes[4]+.25*p.Attributes[5]),
                         PowerSkill=SpecialSkill(p,team,true),KillSkill=SpecialSkill(p,team,false),
-                        ShotSkill=Math.Max(1,p.Attributes[1])*(p.Position=="Защитник"?2:5),PassSkill=1+p.Attributes[2],
-                        Discipline=p.Discipline,KeeperRating=goalie?PreparedKeeper(p,team,style):0});
+                        ShotSkill=Math.Max(1,(int)Math.Round(fit*p.Attributes[1]))*(p.Position=="Защитник"?2:5),PassSkill=1+(int)Math.Round(fit*p.Attributes[2]),
+                        Discipline=p.Discipline,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
                 }
             }
             var odds=Forecast(sides[0],sides[1],homeIce);
@@ -182,7 +184,8 @@ namespace HockeyOffice
             if(existing!=null && existing!=match)return false;
             if(existing==null){
                 if(match.Day!=Day || MatchDays.Contains(Day))return false;
-                Games.Add(match);
+                if(seconds<5)return false;
+                Arrive(match);Games.Add(match);
             }
             if(!match.Step(seconds))return false;
             if(match.Period==3){
@@ -192,7 +195,7 @@ namespace HockeyOffice
                     int team=match.TeamAt(skater.Side);
                     if(player!=null && player.Team==team && !player.AppearanceDays.Contains(match.Day))player.AppearanceDays.Add(match.Day);
                 }
-                if(match.BenchVersion>0)MatchMood(match);
+                if(match.BenchVersion>0){MatchMood(match);MatchLoad(match);}
                 if(match.MedicalReview)ReviewInjuries(match);
                 Log("Контрольный матч · "+Hockey.Clubs[match.Home]+" "+match.Score[0]+":"+match.Score[1]+" "+Hockey.Clubs[match.Visitors]);
             }
