@@ -11,6 +11,7 @@ namespace HockeyOffice
         {
             CheckCareerMenu();CheckPreferences();
             var c=Career.New(0);
+            c.Players.Where(x=>x.Team==0).OrderByDescending(x=>x.Wage).First().Wage=1;
             var p=c.Players.Single(x=>x.Id=="free1");
             int initial=c.Payroll(0);
             c.Offer(p,42,2,1,0);c.Offer(p,43,2,1,0);

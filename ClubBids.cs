@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -19,7 +19,7 @@ namespace HockeyOffice
                 .Select(x=>TradeValue(x,buyer)).OrderByDescending(x=>x).ToArray();
             double margin=TradeValue(p,buyer)-(peers.Length<slots?65:peers[slots-1]);
             int value=Math.Max(1,(int)Math.Round(MarketWage(p)*.65*Math.Max(.60,Math.Min(1.55,1+margin*.025))));
-            string reason=Payroll(buyer)+p.Wage>950?"Нет места под потолком":
+            string reason=Payroll(buyer)+CapCharge(p)>950?"Нет места под потолком":
                 Cash[buyer]<value?"Недостаточно бюджета":peers.Length>=slots && margin<=1?"Позиция укомплектована":
                 p.Position=="Вратарь"&&Players.Count(x=>x.Team==Club&&x.Position==p.Position)==1?"Последний вратарь клуба":null;
             return new ClubBid{Buyer=buyer,Value=value,Reason=reason};

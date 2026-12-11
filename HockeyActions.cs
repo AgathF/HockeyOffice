@@ -57,7 +57,7 @@ namespace HockeyOffice
         }
         void ResolveDraw(Random rng,MatchPlayer[][] units){
             var centers=units.Select(group=>group.OrderBy(p=>p.Defender?1:0).ThenBy(p=>Length(p.X-PuckX,p.Y-PuckY)).First()).ToArray();
-            Func<MatchPlayer,double> skill=p=>.45*p.PuckControl+.30*p.Strength+.25*p.PassSkill;
+            Func<MatchPlayer,double> skill=p=>(.45*p.PuckControl+.30*p.Strength+.25*p.PassSkill)*(p.FaceoffRating>0?.45:1)+.55*p.FaceoffRating;
             double chance=1/(1+Math.Exp((skill(centers[1])-skill(centers[0]))/23));
             var winner=centers[rng.NextDouble()<chance?0:1];
             centers[0].DrawsTried++;centers[1].DrawsTried++;winner.DrawsWon++;

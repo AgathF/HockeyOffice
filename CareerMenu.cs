@@ -42,7 +42,7 @@ namespace HockeyOffice
             game=next;activeSave=path;refreshing=true;club.SelectedIndex=game.Club;
             lastClub=lastDay=-1;refreshing=false;
             homeClub.SelectedIndex=game.Club;awayClub.SelectedIndex=Hockey.DefaultOpponent(game.Club);ResetVisits();ScaleWorkspace();RefreshAll(null);Defaults();Details();
-            Text="Клубный офис 0.27 · "+SlotName(game);
+            Text="Клубный офис 0.28 · "+SlotName(game);
         }
         internal void StartCareer(int team,string name)
         {
@@ -118,7 +118,7 @@ namespace HockeyOffice
                 Action<Action> attempt=action=>{try{action();}catch(Exception ex){MessageBox.Show(dialog,ex.Message,"Операция с сохранением");}};
                 save.Click+=(s,e)=>attempt(()=>{
                     if(!string.IsNullOrWhiteSpace(title.Text))game.CareerName=title.Text.Trim();
-                    Saves.Write(game,activeSave);Text="Клубный офис 0.27 · "+SlotName(game);render(activeSave);
+                    Saves.Write(game,activeSave);Text="Клубный офис 0.28 · "+SlotName(game);render(activeSave);
                 });
                 copy.Click+=(s,e)=>attempt(()=>{
                     if(list.SelectedItems.Count==0)return;

@@ -10,6 +10,8 @@ namespace HockeyOffice
     {
         static void CheckNewMarket(){
             var c=Career.New(0);c.BargainingSeed=806;
+            // Budget space is a precondition for this negotiation scenario.
+            c.Players.Where(x=>x.Team==0).OrderByDescending(x=>x.Wage).First().Wage=1;
             var p=c.Players.Single(x=>x.Id=="lis");
             var scout=ScoutProfile.Market.First(x=>c.EmployedThrough(x)>c.Day);c.Assign(p,scout);
             string initial=c.AskingTerms(p,2,1);

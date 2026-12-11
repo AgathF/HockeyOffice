@@ -167,7 +167,7 @@ namespace HockeyOffice
         public static Career New(int club)
         {
             var c = new Career { HasCalendar=true, Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
-            PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
+            PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.AssessOpeningRoster();c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
             foreach(var p in c.Players)p.PrepareDevelopment();
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
@@ -186,7 +186,7 @@ namespace HockeyOffice
             StarterScoutGranted=true;
         }
         public DateTime Date { get { return new DateTime(2026,8,1).AddDays(Day); } }
-        public int Payroll(int club) { return OtherPayroll[club]+Players.Where(p=>p.Team==club).Sum(p=>p.Wage); }
+        public int Payroll(int club) { return OtherPayroll[club]+Players.Where(p=>p.Team==club).Sum(p=>CapCharge(p)); }
         public void Log(string message) { News.Add(new NewsItem{Day=Day,Text=message}); }
         public void Receive(string sender,string subject,string body,int day)
         { Inbox.Add(new ClubMessage{Day=day,Sender=sender,Subject=subject,Body=body}); }
