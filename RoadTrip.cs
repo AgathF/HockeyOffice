@@ -73,7 +73,15 @@ namespace HockeyOffice
             if(group.Length==0)return;
             int from=group.GroupBy(x=>x.Origin).OrderByDescending(g=>g.Count()).First().Key;
             int stop=OvernightVenue(team,from,NextStop(team),Day);
-            foreach(var p in group)p.Relocate(stop);
+            RoadNight(team,stop);
+            foreach(var p in group){
+                double before=p.RoadFatigue,km=LeagueData.Distance(p.Origin,stop);
+                p.Relocate(stop);
+                if(km<400)continue;
+                double change=(p.RoadFatigue-before)*new[]{0,.25,-.22}[Accounts[team].Transport];
+                change=Math.Min(change,100-p.Fatigue);
+                p.RoadFatigue=Math.Max(0,p.RoadFatigue+change);p.Fatigue=Math.Max(0,p.Fatigue+change);
+            }
             if(from!=stop && LeagueData.Distance(from,stop)>5)RecordTrip(team,from,stop);
         }
     }

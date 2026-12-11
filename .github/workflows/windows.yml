@@ -26,7 +26,7 @@ jobs:
           if-no-files-found: error
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: windows-latest
     permissions:
       contents: write
@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/download-artifact@v7
         with:
           name: HockeyOffice-Windows
@@ -44,6 +45,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content VERSION -Raw).Trim()
-          if ($env:GITHUB_REF_NAME -cne "v$v") { throw 'Tag and VERSION differ.' }
+          if ($v -notmatch '^\d+\.\d+(\.\d+)?$') { throw 'Invalid version' }
+          if ($env:GITHUB_REF_NAME -ceq "main") {
+            $previous = git show HEAD^:VERSION
+            if ($LASTEXITCODE) { throw 'Cannot read previous version' }
+            if ($previous.Trim() -ceq $v) { exit 0 }
+            if (([version]$previous.Trim()) -ge ([version]$v)) { throw 'Expected a new version' }
+            $tag = gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/tags" -f "tag=v$v" -f "message=HockeyOffice $v" -f "object=$env:GITHUB_SHA" -f type=commit --jq .sha
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$v" -f "sha=$tag"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } elseif ($env:GITHUB_REF_NAME -cne "v$v") { throw 'Tag and VERSION differ.' }
           gh release create "v$v" "build/HockeyOffice-Windows-$v.zip" --verify-tag --title "HockeyOffice $v" --notes-file "changes/$v.md"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
