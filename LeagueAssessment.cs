@@ -73,11 +73,20 @@ namespace HockeyOffice
     public partial class MatchPlayer{public int FaceoffRating;}
     public partial class Career{
         internal void AssessOpeningRoster(){
-            // The two roster spellings Sam Anas / Сэм Энэс refer to the same Minsk #7.
-            Players.RemoveAll(p=>p.Id=="sim100435");
             foreach(var p in Players.Where(p=>p.Team>=0)){LeagueAssessment.Rate(p);LeagueAssessment.OpeningPay(p);}
             foreach(int team in Hockey.Teams){
-                int known=Players.Where(p=>p.Team==team).Sum(p=>CapCharge(p));
+                var roster=Players.Where(p=>p.Team==team).ToArray();
+                int known=roster.Sum(p=>CapCharge(p));
+                if(known>950){
+                    var estimates=roster.Where(p=>!LeagueAssessment.Pay.ContainsKey(p.Id) && p.Source!=null &&
+                        (p.Source.Contains("заданы для игры") || p.Source.Contains("игровые"))).OrderByDescending(p=>p.Wage).ToArray();
+                    int adjustable=estimates.Sum(p=>p.Wage-1);
+                    double fraction=Math.Min(1,(known-950)/(double)Math.Max(1,adjustable));
+                    foreach(var player in estimates){
+                        int cut=Math.Min(known-950,(int)Math.Ceiling((player.Wage-1)*fraction));
+                        player.Wage-=cut;known-=cut;
+                    }
+                }
                 OtherPayroll[team]=Math.Min(OtherPayroll[team],Math.Max(0,950-known));
             }
         }
