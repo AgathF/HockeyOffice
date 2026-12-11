@@ -33,8 +33,8 @@ namespace HockeyOffice
             p.X+=5*p.Vx;p.Y+=5*p.Vy;p.LastSpatialStep=time;
         }
         void Arrange(MatchPlayer[][] units,MatchPlayer[] keepers,int time,Random rng){
-            passFrom=passTo=passCut=null;passResult=0;
-            if(time%1200==0 && (time<=3600 || Stage>=2))Drop(30,14);
+            passFrom=passTo=passCut=null;passResult=0;bankWall=0;
+            if(time%1200==0 && (time<=3600 || Stage>=2)){if(DetailedActions)FaceoffAt(30,14);else Drop(30,14);}
             double px=PuckX,py=PuckY;
             for(int side=0;side<2;side++){
                 int f=0,d=0;
@@ -85,6 +85,19 @@ namespace HockeyOffice
                 // Changing lines releases the puck at its last actual position.
                 if(Owner>=0)Possession(-1);
                 LooseSeconds+=5;
+                if(DetailedActions && DrawPending){ResolveDraw(rng,units);return -1;}
+                if(DetailedActions){
+                    MatchPlayer winner=null;double sum=0;
+                    foreach(var line in units)foreach(var p in line){
+                        double distance=Length(p.X-5*p.Vx-PuckX,p.Y-5*p.Vy-PuckY);
+                        double travel=distance/(2+.035*p.Skating);
+                        if(travel>5)continue;
+                        double weight=Math.Exp(-.77*travel+.017*(p.PuckControl-78)+.012*(p.Strength-78));
+                        sum+=weight;if(rng.NextDouble()*sum<weight)winner=p;
+                    }
+                    if(winner!=null){winner.Recoveries++;winner.X=PuckX;winner.Y=PuckY;Hold(winner);if(winner.Side!=ReboundSide)ReboundSide=-1;}
+                    return -1;
+                }
                 MatchPlayer best=null;double first=double.MaxValue;
                 foreach(var side in units)foreach(var p in side){
                     double arrival=Length(p.X-PuckX,p.Y-PuckY)/(2+.035*p.Skating)
@@ -105,16 +118,21 @@ namespace HockeyOffice
                     MatchPlayer cut=null;double risk=-1;
                     foreach(var def in opponents){double r=LaneRisk(player,x,y,def);if(r>risk){risk=r;cut=def;}}
                     double chance=DeliveryChance(player,to,Length(x-player.X,y-player.Y),risk,box<0?0:box==own?-1:1);
+                    int wall=0;
+                    if(DetailedActions)ConsiderBank(player,to,x,y,opponents,box<0?0:box==own?-1:1,ref chance,ref risk,ref cut,out wall);
                     double weight=Math.Pow(chance,4)*(to.Defender?.78:1.2)*(.6+Forward(own,x)/55)*Math.Max(.45,to.Release/78);
                     total+=weight;if(rng.NextDouble()*total>=weight)continue;
-                    passTo=to;passCut=cut;passChance=chance;chosenRisk=risk;aimX=x;aimY=y;
+                    bankWall=wall;passTo=to;passCut=cut;passChance=chance;chosenRisk=risk;aimX=x;aimY=y;
                 }
+                if(DetailedActions){player.PassesTried++;if(bankWall!=0)player.BankTried++;}
                 passFrom=player;fromX=player.X;fromY=player.Y;PassAttempts[own]++;
                 if(rng.NextDouble()<passChance){
+                    if(DetailedActions){player.PassesMade++;if(bankWall!=0)player.BankMade++;}
                     passResult=1;passCut=null;CompletedPasses[own]++;SecondPass=LastPass;LastPass=player.Id;
                     passTo.X=aimX;passTo.Y=aimY;Hold(passTo);return own;
                 }
                 if(rng.NextDouble()<Limit(.94*chosenRisk,0,.95)){
+                    if(DetailedActions)passCut.Takeaways++;
                     passResult=2;Possession(1-own);Hold(passCut);
                 }else{passResult=3;passCut=null;Drop(aimX+(rng.NextDouble()-.5)*5,aimY+(rng.NextDouble()-.5)*5);}
                 return -1;
@@ -135,12 +153,17 @@ namespace HockeyOffice
             if(off>6.3)return 1;
             return x>=53 && off<=4.2?3:2;
         }
-        void AfterSpatialShot(Random rng,int side,bool goal){
-            if(goal){Drop(30,14);return;}
+        void AfterSpatialShot(Random rng,int side,bool goal,MatchPlayer keeper,int time){
+            if(goal){if(DetailedActions)FaceoffAt(30,14);else Drop(30,14);return;}
+            if(DetailedActions){ResolveSave(rng,side,keeper,time);return;}
             Drop(Forward(side,55-rng.NextDouble()*9),Limit(PuckY+(rng.NextDouble()-.5)*15,1,27));
         }
     }
 }
+
+
+
+
 
 
 

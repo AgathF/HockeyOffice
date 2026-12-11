@@ -84,6 +84,7 @@ namespace HockeyOffice
                             foreach(var player in m.Squad.Where(p=>p.Side==side&&p.Played).OrderByDescending(p=>p.IceSeconds))
                                 lines.Add("№"+player.Jersey+" "+player.Name+" · "+MatchPlayer.Clock(player.IceSeconds)+(player.Goalie?" · "+PositionStats.KeeperLine(new[]{player}):" · "+player.Goals+" Г + "+player.Assists+" П"));
                         }
+                        if(m.DetailedActions){lines.Add("");lines.Add("Действия игроков");lines.AddRange(m.ActionSummary());}
                         lines.Add("");lines.AddRange(m.Events);
                         var report=new MatchReportBox();sheet.Controls.Add(report);report.Display(string.Join("\r\n",lines),false);
                         var replay=RinkButton(sheet,()=>m);replay.Dock=DockStyle.Bottom;replay.Enabled=m.FrameCount>0;sheet.Controls.Add(replay);
@@ -98,4 +99,5 @@ namespace HockeyOffice
         }
     }
 }
+
 

@@ -48,13 +48,17 @@ namespace HockeyOffice
         }
         string Club(int side){return Hockey.Clubs[TeamAt(side)];}
         public bool NextPeriod(){return Step(1200);}
-        internal bool Step(int seconds)
+        internal bool Step(int seconds,bool watchOvertime=false)
         {
             if(Period>=3 || seconds<5)return false;
+            watchOvertime=watchOvertime && LiveModel;
             var random=new Random(unchecked(Seed+104729*Period));
             var skaters=new[]{Squad.Where(p=>p.Side==0&&!p.Goalie).ToArray(),Squad.Where(p=>p.Side==1&&!p.Goalie).ToArray()};
             var keepers=new[]{Squad.Where(p=>p.Side==0&&p.Goalie).ToArray(),Squad.Where(p=>p.Side==1&&p.Goalie).ToArray()};
             var current=keepers.Select(g=>g.Last(p=>p.Played)).ToArray();
+            if(PlayingOvertime){
+                Period=3;DecideResult(skaters,current,watchOvertime?seconds:int.MaxValue);return true;
+            }
             var bench=BenchVersion==0?null:new[]{new ShiftRotation(skaters[0],LiveModel?BenchProfile[0]:Home),new ShiftRotation(skaters[1],LiveModel?BenchProfile[1]:Visitors)};
             var active=new MatchPlayer[2][];
             int start=Period*1200;
@@ -109,7 +113,7 @@ namespace HockeyOffice
                         manpower*=Math.Exp((bench[side].Attack-bench[side].AverageAttack
                             -.65*(bench[opp].Defence-bench[opp].AverageDefence))/60);
                     }
-                    if(random.NextDouble()>=(LiveModel?.117:.040)*manpower*(Spatial?ShotOpportunity(side):1))continue;
+                    if(random.NextDouble()>=(LiveModel?.117:.040)*manpower*(Spatial?ShotOpportunity(side):1)*(DetailedActions?VolumeFactor(side):1))continue;
                     var eligible=bench==null?skaters[side].Where(p=>p.Id!=InBox).ToArray():active[side];
                     var shooter=LiveModel?eligible.FirstOrDefault(p=>p.Id==Carrier):Pick(random,eligible,p=>p.ShotSkill);
                     if(shooter==null)continue;
@@ -119,11 +123,11 @@ namespace HockeyOffice
                     double conversion=ShotConversion[side]*Rates[side]/28.8*Math.Exp(.35*ratingChange/40);
                     if(bench!=null)conversion/=Career.ExpectedSpecialFactor(SpecialFactor[side]);
                     string location;
-                    if(!ResolveShot(random,Spatial?t+5:t,side,shooter,keeper,conversion,out location,active[opp])){keeper.Saves++;if(Spatial)AfterSpatialShot(random,side,false);else if(LiveModel)Possession(random.Next(2)==0?-1:opp);continue;}
+                    if(!ResolveShot(random,Spatial?t+5:t,side,shooter,keeper,conversion,out location,active[opp])){keeper.Saves++;if(Spatial)AfterSpatialShot(random,side,false,keeper,t+5);else if(LiveModel)Possession(random.Next(2)==0?-1:opp);continue;}
                     Score[side]++;shooter.Goals++;keeper.Against++;
                     string helpers="";
                     var passers=eligible.Where(p=>p!=shooter).ToArray();
-                    if(LiveModel){helpers=CreditPasses(Spatial?skaters[side]:eligible,shooter);if(Spatial)AfterSpatialShot(random,side,true);else Possession(-1);}
+                    if(LiveModel){helpers=CreditPasses(Spatial?skaters[side]:eligible,shooter);if(Spatial)AfterSpatialShot(random,side,true,keeper,t+5);else Possession(-1);}
                     else if(passers.Length>0 && random.NextDouble()<.84){
                         var first=Pick(random,passers,p=>p.PassSkill);first.Assists++;helpers=first.Name;
                         passers=passers.Where(p=>p!=first).ToArray();
@@ -149,12 +153,13 @@ namespace HockeyOffice
             if(end<start+1200)return true;
             Period++;
             Events.Add(string.Format("За период {0}:{1}   ·   после {2} мин {3}:{4}",Score[0]-PeriodStart[0],Score[1]-PeriodStart[1],Period*20,Score[0],Score[1]));
-            if(Period==3)DecideResult(skaters,current);
+            if(Period==3)DecideResult(skaters,current,watchOvertime?0:int.MaxValue);
             return true;
         }
     }
     public partial class Career
     {
+        public bool HideTacticalBoard;
         [System.Xml.Serialization.XmlIgnore] public List<PeriodGame> Games=new List<PeriodGame>();
         [System.Xml.Serialization.XmlArray("Games")] public PeriodGame[] FriendlyGames{
             get{return Games.Where(m=>m.Stage==0).ToArray();}
@@ -168,11 +173,13 @@ namespace HockeyOffice
             if(!CanPlay(home,away))throw new InvalidOperationException("Для матча нужны разные команды, здоровый вратарь и два полевых у каждой.");
             var sides=new SideProfile[2];
             var match=new PeriodGame{Day=Day,Home=home,Away=away,MedicalReview=true,Seed=seed,BenchVersion=1,LiveModel=true};
+            match.TravelLoad=new double[2];
             for(int i=0;i<2;i++){
                 int team=match.TeamAt(i),style=styles[i];
                 sides[i]=Profile(team,style,goalies[i],home);match.Systems[i]=style;match.BenchProfile[i]=HeadProfile(team);
                 var keepers=Unit(team,"Вратарь",style,int.MaxValue).OrderByDescending(p=>p.Name==sides[i].Starter).Take(2).ToArray();
                 var skaters=Unit(team,"Нападающий",style,12).Concat(Unit(team,"Защитник",style,6)).ToArray();
+                match.TravelLoad[i]=skaters.Select(p=>Trip(p,home)).DefaultIfEmpty(0).Average();
                 if(keepers.Length==0 || skaters.Length<2)throw new InvalidOperationException("Для матча клубу нужны вратарь и как минимум два полевых игрока.");
                 match.SpecialFactor[i]=Math.Exp((Staff[team].PowerPlay-Staff[match.TeamAt(1-i)].PenaltyKill)/100.0);
                 int forward=0,defender=0;
@@ -189,13 +196,13 @@ namespace HockeyOffice
                         Discipline=p.Discipline,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
                 }
             }
-            match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;match.TiedPace=Calibration.TiedPace;
+            match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;match.TiedPace=Calibration.TiedPace;
             match.Rates=new[]{Calibration.Goals(sides[0],sides[1],homeIce?1:0),Calibration.Goals(sides[1],sides[0],homeIce?-1:0)};
             match.BalanceShotOpportunities();
             return match;
         }
         public bool PlayPeriod(PeriodGame match){return PlaySlice(match,1200);}
-        public bool PlaySlice(PeriodGame match,int seconds)
+        public bool PlaySlice(PeriodGame match,int seconds,bool watchOvertime=false)
         {
             if(match.Stage!=0)return false;
             var existing=Games.FirstOrDefault(g=>g.Day==match.Day && (g.Stage==0 || g.Home==match.Home || g.Visitors==match.Home || g.Home==match.Visitors || g.Visitors==match.Visitors));
@@ -205,7 +212,7 @@ namespace HockeyOffice
                 if(seconds<5)return false;
                 Arrive(match);Games.Add(match);
             }
-            if(!match.Step(seconds))return false;
+            if(!match.Step(seconds,watchOvertime))return false;
             if(match.Period==3){
                 FinishPlayedMatch(match);
             }
@@ -224,5 +231,9 @@ namespace HockeyOffice
         }
     }
 }
+
+
+
+
 
 

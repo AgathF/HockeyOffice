@@ -9,7 +9,7 @@ namespace HockeyOffice
         public int Second,Side,Zone;
         public double X,Y;
         public string Shooter,Keeper;
-        public bool AfterPass;
+        public bool AfterPass,Frozen,Rebound,CrossIce;
         public double Chance;
         public bool Goal;
     }
@@ -37,6 +37,7 @@ namespace HockeyOffice
                 int fromPoint=shooter.Defender?inside/2:0;
                 point-=fromPoint;wing-=inside-fromPoint;slot+=inside-inside/3;
             }
+            if(DetailedActions)afterPass=passResult==1;
             int roll=Spatial?0:rng.Next(100);
             int zone=Spatial?ShotArea(side):roll<point?0:roll<point+wing?1:roll<point+wing+slot?2:3;
             double skill=zone==0?.8*shooter.Release+.2*shooter.PuckControl:
@@ -57,9 +58,12 @@ namespace HockeyOffice
                 double offset=Length(keeper.X-Forward(side,56),keeper.Y-optimalY);
                 adjustment+=.02+Limit((12-distance)*.015-.18*angle+.035*offset,-.55,.30);
             }
+            bool rebound=DetailedActions && ReboundSide==side && time<=ReboundUntil && !afterPass;
+            double lateral=DetailedActions && afterPass && zone>=2?LateralBonus(fromY,PuckY,keeper):0;
+            if(DetailedActions)adjustment+=lateral+(rebound?Limit(.30-.006*(keeper.Release-78),.12,.50):0)-.035;
             double chance=Math.Max(.002,Math.Min(.85,baseChance*Danger[zone]/neutral*Math.Exp(adjustment)));
             bool goal=rng.NextDouble()<chance;
-            ShotLog.Add(new LocatedShot{Second=time,Side=side,Zone=zone,X=Spatial?PuckX:0,Y=Spatial?PuckY:0,Shooter=shooter.Id,Keeper=keeper.Id,Chance=chance,Goal=goal,AfterPass=afterPass});
+            ShotLog.Add(new LocatedShot{Second=time,Side=side,Zone=zone,X=Spatial?PuckX:0,Y=Spatial?PuckY:0,Shooter=shooter.Id,Keeper=keeper.Id,Chance=chance,Goal=goal,AfterPass=afterPass,Frozen=false,Rebound=rebound,CrossIce=lateral>0});
             location=" · "+Zones[zone]+" ("+chance.ToString("P0")+")";
             return goal;
         }
@@ -69,7 +73,7 @@ namespace HockeyOffice
             var names=Squad.ToDictionary(p=>p.Id,p=>p.Name);
             foreach(var shot in ShotLog)
                 yield return MatchPlayer.Clock(shot.Second)+"  "+names[shot.Shooter]+" → "+names[shot.Keeper]+" · "+Zones[shot.Zone]+(Spatial?" ("+shot.X.ToString("F1")+"; "+shot.Y.ToString("F1")+" м)":"")+
-                    (shot.AfterPass?" · после передачи":"")+" · "+shot.Chance.ToString("P1")+" · "+(shot.Goal?"гол":"сейв");
+                    (shot.CrossIce?" · после поперечной передачи":shot.AfterPass?" · после передачи":shot.Rebound?" · добивание":"")+" · "+shot.Chance.ToString("P1")+" · "+(shot.Goal?"гол":shot.Frozen?"сейв, шайба зафиксирована":"сейв");
         }
         internal IEnumerable<string> LocationReport()
         {
@@ -85,6 +89,7 @@ namespace HockeyOffice
         }
     }
 }
+
 
 
 

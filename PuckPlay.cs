@@ -13,7 +13,7 @@ namespace HockeyOffice
         public string Carrier,LastPass,SecondPass;
         public string[] HomeIceIds=new string[0],AwayIceIds=new string[0];
         public string[] HomeIce=new string[0],AwayIce=new string[0];
-        void Possession(int side){Owner=side;Carrier=LastPass=SecondPass=null;}
+        void Possession(int side){if(DetailedActions && side>=0 && side!=ReboundSide)ReboundSide=-1;Owner=side;Carrier=LastPass=SecondPass=null;}
         // Each interval has its own reproducible stream, independent of playback speed or saving.
         Random Interval(int t){
             uint h=unchecked((uint)Seed+0x9e3779b9u*(uint)(1+t/5));
@@ -83,3 +83,4 @@ namespace HockeyOffice
         }
     }
 }
+

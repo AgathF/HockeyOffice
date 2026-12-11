@@ -186,12 +186,11 @@ namespace HockeyOffice
                         play.PerformClick();Expect(play.Text=="Продолжить период","live period pauses");
                         for(int i=0;i<3;i++)advance.PerformClick();
                         var surface=Children(dialog).OfType<MatchIceView>().Single();
-                        var display=Children(surface).OfType<ComboBox>().Single();
-                        for(int mode=0;mode<3;mode++){
-                            display.SelectedIndex=mode+1;
-                            var board=Children(surface).OfType<RinkBoard>().Single();
-                            Expect(board.Visible && board.Mode==mode && board.Frame==board.Game.FrameCount-1,"live board uses actual frame");
-                        }
+                        var toggle=Children(surface).OfType<CheckBox>().Single();
+                        var board=Children(surface).OfType<RinkBoard>().Single();
+                        Expect(toggle.Checked && board.Visible && board.Mode==1 && board.Frame==board.Game.FrameCount-1,"tactical board by default");
+                        toggle.Checked=false;Expect(!board.Visible,"hide live board");
+                        toggle.Checked=true;Expect(board.Visible,"restore live board");
                         dialog.BeginInvoke(new Action(()=>{
                             var replay=dialog.OwnedForms.Single();
                             try{
@@ -242,5 +241,6 @@ namespace HockeyOffice
         }
     }
 }
+
 
 

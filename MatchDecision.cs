@@ -15,14 +15,18 @@ namespace HockeyOffice
             if(Regulation==null)return "Архивный матч";
             return Shootout?"Победа по буллитам":OvertimeSeconds>0?"Победа в овертайме":"Победа в основное время";
         }
-        void DecideResult(MatchPlayer[][] skaters,MatchPlayer[] keepers)
+        internal bool PlayingOvertime {get{return Period==2 && Regulation!=null && Elapsed==3600 && MatchPoints==null;}}
+        void DecideResult(MatchPlayer[][] skaters,MatchPlayer[] keepers,int seconds)
         {
-            Regulation=(int[])Score.Clone();
+            bool starting=Regulation==null;
+            if(starting)Regulation=(int[])Score.Clone();
             if(Score[0]==Score[1]){
                 bool playoffs=Stage>=2;
-                Events.Add(playoffs?"Овертайм плей-офф · по 20 минут до первой шайбы":"Овертайм · до первой шайбы, максимум 5 минут");
-                Possession(-1);
-                for(int t=3600;(playoffs||t<3900) && Score[0]==Score[1];t+=5){
+                if(starting){Events.Add(playoffs?"Овертайм плей-офф · по 20 минут до первой шайбы":"Овертайм · до первой шайбы, максимум 5 минут");
+                Possession(-1);}
+                int from=3600+OvertimeSeconds;
+                for(int t=from;(playoffs||t<3900) && Score[0]==Score[1];t+=5){
+                    if(t-from>=seconds){Period=2;return;}
                     if(playoffs && t>3600 && (t-3600)%1200==0)Events.Add("Овертайм "+(1+(t-3600)/1200)+" · до первой шайбы");
                     var rng=Interval(t);OvertimeSeconds+=5;
                     if(t>=PenaltyEnd)InBox=null;
@@ -62,8 +66,8 @@ namespace HockeyOffice
                         if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;InBox=null;}
                         if(box==sideOnPuck)ShortGoals[sideOnPuck]++;
                         Event(t+5,Club(sideOnPuck)+" · решающая шайба · "+shooter.Name+(helpers.Length>0?" ("+helpers+")":"")+location);
-                        if(Spatial)AfterSpatialShot(rng,sideOnPuck,true);
-                    }else{goalie.Saves++;if(Spatial)AfterSpatialShot(rng,sideOnPuck,false);else Possession(-1);}
+                        if(Spatial)AfterSpatialShot(rng,sideOnPuck,true,goalie,t+5);
+                    }else{goalie.Saves++;if(Spatial)AfterSpatialShot(rng,sideOnPuck,false,goalie,t+5);else Possession(-1);}
                     RecordPositions(units,keepers);
                 }
                 if(Score[0]==Score[1])ResolveShootout(skaters,keepers);
@@ -106,4 +110,6 @@ namespace HockeyOffice
         }
     }
 }
+
+
 

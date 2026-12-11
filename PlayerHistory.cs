@@ -95,7 +95,8 @@ namespace HockeyOffice
             using(var timer=new System.Windows.Forms.Timer{Interval=200}){
                 var top=new Label{Dock=DockStyle.Top,Height=110,Padding=new Padding(8)};
                 var events=new MatchReportBox();
-                var rink=new MatchIceView{Dock=DockStyle.Right,Width=375};
+                var rink=new MatchIceView(game){Dock=DockStyle.Right,Width=570};
+                dialog.ClientSizeChanged+=(s,e)=>rink.Width=(int)(dialog.ClientSize.Width*.57);
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=80,Padding=new Padding(4)};
                 var next=new Button{AutoSize=true};
                 var finish=new Button{AutoSize=true,Text="До перерыва"};
@@ -104,7 +105,7 @@ namespace HockeyOffice
                 var archiveGames=new[]{match}.Concat(game.Games.Where(g=>!test&&g!=match).OrderByDescending(g=>g.Day)).ToList();
                 foreach(var g in archiveGames)archive.Items.Add(game.DateOf(g.Day)+" · "+Hockey.Clubs[g.Home]+" — "+Hockey.Clubs[g.Visitors]);
                 archive.SelectedIndex=0;
-                var view=Choice(new[]{"События","Смены хозяев","Смены гостей","Броски по зонам","Голы и моменты"});
+                var view=Choice(new[]{"События","Смены хозяев","Смены гостей","Броски по зонам","Голы и моменты","Действия игроков"});
                 var repeat=new Button{Text="Сыграть ещё раз",AutoSize=true,Visible=test};
                 var toEnd=new Button{Text="До конца матча",AutoSize=true,Visible=test};
                 bar.Controls.AddRange(new Control[]{next,finish,speed,archive,view,toEnd,repeat});
@@ -112,14 +113,14 @@ namespace HockeyOffice
                     var g=archiveGames[archive.SelectedIndex];
                     top.Text=string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n",
                         Hockey.Clubs[g.Home],g.Score[0],g.Score[1],Hockey.Clubs[g.Visitors],MatchPlayer.Clock(g.ClockSeconds),
-                        g.Period==3?g.Outcome():g.ClockSeconds%1200==0&&!timer.Enabled?"Перерыв / до начала периода":"Период "+(g.Period+1),
+                        g.Period==3?g.Outcome():g.ClockSeconds%1200==0&&!timer.Enabled?"Перерыв / до начала периода":g.PlayingOvertime?"Овертайм":"Период "+(g.Period+1),
                         g.Squad.Where(p=>p.Side==0).Sum(p=>p.Shots),g.Squad.Where(p=>p.Side==1).Sum(p=>p.Shots),
                         g.Penalties[0],g.Penalties[1],g.PowerGoals[0],g.PowerGoals[1],g.ShortGoals[0],g.ShortGoals[1])+g.LiveNumbers();
                     rink.ShowShift(g);
-                    string log=view.SelectedIndex==4?string.Join("\r\n",g.Moments()):view.SelectedIndex==3?string.Join("\r\n",g.ShotDetails()):view.SelectedIndex>0?BenchReport.Text(g,view.SelectedIndex-1):
+                    string log=view.SelectedIndex==5?string.Join("\r\n",g.ActionSummary()):view.SelectedIndex==4?string.Join("\r\n",g.Moments()):view.SelectedIndex==3?string.Join("\r\n",g.ShotDetails()):view.SelectedIndex>0?BenchReport.Text(g,view.SelectedIndex-1):
                         g.Events.Count==0?"Стартовые вратари: "+string.Join(" и ",g.Squad.Where(p=>p.Goalie&&p.Played).Select(p=>p.Name))+"\r\nВыберите скорость и запустите первый период.":string.Join("\r\n",g.Events);
                     events.Display(log,view.SelectedIndex==0);
-                    next.Text=timer.Enabled?"Пауза":g.Period==3?"Матч завершён":g.ClockSeconds%1200==0?"Сыграть период "+(g.Period+1):"Продолжить период";
+                    next.Text=timer.Enabled?"Пауза":g.Period==3?"Матч завершён":g.PlayingOvertime?"Продолжить овертайм":g.ClockSeconds%1200==0?"Сыграть период "+(g.Period+1):"Продолжить период";
                     next.Enabled=finish.Enabled=g==match&&g.Period<3;speed.Enabled=next.Enabled&&g.LiveModel;
                 };
                 bar.Controls.Add(RinkButton(dialog,()=>{timer.Stop();render();return archiveGames[archive.SelectedIndex];}));
@@ -128,14 +129,14 @@ namespace HockeyOffice
                     catch(Exception ex){timer.Stop();MessageBox.Show(dialog,"Не удалось сохранить матч: "+ex.Message);}};
                 Action<int> tick=seconds=>{
                     int oldPeriod=match.Period,oldClock=match.ClockSeconds;
-                    if(!(test?match.Step(seconds):game.PlaySlice(match,seconds))){timer.Stop();render();return;}
+                    if(!(test?match.Step(seconds,timer.Enabled):game.PlaySlice(match,seconds,timer.Enabled))){timer.Stop();render();return;}
                     dirty=!test;
                     if(oldPeriod!=match.Period)timer.Stop();
                     if(oldClock/60!=match.ClockSeconds/60||oldClock==0||!timer.Enabled)save();
                     render();
                 };
-                timer.Tick+=(s,e)=>tick(speed.SelectedIndex==2?20:5);
-                speed.SelectedIndexChanged+=(s,e)=>timer.Interval=speed.SelectedIndex==0?1000:200;
+                timer.Tick+=(s,e)=>tick(5);
+                speed.SelectedIndexChanged+=(s,e)=>timer.Interval=speed.SelectedIndex==0?1000:speed.SelectedIndex==2?50:200;
                 view.SelectedIndexChanged+=(s,e)=>render();
                 archive.SelectedIndexChanged+=(s,e)=>{timer.Stop();save();render();};
                 next.Click+=(s,e)=>{
@@ -153,6 +154,8 @@ namespace HockeyOffice
         }
     }
 }
+
+
 
 
 

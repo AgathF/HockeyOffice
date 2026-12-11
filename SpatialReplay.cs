@@ -23,7 +23,7 @@ namespace HockeyOffice
         void RecordPositions(MatchPlayer[][] units,MatchPlayer[] keepers){
             if(!Spatial)return;
             frames.Add(QuarterMetre(PuckX));frames.Add(QuarterMetre(PuckY));frames.Add(SquadSlot(Squad.Find(p=>p.Id==Carrier)));
-            frames.Add(passResult);frames.Add(SquadSlot(passFrom));frames.Add(SquadSlot(passTo));frames.Add(SquadSlot(passCut));
+            frames.Add((byte)(passResult+bankWall*16));frames.Add(SquadSlot(passFrom));frames.Add(SquadSlot(passTo));frames.Add(SquadSlot(passCut));
             frames.Add(QuarterMetre(passResult==0?0:fromX));frames.Add(QuarterMetre(passResult==0?0:fromY));
             frames.Add(QuarterMetre(passResult==0?0:aimX));frames.Add(QuarterMetre(passResult==0?0:aimY));
             frames.Add((byte)(passResult==0?0:Math.Round(passChance*100)));
@@ -32,11 +32,14 @@ namespace HockeyOffice
                 frames.Add(SquadSlot(p));frames.Add(QuarterMetre(p==null?0:p.X));frames.Add(QuarterMetre(p==null?0:p.Y));
             }
         }
+        internal int PassOutcome(int i){return FrameValue(i,3)%16;}
+        internal int PassWall(int i){return FrameValue(i,3)/16;}
         internal string PassCaption(int i){
-            int result=FrameValue(i,3);
+            int result=PassOutcome(i);
             if(result==0){int id=FrameValue(i,2);return id==EmptySlot?"Шайба свободна":"С шайбой · "+Squad[id].Name;}
-            return Squad[FrameValue(i,4)].Name+" → "+Squad[FrameValue(i,5)].Name+"   ·   "+
+            return Squad[FrameValue(i,4)].Name+(PassWall(i)>0?" → борт → ":" → ")+Squad[FrameValue(i,5)].Name+"   ·   "+
                 (result==1?"точно":result==2?"перехват · "+Squad[FrameValue(i,6)].Name:"шайба свободна")+"   ·   шанс паса "+FrameValue(i,11)+"%";
         }
     }
 }
+

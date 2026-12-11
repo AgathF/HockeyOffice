@@ -39,13 +39,13 @@ namespace HockeyOffice
         {
             var match=lineup(game.NextStartingGoalie);
             using(var f=new Form{Text=Career.StageName(match.Stage)+" · "+game.DateOf(game.Day),
-                ClientSize=new Size(900,575),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
-            using(var timer=new Timer{Interval=140}){
+                ClientSize=new Size(1080,640),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
+            using(var timer=new Timer{Interval=160}){
                 var heading=new Label{Dock=DockStyle.Top,Height=63,Padding=new Padding(8,4,0,0)};
                 var stats=new Label{Dock=DockStyle.Top,Height=61,Padding=new Padding(8,2,0,0)};
-                var panel=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(900,360),SplitterDistance=537};
+                var panel=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1080,360),SplitterDistance=380};
                 var body=new MatchReportBox();
-                var ice=new MatchIceView{Dock=DockStyle.Fill};
+                var ice=new MatchIceView(game){Dock=DockStyle.Fill};
                 panel.Panel1.Controls.Add(body);panel.Panel2.Controls.Add(ice);
                 var actions=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=60,AutoScroll=true};
                 var keepers=game.Players.Where(p=>p.Team==game.Club&&p.Position=="Вратарь"&&p.ReturnDay<=game.Day).ToArray();
@@ -53,7 +53,7 @@ namespace HockeyOffice
                 choose.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;
                 var period=new Button{Text="Смотреть период",AutoSize=true};
                 var quick=new Button{Text="Быстрый результат",AutoSize=true};
-                var shotView=Choice(new[]{"События","Голы и моменты","Броски по зонам"});
+                var shotView=Choice(new[]{"События","Голы и моменты","Броски по зонам","Действия игроков"});
                 actions.Controls.AddRange(new Control[]{choose,period,quick,shotView});
                 f.Controls.Add(panel);f.Controls.Add(stats);f.Controls.Add(heading);f.Controls.Add(actions);
                 string forecast=MatchForecast(match);
@@ -62,17 +62,17 @@ namespace HockeyOffice
                     heading.Text=Hockey.Clubs[match.Home]+"   "+match.Score[0]+" : "+match.Score[1]+"   "+Hockey.Clubs[match.Visitors]+
                         "     ·     "+(finished?match.Outcome():MatchPlayer.Clock(match.ClockSeconds))+"\r\n"+forecast;
                     stats.Text=MatchFigures(match);ice.ShowShift(match);
-                    body.Display(shotView.SelectedIndex==1?string.Join("\r\n",match.Moments()):shotView.SelectedIndex==2?string.Join("\r\n",match.ShotDetails()):match.ClockSeconds==0?MatchLineup(match):string.Join("\r\n",match.Events),!finished && match.ClockSeconds>0);
+                    body.Display(shotView.SelectedIndex==3?string.Join("\r\n",match.ActionSummary()):shotView.SelectedIndex==1?string.Join("\r\n",match.Moments()):shotView.SelectedIndex==2?string.Join("\r\n",match.ShotDetails()):match.ClockSeconds==0?MatchLineup(match):string.Join("\r\n",match.Events),!finished && match.ClockSeconds>0);
                     choose.Enabled=match.ClockSeconds==0&&!timer.Enabled;
-                    period.Enabled=!finished&&!timer.Enabled;quick.Text=finished?"В клуб":"Быстрый результат";
+                    period.Enabled=!finished;period.Text=timer.Enabled?"Пауза":match.PlayingOvertime?"Смотреть овертайм":"Смотреть период";quick.Text=finished?"В клуб":"Быстрый результат";
                 };
                 actions.Controls.Add(RinkButton(f,()=>{timer.Stop();render();return match;}));
                 shotView.SelectedIndexChanged+=(s,e)=>render();
                 choose.SelectedIndexChanged+=(s,e)=>{
                     match=lineup(choose.SelectedIndex==0?null:keepers[choose.SelectedIndex-1].Id);forecast=MatchForecast(match);render();
                 };
-                timer.Tick+=(s,e)=>{int before=match.Period;match.Step(30);if(match.Period!=before)timer.Stop();render();};
-                period.Click+=(s,e)=>{timer.Start();render();};
+                timer.Tick+=(s,e)=>{int before=match.Period;match.Step(5,true);if(match.Period!=before)timer.Stop();render();};
+                period.Click+=(s,e)=>{if(timer.Enabled)timer.Stop();else timer.Start();render();};
                 quick.Click+=(s,e)=>{
                     timer.Stop();if(match.Period>=3){f.Close();return;}
                     while(match.NextPeriod()){}shotView.SelectedIndex=1;render();
@@ -86,6 +86,8 @@ namespace HockeyOffice
         }
     }
 }
+
+
 
 
 

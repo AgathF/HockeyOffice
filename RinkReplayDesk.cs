@@ -28,7 +28,12 @@ namespace HockeyOffice
             g.TranslateTransform((bounds.Width-680*scale)/2,(bounds.Height-400*scale)/2);
             g.ScaleTransform(scale,scale);g.SmoothingMode=SmoothingMode.AntiAlias;
             using(var bg=new SolidBrush(Color.FromArgb(248,250,251)))g.FillRectangle(bg,0,0,680,400);
+            int second=5*(frame+1);
+            var shot=m.ShotLog.LastOrDefault(s=>s.Second==second);
             Label(g,Views[mode],21,16,6,Ink,FontStyle.Bold);
+            int homeGoals=0,awayGoals=0;
+            foreach(var attempt in m.ShotLog){if(attempt.Second>second)break;if(attempt.Goal){if(attempt.Side==0)homeGoals++;else awayGoals++;}}
+            Label(g,homeGoals+" : "+awayGoals,21,310,6,Ink,FontStyle.Bold);
             Label(g,MatchPlayer.Clock((frame+1)*5),21,597,6,Ink,FontStyle.Bold);
             Label(g,Hockey.Clubs[m.Home]+"  →",15,17,36,HomeColor,FontStyle.Bold);
             Label(g,"←  "+Hockey.Clubs[m.Visitors],15,350,36,AwayColor,FontStyle.Bold);
@@ -73,20 +78,36 @@ namespace HockeyOffice
                     using(var ring=new Pen(Color.DarkOrange,3))g.DrawEllipse(ring,c.X-15,c.Y-15,30,30);}
                 Label(g,"Стрелка — цель паса · оранжевое кольцо — автор перехвата",13,18,376,Ink,FontStyle.Regular);
             }
+            if(mode==1 && shot!=null){
+                var origin=xy(shot.X,shot.Y);var net=xy(shot.Side==0?57:3,14);
+                using(var pen=new Pen(shot.Goal?Color.ForestGreen:Color.SteelBlue,3)){
+                    pen.EndCap=LineCap.ArrowAnchor;g.DrawLine(pen,origin,net);
+                }
+            }
             var puck=xy(m.FrameValue(frame,0)/4.0,m.FrameValue(frame,1)/4.0);
             // Mark possession at the edge of the jersey so the number stays readable.
             if(m.FrameValue(frame,2)!=PeriodGame.EmptySlot && mode!=2){puck.X+=8;puck.Y+=8;}
             g.FillEllipse(Brushes.White,puck.X-5,puck.Y-5,10,10);g.FillEllipse(Brushes.Black,puck.X-3,puck.Y-3,6,6);
-            Label(g,m.PassCaption(frame),15,17,354,Ink,FontStyle.Regular);
+            Label(g,shot==null?m.PassCaption(frame):m.Squad.First(p=>p.Id==shot.Shooter).Name+" · "+(shot.Goal?"ГОЛ":shot.Frozen?"Вратарь зафиксировал шайбу":"Сейв")+" · шанс гола "+shot.Chance.ToString("P0"),15,17,354,Ink,FontStyle.Regular);
             if(mode==0)Label(g,"Номер — игрок на льду · чёрная точка — шайба",13,18,376,Ink,FontStyle.Regular);
             g.Restore(state);
         }
         static void DrawPass(Graphics g,PeriodGame m,int frame,Func<double,double,PointF> xy,int opacity,bool stamp){
-            int result=m.FrameValue(frame,3);if(result==0)return;
+            int result=m.PassOutcome(frame);if(result==0)return;
             var a=xy(m.FrameValue(frame,7)/4.0,m.FrameValue(frame,8)/4.0);
             var b=xy(m.FrameValue(frame,9)/4.0,m.FrameValue(frame,10)/4.0);
             var color=Color.FromArgb(opacity,result==1?Color.SeaGreen:Color.DarkOrange);
-            using(var pen=new Pen(color,3)){pen.EndCap=LineCap.ArrowAnchor;if(result!=1)pen.DashStyle=DashStyle.Dash;g.DrawLine(pen,a,b);}
+            using(var pen=new Pen(color,3)){
+                if(result!=1)pen.DashStyle=DashStyle.Dash;
+                int wall=m.PassWall(frame);
+                if(wall>0){
+                    double x=m.FrameValue(frame,7)/4.0,y=m.FrameValue(frame,8)/4.0;
+                    double wallY=wall==1?0:28;
+                    var bounce=xy(PeriodGame.BankPoint(x,y,m.FrameValue(frame,9)/4.0,m.FrameValue(frame,10)/4.0,(int)wallY),wallY);
+                    g.DrawLine(pen,a,bounce);a=bounce;
+                }
+                pen.EndCap=LineCap.ArrowAnchor;g.DrawLine(pen,a,b);
+            }
             if(stamp)Label(g,MatchPlayer.Clock((frame+1)*5),11,b.X+2,b.Y-14,Ink,FontStyle.Bold);
         }
     }
@@ -95,19 +116,19 @@ namespace HockeyOffice
     {
         readonly IcePanel cards=new IcePanel{Dock=DockStyle.Fill};
         readonly RinkBoard board=new RinkBoard{Dock=DockStyle.Fill};
-        readonly ComboBox views=new ComboBox{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
+        readonly CheckBox show=new CheckBox{Dock=DockStyle.Top,Height=27,Text="Тактическая доска",AutoSize=false};
         PeriodGame current;
-        internal MatchIceView(){
-            views.Items.Add("Смена на льду");views.Items.AddRange(RinkBoard.Views);views.SelectedIndex=0;
-            Controls.Add(cards);Controls.Add(board);Controls.Add(views);
-            views.SelectedIndexChanged+=(s,e)=>ShowShift(current);
+        internal MatchIceView(Career game){
+            show.Checked=!game.HideTacticalBoard;board.Mode=1;
+            Controls.Add(cards);Controls.Add(board);Controls.Add(show);
+            show.CheckedChanged+=(s,e)=>{game.HideTacticalBoard=!show.Checked;ShowShift(current);};
         }
         internal void ShowShift(PeriodGame game){
             current=game;if(game==null)return;
-            views.Enabled=game.Spatial;board.Visible=views.SelectedIndex>0 && game.FrameCount>0;
+            show.Enabled=game.Spatial;board.Visible=show.Checked && game.FrameCount>0;
             cards.Visible=!board.Visible;
             if(cards.Visible)cards.ShowShift(game);
-            else{board.Game=game;board.Mode=views.SelectedIndex-1;board.Frame=game.FrameCount-1;board.Invalidate();}
+            else{board.Game=game;board.Frame=game.FrameCount-1;board.Invalidate();}
         }
     }
 
@@ -123,7 +144,7 @@ namespace HockeyOffice
                 var board=new RinkBoard{Game=m,Dock=DockStyle.Fill};
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=45,Padding=new Padding(5)};
                 var view=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=185};
-                view.Items.AddRange(RinkBoard.Views);view.SelectedIndex=0;
+                view.Items.AddRange(RinkBoard.Views);view.SelectedIndex=board.Mode=1;
                 var play=new Button{Text="Воспроизвести",AutoSize=true};
                 var timeline=new TrackBar{Dock=DockStyle.Bottom,Minimum=0,Maximum=m.FrameCount-1,LargeChange=12,TickStyle=TickStyle.None};
                 timeline.Value=board.Frame=m.Period==3?0:m.FrameCount-1;
@@ -143,5 +164,7 @@ namespace HockeyOffice
         }
     }
 }
+
+
 
 

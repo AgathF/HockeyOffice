@@ -53,7 +53,7 @@ namespace HockeyOffice
                                 var live=dialog.OwnedForms.FirstOrDefault();if(live==null)return;
                                 var buttons=Children(live).OfType<Button>().ToArray();
                                 if(!watched){buttons.Single(x=>x.Text=="Смотреть период").PerformClick();watched=true;return;}
-                                if(!buttons.Single(x=>x.Text=="Смотреть период").Enabled)return;
+                                if(buttons.Any(x=>x.Text=="Пауза"))buttons.Single(x=>x.Text=="Пауза").PerformClick();
                                 matchTimer.Stop();buttons.Single(x=>x.Text=="Быстрый результат").PerformClick();
                                 buttons.Single(x=>x.Text=="В клуб").PerformClick();
                             };
@@ -101,4 +101,5 @@ namespace HockeyOffice
         }
     }
 }
+
 
