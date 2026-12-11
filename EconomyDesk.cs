@@ -12,8 +12,8 @@ namespace HockeyOffice
         readonly Label summary=new Label{Dock=DockStyle.Top,Height=38,ForeColor=Color.White,BackColor=Color.FromArgb(22,62,85),TextAlign=ContentAlignment.MiddleLeft};
         int section,selectedArena=-1,statementYear;
         Career shownCareer;
-        readonly string[] views={"Карта арен","Продажи","Инвестиции","Финансы","Переезды"};
-        readonly Button[] sections=new Button[5];
+        readonly string[] views={"Карта арен","Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз"};
+        readonly Button[] sections=new Button[7];
         static string Rubles(long amount){return (amount/1000000.0).ToString("N2")+" млн ₽";}
         void BuildEconomy(){
             var menu=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Top,Padding=new Padding(5,2,5,2)};
@@ -47,6 +47,8 @@ namespace HockeyOffice
                 if(section==2)RenderInvestments(b);
                 if(section==3)RenderStatement(b);
                 if(section==4)RenderTrips(b);
+                if(section==5)RenderPlan(b);
+                if(section==6)RenderForecast(b);
             }finally{economyBody.ResumeLayout(true);}
         }
         static Label Line(string text,int width=750){
@@ -71,12 +73,16 @@ namespace HockeyOffice
                 var a=Arena.All[t];var b=game.Accounts[t];var venue=game.Building(t);
                 var gates=b.Journal.Where(j=>j.Capacity>0 && j.Day>=Career.August(game.SeasonYear)).ToArray();
                 string fill=gates.Length==0?"Пока нет домашних игр":gates.Average(j=>j.Crowd/(double)j.Capacity).ToString("P1")+" за "+gates.Length+" игр";
-                info.Text=a.City+"  ·  UTC+"+a.Zone+"\r\n"+a.Name+"\r\n\r\nВместимость   "+game.Capacity(t).ToString("N0")+
+                var profile=Career.ProfileFor(t);
+                info.Text=a.City+"  ·  UTC+"+a.Zone+"\r\n"+a.Name+"\r\n"+profile.ArenaInfo+
+                    "\r\n"+ClubProfile.RightsNames[profile.Rights]+" • "+Rubles(game.MatchRent(t))+" за матч"+
+                    "\r\n"+profile.Source+" • поддержка "+Rubles(game.AnnualSupport(t))+" в год"+
+                    "\r\nЦель • топ-"+profile.Target+"   Доверие "+b.Trust+"/100\r\n\r\nВместимость   "+game.Capacity(t).ToString("N0")+
                     "\r\nСостояние   "+venue.Condition.ToString("F0")+"/100\r\nЗаполняемость   "+fill+
                     "\r\nБилет   "+b.Ticket+" ₽\r\nМеста на парковке   "+b.Parking+"\r\nЦена участка   "+game.ProjectPrice(t,1)+" млн ₽"+
                     "\r\n\r\nОт базы клуба   "+LeagueData.Distance(game.Club,t).ToString("N0")+" км"+
                     ((t==0||t==21)?"\r\nОбщая арена СКА и «Драконов».":"")+
-                    "\r\n\r\nСостояние, спрос и цены заданы для игры. Выберите клуб на карте или в списке.";
+                    "\r\n\r\nДеньги, права и состояние — игровые оценки. Источники в docs/Economy-0.30.md.";
             };
             map.SelectClub=t=>list.SelectedIndex=t;
             economyBody.Controls.Add(map);economyBody.Controls.Add(details);
@@ -103,6 +109,19 @@ namespace HockeyOffice
                 return "Условия продаж сохранены.";
             });
             left.Controls.Add(apply);
+            left.Controls.Add(Line("Сектора • эконом 65%, стандарт 100%, премиум 210% базовой цены.",350));
+            if(b.PassYear==game.SeasonYear)left.Controls.Add(Line("Зарезервировано по абонементам • "+b.PassCount+" мест.",350));
+            else{
+                left.Controls.Add(Line("Абонементы продаются 25 августа. Скидка на 34 игры",350));
+                var discount=new NumericUpDown{Minimum=0,Maximum=35,Increment=5,Width=68,Value=b.Discount};
+                var passes=Line("",350);
+                Action update=()=>passes.Text=game.PassDemand(game.Club,(int)discount.Value)+" мест • "+Rubles(game.PassSales(game.Club,(int)discount.Value))+" по сохранённой цене";
+                var save=new Button{Text="Сохранить скидку",AutoSize=true};
+                save.Click+=(s,e)=>Change(()=>{b.Discount=(int)discount.Value;return "Скидка сохранена.";});
+                discount.ValueChanged+=(s,e)=>update();update();
+                var row=Row();row.Controls.Add(discount);row.Controls.Add(Line("%"));row.Controls.Add(save);
+                left.Controls.Add(row);left.Controls.Add(passes);
+            }
             var next=game.Schedule(game.SeasonYear).FirstOrDefault(f=>f.Day>game.Day && f.Home==game.Club);
             var series=game.Series.FirstOrDefault(x=>x.Champion()<0 && x.Venue()==game.Club);
             int stage=1;
@@ -112,6 +131,10 @@ namespace HockeyOffice
             int width=right.Width-42;
             right.Controls.Add(Line("Прогноз при выбранных ценах",width));
             if(next!=null){
+                int best=game.SuggestedTicket(game.Club,next.Away,next.Day,stage);
+                var suggest=new Button{Text="Подставить расчётную цену • "+best+" ₽",AutoSize=true};
+                suggest.Click+=(s,e)=>fields[0].Value=best;
+                right.Controls.Add(suggest);
                 var estimate=Line("",width);
                 right.Controls.Add(estimate);
                 Action preview=()=>{
@@ -122,6 +145,7 @@ namespace HockeyOffice
                     estimate.Text=game.DateOf(next.Day)+" · "+Hockey.Clubs[next.Away]+"\r\n"+quote.Crowd.ToString("N0")+" из "+quote.Capacity.ToString("N0")+
                     " мест\r\nБилеты   "+Rubles(quote.Tickets)+"\r\nЕда и напитки   "+Rubles(quote.Food+quote.Drinks)+
                     "\r\nМерч   "+Rubles(quote.Merch)+"\r\nПарковка   "+Rubles(quote.Parking)+"\r\nРасходы   "+Rubles(quote.Costs)+
+                    "\r\nАренда и доля оператора   "+Rubles(quote.Rent+quote.Settlement)+
                     "\r\nИтог с рекламой   "+Rubles(quote.Net)+(win.Net==quote.Net?"":"\r\nПри победе   "+Rubles(win.Net));
                 };
                 foreach(var field in fields)field.ValueChanged+=(s,e)=>preview();
@@ -134,7 +158,8 @@ namespace HockeyOffice
             var rows=Column();economyBody.Controls.Add(rows);
             rows.Controls.Add(Line(Arena.All[game.Club].Name+"  ·  "+game.Capacity(game.Club).ToString("N0")+" мест  ·  состояние "+
                 game.Building(game.Club).Condition.ToString("F1")+"/100  ·  свободно участков "+(b.Plots-b.UsedPlots)+" из "+b.Plots+"  ·  парковка "+b.Parking+"  ·  торговля "+b.Shops+"/3"));
-            rows.Controls.Add(Line("Ремонт поддерживает спрос. Первую парковку можно купить сразу. Следующая парковка или расширение трибун занимает один участок. Дополнительные точки увеличивают продажи еды и мерча."));
+            rows.Controls.Add(Line(ClubProfile.RightsNames[Career.ProfileFor(game.Club).Rights]+". "+(b.Work<0?"Активных проектов нет.":Career.Projects[b.Work]+" • ввод "+game.DateOf(b.Completion))));
+            rows.Controls.Add(Line("Ремонт поддерживает спрос. Для первой парковки участок не нужен. Следующая парковка или расширение трибун занимает один участок. Дополнительные точки увеличивают продажи еды и мерча."));
             for(int i=0;i<Career.Projects.Length;i++){
                 int type=i;string reason=game.ProjectLimit(game.Club,i);int price=game.ProjectPrice(game.Club,i);
                 var row=Row();
@@ -143,9 +168,15 @@ namespace HockeyOffice
                     if(MessageBox.Show(this,Career.Projects[type]+" за "+price+" млн ₽?","Инвестиция клуба",MessageBoxButtons.YesNo)==DialogResult.Yes)
                         Change(()=>game.Invest(type));
                 };
-                row.Controls.Add(button);row.Controls.Add(Line(price+" млн ₽   "+reason));rows.Controls.Add(row);
+                row.Controls.Add(button);row.Controls.Add(Line(price+" млн ₽ • "+game.ProjectDays(game.Club,type)+" дн.   "+reason));rows.Controls.Add(row);
             }
-            rows.Controls.Add(Line("В этой версии объекты доступны сразу после покупки. Содержание за месяц — 140 тыс. ₽ за участок и 750 ₽ за парковочное место."));
+            rows.Controls.Add(Line("Оплата при заказе, эффект после завершения. Содержание за месяц — 140 тыс. ₽ за участок и 750 ₽ за парковочное место."));
+            if(Career.ProfileFor(game.Club).Rights<=1){
+                var concert=new Button{Text="Организовать концерт",AutoSize=true,Enabled=game.EventAllowed(game.Club)};
+                concert.Click+=(s,e)=>Change(()=>game.HoldEvent());
+                rows.Controls.Add(concert);
+                rows.Controls.Add(Line("Раз в месяц вне кубковой весны. Нужны два свободных дня до и после. Состояние арены снизится на 0,95."));
+            }
         }
         static ListView FinanceList(string[] columns,int[] widths){
             var list=new ListView{View=View.Details,Dock=DockStyle.Fill,FullRowSelect=true,GridLines=false,HideSelection=false};
@@ -162,15 +193,24 @@ namespace HockeyOffice
             Action<string,long> item=(label,value)=>totals.Controls.Add(Line(label+"   "+Rubles(value),256));
             item("Билеты",entries.Sum(x=>x.Tickets));item("Еда и напитки",entries.Sum(x=>x.Food+x.Drinks));
             item("Мерч",entries.Sum(x=>x.Merch));item("Парковка",entries.Sum(x=>x.Parking));
-            item("Финансирование и реклама",entries.Sum(x=>x.Partners));item("Оклады",-entries.Sum(x=>x.Salary));
+            item("Абонементы",entries.Sum(x=>x.Passes));
+            item("Учредители",entries.Sum(x=>x.Founder));item("Регион",entries.Sum(x=>x.Region));
+            item("Спонсоры и реклама",entries.Sum(x=>x.Partners));item("Лига",entries.Sum(x=>x.League));
+            item("Арендаторы и концерты",entries.Sum(x=>x.Events));
+            item("Аренда и доля оператора",-entries.Sum(x=>x.Rent+x.Settlement));
+            item("Аппарат клуба",-entries.Sum(x=>x.StaffCost));item("База и обеспечение",-entries.Sum(x=>x.Operations));
+            item("Страхование и сервис",-entries.Sum(x=>x.Insurance));item("Премии",-entries.Sum(x=>x.Bonus));
+            item("Сборы",-entries.Sum(x=>x.Camp));item("Проживание",-entries.Sum(x=>x.Lodging));
+            item("Проценты",-entries.Sum(x=>x.Interest));item("Кредит и погашение",entries.Sum(x=>x.DebtFlow));
+            item("Оклады",-entries.Sum(x=>x.Salary));
             item("Арена и закупки",-entries.Sum(x=>x.Costs));item("Поездки",-entries.Sum(x=>x.Travel));
             item("Вложения",-entries.Sum(x=>x.Investment));item("Сделки и штаб",entries.Sum(x=>x.Other));item("Итог",entries.Sum(x=>x.Net));
-            totals.Controls.Add(Line("Учёт с "+game.DateOf(b.Opened)+". Оклады и финансирование проводятся первого числа.",255));
+            totals.Controls.Add(Line("Учёт с "+game.DateOf(b.Opened)+". Оклады и поддержка в конце месяца. Итог показывает движение денег с учётом займов.",255));
             var list=FinanceList(new[]{"Дата","Операция","Зрители","Итог, млн ₽"},new[]{99,271,80,112});
             foreach(var j in entries.Reverse()){
                 var row=new ListViewItem(new[]{game.DateOf(j.Day),j.Description,j.Crowd==0?"":j.Crowd.ToString("N0"),(j.Net/1000000d).ToString("+0.00;-0.00;0")});
                 row.ForeColor=j.Net<0?Color.Maroon:Color.DarkGreen;
-                row.ToolTipText="Билеты "+Rubles(j.Tickets)+" · еда "+Rubles(j.Food)+" · напитки "+Rubles(j.Drinks)+" · партнёры "+Rubles(j.Partners)+" · мерч "+Rubles(j.Merch)+" · парковка "+Rubles(j.Parking);
+                row.ToolTipText="Аренда и комиссия "+Rubles(j.Rent+j.Settlement)+" · билеты "+Rubles(j.Tickets)+" · еда "+Rubles(j.Food)+" · напитки "+Rubles(j.Drinks)+" · партнёры "+Rubles(j.Partners)+" · мерч "+Rubles(j.Merch)+" · парковка "+Rubles(j.Parking);
                 list.Items.Add(row);
             }
             list.ShowItemToolTips=true;
@@ -184,7 +224,7 @@ namespace HockeyOffice
                 "    ·    Следующий матч   "+game.DateOf(next.Day)+" в городе "+Arena.All[venue].City+"    ·    "+LeagueData.Distance(at,venue).ToString("N0")+" км по прямой"+
                 "\r\nСдвиг внутренних часов в среднем   "+players.Average(p=>Math.Abs(p.ClockGap)).ToString("F1")+" ч. Адаптация — один час за сутки. Индивидуальные значения есть в тренировках."};
             var table=FinanceList(new[]{"Дата выезда","Маршрут","Затраты"},new[]{135,465,170});
-            foreach(var j in b.Journal.Where(x=>x.Travel>0).Reverse())table.Items.Add(new ListViewItem(new[]{game.DateOf(j.Day),j.Description,Rubles(j.Travel)}));
+            foreach(var j in b.Journal.Where(x=>x.Travel+x.Lodging>0).Reverse())table.Items.Add(new ListViewItem(new[]{game.DateOf(j.Day),j.Description,Rubles(j.Travel+j.Lodging)}));
             economyBody.Controls.Add(table);economyBody.Controls.Add(header);
         }
     }

@@ -64,6 +64,7 @@ namespace HockeyOffice
                 var match=Games.FirstOrDefault(g=>g.Day==Day&&(g.Home==team||g.Visitors==team));
                 int mode=LoadFor(team);
                 var coach=HeadCard(team);
+                int camp=AtCamp(team)?Accounts[team].CampMode:0;
                 foreach(var p in Players.Where(x=>x.Team==team)){
                     if(match!=null && match.Squad.Any(s=>s.Id==p.Id&&s.IceSeconds>0)){
                         p.Fatigue=Math.Max(0,p.Fatigue-5);continue;
@@ -73,7 +74,7 @@ namespace HockeyOffice
                     }
                     bool rehab=p.ReturnDay>Day;
                     int load=rehab||match!=null?0:mode;
-                    double recovery=new[]{18,12,8,2}[load];
+                    double recovery=new[]{18,12,8,2}[load]+camp*.8;
                     if(p.RecoveryLoss>0 || p.AgeIn(SeasonYear)>30){
                         p.PrepareDevelopment();
                         recovery*=Math.Max(.65,1-.006*Math.Max(0,p.AgeIn(SeasonYear)-30)*(110-p.NaturalFitness)/35.0-.022*p.RecoveryLoss);
@@ -83,7 +84,7 @@ namespace HockeyOffice
                     p.Rhythm=Math.Max(0,Math.Min(100,p.Rhythm+(target-p.Rhythm)*(load==3?.07:.05)));
                     if(p.Fatigue>65)p.Morale=Math.Max(0,p.Morale-.65*MoraleLossFactor(team));
                     if(load==0)continue;
-                    p.PracticeProgress+=new[]{0,.4,1,1.65}[load]*(1+GroupEffect(coach,p,Date.Year)*.009)*MentorPractice(p);
+                    p.PracticeProgress+=new[]{0,.4,1,1.65}[load]*(1+GroupEffect(coach,p,Date.Year)*.009)*MentorPractice(p)*(1+camp*.12);
                     if(p.PracticeProgress>=24){
                         p.PracticeProgress-=24;
                         if(p.Overall<p.Ceiling){
