@@ -15,7 +15,7 @@ namespace HockeyOffice
             Expect(g.Potential(player)=="Неизвестен","initial scouting");
             g.Scout(player);
             for(int i=0;i<3;i++) g.Advance();
-            Expect(g.Potential(player).Contains("скаута") && g.Journal.Last().Contains("Запрос"),"scouting and coach inbox");
+            Expect(g.Potential(player).Contains("скаута") && g.Inbox.Last().Subject=="Запрос на усиление" && g.News.Count==1,"scouting and private coach inbox");
             int oldFit=Hockey.Fit(player,g.Style);
             g.AskStyle(1);
             Expect(g.Style==1 && Hockey.Fit(player,1)!=oldFit,"style affects fit");
@@ -41,17 +41,45 @@ namespace HockeyOffice
             } finally { if(File.Exists(path))File.Delete(path); }
             var away=Career.New(1); away.AskStyle(3); Expect(away.Style==3,"other coach adaptability");
             var home=Career.New(0); home.AskStyle(3); Expect(home.Style==0,"coach refusal");
-            using(var form=new Office())
+            var legacy=Career.New(0);
+            legacy.Journal.Add("03.08   Запрос штаба: тест");
+            legacy.Journal.Add("04.08   Подписан игрок.");
+            legacy.ImportLegacyJournal(); legacy.ImportLegacyJournal();
+            Expect(legacy.Inbox.Count==2 && legacy.Inbox.Last().Day==2 && legacy.News.Last().Day==3,"legacy entries routed once");
+            string prefix=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());
+            Func<int,string> slot=i=>prefix+"-"+i+".xml";
+            using(var form=new Office(slot))
             {
                 form.Opacity=0; form.ShowInTaskbar=false; form.Show(); Application.DoEvents();
                 var tabs=form.Controls.OfType<TabControl>().Single();
                 var list=tabs.TabPages[0].Controls.OfType<ListView>().Single();
-                Expect(list.Items.Count==10 && list.SelectedItems.Count==1,"desktop roster selection");
+                Expect(list.Items.Count==3 && list.SelectedItems.Count==1,"desktop roster selection");
                 Expect(tabs.TabPages[0].Controls.OfType<Label>().Any(l=>l.Text.Contains("Потенциал:")),"desktop player card");
+                tabs.SelectedIndex=1; Application.DoEvents();
+                var market=tabs.SelectedTab.Controls.OfType<ListView>().Single();
+                Expect(market.Items.Count==7 && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
+                market.Items.Cast<ListViewItem>().Single(item=>((Player)item.Tag).Id=="free1").Selected=true;
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
+                Application.DoEvents();
+                Expect(market.Items.Count==6 && list.Items.Count==4,"signed player moves across tabs");
+                tabs.SelectedIndex=2; Application.DoEvents();
+                var messages=tabs.SelectedTab.Controls.OfType<ListView>().Single();
+                var welcome=messages.Items.Cast<ListViewItem>().Single(item=>((ClubMessage)item.Tag).Subject=="После подписания");
+                welcome.Selected=true; tabs.SelectedTab.Controls.OfType<Button>().Single().PerformClick();
+                var saved=Saves.Read(slot(0));
+                Expect(saved.Inbox.Single(m=>m.Subject=="После подписания").Resolution=="Подтверждаю роль","private response persisted");
+                tabs.SelectedIndex=3; Application.DoEvents();
+                var feed=tabs.SelectedTab.Controls.OfType<TextBox>().Single();var dates=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();
+                Expect(feed.Text.Contains("Подписан")&&!feed.Text.Contains("подтвердить"),"public feed");
+                form.Controls.OfType<Panel>().First().Controls.OfType<Button>().Single().PerformClick();
+                Expect(dates.Items.Count==2 && feed.Text.Contains("пока нет"),"quiet day");
+                dates.SelectedIndex=1; Expect(feed.Text.Contains("Подписан"),"previous day");
+                tabs.SelectedIndex=0; Application.DoEvents();
                 form.Controls.OfType<Panel>().First().Controls.OfType<ComboBox>().Single().SelectedIndex=1;
-                Expect(list.Items[0].SubItems[1].Text=="Северсталь","desktop switch club");
+                Expect(list.Items.Count==4 && list.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team==1),"desktop switch club");
                 form.Close();
             }
+            if(File.Exists(slot(0)))File.Delete(slot(0));
             Console.WriteLine("Passed: negotiation, scouting, tactics, budget, save/load and desktop smoke checks.");
         }
     }

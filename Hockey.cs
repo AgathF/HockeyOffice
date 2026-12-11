@@ -95,6 +95,18 @@ namespace HockeyOffice
         public int ReadyDay;
     }
 
+    public class NewsItem
+    {
+        public int Day;
+        public string Text;
+    }
+
+    public class ClubMessage
+    {
+        public int Day;
+        public string Sender, Subject, Body, Resolution;
+    }
+
     public class Career
     {
         public int Club, Day, Style, LastStyleDay=-10;
@@ -102,26 +114,57 @@ namespace HockeyOffice
         public List<Talk> Talks = new List<Talk>();
         public List<Report> Reports = new List<Report>();
         public List<string> Journal = new List<string>();
+        public List<NewsItem> News = new List<NewsItem>();
+        public List<ClubMessage> Inbox = new List<ClubMessage>();
         public int[] OtherPayroll, Cash;
         public static Career New(int club)
         {
             var c = new Career { Club=club, Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
-            c.Log("Старт предсезонки. Главный тренер представил план подготовки.");
+            c.Log("Открыта предсезонная подготовка клубов.");
+            c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
             return c;
         }
         public DateTime Date { get { return new DateTime(2026,8,1).AddDays(Day); } }
         public int Payroll(int club) { return OtherPayroll[club]+Players.Where(p=>p.Team==club).Sum(p=>p.Wage); }
-        public void Log(string message) { Journal.Add(Date.ToString("dd.MM")+"   "+message); }
+        public void Log(string message) { News.Add(new NewsItem{Day=Day,Text=message}); }
+        public void Receive(string sender,string subject,string body,int day)
+        { Inbox.Add(new ClubMessage{Day=day,Sender=sender,Subject=subject,Body=body}); }
+        public void Resolve(ClubMessage m, string answer)
+        {
+            if(m!=null && Inbox.Contains(m) && string.IsNullOrEmpty(m.Resolution)) m.Resolution=answer;
+        }
+        public void ImportLegacyJournal()
+        {
+            DateTime start=new DateTime(2026,8,1), previous=start;
+            foreach(var line in Journal)
+            {
+                var parts=line.Split(new[]{"   "},2,StringSplitOptions.None);
+                int entryDay=Day; string body=line; DateTime parsed;
+                if(parts.Length==2 && DateTime.TryParseExact(parts[0]+"."+previous.Year,"dd.MM.yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out parsed))
+                {
+                    if(parsed<previous) parsed=parsed.AddYears(1);
+                    previous=parsed; entryDay=(parsed-start).Days; body=parts[1];
+                }
+                if(body.StartsWith("Запрос штаба:")) Receive(Hockey.Coaches[Club],"Запрос на усиление",body,entryDay);
+                else if(body.StartsWith("Готов отчёт")) Receive("Скаутская служба","Отчёт готов",body,entryDay);
+                else if(body.StartsWith("Тренер отказался")) Receive(Hockey.Coaches[Club],"Ответ по игровой системе",body,entryDay);
+                else if(body.Contains("Клуб просит")||body.Contains("Представитель просит")) Receive("Переговоры","Ответ по предложению",body,entryDay);
+                else News.Add(new NewsItem{Day=entryDay,Text=body});
+            }
+            Journal.Clear();
+        }
         public void Advance()
         {
             Day++;
-            foreach (Report r in Reports.Where(r=>r.ReadyDay==Day)) Log("Готов отчёт по игроку "+Players.First(p=>p.Id==r.PlayerId).Name+".");
+            foreach (Report r in Reports.Where(r=>r.ReadyDay==Day))
+                Receive("Скаутская служба","Отчёт готов","Готов отчёт по игроку "+Players.First(p=>p.Id==r.PlayerId).Name+".",Day);
             if (Day%9==3)
             {
                 string request=new[]{"найдите игрока с хорошим пасом и контролем шайбы.","нужен быстрый нападающий для выхода из обороны.","ищем игрока для давления и борьбы у борта.","нужен защитник с хорошим выбором позиции."}[Style];
                 var candidate=Players.Where(p=>p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>Hockey.Fit(p,Style)).FirstOrDefault();
                 if(Day%18==12 && candidate!=null) request+=" Предлагаю рассмотреть: "+candidate.Name+".";
-                Log("Запрос штаба: "+request);
+                Receive(Hockey.Coaches[Club],"Запрос на усиление",request,Day);
             }
         }
         public string Potential(Player p)
@@ -147,7 +190,8 @@ namespace HockeyOffice
             string response=accepts ? "Тренер принял предложение. Новый стиль: "+Hockey.Styles[style]+"." :
                 "Тренер отказался: эта система слишком далека от его специализации.";
             if(accepts) Style=style;
-            Log(response); return response;
+            if(accepts) Log(Hockey.Clubs[Club]+" переходит на стиль «"+Hockey.Styles[style]+"».");
+            Receive(Hockey.Coaches[Club],"Ответ по игровой системе",response,Day); return response;
         }
         public string Offer(Player p,int wage,int years,int role,int fee)
         {
@@ -173,7 +217,9 @@ namespace HockeyOffice
                 p.Team=Club; p.Wage=wage; p.Years=years; p.Role=Hockey.Roles[role]; p.Signed=true;
                 Talks.Remove(talk);
                 reply="Подписан "+p.Name+": "+wage+" млн ₽/сезон, срок "+years+" г., "+p.Role+".";
-                Log(reply); return reply;
+                Log(Hockey.Clubs[Club]+". "+reply);
+                Receive(p.Name,"После подписания","Готов присоединиться к команде. Прошу подтвердить мою роль на сборах: "+p.Role+".",Day);
+                return reply;
             }
             if(talk.Round>=3)
             {
@@ -181,7 +227,7 @@ namespace HockeyOffice
                 reply+=" Сторона завершила переговоры до "+Date.AddDays(5).ToString("dd.MM")+".";
             }
             else reply+=" Можно ответить сейчас. Осталось предложений: "+(3-talk.Round)+".";
-            talk.LastReply=reply; Log(p.Name+". "+reply); return reply;
+            talk.LastReply=reply; Receive("Переговоры · "+p.Name,"Ответ по предложению",reply,Day); return reply;
         }
     }
 
@@ -202,7 +248,12 @@ namespace HockeyOffice
         }
         public static Career Read(string path)
         {
-            using(var f=File.OpenRead(path)) return (Career)new XmlSerializer(typeof(Career)).Deserialize(f);
+            using(var f=File.OpenRead(path))
+            {
+                var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
+                career.ImportLegacyJournal();
+                return career;
+            }
         }
     }
 }
