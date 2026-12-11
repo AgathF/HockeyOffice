@@ -95,7 +95,7 @@ namespace HockeyOffice
             using(var timer=new System.Windows.Forms.Timer{Interval=200}){
                 var top=new Label{Dock=DockStyle.Top,Height=110,Padding=new Padding(8)};
                 var events=new MatchReportBox();
-                var rink=new IcePanel{Dock=DockStyle.Right,Width=375};
+                var rink=new MatchIceView{Dock=DockStyle.Right,Width=375};
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=80,Padding=new Padding(4)};
                 var next=new Button{AutoSize=true};
                 var finish=new Button{AutoSize=true,Text="До перерыва"};
@@ -122,6 +122,7 @@ namespace HockeyOffice
                     next.Text=timer.Enabled?"Пауза":g.Period==3?"Матч завершён":g.ClockSeconds%1200==0?"Сыграть период "+(g.Period+1):"Продолжить период";
                     next.Enabled=finish.Enabled=g==match&&g.Period<3;speed.Enabled=next.Enabled&&g.LiveModel;
                 };
+                bar.Controls.Add(RinkButton(dialog,()=>{timer.Stop();render();return archiveGames[archive.SelectedIndex];}));
                 bool dirty=false;
                 Action save=()=>{if(!dirty)return;try{Saves.Write(game,activeSave);dirty=false;}
                     catch(Exception ex){timer.Stop();MessageBox.Show(dialog,"Не удалось сохранить матч: "+ex.Message);}};
@@ -152,4 +153,6 @@ namespace HockeyOffice
         }
     }
 }
+
+
 

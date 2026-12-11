@@ -45,7 +45,7 @@ namespace HockeyOffice
                 var stats=new Label{Dock=DockStyle.Top,Height=61,Padding=new Padding(8,2,0,0)};
                 var panel=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(900,360),SplitterDistance=537};
                 var body=new MatchReportBox();
-                var ice=new IcePanel{Dock=DockStyle.Fill};
+                var ice=new MatchIceView{Dock=DockStyle.Fill};
                 panel.Panel1.Controls.Add(body);panel.Panel2.Controls.Add(ice);
                 var actions=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=60,AutoScroll=true};
                 var keepers=game.Players.Where(p=>p.Team==game.Club&&p.Position=="Вратарь"&&p.ReturnDay<=game.Day).ToArray();
@@ -66,6 +66,7 @@ namespace HockeyOffice
                     choose.Enabled=match.ClockSeconds==0&&!timer.Enabled;
                     period.Enabled=!finished&&!timer.Enabled;quick.Text=finished?"В клуб":"Быстрый результат";
                 };
+                actions.Controls.Add(RinkButton(f,()=>{timer.Stop();render();return match;}));
                 shotView.SelectedIndexChanged+=(s,e)=>render();
                 choose.SelectedIndexChanged+=(s,e)=>{
                     match=lineup(choose.SelectedIndex==0?null:keepers[choose.SelectedIndex-1].Id);forecast=MatchForecast(match);render();
@@ -85,4 +86,6 @@ namespace HockeyOffice
         }
     }
 }
+
+
 

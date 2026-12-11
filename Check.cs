@@ -46,7 +46,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            CheckCareerValues();CheckReviewedSeason();
+            CheckSpatial();CheckCareerValues();CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
@@ -318,6 +318,7 @@ namespace HockeyOffice
         }
     }
 }
+
 
 
 

@@ -24,9 +24,18 @@ namespace HockeyOffice
             for(int i=0;i<3;i++)c.PlayPeriod(m);
             for(int side=0;side<2;side++){
                 var sk=m.Squad.Where(p=>p.Side==side&&!p.Goalie).ToArray();
-                Expect(sk.Sum(p=>p.IceSeconds)==18000-m.PowerSeconds[1-side],"five skaters, four on penalty kill");
-                Expect(sk.Sum(p=>p.KillSeconds)==4*m.PowerSeconds[1-side] && sk.Sum(p=>p.PowerSeconds)==5*m.PowerSeconds[side],"special teams time conserved");
-                Expect(m.Squad.Where(p=>p.Goalie&&p.Side==side).Sum(p=>p.IceSeconds)==3600,"goalies share sixty minutes");
+                int seconds=0,powerTime=0,killTime=0;
+                for(int frame=0;frame<m.FrameCount;frame++){
+                    int own=0,opp=0;
+                    for(int j=0;j<5;j++){
+                        if(m.FrameValue(frame,12+(6*side+j)*3)!=PeriodGame.EmptySlot)own++;
+                        if(m.FrameValue(frame,12+(6*(1-side)+j)*3)!=PeriodGame.EmptySlot)opp++;
+                    }
+                    seconds+=5*own;if(own>opp)powerTime+=5*own;if(own<opp)killTime+=5*own;
+                }
+                Expect(sk.Sum(p=>p.IceSeconds)==seconds,"skater time through regulation and overtime");
+                Expect(sk.Sum(p=>p.KillSeconds)==killTime && sk.Sum(p=>p.PowerSeconds)==powerTime,"special teams time conserved");
+                Expect(m.Squad.Where(p=>p.Goalie&&p.Side==side).Sum(p=>p.IceSeconds)==m.ClockSeconds,"goalies share all played time");
                 Expect(sk.Where(p=>p.Played).All(p=>p.IceSeconds>0),"no bench appearance");
             }
             Expect(c.Players.Any(p=>p.Morale!=50),"match changes individual mood");
@@ -93,3 +102,5 @@ namespace HockeyOffice
         }
     }
 }
+
+

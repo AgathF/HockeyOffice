@@ -185,6 +185,23 @@ namespace HockeyOffice
                         play.PerformClick();Expect(play.Text=="Пауза","live period starts");
                         play.PerformClick();Expect(play.Text=="Продолжить период","live period pauses");
                         for(int i=0;i<3;i++)advance.PerformClick();
+                        var surface=Children(dialog).OfType<MatchIceView>().Single();
+                        var display=Children(surface).OfType<ComboBox>().Single();
+                        for(int mode=0;mode<3;mode++){
+                            display.SelectedIndex=mode+1;
+                            var board=Children(surface).OfType<RinkBoard>().Single();
+                            Expect(board.Visible && board.Mode==mode && board.Frame==board.Game.FrameCount-1,"live board uses actual frame");
+                        }
+                        dialog.BeginInvoke(new Action(()=>{
+                            var replay=dialog.OwnedForms.Single();
+                            try{
+                                var scrub=Children(replay).OfType<TrackBar>().Single();
+                                var modes=Children(replay).OfType<ComboBox>().Single();
+                                scrub.Value=7;modes.SelectedIndex=2;
+                                Expect(Children(replay).OfType<RinkBoard>().Single().Frame==7 && scrub.Maximum>=719,"replay scrub to second 40");
+                            }catch(Exception ex){periodError=ex;}finally{replay.Close();}
+                        }));
+                        Children(dialog).OfType<Button>().Single(b=>b.Text=="Площадка · повтор").PerformClick();
                         var output=Children(dialog).OfType<MatchReportBox>().Single();
                         played=!advance.Enabled&&output.Text.Contains("после 60 мин");
                         var view=Children(dialog).OfType<ComboBox>().Single(b=>b.Items.Contains("Смены гостей"));
@@ -225,4 +242,5 @@ namespace HockeyOffice
         }
     }
 }
+
 

@@ -48,20 +48,23 @@ namespace HockeyOffice
                     AwayIceIds=units[1].Concat(new[]{keepers[1]}).Select(p=>p.Id).ToArray();
                     HomeIce=units[0].Select(p=>p.Name).Concat(new[]{keepers[0].Name+" (вр.)"}).ToArray();
                     AwayIce=units[1].Select(p=>p.Name).Concat(new[]{keepers[1].Name+" (вр.)"}).ToArray();
-                    int sideOnPuck=MovePuck(rng,units,box);
-                    if(sideOnPuck<0||rng.NextDouble()>=.15*(box==1-sideOnPuck?1.5:1))continue;
+                    if(Spatial)Arrange(units,keepers,t,rng);
+                    int sideOnPuck=Spatial?SpatialPossession(rng,units,box):MovePuck(rng,units,box);
+                    if(sideOnPuck<0||rng.NextDouble()>=.15*(box==1-sideOnPuck?1.5:1)*(Spatial?ShotOpportunity(sideOnPuck):1)){RecordPositions(units,keepers);continue;}
                     var shooter=units[sideOnPuck].FirstOrDefault(p=>p.Id==Carrier);
-                    if(shooter==null)continue;
+                    if(shooter==null){RecordPositions(units,keepers);continue;}
                     shooter.Shots++;
                     var goalie=keepers[1-sideOnPuck];
                     string location;
                     if(ResolveShot(rng,t+5,sideOnPuck,shooter,goalie,Math.Min(.60,Rates[sideOnPuck]/20),out location,units[1-sideOnPuck])){
                         shooter.Goals++;goalie.Against++;Score[sideOnPuck]++;
-                        var helpers=CreditPasses(units[sideOnPuck],shooter);
+                        var helpers=CreditPasses(Spatial?skaters[sideOnPuck]:units[sideOnPuck],shooter);
                         if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;InBox=null;}
                         if(box==sideOnPuck)ShortGoals[sideOnPuck]++;
                         Event(t+5,Club(sideOnPuck)+" · решающая шайба · "+shooter.Name+(helpers.Length>0?" ("+helpers+")":"")+location);
-                    }else{goalie.Saves++;Possession(-1);}
+                        if(Spatial)AfterSpatialShot(rng,sideOnPuck,true);
+                    }else{goalie.Saves++;if(Spatial)AfterSpatialShot(rng,sideOnPuck,false);else Possession(-1);}
+                    RecordPositions(units,keepers);
                 }
                 if(Score[0]==Score[1])ResolveShootout(skaters,keepers);
             }
@@ -103,3 +106,4 @@ namespace HockeyOffice
         }
     }
 }
+

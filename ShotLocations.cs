@@ -7,6 +7,7 @@ namespace HockeyOffice
     public sealed class LocatedShot
     {
         public int Second,Side,Zone;
+        public double X,Y;
         public string Shooter,Keeper;
         public bool AfterPass;
         public double Chance;
@@ -28,7 +29,7 @@ namespace HockeyOffice
             int point=shooter.Defender?53:8,wing=shooter.Defender?27:34,slot=shooter.Defender?15:38;
             double neutral=(point*Danger[0]+wing*Danger[1]+slot*Danger[2]+(100-point-wing-slot)*Danger[3])/100;
             bool afterPass=UseShotMatchups && LastPass!=null && LastPass!=shooter.Id;
-            if(UseShotMatchups){
+            if(UseShotMatchups && !Spatial){
                 // Shift probability from perimeter shots to the slot/crease when the carrier gets inside.
                 double pressure=opponents==null||opponents.Length==0?78:opponents.Average(p=>p.DefenceSkill);
                 double entry=.45*shooter.Skating+.35*shooter.PuckControl+.20*shooter.Strength;
@@ -36,8 +37,8 @@ namespace HockeyOffice
                 int fromPoint=shooter.Defender?inside/2:0;
                 point-=fromPoint;wing-=inside-fromPoint;slot+=inside-inside/3;
             }
-            int roll=rng.Next(100);
-            int zone=roll<point?0:roll<point+wing?1:roll<point+wing+slot?2:3;
+            int roll=Spatial?0:rng.Next(100);
+            int zone=Spatial?ShotArea(side):roll<point?0:roll<point+wing?1:roll<point+wing+slot?2:3;
             double skill=zone==0?.8*shooter.Release+.2*shooter.PuckControl:
                 zone==1?.7*shooter.Release+.3*shooter.Skating:
                 zone==2?.65*shooter.Release+.35*shooter.PuckControl:.4*shooter.Release+.35*shooter.Strength+.25*shooter.PuckControl;
@@ -49,9 +50,16 @@ namespace HockeyOffice
                     zone==2?(keeper.Release+keeper.Positioning)/2:(keeper.PuckControl+keeper.Strength)/2;
                 adjustment=(skill-FinishingReference[side]-(localKeeping-keeperMean))/65+(afterPass && zone>=2?.045:0);
             }
+            if(Spatial){
+                double distance=Length(Forward(side,57)-PuckX,14-PuckY);
+                double angle=Math.Atan2(Math.Abs(PuckY-14),Math.Max(.5,57-Forward(side,PuckX)));
+                double optimalY=14+.16*(PuckY-14);
+                double offset=Length(keeper.X-Forward(side,56),keeper.Y-optimalY);
+                adjustment+=.02+Limit((12-distance)*.015-.18*angle+.035*offset,-.55,.30);
+            }
             double chance=Math.Max(.002,Math.Min(.85,baseChance*Danger[zone]/neutral*Math.Exp(adjustment)));
             bool goal=rng.NextDouble()<chance;
-            ShotLog.Add(new LocatedShot{Second=time,Side=side,Zone=zone,Shooter=shooter.Id,Keeper=keeper.Id,Chance=chance,Goal=goal,AfterPass=afterPass});
+            ShotLog.Add(new LocatedShot{Second=time,Side=side,Zone=zone,X=Spatial?PuckX:0,Y=Spatial?PuckY:0,Shooter=shooter.Id,Keeper=keeper.Id,Chance=chance,Goal=goal,AfterPass=afterPass});
             location=" · "+Zones[zone]+" ("+chance.ToString("P0")+")";
             return goal;
         }
@@ -60,7 +68,7 @@ namespace HockeyOffice
             foreach(var line in LocationReport())yield return line;
             var names=Squad.ToDictionary(p=>p.Id,p=>p.Name);
             foreach(var shot in ShotLog)
-                yield return MatchPlayer.Clock(shot.Second)+"  "+names[shot.Shooter]+" → "+names[shot.Keeper]+" · "+Zones[shot.Zone]+
+                yield return MatchPlayer.Clock(shot.Second)+"  "+names[shot.Shooter]+" → "+names[shot.Keeper]+" · "+Zones[shot.Zone]+(Spatial?" ("+shot.X.ToString("F1")+"; "+shot.Y.ToString("F1")+" м)":"")+
                     (shot.AfterPass?" · после передачи":"")+" · "+shot.Chance.ToString("P1")+" · "+(shot.Goal?"гол":"сейв");
         }
         internal IEnumerable<string> LocationReport()
@@ -77,3 +85,7 @@ namespace HockeyOffice
         }
     }
 }
+
+
+
+

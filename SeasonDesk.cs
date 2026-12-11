@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -86,6 +86,7 @@ namespace HockeyOffice
                         }
                         lines.Add("");lines.AddRange(m.Events);
                         var report=new MatchReportBox();sheet.Controls.Add(report);report.Display(string.Join("\r\n",lines),false);
+                        var replay=RinkButton(sheet,()=>m);replay.Dock=DockStyle.Bottom;replay.Enabled=m.FrameCount>0;sheet.Controls.Add(replay);
                         sheet.ShowDialog(f);
                     }
                 };
@@ -97,3 +98,4 @@ namespace HockeyOffice
         }
     }
 }
+
