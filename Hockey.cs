@@ -8,10 +8,13 @@ namespace HockeyOffice
 {
     public static class Hockey
     {
-        public static readonly string[] Clubs = { "СКА", "Северсталь" };
-        public static readonly string[] Coaches = { "Игорь Ларионов", "Андрей Козырев" };
-        public static readonly int[] CoachAdaptability = { 65, 82 };
-        public static readonly int[] CoachCommunication = { 84, 78 };
+        public static readonly string[] Clubs = { "СКА", "Северсталь", "Локомотив", "Ак Барс" };
+        public static readonly string[] Coaches = { "Игорь Ларионов", "Андрей Козырев", "Дмитрий Квартальнов", "Анвар Гатиятулин" };
+        public static readonly int[] CoachAdaptability = { 65, 82, 72, 76 };
+        public static readonly int[] CoachCommunication = { 84, 78, 80, 77 };
+        public static readonly int[] StartingStyle={0,1,3,2};
+        public static IEnumerable<int> Teams {get{return Enumerable.Range(0,Clubs.Length);}}
+        public static int DefaultOpponent(int team){return team==0?1:0;}
         public static readonly string[] Styles = { "Контроль шайбы", "Быстрый переход", "Высокий форчек", "Средняя зона" };
         public static readonly string[] Roles = { "Ротация", "Основной состав", "Ведущая роль" };
         public static readonly string[] Skills = { "Катание", "Бросок", "Пас", "Контроль шайбы", "Оборона", "Силовая борьба" };
@@ -48,7 +51,7 @@ namespace HockeyOffice
     {
         public string Id, Name, Position, Source, Role;
         public int Team, Overall, Ceiling, Wage, Years;
-        public int BirthYear;
+        public int BirthYear,Jersey,InjuryRisk,ReturnDay;
         public int Leadership, Discipline, Teamwork, FightTendency;
         public bool Known, Signed;
         public int[] Attributes;
@@ -164,8 +167,8 @@ namespace HockeyOffice
         public int[] OtherPayroll, Cash;
         public static Career New(int club)
         {
-            var c = new Career { Club=club, Style=club==0?0:1, Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
-            PilotRoster.Expand(c);c.PrepareStyles();
+            var c = new Career { Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
+            PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.PrepareStyles();
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
             c.Log("Открыта предсезонная подготовка клубов.");
@@ -218,7 +221,7 @@ namespace HockeyOffice
             SubmitComputerResponses();
             TrainStyles();
             RecoverMorale();
-            Day++;ExpireStaff();
+            Day++;ReportRecoveries();ExpireStaff();
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
             RunMarketDay();
@@ -296,7 +299,7 @@ namespace HockeyOffice
             if(Games.Any(g=>g.Day==Day))return;
             var ids=new HashSet<string>(participants);
             var roster=Players.Where(p=>p.Team==Club).ToList();
-            if(!ids.IsSubsetOf(roster.Select(p=>p.Id)))throw new ArgumentException("В протоколе есть игрок другого клуба.");
+            if(!ids.IsSubsetOf(roster.Where(p=>p.ReturnDay<=Day).Select(p=>p.Id)))throw new ArgumentException("В протоколе есть игрок другого клуба.");
             if(ids.Count==0)MatchDays.Remove(Day);
             else if(!MatchDays.Contains(Day))MatchDays.Add(Day);
             foreach(var p in roster){
@@ -435,7 +438,7 @@ namespace HockeyOffice
             {
                 if(p.Team>=0) Cash[p.Team]+=fee;
                 Cash[Club]-=fee;
-                p.Team=Club; p.Wage=wage; p.Years=years; p.Role=Hockey.Roles[role]; p.Signed=true;
+                MovePlayer(p,Club); p.Wage=wage; p.Years=years; p.Role=Hockey.Roles[role]; p.Signed=true;
                 p.ClubEntryDay=Day;p.AppearanceDays.Clear();
                 p.ReviewFrom=Day;
                 Talks.Remove(talk);
@@ -483,7 +486,7 @@ namespace HockeyOffice
             using(var f=File.OpenRead(path))
             {
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
-                PilotRoster.Expand(career);career.PrepareStyles();
+                PilotRoster.Expand(career);LeagueExpansion.Prepare(career);career.PrepareStyles();
                 career.ImportLegacyJournal();
                 career.RestoreClubEntryDays();
                 var seed=People.Start().ToDictionary(p=>p.Id);

@@ -28,6 +28,11 @@ namespace HockeyOffice
             ListViewItemSorter=this;
             Sort();
         }
+        internal void ClearSort()
+        {
+            if(column>=0)Columns[column].Text=caption;
+            column=-1;ListViewItemSorter=null;
+        }
         static string SurnameFirst(string name)
         {
             int split=name.LastIndexOf(' ');

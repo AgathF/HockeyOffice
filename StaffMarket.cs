@@ -29,7 +29,7 @@ namespace HockeyOffice
             return deal==null?null:StaffCandidate.Pool.FirstOrDefault(p=>p.Name==deal.Name);
         }
         public string HeadName(int team){var h=Head(team);return h==null?Hockey.Coaches[team]:h.Name;}
-        public int HeadProfile(int team){var h=Head(team);return h==null?team:h.Profile;}
+        public int HeadProfile(int team){var h=Head(team);return h==null?(team==0||team==3?0:1):h.Profile;}
         public int HeadFlex(int team){var h=Head(team);return h==null?Hockey.CoachAdaptability[team]:h.Skill-5;}
         public int HeadCommunication(int team){var h=Head(team);return h==null?Hockey.CoachCommunication[team]:h.Skill;}
         public int HeadStyle(int team,int style){var h=Head(team);return h==null?Hockey.CoachSkill(team,style):

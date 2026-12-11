@@ -32,7 +32,7 @@ namespace HockeyOffice
         {
             var forwards=Unit(team,"Нападающий",style,12);
             var defenders=Unit(team,"Защитник",style,6);
-            if(goalie==null || goalie.Team!=team || goalie.Position!="Вратарь")
+            if(goalie==null || goalie.Team!=team || goalie.ReturnDay>Day || goalie.Position!="Вратарь")
                 goalie=Unit(team,"Вратарь",style,1).FirstOrDefault();
             var unit=forwards.Concat(defenders).ToArray();
             double learning=unit.Select(p=>p.Familiarity[style]).DefaultIfEmpty(50).Average();

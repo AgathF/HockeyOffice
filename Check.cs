@@ -45,7 +45,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
+            CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
             CheckManagement();
             CheckClubObservation();
@@ -180,7 +180,11 @@ namespace HockeyOffice
                 Expect(tabs.TabPages[0].Controls.OfType<Label>().Any(l=>l.Text.Contains("Потенциал:")),"desktop player card");
                 tabs.SelectedIndex=1; Application.DoEvents();
                 var market=tabs.SelectedTab.Controls.OfType<ListView>().Single();
-                Expect(market.Items.Count==28 && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
+                int marketCount=Saves.Read(slot(0)).Players.Count(p=>p.Team!=0);
+                var search=tabs.SelectedTab.Controls.OfType<TextBox>().Single(t=>!t.ReadOnly);
+                search.Text="скаранов";Expect(market.Items.Cast<ListViewItem>().Any(item=>((Player)item.Tag).Id=="sko"),"fuzzy market UI");
+                search.Text="неттакогоимени";Expect(market.Items.Count==0,"empty market UI");search.Clear();
+                Expect(market.Items.Count==marketCount && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
                 market.Items.Cast<ListViewItem>().Single(item=>((Player)item.Tag).Id=="free1").Selected=true;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="В список интересов").PerformClick();
                 Expect(Saves.Read(slot(0)).Watchlist.SequenceEqual(new[]{"free1"}),"interest persists");
@@ -198,7 +202,7 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
                 Application.DoEvents();
                 var advance=Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день");advance.PerformClick();
-                Expect(market.Items.Count==27 && list.Items.Count==25,"signed player moves across tabs");
+                Expect(market.Items.Count==marketCount-1 && list.Items.Count==25,"signed player moves across tabs");
                 tabs.SelectedIndex=2; Application.DoEvents();
                 var messages=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 var welcome=messages.Items.Cast<ListViewItem>().Single(item=>((ClubMessage)item.Tag).Subject=="После подписания");

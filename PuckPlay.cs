@@ -11,6 +11,7 @@ namespace HockeyOffice
         public int[] ControlSeconds=new int[2],PassAttempts=new int[2],CompletedPasses=new int[2];
         public int LooseSeconds;
         public string Carrier,LastPass,SecondPass;
+        public string[] HomeIceIds=new string[0],AwayIceIds=new string[0];
         public string[] HomeIce=new string[0],AwayIce=new string[0];
         void Possession(int side){Owner=side;Carrier=LastPass=SecondPass=null;}
         // Each interval has its own reproducible stream, independent of playback speed or saving.

@@ -45,7 +45,7 @@ namespace HockeyOffice
                 }
                 var played=from m in game.Games where m.Period==3 from sk in m.Squad where sk.Played&&sk.Id==p.Id
                     let date=new DateTime(2026,8,1).AddDays(m.Day)
-                    group sk by new {Year=date.Month>=8?date.Year:date.Year-1,Team=sk.Side==0?m.Home:1-m.Home};
+                    group sk by new {Year=date.Month>=8?date.Year:date.Year-1,Team=m.TeamAt(sk.Side)};
                 foreach(var g in played){
                     table.Items.Insert(0,new ListViewItem(new[]{g.Key.Year+"/"+(g.Key.Year+1),Hockey.Clubs[g.Key.Team],"Карьера","Контрольные",g.Count().ToString(),
                         g.Sum(x=>x.Goals).ToString(),g.Sum(x=>x.Assists).ToString(),g.Sum(x=>x.Goals+x.Assists).ToString(),g.Sum(x=>x.Minutes).ToString(),
@@ -66,37 +66,33 @@ namespace HockeyOffice
                 MessageBox.Show(this,"За сегодня уже заполнен ручной протокол. Для нового контрольного матча перейдите на следующий день.");return;
             }
             int home=homeClub.SelectedIndex<0?game.Club:homeClub.SelectedIndex;
+            if(existing==null && !game.CanPlay(home,awayClub.SelectedIndex)){MessageBox.Show(this,"Для матча у каждого клуба должны быть здоровые вратарь и два полевых.");return;}
             var goalies=new Player[2];
-            for(int i=0;i<2;i++)goalies[i]=game.Players.FirstOrDefault(p=>p.Team==(i==0?home:1-home)&&p.Name==trialGoalie[i].Text);
-            var match=existing??game.CreateMatch(home,trialStyle.Select((c,i)=>c.SelectedIndex<0?game.SystemFor(i==0?home:1-home):c.SelectedIndex).ToArray(),goalies,homeAdvantage.Checked,Guid.NewGuid().GetHashCode());
+            for(int i=0;i<2;i++)goalies[i]=game.Players.FirstOrDefault(p=>p.Team==(i==0?home:awayClub.SelectedIndex)&&p.Name==trialGoalie[i].Text);
+            var match=existing??game.CreateMatch(home,awayClub.SelectedIndex,trialStyle.Select((c,i)=>c.SelectedIndex<0?game.SystemFor(i==0?home:awayClub.SelectedIndex):c.SelectedIndex).ToArray(),goalies,homeAdvantage.Checked,Guid.NewGuid().GetHashCode());
             using(var dialog=new Form{Text="Контрольный матч · "+game.DateOf(game.Day),ClientSize=new Size(1000,560),MinimumSize=new Size(760,490),StartPosition=FormStartPosition.CenterParent,Font=Font})
             using(var timer=new System.Windows.Forms.Timer{Interval=200}){
                 var top=new Label{Dock=DockStyle.Top,Height=110,Padding=new Padding(8)};
                 var events=new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BackColor=Color.White};
-                var rink=new Label{Dock=DockStyle.Right,Width=260,Padding=new Padding(10),BackColor=Color.WhiteSmoke};
+                var rink=new IcePanel{Dock=DockStyle.Right,Width=375};
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=80,Padding=new Padding(4)};
                 var next=new Button{AutoSize=true};
                 var finish=new Button{AutoSize=true,Text="До перерыва"};
                 var speed=Choice(new[]{"×5","×25","×100"});speed.Width=78;speed.SelectedIndex=1;
                 var archive=new ComboBox{Width=260,DropDownStyle=ComboBoxStyle.DropDownList};
                 var archiveGames=new[]{match}.Concat(game.Games.Where(g=>g!=match).OrderByDescending(g=>g.Day)).ToList();
-                foreach(var g in archiveGames)archive.Items.Add(game.DateOf(g.Day)+" · "+Hockey.Clubs[g.Home]+" — "+Hockey.Clubs[1-g.Home]);
+                foreach(var g in archiveGames)archive.Items.Add(game.DateOf(g.Day)+" · "+Hockey.Clubs[g.Home]+" — "+Hockey.Clubs[g.Visitors]);
                 archive.SelectedIndex=0;
                 var view=Choice(new[]{"События","Смены хозяев","Смены гостей"});
                 bar.Controls.AddRange(new Control[]{next,finish,speed,archive,view});
                 Action render=()=>{
                     var g=archiveGames[archive.SelectedIndex];
                     top.Text=string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n",
-                        Hockey.Clubs[g.Home],g.Score[0],g.Score[1],Hockey.Clubs[1-g.Home],MatchPlayer.Clock(g.ClockSeconds),
+                        Hockey.Clubs[g.Home],g.Score[0],g.Score[1],Hockey.Clubs[g.Visitors],MatchPlayer.Clock(g.ClockSeconds),
                         g.Period==3?"Матч завершён":g.ClockSeconds%1200==0&&!timer.Enabled?"Перерыв / до начала периода":"Период "+(g.Period+1),
                         g.Squad.Where(p=>p.Side==0).Sum(p=>p.Shots),g.Squad.Where(p=>p.Side==1).Sum(p=>p.Shots),
                         g.Penalties[0],g.Penalties[1],g.PowerGoals[0],g.PowerGoals[1],g.ShortGoals[0],g.ShortGoals[1])+g.LiveNumbers();
-                    string heading=g.Period==3?"Последняя смена · ":"На льду · ";
-                    rink.Text=g.LiveModel?heading+Hockey.Clubs[g.Home]+"\r\n"+string.Join("\r\n",g.HomeIce)+"\r\n\r\n"+heading+Hockey.Clubs[1-g.Home]+"\r\n"+string.Join("\r\n",g.AwayIce):"Архивный матч по периодам";
-                    if(g.LiveModel && g.Elapsed>0 && g.Period<3){
-                        var carrier=g.Squad.FirstOrDefault(x=>x.Id==g.Carrier);
-                        rink.Text+="\r\n\r\n"+(g.Owner<0?"Шайба свободна":"Шайба у "+Hockey.Clubs[g.Owner==0?g.Home:1-g.Home]+(carrier==null?"":" · "+carrier.Name));
-                    }
+                    rink.ShowShift(g);
                     string log=view.SelectedIndex>0?BenchReport.Text(g,view.SelectedIndex-1):
                         g.Events.Count==0?"Стартовые вратари: "+string.Join(" и ",g.Squad.Where(p=>p.Goalie&&p.Played).Select(p=>p.Name))+"\r\nВыберите скорость и запустите первый период.":string.Join("\r\n",g.Events);
                     if(log!=events.Text){events.Text=log;events.SelectionStart=view.SelectedIndex==0?events.TextLength:0;events.ScrollToCaret();}

@@ -10,7 +10,7 @@ namespace HockeyOffice
     partial class Office
     {
         readonly TabPage matchTab=new TabPage("Матч-центр");
-        readonly ComboBox homeClub=Choice(Hockey.Clubs);
+        readonly ComboBox homeClub=Choice(Hockey.Clubs),awayClub=Choice(Hockey.Clubs);
         readonly ComboBox[] trialStyle={Choice(Hockey.Styles),Choice(Hockey.Styles)};
         readonly ComboBox[] trialGoalie={Choice(new[]{"Выбор тренера"}),Choice(new[]{"Выбор тренера"})};
         readonly Label[] profiles={new Label(),new Label()};
@@ -21,7 +21,8 @@ namespace HockeyOffice
         {
             Title(LabelAt(matchTab,"Прогноз на 60 минут",16,14,510,38),16);
             LabelAt(matchTab,"Хозяева",18,66,90,27);Place(matchTab,homeClub,115,62,180,30);
-            Place(matchTab,homeAdvantage,327,62,170,30);
+            LabelAt(matchTab,"Гости",308,66,56,27);Place(matchTab,awayClub,365,62,145,30);
+            Place(matchTab,homeAdvantage,323,16,175,30);awayClub.SelectedIndex=1;
             ActionAt(matchTab,"Сравнить с КХЛ",526,58,190,(s,e)=>CompareScores());
             ActionAt(matchTab,"Архив сезона",733,58,220,(s,e)=>OpenHistory());
             for(int i=0;i<2;i++){
@@ -39,7 +40,8 @@ namespace HockeyOffice
             ActionAt(matchTab,"Вернуть выбор тренеров",18,480,268,(s,e)=>ResetPreview());
             ActionAt(matchTab,"Калькулятор разницы сил",310,480,282,(s,e)=>OpenOdds());
             ActionAt(matchTab,"Контрольный матч по периодам",613,480,350,(s,e)=>OpenMatch());
-            homeClub.SelectedIndexChanged+=(s,e)=>ResetPreview();
+            homeClub.SelectedIndexChanged+=(s,e)=>{if(homeClub.SelectedIndex==awayClub.SelectedIndex)awayClub.SelectedIndex=Hockey.DefaultOpponent(homeClub.SelectedIndex);ResetPreview();};
+            awayClub.SelectedIndexChanged+=(s,e)=>{if(awayClub.SelectedIndex==homeClub.SelectedIndex)homeClub.SelectedIndex=Hockey.DefaultOpponent(awayClub.SelectedIndex);ResetPreview();};
             homeAdvantage.CheckedChanged+=(s,e)=>RenderPreview();
         }
         void ResetPreview()
@@ -47,10 +49,10 @@ namespace HockeyOffice
             if(game==null)return;
             changingPreview=true;
             for(int i=0;i<2;i++){
-                int clubId=i==0?homeClub.SelectedIndex:1-homeClub.SelectedIndex;
+                int clubId=i==0?homeClub.SelectedIndex:awayClub.SelectedIndex;
                 trialStyle[i].SelectedIndex=game.SystemFor(clubId);
                 trialGoalie[i].Items.Clear();trialGoalie[i].Items.Add("Выбор тренера");
-                foreach(var p in game.Players.Where(p=>p.Team==clubId && p.Position=="Вратарь"))trialGoalie[i].Items.Add(p.Name);
+                foreach(var p in game.Players.Where(p=>p.Team==clubId && p.ReturnDay<=game.Day && p.Position=="Вратарь"))trialGoalie[i].Items.Add(p.Name);
                 trialGoalie[i].SelectedIndex=0;
             }
             changingPreview=false;RenderPreview();
@@ -60,7 +62,7 @@ namespace HockeyOffice
             if(changingPreview || game==null)return;
             var sides=new SideProfile[2];
             for(int i=0;i<2;i++){
-                int team=i==0?homeClub.SelectedIndex:1-homeClub.SelectedIndex;
+                int team=i==0?homeClub.SelectedIndex:awayClub.SelectedIndex;
                 var keeper=game.Players.FirstOrDefault(p=>p.Team==team && p.Name==trialGoalie[i].Text);
                 sides[i]=game.Profile(team,trialStyle[i].SelectedIndex,keeper);
                 var side=sides[i];
@@ -82,7 +84,7 @@ namespace HockeyOffice
         {
             var sides=new SideProfile[2];
             for(int i=0;i<2;i++){
-                int team=i==0?homeClub.SelectedIndex:1-homeClub.SelectedIndex;
+                int team=i==0?homeClub.SelectedIndex:awayClub.SelectedIndex;
                 var keeper=game.Players.FirstOrDefault(p=>p.Team==team&&p.Name==trialGoalie[i].Text);
                 sides[i]=game.Profile(team,trialStyle[i].SelectedIndex,keeper);
             }
@@ -91,7 +93,7 @@ namespace HockeyOffice
             if(!File.Exists(path)){MessageBox.Show(this,"Распакуйте таблицу счетов рядом с приложением.");return;}
             var scores=File.ReadAllLines(path).Skip(1).Select(l=>l.Split(';')).Select(r=>new[]{int.Parse(r[7]),int.Parse(r[8])}).ToArray();
             string summary=string.Format("{0} — {1}   ·   прогноз на 60 минут {2:F2} : {3:F2}\r\nКХЛ с 5 сентября по 6 декабря 2026 года   ·   {4} матчей   ·   средний тотал {5:F2}",
-                Hockey.Clubs[homeClub.SelectedIndex],Hockey.Clubs[1-homeClub.SelectedIndex],o.HomeGoals,o.AwayGoals,scores.Length,scores.Average(x=>x[0]+x[1]));
+                Hockey.Clubs[homeClub.SelectedIndex],Hockey.Clubs[awayClub.SelectedIndex],o.HomeGoals,o.AwayGoals,scores.Length,scores.Average(x=>x[0]+x[1]));
             foreach(int goals in new[]{7,8}){
                 double forward=ExactScore(o.HomeGoals,goals)*ExactScore(o.AwayGoals,1);
                 double reverse=ExactScore(o.HomeGoals,1)*ExactScore(o.AwayGoals,goals);
@@ -107,7 +109,7 @@ namespace HockeyOffice
                 var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Клуб",150);list.Columns.Add("Позиция",150);list.Columns.Add("В клубе",85);
                 list.Columns.Add("Мест в заявке",130);list.Columns.Add("Резерв",85);
-                for(int team=0;team<2;team++){
+                for(int team=0;team<Hockey.Clubs.Length;team++){
                     foreach(var position in new[]{"Нападающий","Защитник","Вратарь"}){
                         int target=position=="Нападающий"?12:position=="Защитник"?6:2;
                         int count=game.Players.Count(p=>p.Team==team && p.Position==position);
@@ -116,7 +118,7 @@ namespace HockeyOffice
                     }
                 }
                 var balance=new Label{Dock=DockStyle.Top,Height=64,Padding=new Padding(8),Text=
-                    string.Join("\\r\\n",Enumerable.Range(0,2).Select(t=>Hockey.Clubs[t]+"  ·  "+Hockey.Styles[game.SystemFor(t)]+"  ·  под потолком "+(950-game.Payroll(t))+" млн ₽").ToArray())};
+                    string.Join("\r\n",Hockey.Teams.Select(t=>Hockey.Clubs[t]+"  ·  "+Hockey.Styles[game.SystemFor(t)]+"  ·  под потолком "+(950-game.Payroll(t))+" млн ₽").ToArray())};
                 var note=new Label{Dock=DockStyle.Bottom,Height=88,Padding=new Padding(8),Text="Директор ищет усиление на незакрытую позицию или игрока сильнее замыкающего заявку. Учитывает зарплату, совместимость и глубину резерва. «Северсталь» придаёт больше веса окладу. Конкретные предложения приходят во входящие."};
                 dialog.Controls.Add(list);dialog.Controls.Add(balance);dialog.Controls.Add(note);dialog.ShowDialog(this);
             }

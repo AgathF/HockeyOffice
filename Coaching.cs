@@ -48,10 +48,10 @@ namespace HockeyOffice
         public double RecentSelection(Player p,int team)
         {
             if(p.Position=="Вратарь")return 0;
-            var games=Games.AsEnumerable().Reverse().Where(m=>m.Period==3 && m.Day<Day).Take(3);
+            var games=Games.AsEnumerable().Reverse().Where(m=>m.Period==3 && m.Day<Day && (m.Home==team || m.Visitors==team)).Take(3);
             double sum=0;int appearances=0;
             foreach(var m in games){
-                var sk=m.Squad.FirstOrDefault(x=>x.Id==p.Id && x.Played && (x.Side==0?m.Home:1-m.Home)==team);
+                var sk=m.Squad.FirstOrDefault(x=>x.Id==p.Id && x.Played && m.TeamAt(x.Side)==team);
                 if(sk==null)continue;
                 appearances++;
                 sum+=HeadProfile(team)==0?.8*sk.Goals+.65*sk.Assists+.08*sk.Shots-.07*sk.Minutes:
@@ -66,7 +66,7 @@ namespace HockeyOffice
         }
         Player[] RankUnit(int team,string position,int style,int count)
         {
-            return ProjectUnit(team,position,style,count,Players.Where(p=>p.Team==team && p.Position==position));
+            return ProjectUnit(team,position,style,count,Players.Where(p=>p.Team==team && p.Position==position && p.ReturnDay<=Day));
         }
         Player[] ProjectUnit(int team,string position,int style,int count,IEnumerable<Player> candidates)
         {
@@ -121,7 +121,7 @@ namespace HockeyOffice
         {
             foreach(var sk in m.Squad.Where(s=>s.Played)){
                 var p=Players.FirstOrDefault(x=>x.Id==sk.Id);
-                int team=sk.Side==0?m.Home:1-m.Home;
+                int team=m.TeamAt(sk.Side);
                 if(p==null || p.Team!=team)continue;
                 int difference=m.Score[sk.Side]-m.Score[1-sk.Side];
                 double change=Math.Sign(difference)*3+Math.Min(2,sk.Goals+sk.Assists);

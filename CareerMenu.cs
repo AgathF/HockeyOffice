@@ -41,8 +41,8 @@ namespace HockeyOffice
         {
             game=next;activeSave=path;refreshing=true;club.SelectedIndex=game.Club;
             lastClub=lastDay=-1;refreshing=false;
-            ResetVisits();RefreshAll(null);Defaults();Details();
-            Text="Клубный офис 0.13 · "+SlotName(game);
+            homeClub.SelectedIndex=game.Club;awayClub.SelectedIndex=Hockey.DefaultOpponent(game.Club);ResetVisits();RefreshAll(null);Defaults();Details();
+            Text="Клубный офис 0.14 · "+SlotName(game);
         }
         internal void StartCareer(int team,string name)
         {
@@ -89,7 +89,7 @@ namespace HockeyOffice
                 Action<string> render=select=>{
                     current.Text="Открыта: "+SlotName(game)+" · "+game.DateOf(game.Day);
                     var previous=previousSave==null?new string[0]:Enumerable.Range(0,2).Select(previousSave).Where(File.Exists).ToArray();
-                    var files=Enumerable.Range(0,2).SelectMany(t=>Slots(t,true)).Concat(previous).Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(File.GetLastWriteTimeUtc);
+                    var files=Hockey.Teams.SelectMany(t=>Slots(t,true)).Concat(previous).Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(File.GetLastWriteTimeUtc);
                     list.Items.Clear();
                     foreach(string f in files){
                         bool snapshot=Path.GetFileName(f).StartsWith("save-",StringComparison.Ordinal);

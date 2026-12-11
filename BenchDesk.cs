@@ -13,7 +13,7 @@ namespace HockeyOffice
             if(match.BenchVersion==0)return "В этом протоколе версии 0.11 время смен не записывалось.";
             var squad=match.Squad.Where(x=>x.Side==side).ToArray();
             var s=new StringBuilder();
-            int team=side==0?match.Home:1-match.Home;
+            int team=match.TeamAt(side);
             s.AppendLine(ClubStaff.Approach(match.LiveModel?match.BenchProfile[side]:team));
             if(match.ClockSeconds>0)s.AppendLine(string.Format("Большинство: {0}/{1}, время {2}. Меньшинство: выдержано {3}/{4}.",
                 match.PowerGoals[side],match.Penalties[1-side],MatchPlayer.Clock(match.PowerSeconds[side]),
@@ -53,7 +53,8 @@ namespace HockeyOffice
         }
         void ViewBrigades()
         {
-            var preview=game.CreateMatch(game.Club,new[]{game.Style,game.SystemFor(1-game.Club)},new Player[2],true,0);
+            if(!game.CanPlay(game.Club,Hockey.DefaultOpponent(game.Club))){MessageBox.Show(this,"Для заявки нужны здоровые вратарь и минимум два полевых у каждого клуба.");return;}
+            var preview=game.CreateMatch(game.Club,new[]{game.Style,game.SystemFor(Hockey.DefaultOpponent(game.Club))},new Player[2],true,0);
             using(var dlg=new Form{Text="Бригады клуба",ClientSize=new Size(795,490),Font=Font,StartPosition=FormStartPosition.CenterParent}){
                 var box=new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=BenchReport.Text(preview,0)};
                 dlg.Controls.Add(box);box.Select(0,0);dlg.ShowDialog(this);

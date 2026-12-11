@@ -34,6 +34,7 @@ namespace HockeyOffice
         readonly Label targetName=new Label();
         readonly TabPage recruiting=new TabPage("Интересы и отчёты");
         readonly ComboBox shortlistMode=Choice(new[]{"В интересах","Готовые отчёты"});
+        readonly TextBox marketQuery=new TextBox{MaxLength=80};
         readonly TextBox nameFilter=new TextBox();
         readonly ListView shortlist=new SortableTable(), assignments=new SortableTable();
         readonly Label shortlistNote=new Label(),activeTitle=new Label();
@@ -74,7 +75,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.13"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.14"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -94,7 +95,7 @@ namespace HockeyOffice
             Place(squad,positionFilter,299,17,200,30);
             positionFilter.SelectedIndexChanged+=(s,e)=>{if(!refreshing && game!=null)RefreshAll(null);};
             roster.View=View.Details; roster.FullRowSelect=true; roster.HideSelection=false; roster.MultiSelect=false;
-            roster.Columns.Add("Хоккеист",148); roster.Columns.Add("Амплуа",102); roster.Columns.Add("Ур.",43); roster.Columns.Add("Освоение",87); roster.Columns.Add("млн ₽",65);
+            roster.Columns.Add("Хоккеист",148); roster.Columns.Add("Амплуа",102); roster.Columns.Add("Ур.",43); roster.Columns.Add("Освоение",87); roster.Columns.Add("млн ₽",60); roster.Columns.Add("Допуск",85);
             Place(squad,roster,16,60,485,360); Place(squad,rosterCard,520,62,454,290);
             Place(squad,rosterNote,16,425,480,51);
             ActionAt(squad,"История и статистика",16,482,265,(s,e)=>OpenPlayerHistory(SelectedFrom(roster)));
@@ -116,7 +117,16 @@ namespace HockeyOffice
             foreach(var col in new[]{new ColumnHeader{Text="Хоккеист",Width=160},new ColumnHeader{Text="Клуб",Width=102},
                 new ColumnHeader{Text="Уровень",Width=64},new ColumnHeader{Text="Стиль",Width=59}})
                 players.Columns.Add(col);
-            Place(market,players,12,14,395,368);
+            LabelAt(market,"Поиск по имени",12,16,128,26);
+            Place(market,marketQuery,142,12,265,30);
+            marketQuery.TextChanged+=(s,e)=>{
+                if(refreshing || game==null)return;
+                string selected=Selected==null?null:Selected.Id;
+                ((SortableTable)players).ClearSort();
+                refreshing=true;try{FillMarket(selected);}finally{refreshing=false;}
+                Defaults();Details();if(Selected==null)reply.Clear();
+            };
+            Place(market,players,12,48,395,334);
             LabelAt(market,"Стиль — совместимость с системой вашего тренера.",14,387,390,46);
             interest=ActionAt(market,"В список интересов",14,437,220,(s,e)=>Mark(Selected));
             ActionAt(market,"Выбрать скаута",14,482,220,(s,e)=>OpenScouts(tabs,Selected));
@@ -163,7 +173,7 @@ namespace HockeyOffice
             ActionAt(tactics,"Спецбригады",749,325,218,(s,e)=>ViewBrigades());
             ActionAt(tactics,"Попросить поднять игрока",16,427,280,(s,e)=>{var p=SelectedFrom(lines);if(p!=null)lineReply.Text=Change(()=>game.DiscussLine(p));});
             ActionAt(tactics,"Вероятности матча",323,427,215,(s,e)=>tabs.SelectedTab=matchTab);
-            ActionAt(tactics,"Планы двух клубов",554,427,210,(s,e)=>OpenClubPlans());
+            ActionAt(tactics,"Планы клубов",554,427,210,(s,e)=>OpenClubPlans());
             Place(tactics,lineReply,16,473,940,60);
             letters.SelectedIndexChanged+=(s,e)=>{if(!refreshing) ShowLetter();};
             Title(LabelAt(scouting,"Мои скауты",16,16,600,40),16);
@@ -212,7 +222,7 @@ namespace HockeyOffice
             }
             viewport.ClientSizeChanged+=(s,e)=>ScaleWorkspace();
             zoom.SelectedIndexChanged+=(s,e)=>ScaleWorkspace();
-            int initial=Enumerable.Range(0,2).Where(t=>Latest(t)!=null).OrderByDescending(t=>File.GetLastWriteTimeUtc(Latest(t))).FirstOrDefault();
+            int initial=Hockey.Teams.Where(t=>Latest(t)!=null).OrderByDescending(t=>File.GetLastWriteTimeUtc(Latest(t))).FirstOrDefault();
             OpenCareer(initial);
             Shown+=(s,e)=>{ScaleWorkspace();RefreshAll(null); Defaults(); Details();};
         }
@@ -274,7 +284,7 @@ namespace HockeyOffice
                 var prompt=new Label{Dock=DockStyle.Top,Height=66,Padding=new Padding(10),Text=
                     "Отметьте только тех, кто выходил на лёд. За дату можно учесть один контрольный матч клуба. Сегодняшний протокол можно исправить."};
                 var list=new CheckedListBox{Dock=DockStyle.Fill,CheckOnClick=true};
-                var squad=game.Players.Where(p=>p.Team==game.Club).OrderBy(p=>p.Name).ToList();
+                var squad=game.Players.Where(p=>p.Team==game.Club && p.ReturnDay<=game.Day).OrderBy(p=>p.Name).ToList();
                 foreach(var p in squad)list.Items.Add(p.Name,p.AppearanceDays.Contains(game.Day));
                 var buttons=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=49,FlowDirection=FlowDirection.RightToLeft,Padding=new Padding(5)};
                 var save=new Button{Text="Сохранить",AutoSize=true,DialogResult=DialogResult.OK};
@@ -490,7 +500,7 @@ namespace HockeyOffice
             {
                 lineReply.Text="";
 
-                positionFilter.SelectedIndex=0;scoutTarget=null;nameFilter.Clear();shortlistMode.SelectedIndex=0;
+                marketQuery.Clear();positionFilter.SelectedIndex=0;scoutTarget=null;nameFilter.Clear();shortlistMode.SelectedIndex=0;
                 scoutReply.Text="";
             }
             RefreshEmployed();
@@ -499,7 +509,7 @@ namespace HockeyOffice
             roster.BeginUpdate(); roster.Items.Clear();
             foreach(var p in game.Players.Where(p=>p.Team==game.Club && (positionFilter.SelectedIndex==0 || p.Position==positionFilter.Text)).OrderByDescending(p=>p.Overall).ThenBy(p=>p.Name))
             {
-                var item=new ListViewItem(new[]{p.Name,p.Position,p.Overall.ToString(),game.FamiliarityText(p,game.Style),p.Wage.ToString()});
+                var item=new ListViewItem(new[]{p.Name,p.Position,p.Overall.ToString(),game.FamiliarityText(p,game.Style),p.Wage.ToString(),p.ReturnDay>game.Day?game.DateOf(p.ReturnDay):"Готов"});
                 item.Tag=p; roster.Items.Add(item); if(p.Id==ownId)item.Selected=true;
             }
             if(roster.Items.Count>0&&!roster.Items.Cast<ListViewItem>().Any(i=>i.Selected))roster.Items[0].Selected=true;
@@ -516,15 +526,7 @@ namespace HockeyOffice
             }
             lines.EndUpdate();DescribeSelection();ResetPreview();
             rosterNote.Text=Hockey.Clubs[game.Club]+" · "+game.Players.Count(p=>p.Team==game.Club)+" игроков · показано "+roster.Items.Count+"\r\nОсвоение — насколько игрок привык к системе.";
-            players.BeginUpdate(); players.Items.Clear();
-            foreach(var p in game.Players.Where(p=>p.Team!=game.Club).OrderByDescending(p=>game.AgentOffers.Any(o=>o.PlayerId==p.Id)).ThenBy(p=>p.Team<0?0:1).ThenByDescending(p=>p.Overall))
-            {
-                var item=new ListViewItem(new[]{p.Name,p.Team<0?"Своб. агент":Hockey.Clubs[p.Team],p.Overall.ToString(),game.VisibleFit(p)});
-                item.Tag=p; players.Items.Add(item);
-                if(p.Id==id||(id==null&&players.Items.Count==1)) item.Selected=true;
-            }
-            if(players.Items.Count>0&&!players.Items.Cast<ListViewItem>().Any(i=>i.Selected))players.Items[0].Selected=true;
-            players.EndUpdate(); style.SelectedIndex=game.Style;
+            FillMarket(id); style.SelectedIndex=game.Style;
             staff.Text="Главный тренер: "+game.HeadName(game.Club)+"\r\nТекущий стиль: "+Hockey.Styles[game.Style]+"\r\n\r\n"+
                 string.Join("\r\n",Hockey.Styles.Select((st,i)=>st+"   "+game.HeadStyle(game.Club,i)+"/100   ·   "+Hockey.StyleDetails[i]).ToArray())+
                 "\r\n\r\nГибкость "+game.HeadFlex(game.Club)+" · Общение с составом "+game.HeadCommunication(game.Club)+
@@ -556,6 +558,18 @@ namespace HockeyOffice
             if(Selected==null||Selected.Id!=id)Defaults();
             ShowRosterCard(); ShowLetter(); ShowNews(); Details(); ShowScout(); RefreshShortlist();
         }
+        void FillMarket(string id)
+        {
+            players.BeginUpdate(); players.Items.Clear();
+            foreach(var p in MarketSearch.Filter(game.Players.Where(p=>p.Team!=game.Club).OrderByDescending(p=>game.AgentOffers.Any(o=>o.PlayerId==p.Id)).ThenBy(p=>p.Team<0?0:1).ThenByDescending(p=>p.Overall),marketQuery.Text))
+            {
+                var item=new ListViewItem(new[]{p.Name,p.Team<0?"Своб. агент":Hockey.Clubs[p.Team],p.Overall.ToString(),game.VisibleFit(p)});
+                item.Tag=p; players.Items.Add(item);
+                if(p.Id==id||(id==null&&players.Items.Count==1)) item.Selected=true;
+            }
+            if(players.Items.Count>0&&!players.Items.Cast<ListViewItem>().Any(i=>i.Selected))players.Items[0].Selected=true;
+            players.EndUpdate();
+        }
         void Defaults()
         {
             var p=Selected; if(p==null)return;
@@ -575,7 +589,7 @@ namespace HockeyOffice
             var names=p.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills;
             string character=p.Id.StartsWith("free")?"Лидерство "+game.VisibleAttribute(p,p.Leadership)+" · Дисциплина "+game.VisibleAttribute(p,p.Discipline)+" · Поддержка "+game.VisibleAttribute(p,p.Teamwork)+" · Драки "+game.VisibleAttribute(p,p.FightTendency):"Черты характера: индивидуальной оценки пока нет.";
             return p.Name+"   /   "+p.Position+"   /   "+p.Overall+" из 100\r\n"+
-                "Потенциал: "+game.Potential(p)+"\r\n"+
+                game.HealthText(p)+"\r\n"+"Потенциал: "+game.Potential(p)+"\r\n"+
                 string.Join("   ·   ",names.Take(3).Select((n,i)=>n+" "+game.Skill(p,i)).ToArray())+"\r\n"+
                 string.Join("   ·   ",names.Skip(3).Select((n,i)=>n+" "+game.Skill(p,i+3)).ToArray())+"\r\n"+character+"\r\n"+
                 (p.Team<0?"Свободный агент. Приоритет — "+Career.PlayerPriority(p)+".":"За сезон: "+p.Wage+" млн ₽. "+(p.Signed?"Игровой контракт, "+p.Years+" г., "+p.Role+".":p.Source));
@@ -584,7 +598,7 @@ namespace HockeyOffice
         {
             var p=Selected;
             interest.Enabled=p!=null;interest.Text=MarkCaption(p);
-            if(p==null){card.Text="Нет выбранного кандидата.";terms.Text="";send.Enabled=false;return;}
+            if(p==null){card.Text=marketQuery.Text.Trim().Length==0?"Нет выбранного кандидата.":"По этому имени никого не найдено.";terms.Text="";send.Enabled=false;return;}
             card.Text=CardText(p);
             wage.Enabled=years.Enabled=role.Enabled=p.Team!=game.Club; fee.Enabled=p.Team>=0&&p.Team!=game.Club;
             var t=game.Talks.Find(a=>a.PlayerId==p.Id);send.Enabled=p.Team!=game.Club&&(t==null||t.BlockedUntil<=game.Day);

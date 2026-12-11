@@ -25,10 +25,10 @@ namespace HockeyOffice
             }finally{if(File.Exists(file))File.Delete(file);}
             var fail=Career.New(0);p=fail.Players.Single(x=>x.Id=="free1");
             fail.Offer(p,45,3,2,0);fail.OtherPayroll[0]+=950-fail.Payroll(0);
-            fail.Advance();Expect(p.Team==1 && fail.Payroll(0)==950,"cap rechecked at award, second eligible bidder wins");
+            fail.Advance();Expect(p.Team>0 && fail.Payroll(0)==950,"cap rechecked at award, second eligible bidder wins");
             var lost=Career.New(0);p=lost.Players.Single(x=>x.Id=="free1");
             lost.Offer(p,18,2,1,0);lost.Advance();lost.Advance();
-            Expect(p.Team==1,"player prefers rival terms");
+            Expect(p.Team>0,"player prefers rival terms");
             var withdrawn=Career.New(1);p=withdrawn.Players.Single(x=>x.Id=="free3");
             withdrawn.Offer(p,50,2,1,0);withdrawn.Withdraw(p);withdrawn.Withdraw(p);
             Expect(!withdrawn.AgentOffers.Any(),"withdraw once or twice");
@@ -73,7 +73,10 @@ namespace HockeyOffice
                 c.Advance();
                 Expect(p.Team==1 && c.Inbox.Any(m=>m.Body.Contains("преимущество — сила состава")),"one-day choice independent of manager order");
             }
-            var room=Career.New(0);var youngster=room.Players.Single(x=>x.Id=="free1");
+            var room=Career.New(0);
+            // Isolate the two offers under comparison from additional AI bids.
+            foreach(int team in Hockey.Teams.Where(t=>t>1))room.OtherPayroll[team]+=950-room.Payroll(team);
+            var youngster=room.Players.Single(x=>x.Id=="free1");
             foreach(var p in room.Players.Where(x=>x.Team>=0 && x.Position==youngster.Position)){
                 int skill=p.Team==0?95:59;p.Attributes=Enumerable.Repeat(skill,6).ToArray();p.Overall=skill;
             }

@@ -50,7 +50,7 @@ namespace HockeyOffice
             double gap=peers.Count==0?8:Math.Max(0,CoachScore(p,p.Team,style)-peers.Max(x=>CoachScore(x,p.Team,style)));
             return (int)Math.Ceiling(gap*(p.Team==0?4:3));
         }
-        int ClubStyle(int team) {return team==Club?Style:team==0?0:1;}
+        int ClubStyle(int team) {return team==Club?Style:Hockey.StartingStyle[team];}
         public IEnumerable<Player> DepthChart(string position)
         {
             return Unit(Club,position,Style,int.MaxValue);
@@ -58,6 +58,7 @@ namespace HockeyOffice
         public string DiscussLine(Player p)
         {
             if(p==null || p.Team!=Club)return "Выберите игрока своего клуба.";
+            if(p.ReturnDay>Day)return "Игрок восстанавливается до "+DateOf(p.ReturnDay)+".";
             var first=DepthChart(p.Position).First();
             if(first==p)return "Тренер уже ставит этого игрока первым на его позиции.";
             if(Day-LastLineRequest<7)return "Следующий разговор о звеньях возможен "+DateOf(LastLineRequest+7)+".";
@@ -73,7 +74,7 @@ namespace HockeyOffice
         {
             foreach(var p in Players.Where(x=>x.Team==Club && x.Signed && !string.IsNullOrEmpty(x.Role))){
                 if(p.ReviewFrom<0)p.ReviewFrom=Math.Max(0,p.ClubEntryDay);
-                var days=MatchDays.Where(d=>d>=p.ReviewFrom && d<Day).OrderBy(d=>d).Take(3).ToArray();
+                var days=MatchDays.Where(d=>d>=p.ReviewFrom && d<Day && !MissedWithInjury(p,d) && !Games.Any(g=>g.Day==d && g.Home!=Club && g.Visitors!=Club)).OrderBy(d=>d).Take(3).ToArray();
                 if(days.Length<3)continue;
                 int target=Array.IndexOf(Hockey.Roles,p.Role)+1;
                 int played=days.Count(d=>p.AppearanceDays.Contains(d));
@@ -121,14 +122,14 @@ namespace HockeyOffice
         }
         bool CanSwap(Player incoming,Player outgoing)
         {
-            return incoming!=null && outgoing!=null && incoming.Team==1-Club && outgoing.Team==Club &&
+            return incoming!=null && outgoing!=null && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
-                Payroll(Club)+incoming.Wage-outgoing.Wage<=950 && Payroll(1-Club)+outgoing.Wage-incoming.Wage<=950;
+                Payroll(Club)+incoming.Wage-outgoing.Wage<=950 && Payroll(incoming.Team)+outgoing.Wage-incoming.Wage<=950;
         }
         public List<Talk> SwapTalks=new List<Talk>();
         public string ProposeSwap(Player wanted,Player offered,int compensation)
         {
-            int seller=1-Club;
+            int seller=wanted==null?-1:wanted.Team;
             if(!CanSwap(wanted,offered))return "Проверьте клубы игроков и остаток под потолком у обеих сторон.";
             if(compensation<0 || compensation>Cash[Club])return "Компенсация превышает доступные средства.";
             double loss=RecruitmentValue(wanted,seller)-RecruitmentValue(offered,seller);
@@ -157,10 +158,10 @@ namespace HockeyOffice
         {
             foreach(var m in Inbox.Where(x=>x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) && Day>x.Day+5))
                 m.Resolution="Срок предложения истёк";
-            int buyer=1-Club;
+            foreach(int buyer in Hockey.Teams.Where(t=>t!=Club))
             if(Day%14==10){
                 var offers=from wanted in Players where wanted.Team==Club
-                           from give in Players where CanSwap(give,wanted) && give.Position==wanted.Position
+                           from give in Players where give.Team==buyer && CanSwap(give,wanted) && give.Position==wanted.Position
                            let gain=RecruitmentValue(wanted,buyer)-RecruitmentValue(give,buyer)
                            where gain>0 && !Inbox.Any(x=>x.Subject=="Предложение обмена" && x.PlayerId==wanted.Id && x.OfferedId==give.Id && Day-x.Day<30)
                            orderby gain descending select new{wanted,give};
@@ -176,19 +177,19 @@ namespace HockeyOffice
         string CompleteSwap(ClubMessage m)
         {
             var get=Players.Find(p=>p.Id==m.OfferedId);var give=Players.Find(p=>p.Id==m.PlayerId);
-            if(Day>m.Day+5 || !CanSwap(get,give)){Resolve(m,"Обмен потерял силу");return m.Resolution;}
+            if(Day>m.Day+5 || !CanSwap(get,give) || m.Sender!=Hockey.Clubs[get.Team]){Resolve(m,"Обмен потерял силу");return m.Resolution;}
             Exchange(get,give,0);Resolve(m,"Обмен принят");return m.Resolution;
         }
         void Exchange(Player get,Player give,int compensation)
         {
             SwapTalks.RemoveAll(t=>t.PlayerId.Split('/').Any(id=>id==get.Id||id==give.Id));
-            get.Team=Club;give.Team=1-Club;
+            int seller=get.Team;MovePlayer(get,Club);MovePlayer(give,seller);
             foreach(var p in new[]{get,give}){
                 p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustCoach=p.TrustOwner=50;
                 p.ReviewFrom=Day;p.RoleReview=null;
             }
             Talks.RemoveAll(t=>t.PlayerId==get.Id || t.PlayerId==give.Id);
-            Log("Обмен: "+get.Name+" переходит в "+Hockey.Clubs[Club]+", "+give.Name+" — в "+Hockey.Clubs[1-Club]+". Доплата "+compensation+" млн ₽.");
+            Log("Обмен: "+get.Name+" переходит в "+Hockey.Clubs[Club]+", "+give.Name+" — в "+Hockey.Clubs[seller]+". Доплата "+compensation+" млн ₽.");
         }
         static int AnnualDelta(Player p,int year,int index,int overall)
         {
