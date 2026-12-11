@@ -13,12 +13,18 @@ namespace HockeyOffice
             using(var f=new Form{Text="Сезон КХЛ",Size=new Size(880,640),MinimumSize=new Size(650,460),Font=Font,StartPosition=FormStartPosition.CenterParent}){
                 var tabs=new TabControl{Dock=DockStyle.Fill};
                 var calendar=new TabPage("Календарь");var table=new TabPage("Таблица");var cup=new TabPage("Кубок Гагарина");
-                tabs.TabPages.AddRange(new[]{calendar,table,cup});
+                var honours=new TabPage("Награды");var coaches=new TabPage("Вклад тренера");
+                tabs.TabPages.AddRange(new[]{calendar,table,cup,honours,coaches});
                 Func<TabPage,string[],ListView> grid=(page,columns)=>{
                     var list=new ListView{View=View.Details,FullRowSelect=true,Dock=DockStyle.Fill,HideSelection=false};
                     foreach(string name in columns)list.Columns.Add(name,name=="Хозяева"||name=="Гости"||name=="Клуб"?165:name=="Стадия"?160:name=="Дата"?92:70);
                     page.Controls.Add(list);return list;
                 };
+                var prizes=grid(honours,new[]{"Номинация","Игрок","Результат"});prizes.Columns[0].Width=205;prizes.Columns[1].Width=245;prizes.Columns[2].Width=330;
+                var source=Choice(new[]{"Выбранный сезон карьеры","КХЛ 2025/26 · реальные итоги"});source.Dock=DockStyle.Top;honours.Controls.Add(source);
+                var prizeNote=new Label{Dock=DockStyle.Top,Height=40};honours.Controls.Add(prizeNote);
+                var impacts=grid(coaches,new[]{"Тренер","Минуты","Δ xG за 60"});impacts.Columns[0].Width=235;impacts.Columns[1].Width=110;impacts.Columns[2].Width=130;
+                coaches.Controls.Add(new Label{Dock=DockStyle.Top,Height=48,Text="Разница xG с другими тренерами в сходных сменах: сила пятёрок, зона, большинство, счёт и домашний лёд. Малые выборки приближены к нулю. Общий эффект тренера и команды."});
                 var schedule=grid(calendar,new[]{"Дата","Хозяева","Гости","Счёт","Стадия"});
                 var travel=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=68,Padding=new Padding(4)};
                 var next=game.NextClubGame();
@@ -51,6 +57,12 @@ namespace HockeyOffice
                     f.Text="Сезон КХЛ "+Career.SeasonName(shownYear);
                     var bracket=game.Bracket(shownYear);
                     var seasonGames=game.SeasonMatches(shownYear);
+                    if(tabs.SelectedTab==honours){
+                        bool history=source.SelectedIndex==1,finished=bracket.Any(p=>p.Stage==5 && p.Champion()>=0);
+                        prizeNote.Text=history?"Итоги КХЛ. Лидер по передачам — статистическая категория.":(finished?"Лауреаты сезона. ":"Текущие лидеры регулярного чемпионата. ")+"Вратарь: от 900 минут, сейвы сверх среднего.";
+                        prizes.Items.Clear();foreach(var row in history?SeasonHonours.History:SeasonHonours.Rows(seasonGames))prizes.Items.Add(new ListViewItem(row));
+                    }
+                    if(tabs.SelectedTab==coaches){impacts.Items.Clear();foreach(var row in CoachImpact.Rows(seasonGames))impacts.Items.Add(new ListViewItem(row));}
                     updatingGoalies=true;
                     keepers=game.Players.Where(p=>p.Team==game.Club&&p.Position=="Вратарь").ToArray();
                     goalie.Items.Clear();goalie.Items.Add("Выбор тренера");
@@ -104,6 +116,7 @@ namespace HockeyOffice
                 };
                 goalie.SelectedIndexChanged+=(s,e)=>{if(updatingGoalies)return;game.NextStartingGoalie=goalie.SelectedIndex>0?keepers[goalie.SelectedIndex-1].Id:null;Saves.Write(game,activeSave);};
                 advance.Click+=(s,e)=>{ManualDay(f);render();};
+                source.SelectedIndexChanged+=(s,e)=>render();tabs.SelectedIndexChanged+=(s,e)=>render();
                 clubFilter.SelectedIndexChanged+=(s,e)=>render();
                 seasonChoice.SelectedIndexChanged+=(s,e)=>{if(fillingYears||seasonChoice.SelectedIndex<0)return;shownYear=game.SeasonYear-seasonChoice.SelectedIndex;render();};
                 f.Controls.Add(tabs);f.Controls.Add(seasonChoice);f.Controls.Add(actions);f.Shown+=(s,e)=>render();f.ShowDialog(this);RefreshAll(null);

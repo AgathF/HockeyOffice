@@ -96,7 +96,10 @@ namespace HockeyOffice
                 if(!EligibleOfficial(home) && !EligibleOfficial(away)){series.FirstDay++;continue;}
                 var m=OfficialMatch(series.Stage,home,away,viewer);
                 series.Winners.Add(m.Score[0]>m.Score[1]?home:away);
-                if(series.Stage==5 && series.Champion()>=0)Log("Кубок Гагарина выиграл клуб "+Hockey.Clubs[series.Champion()]+".");
+                if(series.Stage==5 && series.Champion()>=0){
+                    Log("Кубок Гагарина выиграл клуб "+Hockey.Clubs[series.Champion()]+".");
+                    foreach(var award in SeasonHonours.Rows(SeasonMatches(SeasonYear)))Log(award[0]+" · "+award[1]+" · "+award[2]);
+                }
             }
             int stage=Series.Max(s=>s.Stage);
             var round=Series.Where(s=>s.Stage==stage).ToArray();

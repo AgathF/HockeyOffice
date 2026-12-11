@@ -7,11 +7,16 @@ namespace HockeyOffice
 {
     static partial class Check
     {
+        static Career ClubWithCapRoom(){
+            var c=Career.New(0);
+            // These auction fixtures need room for the largest test bid (90 million).
+            c.Players.Where(x=>x.Team==0).OrderByDescending(x=>x.Wage).First().Wage=1;
+            return c;
+        }
         static void ReleaseScenarios()
         {
             CheckCareerMenu();CheckPreferences();
-            var c=Career.New(0);
-            c.Players.Where(x=>x.Team==0).OrderByDescending(x=>x.Wage).First().Wage=1;
+            var c=ClubWithCapRoom();
             var p=c.Players.Single(x=>x.Id=="free1");
             int initial=c.Payroll(0);
             c.Offer(p,42,2,1,0);c.Offer(p,43,2,1,0);
@@ -24,16 +29,16 @@ namespace HockeyOffice
                 c.Advance();c.Advance();
                 Expect(p.Team==0 && c.Payroll(0)==initial+43 && c.News.Count(n=>n.Text.Contains("Подписан "+p.Name))==1,"one winner after reload and repeat advance");
             }finally{if(File.Exists(file))File.Delete(file);}
-            var fail=Career.New(0);p=fail.Players.Single(x=>x.Id=="free1");
+            var fail=ClubWithCapRoom();p=fail.Players.Single(x=>x.Id=="free1");
             fail.Offer(p,45,3,2,0);fail.OtherPayroll[0]+=950-fail.Payroll(0);
             fail.Advance();Expect(p.Team>0 && fail.Payroll(0)==950,"cap rechecked at award, second eligible bidder wins");
-            var lost=Career.New(0);p=lost.Players.Single(x=>x.Id=="free1");
+            var lost=ClubWithCapRoom();p=lost.Players.Single(x=>x.Id=="free1");
             lost.Offer(p,18,2,1,0);lost.Advance();lost.Advance();
             Expect(p.Team>0,"player prefers rival terms");
             var withdrawn=Career.New(1);p=withdrawn.Players.Single(x=>x.Id=="free3");
             withdrawn.Offer(p,50,2,1,0);withdrawn.Withdraw(p);withdrawn.Withdraw(p);
             Expect(!withdrawn.AgentOffers.Any(),"withdraw once or twice");
-            var styles=Career.New(0);styles.PracticePlan[0]=0;var skater=styles.Players.Single(x=>x.Id=="aim");
+            var styles=ClubWithCapRoom();styles.PracticePlan[0]=0;var skater=styles.Players.Single(x=>x.Id=="aim");
             double initialFast=skater.Familiarity[1],initialControl=skater.Familiarity[0];
             for(int day=0;day<14;day++)styles.Advance();
             Expect(skater.Familiarity[0]>initialControl && skater.Familiarity[1]<initialFast,"unused style decays");
@@ -49,7 +54,7 @@ namespace HockeyOffice
             Expect(strongGoalie.HomeGoals<baseOdds.HomeGoals && Math.Abs(strongGoalie.AwayGoals-baseOdds.AwayGoals)<.02,"opponent goalie acts on shooting side only");
             b.Goalie-=10;b.Defence+=8;Expect(Career.Forecast(a,b,false).HomeGoals<baseOdds.HomeGoals,"opponent defence");
             b.Defence-=8;a.Attack+=8;Expect(Career.Forecast(a,b,false).HomeGoals>baseOdds.HomeGoals,"own attack");
-            var ca=Career.New(0);
+            var ca=ClubWithCapRoom();
             var open=Career.Forecast(ca.Profile(0,2,null),ca.Profile(1,2,null),false);
             var closed=Career.Forecast(ca.Profile(0,3,null),ca.Profile(1,3,null),false);
             Expect(open.HomeGoals+open.AwayGoals>closed.HomeGoals+closed.AwayGoals,"open and closed games have distinct totals");
@@ -62,7 +67,7 @@ namespace HockeyOffice
         static void CheckPreferences()
         {
             foreach(bool reverse in new[]{false,true}){
-                var c=Career.New(0);var p=c.Players.Single(x=>x.Id=="free3");
+                var c=ClubWithCapRoom();var p=c.Players.Single(x=>x.Id=="free3");
                 // Give the second team a clear competitive advantage at both ends.
                 foreach(var skater in c.Players.Where(x=>x.Team==1)){
                     skater.Attributes=Enumerable.Repeat(97,6).ToArray();
@@ -74,7 +79,7 @@ namespace HockeyOffice
                 c.Advance();
                 Expect(p.Team==1 && c.Inbox.Any(m=>m.Body.Contains("преимущество — сила состава")),"one-day choice independent of manager order");
             }
-            var room=Career.New(0);
+            var room=ClubWithCapRoom();
             // Isolate the two offers under comparison from additional AI bids.
             foreach(int team in Hockey.Teams.Where(t=>t>1))room.OtherPayroll[team]+=950-room.Payroll(team);
             var youngster=room.Players.Single(x=>x.Id=="free1");
@@ -84,11 +89,11 @@ namespace HockeyOffice
             room.SubmitFreeAgentOffer(youngster,0,20,2,1);room.SubmitFreeAgentOffer(youngster,1,18,2,1);
             room.Advance();
             Expect(youngster.Team==1 && room.Inbox.Any(m=>m.Body.Contains("преимущество — ожидаемое игровое время")),"realistic opportunity matters at equal promised role");
-            var legacy=Career.New(0);var agent=legacy.Players.Single(x=>x.Id=="free1");
+            var legacy=ClubWithCapRoom();var agent=legacy.Players.Single(x=>x.Id=="free1");
             legacy.SubmitFreeAgentOffer(agent,0,35,2,1);legacy.AgentOffers[0].Due=2;
             legacy.Advance();Expect(agent.Team==-1,"existing two-day deadline respected");
             legacy.Advance();Expect(agent.Team==0,"legacy window settles");
-            var initiated=Career.New(0);initiated.Advance();initiated.Advance();
+            var initiated=ClubWithCapRoom();initiated.Advance();initiated.Advance();
             var ai=initiated.AgentOffers.Single(o=>o.Club==1);
             var target=initiated.Players.Single(x=>x.Id==ai.PlayerId);
             Expect(target.Team==-1 && ai.Due==3,"manager can answer AI opening bid");
@@ -100,7 +105,7 @@ namespace HockeyOffice
             string dir=Path.Combine(Path.GetTempPath(),"HockeySlots-"+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             Func<int,string> slot=t=>Path.Combine(dir,"club-"+t+".xml");
-            var old=Career.New(0);old.Advance();Saves.Write(old,slot(0));
+            var old=ClubWithCapRoom();old.Advance();Saves.Write(old,slot(0));
             using(var form=new Office(slot)){
                 form.Opacity=0;form.ShowInTaskbar=false;form.Show();Application.DoEvents();
                 Action<string,System.Action<Form>> press=(caption,action)=>{
