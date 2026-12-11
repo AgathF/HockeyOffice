@@ -47,7 +47,7 @@ namespace HockeyOffice
                     boards.AddArc(578,289,64,64,0,90);boards.AddArc(36,289,64,64,90,90);
                     boards.CloseFigure();g.FillPath(Brushes.White,boards);g.DrawPath(line,boards);
                 }
-                foreach(int x in new[]{18,42})g.DrawLine(blue,xy(x,0),xy(x,28));
+                foreach(double x in new[]{m.BlueLine,60-m.BlueLine})g.DrawLine(blue,xy(x,0),xy(x,28));
                 g.DrawLine(red,xy(30,0),xy(30,28));g.DrawEllipse(line,300,171,80,80);
                 foreach(int x in new[]{9,51})foreach(int y in new[]{7,21}){
                     var c=xy(x,y);g.DrawEllipse(line,c.X-30,c.Y-30,60,60);

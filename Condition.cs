@@ -8,9 +8,9 @@ namespace HockeyOffice
         public double Fatigue, Rhythm=50, PracticeProgress;
         public int LocationClub=-1;
         public int FormTier(){return Rhythm<25?0:Rhythm<43?1:Rhythm<60?2:Rhythm<80?3:4;}
-        public double Efficiency(double travel=0)
+        public double Efficiency(double travel=0,double? projectedGap=null)
         {
-            return Career.FormFactors[FormTier()]*(1-.0015*Math.Min(100,Fatigue+travel))*(1-.004*Math.Min(21,RehabDays));
+            return Career.FormFactors[FormTier()]*(1-ClockPenalty(projectedGap??ClockGap))*(1-.0015*Math.Min(100,Fatigue+travel))*(1-.004*Math.Min(21,RehabDays));
         }
     }
 
@@ -26,7 +26,7 @@ namespace HockeyOffice
             int from=p.LocationClub<0?p.Team:p.LocationClub;
             if(venue<0||from<0||venue==from)return 0;
             double km=LeagueData.Distance(from,venue);
-            return km<5?0:2+km/300.0;
+            return km<5?0:Math.Min(14,1.5+km/520);
         }
         public int LoadFor(int team)
         {
@@ -42,7 +42,7 @@ namespace HockeyOffice
             foreach(var sk in m.Squad){
                 var p=Players.Find(x=>x.Id==sk.Id);
                 if(p==null)continue;
-                p.Fatigue=Math.Min(100,p.Fatigue+Trip(p,m.Home));p.LocationClub=m.Home;
+                p.Relocate(m.Home);
             }
         }
         internal void MatchLoad(PeriodGame m)
@@ -58,6 +58,7 @@ namespace HockeyOffice
         void PracticeDay()
         {
             PruneMentors();
+            foreach(var p in Players)p.Acclimate();
             var random=new Random(unchecked(BargainingSeed+Day*7919+167));
             foreach(int team in Hockey.Teams){
                 var match=Games.FirstOrDefault(g=>g.Day==Day&&(g.Home==team||g.Visitors==team));
@@ -72,14 +73,12 @@ namespace HockeyOffice
                     }
                     bool rehab=p.ReturnDay>Day;
                     int load=rehab||match!=null?0:mode;
-                    double travel=match==null?Trip(p,team):0;
-                    if(match==null)p.LocationClub=team;
                     double recovery=new[]{18,12,8,2}[load];
                     if(p.RecoveryLoss>0 || p.AgeIn(SeasonYear)>30){
                         p.PrepareDevelopment();
                         recovery*=Math.Max(.65,1-.006*Math.Max(0,p.AgeIn(SeasonYear)-30)*(110-p.NaturalFitness)/35.0-.022*p.RecoveryLoss);
                     }
-                    p.Fatigue=Math.Min(100,Math.Max(0,p.Fatigue+travel-recovery)+new[]{0,2,7,10}[load]);
+                    p.Fatigue=Math.Min(100,Math.Max(0,p.Fatigue-recovery)+new[]{0,2,7,10}[load]);
                     double target=new[]{24,39,54,67}[load];
                     p.Rhythm=Math.Max(0,Math.Min(100,p.Rhythm+(target-p.Rhythm)*(load==3?.07:.05)));
                     if(p.Fatigue>65)p.Morale=Math.Max(0,p.Morale-.65*MoraleLossFactor(team));
@@ -101,6 +100,7 @@ namespace HockeyOffice
                         if(team==Club)Receive("Врач клуба","Травма на тренировке",message,Day);
                     }
                 }
+                PlanTrip(team);
             }
         }
         double MoraleLossFactor(int team){return 1-Staff[team].Psychology/300.0;}

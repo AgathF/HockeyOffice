@@ -189,20 +189,21 @@ namespace HockeyOffice
             if(!CanPlay(home,away))throw new InvalidOperationException("Для матча нужны разные команды, здоровый вратарь и два полевых у каждой.");
             var sides=new SideProfile[2];
             var match=new PeriodGame{Day=Day,Home=home,Away=away,MedicalReview=true,Seed=seed,BenchVersion=1,LiveModel=true};
+            match.RouteModel=true;
             match.TravelLoad=new double[2];
             for(int i=0;i<2;i++){
                 int team=match.TeamAt(i),style=styles[i];
                 sides[i]=Profile(team,style,goalies[i],home);match.Systems[i]=style;match.BenchProfile[i]=HeadProfile(team);
                 var keepers=Unit(team,"Вратарь",style,int.MaxValue).OrderByDescending(p=>p.Name==sides[i].Starter).Take(2).ToArray();
                 var skaters=Unit(team,"Нападающий",style,12).Concat(Unit(team,"Защитник",style,6)).ToArray();
-                match.TravelLoad[i]=skaters.Select(p=>Trip(p,home)).DefaultIfEmpty(0).Average();
+                match.TravelLoad[i]=skaters.Select(p=>Math.Abs(p.GapAt(home))).DefaultIfEmpty(0).Average();
                 if(keepers.Length==0 || skaters.Length<2)throw new InvalidOperationException("Для матча клубу нужны вратарь и как минимум два полевых игрока.");
                 match.SpecialFactor[i]=Math.Exp((Staff[team].PowerPlay-Staff[match.TeamAt(1-i)].PenaltyKill)/100.0);
                 int forward=0,defender=0;
                 foreach(var p in skaters.Concat(keepers)){
                     p.PrepareDevelopment();
                     bool goalie=p.Position=="Вратарь";
-                    double fit=p.Efficiency(Trip(p,home));
+                    double fit=p.ActionFit(home);
                     match.Squad.Add(new MatchPlayer{Id=p.Id,Name=p.Name,Jersey=p.Jersey,Side=i,Goalie=goalie,Played=p==keepers[0],
                         Defender=p.Position=="Защитник",Order=p.Position=="Защитник"?defender++:forward++,
                         FaceoffRating=p.FaceoffRating,Release=fit*p.Attributes[1],PuckControl=fit*p.Attributes[3],Skating=fit*p.Attributes[0],Strength=fit*p.Attributes[5],Positioning=fit*p.Attributes[4],
@@ -213,7 +214,7 @@ namespace HockeyOffice
                         Discipline=p.Discipline,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
                 }
             }
-            match.PressureMovement=true;match.UnitMovement=true;match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;
+            match.ReadPressure=true;match.PressureMovement=true;match.UnitMovement=true;match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;
             // Calibrated against regulation draws with the spatial units and overlapping minors.
             match.TiedPace=Calibration.TiedPace*.65;
             match.Rates=new[]{Calibration.Goals(sides[0],sides[1],homeIce?1:0),Calibration.Goals(sides[1],sides[0],homeIce?-1:0)};

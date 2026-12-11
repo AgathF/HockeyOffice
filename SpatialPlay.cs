@@ -105,7 +105,7 @@ namespace HockeyOffice
                         sum+=weight;if(rng.NextDouble()*sum<weight)winner=p;
                     }
                     if(winner!=null){
-                        PressuredRecovery=PressureMovement && box<0 && Forward(winner.Side,PuckX)<18 &&
+                        PressuredRecovery=PressureMovement && box<0 && Forward(winner.Side,PuckX)<BlueLine &&
                             units[1-winner.Side].Any(d=>Length(d.X-PuckX,d.Y-PuckY)<=4)?winner.Id:null;
                         winner.Recoveries++;winner.X=PuckX;winner.Y=PuckY;winner.Vx=winner.Vy=0;Hold(winner);if(winner.Side!=ReboundSide)ReboundSide=-1;}
                     return -1;
@@ -118,6 +118,7 @@ namespace HockeyOffice
                 }
                 Hold(best);return -1;
             }
+            bool rushed=ReadPressure && PressuredRecovery==player.Id && box<0;
             int own=Owner;ControlSeconds[own]+=5;Hold(player);PressuredRecovery=null;
             var opponents=units[1-own];
             if(ClearZone(rng,player,box))return -1;
@@ -133,7 +134,12 @@ namespace HockeyOffice
                     double chance=DeliveryChance(player,to,Length(x-player.X,y-player.Y),risk,box<0?0:box==own?-1:1);
                     int wall=0;
                     if(DetailedActions)ConsiderBank(player,to,x,y,opponents,box<0?0:box==own?-1:1,ref chance,ref risk,ref cut,out wall);
-                    chance=Limit(chance+player.PassAdjustment(to),.08,.98);
+                    if(rushed){
+                          double margin=player.PassSkill*.55+player.PuckControl*.45-cut.LaneReading;
+                          double pressure=Limit(.12-.0025*margin+.055*risk,.025,.23);
+                          chance-=pressure*(wall==0?1:.7);
+                      }
+                      chance=Limit(chance+player.PassAdjustment(to),.08,.98);
                     double weight=Math.Pow(chance,4)*(to.Defender?.78:1.2)*(.6+Forward(own,x)/55)*Math.Max(.45,to.Release/78);
                     total+=weight;if(rng.NextDouble()*total>=weight)continue;
                     bankWall=wall;passTo=to;passCut=cut;passChance=chance;chosenRisk=risk;aimX=x;aimY=y;

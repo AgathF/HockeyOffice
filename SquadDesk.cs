@@ -21,8 +21,8 @@ namespace HockeyOffice
             Place(page,plan,290,15,230,30);
             Place(page,trainingInfo,16,56,945,70);
             SetupTable(practiceList);
-            string[] headings={"Хоккеист","Усталость","Игровая форма","Ритм","Допуск"};
-            int[] widths={230,115,175,110,175};
+            string[] headings={"Хоккеист","Усталость","Игровая форма","Ритм","Допуск","Акклиматизация"};
+            int[] widths={207,103,158,78,135,190};
             for(int i=0;i<headings.Length;i++)practiceList.Columns.Add(headings[i],widths[i]);
             Place(page,practiceList,16,132,945,369);
             plan.SelectedIndexChanged+=(s,e)=>{
@@ -39,7 +39,7 @@ namespace HockeyOffice
                 ". Участники матча освобождены от тренировки в день игры.\r\nИнтенсивная работа ускоряет развитие и набор формы, повышает усталость и риск травмы. Восстановление возвращает свежесть. Ритм выше 67 поддерживают матчи.";
             practiceList.BeginUpdate();practiceList.Items.Clear();
             foreach(var p in game.Players.Where(p=>p.Team==game.Club).OrderBy(p=>p.Name)){
-                practiceList.Items.Add(new ListViewItem(new[]{p.Name,p.Fatigue.ToString("F0"),Career.FormNames[p.FormTier()],p.Rhythm.ToString("F0"),p.ReturnDay>game.Day?game.DateOf(p.ReturnDay):"Готов"}));
+                practiceList.Items.Add(new ListViewItem(new[]{p.Name,p.Fatigue.ToString("F0"),Career.FormNames[p.FormTier()],p.Rhythm.ToString("F0"),p.ReturnDay>game.Day?game.DateOf(p.ReturnDay):"Готов",p.JetLagText()}));
             }
             practiceList.EndUpdate();
         }

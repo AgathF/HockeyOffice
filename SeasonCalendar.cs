@@ -128,6 +128,7 @@ namespace HockeyOffice
                 g.Forfeit=true;g.MatchPoints=new int[2];if(w>=0){g.Score[w]=5;g.MatchPoints[w]=2;}g.Regulation=(int[])g.Score.Clone();Games.Add(g);
                 Log("Технический результат · "+Hockey.Clubs[home]+" "+g.Score[0]+":"+g.Score[1]+" "+Hockey.Clubs[away]);
             }
+            SettleGate(g);
             if(home==Club||away==Club)NextStartingGoalie=null;
             using(var bytes=new MemoryStream()){
                 using(var gzip=new GZipStream(bytes,CompressionMode.Compress,true))SheetSerializer.Serialize(gzip,g);
