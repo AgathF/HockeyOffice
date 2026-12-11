@@ -99,14 +99,24 @@ namespace HockeyOffice
                 Expect(assign.Enabled && !hire.Enabled,"starter selected and available");
                 tabs.SelectedTab.Controls.OfType<ListBox>().Single().SelectedItem=fast;
                 Expect(!assign.Enabled,"assignment locked before hire");hire.PerformClick();assign.PerformClick();
-                var targets=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();targets.SelectedIndex=1;
-                Expect(!assign.Enabled && Saves.Read(slot(0)).Reports.Count==1,"assignment locked while busy");
+                var active=tabs.SelectedTab.Controls.OfType<ListView>().Single();
+                Expect(active.Items.Count==1 && active.Items[0].Text==list.SelectedItems[0].Text && !assign.Enabled && Saves.Read(slot(0)).Reports.Count==1,"active assignments only");
                 tabs.SelectedIndex=0; Application.DoEvents();
                 Expect(tabs.TabPages[0].Controls.OfType<Label>().Any(l=>l.Text.Contains("Потенциал:")),"desktop player card");
                 tabs.SelectedIndex=1; Application.DoEvents();
                 var market=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 Expect(market.Items.Count==7 && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
                 market.Items.Cast<ListViewItem>().Single(item=>((Player)item.Tag).Id=="free1").Selected=true;
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="В список интересов").PerformClick();
+                Expect(Saves.Read(slot(0)).Watchlist.SequenceEqual(new[]{"free1"}),"interest persists");
+                tabs.SelectedIndex=6;Application.DoEvents();
+                var watched=tabs.SelectedTab.Controls.OfType<ListView>().Single();
+                var filter=tabs.SelectedTab.Controls.OfType<TextBox>().Single(t=>!t.ReadOnly);
+                Expect(watched.Items.Count==1 && ((Player)watched.Items[0].Tag).Id=="free1","manual shortlist independent of reports");
+                filter.Text="___";Expect(watched.Items.Count==0,"name filter");filter.Clear();
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
+                Expect(tabs.SelectedIndex==5 && !assign.Enabled,"busy scout cannot take a second player");
+                tabs.SelectedIndex=1;Application.DoEvents();
                 tabs.SelectedTab.Controls.OfType<NumericUpDown>().Single(n=>n.Minimum==1 && n.Maximum==300).Value=18;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
                 Application.DoEvents();
@@ -123,12 +133,39 @@ namespace HockeyOffice
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 Expect(dates.Items.Count==2 && feed.Text.Contains("пока нет"),"quiet day");
                 dates.SelectedIndex=1; Expect(feed.Text.Contains("Подписан"),"previous day");
+                Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
+                tabs.SelectedIndex=5;Application.DoEvents();Expect(active.Items.Count==0,"finished observation leaves active table");
+                tabs.SelectedIndex=6;Application.DoEvents();
+                tabs.SelectedTab.Controls.OfType<ComboBox>().Single().SelectedIndex=1;
+                Expect(watched.Items.Count==1 && watched.Items[0].Text==list.Items[0].Text,"unmarked player in archive");
+                Expect(tabs.SelectedTab.Controls.OfType<TextBox>().Single(t=>t.ReadOnly).Text.Contains("Оклад"),"archived terms available");
+                tabs.SelectedTab.Controls.OfType<ComboBox>().Single().SelectedIndex=0;
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Убрать из интересов").PerformClick();
+                Expect(watched.Items.Count==0 && Saves.Read(slot(0)).Watchlist.Count==0,"remove saved interest");
                 tabs.SelectedIndex=0; Application.DoEvents();
                 Children(form).OfType<ComboBox>().Single(c=>c.Items.Contains("СКА")).SelectedIndex=1;
                 Expect(list.Items.Count==4 && list.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team==1),"desktop switch club");
                 form.Close();
             }
             if(File.Exists(slot(0)))File.Delete(slot(0));
+            Saves.Write(legacy,slot(0));
+            var oldXml=new System.Xml.XmlDocument();oldXml.Load(slot(0));
+            var marks=oldXml.DocumentElement.SelectSingleNode("Watchlist");
+            if(marks!=null)oldXml.DocumentElement.RemoveChild(marks);
+            oldXml.Save(slot(0));
+            using(var form=new Office(slot)){
+                form.Opacity=0;form.ShowInTaskbar=false;form.Show();Application.DoEvents();
+                var tabs=Children(form).OfType<TabControl>().Single();
+                tabs.SelectedIndex=5;Application.DoEvents();
+                var active=tabs.SelectedTab.Controls.OfType<ListView>().Single();
+                Expect(active.Items.Count==1 && active.Items[0].Text==legacy.Players.First(p=>p.Id=="ata").Name,"only current legacy assignment displayed");
+                for(int i=0;i<3;i++)Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
+                Expect(active.Items.Count==1 && active.Items[0].Text==legacy.Players.First(p=>p.Id=="sev").Name,"next legacy job becomes active");
+                tabs.SelectedIndex=6;Application.DoEvents();
+                tabs.SelectedTab.Controls.OfType<ComboBox>().Single().SelectedIndex=1;
+                Expect(tabs.SelectedTab.Controls.OfType<ListView>().Single().Items.Count==2,"legacy reports retained without an old watchlist");
+            }
+            File.Delete(slot(0));
             Console.WriteLine("Passed: negotiation, scouting, tactics, budget, save/load and desktop smoke checks.");
         }
     }

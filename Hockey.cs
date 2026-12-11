@@ -93,6 +93,7 @@ namespace HockeyOffice
 
     public class Report
     {
+        public const string LegacyService="Служба клуба (старые задания)";
         public string PlayerId, Author;
         public int ReadyDay, Span;
         public int StartedDay=-1;
@@ -132,6 +133,13 @@ namespace HockeyOffice
         public List<Player> Players = new List<Player>();
         public List<Talk> Talks = new List<Talk>();
         public List<Report> Reports = new List<Report>();
+        public List<string> Watchlist = new List<string>();
+
+        public void ToggleInterest(Player player)
+        {
+            if(player!=null && Players.Contains(player) && !Watchlist.Remove(player.Id))
+                Watchlist.Add(player.Id);
+        }
         public List<ScoutContract> Scouts = new List<ScoutContract>();
         public List<string> Journal = new List<string>();
         public List<NewsItem> News = new List<NewsItem>();
@@ -301,7 +309,7 @@ namespace HockeyOffice
             int next=Day;
             foreach(var r in Reports.Where(r=>string.IsNullOrEmpty(r.Author)).OrderBy(r=>r.ReadyDay))
             {
-                r.Author="Служба клуба (старые задания)"; r.Span=8;
+                r.Author=Report.LegacyService; r.Span=8;
                 if(r.ReadyDay>Day){r.ReadyDay=next==Day?r.ReadyDay:Math.Max(r.ReadyDay,next+3);next=r.ReadyDay;}
             }
         }
