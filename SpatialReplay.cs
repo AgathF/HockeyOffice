@@ -10,14 +10,26 @@ namespace HockeyOffice
         // probability (percent), then twelve (squad index, X, Y) triples. 255 = empty slot.
         internal const int FrameSize=48,EmptySlot=255;
         readonly List<byte> frames=new List<byte>();
+        internal byte[] ArchivedSheet;
+        int parkedFrameCount;
+        internal void ParkReplay(){
+            if(ArchivedSheet==null || frames.Count==0)return;
+            parkedFrameCount=frames.Count/FrameSize;
+            frames.Clear();frames.TrimExcess();
+        }
+        void RestoreFrames(){
+            if(parkedFrameCount==0)return;
+            var sheet=Career.ReadOfficial(ArchivedSheet);
+            frames.AddRange(sheet.frames);parkedFrameCount=0;
+        }
         [XmlElement(DataType="base64Binary")]
         public byte[] PositionFrames {
-            get{return frames.ToArray();}
-            set{frames.Clear();if(value!=null){if(value.Length%FrameSize!=0)throw new FormatException("Повреждён повтор матча.");frames.AddRange(value);}}
+            get{RestoreFrames();return frames.ToArray();}
+            set{parkedFrameCount=0;frames.Clear();if(value!=null){if(value.Length%FrameSize!=0)throw new FormatException("Повреждён повтор матча.");frames.AddRange(value);}}
         }
-        public bool ShouldSerializePositionFrames(){return Spatial && frames.Count>0;}
-        internal int FrameCount {get{return frames.Count/FrameSize;}}
-        internal byte FrameValue(int frame,int offset){return frames[frame*FrameSize+offset];}
+        public bool ShouldSerializePositionFrames(){return Spatial && FrameCount>0;}
+        internal int FrameCount {get{return parkedFrameCount>0?parkedFrameCount:frames.Count/FrameSize;}}
+        internal byte FrameValue(int frame,int offset){RestoreFrames();return frames[frame*FrameSize+offset];}
         static byte QuarterMetre(double metres){return (byte)Math.Round(Limit(metres,0,60)*4);}
         byte SquadSlot(MatchPlayer p){return p==null?(byte)EmptySlot:(byte)Squad.IndexOf(p);}
         void RecordPositions(MatchPlayer[][] units,MatchPlayer[] keepers){

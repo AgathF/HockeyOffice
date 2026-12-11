@@ -90,7 +90,7 @@ namespace HockeyOffice
         // One batch per player. Human and computer managers enter through the same order book.
         internal string SubmitFreeAgentOffer(Player p,int buyer,int wage,int years,int role)
         {
-            if(p==null || !Players.Contains(p) || p.Team>=0 || buyer<0 || buyer>=Hockey.Clubs.Length || years<1 || years>4 || role<0 || role>2 ||
+            if(p==null || !Players.Contains(p) || p.Retired || p.Team>=0 || buyer<0 || buyer>=Hockey.Clubs.Length || years<1 || years>4 || role<0 || role>2 ||
                 wage<Quote(p,buyer,false,years,role,2).Accept || wage>950-Payroll(buyer))return "Предложение не соответствует условиям агента или потолку.";
             var window=AgentOffers.Where(o=>o.PlayerId==p.Id).ToArray();
             var offer=window.FirstOrDefault(o=>o.Club==buyer);
@@ -103,7 +103,7 @@ namespace HockeyOffice
         }
         bool ComputerInterested(Player p,int buyer)
         {
-            return p.Team<0 && BenefitsRoster(p,buyer) && ComputerWage(p,buyer)<=950-Payroll(buyer) &&
+            return !p.Retired && p.Team<0 && BenefitsRoster(p,buyer) && ComputerWage(p,buyer)<=950-Payroll(buyer) &&
                 !AgentOffers.Any(o=>o.PlayerId==p.Id && o.Club==buyer);
         }
         int ComputerWage(Player p,int buyer){return RequestedWage(p,2,1)+(buyer==0?4:2);}
@@ -143,7 +143,7 @@ namespace HockeyOffice
                 string reason=ranked.Count>1?"Наибольшее преимущество — "+choice.AdvantageOver(ranked[1])+". Альтернатива: "+Hockey.Clubs[ranked[1].Offer.Club]+", "+ranked[1].Offer.Wage+" млн ₽, "+ranked[1].Minutes.ToString("F1")+" мин/игру.":
                     offers.Count>1?"Остальные заявки не прошли итоговую проверку.":"К сроку решения осталась одна подходящая заявка.";
                 p.MarketAdjustmentAtSigning=MarketAdjustment(p);
-                MovePlayer(p,best.Club);p.Wage=best.Wage;p.Years=best.Years;p.Role=Hockey.Roles[best.Role];
+                MovePlayer(p,best.Club);p.Wage=best.Wage;p.Years=best.Years;p.ContractStartSeason=Date.Month>=6 && Date.Month<8?SeasonYear+1:SeasonYear;p.Role=Hockey.Roles[best.Role];
                 p.Signed=true;p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
                 Talks.RemoveAll(t=>t.PlayerId==id);
                 string deal=Hockey.Clubs[p.Team]+". Подписан "+p.Name+" на "+p.Years+" г. за "+p.Wage+" млн ₽/сезон. "+p.Role+".";

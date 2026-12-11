@@ -15,15 +15,16 @@ namespace HockeyOffice
             var s=new StringBuilder();
             int team=match.TeamAt(side);
             s.AppendLine(ClubStaff.Approach(match.LiveModel?match.BenchProfile[side]:team));
-            if(match.ClockSeconds>0)s.AppendLine(string.Format("Большинство: {0}/{1}, время {2}. Меньшинство: выдержано {3}/{4}.",
+            if(match.ClockSeconds>0)s.AppendLine(string.Format("Голы ББ: {0}. Удаления соперника: {1}. Время ББ: {2}. Удаления своей команды: {3}.",
                 match.PowerGoals[side],match.Penalties[1-side],MatchPlayer.Clock(match.PowerSeconds[side]),
-                match.Penalties[side]-match.PowerGoals[1-side]-(match.InBox!=null && match.PenaltyEnd>match.ClockSeconds && match.Period<3 && squad.Any(p=>p.Id==match.InBox)?1:0),match.Penalties[side]));
+                match.Penalties[side]));
             for(int special=0;special<2;special++){
-                bool power=special==0;int forwards=power?3:2;
+                bool power=special==0;int backs=power && match.UnitMovement && match.Systems[side]!=2?1:2;
+                int forwards=power?5-backs:2;
                 var f=ShiftRotation.SpecialOrder(squad.Where(p=>!p.Goalie&&!p.Defender),power);
                 var d=ShiftRotation.SpecialOrder(squad.Where(p=>p.Defender),power);
                 for(int i=0;i<2;i++){
-                    var members=f.Skip(i*forwards).Take(forwards).Concat(d.Skip(i*2).Take(2));
+                    var members=f.Skip(i*forwards).Take(forwards).Concat(d.Skip(i*backs).Take(backs));
                     s.AppendLine((power?"ББ ":"БМ ")+(i+1)+"   "+string.Join(", ",members.Select(p=>p.Name)));
                 }
             }

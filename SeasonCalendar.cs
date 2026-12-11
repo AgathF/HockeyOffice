@@ -39,24 +39,33 @@ namespace HockeyOffice
         // Completed official sheets never change. Compress each once, keeping the career XML compatible.
         [XmlElement("OfficialSheet",DataType="base64Binary")] public List<byte[]> OfficialSheets=new List<byte[]>();
         static readonly XmlSerializer SheetSerializer=new XmlSerializer(typeof(PeriodGame));
+        internal static PeriodGame ReadOfficial(byte[] bytes)
+        {
+            using(var stream=new MemoryStream(bytes))
+            using(var gzip=new GZipStream(stream,CompressionMode.Decompress))
+                return (PeriodGame)SheetSerializer.Deserialize(gzip);
+        }
         internal void RestoreCalendar()
         {
-            foreach(var bytes in OfficialSheets)
-                using(var stream=new MemoryStream(bytes))
-                using(var gzip=new GZipStream(stream,CompressionMode.Decompress))
-                    Games.Add((PeriodGame)SheetSerializer.Deserialize(gzip));
+            foreach(var bytes in OfficialSheets){
+                var match=ReadOfficial(bytes);
+                match.ArchivedSheet=bytes;
+                if(match.Day<August(SeasonYear))match.ParkReplay();
+                Games.Add(match);
+            }
             if(!HasCalendar && Day>=Fixture.Regular[0].Day){
                 var previous=Career.New(Club);previous.BargainingSeed=BargainingSeed;
                 while(previous.Day<Day)previous.Advance();
-                Games.AddRange(previous.Games.Where(m=>m.Stage!=0));OfficialSheets=previous.OfficialSheets;Series=previous.Series;
+                Games.AddRange(previous.Games.Where(m=>m.Stage!=0));OfficialSheets=previous.OfficialSheets;Series=previous.Series;SeasonYear=previous.SeasonYear;PastSeasons=previous.PastSeasons;
                 Log("В старой карьере восстановлены сыгранные туры с начала сезона. Нагрузка за прошлые даты повторно не начислялась.");
             }
             HasCalendar=true;Games=Games.OrderBy(m=>m.Day).ToList();
+            while(Day>=August(SeasonYear+1))OpenNewSeason(false);
         }
-        internal TableRow[] Standings()
+        internal TableRow[] Standings(int year=0)
         {
             var rows=Hockey.Teams.Select(t=>new TableRow{Club=t,DrawLot=new Random(unchecked(BargainingSeed+t*7919)).Next()}).ToArray();
-            foreach(var m in Games.Where(g=>g.Stage==1)){
+            foreach(var m in SeasonMatches(year==0?SeasonYear:year).Where(g=>g.Stage==1)){
                 for(int s=0;s<2;s++){
                     var row=rows[m.TeamAt(s)];row.Played++;row.Points+=m.MatchPoints[s];row.For+=m.Score[s];row.Against+=m.Score[1-s];
                     if(m.Score[s]<=m.Score[1-s])continue;
@@ -74,9 +83,10 @@ namespace HockeyOffice
         internal static string StageName(int stage){return new[]{"Контрольные","Регулярный чемпионат","1/8 финала","Четвертьфинал","Полуфинал","Финал"}[stage];}
         void PlayLeagueDay(OfficialViewer viewer)
         {
-            if(Day<Fixture.Regular[0].Day)return;
-            foreach(var f in Fixture.Regular.Where(x=>x.Day==Day))OfficialMatch(1,f.Home,f.Away,viewer);
-            if(Day<Fixture.Regular.Last().Day)return;
+            var schedule=Schedule(SeasonYear);
+            if(Day<schedule[0].Day)return;
+            foreach(var f in schedule.Where(x=>x.Day==Day))OfficialMatch(1,f.Home,f.Away,viewer);
+            if(Day<schedule.Last().Day)return;
             if(Series.Count==0){
                 var table=Standings().Select(r=>r.Club).ToArray();
                 foreach(bool west in new[]{true,false})AddRound(2,table.Where(t=>Fixture.West.Contains(t)==west).Take(8),Day+3);
@@ -118,7 +128,7 @@ namespace HockeyOffice
             if(home==Club||away==Club)NextStartingGoalie=null;
             using(var bytes=new MemoryStream()){
                 using(var gzip=new GZipStream(bytes,CompressionMode.Compress,true))SheetSerializer.Serialize(gzip,g);
-                OfficialSheets.Add(bytes.ToArray());
+                g.ArchivedSheet=bytes.ToArray();OfficialSheets.Add(g.ArchivedSheet);
             }
             return g;
         }

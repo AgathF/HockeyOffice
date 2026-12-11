@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -211,25 +211,6 @@ namespace HockeyOffice
             }
             Talks.RemoveAll(t=>t.PlayerId==get.Id || t.PlayerId==give.Id);
             Log("Обмен: "+get.Name+" переходит в "+Hockey.Clubs[Club]+", "+give.Name+" — в "+Hockey.Clubs[seller]+". Доплата "+compensation+" млн ₽.");
-        }
-        static int AnnualDelta(Player p,int year,int index,int overall)
-        {
-            if(p.BirthYear==0)return 0;
-            int age=year-p.BirthYear;
-            if(age>=32)return index==0||index==5?-2:index==2?0:-1;
-            int room=Math.Max(0,p.Ceiling-overall);
-            return Math.Min(room,age<=25?2:age<=29?1:0);
-        }
-        static int[] NextSkills(Player p,int year,int[] values)
-        {
-            int overall=People.Rating(p.Position,values);
-            return values.Select((v,i)=>Math.Max(1,Math.Min(100,v+AnnualDelta(p,year,i,overall)))).ToArray();
-        }
-        void DevelopPlayers()
-        {
-            foreach(var p in Players){
-                p.Attributes=NextSkills(p,Date.Year,p.Attributes);p.Overall=People.Rating(p.Position,p.Attributes);
-            }
         }
         public string SkillOutlook(Player p,int index,bool peak)
         {

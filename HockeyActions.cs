@@ -20,7 +20,8 @@ namespace HockeyOffice
         public double[] TravelLoad;
         double VolumeFactor(int side){
             double travel=TravelLoad==null?0:TravelLoad[side]-TravelLoad[1-side];
-            return StyleVolume[Systems[side],Systems[1-side]]*Math.Exp(.004*Limit(travel,-20,20));
+            // New unit shapes spend longer regrouping after clears. Compensate in shot volume.
+            return (UnitMovement?1.055:1)*StyleVolume[Systems[side],Systems[1-side]]*Math.Exp(.004*Limit(travel,-20,20));
         }
         internal static double BankPoint(double x,double y,double targetX,double targetY,int wall){
             double a=Math.Abs(y-wall),b=Math.Abs(targetY-wall);

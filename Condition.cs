@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -10,7 +10,7 @@ namespace HockeyOffice
         public int FormTier(){return Rhythm<25?0:Rhythm<43?1:Rhythm<60?2:Rhythm<80?3:4;}
         public double Efficiency(double travel=0)
         {
-            return Career.FormFactors[FormTier()]*(1-.0015*Math.Min(100,Fatigue+travel));
+            return Career.FormFactors[FormTier()]*(1-.0015*Math.Min(100,Fatigue+travel))*(1-.004*Math.Min(21,RehabDays));
         }
     }
 
@@ -74,7 +74,12 @@ namespace HockeyOffice
                     int load=rehab||match!=null?0:mode;
                     double travel=match==null?Trip(p,team):0;
                     if(match==null)p.LocationClub=team;
-                    p.Fatigue=Math.Min(100,Math.Max(0,p.Fatigue+travel-new[]{18,12,8,2}[load])+new[]{0,2,7,10}[load]);
+                    double recovery=new[]{18,12,8,2}[load];
+                    if(p.RecoveryLoss>0 || p.AgeIn(SeasonYear)>30){
+                        p.PrepareDevelopment();
+                        recovery*=Math.Max(.65,1-.006*Math.Max(0,p.AgeIn(SeasonYear)-30)*(110-p.NaturalFitness)/35.0-.022*p.RecoveryLoss);
+                    }
+                    p.Fatigue=Math.Min(100,Math.Max(0,p.Fatigue+travel-recovery)+new[]{0,2,7,10}[load]);
                     double target=new[]{24,39,54,67}[load];
                     p.Rhythm=Math.Max(0,Math.Min(100,p.Rhythm+(target-p.Rhythm)*(load==3?.07:.05)));
                     if(p.Fatigue>65)p.Morale=Math.Max(0,p.Morale-.65*MoraleLossFactor(team));
@@ -83,14 +88,14 @@ namespace HockeyOffice
                     if(p.PracticeProgress>=24){
                         p.PracticeProgress-=24;
                         if(p.Overall<p.Ceiling){
-                            var eligible=Enumerable.Range(0,p.Attributes.Length).Where(i=>p.Attributes[i]<Math.Min(99,p.Ceiling+3)).ToArray();
+                            var eligible=Enumerable.Range(0,p.Attributes.Length).Where(i=>p.Attributes[i]<Math.Min(99,p.Ceiling+3) && p.CanTrainSkill(Date.Year,i)).ToArray();
                             if(eligible.Length>0){p.Attributes[eligible[random.Next(eligible.Length)]]++;p.Overall=People.Rating(p.Position,p.Attributes);}
                         }
                     }
                     double chance=new[]{0,.00013,.00046,.0011}[load]*(.5+p.InjuryRisk/100.0)*(1+p.Fatigue/100);
                     if(random.NextDouble()<chance){
                         var injury=Health.Diagnose(random,p.Id,Day);
-                        injury.Source="Тренировка";Injuries.Add(injury);p.ReturnDay=injury.ReturnDay;
+                        injury.Source="Тренировка";RegisterInjury(p,injury,random);
                         string message=p.Name+" · "+injury.Description+". Допуск "+DateOf(p.ReturnDay)+".";
                         Log("Травма на тренировке · "+message);
                         if(team==Club)Receive("Врач клуба","Травма на тренировке",message,Day);

@@ -10,7 +10,7 @@ namespace HockeyOffice
     {
         void OpenLeague()
         {
-            using(var f=new Form{Text="Сезон КХЛ 2026/27",Size=new Size(880,640),MinimumSize=new Size(650,460),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            using(var f=new Form{Text="Сезон КХЛ",Size=new Size(880,640),MinimumSize=new Size(650,460),Font=Font,StartPosition=FormStartPosition.CenterParent}){
                 var tabs=new TabControl{Dock=DockStyle.Fill};
                 var calendar=new TabPage("Календарь");var table=new TabPage("Таблица");var cup=new TabPage("Кубок Гагарина");
                 tabs.TabPages.AddRange(new[]{calendar,table,cup});
@@ -39,20 +39,31 @@ namespace HockeyOffice
                 var advance=new Button{Text="Следующий день",AutoSize=true};actions.Controls.Add(advance);
                 var date=new Label{AutoSize=true,Margin=new Padding(7,7,0,0)};actions.Controls.Add(date);
                 var cupNote=new Label{Dock=DockStyle.Top,Height=32,Padding=new Padding(4)};cup.Controls.Add(cupNote);
+                var seasonChoice=new ComboBox{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
+                int shownYear=game.SeasonYear,lastYear=0;bool fillingYears=false;
                 Action render=()=>{
+                    if(lastYear!=game.SeasonYear){
+                        fillingYears=true;seasonChoice.Items.Clear();
+                        foreach(int y in game.PastSeasons.Select(b=>b.Year).Concat(new[]{game.SeasonYear}).Reverse())
+                            seasonChoice.Items.Add(Career.SeasonName(y));
+                        shownYear=lastYear=game.SeasonYear;seasonChoice.SelectedIndex=0;fillingYears=false;
+                    }
+                    f.Text="Сезон КХЛ "+Career.SeasonName(shownYear);
+                    var bracket=game.Bracket(shownYear);
+                    var seasonGames=game.SeasonMatches(shownYear);
                     updatingGoalies=true;
                     keepers=game.Players.Where(p=>p.Team==game.Club&&p.Position=="Вратарь").ToArray();
                     goalie.Items.Clear();goalie.Items.Add("Выбор тренера");
                     foreach(var keeper in keepers)goalie.Items.Add(keeper.Name+(keeper.ReturnDay>game.Day?" · травма":""));
                     goalie.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;updatingGoalies=false;
                     date.Text=game.DateOf(game.Day);int filter=clubFilter.SelectedIndex-1;
-                    var seasonEnd=new DateTime(2027,7,31);
+                    var seasonEnd=new DateTime(game.SeasonYear+2,7,31);
                     skip.Enabled=picker.Enabled=game.Date<seasonEnd;
                     if(skip.Enabled){picker.MaxDate=seasonEnd;picker.MinDate=game.Date.AddDays(1);}
-                    var played=game.Games.Where(m=>m.Stage!=0).ToDictionary(m=>m.Day+"|"+m.Home+"|"+m.Visitors);
-                    var fixtures=Fixture.Regular.Select(x=>new[]{x.Day,x.Home,x.Away,1}).ToList();
-                    fixtures.AddRange(game.Games.Where(m=>m.Stage>=2).Select(m=>new[]{m.Day,m.Home,m.Visitors,m.Stage}));
-                    fixtures.AddRange(game.Series.Where(s=>s.Champion()<0).Select(s=>new[]{s.NextDay(),s.Venue(),s.Venue()==s.Home?s.Away:s.Home,s.Stage}));
+                    var played=seasonGames.Where(m=>m.Stage!=0).ToDictionary(m=>m.Day+"|"+m.Home+"|"+m.Visitors);
+                    var fixtures=game.Schedule(shownYear).Select(x=>new[]{x.Day,x.Home,x.Away,1}).ToList();
+                    fixtures.AddRange(seasonGames.Where(m=>m.Stage>=2).Select(m=>new[]{m.Day,m.Home,m.Visitors,m.Stage}));
+                    fixtures.AddRange(bracket.Where(s=>s.Champion()<0).Select(s=>new[]{s.NextDay(),s.Venue(),s.Venue()==s.Home?s.Away:s.Home,s.Stage}));
                     schedule.BeginUpdate();schedule.Items.Clear();ListViewItem near=null;
                     foreach(var x in fixtures.Where(v=>filter<0||v[1]==filter||v[2]==filter).OrderBy(v=>v[0])){
                         PeriodGame m;played.TryGetValue(x[0]+"|"+x[1]+"|"+x[2],out m);
@@ -61,11 +72,11 @@ namespace HockeyOffice
                         row.Tag=m;row.Name=x[0].ToString();schedule.Items.Add(row);if(m!=null)row.ForeColor=Color.MidnightBlue;if(near==null&&x[0]>=game.Day)near=row;
                     }
                     schedule.EndUpdate();if(near!=null)schedule.TopItem=near;
-                    ranking.ShowRows(game.Standings());
+                    ranking.ShowRows(game.Standings(shownYear));
                     series.Items.Clear();
-                    foreach(var pair in game.Series)series.Items.Add(new ListViewItem(new[]{Career.StageName(pair.Stage),Hockey.Clubs[pair.Home],Hockey.Clubs[pair.Away],pair.Wins(pair.Home)+":"+pair.Wins(pair.Away)}));
-                    var final=game.Series.FirstOrDefault(p=>p.Stage==5);
-                    cupNote.Text=final!=null&&final.Champion()>=0?"Обладатель Кубка Гагарина — "+Hockey.Clubs[final.Champion()]:game.Series.Count>0?"Серии до четырёх побед.":"После регулярного чемпионата выходят по восемь клубов от каждой конференции.";
+                    foreach(var pair in bracket)series.Items.Add(new ListViewItem(new[]{Career.StageName(pair.Stage),Hockey.Clubs[pair.Home],Hockey.Clubs[pair.Away],pair.Wins(pair.Home)+":"+pair.Wins(pair.Away)}));
+                    var final=bracket.FirstOrDefault(p=>p.Stage==5);
+                    cupNote.Text=final!=null&&final.Champion()>=0?"Обладатель Кубка Гагарина — "+Hockey.Clubs[final.Champion()]:bracket.Count>0?"Серии до четырёх побед.":"После регулярного чемпионата выходят по восемь клубов от каждой конференции.";
                 };
                 schedule.SelectedIndexChanged+=(s,e)=>{
                     if(schedule.SelectedItems.Count==0 || !picker.Enabled)return;
@@ -94,7 +105,8 @@ namespace HockeyOffice
                 goalie.SelectedIndexChanged+=(s,e)=>{if(updatingGoalies)return;game.NextStartingGoalie=goalie.SelectedIndex>0?keepers[goalie.SelectedIndex-1].Id:null;Saves.Write(game,activeSave);};
                 advance.Click+=(s,e)=>{ManualDay(f);render();};
                 clubFilter.SelectedIndexChanged+=(s,e)=>render();
-                f.Controls.Add(tabs);f.Controls.Add(actions);f.Shown+=(s,e)=>render();f.ShowDialog(this);RefreshAll(null);
+                seasonChoice.SelectedIndexChanged+=(s,e)=>{if(fillingYears||seasonChoice.SelectedIndex<0)return;shownYear=game.SeasonYear-seasonChoice.SelectedIndex;render();};
+                f.Controls.Add(tabs);f.Controls.Add(seasonChoice);f.Controls.Add(actions);f.Shown+=(s,e)=>render();f.ShowDialog(this);RefreshAll(null);
             }
         }
     }

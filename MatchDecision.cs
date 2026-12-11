@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -31,14 +31,33 @@ namespace HockeyOffice
                     var rng=Interval(t);OvertimeSeconds+=5;
                     if(t>=PenaltyEnd)InBox=null;
                     int box=InBox==null?-1:skaters[0].Any(p=>p.Id==InBox)?0:1;
+                    PenaltyVisit[][] serving=null;
+                    if(UnitMovement){
+                        serving=new[]{Serving(0,t),Serving(1,t)};
+                        if(rng.NextDouble()<.0093){
+                            int side=rng.Next(2);
+                            var held=serving[side];
+                            if(held.Length<2 && held.Length<skaters[side].Length-1){
+                                var eligible=skaters[side].Where(p=>!held.Any(v=>v.Player==p.Id)).ToArray();
+                                if(t>3600 && HomeIceIds!=null && AwayIceIds!=null){
+                                    var previous=side==0?HomeIceIds:AwayIceIds;
+                                    var onIce=eligible.Where(p=>previous.Contains(p.Id)).ToArray();
+                                    if(onIce.Length>0)eligible=onIce;
+                                }
+                                AddMinor(t,rng,eligible,side);serving[side]=Serving(side,t);
+                            }
+                        }
+                        box=serving[0].Length==serving[1].Length?-1:serving[0].Length>serving[1].Length?0:1;
+                    }
                     var units=new MatchPlayer[2][];
                     for(int side=0;side<2;side++){
-                        var available=skaters[side].Where(p=>p.Id!=InBox).ToArray();
+                        var available=skaters[side].Where(p=>serving==null?p.Id!=InBox:!serving[side].Any(v=>v.Player==p.Id)).ToArray();
                         int shift=(t-3600)/40;
                         int count=playoffs?(box==side?4:5):(box==1-side?4:3);
                         var forwards=available.Where(p=>!p.Defender).ToArray();
                         var defenders=available.Where(p=>p.Defender).ToArray();
-                        int backs=playoffs?2:1;
+                        if(serving!=null)count=playoffs?5-serving[side].Length:3+Math.Max(0,serving[1-side].Length-serving[side].Length);
+                        int backs=playoffs && !(UnitMovement && box==1-side && Systems[side]!=2)?2:1;
                         var chosen=Rotate(forwards,shift*(count-backs)).Take(count-backs).Concat(Rotate(defenders,shift).Take(backs));
                         units[side]=chosen.Concat(available).Distinct().Take(count).ToArray();
                         foreach(var p in units[side].Concat(new[]{keepers[side]})){
@@ -52,7 +71,7 @@ namespace HockeyOffice
                     AwayIceIds=units[1].Concat(new[]{keepers[1]}).Select(p=>p.Id).ToArray();
                     HomeIce=units[0].Select(p=>p.Name).Concat(new[]{keepers[0].Name+" (вр.)"}).ToArray();
                     AwayIce=units[1].Select(p=>p.Name).Concat(new[]{keepers[1].Name+" (вр.)"}).ToArray();
-                    if(Spatial)Arrange(units,keepers,t,rng);
+                    if(Spatial)Arrange(units,keepers,t,rng,box);
                     int sideOnPuck=Spatial?SpatialPossession(rng,units,box):MovePuck(rng,units,box);
                     if(sideOnPuck<0||rng.NextDouble()>=.15*(box==1-sideOnPuck?1.5:1)*(Spatial?ShotOpportunity(sideOnPuck):1)){RecordPositions(units,keepers);continue;}
                     var shooter=units[sideOnPuck].FirstOrDefault(p=>p.Id==Carrier);
@@ -63,7 +82,7 @@ namespace HockeyOffice
                     if(ResolveShot(rng,t+5,sideOnPuck,shooter,goalie,Math.Min(.60,Rates[sideOnPuck]/20),out location,units[1-sideOnPuck])){
                         shooter.Goals++;goalie.Against++;Score[sideOnPuck]++;
                         var helpers=CreditPasses(Spatial?skaters[sideOnPuck]:units[sideOnPuck],shooter);
-                        if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;ReleasePenalty(t+5);}
+                        if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;ReleasePenalty(t+5,1-sideOnPuck);}
                         if(box==sideOnPuck)ShortGoals[sideOnPuck]++;
                         Event(t+5,Club(sideOnPuck)+" · решающая шайба · "+shooter.Name+(helpers.Length>0?" ("+helpers+")":"")+location);
                         if(Spatial)AfterSpatialShot(rng,sideOnPuck,true,goalie,t+5);
@@ -90,7 +109,7 @@ namespace HockeyOffice
             int first=rng.Next(2);
             var scorers=new[]{new System.Collections.Generic.List<MatchPlayer>(),new System.Collections.Generic.List<MatchPlayer>()};
             int[] goals={0,0},attempts={0,0};
-            var order=skaters.Select(group=>group.Where(p=>p.Id!=InBox||PenaltyEnd<=3900)
+            var order=skaters.Select((group,side)=>group.Where(p=>UnitMovement?!Serving(side,3900).Any(v=>v.Player==p.Id):p.Id!=InBox||PenaltyEnd<=3900)
                 .OrderByDescending(p=>p.AttackSkill).ThenBy(p=>p.Id).ToArray()).ToArray();
             for(int round=0;;round++){
                 for(int turn=0;turn<2;turn++){

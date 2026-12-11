@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Drawing;
@@ -10,10 +10,10 @@ namespace HockeyOffice
     {
         internal Fixture NextClubGame()
         {
-            var regular=Fixture.Regular.FirstOrDefault(f=>f.Day>Day && (f.Home==Club||f.Away==Club));
+            var regular=Schedule(SeasonYear).FirstOrDefault(f=>f.Day>Day && (f.Home==Club||f.Away==Club));
             if(regular!=null)return regular;
             var series=Series.FirstOrDefault(s=>s.Champion()<0 && (s.Home==Club||s.Away==Club));
-            if(series==null)return null;
+            if(series==null)return Schedule(SeasonYear+1).First(f=>f.Home==Club||f.Away==Club);
             int venue=series.Venue();
             return new Fixture{Day=series.NextDay(),Home=venue,Away=venue==series.Home?series.Away:series.Home};
         }
@@ -78,7 +78,7 @@ namespace HockeyOffice
         // A selected date includes its fixtures. Only event mode interrupts for decisions.
         void RunCalendar(IWin32Window owner,int? target)
         {
-            int end=target??Math.Max(game.Day,(new DateTime(2027,7,31)-Fixture.Start).Days);
+            int end=target??Career.August(game.SeasonYear+1)+65;
             if(end<=game.Day){MessageBox.Show(owner,"Выберите будущую дату этого сезона.","Календарь");return;}
             using(var f=new Form{Text=target.HasValue?"Автосимуляция до "+game.DateOf(end):"До ближайшего события",
                 ClientSize=new Size(500,145),Font=Font,StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false})

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -66,7 +66,7 @@ namespace HockeyOffice
     partial class Office
     {
         void ConsultHead(){
-            var candidates=game.Players.Where(p=>p.Team!=game.Club).OrderBy(p=>p.Name).ToArray();
+            var candidates=game.Players.Where(p=>!p.Retired && p.Team!=game.Club).OrderBy(p=>p.Name).ToArray();
             if(candidates.Length==0)return;
             using(var dlg=new Form{Text="Обсудить кандидата со штабом",ClientSize=new Size(640,230),Font=Font,StartPosition=FormStartPosition.CenterParent}){
                 var pick=Choice(candidates.Select(p=>p.Name+" · "+p.Position).ToArray());pick.Dock=DockStyle.Top;

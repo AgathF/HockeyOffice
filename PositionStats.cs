@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -19,7 +19,7 @@ namespace HockeyOffice
             return saves+" сейв. из "+cells[0]+" · %ОБ "+cells[3]+" · КН "+cells[4];
         }
         internal static string Current(Career game,Player p){
-            var g=game.Games.Where(m=>m.Stage==1 && m.Period==3 && !m.Forfeit)
+            var g=game.SeasonMatches(game.SeasonYear).Where(m=>m.Stage==1 && m.Period==3 && !m.Forfeit)
                 .SelectMany(m=>m.Squad).Where(x=>x.Played && x.Id==p.Id).ToArray();
             return "Регулярный чемпионат · "+g.Length+" игр · "+(p.Position=="Вратарь"?KeeperLine(g):
                 g.Sum(x=>x.Goals)+" Г + "+g.Sum(x=>x.Assists)+" П = "+g.Sum(x=>x.Goals+x.Assists)+" О");

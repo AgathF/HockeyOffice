@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -46,7 +46,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
+            Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();

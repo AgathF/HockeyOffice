@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -168,6 +168,7 @@ namespace HockeyOffice
         {
             var c = new Career { HasCalendar=true, Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
             PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
+            foreach(var p in c.Players)p.PrepareDevelopment();
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
@@ -225,8 +226,9 @@ namespace HockeyOffice
             SubmitComputerResponses();
             TrainStyles();
             RecoverMorale();PracticeDay();
-            Day++;ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
-            if(Date.Month==8 && Date.Day==1)DevelopPlayers();
+            Day++;
+            if(Day>=August(SeasonYear+1))OpenNewSeason(true);
+            ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
@@ -247,7 +249,7 @@ namespace HockeyOffice
             if (Day%9==3)
             {
                 string request=new[]{"найдите игрока с хорошим пасом и контролем шайбы.","нужен быстрый нападающий для выхода из обороны.","ищем игрока для давления и борьбы у борта.","нужен защитник с хорошим выбором позиции."}[Style];
-                var candidate=Players.Where(p=>p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>EstimatedFit(p,Club,Style)).FirstOrDefault();
+                var candidate=Players.Where(p=>!p.Retired && p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>EstimatedFit(p,Club,Style)).FirstOrDefault();
                 if(Day%18==12 && candidate!=null) request+=" Предлагаю рассмотреть: "+candidate.Name+".";
                 Receive(HeadName(Club),"Запрос на усиление",request,Day);
             }
@@ -412,6 +414,7 @@ namespace HockeyOffice
         public string Offer(Player p,int wage,int years,int role,int fee)
         {
             if(p==null||!Players.Contains(p))return "Выберите хоккеиста.";
+            if(p.Retired)return "Игрок завершил карьеру.";
             if(p.Team==Club) return "Игрок уже в вашем клубе.";
             if(wage<1||years<1||years>4||role<0||role>2||fee<0) return "Проверьте условия.";
             if(p.Team<0) fee=0;
@@ -443,7 +446,7 @@ namespace HockeyOffice
                 if(p.Team>=0) Cash[p.Team]+=fee;
                 Cash[Club]-=fee;
                 p.MarketAdjustmentAtSigning=MarketAdjustment(p);
-                MovePlayer(p,Club); p.Wage=wage; p.Years=years; p.Role=Hockey.Roles[role]; p.Signed=true;
+                MovePlayer(p,Club); p.Wage=wage; p.Years=years;p.ContractStartSeason=Date.Month>=6 && Date.Month<8?SeasonYear+1:SeasonYear; p.Role=Hockey.Roles[role]; p.Signed=true;
                 p.ClubEntryDay=Day;p.AppearanceDays.Clear();
                 p.ReviewFrom=Day;
                 Talks.Remove(talk);
@@ -500,6 +503,7 @@ namespace HockeyOffice
                 foreach(var p in career.Players.Where(x=>x.BirthYear==0 && seed.ContainsKey(x.Id)))p.BirthYear=seed[p.Id].BirthYear;
                 foreach(int day in career.Players.Where(p=>p.Team==career.Club).SelectMany(p=>p.AppearanceDays).Distinct())
                     if(!career.MatchDays.Contains(day))career.MatchDays.Add(day);
+                foreach(var player in career.Players)player.PrepareDevelopment();
                 career.ImportLegacyReports();
                 career.GrantStarterScout();
                 // Older completed reports had no dated financial snapshot. Permit a new observation.

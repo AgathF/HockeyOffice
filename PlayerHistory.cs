@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -19,6 +19,7 @@ namespace HockeyOffice
         public static IEnumerable<string[]> Rows(string id){return History.Value.Where(r=>r[0]==id);}
         public static string PreviousClub(Player p)
         {
+            if(p.Retired)return "Завершил игровую карьеру";
             if(p.Team<0)return "Свободный агент";
             var all=Rows(p.Id).Where(r=>r[2]==Hockey.Clubs[p.Team] && r[3]=="КХЛ").ToArray();
             if(all.Length==0)return "Матчи КХЛ за этот клуб до 01.08.2026: нет подтверждённых записей";

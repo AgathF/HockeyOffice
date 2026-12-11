@@ -7,7 +7,7 @@ namespace HockeyOffice
     public class Injury
     {
         public string PlayerId,Description,Source="Матч";
-        public int Day,ReturnDay;
+        public int Day,ReturnDay,Reconditioning,PotentialLoss;
     }
     internal static class Health
     {
@@ -45,7 +45,7 @@ namespace HockeyOffice
         public string HealthText(Player p)
         {
             string availability=p.ReturnDay>Day?"Вне заявки до "+DateOf(p.ReturnDay):"Допущен к игре";
-            return availability+" · риск травмы "+p.InjuryRisk+"/100 (игровая оценка)";
+            return availability+(p.RehabDays>0?" · набор формы ещё "+p.RehabDays+" дн.":"")+(p.RecoveryLoss>0?" · последствия тяжёлой травмы":"")+" · риск травмы "+p.InjuryRisk+"/100 (игровая оценка)";
         }
         void ReviewInjuries(PeriodGame match)
         {
@@ -55,7 +55,7 @@ namespace HockeyOffice
                 if(p==null)continue;
                 var injury=Health.Draw(random,sk,p.InjuryRisk,match.Day);
                 if(injury==null)continue;
-                p.ReturnDay=injury.ReturnDay;Injuries.Add(injury);
+                RegisterInjury(p,injury,random);
                 string report=p.Name+" · "+injury.Description+". Пропускает "+(injury.ReturnDay-match.Day-1)+" дн. Допуск "+DateOf(p.ReturnDay)+".";
                 match.Events.Add("После матча · "+report);Log(report);
                 if(p.Team==Club)Receive("Врач клуба","Травма после матча",report,Day);
@@ -63,8 +63,11 @@ namespace HockeyOffice
         }
         void ReportRecoveries()
         {
+            foreach(var p in Players.Where(p=>p.RehabDays>0))p.RehabDays--;
             foreach(var p in Players.Where(p=>p.ReturnDay==Day)){
-                string message=p.Name+" допущен к играм.";
+                var injury=Injuries.LastOrDefault(i=>i.PlayerId==p.Id && i.ReturnDay==Day);
+                p.RehabDays=injury==null?0:injury.Reconditioning;
+                string message=p.Name+" допущен к играм."+(p.RehabDays>0?" На набор формы отведено "+p.RehabDays+" дн.":"")+(injury!=null && injury.PotentialLoss>0?" Штаб понизил прогноз развития после травмы.":"");
                 Log(message);
                 if(p.Team==Club)Receive("Врач клуба","Возвращение в состав",message,Day);
             }

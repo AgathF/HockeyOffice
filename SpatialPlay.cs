@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -7,6 +7,7 @@ namespace HockeyOffice
     public partial class MatchPlayer
     {
         public double X,Y,Vx,Vy;
+        internal double StartX,StartY;
         public int LastSpatialStep=-1;
     }
     public partial class PeriodGame
@@ -24,20 +25,25 @@ namespace HockeyOffice
         void MoveSkater(MatchPlayer p,double tx,double ty,int time){
             tx=Limit(tx,1,59);ty=Limit(ty,1,27);
             if(p.LastSpatialStep<0 || p.LastSpatialStep!=time-5){
+                p.Vx=p.Vy=0;
                 p.X=p.Goalie?Forward(p.Side,3):30;p.Y=p.Goalie?14:(time%1200==0?ty:26);
             }
             double dx=tx-p.X,dy=ty-p.Y;
             double distance=Length(dx,dy),reach=5*(1.9+.034*p.Skating);
+            p.StartX=p.X;p.StartY=p.Y;
+            if(UnitMovement){
+                SkateTo(p,tx,ty);p.LastSpatialStep=time;return;
+            }
             double fraction=distance==0?0:Math.Min(1,reach/distance);
             p.Vx=dx*fraction/5;p.Vy=dy*fraction/5;
             p.X+=5*p.Vx;p.Y+=5*p.Vy;p.LastSpatialStep=time;
         }
-        void Arrange(MatchPlayer[][] units,MatchPlayer[] keepers,int time,Random rng){
+        void Arrange(MatchPlayer[][] units,MatchPlayer[] keepers,int time,Random rng,int box){
             passFrom=passTo=passCut=null;passResult=0;bankWall=0;
             if(time%1200==0 && (time<=3600 || Stage>=2)){if(DetailedActions)FaceoffAt(30,14);else Drop(30,14);}
             double px=PuckX,py=PuckY;
             for(int side=0;side<2;side++){
-                int f=0,d=0;
+                int f=0,d=0,slot=0;
                 foreach(var p in units[side]){
                     int lane=p.Defender?d++:f++;
                     double forward=Forward(side,px),tx,ty;
@@ -60,6 +66,8 @@ namespace HockeyOffice
                         ty=.55*ty+.45*py;
                         if(Owner<0 && lane==0){tx=forward;ty=py;}
                     }
+                    if(UnitMovement)TacticalTarget(p,slot,units[side].Length,box,px,py,ref tx,ref ty);
+                    slot++;
                     MoveSkater(p,Forward(side,tx),ty,time);
                 }
                 MoveSkater(keepers[side],Forward(side,3+.035*Limit(30-Forward(side,px),0,30)),14+.16*(py-14),time);
@@ -89,13 +97,13 @@ namespace HockeyOffice
                 if(DetailedActions){
                     MatchPlayer winner=null;double sum=0;
                     foreach(var line in units)foreach(var p in line){
-                        double distance=Length(p.X-5*p.Vx-PuckX,p.Y-5*p.Vy-PuckY);
+                        double distance=UnitMovement?Length(p.StartX-PuckX,p.StartY-PuckY):Length(p.X-5*p.Vx-PuckX,p.Y-5*p.Vy-PuckY);
                         double travel=distance/(2+.035*p.Skating);
                         if(travel>5)continue;
                         double weight=Math.Exp(-.77*travel+.017*(p.PuckControl-78)+.012*(p.Strength-78));
                         sum+=weight;if(rng.NextDouble()*sum<weight)winner=p;
                     }
-                    if(winner!=null){winner.Recoveries++;winner.X=PuckX;winner.Y=PuckY;Hold(winner);if(winner.Side!=ReboundSide)ReboundSide=-1;}
+                    if(winner!=null){winner.Recoveries++;winner.X=PuckX;winner.Y=PuckY;winner.Vx=winner.Vy=0;Hold(winner);if(winner.Side!=ReboundSide)ReboundSide=-1;}
                     return -1;
                 }
                 MatchPlayer best=null;double first=double.MaxValue;
@@ -108,6 +116,7 @@ namespace HockeyOffice
             }
             int own=Owner;ControlSeconds[own]+=5;Hold(player);
             var opponents=units[1-own];
+            if(ClearZone(rng,player,box))return -1;
             if(group.Length>1 && rng.NextDouble()<(Systems[own]==0?.78:.66)){
                 // Weighted sampling of named receivers. A better lane or a dangerous destination
                 // gets a higher weight; a risky option can still be selected.

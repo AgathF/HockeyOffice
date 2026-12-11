@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -86,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.26"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.27"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -188,7 +188,7 @@ namespace HockeyOffice
             assignments.Columns.Add("Хоккеист",270);assignments.Columns.Add("Скаут",310);assignments.Columns.Add("Отчёт к",160);
             Place(scouting,assignments,16,383,937,137);
             scoutOffer=ActionAt(scouting,"К переговорам",690,278,200,(s,e)=>ApproachPlayer(assignments.SelectedItems.Count>0?SelectedFrom(assignments):scoutTarget));
-            assignments.SelectedIndexChanged+=(s,e)=>{var p=SelectedFrom(assignments)??scoutTarget;scoutOffer.Enabled=p!=null&&p.Team!=game.Club;};
+            assignments.SelectedIndexChanged+=(s,e)=>{var p=SelectedFrom(assignments)??scoutTarget;scoutOffer.Enabled=p!=null&&!p.Retired && p.Team!=game.Club;};
             
             specialists.SelectedIndexChanged+=(s,e)=>{if(!refreshing)ShowScout();};
             Title(LabelAt(recruiting,"Интересы и отчёты",16,12,600,40),16);
@@ -394,7 +394,7 @@ namespace HockeyOffice
             var reports=game.Reports.ToLookup(r=>r.PlayerId);
             var marked=new HashSet<string>(game.Watchlist);
             shortlist.BeginUpdate();shortlist.Items.Clear();
-            foreach(var p in game.Players.Where(p=>p.Name.IndexOf(nameFilter.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0).OrderBy(p=>p.Name)){
+            foreach(var p in game.Players.Where(p=>!p.Retired && p.Name.IndexOf(nameFilter.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0).OrderBy(p=>p.Name)){
                 var jobs=reports[p.Id];
                 var latest=jobs.Where(r=>r.ReadyDay<=game.Day).OrderByDescending(r=>r.ReadyDay).FirstOrDefault();
                 if(archive?latest==null:!marked.Contains(p.Id))continue;
@@ -414,7 +414,7 @@ namespace HockeyOffice
         void ShowShortlistPlayer()
         {
             var p=ShortlistPlayer;
-            shortOffer.Enabled=p!=null&&p.Team!=game.Club;
+            shortOffer.Enabled=p!=null&&!p.Retired && p.Team!=game.Club;
             shortlistInterest.Enabled=shortlistAssign.Enabled=shortlistProfile.Enabled=p!=null;
             shortlistInterest.Text=MarkCaption(p);
             if(p==null){reportBody.Clear();return;}
@@ -581,7 +581,7 @@ namespace HockeyOffice
         void FillMarket(string id)
         {
             players.BeginUpdate(); players.Items.Clear();
-            foreach(var p in MarketSearch.Filter(game.Players.Where(p=>p.Team!=game.Club).OrderByDescending(p=>game.AgentOffers.Any(o=>o.PlayerId==p.Id)).ThenBy(p=>p.Team<0?0:1).ThenByDescending(p=>p.Overall),marketQuery.Text))
+            foreach(var p in MarketSearch.Filter(game.Players.Where(p=>!p.Retired && p.Team!=game.Club).OrderByDescending(p=>game.AgentOffers.Any(o=>o.PlayerId==p.Id)).ThenBy(p=>p.Team<0?0:1).ThenByDescending(p=>p.Overall),marketQuery.Text))
             {
                 if(marketPosition.SelectedIndex>0 && p.Position!=marketPosition.Text)continue;
                 int system=marketStyle.SelectedIndex>0?marketStyle.SelectedIndex-1:game.Style;
@@ -614,12 +614,12 @@ namespace HockeyOffice
         string CardText(Player p)
         {
             var names=p.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills;
-            string character=p.Id.StartsWith("free")?"Лидерство "+game.VisibleAttribute(p,p.Leadership)+" · Дисциплина "+game.VisibleAttribute(p,p.Discipline)+" · Поддержка "+game.VisibleAttribute(p,p.Teamwork)+" · Драки "+game.VisibleAttribute(p,p.FightTendency):"Черты характера: индивидуальной оценки пока нет.";
+            string character=p.Id.StartsWith("free")?"Лидерство "+game.VisibleAttribute(p,p.Leadership)+" · Дисциплина "+game.VisibleAttribute(p,p.Discipline)+" · Поддержка "+game.VisibleAttribute(p,p.Teamwork)+" · Драки "+game.VisibleAttribute(p,p.FightTendency):"Лидерство в карьере "+game.VisibleAttribute(p,p.Leadership);
             return p.Name+"   /   "+p.Position+"   /   "+p.Overall+" из 100\r\n"+
-                game.HealthText(p)+"\r\n"+"Потенциал: "+game.Potential(p)+"\r\n"+
+                game.HealthText(p)+"\r\n"+game.DevelopmentText(p)+"\r\n"+"Потенциал: "+game.Potential(p)+"\r\n"+
                 string.Join("   ·   ",names.Take(3).Select((n,i)=>n+" "+game.Skill(p,i)).ToArray())+"\r\n"+
                 string.Join("   ·   ",names.Skip(3).Select((n,i)=>n+" "+game.Skill(p,i+3)).ToArray())+"\r\n"+character+"\r\n"+
-                (p.Team<0?"Свободный агент. Приоритет — "+Career.PlayerPriority(p)+".":"За сезон: "+p.Wage+" млн ₽. "+(p.Signed?"Игровой контракт, "+p.Years+" г., "+p.Role+".":p.Source));
+                (p.Retired?"Завершил карьеру.":p.Team<0?"Свободный агент. Приоритет — "+Career.PlayerPriority(p)+".":"За сезон: "+p.Wage+" млн ₽. "+(p.Signed?"Игровой контракт, "+p.Years+" г., "+p.Role+".":p.Source));
         }
         void Details()
         {
@@ -627,8 +627,8 @@ namespace HockeyOffice
             interest.Enabled=p!=null;interest.Text=MarkCaption(p);
             if(p==null){card.Text="Нет игроков с такими условиями поиска.";terms.Text="";send.Enabled=false;return;}
             card.Text=CardText(p);
-            wage.Enabled=years.Enabled=role.Enabled=p.Team!=game.Club; fee.Enabled=p.Team>=0&&p.Team!=game.Club;
-            var t=game.Talks.Find(a=>a.PlayerId==p.Id);send.Enabled=p.Team!=game.Club&&(t==null||t.BlockedUntil<=game.Day);
+            wage.Enabled=years.Enabled=role.Enabled=!p.Retired && p.Team!=game.Club; fee.Enabled=p.Team>=0&&!p.Retired && p.Team!=game.Club;
+            var t=game.Talks.Find(a=>a.PlayerId==p.Id);send.Enabled=!p.Retired && p.Team!=game.Club&&(t==null||t.BlockedUntil<=game.Day);
             Preview();
         }
         void Preview()

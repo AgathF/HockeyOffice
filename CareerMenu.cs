@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -35,14 +35,14 @@ namespace HockeyOffice
         }
         static string SlotName(Career c)
         {
-            return string.IsNullOrWhiteSpace(c.CareerName)?Hockey.Clubs[c.Club]+" · сезон 2026/27":c.CareerName;
+            return string.IsNullOrWhiteSpace(c.CareerName)?Hockey.Clubs[c.Club]+" · сезон "+Career.SeasonName(c.SeasonYear):c.CareerName;
         }
         void Activate(Career next,string path)
         {
             game=next;activeSave=path;refreshing=true;club.SelectedIndex=game.Club;
             lastClub=lastDay=-1;refreshing=false;
             homeClub.SelectedIndex=game.Club;awayClub.SelectedIndex=Hockey.DefaultOpponent(game.Club);ResetVisits();ScaleWorkspace();RefreshAll(null);Defaults();Details();
-            Text="Клубный офис 0.26 · "+SlotName(game);
+            Text="Клубный офис 0.27 · "+SlotName(game);
         }
         internal void StartCareer(int team,string name)
         {
@@ -102,7 +102,9 @@ namespace HockeyOffice
                             var teamId=int.Parse(root["Club"].InnerText);int day=int.Parse(root["Day"].InnerText);
                             string nameNode=snapshot?"SaveLabel":"CareerName";
                             string label=root[nameNode]==null?null:root[nameNode].InnerText;
-                            if(string.IsNullOrWhiteSpace(label))label=Hockey.Clubs[teamId]+" · сезон 2026/27";
+                            if(string.IsNullOrWhiteSpace(label)){
+                                var date=Fixture.Start.AddDays(day);label=Hockey.Clubs[teamId]+" · сезон "+Career.SeasonName(date.Month>=8?date.Year:date.Year-1);
+                            }
                             var row=new ListViewItem(new[]{label,Hockey.Clubs[teamId],game.DateOf(day),
                                 snapshot?"Ручная копия":previous.Contains(f)?"Версия 0.9 или раньше":f==activeSave?"Открыта · авто":"Автосохранение",File.GetLastWriteTime(f).ToString("dd.MM HH:mm:ss")}){Tag=f};
                             list.Items.Add(row);if(f==select)row.Selected=true;
@@ -116,7 +118,7 @@ namespace HockeyOffice
                 Action<Action> attempt=action=>{try{action();}catch(Exception ex){MessageBox.Show(dialog,ex.Message,"Операция с сохранением");}};
                 save.Click+=(s,e)=>attempt(()=>{
                     if(!string.IsNullOrWhiteSpace(title.Text))game.CareerName=title.Text.Trim();
-                    Saves.Write(game,activeSave);Text="Клубный офис 0.26 · "+SlotName(game);render(activeSave);
+                    Saves.Write(game,activeSave);Text="Клубный офис 0.27 · "+SlotName(game);render(activeSave);
                 });
                 copy.Click+=(s,e)=>attempt(()=>{
                     if(list.SelectedItems.Count==0)return;

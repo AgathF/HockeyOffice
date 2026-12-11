@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -90,16 +90,19 @@ namespace HockeyOffice
             if(m.FrameValue(frame,2)!=PeriodGame.EmptySlot && mode!=2){puck.X+=8;puck.Y+=8;}
             g.FillEllipse(Brushes.White,puck.X-5,puck.Y-5,10,10);g.FillEllipse(Brushes.Black,puck.X-3,puck.Y-3,6,6);
             Label(g,shot==null?m.PassCaption(frame):m.Squad.First(p=>p.Id==shot.Shooter).Name+" · "+(shot.Goal?"ГОЛ":shot.Frozen?"Вратарь зафиксировал шайбу":"Сейв")+" · шанс гола "+shot.Chance.ToString("P0"),15,17,354,Ink,FontStyle.Regular);
-            if(mode==0)Label(g,"Номер — игрок на льду · чёрная точка — шайба",13,18,376,Ink,FontStyle.Regular);
+            if(m.UnitMovement)Label(g,m.DeploymentCaption(frame),13,18,376,Ink,FontStyle.Regular);
+            else if(mode==0)Label(g,"Номер — игрок на льду · чёрная точка — шайба",13,18,376,Ink,FontStyle.Regular);
             for(int side=0;side<2;side++){
                 int x=side==0?16:345;
                 g.FillRectangle(Brushes.AliceBlue,x,401,318,40);g.DrawRectangle(Pens.LightSlateGray,x,401,318,40);
-                var visit=m.BoxAt(side,second);
-                string name=visit==null?"Свободно":m.Squad.Where(p=>p.Id==visit.Player).Select(p=>"№"+p.Jersey+" "+p.Name.Split(' ').Last()).FirstOrDefault();
+                var visits=m.UnitMovement?m.BoxVisits.Where(v=>v.Side==side && v.Start<second && second<v.Released).ToArray():
+                    new[]{m.BoxAt(side,second)}.Where(v=>v!=null).ToArray();
                 Label(g,"Штрафной бокс · "+Hockey.Clubs[m.TeamAt(side)],12,x+6,403,Ink,FontStyle.Regular);
-                if(visit!=null){
+                if(visits.Length==0)Label(g,"Свободно",14,x+6,419,Ink,FontStyle.Regular);
+                for(int seat=0;seat<visits.Length;seat++){
+                    var visit=visits[seat];
                     var player=m.Squad.First(p=>p.Id==visit.Player);
-                    float bx=x+292,by=421;
+                    float bx=x+(visits.Length==1?292:seat*156+143),by=421;
                     if(second-visit.Start<=5 && visit.Start>=5){
                         int slot=m.Squad.IndexOf(player),previous=visit.Start/5-1;
                         for(int j=0;j<12;j++){int k=12+3*j;if(m.FrameValue(previous,k)!=slot)continue;
@@ -110,8 +113,10 @@ namespace HockeyOffice
                     using(var f=new Font("Segoe UI",11,FontStyle.Bold,GraphicsUnit.Pixel))
                     using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center})
                         g.DrawString(player.Jersey.ToString(),f,Brushes.White,new RectangleF(bx-13,by-13,26,26),fmt);
+                    string name=player.Name.Split(' ').Last();
+                    if(visits.Length>1 && name.Length>10)name=name.Substring(0,9)+"…";
+                    Label(g,name+" "+MatchPlayer.Clock(visit.Start+120-second),visits.Length>1?12:15,x+6+seat*156,419,side==0?HomeColor:AwayColor,FontStyle.Bold);
                 }
-                Label(g,name+(visit==null?"":"   "+MatchPlayer.Clock(visit.Start+120-second)),15,x+6,419,side==0?HomeColor:AwayColor,FontStyle.Bold);
             }
             g.Restore(state);
         }

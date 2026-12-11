@@ -41,11 +41,14 @@ namespace HockeyOffice
                 if(p.Signed)p.MarketAdjustmentAtSigning=MarketAdjustment(p);
             }
         }
+        void ResetMarketSeason(){
+            countedSheets=0;marketRecords.Clear();playoffParticipants.Clear();
+        }
         void ReadNewMarketResults(){
             // Completed official sheets are append-only. The cache is rebuilt from the save on first use.
             while(countedSheets<Games.Count){
                 var match=Games[countedSheets++];
-                if(match.Stage==0 || match.Period<3 || match.Forfeit)continue;
+                if(match.Day<August(SeasonYear) || match.Stage==0 || match.Period<3 || match.Forfeit)continue;
                 foreach(var sk in match.Squad.Where(s=>s.Played)){
                     MarketRecord r;
                     if(!marketRecords.TryGetValue(sk.Id,out r))marketRecords[sk.Id]=r=new MarketRecord();
@@ -59,12 +62,12 @@ namespace HockeyOffice
             }
         }
         int[] CupYears(Player p){
-            var years=StartingCups[p.Id];
+            var years=StartingCups[p.Id].Concat(p.CareerCups);
             var final=Series.FirstOrDefault(s=>s.Stage==5);
             HashSet<string> ids;
             if(final!=null && playoffParticipants.TryGetValue(final.Champion(),out ids) && ids.Contains(p.Id))
-                years=years.Concat(new[]{Fixture.Start.Year+1});
-            return years.ToArray();
+                years=years.Concat(new[]{SeasonYear+1});
+            return years.Distinct().ToArray();
         }
         double MarketReputation(Player p){
             ReadNewMarketResults();
@@ -79,6 +82,7 @@ namespace HockeyOffice
             else if(SeasonReview.For(p.Id)!=null)last=SeasonReview.For(p.Id).PreviousPerformance(p);
             double leadership=SeasonReview.ScoringPremium(p.Id);
             if(leadership>0)last=Math.Max(last,leadership);
+            if(SeasonYear>2026)last=p.LastSeasonPerformance;
             int games=record==null?0:record.Games;
             return last*(1-.5*Math.Min(1,games/60.0))+(record==null?0:record.Performance(p))
                 +CupYears(p).Sum(year=>year>=2026?2.0:year==2025?1.5:1);
@@ -94,7 +98,7 @@ namespace HockeyOffice
         internal string MarketSummary(Player p){
             ReadNewMarketResults();
             var years=CupYears(p);MarketRecord record;
-            string results=marketRecords.TryGetValue(p.Id,out record)?" · в карьере "+record.Games+" игр, "+
+            string results=marketRecords.TryGetValue(p.Id,out record)?" · в сезоне "+record.Games+" игр, "+
                 (p.Position=="Вратарь"?record.Saves+" сейвов":record.Points+" очк."):"";
             return (years.Length==0?"":"Учтённые Кубки Гагарина: "+string.Join(", ",years.OrderBy(y=>y))+"\r\n")+
                 "Ориентир оклада "+MarketWage(p)+" млн ₽/сезон"+(p.Team<0?"":" · оценка перехода "+ClubFee(p)+" млн ₽")+results;

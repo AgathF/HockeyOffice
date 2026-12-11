@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -68,7 +68,20 @@ namespace HockeyOffice
             for(int t=from;t<end;t+=5){
                 if(LiveModel)random=Interval(t);
                 if(t>=PenaltyEnd)InBox=null;
-                if(InBox==null && random.NextDouble()<.011){
+                PenaltyVisit[][] serving=null;
+                if(UnitMovement){
+                    serving=new[]{Serving(0,t),Serving(1,t)};
+                    if(random.NextDouble()<.0093){
+                        int side=random.Next(2);
+                        var list=serving[side];
+                        if(list.Length<2 && list.Length<skaters[side].Length-1){
+                            var ice=bench[side].OnIce(t,Score[side]-Score[1-side],Math.Sign(serving[1-side].Length-list.Length),
+                                Occupant(list,0),Occupant(list,1),list.Length,Systems[side]!=2);
+                            AddMinor(t,random,ice,side);serving[side]=Serving(side,t);
+                        }
+                    }
+                }
+                else if(InBox==null && random.NextDouble()<.011){
                     int side=random.Next(2);
                     var onIce=bench==null?skaters[side]:bench[side].OnIce(t,Score[side]-Score[1-side],0,null);
                     var penalized=Pick(random,onIce,p=>Math.Max(10,110-p.Discipline));
@@ -77,10 +90,12 @@ namespace HockeyOffice
                     Event(t,Club(side)+" · удаление на 2 минуты · "+penalized.Name);
                 }
                 int boxSide=InBox==null?-1:skaters[0].Any(p=>p.Id==InBox)?0:1;
+                if(serving!=null)boxSide=serving[0].Length==serving[1].Length?-1:serving[0].Length>serving[1].Length?0:1;
                 if(bench!=null){
                     for(int side=0;side<2;side++){
                         int strength=boxSide<0?0:boxSide==side?-1:1;
-                        active[side]=bench[side].OnIce(t,Score[side]-Score[1-side],strength,InBox);
+                        active[side]=serving==null?bench[side].OnIce(t,Score[side]-Score[1-side],strength,InBox):
+                            bench[side].OnIce(t,Score[side]-Score[1-side],strength,Occupant(serving[side],0),Occupant(serving[side],1),serving[side].Length,Systems[side]!=2);
                         if(strength>0)PowerSeconds[side]+=5;
                         current[side].IceSeconds+=5;
                         if(strength>0)current[side].PowerSeconds+=5;
@@ -94,7 +109,7 @@ namespace HockeyOffice
                 }
                 int attacking=-1;
                 if(LiveModel){
-                    if(Spatial)Arrange(active,current,t,random);
+                    if(Spatial)Arrange(active,current,t,random,boxSide);
                     attacking=Spatial?SpatialPossession(random,active,boxSide):MovePuck(random,active,boxSide);
                     HomeIceIds=active[0].Select(p=>p.Id).Concat(new[]{current[0].Id}).ToArray();
                     AwayIceIds=active[1].Select(p=>p.Id).Concat(new[]{current[1].Id}).ToArray();
@@ -107,6 +122,7 @@ namespace HockeyOffice
                     bool pk=bench==null?InBox!=null && skaters[side].Any(p=>p.Id==InBox):boxSide==side;
                     bool pp=bench==null?InBox!=null && !pk:boxSide==opp;
                     double manpower=pp?1.65:pk?.40:1;
+                    if(serving!=null && Math.Abs(serving[0].Length-serving[1].Length)==2)manpower*=pp?1.35:.75;
                     if(t>=3000 && Score[0]==Score[1])manpower*=TiedPace;
                     if(bench!=null){
                         if(pp)manpower*=SpecialFactor[side];
@@ -135,7 +151,7 @@ namespace HockeyOffice
                             var second=Pick(random,passers,p=>p.PassSkill);second.Assists++;helpers+=", "+second.Name;
                         }
                     }
-                    if(pp){PowerGoals[side]++;ReleasePenalty(t+5);}
+                    if(pp){PowerGoals[side]++;ReleasePenalty(t+5,opp);}
                     if(pk)ShortGoals[side]++;
                     Event(Spatial?t+5:t,Score[0]+":"+Score[1]+"   "+Club(side)+" · "+shooter.Name+
                         (helpers==""?"":" ("+helpers+")")+location+(pp?" · большинство":pk?" · меньшинство":" · равные составы"));
@@ -184,19 +200,22 @@ namespace HockeyOffice
                 match.SpecialFactor[i]=Math.Exp((Staff[team].PowerPlay-Staff[match.TeamAt(1-i)].PenaltyKill)/100.0);
                 int forward=0,defender=0;
                 foreach(var p in skaters.Concat(keepers)){
+                    p.PrepareDevelopment();
                     bool goalie=p.Position=="Вратарь";
                     double fit=p.Efficiency(Trip(p,home));
                     match.Squad.Add(new MatchPlayer{Id=p.Id,Name=p.Name,Jersey=p.Jersey,Side=i,Goalie=goalie,Played=p==keepers[0],
                         Defender=p.Position=="Защитник",Order=p.Position=="Защитник"?defender++:forward++,
                         Release=fit*p.Attributes[1],PuckControl=fit*p.Attributes[3],Skating=fit*p.Attributes[0],Strength=fit*p.Attributes[5],Positioning=fit*p.Attributes[4],
-                        LaneReading=goalie?0:fit*SeasonReview.LaneReading(p),
+                        LaneReading=goalie?0:fit*(SeasonReview.LaneReading(p)+.35*(p.HockeySense-p.Attributes[4])),
                         AttackSkill=fit*(.55*p.Attributes[1]+.45*p.Attributes[2]),DefenceSkill=fit*(.75*p.Attributes[4]+.25*p.Attributes[5]),
                         PowerSkill=SpecialSkill(p,team,true),KillSkill=SpecialSkill(p,team,false),
                         ShotSkill=Math.Max(1,(int)Math.Round(fit*p.Attributes[1]))*(p.Position=="Защитник"?2:5),PassSkill=1+(int)Math.Round(fit*p.Attributes[2]),
                         Discipline=p.Discipline,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
                 }
             }
-            match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;match.TiedPace=Calibration.TiedPace;
+            match.UnitMovement=true;match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;
+            // Calibrated against regulation draws with the spatial units and overlapping minors.
+            match.TiedPace=Calibration.TiedPace*.65;
             match.Rates=new[]{Calibration.Goals(sides[0],sides[1],homeIce?1:0),Calibration.Goals(sides[1],sides[0],homeIce?-1:0)};
             SnapshotRelationships(match);
             match.BalanceShotOpportunities();
