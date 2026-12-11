@@ -30,7 +30,11 @@ namespace HockeyOffice
             book.Ticket/=3;
             long opening=game.Money(0);
             game.Invest(3);Expect(game.Money(0)==opening,"extension requires land");
-            game.Invest(1);game.Invest(3);
+            game.Invest(1);
+            Expect(book.Plots==0 && book.Work==1,"land purchase pending");
+            game.Day=book.Completion;game.CompleteWorks(0);game.Invest(3);
+            Expect(game.Capacity(21)==capacity,"construction in progress");
+            game.Day=book.Completion;game.CompleteWorks(0);game.Day=0;
             Expect(game.Capacity(21)==capacity+750 && book.UsedPlots==1,"shared venue and land use");
             long paid=game.Money(0);game.Invest(3);Expect(game.Money(0)==paid,"cannot spend the same plot twice");
             var m=new PeriodGame{Day=40,Home=0,Away=6,Stage=1,Period=3};
@@ -65,13 +69,15 @@ namespace HockeyOffice
                     var page=tabs.SelectedTab;var map=Children(page).OfType<ClubMap>().Single();
                     map.SelectClub(7);
                     Expect(map.Selected==7 && map.Width>200 && Children(page).OfType<Label>().Any(l=>l.Text.Contains("Хабаровск")),"interactive arena map");
-                    foreach(string name in new[]{"Продажи","Инвестиции","Финансы","Переезды","Карта арен"}){
+                    foreach(string name in new[]{"Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз","Карта арен"}){
                         Children(page).OfType<Button>().Single(b=>b.Text==name).PerformClick();Application.DoEvents();
                         if(name=="Продажи"){
                             var price=Children(page).OfType<NumericUpDown>().First();price.Value=1800;
                             Children(page).OfType<Button>().Single(b=>b.Text=="Применить цены и условия").PerformClick();
                             Expect(Children(page).OfType<Label>().Any(l=>l.Text.Contains("1800 ₽")),"ticket price applied");
                         }
+                        if(name=="Прогноз")Expect(Children(page).OfType<ListView>().Count()==2,"forecast and salaries");
+                        if(name=="Стратегия")Expect(Children(page).OfType<Button>().Any(x=>x.Text=="Подписать"),"commercial contract choices");
                         if(name=="Финансы"||name=="Переезды")Expect(Children(page).OfType<ListView>().Any(),"office ledger accessible");
                     }
                 }

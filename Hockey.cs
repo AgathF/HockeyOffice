@@ -172,7 +172,7 @@ namespace HockeyOffice
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
-            c.PrepareAccounts();
+            c.PrepareAccounts();c.AccrueRoster();
             c.Log("Открыта предсезонная подготовка клубов.");
             c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
             return c;
@@ -229,7 +229,7 @@ namespace HockeyOffice
             RecoverMorale();PracticeDay();
             Day++;
             if(Day>=August(SeasonYear+1))OpenNewSeason(true);
-            FinanceDay();ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
+            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
