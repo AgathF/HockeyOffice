@@ -147,13 +147,7 @@ namespace HockeyOffice
                 tabs.SelectedIndex=7;Application.DoEvents();
                 Expect(tabs.SelectedTab.Controls.OfType<ListView>().Single().Items.Count==24,"coach draws partial units");
                 tabs.SelectedIndex=0;Application.DoEvents();
-                form.BeginInvoke(new Action(()=>{
-                    var sheet=form.OwnedForms.Single();
-                    sheet.Controls.OfType<CheckedListBox>().Single().SetItemChecked(0,true);
-                    ((Button)sheet.AcceptButton).PerformClick();
-                }));
-                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Протокол контрольного матча").PerformClick();
-                Expect(Saves.Read(slot(0)).Players.Sum(p=>p.AppearanceDays.Count)==1,"desktop friendly participation saved");
+                Expect(!tabs.SelectedTab.Controls.OfType<Button>().Any(b=>b.Text=="Протокол контрольного матча"),"automatic match sheet replaces manual roster action");
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
                 Application.DoEvents();Expect(tabs.SelectedTab.Text=="Скауты","scout navigation");
                 var back=Children(form).OfType<Button>().Single(b=>b.Text=="←");

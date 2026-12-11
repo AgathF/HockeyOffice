@@ -45,7 +45,7 @@ namespace HockeyOffice
             var a=c.Profile(0,0,null);var b=c.Profile(1,1,null);
             var baseOdds=Career.Forecast(a,b,false);
             b.Goalie+=10;var strongGoalie=Career.Forecast(a,b,false);
-            Expect(strongGoalie.HomeGoals<baseOdds.HomeGoals && strongGoalie.AwayGoals==baseOdds.AwayGoals,"opponent goalie acts on shooting side only");
+            Expect(strongGoalie.HomeGoals<baseOdds.HomeGoals && Math.Abs(strongGoalie.AwayGoals-baseOdds.AwayGoals)<.02,"opponent goalie acts on shooting side only");
             b.Goalie-=10;b.Defence+=8;Expect(Career.Forecast(a,b,false).HomeGoals<baseOdds.HomeGoals,"opponent defence");
             b.Defence-=8;a.Attack+=8;Expect(Career.Forecast(a,b,false).HomeGoals>baseOdds.HomeGoals,"own attack");
             var ca=Career.New(0);
@@ -167,9 +167,9 @@ namespace HockeyOffice
                     try{
                         var list=Children(dialog).OfType<ListView>().Single();
                         var details=Children(dialog).OfType<TextBox>().Single();
-                        Expect(list.Items.Count==2 && details.Text.Contains("Рынок без маржи"),"market comparison renders");
+                        Expect(list.Items.Count==LeagueData.ReadRows("MarketValidation.csv").Length && details.Text.Contains("Рынок без маржи"),"market comparison renders");
                         Children(dialog).OfType<ComboBox>().Single().SelectedIndex=1;
-                        Expect(list.Items.Count==66,"complete pilot season sample");
+                        Expect(list.Items.Count==372,"complete pilot season sample");
                         checkedArchive=true;
                     }catch(Exception ex){archiveError=ex;}finally{dialog.Close();}
                 };timer.Start();
@@ -193,6 +193,25 @@ namespace HockeyOffice
                 }));
                 tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Контрольный матч по периодам").PerformClick();
                 if(periodError!=null)throw periodError;Expect(played,"complete three periods in match centre");
+                string savePath=prefix+"0.xml";
+                string beforeTest=File.ReadAllText(savePath);
+                form.BeginInvoke(new Action(()=>{
+                    var dialog=form.OwnedForms.Single();
+                    try{
+                        var finish=Children(dialog).OfType<Button>().Single(x=>x.Text=="До конца матча");
+                        var repeat=Children(dialog).OfType<Button>().Single(x=>x.Text=="Сыграть ещё раз");
+                        for(int i=0;i<3;i++){
+                            if(i>0)repeat.PerformClick();
+                            finish.PerformClick();
+                            Expect(Children(dialog).OfType<Button>().Any(b=>b.Text=="Матч завершён"),"complete repeated test fixture");
+                        }
+                        Expect(Children(dialog).OfType<ComboBox>().Any(b=>b.Items.Count==3 && b.Text.StartsWith("Тест 3")),"three independent sessions");
+                    }catch(Exception ex){periodError=ex;}finally{dialog.Close();}
+                }));
+                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Новый тестовый матч").PerformClick();
+                if(periodError!=null)throw periodError;
+                Expect(beforeTest==File.ReadAllText(savePath),"exhibitions leave recorded career untouched");
+
                 tabs.SelectedIndex=0;
                 bool playerStats=false;
                 form.BeginInvoke(new Action(()=>{

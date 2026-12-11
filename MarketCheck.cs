@@ -28,8 +28,8 @@ namespace HockeyOffice
                 var head=StaffCandidate.Pool.First(x=>x.Role==0&&x.Profile==1);c.SignStaff(head);
                 var target=c.Players.First(x=>x.Team<0);
                 Expect(c.HeadProfile(0)==1&&c.CoachOpinion(target).Contains(head.Name),"new head consulted about external player");
-                Saves.Write(c,path);c=Saves.Read(path);Expect(c.StaffDeals.Count==20,"contracts saved");
-                c.Day=364;c.Advance();Expect(c.StaffDeals.Count==18&&c.Staff[0].PowerPlay==70&&c.HeadName(0)=="Исполняющий обязанности","contract expiration restores club staff");
+                Saves.Write(c,path);c=Saves.Read(path);Expect(c.StaffDeals.Count==5*Hockey.Clubs.Length,"contracts saved");
+                c.Day=364;c.Advance();Expect(c.StaffDeals.Count==5*Hockey.Clubs.Length-2&&c.Staff[0].PowerPlay==70&&c.HeadName(0)=="Исполняющий обязанности","contract expiration restores club staff");
 
                 c=Career.New(0);var styles=new[]{c.SystemFor(0),c.SystemFor(1)};
                 var m=c.CreateMatch(0,styles,new Player[2],true,7741);

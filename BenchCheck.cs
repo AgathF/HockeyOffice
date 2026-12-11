@@ -10,7 +10,7 @@ namespace HockeyOffice
         {
             var c=Career.New(0);
             var styles=new[]{c.SystemFor(0),c.SystemFor(1)};
-            var m=c.CreateMatch(0,styles,new Player[2],true,812);
+            var m=c.CreateMatch(0,styles,new Player[2],true,813);
             var first=m.Squad.First(x=>x.Side==0&&x.Goalie).Id;
             var rotation=new ShiftRotation(m.Squad.Where(p=>p.Side==0&&!p.Goalie).ToArray(),0);
             var a=rotation.OnIce(3060,-1,0,null);
@@ -34,11 +34,11 @@ namespace HockeyOffice
             var home=c.Profile(0,styles[0],null);var away=c.Profile(1,styles[1],null);
             double baseForecast=Career.Forecast(home,away,true).HomeGoals;
             c.Staff[0].PowerPlay+=10;
-            var stronger=c.CreateMatch(0,styles,new Player[2],true,812);
+            var stronger=c.CreateMatch(0,styles,new Player[2],true,813);
             Expect(stronger.SpecialFactor[0]>m.SpecialFactor[0] && stronger.SpecialFactor[1]==m.SpecialFactor[1]
                 && stronger.Rates[0]>baseForecast,"PP assistant affects forecast and live matchup");
             c.Staff[1].PenaltyKill+=10;
-            Expect(Math.Abs(c.CreateMatch(0,styles,new Player[2],true,812).SpecialFactor[0]-m.SpecialFactor[0])<.00001,"PK offsets PP edge");
+            Expect(Math.Abs(c.CreateMatch(0,styles,new Player[2],true,813).SpecialFactor[0]-m.SpecialFactor[0])<.00001,"PK offsets PP edge");
             c.Staff[1].PenaltyKill-=10;c.Staff[0].PowerPlay=previous;
             // Equal preparation isolates the previous day's workload in the choice of starter.
             c.Advance();

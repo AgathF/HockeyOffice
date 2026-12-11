@@ -35,8 +35,9 @@ namespace HockeyOffice
                 trialStyle[i].SelectedIndexChanged+=(s,e)=>RenderPreview();
                 trialGoalie[i].SelectedIndexChanged+=(s,e)=>RenderPreview();
             }
-            Place(matchTab,projection,18,308,937,86);Title(projection,14);
-            Place(matchTab,matchContext,18,404,935,72);
+            Place(matchTab,projection,18,298,937,83);Title(projection,14);
+            Place(matchTab,matchContext,18,384,935,48);
+            ActionAt(matchTab,"Новый тестовый матч",613,435,350,(s,e)=>OpenMatch(true));
             ActionAt(matchTab,"Вернуть выбор тренеров",18,480,268,(s,e)=>ResetPreview());
             ActionAt(matchTab,"Калькулятор разницы сил",310,480,282,(s,e)=>OpenOdds());
             ActionAt(matchTab,"Контрольный матч по периодам",613,480,350,(s,e)=>OpenMatch());
@@ -72,7 +73,7 @@ namespace HockeyOffice
             var odds=Career.Forecast(sides[0],sides[1],homeAdvantage.Checked);
             projection.Text=string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nП1   {3:P1}        Ничья за 60 мин   {4:P1}        П2   {5:P1}",
                 odds.HomeGoals,odds.AwayGoals,odds.HomeGoals+odds.AwayGoals,odds.HomeWin,odds.Draw,odds.AwayWin);
-            matchContext.Text="В расчёте четыре тройки, три пары и один вратарь. Атака каждой стороны сопоставляется с обороной и вратарём соперника. Темп обеих систем меняет число моментов. Общение с составом и доверие тренеру влияют на исполнение тактики.";
+            matchContext.Text="В расчёте четыре тройки, три пары и один вратарь. База расчёта — результаты КХЛ и предматчевые линии. Звенья, вратарь, форма и штаб меняют ожидаемые шайбы. Тестовые матчи можно повторять в тот же день.";
         }
         static double ExactScore(double rate,int goals)
         {
@@ -101,7 +102,7 @@ namespace HockeyOffice
                 summary+=string.Format("\r\n\r\n{0}:1 · победа хозяев {1:P2}, любой победитель {2:P2}.\r\nВ КХЛ с любым победителем {3} из {4} ({5:P2}).",
                     goals,forward,forward+reverse,count,scores.Length,(double)count/scores.Length);
             }
-            MessageBox.Show(this,summary+"\r\n\r\nПрогноз использует распределение Пуассона. В матче по периодам также действуют удаления и возможна замена вратаря.","Счета и результативность КХЛ");
+            MessageBox.Show(this,summary+"\r\n\r\nРедкие точные счета здесь оценены по независимому Пуассону с указанными средними. Основной прогноз дополнительно учитывает снижение темпа при равном счёте в последние 10 минут.","Счета и результативность КХЛ");
         }
         void OpenClubPlans()
         {
@@ -117,55 +118,10 @@ namespace HockeyOffice
                             (count>=target?"+":"")+(count-target)}));
                     }
                 }
-                var balance=new Label{Dock=DockStyle.Top,Height=64,Padding=new Padding(8),Text=
+                var balance=new TextBox{Dock=DockStyle.Top,Height=75,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=
                     string.Join("\r\n",Hockey.Teams.Select(t=>Hockey.Clubs[t]+"  ·  "+Hockey.Styles[game.SystemFor(t)]+"  ·  под потолком "+(950-game.Payroll(t))+" млн ₽").ToArray())};
                 var note=new Label{Dock=DockStyle.Bottom,Height=88,Padding=new Padding(8),Text="Директор ищет усиление на незакрытую позицию или игрока сильнее замыкающего заявку. Учитывает зарплату, совместимость и глубину резерва. «Северсталь» придаёт больше веса окладу. Конкретные предложения приходят во входящие."};
                 dialog.Controls.Add(list);dialog.Controls.Add(balance);dialog.Controls.Add(note);dialog.ShowDialog(this);
-            }
-        }
-        void OpenHistory()
-        {
-            string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Matches_2026-27.csv");
-            if(!File.Exists(path)){MessageBox.Show(this,"Распакуйте архив сезона рядом с приложением.");return;}
-            using(var dialog=new Form{Text="Архив КХЛ · СКА и Северсталь · по 6 декабря",ClientSize=new Size(875,540),MinimumSize=new Size(580,420),StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)}){
-                var bar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=44,Padding=new Padding(4)};
-                var filter=Choice(new[]{"Очные встречи","Все встречи","СКА","Северсталь"});bar.Controls.Add(filter);
-                var summary=new Label{AutoSize=true,Padding=new Padding(5)};bar.Controls.Add(summary);
-                var table=new SortableTable{Dock=DockStyle.Fill};SetupTable(table);
-                string[] names={"Дата","Хозяева","Гости","За 60 мин","Итог","БК","П1 / Х / П2"};
-                int[] widths={100,145,145,80,85,90,150};
-                for(int i=0;i<names.Length;i++)table.Columns.Add(names[i],widths[i]);
-                var detail=new TextBox{Multiline=true,ReadOnly=true,Dock=DockStyle.Bottom,Height=156,ScrollBars=ScrollBars.Vertical,BackColor=Color.White};
-                var rows=File.ReadAllLines(path).Skip(1).Where(l=>l.Length>0).Select(l=>l.Split(';')).ToArray();
-                var start=Career.New(0);
-                Action explain=()=>{
-                    if(table.SelectedItems.Count==0){detail.Clear();return;}
-                    var r=(string[])table.SelectedItems[0].Tag;
-                    string note="Протокол: "+r[13];
-                    if(r[8]!=""){
-                        var inv= r.Skip(9).Take(3).Select(s=>1/double.Parse(s,CultureInfo.InvariantCulture)).ToArray();
-                        int h=Array.IndexOf(Hockey.Clubs,r[1]),a=1-h;
-                        var starting=start.Players.Where(p=>p.Id==r[16] || p.Id==r[17]).ToArray();
-                        var odds=Career.Forecast(start.Profile(h,start.SystemFor(h),starting.Single(p=>p.Team==h)),start.Profile(a,start.SystemFor(a),starting.Single(p=>p.Team==a)),true);
-                        note=string.Format("Рынок без маржи  П1 {0:P1}  Х {1:P1}  П2 {2:P1}\r\nСтартовые рейтинги, вратари из протокола  П1 {3:P1}  Х {4:P1}  П2 {5:P1}  ·  шайбы {6:F2} : {7:F2}",
-                            inv[0]/inv.Sum(),inv[1]/inv.Sum(),inv[2]/inv.Sum(),odds.HomeWin,odds.Draw,odds.AwayWin,odds.HomeGoals,odds.AwayGoals)+
-                            "\r\n"+r[12]+"\r\n"+note+"\r\nПредматчевая линия: "+r[14]+"\r\nРазбор: "+r[15];
-                    }
-                    detail.Text=note;
-                };
-                Action render=()=>{
-                    var selected=rows.Where(r=>filter.SelectedIndex==1 || (filter.SelectedIndex==0?r[8]!="":r[1]==filter.Text || r[2]==filter.Text)).ToArray();
-                    table.BeginUpdate();table.Items.Clear();
-                    foreach(var r in selected){
-                        table.Items.Add(new ListViewItem(new[]{r[0],r[1],r[2],r[3]+":"+r[4],r[5]+":"+r[6]+(r[7]=="60"?"":" "+r[7]),r[8],string.Join(" / ",r.Skip(9).Take(3).Where(s=>s!="").ToArray())}){Tag=r});
-                    }
-                    table.EndUpdate();if(table.Items.Count>0)table.Items[0].Selected=true;
-                    summary.Text=string.Format("{0} игр  ·  {1:F2} шайбы за 60 мин  ·  {2} ничьих",selected.Length,
-                        selected.Average(r=>int.Parse(r[3])+int.Parse(r[4])),selected.Count(r=>r[3]==r[4]));explain();
-                };
-                filter.SelectedIndexChanged+=(s,e)=>render();table.SelectedIndexChanged+=(s,e)=>explain();
-                dialog.Controls.Add(table);dialog.Controls.Add(detail);dialog.Controls.Add(bar);
-                dialog.Shown+=(s,e)=>render();dialog.ShowDialog(this);
             }
         }
     }

@@ -20,12 +20,13 @@ namespace HockeyOffice
         public static readonly double[] FormFactors={.94,.97,1,1.025,1.05};
         public static readonly string[] Loads={"Восстановление","Лёгкая","Обычная","Интенсивная"};
         public int[] PracticePlan={-1,-1,-1,-1};
-        static readonly int[,] Distance={{0,442,607,1200},{442,0,238,835},{607,238,0,651},{1200,835,651,0}};
+
         internal static double Trip(Player p,int venue)
         {
             int from=p.LocationClub<0?p.Team:p.LocationClub;
             if(venue<0||from<0||venue==from)return 0;
-            return 2+Distance[from,venue]/300.0;
+            double km=LeagueData.Distance(from,venue);
+            return km<5?0:2+km/300.0;
         }
         public int LoadFor(int team)
         {

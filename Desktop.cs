@@ -75,7 +75,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.15"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.16"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -99,11 +99,14 @@ namespace HockeyOffice
             Place(squad,roster,16,60,485,360); var description=new Panel{AutoScroll=true};Place(squad,description,520,60,328,303);
             rosterCard.AutoSize=true;rosterCard.MaximumSize=new Size(298,0);description.Controls.Add(rosterCard);
             Place(squad,portrait,851,62,112,150);
+            portrait.Paint+=(s,e)=>{if(portrait.Image==null && portrait.Tag!=null){
+                TextRenderer.DrawText(e.Graphics,"Фото пока нет",Font,portrait.ClientRectangle,Color.SlateGray,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+            }};
             ActionAt(squad,"Сменить номер",851,223,134,(s,e)=>EditNumber());
             Place(squad,rosterNote,16,425,480,51);
             ActionAt(squad,"История и статистика",16,482,265,(s,e)=>OpenPlayerHistory(SelectedFrom(roster)));
             roster.DoubleClick+=(s,e)=>OpenPlayerHistory(SelectedFrom(roster));
-            ActionAt(squad,"Протокол контрольного матча",520,437,330,(s,e)=>OpenFriendlySheet());
+
             ActionAt(squad,"Выбрать скаута",520,376,215,(s,e)=>OpenScouts(tabs,SelectedFrom(roster)));
             ActionAt(squad,"Стили и условия",748,376,205,(s,e)=>OpenProfile(SelectedFrom(roster)));
             roster.SelectedIndexChanged+=(s,e)=>{if(!refreshing) ShowRosterCard();};

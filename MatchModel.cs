@@ -7,7 +7,7 @@ namespace HockeyOffice
     {
         public double Attack,Defence,Goalie,Learning,Tempo;
         public string Starter;
-        public int Style;
+        public int Style,Team=-1;
         public int PowerPlay=75,PenaltyKill=75;
     }
     public partial class Career
@@ -28,12 +28,14 @@ namespace HockeyOffice
             }
             return sum/minutes;
         }
-        public SideProfile Profile(int team,int style,Player goalie,int venue=-1)
+        public SideProfile Profile(int team,int style,Player goalie,int venue=-1,Player[] available=null)
         {
-            var forwards=Unit(team,"Нападающий",style,12);
-            var defenders=Unit(team,"Защитник",style,6);
+            Func<string,int,Player[]> pick=(position,count)=>available==null?Unit(team,position,style,count):
+                ProjectUnit(team,position,style,count,available.Where(p=>p.Position==position));
+            var forwards=pick("Нападающий",12);
+            var defenders=pick("Защитник",6);
             if(goalie==null || goalie.Team!=team || goalie.ReturnDay>Day || goalie.Position!="Вратарь")
-                goalie=Unit(team,"Вратарь",style,1).FirstOrDefault();
+                goalie=pick("Вратарь",1).FirstOrDefault();
             var unit=forwards.Concat(defenders).ToArray();
             double learning=unit.Select(p=>p.Familiarity[style]).DefaultIfEmpty(50).Average();
             var attack=new[]{2,4,3,2,0,0};
@@ -44,7 +46,7 @@ namespace HockeyOffice
             double execution=(learning-65)*.12+communication+.055*(mood-50);
             return new SideProfile{
                 PowerPlay=Staff[team].PowerPlay,PenaltyKill=Staff[team].PenaltyKill,
-                Style=style,Learning=learning,Tempo=new[]{.98,1.06,1.09,.91}[style],
+                Team=team,Style=style,Learning=learning,Tempo=new[]{.98,1.06,1.09,.91}[style],
                 Attack=.78*UnitSkill(forwards,attack,venue)+.22*UnitSkill(defenders,attack,venue)+execution+new[]{1,2,2,-2}[style],
                 Defence=.68*UnitSkill(defenders,defence,venue)+.32*UnitSkill(forwards,defence,venue)+execution+new[]{1,-1,-2,3}[style],
                 Goalie=goalie==null?55:PreparedKeeper(goalie,team,style,venue),
@@ -59,6 +61,7 @@ namespace HockeyOffice
         }
         public static MatchOdds Forecast(SideProfile home,SideProfile away,bool homeIce)
         {
+            if(home.Team>=0&&away.Team>=0)return CloseGames.Forecast(Calibration.Goals(home,away,homeIce?1:0),Calibration.Goals(away,home,homeIce?-1:0),Calibration.TiedPace);
             return MatchOdds.FromRates(GoalRate(home,away,homeIce?.055:0),GoalRate(away,home,homeIce?-.055:0));
         }
     }

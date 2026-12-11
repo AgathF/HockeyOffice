@@ -18,6 +18,7 @@ namespace HockeyOffice
     public partial class PeriodGame
     {
         public int Away=-1;
+        public double TiedPace=1;
         public int Visitors {get{return Away<0?Hockey.DefaultOpponent(Home):Away;}}
         public int TeamAt(int side){return side==0?Home:Visitors;}
         public bool MedicalReview;
@@ -97,6 +98,7 @@ namespace HockeyOffice
                     bool pk=bench==null?InBox!=null && skaters[side].Any(p=>p.Id==InBox):boxSide==side;
                     bool pp=bench==null?InBox!=null && !pk:boxSide==opp;
                     double manpower=pp?1.65:pk?.40:1;
+                    if(t>=3000 && Score[0]==Score[1])manpower*=TiedPace;
                     if(bench!=null){
                         if(pp)manpower*=SpecialFactor[side];
                         manpower*=Math.Exp((bench[side].Attack-bench[side].AverageAttack
@@ -173,8 +175,8 @@ namespace HockeyOffice
                         Discipline=p.Discipline,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
                 }
             }
-            var odds=Forecast(sides[0],sides[1],homeIce);
-            match.Rates=new[]{odds.HomeGoals,odds.AwayGoals};
+            match.TiedPace=Calibration.TiedPace;
+            match.Rates=new[]{Calibration.Goals(sides[0],sides[1],homeIce?1:0),Calibration.Goals(sides[1],sides[0],homeIce?-1:0)};
             return match;
         }
         public bool PlayPeriod(PeriodGame match){return PlaySlice(match,1200);}

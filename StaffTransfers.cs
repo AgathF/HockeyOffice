@@ -8,6 +8,7 @@ namespace HockeyOffice
     public partial class Career
     {
         public bool StaffMarketReady;
+        public int StaffClubs;
         static readonly string[,] Assistants={
             {"Кирилл Горин","Антон Дроздов","Владимир Самарин","Елена Веденина"},
             {"Игорь Островский","Яков Сергеев","Дмитрий Носов","Анна Зимина"},
@@ -16,19 +17,20 @@ namespace HockeyOffice
         static readonly int[,] OpeningSkills={{85,76,82,78},{78,86,79,84},{80,88,85,80},{86,81,83,78}};
         internal static readonly StaffCandidate[] Candidates=StaffCandidate.Pool.Concat(Hockey.Teams.SelectMany(team=>
             Enumerable.Range(0,5).Select(role=>{
-                int skill=role==0?Hockey.CoachCommunication[team]:OpeningSkills[team,role-1];
-                var specialist=new StaffCandidate(role==0?Hockey.Coaches[team]:Assistants[team,role-1],role,skill,
+                int skill=role==0?Hockey.CoachCommunication[team]:team<4?OpeningSkills[team,role-1]:78;
+                var specialist=new StaffCandidate(role==0?Hockey.Coaches[team]:team<4?Assistants[team,role-1]:StaffCandidate.Roles[role]+" · "+Hockey.Clubs[team],role,skill,
                     role==0?16:4+(skill-75)/3,team==0||team==3?0:1);
                 specialist.Native=team;return specialist;
             }))).ToArray();
         internal void PrepareStaffMarket()
         {
-            if(StaffMarketReady)return;
-            foreach(var p in Candidates.Where(x=>x.Native>=0)){
+            int first=StaffMarketReady?Math.Max(4,StaffClubs):0;
+            if(first>=Hockey.Clubs.Length)return;
+            foreach(var p in Candidates.Where(x=>x.Native>=first)){
                 if(!StaffDeals.Any(d=>d.Role==p.Role&&d.Club==p.Native))
                     StaffDeals.Add(new StaffContract{Name=p.Name,Role=p.Role,Club=p.Native,Previous=70,Until=Day+730});
             }
-            StaffMarketReady=true;
+            StaffMarketReady=true;StaffClubs=Hockey.Clubs.Length;
         }
         internal int AskFee(StaffCandidate p,StaffContract deal)
         {

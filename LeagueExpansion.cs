@@ -36,29 +36,40 @@ namespace HockeyOffice
         }
         public static void Prepare(Career c)
         {
-            if(c.ExpandedLeague)return;
+            if(c.FullLeague)return;
+            bool original=c.ExpandedLeague;
             Array.Resize(ref c.OtherPayroll,Hockey.Clubs.Length);
             Array.Resize(ref c.Cash,Hockey.Clubs.Length);
-            c.Cash[2]=250;c.Cash[3]=300;
+            if(!original){c.Cash[2]=250;c.Cash[3]=300;}
+            for(int t=4;t<Hockey.Clubs.Length;t++)c.Cash[t]=260;
             Array.Resize(ref c.Staff,Hockey.Clubs.Length);
-            c.Staff[2]=new ClubStaff{PowerPlay=80,PenaltyKill=88,Goalkeeping=85,Psychology=80};
-            c.Staff[3]=new ClubStaff{PowerPlay=86,PenaltyKill=81,Goalkeeping=83,Psychology=78};
+            if(!original){c.Staff[2]=new ClubStaff{PowerPlay=80,PenaltyKill=88,Goalkeeping=85,Psychology=80};
+            c.Staff[3]=new ClubStaff{PowerPlay=86,PenaltyKill=81,Goalkeeping=83,Psychology=78};}
+            for(int t=4;t<Hockey.Clubs.Length;t++)c.Staff[t]=new ClubStaff{PowerPlay=78,PenaltyKill=78,Goalkeeping=78,Psychology=78};
+            c.PracticePlan=c.PracticePlan.Concat(Enumerable.Repeat(-1,Hockey.Clubs.Length-c.PracticePlan.Length)).ToArray();
             foreach(var r in Players){
                 int startingClub=int.Parse(r[1]);
                 var p=c.Players.Find(x=>x.Id==r[0]);
                 if(p==null && startingClub>=2){p=NewPlayer(r);c.Players.Add(p);}
-                if(p!=null && p.Team==startingClub)p.Jersey=int.Parse(r[4]);
+                if(p!=null && p.Team==startingClub && (!original||startingClub>=4))p.Jersey=int.Parse(r[4]);
             }
             foreach(var p in c.Players){
                 p.InjuryRisk=Health.Risk(p.Id);
-                if(p.Team>=0 && p.Jersey==0)c.AssignJersey(p,p.Team);
+                if(p.Team>=0 && (!original||p.Team>=4))c.AssignJersey(p,p.Team);
+                LeagueData.Rate(p);
             }
-            c.ExpandedLeague=true;
+            for(int team=4;team<Hockey.Clubs.Length;team++){
+                var roster=c.Players.Where(p=>p.Team==team).ToArray();
+                int payroll=roster.Sum(p=>p.Wage);
+                if(payroll>950)foreach(var p in roster)p.Wage=Math.Max(1,(int)Math.Floor(p.Wage*945.0/payroll));
+                c.OtherPayroll[team]=Math.Max(0,525-roster.Sum(p=>p.Wage));
+            }
+            c.ExpandedLeague=true;c.FullLeague=true;
         }
     }
     public partial class Career
     {
-        public bool ExpandedLeague;
+        public bool ExpandedLeague, FullLeague;
         internal void RepairNumbers()
         {
             foreach(var p in Players.Where(x=>x.Team>=0&&x.Jersey==0)){

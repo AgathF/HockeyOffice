@@ -8,11 +8,11 @@ namespace HockeyOffice
 {
     public static class Hockey
     {
-        public static readonly string[] Clubs = { "СКА", "Северсталь", "Локомотив", "Ак Барс" };
-        public static readonly string[] Coaches = { "Игорь Ларионов", "Андрей Козырев", "Дмитрий Квартальнов", "Анвар Гатиятулин" };
-        public static readonly int[] CoachAdaptability = { 65, 82, 72, 76 };
-        public static readonly int[] CoachCommunication = { 84, 78, 80, 77 };
-        public static readonly int[] StartingStyle={0,1,3,2};
+        public static readonly string[] Clubs = LeagueData.Teams.Select(r=>r[0]).ToArray();
+        public static readonly string[] Coaches = LeagueData.Teams.Select(r=>r[1]).ToArray();
+        public static readonly int[] CoachAdaptability = LeagueData.Extend(new[]{65,82,72,76},73);
+        public static readonly int[] CoachCommunication = LeagueData.Extend(new[]{84,78,80,77},78);
+        public static readonly int[] StartingStyle=LeagueData.Teams.Select((r,i)=>i<4?new[]{0,1,3,2}[i]:i%4).ToArray();
         public static IEnumerable<int> Teams {get{return Enumerable.Range(0,Clubs.Length);}}
         public static int DefaultOpponent(int team){return team==0?1:0;}
         public static readonly string[] Styles = { "Контроль шайбы", "Быстрый переход", "Высокий форчек", "Средняя зона" };
