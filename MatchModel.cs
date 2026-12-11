@@ -39,7 +39,9 @@ namespace HockeyOffice
             double learning=unit.Select(p=>p.Familiarity[style]).DefaultIfEmpty(50).Average();
             var attack=new[]{2,4,3,2,0,0};
             var defence=new[]{1,0,1,0,5,2};
-            double execution=(learning-65)*.12;
+            double trust=unit.Select(p=>(double)p.TrustCoach).DefaultIfEmpty(50).Average();
+            double communication=(Hockey.CoachCommunication[team]-70)*.045+(trust-50)*.045;
+            double execution=(learning-65)*.12+communication;
             return new SideProfile{
                 Style=style,Learning=learning,Tempo=new[]{.98,1.06,1.09,.91}[style],
                 Attack=.78*UnitSkill(forwards,attack)+.22*UnitSkill(defenders,attack)+execution+new[]{1,2,2,-2}[style],

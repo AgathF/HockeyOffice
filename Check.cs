@@ -45,7 +45,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            ReleaseScenarios();MatchDeskSmoke();
+            CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             CheckManagement();
             CheckClubObservation();
             var g=Career.New(0);
@@ -120,6 +120,14 @@ namespace HockeyOffice
                 form.Opacity=0; form.ShowInTaskbar=false; form.Show(); Application.DoEvents();
                 var tabs=Children(form).OfType<TabControl>().Single();
                 var zoom=Children(form).OfType<ComboBox>().Single(c=>c.Items.Contains("125%"));
+                var rosterPage=tabs.TabPages[0];
+                var title=rosterPage.Controls.OfType<Label>().Single(l=>l.Text=="Мой состав");
+                var roleFilter=rosterPage.Controls.OfType<ComboBox>().Single();
+                foreach(var level in new[]{"85%","100%","125%","150%"}){
+                    zoom.SelectedItem=level;Application.DoEvents();
+                    Expect(!title.Bounds.IntersectsWith(roleFilter.Bounds)&&roleFilter.SelectedItem.ToString()=="Все амплуа","zoom keeps filter clear "+level);
+                }
+                zoom.SelectedItem="100%";
                 int startWidth=tabs.Width;form.ClientSize=new System.Drawing.Size(1480,860);Application.DoEvents();
                 Expect(tabs.Width>startWidth+200,"large window expands content");
                 form.ClientSize=new System.Drawing.Size(830,600);zoom.SelectedItem="150%";Application.DoEvents();

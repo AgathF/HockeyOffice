@@ -210,6 +210,8 @@ namespace HockeyOffice
         }
         public void Advance()
         {
+            var open=Games.FirstOrDefault(g=>g.Day==Day && g.Period<3);
+            if(open!=null)while(open.Period<3)PlayPeriod(open);
             SubmitComputerResponses();
             TrainStyles();
             Day++;
@@ -287,6 +289,7 @@ namespace HockeyOffice
         }
         public void SaveFriendlyLineup(IEnumerable<string> participants)
         {
+            if(Games.Any(g=>g.Day==Day))return;
             var ids=new HashSet<string>(participants);
             var roster=Players.Where(p=>p.Team==Club).ToList();
             if(!ids.IsSubsetOf(roster.Select(p=>p.Id)))throw new ArgumentException("В протоколе есть игрок другого клуба.");
@@ -313,7 +316,7 @@ namespace HockeyOffice
         public string ObservationSummary(Player p)
         {
             return "Наблюдения штаба · дней под наблюдением: "+Math.Max(0,Day-p.ClubEntryDay)+
-                " · матчей за клуб: "+p.AppearanceDays.Count+(p.Signed?"":" · знаком штабу к началу сборов");
+                " · выходов на контрольные за клуб: "+p.AppearanceDays.Count+"\r\n"+HockeyHistory.PreviousClub(p)+(p.Signed?"":" · знаком штабу к началу сборов");
         }
         int SkillSpan(Player p)
         {

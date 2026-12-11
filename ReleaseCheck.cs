@@ -165,6 +165,26 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Архив сезона").PerformClick();
                 timer.Dispose();if(archiveError!=null)throw archiveError;
                 Expect(checkedArchive,"archive opened and closed");
+                Exception periodError=null;bool played=false;
+                form.BeginInvoke(new Action(()=>{
+                    var dialog=form.OwnedForms.Single();
+                    try{
+                        var advance=Children(dialog).OfType<Button>().Single();
+                        for(int i=0;i<3;i++)advance.PerformClick();
+                        played=!advance.Enabled&&Children(dialog).OfType<TextBox>().Single().Text.Contains("после 60 мин");
+                    }catch(Exception ex){periodError=ex;}finally{dialog.Close();}
+                }));
+                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Контрольный матч по периодам").PerformClick();
+                if(periodError!=null)throw periodError;Expect(played,"complete three periods in match centre");
+                tabs.SelectedIndex=0;
+                bool playerStats=false;
+                form.BeginInvoke(new Action(()=>{
+                    var dialog=form.OwnedForms.Single();
+                    try{playerStats=Children(dialog).OfType<ListView>().Single().Items.Cast<ListViewItem>().Any(row=>row.SubItems[3].Text=="Контрольные");}
+                    catch(Exception ex){periodError=ex;}finally{dialog.Close();}
+                }));
+                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="История и статистика").PerformClick();
+                if(periodError!=null)throw periodError;Expect(playerStats,"new appearance in real roster card");
             }
         }
     }

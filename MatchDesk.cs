@@ -22,6 +22,7 @@ namespace HockeyOffice
             Title(LabelAt(matchTab,"Прогноз на 60 минут",16,14,510,38),16);
             LabelAt(matchTab,"Хозяева",18,66,90,27);Place(matchTab,homeClub,115,62,180,30);
             Place(matchTab,homeAdvantage,327,62,170,30);
+            ActionAt(matchTab,"Сравнить с КХЛ",526,58,190,(s,e)=>CompareScores());
             ActionAt(matchTab,"Архив сезона",733,58,220,(s,e)=>OpenHistory());
             for(int i=0;i<2;i++){
                 int x=18+480*i;
@@ -37,6 +38,7 @@ namespace HockeyOffice
             Place(matchTab,matchContext,18,404,935,72);
             ActionAt(matchTab,"Вернуть выбор тренеров",18,480,268,(s,e)=>ResetPreview());
             ActionAt(matchTab,"Калькулятор разницы сил",310,480,282,(s,e)=>OpenOdds());
+            ActionAt(matchTab,"Контрольный матч по периодам",613,480,350,(s,e)=>OpenMatch());
             homeClub.SelectedIndexChanged+=(s,e)=>ResetPreview();
             homeAdvantage.CheckedChanged+=(s,e)=>RenderPreview();
         }
@@ -68,12 +70,41 @@ namespace HockeyOffice
             var odds=Career.Forecast(sides[0],sides[1],homeAdvantage.Checked);
             projection.Text=string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nП1   {3:P1}        Ничья   {4:P1}        П2   {5:P1}",
                 odds.HomeGoals,odds.AwayGoals,odds.HomeGoals+odds.AwayGoals,odds.HomeWin,odds.Draw,odds.AwayWin);
-            matchContext.Text="В расчёте четыре тройки, три пары и один вратарь. Атака каждой стороны сопоставляется с обороной и вратарём соперника. Темп обеих систем меняет число моментов. Здесь можно примерить тактику без изменений в карьере.";
+            matchContext.Text="В расчёте четыре тройки, три пары и один вратарь. Атака каждой стороны сопоставляется с обороной и вратарём соперника. Темп обеих систем меняет число моментов. Общение с составом и доверие тренеру влияют на исполнение тактики.";
+        }
+        static double ExactScore(double rate,int goals)
+        {
+            double probability=Math.Exp(-rate);
+            for(int n=1;n<=goals;n++)probability*=rate/n;
+            return probability;
+        }
+        void CompareScores()
+        {
+            var sides=new SideProfile[2];
+            for(int i=0;i<2;i++){
+                int team=i==0?homeClub.SelectedIndex:1-homeClub.SelectedIndex;
+                var keeper=game.Players.FirstOrDefault(p=>p.Team==team&&p.Name==trialGoalie[i].Text);
+                sides[i]=game.Profile(team,trialStyle[i].SelectedIndex,keeper);
+            }
+            var o=Career.Forecast(sides[0],sides[1],homeAdvantage.Checked);
+            string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"LeagueScores_2026-12-06.csv");
+            if(!File.Exists(path)){MessageBox.Show(this,"Распакуйте таблицу счетов рядом с приложением.");return;}
+            var scores=File.ReadAllLines(path).Skip(1).Select(l=>l.Split(';')).Select(r=>new[]{int.Parse(r[7]),int.Parse(r[8])}).ToArray();
+            string summary=string.Format("{0} — {1}   ·   прогноз на 60 минут {2:F2} : {3:F2}\r\nКХЛ с 5 сентября по 6 декабря 2026 года   ·   {4} матчей   ·   средний тотал {5:F2}",
+                Hockey.Clubs[homeClub.SelectedIndex],Hockey.Clubs[1-homeClub.SelectedIndex],o.HomeGoals,o.AwayGoals,scores.Length,scores.Average(x=>x[0]+x[1]));
+            foreach(int goals in new[]{7,8}){
+                double forward=ExactScore(o.HomeGoals,goals)*ExactScore(o.AwayGoals,1);
+                double reverse=ExactScore(o.HomeGoals,1)*ExactScore(o.AwayGoals,goals);
+                int count=scores.Count(x=>x.Min()==1&&x.Max()==goals);
+                summary+=string.Format("\r\n\r\n{0}:1 · победа хозяев {1:P2}, любой победитель {2:P2}.\r\nВ КХЛ с любым победителем {3} из {4} ({5:P2}).",
+                    goals,forward,forward+reverse,count,scores.Length,(double)count/scores.Length);
+            }
+            MessageBox.Show(this,summary+"\r\n\r\nПрогноз использует распределение Пуассона. В матче по периодам также действуют удаления и возможна замена вратаря.","Счета и результативность КХЛ");
         }
         void OpenClubPlans()
         {
             using(var dialog=new Form{Text="Составы и планы клубов",ClientSize=new Size(720,405),StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)}){
-                var list=new ListView{Dock=DockStyle.Fill};SetupTable(list);
+                var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Клуб",150);list.Columns.Add("Позиция",150);list.Columns.Add("В клубе",85);
                 list.Columns.Add("Мест в заявке",130);list.Columns.Add("Резерв",85);
                 for(int team=0;team<2;team++){
@@ -98,7 +129,7 @@ namespace HockeyOffice
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=44,Padding=new Padding(4)};
                 var filter=Choice(new[]{"Очные встречи","Все встречи","СКА","Северсталь"});bar.Controls.Add(filter);
                 var summary=new Label{AutoSize=true,Padding=new Padding(5)};bar.Controls.Add(summary);
-                var table=new ListView{Dock=DockStyle.Fill};SetupTable(table);
+                var table=new SortableTable{Dock=DockStyle.Fill};SetupTable(table);
                 string[] names={"Дата","Хозяева","Гости","За 60 мин","Итог","БК","П1 / Х / П2"};
                 int[] widths={100,145,145,80,85,90,150};
                 for(int i=0;i<names.Length;i++)table.Columns.Add(names[i],widths[i]);

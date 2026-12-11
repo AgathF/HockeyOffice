@@ -31,7 +31,7 @@ namespace HockeyOffice
             var name=new TextBox{Width=180};var bar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=48,Padding=new Padding(6)};
             bar.Controls.Add(filter);bar.Controls.Add(new Label{Text="Поиск по имени",AutoSize=true});bar.Controls.Add(name);
             var stats=new Label{Dock=DockStyle.Bottom,Height=62,Padding=new Padding(6)};
-            var list=new ListView{View=View.Details,Dock=DockStyle.Fill,FullRowSelect=true};
+            var list=new SortableTable{View=View.Details,Dock=DockStyle.Fill,FullRowSelect=true};
             list.Columns.Add("Хоккеист",180);list.Columns.Add("Клуб",145);list.Columns.Add("Амплуа",105);
             list.Columns.Add("млн ₽/сезон",110);list.Columns.Add("Основание",275);
             Action render=()=>{

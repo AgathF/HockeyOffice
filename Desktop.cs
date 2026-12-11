@@ -15,18 +15,18 @@ namespace HockeyOffice
         readonly Color ink=Color.FromArgb(26,43,61), blue=Color.FromArgb(28,82,118);
         readonly ComboBox club=Choice(Hockey.Clubs), style=Choice(Hockey.Styles), role=Choice(Hockey.Roles);
         readonly NumericUpDown wage=Number(1,300), years=Number(1,4), fee=Number(0,300);
-        readonly ListView players=new ListView();
+        readonly ListView players=new SortableTable();
         readonly Label header=new Label(), finances=new Label(), card=new Label(), staff=new Label(), terms=new Label();
         readonly TextBox reply=new TextBox(), journal=new TextBox();
         readonly Button send=new Button();
-        readonly ListView roster=new ListView(), letters=new ListView();
+        readonly ListView roster=new SortableTable(), letters=new SortableTable();
         readonly ComboBox positionFilter=Choice(new[]{"Все амплуа","Нападающий","Защитник","Вратарь"});
         readonly Label rosterCard=new Label(), letterBody=new Label(), rosterNote=new Label();
         readonly ComboBox newsDay=new ComboBox { DropDownStyle=ComboBoxStyle.DropDownList };
         readonly TabPage inbox=new TabPage("Входящие клуба");
         readonly TabPage scouting=new TabPage("Скауты");
         readonly TabPage tactics=new TabPage("Звенья");
-        readonly ListView lines=new ListView();
+        readonly ListView lines=new SortableTable();
         readonly Label lineReply=new Label();
         readonly ComboBox response=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Visible=false};
         readonly ListBox specialists=new ListBox();
@@ -35,7 +35,7 @@ namespace HockeyOffice
         readonly TabPage recruiting=new TabPage("Интересы и отчёты");
         readonly ComboBox shortlistMode=Choice(new[]{"В интересах","Готовые отчёты"});
         readonly TextBox nameFilter=new TextBox();
-        readonly ListView shortlist=new ListView(), assignments=new ListView();
+        readonly ListView shortlist=new SortableTable(), assignments=new SortableTable();
         readonly Label shortlistNote=new Label(),activeTitle=new Label();
         readonly TextBox reportBody=new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BackColor=Color.White};
         Button interest,shortlistInterest,shortlistAssign,shortlistProfile;
@@ -74,7 +74,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.10"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.11"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -90,13 +90,15 @@ namespace HockeyOffice
             var squad=new TabPage("Мой состав"); var market=new TabPage("Рынок"); var coaches=new TabPage("Тренерский штаб"); var history=new TabPage("Лента дня");
             foreach(var tab in new[]{squad,market,inbox,history,coaches,scouting,recruiting,tactics,matchTab}) { tab.BackColor=Color.White; tabs.TabPages.Add(tab); }
             BuildMatchDesk();
-            var squadTitle=LabelAt(squad,"Мой состав",16,12,465,38); Title(squadTitle,16);
+            var squadTitle=LabelAt(squad,"Мой состав",16,12,260,38); Title(squadTitle,16);
             Place(squad,positionFilter,299,17,200,30);
             positionFilter.SelectedIndexChanged+=(s,e)=>{if(!refreshing && game!=null)RefreshAll(null);};
             roster.View=View.Details; roster.FullRowSelect=true; roster.HideSelection=false; roster.MultiSelect=false;
             roster.Columns.Add("Хоккеист",148); roster.Columns.Add("Амплуа",102); roster.Columns.Add("Ур.",43); roster.Columns.Add("Освоение",87); roster.Columns.Add("млн ₽",65);
             Place(squad,roster,16,60,485,360); Place(squad,rosterCard,520,62,454,290);
-            Place(squad,rosterNote,16,437,480,64);
+            Place(squad,rosterNote,16,425,480,51);
+            ActionAt(squad,"История и статистика",16,482,265,(s,e)=>OpenPlayerHistory(SelectedFrom(roster)));
+            roster.DoubleClick+=(s,e)=>OpenPlayerHistory(SelectedFrom(roster));
             ActionAt(squad,"Протокол контрольного матча",520,437,330,(s,e)=>OpenFriendlySheet());
             ActionAt(squad,"Выбрать скаута",520,376,215,(s,e)=>OpenScouts(tabs,SelectedFrom(roster)));
             ActionAt(squad,"Стили и условия",748,376,205,(s,e)=>OpenProfile(SelectedFrom(roster)));
@@ -253,6 +255,7 @@ namespace HockeyOffice
         }
         void OpenFriendlySheet()
         {
+            if(game.Games.Any(m=>m.Day==game.Day)){OpenMatch();return;}
             using(var dialog=new Form{Text="Контрольный матч · "+game.DateOf(game.Day),Font=canvas.Font,
                 ClientSize=new Size(520,365),MinimumSize=new Size(420,340),StartPosition=FormStartPosition.CenterParent})
             {
@@ -307,7 +310,7 @@ namespace HockeyOffice
         {
             if(p==null)return;
             using(var dialog=new Form{Text=p.Name+" · Характеристики",Font=canvas.Font,ClientSize=new Size(720,450),StartPosition=FormStartPosition.CenterParent}){
-                var table=new ListView{Dock=DockStyle.Fill};SetupTable(table);
+                var table=new SortableTable{Dock=DockStyle.Fill};SetupTable(table);
                 table.Columns.Add("Характеристика",235);table.Columns.Add("Сейчас",100);table.Columns.Add("Через 2 сезона",155);table.Columns.Add("Пик за 10 лет",162);
                 bool goalie=p.Position=="Вратарь";
                 string[] names=goalie?Hockey.GoalieSkills:Hockey.Skills;
@@ -336,7 +339,8 @@ namespace HockeyOffice
                     (player.Team==game.Club?"\r\n\r\n"+game.ObservationSummary(player)+
                         "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.":"")+
                     "\r\n\r\nФинансовые условия\r\n"+game.ReportTerms(player);
-                dialog.Controls.Add(body);body.Select(0,0);dialog.ShowDialog(this);
+                var historyButton=new Button{Text="История и статистика",Dock=DockStyle.Bottom,Height=36};
+                historyButton.Click+=(s,e)=>OpenPlayerHistory(player);dialog.Controls.Add(body);dialog.Controls.Add(historyButton);body.Select(0,0);dialog.ShowDialog(this);
             }
         }
         ScoutProfile CurrentScout {get{return specialists.SelectedItem as ScoutProfile;}}
@@ -515,7 +519,7 @@ namespace HockeyOffice
             staff.Text="Главный тренер: "+Hockey.Coaches[game.Club]+"\r\nТекущий стиль: "+Hockey.Styles[game.Style]+"\r\n\r\n"+
                 string.Join("\r\n",Hockey.Styles.Select((st,i)=>st+"   "+Hockey.CoachSkill(game.Club,i)+"/100   ·   "+Hockey.StyleDetails[i]).ToArray())+
                 "\r\n\r\nГибкость "+Hockey.CoachAdaptability[game.Club]+" · Общение с составом "+Hockey.CoachCommunication[game.Club]+
-                ". Гибкость влияет на согласие сменить стиль.";
+                ". Оценки стилей — предпочтения тренера. Общение и доверие состава влияют на исполнение тактики.";
             var selectedMessage=SelectedLetter; letters.BeginUpdate(); letters.Items.Clear();
             foreach(var m in game.Inbox.AsEnumerable().Reverse())
             {

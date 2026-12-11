@@ -42,7 +42,7 @@ namespace HockeyOffice
             game=next;activeSave=path;refreshing=true;club.SelectedIndex=game.Club;
             lastClub=lastDay=-1;refreshing=false;
             RefreshAll(null);Defaults();Details();
-            Text="Клубный офис 0.10 · "+SlotName(game);
+            Text="Клубный офис 0.11 · "+SlotName(game);
         }
         internal void StartCareer(int team,string name)
         {
@@ -73,7 +73,7 @@ namespace HockeyOffice
         {
             using(var dialog=new Form{Text="Карьеры и сохранения",ClientSize=new Size(780,438),MinimumSize=new Size(610,390),
                 StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)}){
-                var list=new ListView{Dock=DockStyle.Fill};SetupTable(list);
+                var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Название",260);list.Columns.Add("Клуб",130);list.Columns.Add("Игровая дата",115);list.Columns.Add("Тип",135);list.Columns.Add("Записано",114);
                 var current=new Label{Dock=DockStyle.Top,Height=40,Padding=new Padding(9)};
                 var bottom=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=102,Padding=new Padding(6)};
