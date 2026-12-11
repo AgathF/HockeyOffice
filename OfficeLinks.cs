@@ -1,0 +1,63 @@
+using System;
+using System.Linq;
+using System.Drawing;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    partial class Office
+    {
+        static string FoldName(string s){return s.ToLowerInvariant().Replace('ё','е');}
+        void PlaceLinkedText(Control parent,LinkLabel label,int x,int y,int w,int h){
+            var scroll=new Panel{AutoScroll=true};Place(parent,scroll,x,y,w,h);
+            label.AutoSize=true;label.UseMnemonic=false;label.LinkColor=blue;
+            label.MaximumSize=new Size(w-20,0);scroll.Controls.Add(label);
+            scroll.SizeChanged+=(s,e)=>label.MaximumSize=new Size(Math.Max(80,scroll.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-3),0);
+            label.LinkClicked+=(s,e)=>OpenEntity(label.FindForm(),e.Link.LinkData);
+        }
+        void SetLinkedText(LinkLabel label,string value,bool linkEntities=true){
+            label.Text=value;label.Links.Clear();
+            if(game==null || !linkEntities)return;
+            string text=FoldName(value);
+            var hits=new List<Tuple<int,int,object>>();
+            Action<string,object> add=(name,target)=>{
+                string key=FoldName(name);
+                for(int at=0;(at=text.IndexOf(key,at,StringComparison.Ordinal))>=0;at+=key.Length){
+                    int end=at+key.Length;
+                    if((at==0||!char.IsLetterOrDigit(text[at-1]))&&(end==text.Length||!char.IsLetterOrDigit(text[end])))
+                        hits.Add(Tuple.Create(at,key.Length,target));
+                }
+            };
+            foreach(var p in game.Players)add(p.Name,p);
+            foreach(int club in Hockey.Teams)add(Hockey.Clubs[club],club);
+            add("Северстали",Array.IndexOf(Hockey.Clubs,"Северсталь"));
+            int cursor=0;
+            foreach(var hit in hits.OrderBy(h=>h.Item1).ThenByDescending(h=>h.Item2)){
+                if(hit.Item1<cursor)continue;
+                label.Links.Add(hit.Item1,hit.Item2,hit.Item3);cursor=hit.Item1+hit.Item2;
+            }
+        }
+        void OpenEntity(Form owner,object target){
+            var p=target as Player;
+            if(p!=null)OpenProfile(p,owner);else if(target is int && (int)target>=0)OpenClub((int)target,owner);
+        }
+        void OpenClub(int clubId,Form owner){
+            using(var f=new Form{Text=Hockey.Clubs[clubId]+" · клуб",ClientSize=new Size(680,460),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+                var rosterList=new SortableTable{Dock=DockStyle.Fill};SetupTable(rosterList);
+                rosterList.Columns.Add("Хоккеист",215);rosterList.Columns.Add("Амплуа",130);rosterList.Columns.Add("Уровень",80);rosterList.Columns.Add("Оклад, млн ₽",115);
+                foreach(var p in game.Players.Where(p=>p.Team==clubId).OrderByDescending(p=>p.Overall))
+                    rosterList.Items.Add(new ListViewItem(new[]{p.Name,p.Position,p.Overall.ToString(),p.Wage.ToString()}){Tag=p});
+                var profile=new Button{Text="Карточка выбранного игрока",Dock=DockStyle.Bottom,Height=34};
+                profile.Click+=(s,e)=>OpenProfile(SelectedFrom(rosterList),f);f.Controls.Add(profile);
+                var table=game.Standings();
+                var record=table.Single(r=>r.Club==clubId);
+                var header=new Label{Dock=DockStyle.Top,Height=78,Padding=new Padding(8),Text=
+                    Hockey.Clubs[clubId]+"   ·   "+game.HeadName(clubId)+"   ·   "+Hockey.Styles[game.SystemFor(clubId)]+"\r\n"+
+                    "Матчи "+record.Played+"   ·   очки "+record.Points+"   ·   шайбы "+record.For+"–"+record.Against+"\r\n"+
+                    "Платёжная ведомость "+game.Payroll(clubId)+" млн ₽   ·   под потолком "+(950-game.Payroll(clubId))+" млн ₽"};
+                f.Controls.Add(rosterList);f.Controls.Add(header);f.ShowDialog(owner);
+            }
+        }
+    }
+}
