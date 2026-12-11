@@ -36,7 +36,7 @@ namespace HockeyOffice
         }
         public static void Prepare(Career c)
         {
-            if(c.FullLeague){c.ReviewStartingDefence();return;}
+            if(c.FullLeague){c.ReviewStartingSkills();return;}
             bool original=c.ExpandedLeague;
             Array.Resize(ref c.OtherPayroll,Hockey.Clubs.Length);
             Array.Resize(ref c.Cash,Hockey.Clubs.Length);
@@ -65,7 +65,7 @@ namespace HockeyOffice
                 c.OtherPayroll[team]=Math.Max(0,525-roster.Sum(p=>p.Wage));
             }
             c.ExpandedLeague=true;c.FullLeague=true;
-            c.ReviewStartingDefence();
+            c.ReviewStartingSkills();
         }
     }
     public partial class Career

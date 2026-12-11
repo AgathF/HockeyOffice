@@ -31,12 +31,15 @@ namespace HockeyOffice
             if(player==null){Possession(-1);return -1;}Carrier=player.Id;
             if(random.NextDouble()<(Systems[side]==0?.80:.68) && group.Length>1){
                 PassAttempts[side]++;
-                double accuracy=Math.Min(.95,.70+.002*(player.PassSkill-50)+(box==side?-.08:box>=0?.035:0));
+                double accuracy=PassAccuracy(player.PassSkill,UseShotMatchups?active[1-side].Average(p=>p.LaneReading):78,box,side);
                 if(random.NextDouble()>=accuracy){Possession(random.Next(3)==0?-1:1-side);return -1;}
                 CompletedPasses[side]++;var target=Pick(random,group.Where(p=>p!=player).ToArray(),p=>p.ShotSkill);
                 SecondPass=LastPass;LastPass=player.Id;Carrier=target.Id;
             }else if(random.NextDouble()<.23){Possession(1-side);return -1;}
             return side;
+        }
+        static double PassAccuracy(double passing,double laneReading,int box,int side){
+            return Math.Min(.95,.70+.002*(passing-50)-.0018*(laneReading-78)+(box==side?-.08:box>=0?.035:0));
         }
         internal void BalanceShotOpportunities()
         {
@@ -46,9 +49,12 @@ namespace HockeyOffice
             double[] shot=new double[2],loose=new double[2],turn=new double[2];
             for(int side=0;side<2;side++){
                 var skaters=Squad.Where(p=>p.Side==side&&!p.Goalie).ToArray();
+                if(UseShotMatchups)
+                    FinishingReference[side]=skaters.Sum(p=>p.ShotSkill*(.7*p.Release+.3*p.PuckControl))/skaters.Sum(p=>p.ShotSkill);
                 double passSkill=skaters.Average(p=>p.PassSkill);
                 double pass=Systems[side]==0?.80:.68;
-                double miss=pass*(1-Math.Min(.95,.70+.002*(passSkill-50)));
+                double reading=UseShotMatchups?Squad.Where(p=>p.Side!=side&&!p.Goalie).Average(p=>p.LaneReading):78;
+                double miss=pass*(1-PassAccuracy(passSkill,reading,-1,side));
                 double giveaway=(1-pass)*.23;
                 shot[side]=(1-miss-giveaway)*.117;
                 double conversion=Rates[side]/28.8;

@@ -43,7 +43,7 @@ namespace HockeyOffice
         Button interest,shortlistInterest,shortlistAssign,shortlistProfile;
         readonly Label scoutDetails=new Label(),taskDetails=new Label(),scoutReply=new Label();
         Button hire,assign;
-        Button answer;
+        Button answer,decline;
         int lastClub=-1, lastDay=-1;
         readonly Panel viewport=new Panel{Dock=DockStyle.Fill,AutoScroll=true};
         readonly Panel canvas=new Panel();
@@ -76,7 +76,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.20"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.21"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -138,10 +138,15 @@ namespace HockeyOffice
             letters.View=View.Details; letters.FullRowSelect=true; letters.HideSelection=false; letters.MultiSelect=false;
             letters.Columns.Add("Дата",65); letters.Columns.Add("Отправитель",183); letters.Columns.Add("Тема",183); letters.Columns.Add("Статус",100);
             Place(inbox,letters,15,20,546,436); PlaceLinkedText(inbox,letterBody,568,24,408,265); LinkSenderRows();
-            answer=ActionAt(inbox,"Принять к сведению",580,344,215,(s,e)=>{
+            answer=ActionAt(inbox,"Принять к сведению",580,344,202,(s,e)=>{
                 var msg=SelectedLetter;
-                if(msg!=null) Change(()=>game.Respond(msg,response.Visible?response.Text:AnswerFor(msg)));
+                if(msg!=null) Change(()=>game.Respond(msg,msg.Subject=="Предложение обмена"?"Принять обмен":response.Visible?response.Text:AnswerFor(msg)));
             });
+            decline=ActionAt(inbox,"Отказаться",794,344,155,(s,e)=>{
+                var msg=SelectedLetter;
+                if(msg!=null && msg.Subject=="Предложение обмена")Change(()=>game.Respond(msg,"Отказаться"));
+            });
+            decline.Visible=false;
             Place(inbox,response,580,302,370,30);
             Title(LabelAt(tactics,"Решение главного тренера",16,12,650,40),16);
             SetupTable(lines);lines.Columns.Add("Место",120);lines.Columns.Add("Хоккеист",186);lines.Columns.Add("Амплуа",115);lines.Columns.Add("Освоение",95);lines.Columns.Add("Задача",135);
@@ -322,6 +327,11 @@ namespace HockeyOffice
                     if(table.Groups[groups[i]]==null)table.Groups.Add(groups[i],groups[i]);
                     table.Items.Add(new ListViewItem(new[]{names[i],game.Skill(p,i),game.SkillOutlook(p,i,false),game.SkillOutlook(p,i,true)},table.Groups[groups[i]]));
                 }
+                if(!goalie){
+                    var situational=table.Groups.Add("situational","Игровые действия · расчётная оценка");
+                    table.Items.Add(new ListViewItem(new[]{"Чтение линии передачи",game.VisibleAttribute(p,(int)Math.Round(SeasonReview.LaneReading(p))),"—","—"},situational));
+                    table.Items.Add(new ListViewItem(new[]{"Бросок от синей",game.VisibleAttribute(p,(int)Math.Round(.8*p.Attributes[1]+.2*p.Attributes[3])),"—","—"},situational));
+                }
                 var mental=table.Groups.Add("mental","Характер и общение");
                 int[] traits={p.Leadership,p.Discipline,p.Teamwork,p.FightTendency};
                 string[] labels={"Лидерство","Дисциплина","Поддержка партнёров","Склонность к дракам"};
@@ -336,7 +346,7 @@ namespace HockeyOffice
                 Size=new Size(Math.Min(Width,790),Math.Min(Height,550)),StartPosition=FormStartPosition.CenterParent})
             {
                 var body=new TextBox{ReadOnly=true,Multiline=true,Dock=DockStyle.Fill,ScrollBars=ScrollBars.Vertical,BackColor=Color.White};
-                  var review=DefenceReview.Reviewed.FirstOrDefault(r=>r.Id==player.Id);
+                  var review=SeasonReview.For(player.Id);
                   body.Text=CardText(player)+"\r\n"+(player.Position=="Вратарь"?"":"Отбор (55% силовая борьба, 45% оборона) "+string.Join("–",game.FilterBand(player,"Отбор"))+"\r\n")+
                       (player.Id.StartsWith("sim")?"Исходные навыки рассчитаны по игровому окладу с индивидуальным разбросом. Сезонная статистика уточняет часть характеристик при наличии данных.\r\n":"")+
                       (review==null?"":review.Note()+"\r\n")+"\r\n"+
@@ -441,14 +451,16 @@ namespace HockeyOffice
             var m=SelectedLetter;
             if(answer==null)return;
             answer.Enabled=m!=null && string.IsNullOrEmpty(m.Resolution);
-            bool choice=m!=null && answer.Enabled && (m.Subject=="Обещанная роль" || m.Subject=="Предложение обмена");
+            bool trade=m!=null && answer.Enabled && m.Subject=="Предложение обмена";
+            decline.Visible=trade;
+            bool choice=m!=null && answer.Enabled && m.Subject=="Обещанная роль";
             response.Visible=choice;
             if(choice){
                 response.Items.Clear();
-                response.Items.AddRange(m.Subject=="Предложение обмена"?new[]{"Отказаться","Принять обмен"}:new[]{"Обсудить с тренером","Поддержать выбор тренера"});
+                response.Items.AddRange(new[]{"Обсудить с тренером","Поддержать выбор тренера"});
                 response.SelectedIndex=0;
             }
-            answer.Text=choice?"Ответить":m==null?"Принять к сведению":AnswerFor(m);
+            answer.Text=trade?"Принять обмен":choice?"Ответить":m==null?"Принять к сведению":AnswerFor(m);
             SetLinkedText(letterBody,m==null?"Нет выбранного обращения.":m.Sender+"\r\n"+m.Subject+"\r\n\r\n"+m.Body+
                 (string.IsNullOrEmpty(m.Resolution)?"":"\r\n\r\nВаш ответ: "+m.Resolution));
         }

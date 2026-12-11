@@ -88,7 +88,7 @@ namespace HockeyOffice
                 var archiveGames=new[]{match}.Concat(game.Games.Where(g=>!test&&g!=match).OrderByDescending(g=>g.Day)).ToList();
                 foreach(var g in archiveGames)archive.Items.Add(game.DateOf(g.Day)+" · "+Hockey.Clubs[g.Home]+" — "+Hockey.Clubs[g.Visitors]);
                 archive.SelectedIndex=0;
-                var view=Choice(new[]{"События","Смены хозяев","Смены гостей"});
+                var view=Choice(new[]{"События","Смены хозяев","Смены гостей","Броски по зонам"});
                 var repeat=new Button{Text="Сыграть ещё раз",AutoSize=true,Visible=test};
                 var toEnd=new Button{Text="До конца матча",AutoSize=true,Visible=test};
                 bar.Controls.AddRange(new Control[]{next,finish,speed,archive,view,toEnd,repeat});
@@ -100,7 +100,7 @@ namespace HockeyOffice
                         g.Squad.Where(p=>p.Side==0).Sum(p=>p.Shots),g.Squad.Where(p=>p.Side==1).Sum(p=>p.Shots),
                         g.Penalties[0],g.Penalties[1],g.PowerGoals[0],g.PowerGoals[1],g.ShortGoals[0],g.ShortGoals[1])+g.LiveNumbers();
                     rink.ShowShift(g);
-                    string log=view.SelectedIndex>0?BenchReport.Text(g,view.SelectedIndex-1):
+                    string log=view.SelectedIndex==3?string.Join("\r\n",g.ShotDetails()):view.SelectedIndex>0?BenchReport.Text(g,view.SelectedIndex-1):
                         g.Events.Count==0?"Стартовые вратари: "+string.Join(" и ",g.Squad.Where(p=>p.Goalie&&p.Played).Select(p=>p.Name))+"\r\nВыберите скорость и запустите первый период.":string.Join("\r\n",g.Events);
                     if(log!=events.Text){events.Text=log;events.SelectionStart=view.SelectedIndex==0?events.TextLength:0;events.ScrollToCaret();}
                     next.Text=timer.Enabled?"Пауза":g.Period==3?"Матч завершён":g.ClockSeconds%1200==0?"Сыграть период "+(g.Period+1):"Продолжить период";

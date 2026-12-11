@@ -126,13 +126,18 @@ namespace HockeyOffice
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
                 Payroll(Club)+incoming.Wage-outgoing.Wage<=950 && Payroll(incoming.Team)+outgoing.Wage-incoming.Wage<=950;
         }
+        double TradeValue(Player p,int observer)
+        {
+            return .70*p.Overall+.30*Hockey.Fit(p.Position,ClubStyle(observer),p.Attributes)
+                +SeasonReview.ScoringPremium(p.Id)-.025*p.Wage;
+        }
         public List<Talk> SwapTalks=new List<Talk>();
         public string ProposeSwap(Player wanted,Player offered,int compensation)
         {
             int seller=wanted==null?-1:wanted.Team;
             if(!CanSwap(wanted,offered))return "Проверьте клубы игроков и остаток под потолком у обеих сторон.";
             if(compensation<0 || compensation>Cash[Club])return "Компенсация превышает доступные средства.";
-            double loss=RecruitmentValue(wanted,seller)-RecruitmentValue(offered,seller);
+            double loss=TradeValue(wanted,seller)-TradeValue(offered,seller);
             if(wanted.Position!=offered.Position && Players.Count(x=>x.Team==seller && x.Position==wanted.Position)<=1)
                 return "Отказ: при таком обмене у клуба не останется игрока этой позиции.";
             int required=(int)Math.Ceiling(Math.Max(0,loss)*(seller==0?4:3));
@@ -160,11 +165,16 @@ namespace HockeyOffice
                 m.Resolution="Срок предложения истёк";
             foreach(int buyer in Hockey.Teams.Where(t=>t!=Club))
             if(Day%14==10){
-                var offers=from wanted in Players where wanted.Team==Club
-                           from give in Players where give.Team==buyer && CanSwap(give,wanted) && give.Position==wanted.Position
-                           let gain=RecruitmentValue(wanted,buyer)-RecruitmentValue(give,buyer)
-                           where gain>0 && !Inbox.Any(x=>x.Subject=="Предложение обмена" && x.PlayerId==wanted.Id && x.OfferedId==give.Id && Day-x.Day<30)
-                           orderby gain descending select new{wanted,give};
+                var candidates=Players.Where(p=>p.Team==Club || p.Team==buyer).ToArray();
+                var own=candidates.ToDictionary(p=>p,p=>TradeValue(p,buyer));
+                var other=candidates.ToDictionary(p=>p,p=>TradeValue(p,Club));
+                var offers=from wanted in candidates where wanted.Team==Club
+                           from give in candidates where give.Team==buyer && give.Position==wanted.Position
+                           let gain=own[wanted]-own[give]
+                           let partnerGain=other[give]-other[wanted]
+                           where gain>0 && partnerGain>=-2 && CanSwap(give,wanted)
+                              && !Inbox.Any(x=>x.Subject=="Предложение обмена" && x.PlayerId==wanted.Id && x.OfferedId==give.Id && Day-x.Day<30)
+                           orderby gain+Math.Min(0,partnerGain) descending select new{wanted,give};
                 var offer=offers.FirstOrDefault();
                 if(offer!=null){
                     Receive(Hockey.Clubs[buyer],"Предложение обмена","Предлагаем "+offer.give.Name+" ("+offer.give.Wage+" млн ₽/год) в обмен на "+offer.wanted.Name+

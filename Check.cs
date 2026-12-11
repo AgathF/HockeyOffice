@@ -46,6 +46,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
+            CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
@@ -141,7 +142,8 @@ namespace HockeyOffice
                 bool cardRead=false;
                 form.BeginInvoke(new Action(()=>{
                     var dialog=form.OwnedForms.Single();var table=dialog.Controls.OfType<ListView>().Single();
-                    cardRead=table.Items.Count==10 && table.Columns.Count==4 && table.Groups.Count>=4;
+                    cardRead=table.Items.Count==12 && table.Items.Cast<ListViewItem>().Any(item=>item.Text=="Чтение линии передачи")
+                        && table.Columns.Count==4 && table.Groups.Count>=4;
                     dialog.Close();
                 }));
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Характеристики").PerformClick();
@@ -217,7 +219,7 @@ namespace HockeyOffice
                 tabs.SelectedIndex=2; Application.DoEvents();
                 var messages=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 var welcome=messages.Items.Cast<ListViewItem>().Single(item=>((ClubMessage)item.Tag).Subject=="После подписания");
-                welcome.Selected=true; tabs.SelectedTab.Controls.OfType<Button>().Single().PerformClick();
+                welcome.Selected=true; tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Visible).PerformClick();
                 var saved=Saves.Read(slot(0));
                 Expect(saved.Inbox.Single(m=>m.Subject=="После подписания").Resolution=="Подтверждаю роль","private response persisted");
                 tabs.SelectedIndex=3; Application.DoEvents();

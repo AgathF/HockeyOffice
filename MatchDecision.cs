@@ -54,12 +54,13 @@ namespace HockeyOffice
                     if(shooter==null)continue;
                     shooter.Shots++;
                     var goalie=keepers[1-sideOnPuck];
-                    if(rng.NextDouble()<Math.Min(.60,Rates[sideOnPuck]/20)){
+                    string location;
+                    if(ResolveShot(rng,t+5,sideOnPuck,shooter,goalie,Math.Min(.60,Rates[sideOnPuck]/20),out location,units[1-sideOnPuck])){
                         shooter.Goals++;goalie.Against++;Score[sideOnPuck]++;
                         var helpers=CreditPasses(units[sideOnPuck],shooter);
                         if(box==1-sideOnPuck){PowerGoals[sideOnPuck]++;InBox=null;}
                         if(box==sideOnPuck)ShortGoals[sideOnPuck]++;
-                        Event(t+5,Club(sideOnPuck)+" · решающая шайба · "+shooter.Name+(helpers.Length>0?" ("+helpers+")":""));
+                        Event(t+5,Club(sideOnPuck)+" · решающая шайба · "+shooter.Name+(helpers.Length>0?" ("+helpers+")":"")+location);
                     }else{goalie.Saves++;Possession(-1);}
                 }
                 if(Score[0]==Score[1])ResolveShootout(skaters,keepers);

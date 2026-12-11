@@ -53,7 +53,8 @@ namespace HockeyOffice
                 choose.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;
                 var period=new Button{Text="Смотреть период",AutoSize=true};
                 var quick=new Button{Text="Быстрый результат",AutoSize=true};
-                actions.Controls.AddRange(new Control[]{choose,period,quick});
+                var shotView=new CheckBox{AutoSize=true,Text="Броски по зонам"};
+                actions.Controls.AddRange(new Control[]{choose,period,quick,shotView});
                 f.Controls.Add(panel);f.Controls.Add(stats);f.Controls.Add(heading);f.Controls.Add(actions);
                 string forecast=MatchForecast(match);
                 Action render=()=>{
@@ -61,11 +62,12 @@ namespace HockeyOffice
                     heading.Text=Hockey.Clubs[match.Home]+"   "+match.Score[0]+" : "+match.Score[1]+"   "+Hockey.Clubs[match.Visitors]+
                         "     ·     "+(finished?match.Outcome():MatchPlayer.Clock(match.ClockSeconds))+"\r\n"+forecast;
                     stats.Text=MatchFigures(match);ice.ShowShift(match);
-                    body.Text=match.ClockSeconds==0?MatchLineup(match):string.Join("\r\n",match.Events);
+                    body.Text=shotView.Checked?string.Join("\r\n",match.ShotDetails()):match.ClockSeconds==0?MatchLineup(match):string.Join("\r\n",match.Events);
                     if(match.ClockSeconds>0){body.SelectionStart=body.TextLength;body.ScrollToCaret();}
                     choose.Enabled=match.ClockSeconds==0&&!timer.Enabled;
                     period.Enabled=!finished&&!timer.Enabled;quick.Text=finished?"В клуб":"Быстрый результат";
                 };
+                shotView.CheckedChanged+=(s,e)=>render();
                 choose.SelectedIndexChanged+=(s,e)=>{
                     match=lineup(choose.SelectedIndex==0?null:keepers[choose.SelectedIndex-1].Id);forecast=MatchForecast(match);render();
                 };

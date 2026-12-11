@@ -82,7 +82,7 @@ namespace HockeyOffice
                     if(m==null)return;
                     using(var sheet=new Form{Text=game.DateOf(m.Day)+" · "+Hockey.Clubs[m.Home]+" — "+Hockey.Clubs[m.Visitors],Size=new Size(780,570),Font=Font,StartPosition=FormStartPosition.CenterParent}){
                         var lines=new List<string>{Career.StageName(m.Stage)+" · "+m.Score[0]+":"+m.Score[1]+" · "+m.Outcome()};
-                        if(!m.Forfeit){lines.Add(MatchForecast(m));lines.Add(MatchFigures(m));}
+                        if(!m.Forfeit){lines.Add(MatchForecast(m));lines.Add(MatchFigures(m));lines.AddRange(m.ShotDetails());}
                         foreach(int side in new[]{0,1}){
                             lines.Add("");lines.Add(Hockey.Clubs[m.TeamAt(side)]);
                             foreach(var player in m.Squad.Where(p=>p.Side==side&&p.Played).OrderByDescending(p=>p.IceSeconds))
