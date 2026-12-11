@@ -1,6 +1,12 @@
-# Клубный офис · версия 0.24
+﻿# Клубный офис · версия 0.25
 
 Распакуйте архив целиком и запустите HockeyOffice.exe. Папка Portraits содержит портреты для просмотра без интернета.
+
+## Изменения 0.25
+
+В «Тренерском штабе» откройте «Досье тренера». На рынке досье доступно при выборе реального главного тренера. Для всех 22 специалистов приведены тренерский опыт, результат или достижение, эпизод работы и ссылки на материалы, доступные к старту 1 августа 2026 года. В карточке показаны победы и игры за отрезок тренера там, где удалось подтвердить цифры.
+
+Четыре оценки систем определяют стартовую тактику и качество исполнения в матче. Гибкость учитывается при просьбе сменить стиль, готовность к кадровому диалогу — при просьбе поднять хоккеиста в звене. Для молодых (до 22 лет), ветеранов (от 32 лет) и звёзд (общий рейтинг от 86) профиль меняет выбор между близкими кандидатами, накопление тренировочного прогресса и потери настроения после матча. При пересечении групп берётся среднее. Баллы — игровые оценки по открытым материалам, 75 — базовое значение. Нанятый тренер приносит свой профиль в новый клуб.
 
 ## Изменения 0.24
 
@@ -382,7 +388,7 @@ Hockey.cs содержит игровое ядро и сохранения. Desk
 ```powershell
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $sources = (Get-ChildItem *.cs | Where-Object { $_.Name -notlike '*Check.cs' }).Name
-$resources = 'Calendar.csv LeaguePlayers.csv LeagueClubs.csv PlayerEvidence.csv SeasonReview.csv ScoringLeaders.csv TeamCalibration.csv LeagueScores_2026-12-06.csv MatchSheets.csv Matches_2026-27.csv MarketLines.csv MarketValidation.csv ArchivePlayers.csv GoalieHistory.csv CupWinners.csv PreviousRegular.csv' -split ' ' | ForEach-Object { '/resource:' + $_ }
+$resources = 'Calendar.csv LeaguePlayers.csv LeagueClubs.csv PlayerEvidence.csv SeasonReview.csv ScoringLeaders.csv TeamCalibration.csv LeagueScores_2026-12-06.csv MatchSheets.csv Matches_2026-27.csv MarketLines.csv MarketValidation.csv ArchivePlayers.csv GoalieHistory.csv CupWinners.csv PreviousRegular.csv CoachEvidence.csv' -split ' ' | ForEach-Object { '/resource:' + $_ }
 & $compiler /nologo /codepage:65001 /target:winexe /main:HockeyOffice.Program /win32manifest:HockeyOffice.manifest /out:HockeyOffice.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll @sources @resources
 ```
 

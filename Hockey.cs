@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -10,9 +10,9 @@ namespace HockeyOffice
     {
         public static readonly string[] Clubs = LeagueData.Teams.Select(r=>r[0]).ToArray();
         public static readonly string[] Coaches = LeagueData.Teams.Select(r=>r[1]).ToArray();
-        public static readonly int[] CoachAdaptability = LeagueData.Extend(new[]{65,82,72,76},73);
-        public static readonly int[] CoachCommunication = LeagueData.Extend(new[]{84,78,80,77},78);
-        public static readonly int[] StartingStyle=LeagueData.Teams.Select((r,i)=>i<4?new[]{0,1,3,2}[i]:i%4).ToArray();
+        public static readonly int[] CoachAdaptability = Coaches.Select(name=>CoachCard.Find(name).Flex).ToArray();
+        public static readonly int[] CoachCommunication = Coaches.Select(name=>CoachCard.Find(name).Communication).ToArray();
+        public static readonly int[] StartingStyle=Coaches.Select(name=>CoachCard.Find(name).Preferred).ToArray();
         public static IEnumerable<int> Teams {get{return Enumerable.Range(0,Clubs.Length);}}
         public static int DefaultOpponent(int team){return team==0?1:0;}
         public static readonly string[] Styles = { "Контроль шайбы", "Быстрый переход", "Высокий форчек", "Средняя зона" };
@@ -42,8 +42,7 @@ namespace HockeyOffice
         }
         public static int CoachSkill(int club, int style)
         {
-            // Design values used to try the mechanic. They are not scouting reports.
-            return (club == 0 ? new[]{92,84,70,62} : new[]{89,86,80,66})[style];
+            return CoachCard.Find(Coaches[club]).Styles[style];
         }
     }
 

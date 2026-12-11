@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -20,6 +20,7 @@ namespace HockeyOffice
                 int skill=role==0?Hockey.CoachCommunication[team]:team<4?OpeningSkills[team,role-1]:78;
                 var specialist=new StaffCandidate(role==0?Hockey.Coaches[team]:team<4?Assistants[team,role-1]:StaffCandidate.Roles[role]+" · "+Hockey.Clubs[team],role,skill,
                     role==0?16:4+(skill-75)/3,team==0||team==3?0:1);
+                if(role==0)specialist.Profile=Hockey.StartingStyle[team]==0?0:1;
                 specialist.Native=team;return specialist;
             }))).ToArray();
         internal void PrepareStaffMarket()

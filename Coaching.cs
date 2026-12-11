@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -64,10 +64,10 @@ namespace HockeyOffice
             int found=0;
             for(int i=Games.Count-1;i>=0 && found<3;i--){var m=Games[i];if(m.Period==3 && m.Day<Day && (m.Home==team||m.Visitors==team)){found++;yield return m;}}
         }
-        double SelectionBase(Player p,int team,int style)
+        double SelectionBase(Player p,int team,int style,CoachCard coach)
         {
             double preferred=team==Club && p.Id==CoachPick && Day<CoachPickUntil?10:0;
-            return .50*CoachScore(p,team,style)+.055*(p.Morale-50)+RecentSelection(p,team)+preferred+70*(p.Efficiency()-1);
+            return .50*CoachScore(p,team,style)+.055*(p.Morale-50)+RecentSelection(p,team)+preferred+.08*GroupEffect(coach,p,Date.Year)+70*(p.Efficiency()-1);
         }
         Player[] RankUnit(int team,string position,int style,int count)
         {
@@ -76,7 +76,8 @@ namespace HockeyOffice
         Player[] ProjectUnit(int team,string position,int style,int count,IEnumerable<Player> candidates)
         {
             var pool=candidates.ToList();
-            var baseScore=pool.ToDictionary(p=>p,p=>SelectionBase(p,team,style));
+            var coach=HeadCard(team);
+            var baseScore=pool.ToDictionary(p=>p,p=>SelectionBase(p,team,style,coach));
             if(position=="Вратарь"){
                 var recent=Games.Where(m=>m.Period==3 && m.BenchVersion>0 && m.Day==Day-1)
                     .SelectMany(m=>m.Squad).Where(x=>x.Goalie && x.IceSeconds>=2400).Select(x=>x.Id).ToList();
@@ -132,7 +133,7 @@ namespace HockeyOffice
                 double change=Math.Sign(difference)*3+Math.Min(2,sk.Goals+sk.Assists);
                 if(sk.Goalie && sk.Against>=4)change-=2;
                 if(!sk.Goalie && p.Role==Hockey.Roles[2] && sk.IceSeconds<900)change-=2;
-                if(change<0)change*=MoraleLossFactor(team);
+                if(change<0)change*=MoraleLossFactor(team)*(1-.009*GroupEffect(HeadCard(team),p,Date.Year));
                 p.Morale=Math.Max(0,Math.Min(100,p.Morale+change));
             }
         }

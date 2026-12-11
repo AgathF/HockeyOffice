@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -50,7 +50,14 @@ namespace HockeyOffice
             double gap=peers.Count==0?8:Math.Max(0,CoachScore(p,p.Team,style)-peers.Max(x=>CoachScore(x,p.Team,style)));
             return (int)Math.Ceiling(gap*(p.Team==0?4:3));
         }
-        int ClubStyle(int team) {return team==Club?Style:Hockey.StartingStyle[team];}
+        int ClubStyle(int team)
+        {
+            if(team==Club)return Style;
+            var h=Head(team);
+            if(h==null)return StaffMarketReady?3:Hockey.StartingStyle[team];
+            var card=CoachCard.Find(h.Name);
+            return card==null?(h.Profile==0?0:1):card.Preferred;
+        }
         public IEnumerable<Player> DepthChart(string position)
         {
             return Unit(Club,position,Style,int.MaxValue);
@@ -64,7 +71,7 @@ namespace HockeyOffice
             if(Day-LastLineRequest<7)return "Следующий разговор о звеньях возможен "+DateOf(LastLineRequest+7)+".";
             LastLineRequest=Day;
             double gap=CoachScore(first,Club,Style)-CoachScore(p,Club,Style);
-            if(gap>HeadFlex(Club)/12.0)
+            if(gap>3.5+(HeadDialogue(Club)-50)*.11)
                 return "Тренер отказал: конкурент сильнее подходит под текущую систему.";
             CoachPick=p.Id;CoachPickUntil=Day+7;
             return "Тренер согласился поднять "+p.Name+" в порядке выбора до "+DateOf(CoachPickUntil)+".";

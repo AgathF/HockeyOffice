@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -76,7 +76,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.24"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.25"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -123,8 +123,9 @@ namespace HockeyOffice
             });
             players.View=View.Details; players.FullRowSelect=true; players.MultiSelect=false; players.HideSelection=false;
             BuildMarket(market,tabs);
-            var coachTitle=LabelAt(coaches,"Работа со штабом",22,23,720,44); Title(coachTitle,17);
+            var coachTitle=LabelAt(coaches,"Работа со штабом",22,23,470,44); Title(coachTitle,17);
             ActionAt(coaches,"Обсудить кандидата",745,25,229,(s,e)=>ConsultHead());
+            ActionAt(coaches,"Досье тренера",540,25,190,(s,e)=>OpenCoachCard(game.HeadCard(game.Club)));
             Place(coaches,staff,23,81,925,225); Place(coaches,style,23,320,205,30);
             ActionAt(coaches,"Обсудить смену стиля",247,316,238,(s,e)=>{string result=Change(()=>game.AskStyle(style.SelectedIndex)); MessageBox.Show(this,result,"Ответ тренера");});
             ActionAt(coaches,"Встреча с психологом",530,316,245,(s,e)=>OpenPsychologist());
@@ -534,7 +535,9 @@ namespace HockeyOffice
             staff.Text="Главный тренер: "+game.HeadName(game.Club)+"\r\nТекущий стиль: "+Hockey.Styles[game.Style]+"\r\n\r\n"+
                 string.Join("\r\n",Hockey.Styles.Select((st,i)=>st+"   "+game.HeadStyle(game.Club,i)+"/100   ·   "+Hockey.StyleDetails[i]).ToArray())+
                 "\r\n\r\nГибкость "+game.HeadFlex(game.Club)+" · Общение с составом "+game.HeadCommunication(game.Club)+
-                ". Оценки стилей — предпочтения тренера. Общение и доверие состава влияют на исполнение тактики.";
+                 ". Общение и доверие состава влияют на исполнение тактики."; 
+            var headCard=game.HeadCard(game.Club);
+            if(headCard!=null)staff.Text+="\r\n"+headCard.Groups;
             var coaches=game.Staff[game.Club];
             staffRoles.Text=string.Format("Большинство   {0}/100  ·  две бригады для розыгрыша и завершения.\r\nМеньшинство   {1}/100  ·  две четвёрки для отбора и защиты ворот.\r\nТренер вратарей   {2}/100  ·  подготовка стартового и сменщика.\r\nПсихолог   {3}/100  ·  смягчает падение настроения от поражений и усталости, помогает восстановиться.\r\nПрофили специалистов и оценки — игровые.",coaches.PowerPlay,coaches.PenaltyKill,coaches.Goalkeeping,coaches.Psychology);
             var hires=game.StaffDeals.Where(d=>d.Club==game.Club&&d.Role>0).OrderBy(d=>d.Role).ToArray();

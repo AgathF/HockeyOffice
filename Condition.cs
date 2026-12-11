@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -61,6 +61,7 @@ namespace HockeyOffice
             foreach(int team in Hockey.Teams){
                 var match=Games.FirstOrDefault(g=>g.Day==Day&&(g.Home==team||g.Visitors==team));
                 int mode=LoadFor(team);
+                var coach=HeadCard(team);
                 foreach(var p in Players.Where(x=>x.Team==team)){
                     if(match!=null && match.Squad.Any(s=>s.Id==p.Id&&s.IceSeconds>0)){
                         p.Fatigue=Math.Max(0,p.Fatigue-5);continue;
@@ -77,7 +78,7 @@ namespace HockeyOffice
                     p.Rhythm=Math.Max(0,Math.Min(100,p.Rhythm+(target-p.Rhythm)*(load==3?.07:.05)));
                     if(p.Fatigue>65)p.Morale=Math.Max(0,p.Morale-.65*MoraleLossFactor(team));
                     if(load==0)continue;
-                    p.PracticeProgress+=new[]{0,.4,1,1.65}[load];
+                    p.PracticeProgress+=new[]{0,.4,1,1.65}[load]*(1+GroupEffect(coach,p,Date.Year)*.009);
                     if(p.PracticeProgress>=24){
                         p.PracticeProgress-=24;
                         if(p.Overall<p.Ceiling){

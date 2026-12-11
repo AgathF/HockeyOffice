@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -43,7 +43,7 @@ namespace HockeyOffice
             double trust=unit.Select(p=>(double)p.TrustCoach).DefaultIfEmpty(50).Average();
             double communication=(HeadCommunication(team)-70)*.045+(trust-50)*.045;
             double mood=unit.Select(p=>p.Morale).DefaultIfEmpty(50).Average();
-            double execution=(learning-65)*.12+communication+.055*(mood-50);
+            double execution=(learning-65)*.12+.05*(HeadStyle(team,style)-75)+communication+.055*(mood-50);
             return new SideProfile{
                 PowerPlay=Staff[team].PowerPlay,PenaltyKill=Staff[team].PenaltyKill,
                 Team=team,Style=style,Learning=learning,Tempo=new[]{.98,1.06,1.09,.91}[style],
