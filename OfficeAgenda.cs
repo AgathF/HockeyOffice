@@ -10,12 +10,7 @@ namespace HockeyOffice
     {
         internal Fixture NextClubGame()
         {
-            var regular=Schedule(SeasonYear).FirstOrDefault(f=>f.Day>Day && (f.Home==Club||f.Away==Club));
-            if(regular!=null)return regular;
-            var series=Series.FirstOrDefault(s=>s.Champion()<0 && (s.Home==Club||s.Away==Club));
-            if(series==null)return Schedule(SeasonYear+1).First(f=>f.Home==Club||f.Away==Club);
-            int venue=series.Venue();
-            return new Fixture{Day=series.NextDay(),Home=venue,Away=venue==series.Home?series.Away:series.Home};
+            return NextStop(Club)??Schedule(SeasonYear+1).First(f=>f.Home==Club||f.Away==Club);
         }
         internal IEnumerable<ClubMessage> Decisions()
         {

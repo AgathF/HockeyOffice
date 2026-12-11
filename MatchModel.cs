@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 
 namespace HockeyOffice
@@ -23,7 +23,7 @@ namespace HockeyOffice
             double sum=0,minutes=0;
             for(int i=0;i<unit.Length;i++){
                 double weight=1-.35*i/Math.Max(1,unit.Length-1);
-                sum+=weight*unit[i].Efficiency(Trip(unit[i],venue))*Hockey.Weighted(unit[i].Attributes,weights);
+                sum+=weight*unit[i].EfficiencyAt(venue)*Hockey.Weighted(unit[i].Attributes,weights);
                 minutes+=weight;
             }
             return sum/minutes;
