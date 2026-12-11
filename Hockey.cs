@@ -167,7 +167,7 @@ namespace HockeyOffice
         public int[] OtherPayroll, Cash;
         public static Career New(int club)
         {
-            var c = new Career { Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
+            var c = new Career { HasCalendar=true, Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
             PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
@@ -221,7 +221,7 @@ namespace HockeyOffice
             SubmitComputerResponses();
             TrainStyles();
             RecoverMorale();PracticeDay();
-            Day++;ReportRecoveries();ExpireStaff();
+            Day++;ReportRecoveries();ExpireStaff();PlayLeagueDay();
             if(Date.Month==8 && Date.Day==1)DevelopPlayers();
             ReviewRoles();
             RunMarketDay();
@@ -323,7 +323,7 @@ namespace HockeyOffice
         public string ObservationSummary(Player p)
         {
             return "Наблюдения штаба · дней под наблюдением: "+Math.Max(0,Day-p.ClubEntryDay)+
-                " · выходов на контрольные за клуб: "+p.AppearanceDays.Count+"\r\n"+HockeyHistory.PreviousClub(p)+(p.Signed?"":" · знаком штабу к началу сборов");
+                " · выходов на лёд за клуб в карьере: "+p.AppearanceDays.Count+"\r\n"+HockeyHistory.PreviousClub(p)+(p.Signed?"":" · знаком штабу к началу сборов");
         }
         int SkillSpan(Player p)
         {
@@ -487,7 +487,8 @@ namespace HockeyOffice
             {
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
                 PilotRoster.Expand(career);LeagueExpansion.Prepare(career);career.PrepareStyles();career.RepairNumbers();career.PrepareStaffMarket();
-                career.ImportLegacyJournal();
+                career.RestoreCalendar();
+                  career.ImportLegacyJournal();
                 career.RestoreClubEntryDays();
                 var seed=People.Start().ToDictionary(p=>p.Id);
                 foreach(var p in career.Players.Where(x=>x.BirthYear==0 && seed.ContainsKey(x.Id)))p.BirthYear=seed[p.Id].BirthYear;

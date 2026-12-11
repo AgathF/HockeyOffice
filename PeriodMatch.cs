@@ -18,7 +18,10 @@ namespace HockeyOffice
     public partial class PeriodGame
     {
         public int Away=-1;
+        public int Stage;
+        public bool Forfeit;
         public double TiedPace=1;
+        public double[] ShotConversion={1,1};
         public int Visitors {get{return Away<0?Hockey.DefaultOpponent(Home):Away;}}
         public int TeamAt(int side){return side==0?Home:Visitors;}
         public bool MedicalReview;
@@ -111,7 +114,7 @@ namespace HockeyOffice
                     shooter.Shots++;
                     var keeper=current[opp];
                     double ratingChange=keepers[opp][0].KeeperRating-keeper.KeeperRating;
-                    double conversion=Rates[side]/28.8*Math.Exp(.35*ratingChange/40);
+                    double conversion=ShotConversion[side]*Rates[side]/28.8*Math.Exp(.35*ratingChange/40);
                     if(bench!=null)conversion/=Career.ExpectedSpecialFactor(SpecialFactor[side]);
                     if(random.NextDouble()>=conversion){keeper.Saves++;if(LiveModel)Possession(random.Next(2)==0?-1:opp);continue;}
                     Score[side]++;shooter.Goals++;keeper.Against++;
@@ -147,7 +150,11 @@ namespace HockeyOffice
     }
     public partial class Career
     {
-        public List<PeriodGame> Games=new List<PeriodGame>();
+        [System.Xml.Serialization.XmlIgnore] public List<PeriodGame> Games=new List<PeriodGame>();
+        [System.Xml.Serialization.XmlArray("Games")] public PeriodGame[] FriendlyGames{
+            get{return Games.Where(m=>m.Stage==0).ToArray();}
+            set{if(value!=null)Games.AddRange(value);}
+        }
         public PeriodGame CreateMatch(int home,int[] styles,Player[] goalies,bool homeIce,int seed)
         {return CreateMatch(home,Hockey.DefaultOpponent(home),styles,goalies,homeIce,seed);}
         public bool CanPlay(int home,int away){return home!=away && new[]{home,away}.All(t=>Players.Any(p=>p.Team==t && p.ReturnDay<=Day && p.Position=="Вратарь") && Players.Count(p=>p.Team==t && p.ReturnDay<=Day && p.Position!="Вратарь")>=2);}
@@ -177,21 +184,28 @@ namespace HockeyOffice
             }
             match.TiedPace=Calibration.TiedPace;
             match.Rates=new[]{Calibration.Goals(sides[0],sides[1],homeIce?1:0),Calibration.Goals(sides[1],sides[0],homeIce?-1:0)};
+            match.BalanceShotOpportunities();
             return match;
         }
         public bool PlayPeriod(PeriodGame match){return PlaySlice(match,1200);}
         public bool PlaySlice(PeriodGame match,int seconds)
         {
-            var existing=Games.FirstOrDefault(g=>g.Day==match.Day);
+            if(match.Stage!=0)return false;
+            var existing=Games.FirstOrDefault(g=>g.Day==match.Day && (g.Stage==0 || g.Home==match.Home || g.Visitors==match.Home || g.Home==match.Visitors || g.Visitors==match.Visitors));
             if(existing!=null && existing!=match)return false;
             if(existing==null){
-                if(match.Day!=Day || MatchDays.Contains(Day))return false;
+                if(match.Day!=Day || MatchDays.Contains(Day) && !Games.Any(g=>g.Day==Day))return false;
                 if(seconds<5)return false;
                 Arrive(match);Games.Add(match);
             }
             if(!match.Step(seconds))return false;
             if(match.Period==3){
-                if(!MatchDays.Contains(match.Day))MatchDays.Add(match.Day);
+                FinishPlayedMatch(match);
+            }
+            return true;
+        }
+        void FinishPlayedMatch(PeriodGame match){
+                if((match.Home==Club||match.Visitors==Club) && !MatchDays.Contains(match.Day))MatchDays.Add(match.Day);
                 foreach(var skater in match.Squad.Where(p=>p.Played)){
                     var player=Players.FirstOrDefault(p=>p.Id==skater.Id);
                     int team=match.TeamAt(skater.Side);
@@ -199,9 +213,7 @@ namespace HockeyOffice
                 }
                 if(match.BenchVersion>0){MatchMood(match);MatchLoad(match);}
                 if(match.MedicalReview)ReviewInjuries(match);
-                Log("Контрольный матч · "+Hockey.Clubs[match.Home]+" "+match.Score[0]+":"+match.Score[1]+" "+Hockey.Clubs[match.Visitors]);
-            }
-            return true;
+                Log((match.Stage==0?"Контрольный матч":match.Stage==1?"КХЛ":"Кубок Гагарина")+" · "+Hockey.Clubs[match.Home]+" "+match.Score[0]+":"+match.Score[1]+" "+Hockey.Clubs[match.Visitors]);
         }
     }
 }

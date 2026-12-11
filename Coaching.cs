@@ -48,7 +48,7 @@ namespace HockeyOffice
         public double RecentSelection(Player p,int team)
         {
             if(p.Position=="Вратарь")return 0;
-            var games=Games.AsEnumerable().Reverse().Where(m=>m.Period==3 && m.Day<Day && (m.Home==team || m.Visitors==team)).Take(3);
+            var games=RecentClubGames(team);
             double sum=0;int appearances=0;
             foreach(var m in games){
                 var sk=m.Squad.FirstOrDefault(x=>x.Id==p.Id && x.Played && m.TeamAt(x.Side)==team);
@@ -58,6 +58,10 @@ namespace HockeyOffice
                     .45*(sk.Goals+sk.Assists)+Math.Min(1.3,sk.KillSeconds/120.0)-.18*sk.Minutes;
             }
             return appearances==0?0:Math.Max(-2,Math.Min(3,sum/appearances));
+        }
+        System.Collections.Generic.IEnumerable<PeriodGame> RecentClubGames(int team){
+            int found=0;
+            for(int i=Games.Count-1;i>=0 && found<3;i--){var m=Games[i];if(m.Period==3 && m.Day<Day && (m.Home==team||m.Visitors==team)){found++;yield return m;}}
         }
         double SelectionBase(Player p,int team,int style)
         {

@@ -37,6 +37,7 @@ namespace HockeyOffice
             }
             Place(matchTab,projection,18,298,937,83);Title(projection,14);
             Place(matchTab,matchContext,18,384,935,48);
+            ActionAt(matchTab,"Календарь и таблица",18,435,270,(s,e)=>OpenLeague());
             ActionAt(matchTab,"Новый тестовый матч",613,435,350,(s,e)=>OpenMatch(true));
             ActionAt(matchTab,"Вернуть выбор тренеров",18,480,268,(s,e)=>ResetPreview());
             ActionAt(matchTab,"Калькулятор разницы сил",310,480,282,(s,e)=>OpenOdds());

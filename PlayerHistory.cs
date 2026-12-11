@@ -45,11 +45,11 @@ namespace HockeyOffice
                 }
                 var played=from m in game.Games where m.Period==3 from sk in m.Squad where sk.Played&&sk.Id==p.Id
                     let date=new DateTime(2026,8,1).AddDays(m.Day)
-                    group sk by new {Year=date.Month>=8?date.Year:date.Year-1,Team=m.TeamAt(sk.Side)};
+                    group sk by new {Year=date.Month>=8?date.Year:date.Year-1,Team=m.TeamAt(sk.Side),Stage=m.Stage};
                 foreach(var g in played){
-                    table.Items.Insert(0,new ListViewItem(new[]{g.Key.Year+"/"+(g.Key.Year+1),Hockey.Clubs[g.Key.Team],"Карьера","Контрольные",g.Count().ToString(),
+                    table.Items.Insert(0,new ListViewItem(new[]{g.Key.Year+"/"+(g.Key.Year+1),Hockey.Clubs[g.Key.Team],"Карьера",g.Key.Stage==0?"Контрольные":g.Key.Stage==1?"РЧ":"ПО",g.Count().ToString(),
                         g.Sum(x=>x.Goals).ToString(),g.Sum(x=>x.Assists).ToString(),g.Sum(x=>x.Goals+x.Assists).ToString(),g.Sum(x=>x.Minutes).ToString(),
-                        p.Position=="Вратарь"?g.Sum(x=>x.Against).ToString():"—"}){Tag="Контрольные матчи этой карьеры. Броски в створ: "+g.Sum(x=>x.Shots)+" · отражённые броски: "+g.Sum(x=>x.Saves)+
+                        p.Position=="Вратарь"?g.Sum(x=>x.Against).ToString():"—"}){Tag="Матчи этой карьеры. Броски в створ: "+g.Sum(x=>x.Shots)+" · отражённые броски: "+g.Sum(x=>x.Saves)+
                             " · решающие буллиты: "+g.Count(x=>x.WinningShootout)+
                             (g.Any(x=>x.IceSeconds>0)?" · время на льду в "+g.Count(x=>x.IceSeconds>0)+" матчах с учётом смен: "+MatchPlayer.Clock(g.Sum(x=>x.IceSeconds))+" · ББ "+MatchPlayer.Clock(g.Sum(x=>x.PowerSeconds))+" · БМ "+MatchPlayer.Clock(g.Sum(x=>x.KillSeconds)):" · время на льду не записывалось")});
                 }
@@ -62,17 +62,20 @@ namespace HockeyOffice
 
         void OpenMatch(bool test=false)
         {
-            var existing=test?null:game.Games.FirstOrDefault(g=>g.Day==game.Day);
-            if(!test && existing==null && game.MatchDays.Contains(game.Day)){
+            var existing=test?null:game.Games.FirstOrDefault(g=>g.Day==game.Day && (g.Stage==0 || g.Home==homeClub.SelectedIndex && g.Visitors==awayClub.SelectedIndex));
+            if(!test && existing==null && game.MatchDays.Contains(game.Day) && !game.Games.Any(g=>g.Day==game.Day)){
                 MessageBox.Show(this,"За сегодня уже заполнен ручной протокол. Для нового контрольного матча перейдите на следующий день.");return;
             }
             int home=homeClub.SelectedIndex<0?game.Club:homeClub.SelectedIndex;
+            if(!test && existing==null && game.Games.Any(g=>g.Day==game.Day && (g.Home==home||g.Visitors==home||g.Home==awayClub.SelectedIndex||g.Visitors==awayClub.SelectedIndex))){
+                MessageBox.Show(this,"Один из клубов сегодня уже играл. Для повторной симуляции выберите «Новый тестовый матч».");return;
+            }
             if(existing==null && !game.CanPlay(home,awayClub.SelectedIndex)){MessageBox.Show(this,"Для матча у каждого клуба должны быть здоровые вратарь и два полевых.");return;}
             var goalies=new Player[2];
             for(int i=0;i<2;i++)goalies[i]=game.Players.FirstOrDefault(p=>p.Team==(i==0?home:awayClub.SelectedIndex)&&p.Name==trialGoalie[i].Text);
             Func<PeriodGame> fresh=()=>game.CreateMatch(home,awayClub.SelectedIndex,trialStyle.Select((c,i)=>c.SelectedIndex<0?game.SystemFor(i==0?home:awayClub.SelectedIndex):c.SelectedIndex).ToArray(),goalies,homeAdvantage.Checked,Guid.NewGuid().GetHashCode());
             var match=existing??fresh();
-            using(var dialog=new Form{Text=(test?"Тестовый матч · без записи в карьеру · ":"Контрольный матч · ")+game.DateOf(game.Day),ClientSize=new Size(1000,560),MinimumSize=new Size(760,490),StartPosition=FormStartPosition.CenterParent,Font=Font})
+            using(var dialog=new Form{Text=(test?"Тестовый матч · без записи в карьеру · ":match.Stage==0?"Контрольный матч · ":"Официальный матч · ")+game.DateOf(game.Day),ClientSize=new Size(1000,560),MinimumSize=new Size(760,490),StartPosition=FormStartPosition.CenterParent,Font=Font})
             using(var timer=new System.Windows.Forms.Timer{Interval=200}){
                 var top=new Label{Dock=DockStyle.Top,Height=110,Padding=new Padding(8)};
                 var events=new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BackColor=Color.White};

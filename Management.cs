@@ -74,7 +74,7 @@ namespace HockeyOffice
         {
             foreach(var p in Players.Where(x=>x.Team==Club && x.Signed && !string.IsNullOrEmpty(x.Role))){
                 if(p.ReviewFrom<0)p.ReviewFrom=Math.Max(0,p.ClubEntryDay);
-                var days=MatchDays.Where(d=>d>=p.ReviewFrom && d<Day && !MissedWithInjury(p,d) && !Games.Any(g=>g.Day==d && g.Home!=Club && g.Visitors!=Club)).OrderBy(d=>d).Take(3).ToArray();
+                var days=MatchDays.Where(d=>d>=p.ReviewFrom && d<Day && !MissedWithInjury(p,d) && (!Games.Any(g=>g.Day==d) || Games.Any(g=>g.Day==d && (g.Home==Club||g.Visitors==Club)))).OrderBy(d=>d).Take(3).ToArray();
                 if(days.Length<3)continue;
                 int target=Array.IndexOf(Hockey.Roles,p.Role)+1;
                 int played=days.Count(d=>p.AppearanceDays.Contains(d));

@@ -11,6 +11,7 @@ namespace HockeyOffice
         public string DecidingShooter;
         public string Outcome()
         {
+            if(Forfeit)return "Технический результат";
             if(Regulation==null)return "Архивный матч";
             return Shootout?"Победа по буллитам":OvertimeSeconds>0?"Победа в овертайме":"Победа в основное время";
         }
@@ -18,9 +19,11 @@ namespace HockeyOffice
         {
             Regulation=(int[])Score.Clone();
             if(Score[0]==Score[1]){
-                Events.Add("Овертайм · до первой шайбы, максимум 5 минут");
+                bool playoffs=Stage>=2;
+                Events.Add(playoffs?"Овертайм плей-офф · по 20 минут до первой шайбы":"Овертайм · до первой шайбы, максимум 5 минут");
                 Possession(-1);
-                for(int t=3600;t<3900 && Score[0]==Score[1];t+=5){
+                for(int t=3600;(playoffs||t<3900) && Score[0]==Score[1];t+=5){
+                    if(playoffs && t>3600 && (t-3600)%1200==0)Events.Add("Овертайм "+(1+(t-3600)/1200)+" · до первой шайбы");
                     var rng=Interval(t);OvertimeSeconds+=5;
                     if(t>=PenaltyEnd)InBox=null;
                     int box=InBox==null?-1:skaters[0].Any(p=>p.Id==InBox)?0:1;
@@ -28,10 +31,11 @@ namespace HockeyOffice
                     for(int side=0;side<2;side++){
                         var available=skaters[side].Where(p=>p.Id!=InBox).ToArray();
                         int shift=(t-3600)/40;
-                        int count=box==1-side?4:3;
+                        int count=playoffs?(box==side?4:5):(box==1-side?4:3);
                         var forwards=available.Where(p=>!p.Defender).ToArray();
                         var defenders=available.Where(p=>p.Defender).ToArray();
-                        var chosen=Rotate(forwards,shift*(count-1)).Take(count-1).Concat(Rotate(defenders,shift).Take(1));
+                        int backs=playoffs?2:1;
+                        var chosen=Rotate(forwards,shift*(count-backs)).Take(count-backs).Concat(Rotate(defenders,shift).Take(backs));
                         units[side]=chosen.Concat(available).Distinct().Take(count).ToArray();
                         foreach(var p in units[side].Concat(new[]{keepers[side]})){
                             p.Played=true;p.IceSeconds+=5;
@@ -63,7 +67,7 @@ namespace HockeyOffice
             int winner=Score[0]>Score[1]?0:1;
             MatchPoints=new int[2];MatchPoints[winner]=2;MatchPoints[1-winner]=OvertimeSeconds>0?1:0;
             Events.Add(Outcome()+" · "+Club(winner)+" · итог "+Score[0]+":"+Score[1]+
-                ". Очки по правилам регулярного чемпионата "+MatchPoints[0]+":"+MatchPoints[1]+" (контрольный матч).");
+                (Stage>=2?". Матч плей-офф.":". Очки по правилам регулярного чемпионата "+MatchPoints[0]+":"+MatchPoints[1]+(Stage==0?" (контрольный матч).":".")));
         }
         static MatchPlayer[] Rotate(MatchPlayer[] players,int offset)
         {

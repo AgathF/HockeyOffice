@@ -38,6 +38,27 @@ namespace HockeyOffice
             }else if(random.NextDouble()<.23){Possession(1-side);return -1;}
             return side;
         }
+        internal void BalanceShotOpportunities()
+        {
+            // Possession can be loose or held by either side. Estimate even-strength chances per tick.
+            // Styles already affect forecast scoring rates. Keep their possession and shot counts in the live sheet.
+            double startHome=.5+(Systems[0]==0?.035:0)-(Systems[1]==0?.035:0);
+            double[] shot=new double[2],loose=new double[2],turn=new double[2];
+            for(int side=0;side<2;side++){
+                var skaters=Squad.Where(p=>p.Side==side&&!p.Goalie).ToArray();
+                double passSkill=skaters.Average(p=>p.PassSkill);
+                double pass=Systems[side]==0?.80:.68;
+                double miss=pass*(1-Math.Min(.95,.70+.002*(passSkill-50)));
+                double giveaway=(1-pass)*.23;
+                shot[side]=(1-miss-giveaway)*.117;
+                double conversion=Rates[side]/28.8;
+                loose[side]=miss/3+shot[side]*(1+conversion)/2;
+                turn[side]=giveaway+miss*2/3+shot[side]*(1-conversion)/2;
+            }
+            double awayToHome=(turn[0]+loose[0]*(1-startHome))/(turn[1]+loose[1]*startHome);
+            double relativeAway=awayToHome*shot[1]/shot[0];
+            ShotConversion=new[]{(1+relativeAway)/2,(1+1/relativeAway)/2};
+        }
         string CreditPasses(MatchPlayer[] skaters,MatchPlayer shooter){
             var helpers=new[]{LastPass,SecondPass}.Where(id=>id!=null&&id!=shooter.Id).Distinct()
                 .Select(id=>skaters.FirstOrDefault(p=>p.Id==id)).Where(p=>p!=null).ToArray();

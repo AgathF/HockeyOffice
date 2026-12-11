@@ -28,9 +28,10 @@ namespace HockeyOffice
             Expect(signing.AppearanceDays.Count==1 && club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("85–88"),"one appearance counts once");
             club.SaveFriendlyLineup(new[]{defender.Id});
             Expect(signing.AppearanceDays.Count==0 && club.Skill(signing,0)=="85–88","corrected lineup excludes bench");
-            while(club.Day<86)club.Advance();
+            // Isolate elapsed observation time without adding official appearances.
+            club.Day=86;
             Expect(club.Skill(signing,0)=="87–88" && club.Potential(signing).StartsWith("87–88"),"long observation without matches");
-            for(int i=0;i<5;i++){club.SaveFriendlyLineup(new[]{signing.Id});club.Advance();}
+            for(int i=0;i<5;i++){club.SaveFriendlyLineup(new[]{signing.Id});club.Day++;}
             Expect(club.Skill(signing,0)=="88" && club.Potential(signing).StartsWith("87–88") && signing.Ceiling==87,"skills and forecast mature differently");
             var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xml");
             try{
@@ -45,7 +46,8 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
+            if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
+            CalendarWindow();CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
             CheckManagement();
             CheckClubObservation();
