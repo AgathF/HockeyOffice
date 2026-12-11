@@ -95,6 +95,8 @@ namespace HockeyOffice
     {
         public string PlayerId, Author;
         public int ReadyDay, Span;
+        public int StartedDay=-1;
+        public string PreliminaryTerms, FinalTerms;
     }
 
     public class ScoutProfile
@@ -106,7 +108,7 @@ namespace HockeyOffice
         public override string ToString() {return Name;}
         public static readonly ScoutProfile[] Market={
             new ScoutProfile("Иван Круглов",2,8,1),new ScoutProfile("Анна Денисова",5,4,2),
-            new ScoutProfile("Олег Нестеров",3,2,4)
+            new ScoutProfile("Олег Нестеров",3,2,4),new ScoutProfile("Сергей Рябинин",3,4,3)
         };
     }
     public class ScoutContract { public string Name; public int ThroughDay; }
@@ -125,6 +127,7 @@ namespace HockeyOffice
 
     public class Career
     {
+        public bool StarterScoutGranted;
         public int Club, Day, Style, LastStyleDay=-10;
         public List<Player> Players = new List<Player>();
         public List<Talk> Talks = new List<Talk>();
@@ -137,9 +140,19 @@ namespace HockeyOffice
         public static Career New(int club)
         {
             var c = new Career { Club=club, Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
+            c.GrantStarterScout();
             c.Log("Открыта предсезонная подготовка клубов.");
             c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
             return c;
+        }
+        public void GrantStarterScout()
+        {
+            if(StarterScoutGranted)return;
+            var starter=ScoutProfile.Market[Club==0?3:0];
+            var contract=Scouts.Find(s=>s.Name==starter.Name);
+            if(contract==null)Scouts.Add(new ScoutContract{Name=starter.Name,ThroughDay=Day+30});
+            else contract.ThroughDay=Math.Max(contract.ThroughDay,Day+30);
+            StarterScoutGranted=true;
         }
         public DateTime Date { get { return new DateTime(2026,8,1).AddDays(Day); } }
         public int Payroll(int club) { return OtherPayroll[club]+Players.Where(p=>p.Team==club).Sum(p=>p.Wage); }
@@ -174,10 +187,18 @@ namespace HockeyOffice
         public void Advance()
         {
             Day++;
+            foreach(var r in Reports.Where(r=>r.StartedDay>=0 && r.ReadyDay>Day && r.PreliminaryTerms==null &&
+                Day>=r.StartedDay+(r.ReadyDay-r.StartedDay+1)/2))
+            {
+                var player=Players.First(p=>p.Id==r.PlayerId);
+                r.PreliminaryTerms=FinancialEstimate(player,r.Span*2);
+                Receive(r.Author,"Предварительные условия",player.Name+" · "+DateOf(Day)+"\r\n"+r.PreliminaryTerms,Day);
+            }
             foreach (Report r in Reports.Where(r=>r.ReadyDay==Day))
             {
                 var player=Players.First(p=>p.Id==r.PlayerId);
-                Receive(r.Author,"Отчёт готов",player.Name+". Потенциал: "+Potential(player)+". Обновлены оценки навыков в карточке.",Day);
+                r.FinalTerms=FinancialEstimate(player,r.Span);
+                Receive(r.Author,"Отчёт готов",player.Name+". Потенциал: "+Potential(player)+"\r\n"+r.FinalTerms,Day);
             }
             if (Day%9==3)
             {
@@ -214,12 +235,13 @@ namespace HockeyOffice
             if(Reports.Any(r=>r.PlayerId==p.Id && r.ReadyDay>Day))return "По этому игроку уже готовится отчёт.";
             if(EmployedThrough(s)<Day+s.Days)return "Оставшегося срока договора недостаточно для этого задания.";
             var best=Best(p);
-            return best!=null && best.Span<=s.Span?"В клубе уже есть отчёт такой же или большей точности.":null;
+            return best!=null && best.Span<=s.Span && Reports.Any(r=>r.PlayerId==p.Id && r.Span<=s.Span && r.FinalTerms!=null)
+                ?"В клубе уже есть отчёт такой же или большей точности.":null;
         }
         public string Assign(Player p,ScoutProfile s)
         {
             string issue=AssignmentIssue(p,s); if(issue!=null)return issue;
-            Reports.Add(new Report{PlayerId=p.Id,Author=s.Name,ReadyDay=Day+s.Days,Span=s.Span});
+            Reports.Add(new Report{PlayerId=p.Id,Author=s.Name,StartedDay=Day,ReadyDay=Day+s.Days,Span=s.Span});
             return s.Name+" изучает игрока "+p.Name+". Отчёт к "+DateOf(Day+s.Days)+".";
         }
         static int Low(int value,int span) {return 1+(value-1)/span*span;}
@@ -231,10 +253,37 @@ namespace HockeyOffice
             int span=SkillSpan(p),v=p.Attributes[i]; return Low(v,span)+"–"+High(v,span);
         }
         public string VisibleFit(Player p)
+        { return VisibleFit(p,Style); }
+        public string VisibleFit(Player p,int style)
         {
             int span=SkillSpan(p);
-            return Hockey.Fit(p.Position,Style,p.Attributes.Select(v=>Low(v,span)).ToArray())+"–"+
-                Hockey.Fit(p.Position,Style,p.Attributes.Select(v=>High(v,span)).ToArray());
+            return Hockey.Fit(p.Position,style,p.Attributes.Select(v=>Low(v,span)).ToArray())+"–"+
+                Hockey.Fit(p.Position,style,p.Attributes.Select(v=>High(v,span)).ToArray());
+        }
+        static int RequestedWage(Player p,int years,int role)
+        {return Math.Max(1,(int)Math.Ceiling(p.Wage*(p.Team<0?1:1.1))+(2-years)*2+(1-role)*3);}
+        static int ClubFee(Player p) {return p.Team<0?0:(int)Math.Ceiling(p.Wage*.65);}
+        static string MoneyRange(int amount,int span)
+        {
+            int low=Low(amount,span);
+            return low+"–"+(low+span-1)+" млн ₽";
+        }
+        string FinancialEstimate(Player p,int span)
+        {
+            string current=p.Team<0?"Свободный агент. Действующего клубного оклада нет.":"Оклад в «"+Hockey.Clubs[p.Team]+"»: "+p.Wage+" млн ₽/сезон ("+(p.Signed?"игровой контракт":"оценка прессы")+").";
+            if(p.Team==Club)return current+"\r\nИгрок входит в ваш состав.";
+            return current+"\r\nЗапрос игрока: "+MoneyRange(RequestedWage(p,2,1),span)+" за сезон (2 года, основной состав).\r\n"+
+                (p.Team<0?"Компенсация клубу: 0 ₽.":"Запрос клуба: "+MoneyRange(ClubFee(p),span)+" единовременно.");
+        }
+        public string ReportTerms(Player p)
+        {
+            var last=Reports.Where(r=>r.PlayerId==p.Id && (r.FinalTerms!=null||r.PreliminaryTerms!=null))
+                .OrderBy(r=>r.FinalTerms!=null?r.Span:r.Span*2).ThenByDescending(r=>r.ReadyDay).FirstOrDefault();
+            if(last==null)return "Для оценки финансовых условий поручите скауту наблюдение.";
+            bool finished=last.FinalTerms!=null;
+            return (finished?"Итоговый отчёт":"Предварительный отчёт")+" · "+last.Author+" · "+
+                DateOf(finished?last.ReadyDay:last.StartedDay+(last.ReadyDay-last.StartedDay+1)/2)+"\r\n"+
+                (last.FinalTerms??last.PreliminaryTerms);
         }
         public string Potential(Player p)
         {
@@ -281,8 +330,8 @@ namespace HockeyOffice
             if(talk.BlockedUntil>Day) return talk.LastReply;
             if(talk.BlockedUntil>0) { talk.Round=0; talk.BlockedUntil=0; }
             talk.Round++;
-            int minimumFee=p.Team<0?0:(int)Math.Ceiling(p.Wage*.65);
-            int target=Math.Max(1,(int)Math.Ceiling(p.Wage*(p.Team<0?1:1.1))+(2-years)*2+(1-role)*3);
+            int minimumFee=ClubFee(p);
+            int target=RequestedWage(p,years,role);
             string reply;
             if(fee<minimumFee) reply="Клуб просит компенсацию не ниже "+minimumFee+" млн ₽.";
             else if(wage<target) reply="Представитель просит "+target+" млн ₽ за сезон при этих сроке и роли.";
@@ -329,6 +378,10 @@ namespace HockeyOffice
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
                 career.ImportLegacyJournal();
                 career.ImportLegacyReports();
+                career.GrantStarterScout();
+                // Older completed reports had no dated financial snapshot. Permit a new observation.
+                foreach(var r in career.Reports.Where(r=>r.ReadyDay>career.Day && r.StartedDay<0))
+                    r.StartedDay=career.Day;
                 return career;
             }
         }

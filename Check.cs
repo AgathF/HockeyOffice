@@ -2,18 +2,22 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using System.Collections.Generic;
 
 namespace HockeyOffice
 {
     static class Check
     {
         static void Expect(bool ok,string name) { if(!ok)throw new Exception(name); }
+        static IEnumerable<Control> Children(Control root)
+        {foreach(Control c in root.Controls){yield return c;foreach(var child in Children(c))yield return child;}}
         [STAThread] static void Main()
         {
             var g=Career.New(0);
             var player=g.Players.First(p=>p.Id=="free1");
             Expect(g.Potential(player)=="Неизвестен","initial scouting");
             var fast=ScoutProfile.Market[0];var expert=ScoutProfile.Market[2];
+            Expect(g.Scouts.Count==1 && g.Scouts[0].Name==ScoutProfile.Market[3].Name,"SKA starter");
             g.Assign(player,fast);Expect(g.Reports.Count==0,"cannot scout without staff");
             int beforeHire=g.Cash[0],initialPayroll=g.Payroll(0);
             g.Hire(fast);g.Hire(fast);
@@ -23,7 +27,10 @@ namespace HockeyOffice
             g.Hire(expert);g.Assign(player,expert);g.Assign(g.Players[0],expert);
             Expect(g.Reports.Count==2 && g.Reports[0].ReadyDay==2 && g.Reports[1].ReadyDay==3,"one per scout and one per target");
             Expect(g.Skill(player,1)==beforeSkill,"pending report is private");
-            for(int i=0;i<3;i++) g.Advance();
+            g.Advance();
+            Expect(g.ReportTerms(player).Contains("Предварительный") && g.ReportTerms(player).Contains("0 ₽"),"free agent preliminary estimate");
+            g.Advance();g.Advance();
+            Expect(g.ReportTerms(player).Contains("Итоговый") && g.ReportTerms(player).Contains("17–24"),"free agent final estimate");
             Expect(g.Potential(player).Contains("скаута") && g.Inbox.Last().Subject=="Запрос на усиление" && g.News.Count==1,"scouting and private coach inbox");
             Expect(g.Working(fast)==null && g.Skill(player,1)!=beforeSkill,"release and improve estimates");
             g.Assign(player,fast);Expect(g.Reports.Count==2,"repeat offers no improvement");
@@ -51,7 +58,12 @@ namespace HockeyOffice
                 var restored=Saves.Read(path);
                 Expect(restored.Day==8 && restored.Payroll(0)==g.Payroll(0) && restored.Potential(restored.Players.First(p=>p.Id=="free1")).Contains("скаута"),"save and load");
             } finally { if(File.Exists(path))File.Delete(path); }
-            var away=Career.New(1); away.AskStyle(3); Expect(away.Style==3,"other coach adaptability");
+            var away=Career.New(1); Expect(away.Scouts.Count==1 && away.EmployedThrough(fast)==30,"Severstal starter");
+            away.Assign(away.Players[0],fast); away.Advance();away.Advance();
+            string financial=away.ReportTerms(away.Players[0]);
+            Expect(financial.Contains("75 млн") && financial.Contains("Запрос клуба") && financial.Contains("81–88"),"contract player salary and fee");
+            Expect(Hockey.Styles.Select((s,i)=>away.VisibleFit(away.Players[0],i)).Distinct().Count()>1,"all styles evaluated");
+            away.AskStyle(3); Expect(away.Style==3,"other coach adaptability");
             var home=Career.New(0); home.AskStyle(3); Expect(home.Style==0,"coach refusal");
             var legacy=Career.New(0);
             legacy.Reports.Add(new Report{PlayerId="aim",ReadyDay=0});
@@ -71,13 +83,21 @@ namespace HockeyOffice
             using(var form=new Office(slot))
             {
                 form.Opacity=0; form.ShowInTaskbar=false; form.Show(); Application.DoEvents();
-                var tabs=form.Controls.OfType<TabControl>().Single();
+                var tabs=Children(form).OfType<TabControl>().Single();
+                var zoom=Children(form).OfType<ComboBox>().Single(c=>c.Items.Contains("125%"));
+                int startWidth=tabs.Width;form.ClientSize=new System.Drawing.Size(1480,860);Application.DoEvents();
+                Expect(tabs.Width>startWidth+200,"large window expands content");
+                form.ClientSize=new System.Drawing.Size(830,600);zoom.SelectedItem="150%";Application.DoEvents();
+                Expect(tabs.Width>=1300 && ((ScrollableControl)tabs.Parent.Parent).HorizontalScroll.Visible,"small window and zoom support scrolling");
+                zoom.SelectedItem="100%";form.ClientSize=new System.Drawing.Size(1040,690);Application.DoEvents();
                 var list=tabs.TabPages[0].Controls.OfType<ListView>().Single();
                 Expect(list.Items.Count==3 && list.SelectedItems.Count==1,"desktop roster selection");
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать скаута").PerformClick();
                 Application.DoEvents();Expect(tabs.SelectedTab.Text=="Скауты","scout navigation");
                 var hire=tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Нанять на 30 дней");
                 var assign=tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Поручить наблюдение");
+                Expect(assign.Enabled && !hire.Enabled,"starter selected and available");
+                tabs.SelectedTab.Controls.OfType<ListBox>().Single().SelectedItem=fast;
                 Expect(!assign.Enabled,"assignment locked before hire");hire.PerformClick();assign.PerformClick();
                 var targets=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();targets.SelectedIndex=1;
                 Expect(!assign.Enabled && Saves.Read(slot(0)).Reports.Count==1,"assignment locked while busy");
@@ -87,6 +107,7 @@ namespace HockeyOffice
                 var market=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 Expect(market.Items.Count==7 && market.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team!=0),"market only external");
                 market.Items.Cast<ListViewItem>().Single(item=>((Player)item.Tag).Id=="free1").Selected=true;
+                tabs.SelectedTab.Controls.OfType<NumericUpDown>().Single(n=>n.Minimum==1 && n.Maximum==300).Value=18;
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Сделать предложение").PerformClick();
                 Application.DoEvents();
                 Expect(market.Items.Count==6 && list.Items.Count==4,"signed player moves across tabs");
@@ -99,11 +120,11 @@ namespace HockeyOffice
                 tabs.SelectedIndex=3; Application.DoEvents();
                 var feed=tabs.SelectedTab.Controls.OfType<TextBox>().Single();var dates=tabs.SelectedTab.Controls.OfType<ComboBox>().Single();
                 Expect(feed.Text.Contains("Подписан")&&!feed.Text.Contains("подтвердить"),"public feed");
-                form.Controls.OfType<Panel>().First().Controls.OfType<Button>().Single().PerformClick();
+                Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 Expect(dates.Items.Count==2 && feed.Text.Contains("пока нет"),"quiet day");
                 dates.SelectedIndex=1; Expect(feed.Text.Contains("Подписан"),"previous day");
                 tabs.SelectedIndex=0; Application.DoEvents();
-                form.Controls.OfType<Panel>().First().Controls.OfType<ComboBox>().Single().SelectedIndex=1;
+                Children(form).OfType<ComboBox>().Single(c=>c.Items.Contains("СКА")).SelectedIndex=1;
                 Expect(list.Items.Count==4 && list.Items.Cast<ListViewItem>().All(item=>((Player)item.Tag).Team==1),"desktop switch club");
                 form.Close();
             }
