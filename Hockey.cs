@@ -30,10 +30,12 @@ namespace HockeyOffice
             return (int)Math.Round(skills.Select((v,i) => v * weights[i]).Sum() / (double)weights.Sum());
         }
         public static int Fit(Player p, int style)
+        { return Fit(p.Position,style,p.Attributes); }
+        public static int Fit(string position,int style,int[] values)
         {
-            if (p.Position == "Вратарь")
-                return style == 1 ? Weighted(p.Attributes,new[]{3,2,4,1,2,1}) : Weighted(p.Attributes,new[]{2,3,1,3,3,2});
-            return Weighted(p.Attributes,Weights[style]);
+            if (position == "Вратарь")
+                return style == 1 ? Weighted(values,new[]{3,2,4,1,2,1}) : Weighted(values,new[]{2,3,1,3,3,2});
+            return Weighted(values,Weights[style]);
         }
         public static int CoachSkill(int club, int style)
         {
@@ -91,9 +93,23 @@ namespace HockeyOffice
 
     public class Report
     {
-        public string PlayerId;
-        public int ReadyDay;
+        public string PlayerId, Author;
+        public int ReadyDay, Span;
     }
+
+    public class ScoutProfile
+    {
+        public readonly string Name;
+        public readonly int Days, Span, Price;
+        public ScoutProfile(string name,int days,int span,int price)
+        { Name=name; Days=days; Span=span; Price=price; }
+        public override string ToString() {return Name;}
+        public static readonly ScoutProfile[] Market={
+            new ScoutProfile("Иван Круглов",2,8,1),new ScoutProfile("Анна Денисова",5,4,2),
+            new ScoutProfile("Олег Нестеров",3,2,4)
+        };
+    }
+    public class ScoutContract { public string Name; public int ThroughDay; }
 
     public class NewsItem
     {
@@ -113,6 +129,7 @@ namespace HockeyOffice
         public List<Player> Players = new List<Player>();
         public List<Talk> Talks = new List<Talk>();
         public List<Report> Reports = new List<Report>();
+        public List<ScoutContract> Scouts = new List<ScoutContract>();
         public List<string> Journal = new List<string>();
         public List<NewsItem> News = new List<NewsItem>();
         public List<ClubMessage> Inbox = new List<ClubMessage>();
@@ -158,7 +175,10 @@ namespace HockeyOffice
         {
             Day++;
             foreach (Report r in Reports.Where(r=>r.ReadyDay==Day))
-                Receive("Скаутская служба","Отчёт готов","Готов отчёт по игроку "+Players.First(p=>p.Id==r.PlayerId).Name+".",Day);
+            {
+                var player=Players.First(p=>p.Id==r.PlayerId);
+                Receive(r.Author,"Отчёт готов",player.Name+". Потенциал: "+Potential(player)+". Обновлены оценки навыков в карточке.",Day);
+            }
             if (Day%9==3)
             {
                 string request=new[]{"найдите игрока с хорошим пасом и контролем шайбы.","нужен быстрый нападающий для выхода из обороны.","ищем игрока для давления и борьбы у борта.","нужен защитник с хорошим выбором позиции."}[Style];
@@ -167,18 +187,74 @@ namespace HockeyOffice
                 Receive(Hockey.Coaches[Club],"Запрос на усиление",request,Day);
             }
         }
+        Report Best(Player p)
+        { return Reports.Where(r=>r.PlayerId==p.Id && r.ReadyDay<=Day).OrderBy(r=>r.Span).FirstOrDefault(); }
+        public string DateOf(int day) { return new DateTime(2026,8,1).AddDays(day).ToString("dd.MM.yyyy"); }
+        public int EmployedThrough(ScoutProfile s)
+        { var c=Scouts.Find(x=>x.Name==s.Name); return c==null?-1:c.ThroughDay; }
+        public Report Working(ScoutProfile s)
+        { return Reports.FirstOrDefault(r=>r.Author==s.Name && r.ReadyDay>Day); }
+        public string Hire(ScoutProfile s)
+        {
+            if(!ScoutProfile.Market.Contains(s))return "Выберите специалиста.";
+            if(EmployedThrough(s)>Day)return "Договор уже оплачен.";
+            if(Cash[Club]<s.Price)return "Недостаточно средств в бюджете клуба.";
+            var c=Scouts.Find(x=>x.Name==s.Name);
+            if(c==null){c=new ScoutContract{Name=s.Name};Scouts.Add(c);}
+            c.ThroughDay=Day+30; Cash[Club]-=s.Price;
+            return "Договор оплачен до "+DateOf(c.ThroughDay)+". Списано "+s.Price+" млн ₽.";
+        }
+        public string AssignmentIssue(Player p,ScoutProfile s)
+        {
+            if(p==null || !Players.Contains(p))return "Выберите хоккеиста.";
+            if(!ScoutProfile.Market.Contains(s))return "Выберите скаута.";
+            if(EmployedThrough(s)<=Day)return "Сначала наймите скаута.";
+            var active=Working(s);
+            if(active!=null)return "Скаут занят до "+DateOf(active.ReadyDay)+".";
+            if(Reports.Any(r=>r.PlayerId==p.Id && r.ReadyDay>Day))return "По этому игроку уже готовится отчёт.";
+            if(EmployedThrough(s)<Day+s.Days)return "Оставшегося срока договора недостаточно для этого задания.";
+            var best=Best(p);
+            return best!=null && best.Span<=s.Span?"В клубе уже есть отчёт такой же или большей точности.":null;
+        }
+        public string Assign(Player p,ScoutProfile s)
+        {
+            string issue=AssignmentIssue(p,s); if(issue!=null)return issue;
+            Reports.Add(new Report{PlayerId=p.Id,Author=s.Name,ReadyDay=Day+s.Days,Span=s.Span});
+            return s.Name+" изучает игрока "+p.Name+". Отчёт к "+DateOf(Day+s.Days)+".";
+        }
+        static int Low(int value,int span) {return 1+(value-1)/span*span;}
+        static int High(int value,int span) {return Math.Min(100,Low(value,span)+span-1);}
+        int SkillSpan(Player p)
+        {var best=Best(p);return Math.Min(p.Known?8:16,best==null?16:best.Span);}
+        public string Skill(Player p,int i)
+        {
+            int span=SkillSpan(p),v=p.Attributes[i]; return Low(v,span)+"–"+High(v,span);
+        }
+        public string VisibleFit(Player p)
+        {
+            int span=SkillSpan(p);
+            return Hockey.Fit(p.Position,Style,p.Attributes.Select(v=>Low(v,span)).ToArray())+"–"+
+                Hockey.Fit(p.Position,Style,p.Attributes.Select(v=>High(v,span)).ToArray());
+        }
         public string Potential(Player p)
         {
-            var report=Reports.Find(r=>r.PlayerId==p.Id);
-            if(report!=null && Day>=report.ReadyDay) return Math.Max(p.Overall,p.Ceiling-3)+"–"+Math.Min(99,p.Ceiling+3)+" · отчёт скаута";
-            if(p.Known) return Math.Max(p.Overall,p.Ceiling-6)+"–"+Math.Min(99,p.Ceiling+5)+" · публичная оценка";
-            return report==null ? "Неизвестен" : "Отчёт к "+new DateTime(2026,8,1).AddDays(report.ReadyDay).ToString("dd.MM");
+            var report=Best(p);
+            if(report!=null || p.Known){
+                int span=report==null?16:report.Span;
+                return Math.Max(p.Overall,Low(p.Ceiling,span))+"–"+High(p.Ceiling,span)+
+                    (report==null?" · публичная оценка":" · отчёт скаута "+report.Author);
+            }
+            var work=Reports.Find(r=>r.PlayerId==p.Id && r.ReadyDay>Day);
+            return work==null?"Неизвестен":"Отчёт к "+DateOf(work.ReadyDay);
         }
-        public string Scout(Player p)
+        public void ImportLegacyReports()
         {
-            if(Reports.Any(r=>r.PlayerId==p.Id)) return Potential(p);
-            Reports.Add(new Report{PlayerId=p.Id,ReadyDay=Day+3});
-            return "Скаут готовит отчёт по игроку "+p.Name+". Срок — три игровых дня.";
+            int next=Day;
+            foreach(var r in Reports.Where(r=>string.IsNullOrEmpty(r.Author)).OrderBy(r=>r.ReadyDay))
+            {
+                r.Author="Служба клуба (старые задания)"; r.Span=8;
+                if(r.ReadyDay>Day){r.ReadyDay=next==Day?r.ReadyDay:Math.Max(r.ReadyDay,next+3);next=r.ReadyDay;}
+            }
         }
         public string AskStyle(int style)
         {
@@ -252,6 +328,7 @@ namespace HockeyOffice
             {
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
                 career.ImportLegacyJournal();
+                career.ImportLegacyReports();
                 return career;
             }
         }
