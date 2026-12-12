@@ -10,7 +10,7 @@ namespace HockeyOffice
     public class PenaltyVisit {
         public string Player,Reason,Opponent;
         public int Impact;
-        public bool Confrontation,TimeLoss;
+        public bool Confrontation,TimeLoss,Coincidental;
         public int Side,Start,Released,Minutes=2,Misconduct;
         public int NextEnd{get{return Minutes==4&&Released==Start+240?Start+120:Released;}}
     }
@@ -18,7 +18,7 @@ namespace HockeyOffice
     {
         public List<PenaltyVisit> BoxVisits=new List<PenaltyVisit>();
         internal PenaltyVisit[] Serving(int side,int time){
-            return BoxVisits.Where(v=>v.Side==side && v.Start<=time && time<v.Released).OrderBy(v=>v.Released).ToArray();
+            return BoxVisits.Where(v=>!v.Coincidental&&v.Side==side && v.Start<=time && time<v.Released).OrderBy(v=>v.Released).ToArray();
         }
         static readonly string[] Fouls={
             "Подножка • соперник сбит с ног","Задержка клюшкой • зацеп при погоне","Задержка • соперника придержали рукой",
@@ -43,7 +43,7 @@ namespace HockeyOffice
         internal void CheckContact(int time,Random rng,MatchPlayer[] eligible,int side,MatchPlayer[] opponents){
             if(eligible.Length<=1 || opponents.Length==0 || time==0)return;
             double late=time>=3300&&Math.Abs(Score[0]-Score[1])<=1?1.12:1;
-            if(rng.NextDouble()>=eligible.Average(x=>PenaltyWeight(x))*late/126)return;
+            if(rng.NextDouble()>=eligible.Average(x=>PenaltyWeight(x))*late*Restraint(side,time,eligible,opponents)/126)return;
             var p=Pick(rng,eligible,s=>(int)(PenaltyWeight(s)*(s.Defender&&Owner!=side?1.12:1)*(Length(PuckX-s.X,PuckY-s.Y)<4?1.17:1)));
             var target=opponents.OrderBy(q=>Length(q.X-p.X,q.Y-p.Y)).ThenBy(q=>q.Order).First();
             bool defending=Owner==1-side,boards=p.Y<4||p.Y>24,slot=Forward(side,p.X)>52;
@@ -60,6 +60,7 @@ namespace HockeyOffice
             weight[21]=(int)Math.Round((p.Temper+target.Temper*.4)*.7);
             int ticket=rng.Next(weight.Sum()),k=0;
             while((ticket-=weight[k])>=0)k++;
+            if((k==21||k==5&&p.Temper>=65)&&Fight(time,rng,p,target))return;
             int minutes=(k==15||k==16||(k==19||k==20||k==22)||k==26||k>=30||((k==5||k==9||k==11||k==12)&&rng.NextDouble()<.14+p.Roughness*.005))?5:k==6&&rng.Next(4)==0?4:2;
             int misconduct=minutes==5 && (k==15 || k==16 || rng.NextDouble()<.06+p.Roughness*.001) && Squad.Count(x=>x.Side==side&&!x.Goalie&&!x.Dismissed)>6?20:0;
             if(misconduct>0)p.Dismissed=true;
@@ -86,7 +87,7 @@ namespace HockeyOffice
             InBox=null;
         }
         internal PenaltyVisit BoxAt(int side,int second){
-            var v=BoxVisits.LastOrDefault(x=>x.Side==side&&x.Start<second&&second<x.Released);
+            var v=BoxVisits.LastOrDefault(x=>!x.Coincidental&&x.Side==side&&x.Start<second&&second<x.Released);
             if(v==null&&second==ClockSeconds&&second<PenaltyEnd&&Squad.Any(p=>p.Side==side&&p.Id==InBox))
                 v=new PenaltyVisit{Side=side,Player=InBox,Start=PenaltyEnd-120,Released=PenaltyEnd};
             return v;

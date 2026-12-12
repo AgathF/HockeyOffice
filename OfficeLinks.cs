@@ -33,12 +33,13 @@ namespace HockeyOffice
                 }
             };
             foreach(var p in participants)add(p.Name,p);
-            foreach(var p in game.Players)add(p.Name,p);
-            foreach(var coach in Career.Candidates)add(coach.Name,coach);
+            foreach(var coach in game.Graduates.Where(x=>x.ReadyYear<=game.SeasonYear))add(coach.Name,coach);
+            foreach(var p in game.Players.Concat(game.Farm))add(p.Name,p);
+            foreach(var coach in game.PeopleMarket)add(coach.Name,coach);
             foreach(int club in Hockey.Teams)add(Hockey.Clubs[club],club);
             if(message!=null){
                 // Only use a short surname when the reference is unambiguous.
-                var people=game.Players.Cast<object>().Concat(Career.Candidates.Where(c=>!c.Name.Contains(" · "))).ToArray();
+                var people=game.Players.Concat(game.Farm).Cast<object>().Concat(game.PeopleMarket.Where(c=>!c.Name.Contains(" · "))).ToArray();
                 foreach(var group in people.GroupBy(p=>FoldName((p is Player?((Player)p).Name:((StaffCandidate)p).Name).Split(' ').Last()))){
                     if(group.Key.Length<4)continue;
                     bool declinable=group.Key.EndsWith("ов")||group.Key.EndsWith("ев")||group.Key.EndsWith("ин");
@@ -68,9 +69,17 @@ namespace HockeyOffice
                 var card=CoachCard.Find(coach.Name);
                 if(card!=null)OpenCoachCard(card);
                 else{
-                    var f=new Form{Text=coach.Name,Font=Font,Size=new Size(440,200)};
+                    var f=new Form{Text=coach.Name,Font=Font,ClientSize=new Size(500,245),MinimumSize=new Size(410,240)};
                     var deal=game.StaffDeals.FirstOrDefault(d=>d.Name==coach.Name);
-                    f.Controls.Add(new Label{Dock=DockStyle.Fill,Padding=new Padding(16),Text=coach.Name+"\r\n"+StaffCandidate.Roles[coach.Role]+" • "+coach.Skill+"/100\r\n"+(deal==null?"Рынок штаба":Hockey.Clubs[deal.Club]+" до "+game.DateOf(deal.Until))});
+                    var summary=new TextBox{Dock=DockStyle.Fill,ReadOnly=true,Multiline=true,BackColor=Color.White,ScrollBars=ScrollBars.Vertical};
+                    f.Padding=new Padding(12);f.Controls.Add(summary);
+                    if(coach.FromId!=null){
+                        var career=new Button{Dock=DockStyle.Bottom,Height=38,Text="Статистика игровой карьеры"};
+                        career.Click+=(s,e)=>OpenPlayerHistory(game.FindPro(coach.FromId));f.Controls.Add(career);
+                    }
+                    summary.Text=coach.Name+"\r\n"+StaffCandidate.Roles[coach.Role]+" • "+game.Grade(coach)+"/100\r\n"+
+                        (deal==null?(coach.ReadyYear>game.SeasonYear?"Стажировка до "+coach.ReadyYear:"Рынок штаба"):Hockey.Clubs[deal.Club]+" до "+game.DateOf(deal.Until))+
+                        "\r\n\r\n"+game.Evaluation(coach);
                     ShowDesk(f);
                 }
                 return;

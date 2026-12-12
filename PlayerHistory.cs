@@ -67,6 +67,11 @@ namespace HockeyOffice
                 if(!keeper && !history.Any(row=>row.Text=="2025/2026" && row.SubItems[2].Text=="КХЛ" && row.SubItems[3].Text=="РЧ")
                     && Career.PreviousRegular.TryGetValue(p.Id,out previous))
                     history.Add(new ListViewItem(new[]{"2025/2026",previous[2],"КХЛ","РЧ",previous[7],previous[5],previous[6],previous[4],"—","—"}){Tag=previous[8]});
+                foreach(var s in game.VhlStats.Where(s=>s.Id==p.Id)){
+                    var line=keeper?new[]{(s.Shots-s.Against).ToString(),s.SaveRate,s.Against.ToString(),(60.0*s.Against/Math.Max(1,s.Minutes)).ToString("F2"),s.Minutes+" мин"}:
+                        new[]{s.Goals.ToString(),s.Assists.ToString(),(s.Goals+s.Assists).ToString(),"—","—"};
+                    history.Add(new ListViewItem(new[]{Career.SeasonName(s.Year),Affiliate.NameOf(s.Team),"ВХЛ",s.Stage==0?"РЧ":"ПО",s.Games.ToString()}.Concat(line).ToArray()){Tag="Карьера ВХЛ · игровое время "+s.Minutes+" мин"});
+                }
                 var played=from m in game.Games where m.Period==3&&!m.Forfeit from sk in m.Squad where sk.Played&&sk.Id==p.Id
                     let date=Fixture.Start.AddDays(m.Day)
                     group sk by new {Year=date.Month>=8?date.Year:date.Year-1,Team=m.TeamAt(sk.Side),Stage=Math.Min(2,m.Stage)};

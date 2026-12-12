@@ -57,7 +57,7 @@ namespace HockeyOffice
             bool safe=Owner==side && zone>=(Systems[side]==2?18:Systems[side]==3?26:22)
                 || Owner<0 && zone>=39 && Mastery(side)<82;
             if(available && (pulled || safe || time>=3570 && Owner!=1-side && zone>0)){
-                var extra=pool.Where(p=>!p.Dismissed&&!active[side].Contains(p))
+                var extra=pool.Where(p=>!p.Dismissed&&p.FightUntil<=time&&!active[side].Contains(p))
                     .OrderByDescending(p=>pulled && time%45!=0 && p.Id==ExtraId[side])
                     .ThenByDescending(p=>TacticalChoice(side,p)).FirstOrDefault();
                 if(extra!=null){

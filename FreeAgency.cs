@@ -13,13 +13,10 @@ namespace HockeyOffice
     {
         public List<AgentOffer> AgentOffers=new List<AgentOffer>();
 
-        // Fictional scouting profiles for the prototype's three generated free agents.
         static int Priority(Player p)
         {
-            if(p.Id=="free1")return 1;
-            if(p.Id=="free2")return 0;
-            if(p.Id=="free3")return 2;
-            return 3;
+            string[] row;
+            return AgentData.Rows.TryGetValue(p.Id,out row)?int.Parse(row[12]):3;
         }
         public static string PlayerPriority(Player p)
         {

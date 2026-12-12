@@ -94,6 +94,7 @@ namespace HockeyOffice
             }
             foreach(var series in Series.Where(s=>s.Champion()<0 && s.NextDay()==Day).ToArray()){
                 int home=series.Venue(),away=home==series.Home?series.Away:series.Home;
+                CoverGoal(home);CoverGoal(away);
                 if(!EligibleOfficial(home) && !EligibleOfficial(away)){series.FirstDay++;continue;}
                 var m=await OfficialMatch(series.Stage,home,away,viewer);
                 series.Winners.Add(m.Score[0]>m.Score[1]?home:away);
@@ -113,6 +114,7 @@ namespace HockeyOffice
         {
             int seed=unchecked(BargainingSeed+Day*7919+home*193+away*499+stage*65537);
             var g=new PeriodGame{Day=Day,Home=home,Away=away,Stage=stage,Seed=seed,Period=3};
+            CoverGoal(home);CoverGoal(away);
             if(CanPlay(home,away)){
                 bool mine=home==Club||away==Club;
                 Func<string,PeriodGame> lineup=goalieId=>{

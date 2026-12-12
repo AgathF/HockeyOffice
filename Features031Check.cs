@@ -29,7 +29,7 @@ namespace HockeyOffice
                 Saves.Write(c,path);var saved=Saves.Read(path);
                 Expect(saved.Gate(0,f.Away,f.Day,1,false).Tickets==c.Gate(0,f.Away,f.Day,1,false).Tickets,"box office replay stable");
             }finally{File.Delete(path);}
-            var auction=ClubWithCapRoom();var free=auction.Players.First(p=>p.Id=="free1");
+            var auction=ClubWithCapRoom();var free=auction.Players.First(p=>p.Id=="free-kruch");
             int room=auction.Payroll(0);
             auction.Offer(free,40,2,1,0,10);
             Expect(auction.SigningCharge(0)==0&&auction.AgentOffers.Single().Signing==10,"no payment before agreement");

@@ -38,14 +38,14 @@ namespace HockeyOffice
                             int side=rng.Next(2);
                             var held=serving[side];
                             if(held.Length<2 && held.Length<skaters[side].Length-1){
-                                var eligible=skaters[side].Where(p=>!p.Dismissed&&!held.Any(v=>v.Player==p.Id)).ToArray();
+                                var eligible=skaters[side].Where(p=>!p.Dismissed&&p.FightUntil<=t&&!held.Any(v=>v.Player==p.Id)).ToArray();
                                 if(t>3600 && HomeIceIds!=null && AwayIceIds!=null){
                                     var previous=side==0?HomeIceIds:AwayIceIds;
                                     var onIce=eligible.Where(p=>previous.Contains(p.Id)).ToArray();
                                     if(onIce.Length>0)eligible=onIce;
                                 }
                                 var rivalIds=side==0?AwayIceIds:HomeIceIds;
-                                var rivals=skaters[1-side].Where(p=>!p.Dismissed && !serving[1-side].Any(v=>v.Player==p.Id)
+                                var rivals=skaters[1-side].Where(p=>!p.Dismissed&&p.FightUntil<=t&& !serving[1-side].Any(v=>v.Player==p.Id)
                                     && rivalIds!=null && rivalIds.Contains(p.Id)).ToArray();
                                 if(t>3600)CheckContact(t,rng,eligible,side,rivals);serving[side]=Serving(side,t);
                             }
@@ -54,7 +54,7 @@ namespace HockeyOffice
                     }
                     var units=new MatchPlayer[2][];
                     for(int side=0;side<2;side++){
-                        var available=skaters[side].Where(p=>!p.Dismissed&&(serving==null?p.Id!=InBox:!serving[side].Any(v=>v.Player==p.Id))).ToArray();
+                        var available=skaters[side].Where(p=>!p.Dismissed&&p.FightUntil<=t&&(serving==null?p.Id!=InBox:!serving[side].Any(v=>v.Player==p.Id))).ToArray();
                         int shift=(t-3600)/40;
                         int count=playoffs?(box==side?4:5):(box==1-side?4:3);
                         var forwards=available.Where(p=>!p.Defender).ToArray();
@@ -112,7 +112,7 @@ namespace HockeyOffice
             int first=rng.Next(2);
             var scorers=new[]{new System.Collections.Generic.List<MatchPlayer>(),new System.Collections.Generic.List<MatchPlayer>()};
             int[] goals={0,0},attempts={0,0};
-            var order=skaters.Select((group,side)=>group.Where(p=>!p.Dismissed).Where(p=>UnitMovement?!Serving(side,3900).Any(v=>v.Player==p.Id):p.Id!=InBox||PenaltyEnd<=3900)
+            var order=skaters.Select((group,side)=>group.Where(p=>!p.Dismissed&&p.FightUntil<=3900).Where(p=>UnitMovement?!Serving(side,3900).Any(v=>v.Player==p.Id):p.Id!=InBox||PenaltyEnd<=3900)
                 .OrderByDescending(p=>p.AttackSkill).ThenBy(p=>p.Id).ToArray()).ToArray();
             for(int round=0;;round++){
                 for(int turn=0;turn<2;turn++){

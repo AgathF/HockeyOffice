@@ -100,6 +100,7 @@ namespace HockeyOffice
         }
         internal void MovePlayer(Player p,int club)
         {
+            if(p.Team<0&&club>=0)p.TwoWay=p.Id.StartsWith("rookie-")||p.AgeIn(SeasonYear)<=23&&p.Wage<=18;
             if(p.LocationClub<0)p.LocationClub=p.Team;
             AssignJersey(p,club);p.Team=club;
         }

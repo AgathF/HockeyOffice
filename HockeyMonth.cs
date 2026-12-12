@@ -55,7 +55,7 @@ namespace HockeyOffice
             int start=Career.August(year);
             Add(start,"Старт сезона");Add(start+7,"Сборы");Add(start+24,"Абонементы");Add(start+25,"Срок аренды");
             if(team==c.Club&&year==c.SeasonYear){
-                if(c.DraftYear!=year)Add(start,"Открыт драфт новичков");
+                if(c.DraftYear!=year)Add(start,"Выпускники школы");
                 var b=c.Accounts[team];if(b.Work>=0)Add(b.Completion,"Готов объект");
                 foreach(var deal in c.StaffDeals.Where(x=>x.Club==team))Add(deal.Until,"Конец контракта • "+deal.Name);
                 foreach(var p in c.Players.Where(x=>x.Team==team&&x.ReturnDay>c.Day))Add(p.ReturnDay,"Допуск • "+p.Name);

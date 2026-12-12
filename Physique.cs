@@ -22,7 +22,7 @@ namespace HockeyOffice
         // Only simulated changes from the published total, never an estimate of actual body composition.
         [XmlAttribute] public double MuscleChangeKg, FatChangeKg;
         internal double WeightKg {get{return BaseWeightKg+MuscleChangeKg+FatChangeKg;}}
-        internal bool HasMeasurements {get{return Measurements.Profiles.ContainsKey(ForeignQuota.Key(this)??"");}}
+        internal bool HasMeasurements {get{return AgentData.Rows.ContainsKey(Id??"")||(Id??"").StartsWith("vhl")||Measurements.Profiles.ContainsKey(ForeignQuota.Key(this)??"");}}
         internal void PreparePhysique()
         {
             if(HeightCm>0 && BaseWeightKg>0)return;

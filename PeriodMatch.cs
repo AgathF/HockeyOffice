@@ -266,8 +266,10 @@ namespace HockeyOffice
                     int team=match.TeamAt(skater.Side);
                     if(player!=null && player.Team==team && !player.AppearanceDays.Contains(match.Day))player.AppearanceDays.Add(match.Day);
                 }
+                RecordBench(match);
                 if(match.BenchVersion>0){MatchMood(match);ReviewDressingRoom(match);MatchLoad(match);}
                 if(match.MedicalReview)ReviewInjuries(match);
+                AfterFight(match);
                 Log((match.Stage==0?"Контрольный матч":match.Stage==1?"КХЛ":"Кубок Гагарина")+" · "+Hockey.Clubs[match.Home]+" "+match.Score[0]+":"+match.Score[1]+" "+Hockey.Clubs[match.Visitors]);
         }
     }

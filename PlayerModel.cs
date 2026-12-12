@@ -34,12 +34,7 @@ namespace HockeyOffice
         }
         internal static void Rate(Player p){
             if(p.Id.StartsWith("rookie-")){Prospect(p);return;}
-            if(p.Id.StartsWith("free")){
-                if(p.Id=="free1"){p.Contact=27;p.Roughness=17;p.Attributes=new[]{90,69,79,75,65,61};}
-                if(p.Id=="free2"){p.Contact=87;p.Roughness=52;p.Attributes=new[]{68,63,74,67,91,93};}
-                if(p.Id=="free3"){p.Contact=21;p.Roughness=13;p.Attributes=new[]{79,87,93,90,65,57};}
-                Finish(p);return;
-            }
+            if(p.Id.StartsWith("free"))return;
             string key=ForeignQuota.Key(p);
             var rows=Stats[key].ToArray();var notes=Notes[key].ToArray();
             bool goalie=p.Position=="Вратарь",d=p.Position=="Защитник";
@@ -114,7 +109,8 @@ namespace HockeyOffice
             p.Ceiling=Math.Max(p.Overall,p.Ceiling);
         }
         internal static string Report(Player p){
-            if(p.Id.StartsWith("free"))return "Вымышленный свободный агент · "+(p.Id=="free1"?"скоростной крайний, развивает атаку с хода":p.Id=="free2"?"силовой защитник, полезен на пятаке и в меньшинстве":"диспетчер большинства, избегает силовой борьбы")+".";
+            if(p.Id.StartsWith("free"))return p.Source+" Игровой профиль · контактность "+p.Contact+", склонность к стычкам "+p.FightTendency+".";
+            if(p.Id.StartsWith("vhl"))return "Профиль ВХЛ. Оценки приведены к шкале КХЛ с поправкой на игровое время и результативность.";
             if(p.Id.StartsWith("rookie-"))return "Игровой профиль новичка драфта.";
             string key=ForeignQuota.Key(p);var rows=Stats[key].ToArray();
             int games=rows.Sum(r=>(int)Num(r[2]));

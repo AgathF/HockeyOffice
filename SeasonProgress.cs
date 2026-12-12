@@ -69,7 +69,7 @@ namespace HockeyOffice
             p.Opening.RecordBody(p,Day);
         }
         internal void CaptureSeason(){
-            foreach(var p in Players.Where(p=>!p.Retired))CaptureOpening(p,"Старт сезона");
+            foreach(var p in Players.Concat(Farm).Where(p=>!p.Retired))CaptureOpening(p,"Старт сезона");
         }
         internal void RestoreProgress(){
             Dictionary<string,Player> opening=null;

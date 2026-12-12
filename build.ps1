@@ -37,7 +37,7 @@ try {
         if (Test-Path $name) { Copy-Item -LiteralPath $name -Destination $app -Recurse -Force }
     }
     if ($Analysis) {
-        foreach ($type in 'TrackingSampleCheck','ModelComparisonCheck','CareerSimulationCheck','TravelSampleCheck','BalanceStudy') {
+        foreach ($type in 'TrackingSampleCheck','ModelComparisonCheck','CareerSimulationCheck','TravelSampleCheck','BalanceStudy','DecadeStudy') {
             & $csc @flags /target:exe "/main:$type" "/out:$out\$type.exe" @resources @sources
             if ($LASTEXITCODE) { throw "Analysis compilation failed: $type" }
         }

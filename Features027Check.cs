@@ -20,7 +20,7 @@ namespace HockeyOffice
             c.Day=heavy.ReturnDay-1;c.Advance();
             Expect(p.RehabDays==21,"post-clearance conditioning");
             double rehab=p.Efficiency();p.RehabDays=0;Expect(rehab<p.Efficiency(),"conditioning changes match efficiency");
-            var young=c.Players.First(x=>x.Id=="free1");young.BirthYear=2008;young.NaturalFitness=80;young.PeakAge=25;
+            var young=c.Players.First(x=>x.Id=="free-kruch");young.BirthYear=2008;young.NaturalFitness=80;young.PeakAge=25;
             Expect(young.AgingRate(2027,0)>0,"young skater progression");
             young.BirthYear=1990;double fit=young.AgingRate(2027,0);young.NaturalFitness=56;
             Expect(fit>young.AgingRate(2027,0) && young.AgingRate(2027,0)<young.AgingRate(2027,2),"fitness and skill-specific decline");

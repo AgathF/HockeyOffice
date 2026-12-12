@@ -10,33 +10,34 @@ namespace HockeyOffice
     public class StaffCandidate
     {
         public string Name,Origin,Employer;public int Role,Skill,Price,Profile,Native=-1;
+        public StaffCandidate(){}
+        public int ReadyYear;
+        public string FromId;
         public StaffCandidate(string name,int role,int skill,int price,int profile)
         {Name=name;Role=role;Skill=skill;Price=price;Profile=profile;}
         public int StyleRating(int style){var card=Role==0?CoachCard.Find(Name):null;return card!=null?card.Styles[style]:Skill+(Profile==0?new[]{7,-2,0,-10}:new[]{-5,7,-2,3})[style];}
         public static readonly string[] Roles={"Главный тренер","Большинство","Меньшинство","Вратари","Психолог","Финансовый советник"};
         public static readonly StaffCandidate[] Pool={
             new StaffCandidate("Инна Баринова",5,94,12,0),new StaffCandidate("Игорь Корнеев",5,83,6,0),new StaffCandidate("Лев Громов",5,70,2,0),
-            new StaffCandidate("Андрей Снегирёв",0,86,18,0),new StaffCandidate("Борис Лапшин",0,82,13,1),
-            new StaffCandidate("Илья Луговой",1,90,8,0),new StaffCandidate("Роман Долинин",1,81,4,0),
-            new StaffCandidate("Фёдор Сомов",2,89,7,1),new StaffCandidate("Михаил Ардин",2,81,4,1),
-            new StaffCandidate("Антон Рощин",3,91,9,0),new StaffCandidate("Денис Ольхов",3,83,5,0),
-            new StaffCandidate("Вера Озерова",4,92,7,0),new StaffCandidate("Мария Лескова",4,83,4,1),
-            new StaffCandidate("Григорий Котов",0,79,10,1),new StaffCandidate("Евгений Громов",1,85,6,0),
-            new StaffCandidate("Денис Князев",2,84,5,1),new StaffCandidate("Артём Ухов",3,77,3,1),new StaffCandidate("Полина Торопова",4,79,3,0)};
+            new StaffCandidate("Дмитрий Рябыкин",0,82,16,1),new StaffCandidate("Роман Ротенберг",0,79,18,0),
+            new StaffCandidate("Максим Смельницкий",1,90,8,0),new StaffCandidate("Алексей Емелин",2,84,6,1),
+            new StaffCandidate("Алексей Семёнов",3,83,5,0),new StaffCandidate("Антон Зеленов",3,78,3,1),
+            new StaffCandidate("Татьяна Огородова",4,84,5,0),new StaffCandidate("Константин Бочавер",4,91,9,1),
+            new StaffCandidate("Станислав Наумов",4,80,4,0)};
     }
     public partial class Career
     {
         public List<StaffContract> StaffDeals=new List<StaffContract>();
         StaffCandidate Head(int team){
             var deal=StaffDeals.FirstOrDefault(d=>d.Club==team&&d.Role==0);
-            return deal==null?null:Candidates.FirstOrDefault(p=>p.Name==deal.Name);
+            return deal==null?null:PeopleMarket.FirstOrDefault(p=>p.Name==deal.Name);
         }
         public string HeadName(int team){var h=Head(team);return h==null?"Исполняющий обязанности":h.Name;}
         public int HeadProfile(int team){var h=Head(team);return h==null?(team==0||team==3?0:1):h.Profile;}
         public int HeadFlex(int team){var h=Head(team);return h==null?65:CoachCard.Find(h.Name)!=null?CoachCard.Find(h.Name).Flex:h.Skill-5;}
-        public int HeadCommunication(int team){var h=Head(team);return h==null?70:h.Skill;}
+        public int HeadCommunication(int team){var h=Head(team);return h==null?70:Math.Min(99,h.Skill+ChangeOf(h.Name));}
         public int HeadStyle(int team,int style){var h=Head(team);return h==null?70:
-            h.StyleRating(style);}
+            Math.Min(99,h.StyleRating(style)+ChangeOf(h.Name));}
         int StaffValue(int role,int team){
             var s=Staff[team];return role==1?s.PowerPlay:role==2?s.PenaltyKill:role==3?s.Goalkeeping:s.Psychology;
         }
@@ -45,7 +46,7 @@ namespace HockeyOffice
             switch(role){case 1:s.PowerPlay=value;break;case 2:s.PenaltyKill=value;break;case 3:s.Goalkeeping=value;break;case 4:s.Psychology=value;break;}
         }
         internal string SignStaff(StaffCandidate candidate){
-            if(candidate==null||!Candidates.Contains(candidate)||StaffDeals.Any(d=>d.Name==candidate.Name))return "Этот специалист недоступен.";
+            if(candidate==null||!PeopleMarket.Contains(candidate)||StaffDeals.Any(d=>d.Name==candidate.Name))return "Этот специалист недоступен.";
             if(candidate.Origin!=null)return HireOutside(candidate,RequestedStaffSalary(candidate));
             if(Cash[Club]<candidate.Price)return "Клубу не хватает средств на контракт.";
             var previous=StaffDeals.FirstOrDefault(d=>d.Role==candidate.Role&&d.Club==Club);
@@ -53,14 +54,17 @@ namespace HockeyOffice
             if(previous!=null)EndStaffContract(previous);
             Cash[Club]-=candidate.Price;
             StaffDeals.Add(new StaffContract{Name=candidate.Name,Role=candidate.Role,Club=Club,Until=Day+365,Previous=baseline,Salary=candidate.Price});
-            SetStaffValue(candidate.Role,Club,candidate.Skill);
+            SetStaffValue(candidate.Role,Club,Grade(candidate));
             string result=candidate.Name+" возглавляет направление «"+StaffCandidate.Roles[candidate.Role]+"» до "+DateOf(Day+365)+".";
             Log(result);return result;
         }
         void ExpireStaff(){
             ReviewBench();
             foreach(var d in StaffDeals.Where(x=>x.Until<=Day).ToArray()){
-                if(d.Club!=Club && d.Role>=1 && d.Role<=4){d.Until=Day+365;continue;}
+                if(d.Club!=Club && d.Role>=1 && d.Role<=4){
+                    // Synchronise the review with the start of the season, including leap years.
+                    d.Until=August(SeasonYear+1);continue;
+                }
                 SetStaffValue(d.Role,d.Club,d.Previous);EndStaffContract(d);
                 Log(Hockey.Clubs[d.Club]+": контракт "+d.Name+" завершён. Обязанности принимает штатный специалист.");
             }
@@ -98,7 +102,7 @@ namespace HockeyOffice
                 var table=new SortableTable{Dock=DockStyle.Fill};SetupTable(table);
                 string[] headers={"Специалист","Должность","Оценка","За год, млн ₽","Статус"};
                 int[] widths={175,155,80,115,245};for(int i=0;i<headers.Length;i++)table.Columns.Add(headers[i],widths[i]);
-                var filter=Choice(new[]{"Весь рынок","Свободные главные","ВХЛ","НХЛ","Другие зарубежные лиги","Штаб КХЛ"});filter.Dock=DockStyle.Top;
+                var filter=Choice(new[]{"Весь рынок","Свободные главные","ВХЛ","НХЛ","Другие зарубежные лиги","Штаб КХЛ","Бывшие игроки"});filter.Dock=DockStyle.Top;
                 var criteria=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,Padding=new Padding(4)};
                 var search=new TextBox{Width=140};var job=Choice(new[]{"Любая должность"}.Concat(StaffCandidate.Roles).ToArray());job.Width=182;job.SelectedIndex=roleFilter+1;
                 var skillLow=Number(0,100);var skillHigh=Number(0,100);skillHigh.Value=100;
@@ -113,34 +117,36 @@ namespace HockeyOffice
                 Action show=()=>{
                     var p=selected();var contract=p==null?null:game.StaffDeals.FirstOrDefault(d=>d.Name==p.Name);
                     var card=p==null?null:CoachCard.Find(p.Name);
-                    dossier.Enabled=card!=null;
+                    dossier.Enabled=p!=null;
                     sign.Enabled=p!=null && (contract==null||contract.Club!=game.Club);
                     sign.Text=contract==null?"Заключить контракт на 365 дней":"Переговоры с клубом";
-                    details.Text=p==null?"Выберите специалиста.":(p.Role==0?(p.Profile==0?"Атакующие сочетания и больше времени лидерам.":"Скорость, отбор и равномерная ротация."):"Подготовка по направлению «"+StaffCandidate.Roles[p.Role]+"», "+p.Skill+"/100.")+
+                    details.Text=p==null?"Выберите специалиста.":(p.Role==0?(p.Profile==0?"Атакующие сочетания и больше времени лидерам.":"Скорость, отбор и равномерная ротация."):"Подготовка по направлению «"+StaffCandidate.Roles[p.Role]+"», "+game.Grade(p)+"/100.")+
                         "\r\nГодовой оклад "+p.Price+" млн ₽ списывается при подписании. Новый специалист занимает место действующего. Игровые кандидаты.";
                     if(p!=null&&p.Role==5)details.Text="Финансовый советник • "+p.Skill+"/100. На рынке игроков оценит оклад и компенсацию. В «Экономика → Продажи» появится диапазон цен с обоснованием. Повышает точность оценки цены сделки и учитывает риски долгих контрактов. У клуба ИИ влияет на ставки и резерв бюджета. Стоимость за год списывается при подписании.";
                     if(card!=null)details.Text=card.Groups+"\r\nОсновной стиль — "+Hockey.Styles[card.Preferred]+". Оклад "+p.Price+" млн ₽ за год.";
-                    if(p!=null&&p.Role==0)details.Text+="\r\n"+string.Join(" · ",Hockey.Styles.Select((style,i)=>style+" "+p.StyleRating(i)))+
+                    if(p!=null&&p.Role==0)details.Text+="\r\n"+string.Join(" · ",Hockey.Styles.Select((style,i)=>style+" "+Math.Min(99,p.StyleRating(i)+game.ChangeOf(p.Name))))+
                         "\r\nГибкость "+(card!=null?card.Flex:p.Skill-5)+" · общение "+p.Skill+".";
                     if(p!=null&&contract==null&&p.Origin!=null){details.Text=game.ExternalTerms(p)+"\r\n"+card.CareerNote+"\r\n"+card.Groups;sign.Text="Условия найма";}
+                    if(p!=null)details.Text+="\r\n"+game.Evaluation(p);
                 };
-                Action refresh=()=>{table.Items.Clear();foreach(var p in Career.Candidates){
+                Action refresh=()=>{table.Items.Clear();foreach(var p in game.PeopleMarket){
+                    if(p.Role!=5&&p.Name.Contains(" · "))continue;
                     var d=game.StaffDeals.FirstOrDefault(x=>x.Name==p.Name);
                     if(p.Role==5&&p.Native==game.Club&&d==null)continue;
-                    int rating=p.Role==0&&CoachCard.Find(p.Name)!=null?CoachCard.Find(p.Name).Overall:p.Skill;
+                    int rating=game.Grade(p);
                     int cost=p.Origin!=null&&d==null?game.RequestedStaffSalary(p):d!=null&&d.Salary>0?d.Salary:p.Price;
                     if(job.SelectedIndex>0&&p.Role!=job.SelectedIndex-1||!FoldName(p.Name).Contains(FoldName(search.Text.Trim()))||
                        rating<skillLow.Value||rating>skillHigh.Value||cost<feeLow.Value||cost>feeHigh.Value)continue;
                     var origin=game.MarketOrigin(p);
-                    if(filter.SelectedIndex==1&&(d!=null||p.Role!=0||(p.Origin!=null&&origin!="Свободен")) || filter.SelectedIndex==2&&(d!=null||origin!="ВХЛ") || filter.SelectedIndex==3&&(d!=null||origin!="НХЛ") || filter.SelectedIndex==4&&(d!=null||game.MovePremium(p)==0||origin=="НХЛ") || filter.SelectedIndex==5&&d==null)continue;
-                    table.Items.Add(new ListViewItem(new[]{p.Name,StaffCandidate.Roles[p.Role],(p.Role==0 && CoachCard.Find(p.Name)!=null?CoachCard.Find(p.Name).Overall:p.Skill).ToString(),(p.Origin!=null&&d==null?game.RequestedStaffSalary(p):d!=null&&d.Salary>0?d.Salary:p.Price).ToString(),d==null?(p.Origin==null||origin=="Свободен"?"Свободен":origin+" · "+p.Employer):Hockey.Clubs[d.Club]+" до "+game.DateOf(d.Until)}){Tag=p});
+                    if(filter.SelectedIndex==1&&(d!=null||p.Role!=0||(p.Origin!=null&&origin!="Свободен")) || filter.SelectedIndex==2&&(d!=null||origin!="ВХЛ") || filter.SelectedIndex==3&&(d!=null||origin!="НХЛ") || filter.SelectedIndex==4&&(d!=null||game.MovePremium(p)==0||origin=="НХЛ") || filter.SelectedIndex==5&&d==null || filter.SelectedIndex==6&&p.FromId==null)continue;
+                    table.Items.Add(new ListViewItem(new[]{p.Name,StaffCandidate.Roles[p.Role],rating.ToString(),(p.Origin!=null&&d==null?game.RequestedStaffSalary(p):d!=null&&d.Salary>0?d.Salary:p.Price).ToString(),d==null?(p.Origin==null||origin=="Свободен"?"Свободен":origin+" · "+p.Employer):Hockey.Clubs[d.Club]+" до "+game.DateOf(d.Until)}){Tag=p});
                 }show();if(table.Items.Count==0)details.Text="Нет кандидатов по выбранным условиям.";};
                 table.SelectedIndexChanged+=(s,e)=>show();sign.Click+=(s,e)=>{var p=selected();if(p==null)return;
                     var contract=game.StaffDeals.FirstOrDefault(d=>d.Name==p.Name);
                     if(contract!=null)NegotiateStaff(p,contract);
                     else if(p.Origin!=null)OfferOutside(p);
                     else details.Text=Change(()=>game.SignStaff(p));};
-                dossier.Click+=(s,e)=>{var p=selected();if(p!=null)OpenCoachCard(CoachCard.Find(p.Name));};
+                dossier.Click+=(s,e)=>{var p=selected();if(p!=null)OpenEntity(form,p);};
                 filter.SelectedIndexChanged+=(s,e)=>refresh();
                 job.SelectedIndexChanged+=(s,e)=>refresh();search.TextChanged+=(s,e)=>refresh();
                 foreach(var n in new[]{skillLow,skillHigh,feeLow,feeHigh})n.ValueChanged+=(s,e)=>refresh();

@@ -62,18 +62,20 @@ namespace HockeyOffice
                     record.Average(s=>s.IceSeconds)>=(p.Position=="Вратарь"?3000:1080)))
                     p.Leadership=Math.Min(99,p.Leadership+1);
             }
+            if(develop)EvaluateStaff();
             foreach(var match in games)match.ParkReplay();
             PastSeasons.Add(new SeasonBook{Year=SeasonYear,Series=Series});
             Series=new List<CupSeries>();SeasonYear++;NextStartingGoalie=null;
             ResetMarketSeason();
             if(develop){
                 DevelopPlayers();
-                foreach(var p in Players.Where(p=>p.Signed && p.Team>=0 && p.Years>0)){
+                foreach(var p in Players.Where(p=>p.Signed && p.Team>=0 && p.Years>0).ToArray()){
                     if(p.ContractStartSeason>=SeasonYear || --p.Years>0 || RetainStarter(p))continue;
-                    EndPlayerCommitments(p);p.Team=-1;p.Signed=false;p.Role=null;p.ReviewFrom=-1;p.ClubEntryDay=-1;
-                    p.AppearanceDays.Clear();Log("Истёк контракт · "+p.Name+" вышел на рынок.");
+                    int previous=p.Team;EndPlayerCommitments(p);p.Team=-1;p.Signed=false;p.Role=null;p.ReviewFrom=-1;p.ClubEntryDay=-1;
+                    p.AppearanceDays.Clear();ContinueGenerated(p,previous);if(p.Retired||p.InSystem)continue;Log("Истёк контракт · "+p.Name+" вышел на рынок.");
                 }
-                RenewRosters();ReviewPayroll();
+                FarmYear();RenewRosters();FillGaps();ReviewPayroll();RebuildDepartments();
+                if(Payroll(Club)<SalaryFloor)Receive("Правление","Проверка ведомости","До пола зарплат не хватает "+(SalaryFloor-Payroll(Club))+" млн ₽. Рассмотрите усиление состава.",Day);
             }
             CaptureSeason();
             Log("Началась предсезонка "+SeasonName(SeasonYear)+". Календарь доступен в матч-центре.");

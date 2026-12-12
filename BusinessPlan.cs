@@ -48,7 +48,7 @@ namespace HockeyOffice
             }
         }
         internal long AnnualWages(int i){
-            return (OtherPayroll[i]+Players.Where(p=>p.Team==i).Sum(p=>p.Wage-(p.Signed?0:p.OpeningCommercial)))*Million;
+            return (OtherPayroll[i]+Farm.Where(p=>p.Team==i&&!p.JuniorRights).Sum(p=>p.Wage-(p.Signed?0:p.OpeningCommercial))+Players.Where(p=>p.Team==i).Sum(p=>p.Wage-(p.Signed?0:p.OpeningCommercial)))*Million;
         }
         internal long AnnualStaff(int i){return (46+ProfileFor(i).Media)*Million;}
         internal long AnnualSupport(int i){

@@ -25,7 +25,7 @@ namespace HockeyOffice
             return new ClubBid{Buyer=buyer,Value=value,Reason=reason};
         }
         internal string SellTo(Player p,int buyer){
-            if(p==null||p.Team!=Club||!Hockey.Teams.Contains(buyer)||buyer==Club)return "Переход недоступен.";
+            if(p==null||p.InSystem||p.Relief||p.Team!=Club||!Hockey.Teams.Contains(buyer)||buyer==Club)return "Переход недоступен.";
             var bid=BuyingPrice(p,buyer);if(!bid.Available)return bid.Reason;
             Cash[Club]+=bid.Value;Cash[buyer]-=bid.Value;MovePlayer(p,buyer);Unlock(35);if(bid.Value>=50)Unlock(36);TrackDevelopment();
             EndPlayerCommitments(p);p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustOwner=p.TrustCoach=50;p.ReviewFrom=Day;p.RoleReview=null;

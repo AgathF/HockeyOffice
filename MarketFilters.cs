@@ -101,7 +101,15 @@ namespace HockeyOffice
             menu.Items.Add("Запросить условия",null,(s,e)=>{if(Selected!=null)reply.Text=game.AskingTerms(Selected,(int)years.Value,role.SelectedIndex);});
             menu.Items.Add("Предложить обмен",null,(s,e)=>OpenSwap(Selected));
             menu.Items.Add("Отозвать предложение",null,(s,e)=>{if(Selected!=null)Change(()=>game.Withdraw(Selected));});
-            more.Click+=(s,e)=>{if(Selected==null)return;menu.Items[3].Enabled=Selected.Team>=0;menu.Show(more,0,more.Height);};
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("Список отказов",null,(s,e)=>OpenFarm(2));
+            var trial=menu.Items.Add("Пригласить Марка Вербу на просмотр",null,(s,e)=>{
+                if(MessageBox.Show(this,"Добавить Марка Вербу на рынок в этой карьере? Это дополнительный игровой сценарий. Статус свободного агента на старте не подтверждён. За контракт смогут бороться и другие клубы.","Просмотр",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)
+                    reply.Text=Change(()=>game.InviteVerba());
+            });
+            more.Click+=(s,e)=>{for(int i=0;i<5;i++)menu.Items[i].Enabled=Selected!=null;
+                trial.Visible=game.SeasonYear==2026&&!game.ReturnRequested;
+                menu.Items[3].Enabled=Selected!=null&&Selected.Team>=0;menu.Show(more,0,more.Height);};
             more.Disposed+=(s,e)=>menu.Dispose();
             var scroll=new Panel{AutoScroll=true};Place(market,scroll,586,70,393,173);
             card.AutoSize=true;card.MaximumSize=new Size(360,0);card.ForeColor=ink;scroll.Controls.Add(card);

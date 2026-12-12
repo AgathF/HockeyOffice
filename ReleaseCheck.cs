@@ -22,7 +22,7 @@ namespace HockeyOffice
         {
             CheckCareerMenu();CheckPreferences();
             var c=ClubWithCapRoom();
-            var p=c.Players.Single(x=>x.Id=="free1");
+            var p=c.Players.Single(x=>x.Id=="free-kruch");
             int initial=c.Payroll(0);
             c.Offer(p,42,2,1,0);c.Offer(p,43,2,1,0);
             Expect(c.AgentOffers.Count==1 && p.Team<0 && c.Payroll(0)==initial,"replace uncommitted offer");
@@ -30,17 +30,17 @@ namespace HockeyOffice
             Expect(c.AgentOffers.Count==2 && c.AgentOffers.All(o=>o.Due==1),"two managers share one day");
             string file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xml");
             try{
-                Saves.Write(c,file);c=Saves.Read(file);p=c.Players.Single(x=>x.Id=="free1");
+                Saves.Write(c,file);c=Saves.Read(file);p=c.Players.Single(x=>x.Id=="free-kruch");
                 c.Advance();c.Advance();
                 Expect(p.Team==0 && c.Payroll(0)==initial+43 && c.News.Count(n=>n.Text.Contains("Подписан "+p.Name))==1,"one winner after reload and repeat advance");
             }finally{if(File.Exists(file))File.Delete(file);}
-            var fail=ClubWithCapRoom();p=fail.Players.Single(x=>x.Id=="free1");
+            var fail=ClubWithCapRoom();p=fail.Players.Single(x=>x.Id=="free-kruch");
             fail.Offer(p,45,3,2,0);fail.OtherPayroll[0]+=950-fail.Payroll(0);
             fail.Advance();Expect(p.Team>0 && fail.Payroll(0)==950,"cap rechecked at award, second eligible bidder wins");
-            var lost=ClubWithCapRoom();p=lost.Players.Single(x=>x.Id=="free1");
+            var lost=ClubWithCapRoom();p=lost.Players.Single(x=>x.Id=="free-kruch");
             lost.Offer(p,18,2,1,0);lost.Advance();lost.Advance();
             Expect(p.Team>0,"player prefers rival terms");
-            var withdrawn=Career.New(1);p=withdrawn.Players.Single(x=>x.Id=="free3");
+            var withdrawn=Career.New(1);p=withdrawn.Players.Single(x=>x.Id=="free-panik");
             withdrawn.Offer(p,50,2,1,0);withdrawn.Withdraw(p);withdrawn.Withdraw(p);
             Expect(!withdrawn.AgentOffers.Any(),"withdraw once or twice");
             var styles=ClubWithCapRoom();styles.PracticePlan[0]=0;var skater=styles.Players.Single(x=>x.Id=="aim");
@@ -50,7 +50,7 @@ namespace HockeyOffice
             double remembered=skater.Familiarity[1];styles.AskStyle(1);
             Expect(styles.Style==1 && skater.Familiarity[1]==remembered,"switch restores retained learning");
             styles.SaveFriendlyLineup(new[]{skater.Id});styles.Advance();
-            Expect(Math.Abs(skater.Familiarity[1]-remembered-1.8)<.00001,"participation accelerates learning");
+            Expect(Math.Abs(skater.Familiarity[1]-remembered-1.8*styles.StyleLearning(0))<.00001,"participation accelerates learning");
             for(int i=0;i<130;i++)styles.Advance();
             Expect(Math.Abs(skater.Familiarity[1]-Career.StyleLimit(skater,1))<.001,"individual cap");
             var a=c.Profile(0,0,null);var b=c.Profile(1,1,null);
@@ -72,7 +72,7 @@ namespace HockeyOffice
         static void CheckPreferences()
         {
             foreach(bool reverse in new[]{false,true}){
-                var c=ClubWithCapRoom();var p=c.Players.Single(x=>x.Id=="free3");
+                var c=ClubWithCapRoom();var p=c.Players.Single(x=>x.Id=="free-panik");
                 // Give the second team a clear competitive advantage at both ends.
                 foreach(var skater in c.Players.Where(x=>x.Team==1)){
                     skater.Attributes=Enumerable.Repeat(97,6).ToArray();
@@ -87,14 +87,14 @@ namespace HockeyOffice
             var room=ClubWithCapRoom();
             // Isolate the two offers under comparison from additional AI bids.
             foreach(int team in Hockey.Teams.Where(t=>t>1))room.OtherPayroll[team]+=950-room.Payroll(team);
-            var youngster=room.Players.Single(x=>x.Id=="free1");
+            var youngster=room.Players.Single(x=>x.Id=="free-kruch");
             foreach(var p in room.Players.Where(x=>x.Team>=0 && x.Position==youngster.Position)){
                 int skill=p.Team==0?95:59;p.Attributes=Enumerable.Repeat(skill,6).ToArray();p.Overall=skill;
             }
             room.SubmitFreeAgentOffer(youngster,0,20,2,1);room.SubmitFreeAgentOffer(youngster,1,18,2,1);
             room.Advance();
             Expect(youngster.Team==1 && room.Inbox.Any(m=>m.Body.Contains("преимущество — ожидаемое игровое время")),"realistic opportunity matters at equal promised role");
-            var legacy=ClubWithCapRoom();var agent=legacy.Players.Single(x=>x.Id=="free1");
+            var legacy=ClubWithCapRoom();var agent=legacy.Players.Single(x=>x.Id=="free-kruch");
             legacy.SubmitFreeAgentOffer(agent,0,35,2,1);legacy.AgentOffers[0].Due=2;
             legacy.Advance();Expect(agent.Team==-1,"existing two-day deadline respected");
             legacy.Advance();Expect(agent.Team==0,"legacy window settles");

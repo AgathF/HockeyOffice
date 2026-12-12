@@ -96,7 +96,6 @@ namespace HockeyOffice
         public static List<Player> Start()
         {
             const string se="Оценка «Спорт-Экспресса» за 2026/27, без бонусов. Рекламная часть неизвестна.";
-            const string demo="Вымышленный свободный агент. Ориентир для переговоров задан для игры.";
             // PlayerModel supplies the evidence-based opening estimates after roster expansion.
             int[] neutral = {50,50,50,50};
             var players=new List<Player> {
@@ -107,11 +106,8 @@ namespace HockeyOffice
                 Make("sko","Александр Скоренов",1,"Нападающий",19,se,84,false,new[]{83,80,73,78,70,70},neutral),
                 Make("greg","Томас Грегуар",1,"Защитник",45,se,88,true,new[]{79,81,88,84,79,72},neutral),
                 Make("sam","Александр Самойлов",1,"Вратарь",20,"Оценка BelarusHockey по прежнему договору. В августе договор изменился.",88,false,new[]{84,88,64,79,83,86},neutral),
-                Make("free1","Артём Вершинин",-1,"Нападающий",18,demo,87,false,new[]{88,70,77,71,66,64},new[]{51,78,83,16}),
-                Make("free2","Илья Северин",-1,"Защитник",28,demo,84,false,new[]{70,62,75,69,89,91},new[]{82,66,85,61}),
-                Make("free3","Марк Речкин",-1,"Нападающий",36,demo,89,false,new[]{80,86,90,88,67,59},new[]{73,88,84,12})
             };
-            int[] years={2002,2002,2002,1999,1999,1998,1997,2005,2000,1991};
+            int[] years={2002,2002,2002,1999,1999,1998,1997};
             for(int i=0;i<players.Count;i++)players[i].BirthYear=years[i];
             return players;
         }
@@ -187,9 +183,11 @@ namespace HockeyOffice
             var c = new Career { HasCalendar=true, Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
             PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.AssessOpeningRoster();return c;
         }
-        public static Career New(int club)
+        public static Career New(int club){return New(club,null);}
+        internal static Career New(int club,int? seed)
         {
             var c=OpeningBase(club);
+            if(seed.HasValue){c.BargainingSeed=seed.Value;c.AudienceSeed=seed.Value^12671;}
             // Keep historical IDs on load, but do not offer duplicate contracts in new careers.
             c.Players.RemoveAll(p=>ForeignQuota.Key(p)!=p.Id);
             c.ApplyPlayerModel(true);c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
@@ -197,7 +195,7 @@ namespace HockeyOffice
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
-            c.PrepareAccounts();c.AccrueRoster();c.TrackOffice();c.CaptureSeason();
+            c.PrepareAccounts();c.ReleaseAgents040();c.InitFarm();c.AccrueRoster();c.TrackOffice();c.CaptureSeason();
             c.Log("Открыта предсезонная подготовка клубов.");
             c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
             return c;
@@ -219,7 +217,7 @@ namespace HockeyOffice
         internal int SigningCharge(int club){
             return Accounts==null?0:Accounts[club].Journal.Where(x=>x.Day>=August(SeasonYear)).Sum(x=>x.Signing);
         }
-        public int Payroll(int club) { return SigningCharge(club)+OtherPayroll[club]+Players.Where(p=>p.Team==club).Sum(p=>CapCharge(p)); }
+        public int Payroll(int club) { return SigningCharge(club)+OtherPayroll[club]+FarmPayroll(club)+Players.Where(p=>p.Team==club).Sum(p=>CapCharge(p)); }
         public void Log(string message) { News.Add(new NewsItem{Day=Day,Text=message}); }
         public void Receive(string sender,string subject,string body,int day)
         { Inbox.Add(new ClubMessage{Day=day,Sender=sender,Subject=subject,Body=body}); }
@@ -271,7 +269,7 @@ namespace HockeyOffice
             RecoverMorale();PracticeDay();
             Day++;
             if(Day>=August(SeasonYear+1))OpenNewSeason(true);
-            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();TrackOffice();
+            ReleaseAgents040();FarmMorning();AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();TrackOffice();
             if(beforeFixtures && (Schedule(SeasonYear).Any(f=>f.Day==Day)||Series.Any(s=>s.Champion()<0 && s.NextDay()==Day))){
                 PendingFixtures=true;
                 return;
@@ -279,7 +277,7 @@ namespace HockeyOffice
             await FinishLeagueDate(viewer);
         }
         async System.Threading.Tasks.Task FinishLeagueDate(OfficialViewer viewer){
-            await PlayLeagueDay(viewer);TrackDevelopment();CheckSeasonAwards();
+            await PlayLeagueDay(viewer);FarmEvening();TrackDevelopment();CheckSeasonAwards();
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
@@ -287,13 +285,13 @@ namespace HockeyOffice
             foreach(var r in Reports.Where(r=>r.StartedDay>=0 && r.ReadyDay>Day && r.PreliminaryTerms==null &&
                 Day>=r.StartedDay+(r.ReadyDay-r.StartedDay+1)/2))
             {
-                var player=Players.First(p=>p.Id==r.PlayerId);
+                var player=FindPro(r.PlayerId);if(player==null)continue;
                 r.PreliminaryTerms=FinancialEstimate(player,r.Span*2);
                 Receive(r.Author,"Предварительные условия",player.Name+" · "+DateOf(Day)+"\r\n"+r.PreliminaryTerms,Day);
             }
             foreach (Report r in Reports.Where(r=>r.ReadyDay==Day))
             {
-                var player=Players.First(p=>p.Id==r.PlayerId);
+                var player=FindPro(r.PlayerId);if(player==null)continue;
                 r.FinalTerms=FinancialEstimate(player,r.Span);
                 Receive(r.Author,"Отчёт готов",player.Name+". Потенциал: "+Potential(player)+"\r\n"+r.FinalTerms,Day);
             }
@@ -460,6 +458,7 @@ namespace HockeyOffice
         {
             if(p==null||!Players.Contains(p))return "Выберите хоккеиста.";
             if(p.Retired)return "Игрок завершил карьеру.";
+            if(p.InSystem||p.Relief)return "Во время командировки, отказов или экстренной подмены переход недоступен.";
             if(p.Team==Club) return "Игрок уже в вашем клубе.";
             if(!CanRegister(Club,p))return ForeignQuota.KeeperWarning;
             if(bonus<0||bonus>30||wage<1||years<1||years>4||role<0||role>2||fee<0) return "Проверьте условия.";
@@ -553,7 +552,7 @@ namespace HockeyOffice
                     if(!career.MatchDays.Contains(day))career.MatchDays.Add(day);
                 foreach(var player in career.Players){player.PrepareDevelopment();player.PreparePhysique();}
                 career.ImportLegacyReports();
-                career.GrantStarterScout();career.RestoreProgress();
+                career.GrantStarterScout();career.ReleaseAgents040(true);career.InitFarm();career.RestoreProgress();
                 // Older completed reports had no dated financial snapshot. Permit a new observation.
                 foreach(var r in career.Reports.Where(r=>r.ReadyDay>career.Day && r.StartedDay<0))
                     r.StartedDay=career.Day;

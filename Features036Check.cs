@@ -8,7 +8,7 @@ namespace HockeyOffice
         static void Check036(){
             var career=Career.New(0);
             var unique=ForeignQuota.Unique(career.Players.Where(x=>x.Team>=0)).ToArray();
-            Expect(career.Players.Count==unique.Length+3 && unique.Length==557 && unique.Count(x=>PlayerModel.Stats.Contains(x.Id))==550,"unique statistical coverage");
+            Expect(career.Players.Count==unique.Length+AgentData.Rows.Count(r=>r.Value[13]=="0") && unique.Length==557 && unique.Count(x=>PlayerModel.Stats.Contains(x.Id))==550,"unique statistical coverage");
             Expect(PlayerModel.Stats.SelectMany(g=>g).All(r=>r.Length==24 && int.Parse(r[2])>0),"season fields");
             Expect(PlayerModel.Stats.All(g=>g.Select(r=>r[1]).Distinct().Count()==g.Count() && g.Select(r=>r[12]).Distinct().Count()==1),"unambiguous player seasons");
             Expect(PlayerModel.Notes.All(g=>unique.Any(p=>p.Id==g.Key)&&g.All(r=>r.Length==4&&r[3].StartsWith("https://"))),"traceable player notes");
@@ -19,7 +19,7 @@ namespace HockeyOffice
             Expect(unique.GroupBy(p=>p.Position).All(g=>g.Any(p=>p.Overall>=86)&&g.Any(p=>p.Overall<75)),"positional spread");
             Expect(unique.Select(p=>p.Discipline).Distinct().Count()>30 && unique.Select(p=>p.Contact).Distinct().Count()>55,"individuality");
             Expect(career.Players.Single(p=>p.Id=="lis").Leadership>=80,"leadership evidence");
-            Expect(career.Players.Where(x=>x.Team<0).Select(p=>p.Contact).Distinct().Count()==3,"fictional agents");
+            Expect(career.Players.Where(x=>x.Team<0).Select(p=>p.Contact).Distinct().Count()>=5 && career.Players.Where(p=>p.Team<0).All(p=>AgentData.Rows.ContainsKey(p.Id)),"real agent profiles");
             var rng=new Random(7204);
             var counts=new int[2];var major=new int[2];var minutes=new int[2];var cases=new int[2];var days=new int[2];
             for(int i=0;i<2;i++){

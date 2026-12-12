@@ -91,6 +91,7 @@ namespace HockeyOffice
             }
         }
         internal int CapCharge(Player p){
+            if(p.Relief)return 0;
             if(p.Signed)return p.Wage;
             if(p.OpeningExempt && SeasonYear==2026)return 0;
             return Math.Max(0,p.Wage-p.OpeningCommercial);

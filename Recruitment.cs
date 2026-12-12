@@ -12,7 +12,7 @@ namespace HockeyOffice
         }
         internal int Judgement(int team,int style){
             var card=HeadCard(team);
-            int level=card==null?HeadCommunication(team):card.Overall;
+            int level=card==null?HeadCommunication(team):card.Overall+ChangeOf(card.Name);
             return Math.Max(40,Math.Min(99,(level+HeadStyle(team,style))/2));
         }
         // Uncertainty is stable for a given coach, player and system. A report narrows it.
@@ -82,9 +82,11 @@ namespace HockeyOffice
         Terms SwapQuote(Player wanted,Player offered,int required,int steps){
             var direct=Talks.Find(t=>t.PlayerId==wanted.Id && t.Seller==wanted.Team && t.BlockedUntil==0);
             var cash=Quote(wanted,Club,true,2,1,direct==null?0:direct.FeeSteps);
+            int premium=RivalPremium(wanted,Club);
             var quote=PriceBand(required,wanted.Id+"/"+offered.Id,Club,true,steps);
             int credit=Math.Max(1,(int)Math.Round(.35*MarketWage(offered)*(offered.Position==wanted.Position?1:.6)));
-            credit=Math.Min(credit,Math.Max(0,cash.Accept-1));
+            credit=Math.Min(credit,Math.Max(0,cash.Accept-premium-1));
+            quote.Ask+=premium;quote.Accept+=premium;
             quote.Ask=Math.Min(quote.Ask,Math.Max(0,cash.Ask-credit));
             quote.Accept=Math.Min(quote.Ask,Math.Min(quote.Accept,Math.Max(0,cash.Accept-credit)));
             return quote;
@@ -101,6 +103,7 @@ namespace HockeyOffice
             if(payment>0&&payment>Cash[Club] || payment<0&&-(long)payment>Cash[seller])return "Недостаточно денег у плательщика.";
             if(get.Id==m.OfferedId && give.Id==m.PlayerId && payment==0)return CompleteSwap(m);
             if(payment<0){
+                if(RivalPremium(get,Club)>0)return "Клуб не готов доплачивать за усиление конкурента.";
                 int max=(int)Math.Floor(Math.Max(0,TradeValue(give,seller)-TradeValue(get,seller))*2);
                 if(get.Position!=give.Position)max=Math.Max(0,max-ReplacementPremium(get));
                 if(-payment>max)return "Клуб согласен доплатить не больше "+max+" млн ₽. Исходное предложение остаётся в силе.";
@@ -119,7 +122,7 @@ namespace HockeyOffice
             var positions=new[]{"Вратарь","Защитник","Нападающий"};
             var surplus=teams.SelectMany(team=>positions.SelectMany((pos,i)=>{
                 var all=roster[team].Where(x=>x.Position==pos&&x.ReturnDay<=Day).OrderByDescending(x=>TradeValue(x,team)).ToArray();
-                return all.Skip(new[]{2,6,12}[i]).Where(p=>Day-p.ClubEntryDay>=28 && !AgentOffers.Any(o=>o.PlayerId==p.Id));
+                return all.Skip(new[]{2,6,12}[i]).Where(p=>!p.Relief&&Day-p.ClubEntryDay>=28 && !AgentOffers.Any(o=>o.PlayerId==p.Id));
             })).ToArray();
             if(Day%20==7 && ExchangeDepth(surplus))return;
             foreach(int team in teams.OrderBy(t=>(t+Hockey.Clubs.Length-(Day/10)%Hockey.Clubs.Length)%Hockey.Clubs.Length)){

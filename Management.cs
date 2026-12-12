@@ -129,7 +129,8 @@ namespace HockeyOffice
             int places=p.Position=="Вратарь"?2:p.Position=="Защитник"?8:12;
             int wage=p.Team<0?RequestedWage(p,2,1):p.Wage;
             double cost=.065+.0018*(FinanceSkill(buyer)-60);
-            return ContractValue(p,buyer)+CoachScore(p,buyer,ClubStyle(buyer))+MarketReputation(p)
+            double pathway=p.AgeIn(SeasonYear)<=24?.09*(CoachDevelopment(buyer,p)-74):0;
+            return pathway+ContractValue(p,buyer)+CoachScore(p,buyer,ClubStyle(buyer))+MarketReputation(p)
                 +ScoutDeviation(p,buyer)+FutureValue(p,buyer)+6*Math.Max(0,1.0-depth/(double)places)-wage*cost;
         }
         bool BenefitsRoster(Player target,int buyer)
@@ -140,7 +141,7 @@ namespace HockeyOffice
         }
         bool CanSwap(Player incoming,Player outgoing)
         {
-            return incoming!=null && outgoing!=null && !incoming.Retired && !outgoing.Retired && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
+            return incoming!=null && outgoing!=null && !incoming.InSystem&&!outgoing.InSystem&&!incoming.Relief&&!outgoing.Relief&& !incoming.Retired && !outgoing.Retired && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
                 CanRegister(Club,incoming,outgoing) && CanRegister(incoming.Team,outgoing,incoming) &&
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
                 Payroll(Club)+CapCharge(incoming)-CapCharge(outgoing)<=SalaryCap && Payroll(incoming.Team)+CapCharge(outgoing)-CapCharge(incoming)<=SalaryCap;
@@ -200,7 +201,7 @@ namespace HockeyOffice
                 var own=candidates.ToDictionary(p=>p,p=>TradeValue(p,buyer));
                 var other=candidates.ToDictionary(p=>p,p=>TradeValue(p,Club));
                 var offers=from wanted in candidates where wanted.Team==Club
-                           from give in candidates where give.Team==buyer && give.Position==wanted.Position
+                           from give in candidates where give.Team==buyer && give.Position==wanted.Position && RivalPremium(give,Club)==0
                            let gain=own[wanted]-own[give]
                            let partnerGain=other[give]-other[wanted]
                            where gain>0 && partnerGain>=-2 && give.ReturnDay<=Day && wanted.ReturnDay<=Day && CanSwap(give,wanted)

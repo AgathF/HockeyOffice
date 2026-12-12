@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 
@@ -36,7 +36,7 @@ namespace HockeyOffice
             Expect(first.PracticeProgress>second.PracticeProgress && second.PracticeProgress>0,"same rookie benefits from youth coach on normal training day");
             var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xml");
             try{Saves.Write(baseClub,path);var restored=Saves.Read(path);
-                Expect(restored.HeadCard(0).Name==signing.Name && restored.HeadCard(contract.Club)==null,"staff moves survive reload");}
+                Expect(restored.HeadCard(0).Name==signing.Name && restored.HeadName(contract.Club)==baseClub.HeadName(contract.Club)&&restored.HeadName(contract.Club)!=signing.Name,"staff moves survive reload");}
             finally{if(File.Exists(path))File.Delete(path);}
             Console.WriteLine("22 coach dossiers, opening systems, age and star overlap, training and coach transfer/reload verified.");
         }

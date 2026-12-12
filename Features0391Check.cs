@@ -9,7 +9,7 @@ namespace HockeyOffice
     {
         static void Check0391(){
             var c=Career.New(0);
-            Expect(c.Players.Count(p=>p.HasMeasurements)==557 && c.Players.Where(p=>!p.HasMeasurements).All(p=>p.Id.StartsWith("free")),"measured coverage");
+            Expect(c.Players.All(p=>p.HasMeasurements)&&c.Players.Count==557+AgentData.Rows.Count(r=>r.Value[13]=="0"),"measured coverage");
             Expect(c.Players.All(p=>p.HeightCm>=155&&p.HeightCm<=220&&p.WeightKg>=58&&p.WeightKg<=135&&p.WeightKg==p.Opening.WeightKg),"baseline and generated physiques");
             foreach(var pair in Measurements.Profiles){
                 var row=pair.Value;

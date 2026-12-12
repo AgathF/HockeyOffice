@@ -13,6 +13,7 @@ namespace HockeyOffice
         internal static bool Applies(int team){return team>=0 && team!=8 && team!=9 && team!=21;}
         static string[] Record(Player p){
             string[] row;
+            if(p!=null&&p.Id!=null&&AgentData.Rows.TryGetValue(p.Id,out row))return new[]{p.Id,p.Name,row[3],row[3]=="Россия"||row[3]=="Беларусь"?"0":"1","",""};
             return p!=null && p.Id!=null && data.TryGetValue(p.Id,out row)?row:null;
         }
         internal static bool Counts(Player p,int season){

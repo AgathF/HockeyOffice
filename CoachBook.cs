@@ -77,7 +77,9 @@ namespace HockeyOffice
             if(card==null){MessageBox.Show(this,"Для этого специалиста пока нет исторического досье.","Тренерский штаб");return;}
             {
                 var form=new Form{Text="Досье · "+card.Name,Font=Font,ClientSize=new Size(780,520),StartPosition=FormStartPosition.CenterParent};
-                var text=new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,BackColor=Color.White,BorderStyle=BorderStyle.None,Font=Font,Text=card.Dossier()};
+                var p=game.PeopleMarket.FirstOrDefault(x=>x.Name==card.Name);
+                string now=p==null?"":"Оценка в карьере   "+game.Grade(p)+"/100    ·    "+Career.SeasonName(game.SeasonYear)+"\r\n"+game.Evaluation(p)+"\r\n\r\n";
+                var text=new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,BackColor=Color.White,BorderStyle=BorderStyle.None,Font=Font,Text=now+card.Dossier()};
                 text.LinkClicked+=(s,e)=>{Uri url;if(Uri.TryCreate(e.LinkText,UriKind.Absolute,out url)&&url.Scheme==Uri.UriSchemeHttps)
                     try{Process.Start(new ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});}catch(System.ComponentModel.Win32Exception){MessageBox.Show(form,url.AbsoluteUri);}};
                 form.Padding=new Padding(14);form.Controls.Add(text);ShowDesk(form);

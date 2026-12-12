@@ -10,10 +10,10 @@ namespace HockeyOffice
         public bool StaffMarketReady;
         public int StaffClubs;
         static readonly string[,] Assistants={
-            {"Кирилл Горин","Антон Дроздов","Владимир Самарин","Елена Веденина"},
-            {"Игорь Островский","Яков Сергеев","Дмитрий Носов","Анна Зимина"},
-            {"Павел Кирсанов","Виктор Невский","Семён Беляев","Дарья Вересова"},
-            {"Марат Каримов","Ринат Мурзин","Роман Юдин","Алия Шакирова"}};
+            {"Вадим Епанчинцев","Борис Миронов","Юрий Ключников","Наталья Ильина"},
+            {"Евгений Ставровский","Вадим Хомицкий","Виталий Чумичев","Психолог · Северсталь"},
+            {"Юрий Бабенко","Александр Перов","Андрей Малков","Психолог · Локомотив"},
+            {"Денис Ячменёв","Александр Макрицкий","Георгий Гелашвили","Психолог · Ак Барс"}};
         static readonly int[,] OpeningSkills={{85,76,82,78},{78,86,79,84},{80,88,85,80},{86,81,83,78}};
         internal static readonly StaffCandidate[] Candidates=StaffCandidate.Pool.Concat(Hockey.Teams.SelectMany(team=>
             Enumerable.Range(0,5).Select(role=>{
@@ -51,7 +51,7 @@ namespace HockeyOffice
             if(old!=null)EndStaffContract(old);
             Cash[Club]-=fee+salary;Cash[seller]+=fee;
             StaffDeals.Add(new StaffContract{Name=p.Name,Role=p.Role,Club=Club,Previous=70,Until=Day+365,Salary=salary});
-            SetStaffValue(p.Role,Club,p.Skill);
+            SetStaffValue(p.Role,Club,Grade(p));
             string result=p.Name+" переходит из клуба «"+Hockey.Clubs[seller]+"» в «"+Hockey.Clubs[Club]+"». Компенсация "+fee+" млн ₽, оклад "+salary+" млн ₽ за год.";
             Log(result);return result;
         }

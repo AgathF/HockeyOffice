@@ -33,8 +33,9 @@ namespace HockeyOffice
             Expect(c.HeadName(0)!=head&&!string.IsNullOrEmpty(complaint.Resolution),"dismissal from complaint");
             var file=Path.GetTempFileName();
             try{
+                var before=c.Players.Concat(c.Farm).Select(p=>p.Id).OrderBy(id=>id).ToArray();
                 Saves.Write(c,file);c=Saves.Read(file);c.PickRookie(options[0].Id);
-                Expect(c.DraftPick==pick.Id&&c.Players.Count==count+1,"draft persists after reload");
+                Expect(c.DraftPick==pick.Id&&c.Players.Concat(c.Farm).Select(p=>p.Id).OrderBy(id=>id).SequenceEqual(before),"draft persists after reload");
                 c.Advance();
             }finally{File.Delete(file);}
             c.Accounts[0].Journal.Add(new ClubEntry{Day=40,Investment=15000000});
@@ -72,7 +73,7 @@ namespace HockeyOffice
                 Saves.Write(c,slot(0));
                 using(var office=new Office(slot)){
                     office.Opacity=0;office.ShowInTaskbar=false;office.Show();Application.DoEvents();
-                    var view=Children(office).OfType<Button>().Single(b=>b.Text=="Драфт новичков");
+                    var view=Children(office).OfType<Button>().Single(b=>b.Text=="Выпускники школы");
                     view.PerformClick();Application.DoEvents();
                     var draft=office.Desks.Single();
                     var grid=Children(draft).OfType<ListView>().Single();

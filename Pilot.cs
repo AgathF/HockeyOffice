@@ -87,13 +87,17 @@ namespace HockeyOffice
                     p.Familiarity[i]=StyleLimit(p,i)*(p.Team<0?.58:i==ClubStyle(p.Team)?.85:.62);
             }
         }
+        internal double StyleLearning(int t){
+            return Measurements.Bound(1+.012*(HeadCommunication(t)-75)+.009*(Staff[t].Psychology-75)+.005*(HeadDialogue(t)-75),.55,1.52);
+        }
         void TrainStyles()
         {
+            var adaptability=Hockey.Teams.Select(StyleLearning).ToArray();
             foreach(var p in Players.Where(x=>x.Team>=0)){
                 int current=ClubStyle(p.Team);
                 for(int i=0;i<4;i++){
                     double limit=StyleLimit(p,i);
-                    double change=i==current?(p.AppearanceDays.Contains(Day)?1.8:.65):-.28;
+                    double change=i==current?(p.AppearanceDays.Contains(Day)?1.8:.65)*adaptability[p.Team]:-.28;
                     p.Familiarity[i]=Math.Min(limit,Math.Max(.35*limit,p.Familiarity[i]+change));
                 }
             }

@@ -86,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.39.1"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.40"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -123,6 +123,7 @@ namespace HockeyOffice
 
             ActionAt(squad,"Выбрать скаута",520,376,215,(s,e)=>OpenScouts(tabs,SelectedFrom(roster)));
             ActionAt(squad,"Физическая форма",520,429,215,(s,e)=>OpenProgress(true));
+            ActionAt(squad,"ВХЛ и резерв",748,429,205,(s,e)=>OpenFarm());
             ActionAt(squad,"Стили и условия",748,376,205,(s,e)=>OpenProfile(SelectedFrom(roster)));
             roster.SelectedIndexChanged+=(s,e)=>{if(!refreshing) ShowRosterCard();};
 
@@ -134,14 +135,14 @@ namespace HockeyOffice
                 if(!File.Exists(file)){MessageBox.Show(this,"Распакуйте файл базы рядом с приложением.","База КХЛ");return;}
                 ShowDesk(new ResearchBook(file));
             });
-            ActionAt(squad,"Драфт новичков",520,12,215,(s,e)=>OpenDraft());
+            ActionAt(squad,"Выпускники школы",520,12,215,(s,e)=>OpenDraft());
             ActionAt(squad,"Динамика сезона",747,12,215,(s,e)=>OpenProgress());
             players.View=View.Details; players.FullRowSelect=true; players.MultiSelect=false; players.HideSelection=false;
             BuildMarket(market,tabs);
             ActionAt(coaches,"Раздевалка",351,25,172,(s,e)=>OpenRoom());
             var coachTitle=LabelAt(coaches,"Штаб клуба",22,23,193,44); Title(coachTitle,16);
             ActionAt(coaches,"Обсудить кандидата",745,25,229,(s,e)=>ConsultHead());
-            ActionAt(coaches,"Досье тренера",540,25,190,(s,e)=>OpenCoachCard(game.HeadCard(game.Club)));
+            ActionAt(coaches,"Досье тренера",540,25,190,(s,e)=>{var head=game.PeopleMarket.FirstOrDefault(x=>x.Name==game.HeadName(game.Club));if(head!=null)OpenEntity(this,head);else OpenStaffMarket(0);});
             Place(coaches,staff,23,81,946,221); Place(coaches,style,23,320,205,30);
             ActionAt(coaches,"Обсудить смену стиля",247,316,238,(s,e)=>{string result=Change(()=>game.AskStyle(style.SelectedIndex)); MessageBox.Show(this,result,"Ответ тренера");});
             ActionAt(coaches,"Встреча с психологом",530,316,245,(s,e)=>OpenPsychologist());
@@ -595,7 +596,7 @@ namespace HockeyOffice
             if(headCard!=null)staff.Text+="\r\n"+headCard.Groups;
             var coaches=game.Staff[game.Club];
             staffRoles.Text=string.Format("Большинство   {0}/100  ·  две бригады для розыгрыша и завершения.\r\nМеньшинство   {1}/100  ·  две четвёрки для отбора и защиты ворот.\r\nТренер вратарей   {2}/100  ·  подготовка стартового и сменщика.\r\nПсихолог   {3}/100  ·  смягчает падение настроения от поражений и усталости, помогает восстановиться.\r\nПрофили специалистов и оценки — игровые.",coaches.PowerPlay,coaches.PenaltyKill,coaches.Goalkeeping,coaches.Psychology);
-            var hires=game.StaffDeals.Where(d=>d.Club==game.Club&&d.Role>0).OrderBy(d=>d.Role).ToArray();
+            var hires=game.StaffDeals.Where(d=>d.Club==game.Club&&d.Role>0&&(d.Role==5||!d.Name.Contains(" · "))).OrderBy(d=>d.Role).ToArray();
             if(hires.Length>0)staffRoles.Text+="\r\nКонтракты: "+string.Join(" · ",hires.Select(d=>StaffCandidate.Roles[d.Role]+" — "+d.Name));
             var selectedMessage=SelectedLetter; letters.BeginUpdate(); letters.Items.Clear();
             foreach(var m in game.Inbox.AsEnumerable().Reverse().Where(x=>mailCategory.SelectedIndex<=0||MailCategory(x)==mailCategory.SelectedIndex))
@@ -669,6 +670,7 @@ namespace HockeyOffice
                 game.HealthText(p)+"\r\n"+game.DevelopmentText(p)+"\r\n"+"Потенциал: "+game.Potential(p)+"\r\n"+
                 string.Join("   ·   ",names.Take(3).Select((n,i)=>n+" "+game.Skill(p,i)).ToArray())+"\r\n"+
                 string.Join("   ·   ",names.Skip(3).Select((n,i)=>n+" "+game.Skill(p,i+3)).ToArray())+"\r\n"+character+"\r\n"+
+                (p.InSystem?Affiliate.NameOf(p.AffiliateId)+" · "+(p.WaiverUntil>0?"Список отказов до "+game.DateOf(p.WaiverUntil):p.JuniorRights?"Права клуба":p.Kind)+"\r\n":p.Relief?"Экстренный вызов из резерва\r\n":"")+
                 (p.Retired?"Завершил карьеру.":p.Team<0?"Свободный агент. Приоритет — "+Career.PlayerPriority(p)+".":"За сезон: "+p.Wage+" млн ₽. "+(p.Signed?"Игровой контракт, "+p.Years+" г., "+p.Role+".":p.Source));
         }
         void Details()

@@ -24,7 +24,7 @@ namespace HockeyOffice
                     Team=-1,BirthYear=SeasonYear-random.Next(18,21),Position=position,Attributes=skills,
                     Overall=People.Rating(position,skills),Leadership=50,Teamwork=50,Discipline=50,FightTendency=50,
                     FaceoffRating=skills[3],Wage=3,Years=2,Role=Hockey.Roles[0],InjuryRisk=Health.Risk(id),
-                    Source="Вымышленный новичок клубного драфта "+SeasonYear+"."};
+                    Source="Выпускник школы · игровая генерация "+SeasonYear+"."};
                 PlayerModel.Prospect(p);p.PreparePhysique();p.Ceiling=p.Overall+random.Next(5,20);
                 return p;
             }).ToArray();
@@ -35,21 +35,21 @@ namespace HockeyOffice
             var p=draft.FirstOrDefault(x=>x.Id==id);
             if(p==null||Players.Any(x=>x.Id==id))return "Список изменился. Выберите новичка заново.";
             if(Payroll(Club)+p.Wage>SalaryCap)return "Освободите 3 млн ₽ под потолком. Выбор сохранён за клубом.";
-            p.Signed=true;p.ContractStartSeason=SeasonYear;p.ClubEntryDay=Day;p.LocationClub=Club;
-            p.PrepareDevelopment();MovePlayer(p,Club);Players.Add(p);PrepareStyles();p.StartingMarketRating=p.Overall;p.StartingMarketWage=p.Wage;CaptureOpening(p,"С драфта");
+            p.TwoWay=true;p.Signed=true;p.ContractStartSeason=SeasonYear;p.ClubEntryDay=Day;p.LocationClub=Club;
+            p.PrepareDevelopment();MovePlayer(p,Club);Players.Add(p);PrepareStyles();p.StartingMarketRating=p.Overall;p.StartingMarketWage=p.Wage;CaptureOpening(p,"Из школы");
             DraftYear=SeasonYear;DraftPick=p.Id;
             TrackDevelopment();
             if(p.Overall==draft.Min(x=>x.Overall))Unlock(75);
             ArenaAudio.Effect("sign");
             string message=p.Name+" выбран клубом «"+Hockey.Clubs[Club]+"». Контракт на два сезона, 3 млн ₽ в год. Роль — ротация.";
-            Receive("Служба клуба","Драфт новичков",message,Day);Inbox.Last().PlayerId=p.Id;Log(message);return message;
+            Receive("Служба клуба","Выпускники школы",message,Day);Inbox.Last().PlayerId=p.Id;Log(message);return message;
         }
     }
 
     partial class Office
     {
         void OpenDraft(){
-            const string title="Клубный драфт";
+            const string title="Выпускники школы · права клуба";
             if(FocusDesk(title))return;
             var f=new Form{Text=title,Font=Font,ClientSize=new Size(938,385),MinimumSize=new Size(590,350)};
             var grid=new ListView{View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,Dock=DockStyle.Fill};
@@ -57,29 +57,35 @@ namespace HockeyOffice
             grid.Columns.Add("Уровень",80);grid.Columns.Add("Сильная сторона",210);grid.Columns.Add("Рост и вес",195);
             var note=new Label{Dock=DockStyle.Top,Height=88,Padding=new Padding(12),BackColor=Color.AliceBlue};
             var sign=new Button{Dock=DockStyle.Bottom,Height=44,Text="Выбрать и подписать на два сезона • 3 млн ₽ в год"};
-            f.Controls.Add(grid);f.Controls.Add(note);f.Controls.Add(sign);
+            var reserve=new CheckBox{Dock=DockStyle.Bottom,Height=29,Text="Начать сезон в ВХЛ · отправить в свободный фарм-клуб после подписания"};
+            f.Controls.Add(grid);f.Controls.Add(note);f.Controls.Add(reserve);f.Controls.Add(sign);
             Action render=()=>{
                 string keep=grid.SelectedItems.Count==1?(string)grid.SelectedItems[0].Tag:null;
                 bool picked=game.DraftYear==game.SeasonYear;
                 int room=game.SalaryCap-game.Payroll(game.Club);
                 note.Text=Career.SeasonName(game.SeasonYear)+"  •  Под потолком "+room+" млн ₽\r\n"+
                     (picked?"Выбор сделан. Дважды щёлкните по строке, чтобы открыть профиль. Новый набор 1 августа.":
-                    "Один выбор из шести вымышленных игроков за сезон. Потенциал скрыт. Новичок сразу попадёт в ротацию. Для подписания нужны 3 млн ₽ под потолком.");
+                    "Здесь клуб выбирает одного из шести выпускников своей школы. Это игровой набор, общего драфта КХЛ нет. Для отказов откройте «ВХЛ и резерв». Договор двусторонний.");
                 grid.BeginUpdate();grid.Items.Clear();
-                foreach(var p in picked?game.Players.Where(x=>x.Id==game.DraftPick):game.ProspectClass()){
+                foreach(var p in picked?game.Players.Concat(game.Farm).Where(x=>x.Id==game.DraftPick):game.ProspectClass()){
                     int skill=Array.IndexOf(p.Attributes,p.Attributes.Max());
                     var row=new ListViewItem(new[]{p.Name,p.Position,p.AgeIn(game.SeasonYear).ToString(),p.Overall.ToString(),
                         (p.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills)[skill]+"  "+p.Attributes[skill],p.MeasurementsText()}){Tag=p.Id};
                     grid.Items.Add(row);row.Selected=p.Id==keep;
                 }
-                grid.EndUpdate();sign.Visible=!picked;sign.Enabled=room>=3&&grid.SelectedItems.Count==1;
+                reserve.Visible=!picked&&Affiliate.All.Any(a=>game.FarmSlot(game.Club,a.Id));grid.EndUpdate();sign.Visible=!picked;sign.Enabled=room>=3&&grid.SelectedItems.Count==1;
             };
-            grid.SelectedIndexChanged+=(s,e)=>sign.Enabled=grid.SelectedItems.Count==1&&game.DraftYear!=game.SeasonYear&&game.Payroll(game.Club)<=947;
-            grid.DoubleClick+=(s,e)=>{if(game.DraftYear==game.SeasonYear)OpenProfile(game.Players.Find(x=>x.Id==game.DraftPick),f);};
+            grid.SelectedIndexChanged+=(s,e)=>sign.Enabled=grid.SelectedItems.Count==1&&game.DraftYear!=game.SeasonYear&&game.Payroll(game.Club)+3<=game.SalaryCap;
+            grid.DoubleClick+=(s,e)=>{if(game.DraftYear==game.SeasonYear)OpenProfile(game.FindPro(game.DraftPick),f);};
             sign.Click+=(s,e)=>{
                 if(grid.SelectedItems.Count!=1)return;
                 string id=(string)grid.SelectedItems[0].Tag;
-                Change(()=>game.PickRookie(id));
+                bool startInFarm=reserve.Visible&&reserve.Checked;
+                Change(()=>{
+                    string message=game.PickRookie(id);
+                    var a=Affiliate.All.FirstOrDefault(x=>game.FarmSlot(game.Club,x.Id));
+                    return startInFarm&&game.DraftPick==id&&a!=null?game.SendDown(game.FindPro(id),a.Id):message;
+                });
             };
             f.Shown+=(s,e)=>render();ShowDesk(f,render);
         }

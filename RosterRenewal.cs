@@ -13,15 +13,17 @@ namespace HockeyOffice
                 double risk=.06*(age-35)-.007*(p.NaturalFitness-72)-.012*(p.Overall-76)+.025*p.RecoveryLoss;
                 var rng=new Random(unchecked(BargainingSeed+SeasonYear*457+StringSeed(p.Id)));
                 if(age<46 && rng.NextDouble()>=Math.Max(0,Math.Min(.92,risk)))continue;
-                // Keep a playable core until a real replacement pool exists.
                 if(p.Team>=0){
-                    int floor=p.Position=="Вратарь"?2:p.Position=="Защитник"?6:12;
-                    if(Players.Count(x=>x.Team==p.Team && !x.Retired && x.Position==p.Position)<=floor)continue;
+                    int team=p.Team;
+                    if(Players.Count(x=>x.Team==team&&!x.Retired&&x.Position==p.Position)<=RoleSlots(p.Position)){
+                        var next=Farm.Where(x=>x.Team==team&&x.Position==p.Position&&x.WaiverUntil==0&&x.ReturnDay<=Day)
+                            .OrderByDescending(x=>x.Overall).FirstOrDefault();
+                        if(next!=null){
+                            RetirePro(p);Recall(next);continue;
+                        }
+                    }
                 }
-                EndPlayerCommitments(p);p.Retired=true;p.Team=-1;p.Signed=false;p.Years=0;
-                AgentOffers.RemoveAll(o=>o.PlayerId==p.Id);Talks.RemoveAll(o=>o.PlayerId==p.Id);
-                Watchlist.Remove(p.Id);
-                Log(p.Name+" завершил игровую карьеру.");
+                RetirePro(p);
             }
             PrepareStyles();
         }

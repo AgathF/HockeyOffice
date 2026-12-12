@@ -86,7 +86,7 @@ namespace HockeyOffice
         // Opening data lacks reliable expiry dates. One excess depth contract per AI
         // club is reviewed each summer. User-owned contracts are never changed here.
         internal bool RetainStarter(Player p){
-            if(p.Team<0||p.Team==Club||Payroll(p.Team)>SalaryCap)return false;
+            if(p.Team<0||p.Team==Club&&!DelegateDepth||Payroll(p.Team)>SalaryCap)return false;
             int min=p.Position=="Вратарь"?3:p.Position=="Защитник"?6:12;
             if(Players.Count(x=>x.Team==p.Team&&x.Position==p.Position&&!x.Retired)>min)return false;
             p.Years=1;p.ContractStartSeason=SeasonYear;
@@ -94,15 +94,15 @@ namespace HockeyOffice
             return true;
         }
         internal void ReviewPayroll(){
-            foreach(var team in Hockey.Teams.Where(t=>t!=Club)){
+            foreach(var team in Hockey.Teams.Where(t=>t!=Club||DelegateDepth)){
                 var roster=Players.Where(p=>p.Team==team&&!p.Retired).ToArray();
                 var excess=roster.GroupBy(p=>p.Position).SelectMany(g=>g.OrderByDescending(p=>TradeValue(p,team))
                     .Skip(g.Key=="Вратарь"?3:g.Key=="Защитник"?8:14))
                     .Where(p=>!p.Signed && p.LastSeasonGames<20 && p.Overall<83 && p.ReturnDay<=Day && Day-p.ClubEntryDay>=180 &&
                         CanReducePayroll(team,-CapCharge(p))).OrderByDescending(p=>p.Wage-MarketWage(p)).FirstOrDefault();
-                if(excess!=null){
+                if(excess!=null&&team!=Club){
                     EndPlayerCommitments(excess);excess.Team=-1;excess.Role=null;excess.ClubEntryDay=-1;
-                    excess.Years=0;excess.ReviewFrom=-1;excess.AppearanceDays.Clear();
+                    ContinueGenerated(excess);excess.Years=0;excess.ReviewFrom=-1;excess.AppearanceDays.Clear();
                     Log(Hockey.Clubs[team]+" не продлевает соглашение · "+excess.Name+" выходит на рынок.");
                 }
                 int gap=SalaryFloor-Payroll(team);
@@ -141,15 +141,16 @@ namespace HockeyOffice
                     continue;
                 }
                 int preferred=deal==null?Hockey.StartingStyle[team]:ClubStyle(team);
-                var available=Candidates.Where(p=>p.Role==0 && p.Origin==null && !StaffDeals.Any(d=>d.Name==p.Name)
+                var available=PeopleMarket.Where(p=>p.Role==0 && (p.Origin==null||MarketOrigin(p)=="Свободен") && !StaffDeals.Any(d=>d.Name==p.Name)
                     && (deal==null || Cash[team]>=Reserve(team)+p.Price))
-                    .OrderByDescending(p=>p.StyleRating(preferred)+.25*p.Skill-.18*p.Price).FirstOrDefault();
+                    .OrderByDescending(p=>p.StyleRating(preferred)+ChangeOf(p.Name)+.25*Grade(p)-.18*p.Price).FirstOrDefault();
                 if(available==null){if(expiring)deal.Until=Day+365;continue;}
                 if(deal!=null)EndStaffContract(deal);
+                if(available.Origin!=null&&!ReleasedOutside.Contains(available.Name))ReleasedOutside.Add(available.Name);
                 // The permanent staff budget covers a normal renewal, replacements cost extra.
                 if(deal!=null)Post(team,new ClubEntry{Day=Day,StaffCost=available.Price*Million,Description="Перестройка штаба · "+available.Name});
                 StaffDeals.Add(new StaffContract{Name=available.Name,Role=0,Club=team,Previous=70,Until=Day+365,Salary=available.Price});
-                b.LastBoardReview=Day;
+                b.LastBoardReview=Day;HeadMoves++;
                 Log(Hockey.Clubs[team]+" · "+(deal==null?"назначение главного тренера":deal.Name+" покидает пост по итогам выступления")+" · новый тренер "+available.Name);
             }
         }

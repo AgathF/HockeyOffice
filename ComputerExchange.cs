@@ -31,7 +31,7 @@ namespace HockeyOffice
             Player a=null,b=null;double best=0;
             for(int i=0;i<pool.Length;i++)for(int j=i+1;j<pool.Length;j++){
                 var x=pool[i];var y=pool[j];
-                if(x.Team==y.Team || x.Position==y.Position || Math.Abs(x.Overall-y.Overall)>5)continue;
+                if(x.Team==y.Team || RivalPremium(x,y.Team)>0 || RivalPremium(y,x.Team)>0 || x.Position==y.Position || Math.Abs(x.Overall-y.Overall)>5)continue;
                 int change=CapCharge(y)-CapCharge(x);
                 if(payroll[x.Team]+change>SalaryCap||payroll[y.Team]-change>SalaryCap ||
                     (change<0 && payroll[x.Team]+change<SalaryFloor)||(change>0 && payroll[y.Team]-change<SalaryFloor))continue;

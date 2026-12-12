@@ -33,12 +33,12 @@ namespace HockeyOffice
         static readonly int[] Balanced={0,1,2,3,0,1,2,3};
         static readonly int[] AttackLate={0,1,0,2,1,0,3,1};
         static readonly int[] DefendLate={2,0,1,2,3,0,2,1};
-        static void AddGroup(List<MatchPlayer> line,MatchPlayer[] pool,int start,int take,string box,string secondBox)
+        static void AddGroup(int time,List<MatchPlayer> line,MatchPlayer[] pool,int start,int take,string box,string secondBox)
         {
             int initial=line.Count;
             for(int i=0;i<pool.Length && line.Count-initial<take;i++){
                 var p=pool[(start+i)%pool.Length];
-                if(!p.Dismissed && p.Id!=box && p.Id!=secondBox)line.Add(p);
+                if(!p.Dismissed && p.FightUntil<=time && p.Id!=box && p.Id!=secondBox)line.Add(p);
             }
         }
         public MatchPlayer[] OnIce(int time,int lead,int strength,string box,string secondBox=null,int missing=-1,bool fourForwards=false)
@@ -46,7 +46,7 @@ namespace HockeyOffice
             int shift=time/45;
             int situation=time>=(lead<0?attackFrom:defendFrom)?Math.Sign(lead):0;
             if(missing<0)missing=strength<0?1:0;
-            if(fourForwards==lastFourForwards && secondBox==lastSecondBox && missing==lastMissing && shift==lastShift && situation==lastLead && strength==lastStrength && box==lastBox)return current;
+            if(fourForwards==lastFourForwards && secondBox==lastSecondBox && missing==lastMissing && shift==lastShift && situation==lastLead && strength==lastStrength && box==lastBox&&!current.Any(p=>p.Dismissed||p.FightUntil>time))return current;
             lastFourForwards=fourForwards;lastSecondBox=secondBox;lastMissing=missing;lastShift=shift;lastLead=situation;lastStrength=strength;lastBox=box;
             var pattern=situation<0?AttackLate:situation>0?DefendLate:team==0?TopHeavy:Balanced;
             var list=new List<MatchPlayer>(5);
@@ -56,12 +56,12 @@ namespace HockeyOffice
             int rotation=shift+(team==1?1:0);
             int forwardUnit=strength==0?pattern[rotation%pattern.Length]:rotation%2;
             int defenceUnit=strength==0?rotation%3:rotation%2;
-            AddGroup(list,pool[0],forwardUnit*f,f,box,secondBox);AddGroup(list,pool[1],defenceUnit*backs,backs,box,secondBox);
+            AddGroup(time,list,pool[0],forwardUnit*f,f,box,secondBox);AddGroup(time,list,pool[1],defenceUnit*backs,backs,box,secondBox);
             // A short roster can cover the remaining places with the other position.
             foreach(var group in pool){
                 if(list.Count>=f+backs)break;
                 foreach(var p in group){
-                    if(!p.Dismissed && p.Id!=box && p.Id!=secondBox && !list.Contains(p))list.Add(p);
+                    if(!p.Dismissed && p.FightUntil<=time && p.Id!=box && p.Id!=secondBox && !list.Contains(p))list.Add(p);
                     if(list.Count>=f+backs)break;
                 }
             }

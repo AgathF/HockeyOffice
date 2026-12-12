@@ -6,10 +6,24 @@ namespace HockeyOffice
     public partial class Career
     {
         sealed class Terms {public int Ask,Accept;}
+        internal int RivalPremium(Player p,int buyer){
+            if(p.Team<0||p.Team==buyer||p.Overall<82)return 0;
+            int seller=p.Team;
+            bool derby=Derby(seller,buyer);
+            bool nearby=Math.Abs(ProfileFor(seller).Target-ProfileFor(buyer).Target)<=5;
+            bool conference=Fixture.West.Contains(seller)==Fixture.West.Contains(buyer);
+            if(!derby&&!nearby&&!conference)return 0;
+            int higher=Players.Count(q=>q.Team==seller&&q.Overall>p.Overall);
+            if(higher>=3&&p.Overall<86)return 0;
+            double premium=(derby?.66:0)+(nearby?.42:0)+(conference?.32:0)+(p.Overall>=86?.44:.15);
+            return (int)Math.Ceiling(Math.Max(18,MarketWage(p))*premium);
+        }
         Terms Quote(Player p,int buyer,bool club,int years,int role,int steps)
         {
             int basis=club?ClubFee(p):RequestedWage(p,years,role);
-            return PriceBand(basis,p.Id,buyer,club,steps);
+            var result=PriceBand(basis,p.Id,buyer,club,steps);
+            if(club){int extra=RivalPremium(p,buyer);result.Ask+=extra;result.Accept+=extra;}
+            return result;
         }
         Terms PriceBand(int basis,string identity,int buyer,bool club,int steps){
             if(basis==0)return new Terms();
@@ -31,7 +45,7 @@ namespace HockeyOffice
             var agent=Quote(p,Club,false,years,role,t!=null&&t.PreviousYears==years&&t.PreviousRole==role?t.WageSteps:0);
             var seller=Quote(p,Club,true,years,role,t==null?0:t.FeeSteps);
             return "Агент запрашивает "+agent.Ask+" млн ₽/сезон · "+years+" г. · "+Hockey.Roles[role]+
-                (p.Team<0?". Свободный агент.":". Клуб запрашивает "+seller.Ask+" млн ₽ за переход.")+" Можно предложить свои условия.";
+                (p.Team<0?". Свободный агент.":". Клуб запрашивает "+seller.Ask+" млн ₽ за переход.")+(RivalPremium(p,Club)>0?" В том числе "+RivalPremium(p,Club)+" млн ₽ за усиление конкурента.":"")+" Можно предложить свои условия.";
         }
         public string CoachOpinion(Player p)
         {
