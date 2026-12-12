@@ -53,7 +53,7 @@ namespace HockeyOffice
                 choose.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;
                 var period=new Button{Text="Смотреть период",AutoSize=true};
                 var quick=new Button{Text="Быстрый результат",AutoSize=true};
-                var shotView=Choice(new[]{"События","Голы и моменты","Броски по зонам","Действия игроков"});
+                var shotView=Choice(new[]{"События","Голы и моменты","Броски по зонам","Действия игроков"});shotView.Width=193;shotView.DropDownWidth=230;
                 var speed=Choice(MatchSpeeds);speed.Width=78;speed.SelectedIndex=2;speed.SelectedIndexChanged+=(s,e)=>timer.Interval=MatchIntervals[speed.SelectedIndex];
                 actions.Controls.AddRange(new Control[]{choose,period,quick,shotView,speed});
                 f.Controls.Add(panel);f.Controls.Add(stats);f.Controls.Add(heading);f.Controls.Add(actions);

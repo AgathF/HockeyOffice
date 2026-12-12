@@ -92,13 +92,15 @@ namespace HockeyOffice
         void RenderSales(ClubAccount b){
             var left=Column();var right=Column();right.Dock=DockStyle.Right;right.Width=Math.Max(285,economyBody.Width*4/10);
             var prices=new[]{b.Ticket,b.Food,b.Drink,b.Shirt,b.ParkingFee};
+            Heading(left,"Цены на домашних матчах");
             var names=new[]{"Билет","Еда","Напиток","Джерси","Парковка"};
+            var units=new[]{"место • стандарт","порция","стакан","одна игровая форма","одно авто за матч"};
             int[] low={200,100,50,1000,50},high={10000,1500,1000,15000,3000};
             var fields=new NumericUpDown[5];
             for(int i=0;i<prices.Length;i++){
-                var row=Row();var title=Line(names[i]);title.AutoSize=false;title.Size=new Size(130,24);
+                var row=Row();var title=Line(names[i]);title.AutoSize=false;title.Size=new Size(104,Math.Max(24,Font.Height+4));
                 fields[i]=new NumericUpDown{Minimum=low[i],Maximum=high[i],Value=prices[i],Increment=i==3?250:50,Width=110};
-                row.Controls.Add(title);row.Controls.Add(fields[i]);row.Controls.Add(Line("₽"));left.Controls.Add(row);
+                row.Controls.Add(title);row.Controls.Add(fields[i]);row.Controls.Add(Line("₽  /  "+units[i]));left.Controls.Add(row);
             }
             var sponsor=new ComboBox{Width=240,DropDownStyle=ComboBoxStyle.DropDownList};
             sponsor.Items.AddRange(Career.SponsorNames);sponsor.SelectedIndex=b.Sponsor;
@@ -110,6 +112,12 @@ namespace HockeyOffice
                 return "Условия продаж сохранены.";
             });
             left.Controls.Add(apply);
+            var fares=Line("",390);
+            Action sectorPrices=()=>{long v=(long)fields[0].Value;fares.Text="Билет • эконом "+v*65/100+" ₽   /   стандарт "+v+" ₽   /   премиум "+v*210/100+" ₽";};
+            fields[0].ValueChanged+=(s,e)=>sectorPrices();sectorPrices();left.Controls.Add(fares);
+            left.Controls.Add(Line("Кнопка сохраняет все пять цен и рекламный договор до следующего изменения. Скидка на абонемент сохраняется отдельно.",395));
+            left.Controls.Add(Line(b.Parking==0?"Парковки у клуба пока нет. Сначала постройте её в разделе «Инвестиции».":"Парковочных мест • "+b.Parking,385));
+            fields[4].Enabled=b.Parking>0;
             left.Controls.Add(Line("Сектора • эконом 65%, стандарт 100%, премиум 210% базовой цены.",350));
             if(b.PassYear==game.SeasonYear)left.Controls.Add(Line("Зарезервировано по абонементам • "+b.PassCount+" мест.",350));
             else{
@@ -137,6 +145,10 @@ namespace HockeyOffice
                 if(sale!=null)right.Controls.Add(Line("Уже куплено разовых билетов • "+sale.Seats.Sum()+" на "+Rubles(sale.Revenue),width));
             }else right.Controls.Add(Line("Пока не назначена.",width));
             right.Controls.Add(Line("В регулярке продажи идут за 7, 3 и 1 день и в день игры. Новая цена действует только на оставшиеся места.",width));
+            Heading(right,"Финансовый советник");
+            right.Controls.Add(Line(game.AdvisorNote(next,stage),width));
+            var hire=new Button{Text="Рынок штаба • советники",AutoSize=true};
+            hire.Click+=(s,e)=>OpenStaffMarket(5);right.Controls.Add(hire);
             Heading(right,"Последние матчи • цена в день игры и касса");
             foreach(var e in b.Journal.Where(x=>x.Capacity>0).Reverse().Take(6))
                 right.Controls.Add(Line(game.DateOf(e.Day)+" · "+Hockey.Clubs[e.Opponent]+"   "+(e.Price>0?e.Price+" ₽":"—")+"   "+e.Crowd+"/"+e.Capacity+"   "+Rubles(e.Tickets),width));

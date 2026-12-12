@@ -22,7 +22,7 @@ namespace HockeyOffice
             string text=FoldName(value);
             var hits=new List<Tuple<int,int,object>>();
             Action<string,object> add=(name,target)=>{
-                string key=FoldName(name);
+                if(string.IsNullOrWhiteSpace(name))return;string key=FoldName(name);
                 for(int at=0;(at=text.IndexOf(key,at,StringComparison.Ordinal))>=0;at+=key.Length){
                     int end=at+key.Length;
                     if((at==0||!char.IsLetterOrDigit(text[at-1]))&&(end==text.Length||!char.IsLetterOrDigit(text[end])))
@@ -30,6 +30,7 @@ namespace HockeyOffice
                 }
             };
             foreach(var p in game.Players)add(p.Name,p);
+            foreach(var coach in Career.Candidates)add(coach.Name,coach);
             foreach(int club in Hockey.Teams)add(Hockey.Clubs[club],club);
             add("Северстали",Array.IndexOf(Hockey.Clubs,"Северсталь"));
             int cursor=0;
@@ -39,11 +40,24 @@ namespace HockeyOffice
             }
         }
         void OpenEntity(Form owner,object target){
+            var coach=target as StaffCandidate;
+            if(coach!=null){
+                var card=CoachCard.Find(coach.Name);
+                if(card!=null)OpenCoachCard(card);
+                else{
+                    var f=new Form{Text=coach.Name,Font=Font,Size=new Size(440,200)};
+                    var deal=game.StaffDeals.FirstOrDefault(d=>d.Name==coach.Name);
+                    f.Controls.Add(new Label{Dock=DockStyle.Fill,Padding=new Padding(16),Text=coach.Name+"\r\n"+StaffCandidate.Roles[coach.Role]+" • "+coach.Skill+"/100\r\n"+(deal==null?"Рынок штаба":Hockey.Clubs[deal.Club]+" до "+game.DateOf(deal.Until))});
+                    ShowDesk(f);
+                }
+                return;
+            }
             var p=target as Player;
             if(p!=null)OpenProfile(p,owner);else if(target is int && (int)target>=0)OpenClub((int)target,owner);
         }
         void OpenClub(int clubId,Form owner){
-            using(var f=new Form{Text=Hockey.Clubs[clubId]+" · клуб",ClientSize=new Size(680,460),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            {
+                var f=new Form{Text=Hockey.Clubs[clubId]+" · клуб",ClientSize=new Size(680,460),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var rosterList=new SortableTable{Dock=DockStyle.Fill};SetupTable(rosterList);
                 rosterList.Columns.Add("Хоккеист",215);rosterList.Columns.Add("Амплуа",130);rosterList.Columns.Add("Уровень",80);rosterList.Columns.Add("Оклад, млн ₽",115);
                 foreach(var p in game.Players.Where(p=>p.Team==clubId).OrderByDescending(p=>p.Overall))
@@ -56,7 +70,7 @@ namespace HockeyOffice
                     Hockey.Clubs[clubId]+"   ·   "+game.HeadName(clubId)+"   ·   "+Hockey.Styles[game.SystemFor(clubId)]+"\r\n"+
                     "Матчи "+record.Played+"   ·   очки "+record.Points+"   ·   шайбы "+record.For+"–"+record.Against+"\r\n"+
                     "Платёжная ведомость "+game.Payroll(clubId)+" млн ₽   ·   под потолком "+(950-game.Payroll(clubId))+" млн ₽"};
-                f.Controls.Add(rosterList);f.Controls.Add(header);f.ShowDialog(owner);
+                f.Controls.Add(rosterList);f.Controls.Add(header);ShowDesk(f);
             }
         }
     }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -75,11 +75,12 @@ namespace HockeyOffice
         void OpenCoachCard(CoachCard card)
         {
             if(card==null){MessageBox.Show(this,"Для этого специалиста пока нет исторического досье.","Тренерский штаб");return;}
-            using(var form=new Form{Text="Досье · "+card.Name,Font=Font,ClientSize=new Size(780,520),StartPosition=FormStartPosition.CenterParent}){
+            {
+                var form=new Form{Text="Досье · "+card.Name,Font=Font,ClientSize=new Size(780,520),StartPosition=FormStartPosition.CenterParent};
                 var text=new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,BackColor=Color.White,BorderStyle=BorderStyle.None,Font=Font,Text=card.Dossier()};
                 text.LinkClicked+=(s,e)=>{Uri url;if(Uri.TryCreate(e.LinkText,UriKind.Absolute,out url)&&url.Scheme==Uri.UriSchemeHttps)
                     try{Process.Start(new ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});}catch(System.ComponentModel.Win32Exception){MessageBox.Show(form,url.AbsoluteUri);}};
-                form.Padding=new Padding(14);form.Controls.Add(text);form.ShowDialog(this);
+                form.Padding=new Padding(14);form.Controls.Add(text);ShowDesk(form);
             }
         }
     }

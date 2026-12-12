@@ -7,6 +7,11 @@ namespace HockeyOffice
 {
     static partial class Check
     {
+        static void PumpDesk(Office office){
+            var limit=DateTime.UtcNow.AddSeconds(12);
+            while(office.Desks.Count>0 && DateTime.UtcNow<limit){Application.DoEvents();System.Threading.Thread.Sleep(5);}
+            Expect(office.Desks.Count==0,"workspace window closed");
+        }
         static Career ClubWithCapRoom(){
             var c=Career.New(0);
             // These auction fixtures need room for the largest test bid (90 million).
@@ -109,15 +114,10 @@ namespace HockeyOffice
             using(var form=new Office(slot)){
                 form.Opacity=0;form.ShowInTaskbar=false;form.Show();Application.DoEvents();
                 Action<string,System.Action<Form>> press=(caption,action)=>{
-                    Exception error=null;
-                    using(var timer=new System.Windows.Forms.Timer{Interval=160}){
-                        timer.Tick+=(s,e)=>{
-                            timer.Stop();var dlg=form.OwnedForms.Single();
-                            try{action(dlg);}catch(Exception ex){error=ex;}finally{if(dlg.Visible)dlg.Close();}
-                        };
-                        timer.Start();Children(form).OfType<Button>().Single(x=>x.Text==caption).PerformClick();
-                    }
-                    if(error!=null)throw error;
+                    Children(form).OfType<Button>().Single(x=>x.Text==caption).PerformClick();
+                    Application.DoEvents();var dlg=form.Desks.Single();
+                    Expect(form.Enabled&&!dlg.Modal,"independent careers window");
+                    try{action(dlg);}finally{if(!dlg.IsDisposed)dlg.Close();}
                 };
                 press("Карьера",dlg=>{
                     var name=Children(dlg).OfType<TextBox>().Single();name.Text="Перед переговорами";
@@ -133,18 +133,18 @@ namespace HockeyOffice
                 Expect(KeyAt(form,tabs,Keys.NumPad1)&&tabs.SelectedIndex==0,"keyboard roster page");
                 press("Карьера",dlg=>{
                     dlg.BeginInvoke(new Action(()=>{
-                        var gallery=dlg.OwnedForms.Single();
+                        var gallery=form.Desks.Single(x=>x!=dlg);
                         var grid=Children(gallery).OfType<ListView>().Single();
-                        Expect(grid.Items.Count==45,"career gallery");
+                        Expect(grid.Items.Count==60,"career gallery");
                         Children(gallery).OfType<ComboBox>().Single().SelectedIndex=1;
-                        Expect(grid.Items.Count==50,"profile gallery");gallery.Close();
+                        Expect(grid.Items.Count==65,"profile gallery");gallery.Close();
                     }));
-                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Достижения").PerformClick();
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Достижения").PerformClick();Application.DoEvents();
                     dlg.Close();
                 });
                 bool escapeMenu=false;
-                form.BeginInvoke(new Action(()=>{var menu=form.OwnedForms.Single();escapeMenu=Children(menu).OfType<Button>().Any(b=>b.Text=="Сохранить игру");menu.Close();}));
-                Expect(KeyAt(form,tabs,Keys.Escape)&&escapeMenu,"escape opens careers");
+                form.BeginInvoke(new Action(()=>{var menu=form.Desks.Single();escapeMenu=Children(menu).OfType<Button>().Any(b=>b.Text=="Сохранить игру");menu.Close();}));
+                bool escape=KeyAt(form,tabs,Keys.Escape);Application.DoEvents();Expect(escape&&escapeMenu,"escape opens careers");
                 string snapshot=Directory.GetFiles(dir,"save-*.xml",SearchOption.AllDirectories).Single();
                 byte[] frozen=File.ReadAllBytes(snapshot);
                 Expect(form.Text.Contains("Вторая карьера") && Saves.Read(slot(0)).Day==1,"first career retained");
@@ -180,7 +180,7 @@ namespace HockeyOffice
                 var timer=new System.Windows.Forms.Timer{Interval=220};
                 timer.Tick+=(s,e)=>{
                     timer.Stop();
-                    var dialog=form.OwnedForms.Single();
+                    var dialog=form.Desks.Single();
                     try{
                         var list=Children(dialog).OfType<ListView>().Single();
                         var details=Children(dialog).OfType<TextBox>().Single();
@@ -190,7 +190,7 @@ namespace HockeyOffice
                         checkedArchive=true;
                     }catch(Exception ex){archiveError=ex;}finally{dialog.Close();}
                 };timer.Start();
-                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Архив сезона").PerformClick();
+                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Архив сезона").PerformClick();PumpDesk(form);
                 timer.Dispose();if(archiveError!=null)throw archiveError;
                 Expect(checkedArchive,"archive opened and closed");
                 Exception periodError=null;bool played=false;
@@ -248,11 +248,11 @@ namespace HockeyOffice
                 tabs.SelectedIndex=0;
                 bool playerStats=false;
                 form.BeginInvoke(new Action(()=>{
-                    var dialog=form.OwnedForms.Single();
+                    var dialog=form.Desks.Single();
                     try{playerStats=Children(dialog).OfType<ListView>().Single().Items.Cast<ListViewItem>().Any(row=>row.SubItems[3].Text=="Контрольные");}
                     catch(Exception ex){periodError=ex;}finally{dialog.Close();}
                 }));
-                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="История и статистика").PerformClick();
+                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="История и статистика").PerformClick();Application.DoEvents();
                 if(periodError!=null)throw periodError;Expect(playerStats,"new appearance in real roster card");
             }
         }

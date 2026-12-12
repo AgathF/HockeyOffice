@@ -33,7 +33,8 @@ namespace HockeyOffice
         void OpenPlayerHistory(Player p)
         {
             if(p==null)return;
-            using(var dialog=new Form{Text=p.Name+" · история и статистика",ClientSize=new Size(910,480),MinimumSize=new Size(600,360),StartPosition=FormStartPosition.CenterParent,Font=Font}){
+            {
+                var dialog=new Form{Text=p.Name+" · история и статистика",ClientSize=new Size(910,480),MinimumSize=new Size(600,360),StartPosition=FormStartPosition.CenterParent,Font=Font};
                 var table=new SortableTable{Dock=DockStyle.Fill};SetupTable(table);
                 bool keeper=p.Position=="Вратарь";
                 var columns=new[]{"Сезон","Клуб","Лига","Этап","И"}.Concat(keeper?
@@ -81,7 +82,7 @@ namespace HockeyOffice
                     foreach(var skill in keeper?Hockey.GoalieSkills:Hockey.Skills)focus.Items.Add("Индивидуальная тренировка · "+skill);
                     focus.SelectedIndex=p.TrainingFocus+1;
                     focus.SelectedIndexChanged+=(s,e)=>{p.TrainingFocus=focus.SelectedIndex-1;Saves.Write(game,activeSave);};dialog.Controls.Add(focus);
-                }dialog.ShowDialog(this);
+                }ShowDesk(dialog);
             }
         }
 

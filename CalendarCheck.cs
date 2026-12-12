@@ -39,7 +39,7 @@ namespace HockeyOffice
                 Exception error=null;
                 var timer=new System.Windows.Forms.Timer{Interval=220};
                 timer.Tick+=(sender,args)=>{timer.Stop();
-                    var dialog=form.OwnedForms.Single();try{
+                    var dialog=form.Desks.Single();try{
                         var panels=Children(dialog).OfType<TabControl>().Single();
                         var schedule=panels.TabPages[0].Controls.OfType<ListView>().Single();
                         Expect(schedule.Items.Count==68,"club season schedule");
@@ -91,7 +91,7 @@ namespace HockeyOffice
                     }catch(Exception ex){error=ex;}finally{dialog.Close();}
                 };timer.Start();
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Календарь и таблица").PerformClick();
-                timer.Dispose();if(error!=null)throw error;
+                PumpDesk(form);timer.Dispose();if(error!=null)throw error;
                 // The ordinary office day button must update the same career as the calendar.
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 var next=Saves.Read(slot(0));Expect(next.Day==38&&next.Games.Count(g=>g.Stage==1)==Fixture.Regular.Count(x=>x.Day<=38),"next day through main office");
