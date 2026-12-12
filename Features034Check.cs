@@ -11,9 +11,13 @@ namespace HockeyOffice
             var c=Career.New(0);
             var records=LeagueData.ReadRows("ForeignPlayers.csv");
             foreach(var r in records){
+                if(r[4]!=""){
+                    var alias=new Player{Id=r[0]};
+                    Expect(!c.Players.Any(x=>x.Id==r[0]) && c.Players.Any(x=>x.Id==ForeignQuota.Key(alias) && c.IsForeign(alias)==c.IsForeign(x)),"legacy alias "+r[1]);
+                    continue;
+                }
                 var p=c.Players.Single(x=>x.Id==r[0]);
                 Expect(p.Name==r[1] && c.IsForeign(p)==(r[3]=="1"),"status "+r[1]+" / "+p.Name);
-                if(r[4]!="")Expect(c.Players.Any(x=>x.Id==r[4] && x.Team==p.Team && c.IsForeign(p)==c.IsForeign(x)),"alias "+p.Name);
             }
             Expect(c.ClubForeign().Count()==4 && Career.New(1).ClubForeign().Count()==3,"opening status");
             Expect(!c.IsForeign(c.Players.Single(x=>x.Id=="sapego")),"Belarus exemption");
@@ -56,8 +60,16 @@ namespace HockeyOffice
                 using(var office=new Office(slot)){
                     office.Opacity=0;office.ShowInTaskbar=false;office.Show();Application.DoEvents();
                     var pages=Children(office).OfType<TabControl>().Single();
-                    pages.SelectedTab=pages.TabPages.Cast<TabPage>().Single(p=>p.Text=="Тренерский штаб");
-                    Application.DoEvents();Preview032(pages.SelectedTab,"staff034");
+                    pages.SelectedTab=pages.TabPages.Cast<TabPage>().Single(p=>p.Text=="Мой состав");
+                    Application.DoEvents();Preview032(pages.SelectedTab,"roster036");
+                    var roster=Children(pages.SelectedTab).OfType<ListView>().Single();
+                    Expect(roster.Items.Cast<ListViewItem>().Count(r=>r.SubItems[1].Text=="Легионер")==4,"highlighted roster status");
+                    Expect(!Children(pages.TabPages.Cast<TabPage>().Single(p=>p.Text=="Тренерский штаб")).OfType<Button>().Any(b=>b.Text=="Легионеры"),"old staff link removed");
+                    roster.Items.Cast<ListViewItem>().First(r=>((Player)r.Tag).Id=="plotnikov").Selected=true;
+                    Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Характеристики").PerformClick();Application.DoEvents();
+                    var attributes=office.Desks.Single();
+                    Expect(Children(attributes).OfType<TextBox>().Any(b=>b.Text.Contains("капитана")),"captain context");
+                    Preview032(attributes,"traits036");attributes.Close();
                     Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Легионеры").PerformClick();Application.DoEvents();
                     var f=office.Desks.Single();var grid=Children(f).OfType<ListView>().Single();
                     Expect(grid.Items.Count==4 && grid.Items.Cast<ListViewItem>().All(r=>r.Tag is Player),"foreign list");
@@ -68,7 +80,7 @@ namespace HockeyOffice
                     f.Close();Expect(profile.Visible && office.Enabled,"independent foreign profile");profile.Close();
                 }
             }finally{Directory.Delete(dir,true);}
-            Console.WriteLine("0.34: "+records.Length+" statuses, "+ForeignQuota.Unique(c.Players.Where(c.IsForeign)).Count()+" unique imports, 22 clubs, quotas, profile and staff passed.");
+            Console.WriteLine("0.34: "+records.Length+" statuses, "+ForeignQuota.Unique(c.Players.Where(c.IsForeign)).Count()+" unique imports, 22 clubs, quotas, profile and roster passed.");
         }
     }
 }

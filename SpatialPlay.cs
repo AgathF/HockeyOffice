@@ -160,6 +160,9 @@ namespace HockeyOffice
             var marker=opponents.OrderBy(p=>Length(p.X-player.X,p.Y-player.Y)).First();
             double gap=Length(marker.X-player.X,marker.Y-player.Y);
             double tackle=Limit((.43-.042*gap)*Math.Exp((marker.DefenceSkill-.6*player.PuckControl-.4*player.Strength)/40),.015,.7);
+            if(gap<2.8 && rng.NextDouble()<marker.Contact/81.0){
+                marker.BodyChecks++;tackle=Limit(tackle+.035+(marker.Strength-player.Strength)*.002,.015,.76);
+            }
             if(rng.NextDouble()<tackle){Possession(1-own);Hold(marker);return -1;}
             return own;
         }
@@ -180,10 +183,3 @@ namespace HockeyOffice
         }
     }
 }
-
-
-
-
-
-
-

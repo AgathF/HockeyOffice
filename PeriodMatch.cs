@@ -10,6 +10,7 @@ namespace HockeyOffice
         public int Jersey;
         public int Side, ShotSkill, PassSkill, Discipline, Goals, Assists, Shots, Minutes, Against, Saves;
         public bool Goalie, Played, Defender, WinningShootout;
+        public int Contact=45,Roughness=30,Support=55;
         public int Order,PowerSkill,KillSkill,IceSeconds,PowerSeconds,KillSeconds;
         public double AttackSkill,DefenceSkill;
         public double Release,PuckControl,Skating,Strength,Positioning,LaneReading;
@@ -71,13 +72,16 @@ namespace HockeyOffice
                 PenaltyVisit[][] serving=null;
                 if(UnitMovement){
                     serving=new[]{Serving(0,t),Serving(1,t)};
-                    if(random.NextDouble()<FoulChance(t)){
+                    if(random.NextDouble()<.022){
                         int side=random.Next(2);
                         var list=serving[side];
                         if(list.Length<2 && list.Length<skaters[side].Length-1){
                             var ice=bench[side].OnIce(t,Score[side]-Score[1-side],Math.Sign(serving[1-side].Length-list.Length),
                                 Occupant(list,0),Occupant(list,1),list.Length,Systems[side]!=2);
-                            AddMinor(t,random,ice,side);serving[side]=Serving(side,t);
+                            int opp=1-side;var held=serving[opp];
+                            var rivals=bench[opp].OnIce(t,Score[opp]-Score[side],Math.Sign(list.Length-held.Length),
+                                Occupant(held,0),Occupant(held,1),held.Length,Systems[opp]!=2);
+                            CheckContact(t,random,ice,side,rivals);serving[side]=Serving(side,t);
                         }
                     }
                 }
@@ -211,7 +215,7 @@ namespace HockeyOffice
                         AttackSkill=fit*(.55*p.Attributes[1]+.45*p.Attributes[2]),DefenceSkill=fit*(.75*p.Attributes[4]+.25*p.Attributes[5]),
                         PowerSkill=SpecialSkill(p,team,true),KillSkill=SpecialSkill(p,team,false),
                         ShotSkill=Math.Max(1,(int)Math.Round(fit*p.Attributes[1]))*(p.Position=="Защитник"?2:5),PassSkill=1+(int)Math.Round(fit*p.Attributes[2]),
-                        Discipline=p.Discipline,FoulRisk=p.FoulRisk,Temper=p.FightTendency,Wear=p.Fatigue,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
+                        Support=p.Teamwork,Contact=p.Contact,Roughness=p.Roughness,Discipline=p.Discipline,FoulRisk=p.FoulRisk,Temper=p.FightTendency,Wear=p.Fatigue,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
                 }
             }
             match.ReadPressure=true;match.PressureMovement=true;match.UnitMovement=true;match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;

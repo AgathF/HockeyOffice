@@ -49,7 +49,7 @@ namespace HockeyOffice
             p.Ceiling=Math.Max(p.Overall,p.Ceiling);
         }
         internal static string Basis(Player p){
-            var rows=Samples[p.Id].ToArray();
+            var rows=PlayerModel.Stats[ForeignQuota.Key(p)].ToArray();
             string basis=rows.Length==0?(SeasonReview.For(p.Id)!=null?"Подробный отчёт 2025/26":"Стартовый профиль и доступная история"):
                 "Статистика СЭ · "+string.Join(" + ",rows.Select(r=>r[1]+"/"+(int.Parse(r[1])+1)%100+" ("+r[2]+" игр)"));
             if(Speed.ContainsKey(p.Id))basis+=" · КХЛ "+Speed[p.Id].ToString("F1")+" км/ч";

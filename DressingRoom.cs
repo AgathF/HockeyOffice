@@ -77,7 +77,7 @@ namespace HockeyOffice
             if(++pair.Sessions==10&&pair.Club==Club&&p.Id.StartsWith("rookie-",StringComparison.Ordinal)
                 &&p.Id.Split('-').ElementAtOrDefault(2)==Club.ToString())Unlock(73);
             if(pair.Sessions%5==0)NoteBond(bond,2,"Пять совместных тренировок с наставником");
-            return 1.04+Math.Max(0,BondLevel(bond))*.001;
+            return 1.04+Math.Max(0,BondLevel(bond))*.001+.0003*(mentor.Teamwork-55);
         }
         internal int CoachRelation(Player p,int team){return BondLevel(Bond(p.Id,CoachKey(HeadName(team))));}
         void SnapshotRelationships(PeriodGame m){
@@ -103,7 +103,8 @@ namespace HockeyOffice
             for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){
                 if(m.Squad[i].Side!=m.Squad[j].Side)continue;
                 bool friction=misses[i,j]>=3 && misses[i,j]>passes[i,j];
-                int delta=friction?-3:passes[i,j]>=4?2:shifts[i,j]>=5?1:0;
+                int support=m.Squad[i].Support+m.Squad[j].Support;
+                int delta=friction?(support>=140?-2:support>0&&support<100?-4:-3):passes[i,j]>=4?(support>=140?3:2):shifts[i,j]>=5?1:0;
                 if(delta==0)continue;
                 var bond=Bond(m.Squad[i].Id,m.Squad[j].Id,true);
                 bond.Games++;NoteBond(bond,delta,friction?"Несколько передач между партнёрами сорвались":passes[i,j]>=4?"Удачные передачи в матче":"Совместные смены");
@@ -150,6 +151,10 @@ namespace HockeyOffice
                     int delta=shortRole?-3:enough?1:0;
                     string reason=shortRole?"Роль сократилась в последнем матче":"Тренер доверил игровое время";
                     if(enough&&sk.Goals+sk.Assists>0)delta++;
+                    if(appeared && (sk.Dismissed || sk.Minutes>=5)){
+                        delta-=sk.Dismissed?4:2;
+                        reason="Тренер недоволен дисциплиной · "+sk.Minutes+" штрафных минут";
+                    }
                     if(bond.ReviewGames>0){
                         if(enough)bond.GoodGames++;
                         if(--bond.ReviewGames==0){

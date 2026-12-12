@@ -25,7 +25,7 @@ namespace HockeyOffice
                     Overall=People.Rating(position,skills),Leadership=50,Teamwork=50,Discipline=50,FightTendency=50,
                     FaceoffRating=skills[3],Wage=3,Years=2,Role=Hockey.Roles[0],InjuryRisk=Health.Risk(id),
                     Source="Вымышленный новичок клубного драфта "+SeasonYear+"."};
-                p.Ceiling=p.Overall+random.Next(5,20);
+                PlayerModel.Prospect(p);p.Ceiling=p.Overall+random.Next(5,20);
                 return p;
             }).ToArray();
         }

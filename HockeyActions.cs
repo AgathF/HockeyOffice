@@ -74,7 +74,7 @@ namespace HockeyOffice
                     if(p.Goalie){lines.Add(p.Name+" · сейвы "+p.Saves+" · фиксации "+ShotLog.Count(s=>s.Frozen && s.Keeper==p.Id));continue;}
                     lines.Add(p.Name+" · пасы "+p.PassesMade+"/"+p.PassesTried+
                         (p.BankTried>0?" · через борт "+p.BankMade+"/"+p.BankTried:"")+
-                        " · перехваты "+p.Takeaways+" · подборы "+p.Recoveries+
+                        " · перехваты "+p.Takeaways+" · подборы "+p.Recoveries+" · силовые "+p.BodyChecks+" · штраф "+p.Minutes+" мин"+
                         (p.DrawsTried>0?" · вбрасывания "+p.DrawsWon+"/"+p.DrawsTried:""));
                 }
                 lines.Add("");
@@ -103,5 +103,3 @@ namespace HockeyOffice
         }
     }
 }
-
-

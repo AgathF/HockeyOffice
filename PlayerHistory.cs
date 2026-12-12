@@ -68,7 +68,7 @@ namespace HockeyOffice
                         new[]{g.Sum(x=>x.Goals),g.Sum(x=>x.Assists),g.Sum(x=>x.Goals+x.Assists),g.Sum(x=>x.Shots),g.Sum(x=>x.Minutes)}.Select(n=>n.ToString()).ToArray();
                     history.Add(new ListViewItem(new[]{g.Key.Year+"/"+(g.Key.Year+1),Hockey.Clubs[g.Key.Team],"Карьера",g.Key.Stage==0?"Контрольные":g.Key.Stage==1?"РЧ":"ПО",g.Count().ToString()}.Concat(stats).ToArray()){
                         Tag="Матчи этой карьеры · ББ "+MatchPlayer.Clock(g.Sum(x=>x.PowerSeconds))+" · БМ "+MatchPlayer.Clock(g.Sum(x=>x.KillSeconds))+
-                        " · решающие буллиты "+g.Count(x=>x.WinningShootout)});
+                        " · решающие буллиты "+g.Count(x=>x.WinningShootout)+(keeper?"":" · силовые "+g.Sum(x=>x.BodyChecks)+" · штраф за игру "+g.Average(x=>x.Minutes).ToString("F2")+" мин")});
                 }
                 table.Items.AddRange(history.OrderByDescending(row=>row.Text).ThenBy(row=>row.SubItems[3].Text=="ПО").ToArray());
                 string guide=(keeper?"ОБ — отражённые броски, %ОБ — их доля в процентах. КН — пропущенные шайбы за 60 минут игры. ":"Г — голы, П — передачи, О — очки, Бр — броски в створ. ")+"Прочерк — нет данных. Выберите строку для источника.";

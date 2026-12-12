@@ -73,14 +73,19 @@ namespace HockeyOffice
         }
         public static int Rating(string pos,int[] skills)
         {
-            return Hockey.Weighted(skills,pos=="Защитник"?new[]{2,1,3,2,5,2}:
-                pos=="Вратарь"?new[]{2,4,1,3,4,2}:new[]{3,3,3,2,1,1});
+            return (int)Math.Round(RawRating(pos,skills));
+        }
+        internal static double RawRating(string pos,int[] skills)
+        {
+            var weights=pos=="Защитник"?new[]{2,1,3,2,5,2}:
+                pos=="Вратарь"?new[]{2,4,1,3,4,2}:new[]{3,3,3,2,1,1};
+            return skills.Select((v,i)=>v*weights[i]).Sum()/(double)weights.Sum();
         }
         public static List<Player> Start()
         {
             const string se="Оценка «Спорт-Экспресса» за 2026/27, без бонусов. Рекламная часть неизвестна.";
             const string demo="Вымышленный свободный агент. Ориентир для переговоров задан для игры.";
-            // Behaviour ratings are neutral for real players until individually researched.
+            // PlayerModel supplies the evidence-based opening estimates after roster expansion.
             int[] neutral = {50,50,50,50};
             var players=new List<Player> {
                 Make("aim","Данил Аймурзин",0,"Нападающий",75,se+" Также «Фонтанка».",92,true,new[]{87,85,88,86,71,70},neutral),
@@ -165,10 +170,17 @@ namespace HockeyOffice
         public List<NewsItem> News = new List<NewsItem>();
         public List<ClubMessage> Inbox = new List<ClubMessage>();
         public int[] OtherPayroll, Cash;
-        public static Career New(int club)
+        static Career OpeningBase(int club)
         {
             var c = new Career { HasCalendar=true, Club=club, Style=Hockey.StartingStyle[club], Players=People.Start(), OtherPayroll=new[]{660,490}, Cash=new[]{340,180} };
-            PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.AssessOpeningRoster();c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
+            PilotRoster.Expand(c);LeagueExpansion.Prepare(c);c.AssessOpeningRoster();return c;
+        }
+        public static Career New(int club)
+        {
+            var c=OpeningBase(club);
+            // Keep historical IDs on load, but do not offer duplicate contracts in new careers.
+            c.Players.RemoveAll(p=>ForeignQuota.Key(p)!=p.Id);
+            c.ApplyPlayerModel(true);c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
             foreach(var p in c.Players)p.PrepareDevelopment();
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
@@ -506,7 +518,7 @@ namespace HockeyOffice
             using(var f=File.OpenRead(path))
             {
                 var career=(Career)new XmlSerializer(typeof(Career)).Deserialize(f);
-                PilotRoster.Expand(career);LeagueExpansion.Prepare(career);career.PrepareStyles();career.RepairNumbers();career.PrepareStaffMarket();
+                PilotRoster.Expand(career);LeagueExpansion.Prepare(career);career.ApplyPlayerModel();career.PrepareStyles();career.RepairNumbers();career.PrepareStaffMarket();
                 career.RestoreCalendar();
                 career.PrepareAccounts();
                 if(career.Players.Any(p=>p.StartingMarketRating==0))career.PrepareMarketOrigins(Career.New(career.Club));

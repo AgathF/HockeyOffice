@@ -34,7 +34,7 @@ namespace HockeyOffice
                     PenaltyVisit[][] serving=null;
                     if(UnitMovement){
                         serving=new[]{Serving(0,t),Serving(1,t)};
-                        if(rng.NextDouble()<FoulChance(t)){
+                        if(rng.NextDouble()<.014){
                             int side=rng.Next(2);
                             var held=serving[side];
                             if(held.Length<2 && held.Length<skaters[side].Length-1){
@@ -44,7 +44,10 @@ namespace HockeyOffice
                                     var onIce=eligible.Where(p=>previous.Contains(p.Id)).ToArray();
                                     if(onIce.Length>0)eligible=onIce;
                                 }
-                                AddMinor(t,rng,eligible,side);serving[side]=Serving(side,t);
+                                var rivalIds=side==0?AwayIceIds:HomeIceIds;
+                                var rivals=skaters[1-side].Where(p=>!p.Dismissed && !serving[1-side].Any(v=>v.Player==p.Id)
+                                    && rivalIds!=null && rivalIds.Contains(p.Id)).ToArray();
+                                if(t>3600)CheckContact(t,rng,eligible,side,rivals);serving[side]=Serving(side,t);
                             }
                         }
                         box=serving[0].Length==serving[1].Length?-1:serving[0].Length>serving[1].Length?0:1;
@@ -129,6 +132,3 @@ namespace HockeyOffice
         }
     }
 }
-
-
-

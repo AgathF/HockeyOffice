@@ -104,7 +104,7 @@ namespace HockeyOffice
         }
         bool ComputerInterested(Player p,int buyer)
         {
-            return !p.Retired && p.Team<0 && BenefitsRoster(p,buyer) && ComputerWage(p,buyer)<=950-Payroll(buyer) &&
+            return !p.Retired && p.Team<0 && CanRegister(buyer,p) && BenefitsRoster(p,buyer) && ComputerWage(p,buyer)<=950-Payroll(buyer) &&
                 !AgentOffers.Any(o=>o.PlayerId==p.Id && o.Club==buyer);
         }
         int ComputerWage(Player p,int buyer){return RequestedWage(p,2,1)+(buyer==0?4:2);}

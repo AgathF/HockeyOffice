@@ -7,7 +7,6 @@ namespace HockeyOffice
 {
     partial class Office
     {
-        readonly Label quotaSummary=new Label{TextAlign=ContentAlignment.MiddleLeft};
         string PositionLabel(Player p){return game.IsForeign(p)?"Л · "+p.Position:p.Position;}
         string ForeignNote(Player p){
             if(!game.IsForeign(p))return "Не занимает место легионера";

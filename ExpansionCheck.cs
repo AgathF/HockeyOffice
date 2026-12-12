@@ -39,7 +39,7 @@ namespace HockeyOffice
             var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xml");
             try{
                 Saves.Write(c,file);c=Saves.Read(file);m=c.Games.Single();
-                Expect(m.Home==3 && m.Visitors==2 && m.ClockSeconds==70 && c.Players.Count==LeagueData.ReadRows("LeaguePlayers.csv").Length+3,"four clubs survive reload");
+                Expect(m.Home==3 && m.Visitors==2 && m.ClockSeconds==70 && c.Players.Count==LeagueData.ReadRows("LeaguePlayers.csv").Select(r=>ForeignQuota.Key(new Player{Id=r[0]})).Distinct().Count()+3,"four clubs survive reload");
                 c.Advance();c.Advance();c.Advance();
                 Expect(c.DepthChart("Вратарь").Any(p=>p.Id==keeper.Id),"return date");
             }finally{if(File.Exists(file))File.Delete(file);}

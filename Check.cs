@@ -16,10 +16,13 @@ namespace HockeyOffice
             var club=Career.New(0);club.PracticePlan[0]=0;var rival=Career.New(1);
             var defender=club.Players.Single(p=>p.Id=="sev");
             var outside=rival.Players.Single(p=>p.Id=="sev");
+            // Fixed inputs test the width of the scout's ranges independently of roster updates.
+            defender.Attributes[0]=outside.Attributes[0]=79;
             Expect(club.Potential(defender).Contains("штаба") && rival.Potential(outside)=="Неизвестен","private staff forecast for original squad");
             Expect(club.Skill(defender,0)=="79–80" && rival.Skill(outside,0)=="65–80","staff knows original roster");
-            var signing=club.Players.Single(p=>p.Id=="free1");club.Advance();
+            var signing=club.Players.Single(p=>p.Id=="free1");signing.Attributes[0]=88;club.Advance();
             Expect(club.Skill(signing,0)=="81–96","market skill");
+            foreach(int t in Hockey.Teams.Where(t=>t!=club.Club))club.OtherPayroll[t]+=950-club.Payroll(t);
             club.Offer(signing,26,2,1,0);club.Advance();
             Expect(signing.ClubEntryDay==2 && club.Skill(signing,0)=="85–88" && club.Potential(signing).StartsWith("81–88"),"immediate assessment on signing");
             for(int i=0;i<10;i++)club.Advance();
@@ -51,7 +54,7 @@ namespace HockeyOffice
         static void RunChecks()
         {
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-            Check035();Check034();Check033();Check032();Check031();Check030();Check029();Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
+            Check036();Check035();Check034();Check033();Check032();Check031();Check030();Check029();Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();Console.WriteLine("Calendar passed.");
             CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();
@@ -159,7 +162,8 @@ namespace HockeyOffice
                 bool cardRead=false;
                 form.BeginInvoke(new Action(()=>{
                     var dialog=form.Desks.Single();var table=dialog.Controls.OfType<ListView>().Single();
-                    cardRead=table.Items.Count==12 && table.Items.Cast<ListViewItem>().Any(item=>item.Text=="Чтение линии передачи")
+                    cardRead=new[]{"Чтение линии передачи","Контактность","Грубость","Склонность к стычкам","Риск удаления"}
+                        .All(label=>table.Items.Cast<ListViewItem>().Any(item=>item.Text==label && item.SubItems[1].Text!="Нет оценки"))
                         && table.Columns.Count==4 && table.Groups.Count>=4;
                     dialog.Close();
                 }));
@@ -318,7 +322,11 @@ namespace HockeyOffice
             var older=club.Players.Single(p=>p.Id=="free3");int speed=older.Attributes[0];
             Expect(club.SkillOutlook(older,0,false)=="Неизвестно","unscouted market outlook hidden");
             while(club.Day<17)club.Advance();
-            Expect(club.Players.Any(x=>x.Team==1 && x.Id.StartsWith("free")),"opponent signs free agent");
+            Expect(club.Players.Any(x=>x.Team>0 && x.Id.StartsWith("free")),"AI signs free agent on the competitive market");
+            var isolated=Career.New(0);
+            foreach(int team in Hockey.Teams.Where(t=>t>1))isolated.OtherPayroll[team]+=950-isolated.Payroll(team);
+            for(int i=0;i<5;i++)isolated.Advance();
+            Expect(isolated.Players.Any(x=>x.Team==1 && x.Id.StartsWith("free")),"opponent signs free agent without other bids");
             club.Day=364;club.Advance();Expect(older.Attributes[0]<speed,"ageing affects speed");
             var human=Career.New(0);var want=human.Players.Single(p=>p.Id=="lis");var offer=human.Players.Single(p=>p.Id=="aim");
             int oldCash=human.Cash.Sum();human.ProposeSwap(want,offer,60);
