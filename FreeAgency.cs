@@ -7,7 +7,7 @@ namespace HockeyOffice
     public class AgentOffer
     {
         public string PlayerId;
-        public int Club,Wage,Years,Role,Due;
+        public int Club,Wage,Years,Role,Due,Signing;
     }
     public partial class Career
     {
@@ -58,14 +58,14 @@ namespace HockeyOffice
             double minutes=.75*probable+.25*promised;
             int priority=Priority(p);
             return new OfferEvaluation{Offer=o,Minutes=minutes,Strength=strength,
-                Money=(priority==0?1.55:1)*100.0*o.Wage/Math.Max(1,p.Wage),
+                Money=(priority==0?1.55:1)*100.0*(o.Wage+o.Signing/(double)o.Years)/Math.Max(1,p.Wage),
                 Opportunity=(priority==1?3.5:1.2)*minutes*(p.Position=="Вратарь"?.5:1),
-                Ambition=(priority==2?5:1.1)*strength,Term=2*(o.Years-1),
+                Ambition=(priority==2?5:1.1)*strength,Term=(p.AgeIn(SeasonYear)>=31?4:p.AgeIn(SeasonYear)<=23?-2:2)*(o.Years-1)-Math.Min(12,Accounts[team].OverdraftDays/4.0)-Math.Max(0,promised-probable)*.55,
                 Fit=.15*EstimatedFit(p,team,style)};
         }
         List<OfferEvaluation> Ranked(Player p,IEnumerable<AgentOffer> offers,int due)
         {
-            return offers.Where(o=>Payroll(o.Club)+o.Wage<=950)
+            return offers.Where(o=>Payroll(o.Club)+o.Wage+o.Signing<=950 && (o.Signing==0||Cash[o.Club]>=o.Signing))
                 .Select(o=>EvaluateOffer(p,o)).OrderByDescending(v=>v.Total).ThenByDescending(v=>v.Offer.Wage)
                 .ThenBy(v=>(v.Offer.Club+due+p.Id.Length)%Hockey.Clubs.Length).ToList();
         }
@@ -80,7 +80,7 @@ namespace HockeyOffice
             if(open.Count==0)return "";
             int due=open[0].Due;var ranked=Ranked(p,open,due);
             return "Выбор "+DateOf(due)+" · "+(ranked.Count==0?"проверка условий":"предварительно — "+Hockey.Clubs[ranked[0].Offer.Club])+"\r\n"+
-                string.Join(" / ",open.Select(o=>o.Club==Club?"Ваше: "+o.Wage+" млн, "+o.Years+" г., "+Hockey.Roles[o.Role]:"Есть заявка "+Hockey.Clubs[o.Club]).ToArray());
+                string.Join(" / ",open.Select(o=>o.Club==Club?"Ваше: "+o.Wage+" млн, "+o.Years+" г., "+Hockey.Roles[o.Role]+" • бонус "+o.Signing+" млн": "Есть заявка "+Hockey.Clubs[o.Club]).ToArray());
         }
         public string Withdraw(Player p)
         {
@@ -88,17 +88,17 @@ namespace HockeyOffice
                 "Ваше предложение отозвано.":"Действующего предложения нет.";
         }
         // One batch per player. Human and computer managers enter through the same order book.
-        internal string SubmitFreeAgentOffer(Player p,int buyer,int wage,int years,int role)
+        internal string SubmitFreeAgentOffer(Player p,int buyer,int wage,int years,int role,int signing=0)
         {
             if(p==null || !Players.Contains(p) || p.Retired || p.Team>=0 || buyer<0 || buyer>=Hockey.Clubs.Length || years<1 || years>4 || role<0 || role>2 ||
-                wage<Quote(p,buyer,false,years,role,2).Accept || wage>950-Payroll(buyer))return "Предложение не соответствует условиям агента или потолку.";
+                signing<0||signing>30||wage<1||signing>Math.Max(0,Cash[buyer])||wage+signing/years<Quote(p,buyer,false,years,role,2).Accept || wage>950-Payroll(buyer)-signing)return "Предложение не соответствует условиям агента или потолку.";
             var window=AgentOffers.Where(o=>o.PlayerId==p.Id).ToArray();
             var offer=window.FirstOrDefault(o=>o.Club==buyer);
             if(offer==null){
                 offer=new AgentOffer{Club=buyer,PlayerId=p.Id,Due=window.Length==0?Day+1:window[0].Due};
                 AgentOffers.Add(offer);
             }
-            offer.Wage=wage;offer.Years=years;offer.Role=role;
+            offer.Signing=signing;offer.Wage=wage;offer.Years=years;offer.Role=role;
             return "Агент готов обсуждать контракт. "+OfferStatus(p)+".";
         }
         bool ComputerInterested(Player p,int buyer)
@@ -144,9 +144,9 @@ namespace HockeyOffice
                     offers.Count>1?"Остальные заявки не прошли итоговую проверку.":"К сроку решения осталась одна подходящая заявка.";
                 p.MarketAdjustmentAtSigning=MarketAdjustment(p);
                 MovePlayer(p,best.Club);p.Wage=best.Wage;p.Years=best.Years;p.ContractStartSeason=Date.Month>=6 && Date.Month<8?SeasonYear+1:SeasonYear;p.Role=Hockey.Roles[best.Role];
-                p.Signed=true;p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
+                p.Signed=true;PaySigning(p,best.Signing);if(p.Team==Club)Acquisition(p,33);p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
                 Talks.RemoveAll(t=>t.PlayerId==id);
-                string deal=Hockey.Clubs[p.Team]+". Подписан "+p.Name+" на "+p.Years+" г. за "+p.Wage+" млн ₽/сезон. "+p.Role+".";
+                string deal=Hockey.Clubs[p.Team]+". Подписан "+p.Name+" на "+p.Years+" г. за "+p.Wage+" млн ₽/сезон. "+p.Role+"."+(best.Signing==0?"":" Подписной бонус "+best.Signing+" млн ₽.");
                 Log(deal);Receive(p.Name,"Решение по контракту",deal+"\r\nПриоритет — "+PlayerPriority(p)+". Ожидает "+choice.Minutes.ToString("F1")+" мин/игру. "+reason,Day);
                 if(p.Team==Club)Receive(p.Name,"После подписания","Готов присоединиться к команде. Подтвердите мою роль: "+p.Role+".",Day);
             }

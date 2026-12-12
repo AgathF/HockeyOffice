@@ -25,7 +25,7 @@ namespace HockeyOffice
                     var other=game.Squad.Where(p=>p.Side!=side).ToArray();
                     Expect(own.Sum(p=>p.Goals)==game.Score[side]-(game.Shootout&&game.MatchPoints[side]==2?1:0)&&other.Sum(p=>p.Against)==own.Sum(p=>p.Goals),"goal attribution");
                     Expect(own.Sum(p=>p.Shots)==other.Sum(p=>p.Saves+p.Against),"shots accounted");
-                    Expect(own.Sum(p=>p.Minutes)==2*game.Penalties[side],"minor penalties");
+                    Expect(own.Sum(p=>p.Minutes)==game.BoxVisits.Where(v=>v.Side==side).Sum(v=>v.Minutes+v.Misconduct),"penalty minutes");
                 }
             }finally{if(File.Exists(path))File.Delete(path);}
             Expect(HockeyHistory.Rows("ivanov").Where(r=>r[2]=="СКА"&&r[3]=="КХЛ").Sum(r=>int.Parse(r[5]))==39,"Ivanov archive");

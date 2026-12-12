@@ -83,11 +83,12 @@ namespace HockeyOffice
         {
             p.PrepareDevelopment();
             int days=injury.ReturnDay-injury.Day-1;
+            int care=p.Team<0||Accounts==null?0:Accounts[p.Team].Medics;
             if(days>=22){
                 double slower=1+(75-p.NaturalFitness)/140.0+.012*Math.Max(0,p.AgeIn(SeasonYear)-30)+.045*p.RecoveryLoss;
                 injury.ReturnDay=injury.Day+1+(int)Math.Round(days*Math.Max(.8,slower));
                 injury.Reconditioning=days>=43?21:10;
-                if(days>=43 && rng.NextDouble()<Math.Min(.68,.24+.012*Math.Max(0,p.AgeIn(SeasonYear)-28)+.045*p.RecoveryLoss)){
+                if(days>=43 && rng.NextDouble()<Math.Min(.68,.24-.035*care+.012*Math.Max(0,p.AgeIn(SeasonYear)-28)+.045*p.RecoveryLoss)){
                     int loss=rng.Next(1,4);
                     int previous=p.Ceiling;
                     p.Ceiling=Math.Max(1,p.Ceiling-loss);
@@ -96,6 +97,10 @@ namespace HockeyOffice
                     p.Attributes[0]=Math.Max(1,p.Attributes[0]-1);
                     p.Overall=People.Rating(p.Position,p.Attributes);
                 }
+            }
+            if(care>0){
+                injury.ReturnDay=injury.Day+1+Math.Max(1,(int)Math.Round((injury.ReturnDay-injury.Day-1)*(1-.075*care)));
+                injury.Reconditioning=(int)Math.Round(injury.Reconditioning*(1-.15*care));
             }
             p.ReturnDay=injury.ReturnDay;p.RehabDays=0;Injuries.Add(injury);
         }

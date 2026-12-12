@@ -35,7 +35,7 @@ namespace HockeyOffice
             int initial=line.Count;
             for(int i=0;i<pool.Length && line.Count-initial<take;i++){
                 var p=pool[(start+i)%pool.Length];
-                if(p.Id!=box && p.Id!=secondBox)line.Add(p);
+                if(!p.Dismissed && p.Id!=box && p.Id!=secondBox)line.Add(p);
             }
         }
         public MatchPlayer[] OnIce(int time,int lead,int strength,string box,string secondBox=null,int missing=-1,bool fourForwards=false)
@@ -58,7 +58,7 @@ namespace HockeyOffice
             foreach(var group in pool){
                 if(list.Count>=f+backs)break;
                 foreach(var p in group){
-                    if(p.Id!=box && p.Id!=secondBox && !list.Contains(p))list.Add(p);
+                    if(!p.Dismissed && p.Id!=box && p.Id!=secondBox && !list.Contains(p))list.Add(p);
                     if(list.Count>=f+backs)break;
                 }
             }
