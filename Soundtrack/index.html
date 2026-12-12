@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hockey Office • Саундтрек</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0d1621;color:#f5f8fc;font:16px/1.45 "Segoe UI",sans-serif;max-width:1100px;padding:32px 5%}
+header{border-top:5px solid #fe6448;padding:22px 0 15px}
+small{font-size:13px;font-weight:700;letter-spacing:.16em;color:#9be2fc}
+h1{font-size:clamp(38px,7vw,72px);line-height:1;margin:14px 0;letter-spacing:-.045em}
+p,time,span{color:#adbdcc}p{margin:0}
+.player{background:#1b3043;position:sticky;top:0;padding:16px 18px;display:grid;grid-template-columns:1fr minmax(290px,52%);gap:10px;align-items:center;border-bottom:2px solid #82dff9}
+audio{width:100%;height:43px}strong{font-size:19px;display:block}
+h2{font-size:19px;margin:26px 0 8px;color:#99e1fe}
+section{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+button{font:inherit;text-align:left;background:transparent;color:inherit;padding:12px 9px;border:none;border-bottom:1px solid #273745;cursor:pointer;display:flex;align-items:center;gap:14px}
+button:hover,button:focus-visible{background:#21364c}
+button[aria-current=true]{background:#263c50;box-shadow:inset 3px 0 #fe6448}
+button[aria-current=true] span{color:#ff8269}time,span{font-size:14px;font-variant-numeric:tabular-nums}time{margin-left:auto}
+footer{margin:36px 0 12px;color:#9daebf;font-size:14px}a{color:#99e1fe}
+@media(max-width:740px){section,.player{grid-template-columns:1fr}body{padding:18px 4%}.player{padding:10px}.player small{font-size:11px}}
+</style>
+<header><small>HOCKEY OFFICE &nbsp; / &nbsp; AGATH</small><h1>Саундтрек</h1><p>19 записей &nbsp; · &nbsp; 63 минуты &nbsp; · &nbsp; MP3 320 кбит/с</p></header>
+<div class="player"><div aria-live="polite"><small id="group"></small><strong id="title"></strong></div><audio controls preload="metadata"></audio></div>
+<main></main>
+<footer>Alt 1 обозначает альтернативную запись. <a href="HockeyOffice.m3u8">Плейлист для плеера</a></footer>
+<script>
+const tracks=[
+  {
+    "title": "California Ice",
+    "scene": "Главное меню",
+    "file": "00 - Главное меню/01 - California Ice.mp3",
+    "duration": "3:43",
+    "source": "California Ice.wav",
+    "sha256": "7da4d2a368ef9807e243532af994f62ee074eb16f19eb00fa6c4e14e3b6945c1"
+  },
+  {
+    "title": "The Other Side",
+    "scene": "Главное меню",
+    "file": "00 - Главное меню/02 - The Other Side.mp3",
+    "duration": "3:20",
+    "source": "The Other Side.wav",
+    "sha256": "30070e12a069311fef4dd4761b0e21600f78f81c01355bb6b6a2a4168b519218"
+  },
+  {
+    "title": "Will to Win",
+    "scene": "Главное меню",
+    "file": "00 - Главное меню/03 - Will to Win.mp3",
+    "duration": "3:44",
+    "source": "Will to Win.wav",
+    "sha256": "6d34639f7fe73a2af0ac00573960a366a80155afe41540fe467ba2de0ee9597d"
+  },
+  {
+    "title": "Winter Dusk Rink",
+    "scene": "Главное меню",
+    "file": "00 - Главное меню/04 - Winter Dusk Rink.mp3",
+    "duration": "3:18",
+    "source": "Winter Dusk Rink.wav",
+    "sha256": "df629418cefc8c17daed3a3ef98476b1bcaa26ebc04d4e216073a70ebb551d1c"
+  },
+  {
+    "title": "Northern Highway",
+    "scene": "Главное меню",
+    "file": "00 - Главное меню/05 - Northern Highway.mp3",
+    "duration": "3:09",
+    "source": "Northern Highway.wav",
+    "sha256": "ef9c6e28d13d8349496ac6788aba891af204b63630105a7709bf8b6b199a6f1b"
+  },
+  {
+    "title": "Against the Boards",
+    "scene": "Обычный матч",
+    "file": "01 - Обычный матч/06 - Against the Boards.mp3",
+    "duration": "4:05",
+    "source": "Against the Boards.wav",
+    "sha256": "d540a01a0a87da8a3f853623e07361f03b0a6be6dd8b332760f01c6572d608fc"
+  },
+  {
+    "title": "Blind Side",
+    "scene": "Обычный матч",
+    "file": "01 - Обычный матч/07 - Blind Side.mp3",
+    "duration": "2:55",
+    "source": "Blind Side.wav",
+    "sha256": "0c15938a91594b46c463263138d7069d729d05ff6c4ccf281308e5465f65cfa9"
+  },
+  {
+    "title": "Blind Side (Alt 1)",
+    "scene": "Обычный матч",
+    "file": "01 - Обычный матч/08 - Blind Side (Alt 1).mp3",
+    "duration": "3:18",
+    "source": "Blind Side (1).wav",
+    "sha256": "a395178d86efa494956ac5491f8979c79af69f21a99695acf2204238a2005654"
+  },
+  {
+    "title": "Old Scores",
+    "scene": "Принципиальное противостояние",
+    "file": "02 - Принципиальное противостояние/09 - Old Scores.mp3",
+    "duration": "3:18",
+    "source": "Old Scores.wav",
+    "sha256": "d34f91a8006c25757b271acfde0c1779e5a73c17b5ad2de7ec52a0e042d474c3"
+  },
+  {
+    "title": "Across the Glass",
+    "scene": "Принципиальное противостояние",
+    "file": "02 - Принципиальное противостояние/10 - Across the Glass.mp3",
+    "duration": "2:58",
+    "source": "Across the Glass.wav",
+    "sha256": "fe3d1489df1ce7992ae3d5e5bca8925b11556c8ccbbe5872750c3c616e8a2078"
+  },
+  {
+    "title": "Across the Glass (Alt 1)",
+    "scene": "Принципиальное противостояние",
+    "file": "02 - Принципиальное противостояние/11 - Across the Glass (Alt 1).mp3",
+    "duration": "3:19",
+    "source": "Across the Glass (1).wav",
+    "sha256": "41b2be73563641aaa601cc1ecf8d70f3690cb819368acd5af45a6382c2c70a19"
+  },
+  {
+    "title": "Elimination",
+    "scene": "Плей-офф",
+    "file": "03 - Плей-офф/12 - Elimination.mp3",
+    "duration": "3:00",
+    "source": "Elimination.wav",
+    "sha256": "f704b2e9c783d99954c011fcbc6185672b4a247cda83127e10c1df013c9539e9"
+  },
+  {
+    "title": "The Price of a Mistake",
+    "scene": "Плей-офф",
+    "file": "03 - Плей-офф/13 - The Price of a Mistake.mp3",
+    "duration": "3:15",
+    "source": "The Price of a Mistake.wav",
+    "sha256": "552041794b81566b44232fc7e5e113da759a5500fe8d237e026bc2a4a1fc4fe0"
+  },
+  {
+    "title": "Final Bell Riff",
+    "scene": "Финал Кубка Гагарина",
+    "file": "04 - Финал Кубка Гагарина/14 - Final Bell Riff.mp3",
+    "duration": "3:33",
+    "source": "Final Bell Riff.wav",
+    "sha256": "5e1bc86a689dcc383917ef1fa846b44d7bbe342ef477844d0fa6fe39febae274"
+  },
+  {
+    "title": "Sudden Death",
+    "scene": "Овертайм",
+    "file": "05 - Овертайм/15 - Sudden Death.mp3",
+    "duration": "2:54",
+    "source": "Sudden Death (1).wav",
+    "sha256": "fe1e028f7c40e43370aa34de84f4ddebe755a6bb747e3b0b69872f11631aae0f"
+  },
+  {
+    "title": "Sudden Death (Alt 1)",
+    "scene": "Овертайм",
+    "file": "05 - Овертайм/16 - Sudden Death (Alt 1).mp3",
+    "duration": "3:05",
+    "source": "Sudden Death.wav",
+    "sha256": "7ac8d40d60a65c08a9f8dfa55af64f16c32d6c9386a834a2b74fd1b00ac71403"
+  },
+  {
+    "title": "One Shot",
+    "scene": "Овертайм",
+    "file": "05 - Овертайм/17 - One Shot.mp3",
+    "duration": "3:15",
+    "source": "One Shot (1).wav",
+    "sha256": "b5f1b970c3cf9b575987aee93ad5f42bc41744befc19c81d6a2534e75ee545db"
+  },
+  {
+    "title": "One Shot (Alt 1)",
+    "scene": "Овертайм",
+    "file": "05 - Овертайм/18 - One Shot (Alt 1).mp3",
+    "duration": "3:08",
+    "source": "One Shot.wav",
+    "sha256": "6f800ee29916a259dcec159955f0521527bb900e3cd388657ed022586106b703"
+  },
+  {
+    "title": "No Margin",
+    "scene": "Овертайм",
+    "file": "05 - Овертайм/19 - No Margin.mp3",
+    "duration": "3:45",
+    "source": "No Margin.wav",
+    "sha256": "b67f59cacad9c38e28987661123b6e6c8a9a6131bd91c3a44b7b8aeab634b9fe"
+  }
+];
+const audio=document.querySelector("audio"), main=document.querySelector("main"), buttons=[];
+let current=0,section;
+function select(i,play){
+ const t=tracks[i];
+ if(i!==current || !audio.getAttribute('src'))audio.src=t.file;
+ current=i;
+ buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
+ document.querySelector('#title').textContent=t.title;
+ document.querySelector('#group').textContent=t.scene.toUpperCase();
+ if(play)audio.play().catch(()=>{});
+}
+tracks.forEach((t,i)=>{
+ if(!i || tracks[i-1].scene!==t.scene){
+  const heading=document.createElement("h2");heading.textContent=t.scene;
+  section=document.createElement("section");main.append(heading,section);
+ }
+ const b=document.createElement("button");
+ b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+t.title+'<time>'+t.duration+'</time>';
+ b.onclick=()=>i===current && !audio.paused?audio.pause():select(i,true);
+ section.append(b);buttons.push(b);
+});
+audio.onended=()=>{if(current+1<tracks.length)select(current+1,true)};
+select(0,false);
+</script>
+</html>
+
