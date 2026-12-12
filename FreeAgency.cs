@@ -145,7 +145,7 @@ namespace HockeyOffice
                     offers.Count>1?"Остальные заявки не прошли итоговую проверку.":"К сроку решения осталась одна подходящая заявка.";
                 p.MarketAdjustmentAtSigning=MarketAdjustment(p);
                 MovePlayer(p,best.Club);p.Wage=best.Wage;p.Years=best.Years;p.ContractStartSeason=Date.Month>=6 && Date.Month<8?SeasonYear+1:SeasonYear;p.Role=Hockey.Roles[best.Role];
-                p.Signed=true;PaySigning(p,best.Signing);if(p.Team==Club)Acquisition(p,33);p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
+                p.Signed=true;PaySigning(p,best.Signing);if(p.Team==Club)Acquisition(p,33,best.Signing);p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
                 Talks.RemoveAll(t=>t.PlayerId==id);
                 string deal=Hockey.Clubs[p.Team]+". Подписан "+p.Name+" на "+p.Years+" г. за "+p.Wage+" млн ₽/сезон. "+p.Role+"."+(best.Signing==0?"":" Подписной бонус "+best.Signing+" млн ₽.");
                 Log(deal);Receive(p.Name,"Решение по контракту",deal+"\r\nПриоритет — "+PlayerPriority(p)+". Ожидает "+choice.Minutes.ToString("F1")+" мин/игру. "+reason,Day);

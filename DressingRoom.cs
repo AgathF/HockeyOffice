@@ -74,7 +74,8 @@ namespace HockeyOffice
             var mentor=Players.Find(x=>x.Id==pair.Mentor&&x.Team==p.Team&&x.ReturnDay<=Day);
             if(mentor==null||mentor.AppearanceDays.Contains(Day))return 1;
             var bond=Bond(p.Id,mentor.Id,true);
-            if(++pair.Sessions==10&&pair.Club==Club)Unlock(73);
+            if(++pair.Sessions==10&&pair.Club==Club&&p.Id.StartsWith("rookie-",StringComparison.Ordinal)
+                &&p.Id.Split('-').ElementAtOrDefault(2)==Club.ToString())Unlock(73);
             if(pair.Sessions%5==0)NoteBond(bond,2,"Пять совместных тренировок с наставником");
             return 1.04+Math.Max(0,BondLevel(bond))*.001;
         }

@@ -34,14 +34,17 @@ namespace HockeyOffice
             m.Squad.Add(new MatchPlayer{Side=0,Shots=35});
             m.Squad.Add(new MatchPlayer{Side=1,Goals=4,Assists=1,Shots=20});
             m.Squad.Add(new MatchPlayer{Side=1,Goalie=true,Saves=36});
-            m.ShortGoals[1]=1;
+            m.ShortGoals[1]=1;m.PowerSeconds[1]=120;
             m.BoxVisits.Add(new PenaltyVisit{Side=1,Player="1",Start=15,Released=135});
             m.BoxVisits.Add(new PenaltyVisit{Side=1,Player="2",Start=30,Released=150});
             c.PlayedForAwards(m);
             c.PlayedForAwards(new PeriodGame{Day=283,Home=20,Away=0,Stage=1,Period=3,Score=new[]{0,1},Shootout=true,
                 Squad={new MatchPlayer{Side=1,Goalie=true,Saves=36}}});
-            c.Accounts[0].Journal.Add(new ClubEntry{Day=284,Capacity=500,Crowd=500});
-            c.PlayedForAwards(new PeriodGame{Day=284,Home=0,Away=20,Stage=1,Period=3,Score=new[]{1,0}});
+            Expect(!c.Badges.Earned.Contains(53)&&!c.Badges.Earned.Contains(58),"0:0 shootout is not a regulation/OT shutout win");
+            c.PlayedForAwards(new PeriodGame{Day=284,Home=20,Away=0,Stage=1,Period=3,Score=new[]{0,1},
+                Squad={new MatchPlayer{Side=1,Goalie=true,Saves=35}}});
+            c.Accounts[0].Journal.Add(new ClubEntry{Day=285,Capacity=500,Crowd=500});
+            c.PlayedForAwards(new PeriodGame{Day=285,Home=0,Away=20,Stage=1,Period=3,Score=new[]{1,0}});
             series.Winners.Add(0);c.Day=282;
             for(int i=0;i<24;i++)c.Games.Add(new PeriodGame{Home=0,Away=20,Day=282-i*2,Stage=5,Period=3,Score=new[]{1,0}});
             c.CheckSeasonAwards();c.Day=Career.August(c.SeasonYear+1)-1;c.Cash[0]=400;c.CheckSeasonAwards();

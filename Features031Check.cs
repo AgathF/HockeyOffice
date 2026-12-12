@@ -35,6 +35,7 @@ namespace HockeyOffice
             Expect(auction.SigningCharge(0)==0&&auction.AgentOffers.Single().Signing==10,"no payment before agreement");
             auction.Advance();auction.Advance();
             Expect(free.Team==0&&auction.SigningCharge(0)==10&&auction.Payroll(0)==room+50&&auction.Accounts[0].Journal.Sum(e=>e.Signing)==10,"bonus once and cap");
+            Expect(auction.Badges.BonusSignings.Contains(free.Id),"paid signing bonus linked to the right player");
             var sk=c.Players.First(p=>p.Team==0);
             Func<int,Injury> diagnose=level=>{
                 b.Medics=level;var injury=new Injury{PlayerId=sk.Id,Day=c.Day,ReturnDay=c.Day+32};
@@ -70,7 +71,9 @@ namespace HockeyOffice
                     int side=i>34?1:0;
                     var m=new PeriodGame{Home=side==0?0:20,Away=side==0?20:0,Day=i,Stage=1,Period=3};
                     m.Score[side]=7;m.MatchPoints=new int[2];m.MatchPoints[side]=2;m.PowerGoals[side]=3;m.ShortGoals[side]=1;
-                    m.Shootout=i==1;m.OvertimeSeconds=i<3?120:0;
+                    m.Shootout=i==1;m.OvertimeSeconds=i==1?300:i==2?60:0;
+                    if(i<=2){m.Score[1]=6;m.MatchPoints[1]=1;}
+                    if(side==1){m.Score[0]=1;m.ShotLog.Add(new LocatedShot{Goal=true,Side=0,Second=200});}
                     m.Squad.Add(new MatchPlayer{Side=side,Goals=3,Assists=4});
                     m.Squad.Add(new MatchPlayer{Side=side,Goalie=true,Saves=40});
                     if(side==0)b.Journal.Add(new ClubEntry{Day=i,Capacity=100,Crowd=100});
@@ -94,7 +97,9 @@ namespace HockeyOffice
                 for(int i=0;i<3;i++)c.Acquisition(players[i],32+i);
                 var star=players[3];star.Overall=99;star.Wage=140;star.Signed=true;
                 c.Cash[1]=1000;c.OtherPayroll[1]=-500;c.SellTo(star,1);
-                c.Cash[0]=1000;b.Loyalty=90;c.TrackOffice();b.Debt=Career.Million;c.PayMonth(0);
+                c.Cash[0]=1000;b.Loyalty=90;c.TrackOffice();
+                c.PlayedForAwards(new PeriodGame{Day=c.Day,Home=0,Away=1,Stage=1,Period=3,Score=new[]{1,0}});
+                b.Debt=Career.Million;c.PayMonth(0);
                 b.Work=1;b.Completion=c.Day;c.CompleteWorks(0);
                 c.Day=Career.August(c.SeasonYear+1)-1;c.CheckSeasonAwards();
                 var missing=Enumerable.Range(1,45).Except(c.Badges.Earned).ToArray();
@@ -104,6 +109,7 @@ namespace HockeyOffice
                 Expect(Enumerable.Range(46,5).All(profile.Has),"all five cross-career awards");
                 c.Unlock(1);profile.Reset();Expect(c.Badges.Earned.Contains(1)&&!new MedalProfile(path).Has(1),"profile cleared separately");
                 c.Unlock(1);Expect(profile.Has(1),"win can be earned again");
+                c.Unlock(4);profile.Reset();c.Unlock(4);Expect(profile.Has(4),"earn a shutout again after profile reset");
             }finally{File.Delete(path);}
         }
     }

@@ -13,11 +13,16 @@ namespace HockeyOffice
             if(id!=30&&id<51)return Puck(id,mark,earned);
             int k=id==30?0:id<=65?id-50:id==75?0:id-66;
             int columns=id<=65?4:id==75?1:3;
-            var sheet=sheets[id<=65?0:id==75?2:1];
+            int index=id<=65?0:id==75?2:1;
+            int photo=Array.IndexOf(new[]{74,59,62,64},id);
+            if(photo>=0){index=3;k=photo;columns=2;}
+            if(id==30)index=4;
+            var sheet=index<sheets.Length?sheets[index]:null;
             if(sheet==null)return Puck(id,mark,earned);
             int x=k%columns,y=k/columns;
             var source=Rectangle.FromLTRB(sheet.Width*x/columns+3,sheet.Height*y/columns+3,
                 sheet.Width*(x+1)/columns-3,sheet.Height*(y+1)/columns-3);
+            if(id==30)source=new Rectangle(496,0,630,630);
             var result=new Bitmap(size,size);
             using(var g=Graphics.FromImage(result))
             using(var path=new GraphicsPath())
@@ -36,7 +41,7 @@ namespace HockeyOffice
             return result;
         }
         internal static Image[] Sheets(){
-            return new[]{"Hockey","Games","Draft"}.Select(name=>{
+            return new[]{"Hockey","Games","Draft","Bench","Razin"}.Select(name=>{
                 string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"AwardArt",name+".jpg");
                 return File.Exists(file)?Image.FromFile(file):null;
             }).ToArray();
@@ -132,8 +137,28 @@ namespace HockeyOffice
                 var summaryLabel=Line("",160);top.Controls.AddRange(new Control[]{mode,reset,summaryLabel});
                 var items=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,SmallImageList=art,ShowItemToolTips=true};
                 items.Columns.Add("Награда",345);items.Columns.Add("Условие",520);
-                items.SizeChanged+=(s,e)=>items.Columns[1].Width=Math.Max(180,items.ClientSize.Width-items.Columns[0].Width-22);
-                var detail=new Label{Dock=DockStyle.Bottom,Padding=new Padding(8),Height=82,BackColor=Color.AliceBlue,Text="Выберите награду, чтобы прочитать условие. Двойной щелчок откроет значок."};
+                items.SizeChanged+=(s,e)=>{
+                    int width=items.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-4;
+                    items.Columns[0].Width=Math.Max(225,Math.Min(345,width*2/5));
+                    items.Columns[1].Width=Math.Max(180,width-items.Columns[0].Width);
+                };
+                items.OwnerDraw=true;
+                items.DrawColumnHeader+=(s,e)=>e.DrawDefault=true;
+                items.DrawSubItem+=(s,e)=>{
+                    bool focus=e.Item.Selected;
+                    var rect=e.Bounds;
+                    using(var fill=new SolidBrush(focus?SystemColors.Highlight:e.Item.BackColor))
+                        e.Graphics.FillRectangle(fill,rect);
+                    if(e.ColumnIndex==0){
+                        art.Draw(e.Graphics,rect.Left+3,rect.Top+(rect.Height-art.ImageSize.Height)/2,e.Item.ImageIndex);
+                        rect.X+=art.ImageSize.Width+4;rect.Width-=art.ImageSize.Width+4;
+                    }
+                    rect.Inflate(-6,-1);
+                    TextRenderer.DrawText(e.Graphics,e.SubItem.Text,items.Font,rect,
+                        focus?SystemColors.HighlightText:e.Item.ForeColor,
+                        TextFormatFlags.WordBreak|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
+                };
+                var detail=new Label{Dock=DockStyle.Bottom,Padding=new Padding(8),Height=98,BackColor=Color.AliceBlue,Text="Выберите награду, чтобы прочитать условие. Двойной щелчок откроет значок."};
                 items.SelectedIndexChanged+=(s,e)=>{
                     if(items.SelectedItems.Count==0)return;
                     var item=items.SelectedItems[0];detail.Text="№"+item.Tag+" · "+item.Text+"\r\n"+item.SubItems[1].Text;
@@ -147,9 +172,9 @@ namespace HockeyOffice
                     int id=(int)items.SelectedItems[0].Tag;
                     var entry=Career.Awards[id-1];
                     var picture=MedalArt.Icon(id,entry[3],true,sheet,320);
-                    var preview=new Form{Text="№"+id+" · "+entry[1],ClientSize=new Size(400,385),BackColor=ink};
+                    var preview=new Form{Text="№"+id+" · "+entry[1],ClientSize=new Size(400,410),BackColor=ink};
                     preview.Controls.Add(new PictureBox{Dock=DockStyle.Fill,Image=picture,SizeMode=PictureBoxSizeMode.Zoom});
-                    preview.Controls.Add(new Label{Dock=DockStyle.Bottom,ForeColor=Color.White,TextAlign=ContentAlignment.MiddleCenter,Height=60,Text=entry[2]});
+                    preview.Controls.Add(new Label{Dock=DockStyle.Bottom,ForeColor=Color.White,TextAlign=ContentAlignment.MiddleCenter,Height=78,Padding=new Padding(8,0,8,0),Text=entry[2]});
                     preview.Disposed+=(a,b)=>picture.Dispose();ShowDesk(preview);
                 };
                     for(int n=0;n<2*countAll;n++){

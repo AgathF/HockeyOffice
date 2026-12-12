@@ -31,13 +31,16 @@ namespace HockeyOffice
         }
         internal string PickRookie(string id){
             if(DraftYear==SeasonYear)return "Выбор в этом сезоне уже сделан.";
-            var p=ProspectClass().FirstOrDefault(x=>x.Id==id);
+            var draft=ProspectClass();
+            var p=draft.FirstOrDefault(x=>x.Id==id);
             if(p==null||Players.Any(x=>x.Id==id))return "Список изменился. Выберите новичка заново.";
             if(Payroll(Club)+p.Wage>950)return "Освободите 3 млн ₽ под потолком. Выбор сохранён за клубом.";
             p.Signed=true;p.ContractStartSeason=SeasonYear;p.ClubEntryDay=Day;p.LocationClub=Club;
             p.PrepareDevelopment();MovePlayer(p,Club);Players.Add(p);PrepareStyles();
             DraftYear=SeasonYear;DraftPick=p.Id;
-            TrackDevelopment();Unlock(75);ArenaAudio.Effect("sign");
+            TrackDevelopment();
+            if(p.Overall==draft.Min(x=>x.Overall))Unlock(75);
+            ArenaAudio.Effect("sign");
             string message=p.Name+" выбран клубом «"+Hockey.Clubs[Club]+"». Контракт на два сезона, 3 млн ₽ в год. Роль — ротация.";
             Receive("Служба клуба","Драфт новичков",message,Day);Inbox.Last().PlayerId=p.Id;Log(message);return message;
         }

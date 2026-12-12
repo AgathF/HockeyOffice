@@ -462,7 +462,7 @@ namespace HockeyOffice
                 p.ClubEntryDay=Day;p.AppearanceDays.Clear();
                 p.ReviewFrom=Day;
                 Talks.Remove(talk);
-                PaySigning(p,bonus);Acquisition(p,32);reply="Подписан "+p.Name+": "+wage+" млн ₽/сезон, срок "+years+" г., "+p.Role+"."+(bonus==0?"":" Подписной бонус "+bonus+" млн ₽.");
+                PaySigning(p,bonus);Acquisition(p,32,bonus);reply="Подписан "+p.Name+": "+wage+" млн ₽/сезон, срок "+years+" г., "+p.Role+"."+(bonus==0?"":" Подписной бонус "+bonus+" млн ₽.");
                 Log(Hockey.Clubs[Club]+". "+reply);
                 Receive(p.Name,"После подписания","Готов присоединиться к команде. Прошу подтвердить мою роль на сборах: "+p.Role+".",Day);
                 return reply;
