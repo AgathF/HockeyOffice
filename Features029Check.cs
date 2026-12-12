@@ -69,9 +69,11 @@ namespace HockeyOffice
                     var page=tabs.SelectedTab;var map=Children(page).OfType<ClubMap>().Single();
                     map.SelectClub(7);
                     Expect(map.Selected==7 && map.Width>200 && Children(page).OfType<Label>().Any(l=>l.Text.Contains("Хабаровск")),"interactive arena map");
-                    foreach(string name in new[]{"Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз","Карта арен"}){
+                    foreach(string name in new[]{"Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз","Болельщики и штаб","Карта арен"}){
                         Children(page).OfType<Button>().Single(b=>b.Text==name).PerformClick();Application.DoEvents();
                         if(name=="Продажи"){
+                            Expect(Children(page).OfType<Label>().Any(l=>l.Text=="Билет"&&l.Height>=18),"price captions visible");
+                            Expect(!Children(page).OfType<Button>().Any(l=>l.Text.Contains("расчётную цену")),"no recommended price");
                             var price=Children(page).OfType<NumericUpDown>().First();price.Value=1800;
                             Children(page).OfType<Button>().Single(b=>b.Text=="Применить цены и условия").PerformClick();
                             Expect(Children(page).OfType<Label>().Any(l=>l.Text.Contains("1800 ₽")),"ticket price applied");

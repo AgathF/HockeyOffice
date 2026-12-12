@@ -7,7 +7,7 @@ namespace HockeyOffice
     // All journal amounts are whole rubles. The existing negotiation API uses whole millions.
     public sealed class ClubEntry
     {
-        public int Day,Opponent=-1,Crowd,Capacity;
+        public int Signing,Price,Day,Opponent=-1,Crowd,Capacity;
         public string Description;
         public long Tickets,Food,Drinks,Merch,Parking,Partners,Costs,Salary,Travel,Investment,Other;
         public long Operations,Founder,Region,League,Events,Passes,Rent,Settlement,StaffCost,Lodging,Camp,Interest,DebtFlow,Bonus,Insurance;
@@ -68,7 +68,7 @@ namespace HockeyOffice
         internal long SponsorFee(int deal,int crowd,bool won){
             return deal==0?1050000L:deal==1?crowd*140L:won?1950000L:250000L;
         }
-        internal ClubEntry Gate(int team,int opponent,int day,int stage,bool won,ClubAccount terms=null,double scale=1){
+        internal ClubEntry Gate(int team,int opponent,int day,int stage,bool won,ClubAccount terms=null,double scale=1,BoxOffice order=null,double slice=1){
             var book=terms??Accounts[team];var building=Building(team);
             int seats=Capacity(team);
             var date=Fixture.Start.AddDays(day);
@@ -81,17 +81,17 @@ namespace HockeyOffice
             if(LeagueData.Distance(team,opponent)<400)interest+=.075;
             interest+=.22*(Arena.All[opponent].Demand-.8);
             double comfort=.75+.0028*building.Condition+Math.Min(.06,book.Parking*0.00006);
-            var rev=Admission(team,book.Ticket,stage,interest*comfort*scale,day);
+            var rev=Admission(team,book.Ticket,stage,interest*comfort*scale,day,opponent,order,slice);
             int crowd=rev.Item1;
             double service=1+.14*book.Shops;
             int food=(int)(crowd*Math.Min(.8,.32*service*Math.Exp(1-book.Food/380.0)));
             int drinks=(int)(crowd*Math.Min(1,.51*service*Math.Exp(1-book.Drink/180.0)));
-            int merch=(int)(crowd*Math.Min(.10,.024*service*Math.Exp(1-book.Shirt/3200.0)));
+            int merch=(int)(crowd*Math.Min(.10,(.024+.006*DrawPower(team,day))*service*Math.Exp(1-book.Shirt/3200.0)));
             int parked=Math.Min(book.Parking,(int)(crowd*.11*Math.Exp(1-book.ParkingFee/450.0)));
             var profile=ProfileFor(team);
             long ancillary=rev.Item3+(long)food*(book.Food-165)+drinks*(book.Drink-61L)+parked*(book.ParkingFee-45L);
             return new ClubEntry{Day=day,Opponent=opponent,Description=StageName(stage)+" · "+Hockey.Clubs[opponent],
-                Crowd=crowd,Capacity=seats,Tickets=rev.Item2,Rent=MatchRent(team),Settlement=Math.Max(0,ancillary)*Share(team)/100,Food=(long)food*book.Food,
+                Price=book.Ticket,Crowd=crowd,Capacity=seats,Tickets=rev.Item2,Rent=MatchRent(team),Settlement=Math.Max(0,ancillary)*Share(team)/100,Food=(long)food*book.Food,
                 Drinks=(long)drinks*book.Drink,Merch=(long)merch*book.Shirt,Parking=(long)parked*book.ParkingFee,
                 Partners=SponsorFee(book.Sponsor,crowd,won)+SponsorVariable(team,crowd,won),
                 Costs=540000L+seats*(profile.Rights==0?130L:55L)+crowd*76L+food*165L+drinks*61L+merch*1580L+parked*45L+book.Shops*45000L};
@@ -102,7 +102,7 @@ namespace HockeyOffice
             var book=Accounts[team];
             if(match.Day<book.Opened || match.Day<=book.LastGate)return;
             var result=Gate(team,match.Visitors,match.Day,match.Stage,match.Score[0]>match.Score[1]);
-            Post(team,result);book.LastGate=match.Day;PayBonus(match);
+            Post(team,result);AfterGate(team,result,match.Score[0]>match.Score[1]);book.LastGate=match.Day;PayBonus(match);
             if(team==21){
                 Post(0,new ClubEntry{Day=Day,Description="Аренда • Шанхайские Драконы",Events=result.Rent+result.Settlement,Costs=1800000L+result.Crowd*115L});
             }
@@ -158,7 +158,7 @@ namespace HockeyOffice
                 case 3:b.UsedPlots++;venue.ExtraSeats+=750;break;
                 case 4:b.Shops++;break;
             }
-            b.Work=-1;
+            b.Work=-1;if(team==Club)Unlock(42);
             if(team==Club)Receive("Дирекция арены","Объект готов",Projects[type],Day);
         }
     }

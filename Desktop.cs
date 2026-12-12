@@ -14,7 +14,7 @@ namespace HockeyOffice
         bool refreshing;
         readonly Color ink=Color.FromArgb(26,43,61), blue=Color.FromArgb(28,82,118);
         readonly ComboBox club=Choice(Hockey.Clubs), style=Choice(Hockey.Styles), role=Choice(Hockey.Roles);
-        readonly NumericUpDown wage=Number(1,300), years=Number(1,4), fee=Number(0,300);
+        readonly NumericUpDown wage=Number(1,300), years=Number(1,4), fee=Number(0,300),signing=Number(0,30);
         readonly ListView players=new SortableTable();
         readonly Label header=new Label(), finances=new Label(), card=new Label(), staff=new Label(), terms=new Label();
         readonly TextBox reply=new TextBox();
@@ -86,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.30"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.31"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -206,7 +206,7 @@ namespace HockeyOffice
             nameFilter.TextChanged+=(s,e)=>{if(!refreshing)RefreshShortlist();};
             tabs.SelectedIndexChanged+=(s,e)=>{ShowRosterCard(); Details(); ShowLetter();if(tabs.SelectedTab==recruiting)RefreshShortlist();};
             players.SelectedIndexChanged+=(s,e)=>{if(!refreshing&&Selected!=null){Defaults(); Details();}};
-            foreach(var n in new[]{wage,years,fee}) n.ValueChanged+=(s,e)=>Preview();
+            foreach(var n in new[]{wage,years,fee,signing}) n.ValueChanged+=(s,e)=>Preview();
             role.SelectedIndex=1; role.SelectedIndexChanged+=(s,e)=>Preview();
             club.SelectedIndexChanged+=(s,e)=>{if(!refreshing) OpenCareer(club.SelectedIndex);};
             CaptureLayout(canvas);
@@ -506,14 +506,14 @@ namespace HockeyOffice
         }
         string Change(Func<string> action)
         {
-            string id=Selected==null?null:Selected.Id, message=action();
+            string id=Selected==null?null:Selected.Id, message=action();game.TrackOffice();
             try { Saves.Write(game,activeSave); }
             catch(Exception ex){ MessageBox.Show(this,"Сохранение не удалось: "+ex.Message); }
             RefreshAll(id); if(!string.IsNullOrEmpty(message))reply.Text=message; return message;
         }
         void RefreshAll(string id)
         {
-            refreshing=true; header.Text=game.Date.ToString("dd.MM.yyyy");
+            LinkAwards();refreshing=true; header.Text=game.Date.ToString("dd.MM.yyyy");
             RefreshAgenda();
             if(lastClub!=game.Club)
             {
@@ -601,14 +601,14 @@ namespace HockeyOffice
         void Defaults()
         {
             var p=Selected; if(p==null)return;
-            wage.Value=p.Team<0?10:p.Wage; years.Value=2; role.SelectedIndex=1; fee.Value=0;
+            signing.Value=0;wage.Value=p.Team<0?10:p.Wage; years.Value=2; role.SelectedIndex=1; fee.Value=0;
             var t=game.Talks.FirstOrDefault(a=>a.PlayerId==p.Id);
             var current=game.AgentOffers.FirstOrDefault(a=>a.PlayerId==p.Id&&a.Club==game.Club);
             if(t!=null&&t.PreviousYears>0 && t.Seller==p.Team){
                 wage.Value=Math.Min(wage.Maximum,t.PreviousWage);years.Value=t.PreviousYears;role.SelectedIndex=t.PreviousRole;
-                fee.Value=Math.Min(fee.Maximum,t.PreviousFee);
+                fee.Value=Math.Min(fee.Maximum,t.PreviousFee);signing.Value=t.PreviousBonus;
             }else if(current!=null){
-                wage.Value=Math.Min(wage.Maximum,current.Wage);years.Value=current.Years;role.SelectedIndex=current.Role;
+                wage.Value=Math.Min(wage.Maximum,current.Wage);years.Value=current.Years;role.SelectedIndex=current.Role;signing.Value=current.Signing;
             }
             reply.Text=t==null?"":t.LastReply;
         }
@@ -628,7 +628,7 @@ namespace HockeyOffice
             interest.Enabled=p!=null;interest.Text=MarkCaption(p);
             if(p==null){card.Text="Нет игроков с такими условиями поиска.";terms.Text="";send.Enabled=false;return;}
             card.Text=CardText(p);
-            wage.Enabled=years.Enabled=role.Enabled=!p.Retired && p.Team!=game.Club; fee.Enabled=p.Team>=0&&!p.Retired && p.Team!=game.Club;
+            signing.Enabled=wage.Enabled=years.Enabled=role.Enabled=!p.Retired && p.Team!=game.Club; fee.Enabled=p.Team>=0&&!p.Retired && p.Team!=game.Club;
             var t=game.Talks.Find(a=>a.PlayerId==p.Id);send.Enabled=!p.Retired && p.Team!=game.Club&&(t==null||t.BlockedUntil<=game.Day);
             Preview();
         }
@@ -637,8 +637,8 @@ namespace HockeyOffice
             if(game==null||refreshing)return;
             var p=Selected;if(p==null||p.Team==game.Club){terms.Text="Игрок вашего клуба.";return;}
             string pending=game.OfferStatus(p);
-            terms.Text=(pending.Length==0?"":pending+"\r\n")+"После сделки: "+(950-game.Payroll(game.Club)-(int)wage.Value)+" млн ₽ под потолком; на счету после компенсации — "+
-                (game.Cash[game.Club]-(p.Team<0?0:(int)fee.Value))+" млн ₽.";
+            terms.Text=(pending.Length==0?"":pending+"\r\n")+"После сделки: "+(950-game.Payroll(game.Club)-(int)wage.Value-(int)signing.Value)+" млн ₽ под потолком; на счету после всех выплат — "+
+                (game.Cash[game.Club]-(int)signing.Value-(p.Team<0?0:(int)fee.Value))+" млн ₽.";
             if(p.Team<0 && pending.Length==0)terms.Text+="\r\nОценка игрового времени: "+game.IceTimeEstimate(p,role.SelectedIndex)+".";
         }
     }
@@ -647,7 +647,7 @@ namespace HockeyOffice
         [STAThread] static void Main()
         {
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-            try { Application.Run(new Office()); }
+            try { ArenaAudio.Start(); Application.Run(new Office()); }
             catch(Exception ex) { MessageBox.Show(ex.Message,"Ошибка клубного офиса"); }
         }
     }

@@ -71,7 +71,7 @@ namespace HockeyOffice
                 PenaltyVisit[][] serving=null;
                 if(UnitMovement){
                     serving=new[]{Serving(0,t),Serving(1,t)};
-                    if(random.NextDouble()<.0093){
+                    if(random.NextDouble()<FoulChance(t)){
                         int side=random.Next(2);
                         var list=serving[side];
                         if(list.Length<2 && list.Length<skaters[side].Length-1){
@@ -211,7 +211,7 @@ namespace HockeyOffice
                         AttackSkill=fit*(.55*p.Attributes[1]+.45*p.Attributes[2]),DefenceSkill=fit*(.75*p.Attributes[4]+.25*p.Attributes[5]),
                         PowerSkill=SpecialSkill(p,team,true),KillSkill=SpecialSkill(p,team,false),
                         ShotSkill=Math.Max(1,(int)Math.Round(fit*p.Attributes[1]))*(p.Position=="Защитник"?2:5),PassSkill=1+(int)Math.Round(fit*p.Attributes[2]),
-                        Discipline=p.Discipline,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
+                        Discipline=p.Discipline,FoulRisk=p.FoulRisk,Temper=p.FightTendency,Wear=p.Fatigue,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});
                 }
             }
             match.ReadPressure=true;match.PressureMovement=true;match.UnitMovement=true;match.DetailedActions=true;match.Spatial=true;match.TrackLocations=true;match.UseShotMatchups=true;

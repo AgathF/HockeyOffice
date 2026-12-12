@@ -131,6 +131,17 @@ namespace HockeyOffice
                 var tabs=Children(form).OfType<TabControl>().Single();
                 Expect(KeyAt(form,tabs,Keys.D0)&&tabs.SelectedTab.Text=="Тренировки","keyboard training page");
                 Expect(KeyAt(form,tabs,Keys.NumPad1)&&tabs.SelectedIndex==0,"keyboard roster page");
+                press("Карьера",dlg=>{
+                    dlg.BeginInvoke(new Action(()=>{
+                        var gallery=dlg.OwnedForms.Single();
+                        var grid=Children(gallery).OfType<ListView>().Single();
+                        Expect(grid.Items.Count==45,"career gallery");
+                        Children(gallery).OfType<ComboBox>().Single().SelectedIndex=1;
+                        Expect(grid.Items.Count==50,"profile gallery");gallery.Close();
+                    }));
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Достижения").PerformClick();
+                    dlg.Close();
+                });
                 bool escapeMenu=false;
                 form.BeginInvoke(new Action(()=>{var menu=form.OwnedForms.Single();escapeMenu=Children(menu).OfType<Button>().Any(b=>b.Text=="Сохранить игру");menu.Close();}));
                 Expect(KeyAt(form,tabs,Keys.Escape)&&escapeMenu,"escape opens careers");

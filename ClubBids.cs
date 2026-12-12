@@ -27,7 +27,7 @@ namespace HockeyOffice
         internal string SellTo(Player p,int buyer){
             if(p==null||p.Team!=Club||!Hockey.Teams.Contains(buyer)||buyer==Club)return "Переход недоступен.";
             var bid=BuyingPrice(p,buyer);if(!bid.Available)return bid.Reason;
-            Cash[Club]+=bid.Value;Cash[buyer]-=bid.Value;MovePlayer(p,buyer);
+            Cash[Club]+=bid.Value;Cash[buyer]-=bid.Value;MovePlayer(p,buyer);Unlock(35);if(bid.Value>=50)Unlock(36);TrackDevelopment();
             EndPlayerCommitments(p);p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustOwner=p.TrustCoach=50;p.ReviewFrom=Day;p.RoleReview=null;
             Talks.RemoveAll(t=>t.PlayerId==p.Id);SwapTalks.RemoveAll(t=>t.PlayerId.Split('/').Contains(p.Id));
             foreach(var m in Inbox.Where(m=>m.Subject=="Предложение обмена" && string.IsNullOrEmpty(m.Resolution) && (m.PlayerId==p.Id||m.OfferedId==p.Id)))m.Resolution="Игрок сменил клуб";

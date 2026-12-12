@@ -37,6 +37,10 @@ namespace HockeyOffice
                 "\r\nСодержание   "+Rubles(game.MonthlyUpkeep(i))+" в месяц",w));
             if(!string.IsNullOrEmpty(b.Review))a.Controls.Add(Line(b.Review,w));
             Heading(a,"02    Генеральный партнёр");
+            var partner=Career.Sponsors[i];
+            a.Controls.Add(Line("Партнёр из открытых источников • "+partner[1]+". "+
+                (partner[3]=="0"?"Сумма неизвестна.":"Исторический ориентир для отдельной сделки • "+partner[2]+", оценка "+partner[3]+" млн ₽.")+
+                " Ниже игровые предложения. На ставку влияют лояльность и звёзды.",w));
             if(b.Agreement>=0)a.Controls.Add(Line(Career.PartnerOptions[b.Agreement]+" до июля "+(b.ThroughSeason+1)+
                 ". Гарантия в год "+Rubles(game.PartnerBase(i,b.Agreement))+".",w));
             else a.Controls.Add(Line("До 25 августа выберите контракт. По умолчанию действует гарантия. Условия фиксируются сразу.",w));
@@ -84,7 +88,7 @@ namespace HockeyOffice
                 table.Items.Add(item);
             }
             rows.Controls.Add(table);
-            rows.Controls.Add(Line("Базовый сценарий усредняет победу и поражение. В слабом спрос ниже на 20%, в высоком выше на 15%. Абонементы учтены один раз. Горизонт ограничен 31 июля."));
+            rows.Controls.Add(Line("План по последним шести играм или нормативу арены. Абонементы по нормативу. Сценарии −20% и +15%. Новые цены в плане не учитываются. Горизонт ограничен 31 июля."));
             Heading(rows,"Зарплаты игроков");
             var payroll=FinanceList(new[]{"Хоккеист","Оклад клуба","Коммерческая часть","В потолке"},new[]{264,151,186,153});
             payroll.Dock=DockStyle.None;payroll.Width=805;payroll.Height=295;
@@ -93,7 +97,7 @@ namespace HockeyOffice
                 payroll.Items.Add(new ListViewItem(new[]{p.Name,(p.Wage-commercial)+" млн ₽",commercial+" млн ₽",game.CapCharge(p)+" млн ₽"}));
             }
             rows.Controls.Add(payroll);
-            rows.Controls.Add(Line("Резерв прочих окладов   "+game.OtherPayroll[i]+" млн ₽ в год. Рекламную часть оплачивает партнёр. На оклады дополнительно начисляется 14% на сопровождение и страхование."));
+            rows.Controls.Add(Line("Подписные бонусы в потолке   "+game.SigningCharge(i)+" млн ₽. Резерв прочих окладов   "+game.OtherPayroll[i]+" млн ₽ в год. Рекламную часть оплачивает партнёр. На оклады дополнительно начисляется 14% на сопровождение и страхование."));
         }
     }
 }

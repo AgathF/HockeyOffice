@@ -1,0 +1,128 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    internal static class MedalArt
+    {
+        internal static Bitmap Puck(int id,string mark,bool earned){
+            var bitmap=new Bitmap(84,84);
+            Color steel=earned?Color.FromArgb(146,219,248):Color.FromArgb(176,189,196);
+            Color dark=earned?Color.FromArgb(13,40,65):Color.FromArgb(78,93,105);
+            Color ink=!earned?Color.FromArgb(198,208,215):id>=39||id==36?Color.FromArgb(255,199,89):id>=30?Color.FromArgb(114,231,215):id>=18?Color.FromArgb(255,220,133):Color.WhiteSmoke;
+            using(var g=Graphics.FromImage(bitmap))
+            using(var rim=new LinearGradientBrush(new Rectangle(0,0,84,78),Color.White,steel,65))
+            using(var ground=new SolidBrush(dark))
+            using(var pen=new Pen(ink,3))
+            using(var accent=new SolidBrush(ink))
+            using(var edge=new Pen(steel,1.5f)){
+                g.SmoothingMode=SmoothingMode.AntiAlias;
+                g.FillEllipse(ground,3,7,78,76);g.DrawEllipse(edge,4,8,76,72);
+                g.FillEllipse(rim,2,1,80,76);g.FillEllipse(ground,6,5,72,68);
+                g.DrawArc(edge,9,8,66,62,198,144);g.DrawArc(edge,9,8,66,62,18,144);
+                g.FillEllipse(accent,9,37,4,4);g.FillEllipse(accent,71,37,4,4);
+                pen.StartCap=pen.EndCap=LineCap.Round;
+                if(id==2||id==3||id==48){
+                    g.DrawLines(pen,new[]{new Point(26,27),new Point(42,15),new Point(58,27)});
+                    g.DrawRectangle(pen,32,27,20,12);g.FillRectangle(accent,39,31,6,9);
+                    if(id==3)g.DrawLine(pen,51,17,58,14);
+                }else if(id==7||id==23||id==24){
+                    g.DrawEllipse(pen,30,17,24,24);g.DrawLine(pen,42,29,42,21);g.DrawLine(pen,42,29,49,32);
+                    g.DrawLine(pen,39,13,45,13);
+                }else if(id==8||id==9||id==12||id==13){
+                    g.DrawEllipse(pen,30,16,24,24);g.DrawEllipse(pen,36,22,12,12);
+                    g.FillEllipse(accent,39,25,6,6);
+                }else if(id==17||id==22||id==29){
+                    g.FillPolygon(accent,new[]{new Point(44,13),new Point(29,30),new Point(40,30),new Point(38,43),new Point(55,23),new Point(44,23)});
+                }else if(id==39||id==43){
+                    g.DrawRectangle(pen,25,19,34,19);g.DrawLine(pen,49,20,49,37);
+                    g.DrawLines(pen,new[]{new Point(30,28),new Point(35,32),new Point(43,25)});
+                }else if(id==42||id==18||id==44){
+                    for(int i=0;i<4;i++)g.FillRectangle(accent,27+i*8,33-i*6,6,6+i*6);
+                }else if(id==45||id==47||id==38){
+                    for(int i=0;i<3;i++){int y=i==1?16:21;
+                        g.FillEllipse(accent,26+i*12,y,9,9);g.FillRectangle(accent,26+i*12,y+11,9,9);}
+                }else if(id==30||id==15||id==16||id==6){
+                    g.FillPolygon(accent,new[]{new Point(31,35),new Point(32,23),new Point(38,28),new Point(42,12),new Point(48,26),new Point(53,21),new Point(52,36),new Point(43,41)});
+                    if(earned)g.FillPolygon(Brushes.Coral,new[]{new Point(37,36),new Point(43,26),new Point(47,36),new Point(42,41)});
+                }else if(id==31||id==37||id>=46){
+                    PointF[] star=new PointF[10];
+                    for(int i=0;i<10;i++){double a=i*Math.PI/5,r=i%2==0?15:7;star[i]=new PointF(42+(float)(r*Math.Sin(a)),28-(float)(r*Math.Cos(a)));}
+                    g.FillPolygon(accent,star);
+                }else if(id>=39||id==36){
+                    for(int i=0;i<3;i++){g.FillEllipse(ground,28,30-i*6,28,10);g.DrawEllipse(pen,28,30-i*6,28,10);}
+                }else if(id>=18&&id<=29){
+                    g.DrawEllipse(pen,26,18,32,12);g.FillPie(accent,31,3,22,32,0,180);
+                    g.DrawLine(pen,42,30,42,38);g.DrawLine(pen,34,39,50,39);
+                }else if(id==4||id==11||id==14){
+                    g.DrawPolygon(pen,new[]{new Point(30,18),new Point(54,18),new Point(52,33),new Point(42,41),new Point(32,33)});
+                    g.DrawLines(pen,new[]{new Point(36,27),new Point(41,32),new Point(48,23)});
+                }else if(id>=32&&id<=38){
+                    g.DrawLines(pen,new[]{new Point(27,22),new Point(55,22),new Point(48,16)});
+                    g.DrawLines(pen,new[]{new Point(55,34),new Point(27,34),new Point(34,40)});
+                }else{
+                    g.DrawLines(pen,new[]{new Point(30,16),new Point(49,38),new Point(57,38)});
+                    g.DrawLines(pen,new[]{new Point(54,16),new Point(35,38),new Point(27,38)});
+                    g.FillEllipse(accent,38,36,8,5);
+                }
+                using(var font=new Font("Segoe UI",mark.Length>2?16:19,FontStyle.Bold,GraphicsUnit.Pixel))
+                using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center})
+                    g.DrawString(mark,font,accent,new RectangleF(8,41,68,24),fmt);
+            }
+            return bitmap;
+        }
+    }
+
+    partial class Office
+    {
+        MedalProfile medals;
+        void LinkAwards(){
+            if(medals==null)medals=new MedalProfile(Path.Combine(Path.GetDirectoryName(savePath(0)),"profile.medals"));
+            var tracked=game;
+            tracked.NotifyAward=id=>{
+                try{medals.Add(tracked,id);}
+                catch(IOException){reply.Text="Не удалось записать награду в профиль.";}
+                catch(UnauthorizedAccessException){reply.Text="Нет доступа к профилю наград.";}
+            };
+        }
+        void ShowTrophies(Form owner){
+            using(var dialog=new Form{Text="Достижения • предварительный набор",ClientSize=new Size(896,575),MinimumSize=new Size(580,400),
+                Font=Font,StartPosition=FormStartPosition.CenterParent})
+            using(var art=new ImageList{ImageSize=new Size(62,62),ColorDepth=ColorDepth.Depth32Bit}){
+                var top=new FlowLayoutPanel{Height=52,Dock=DockStyle.Top,Padding=new Padding(8)};
+                var mode=Choice(new[]{"Эта карьера","Общий профиль"});mode.SelectedIndex=0;
+                var reset=new Button{Text="Сбросить выбранное",AutoSize=true};
+                var summaryLabel=Line("",160);top.Controls.AddRange(new Control[]{mode,reset,summaryLabel});
+                var items=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,SmallImageList=art,ShowItemToolTips=true};
+                items.Columns.Add("Награда",305);items.Columns.Add("Условие",550);
+                dialog.Controls.Add(items);dialog.Controls.Add(top);
+                for(int n=0;n<100;n++){
+                    using(var img=MedalArt.Puck(n%50+1,Career.Awards[n%50][3],n>=50)){art.Images.Add(img);var unused=art.Handle;}
+                }
+                Action update=()=>{
+                    bool profile=mode.SelectedIndex==1;int count=0;
+                    items.BeginUpdate();items.Items.Clear();
+                    for(int i=1;i<=(profile?50:45);i++){
+                        var a=Career.Awards[i-1];bool earned=profile?medals.Has(i):game.Badges.Earned.Contains(i);
+                        if(earned)count++;
+                        var item=new ListViewItem(new[]{a[1],a[2]},i-1+(earned?50:0)){ToolTipText=a[2],
+                            BackColor=i>45?Color.LemonChiffon:earned?Color.Azure:Color.White,ForeColor=earned?ink:Color.SlateGray};
+                        items.Items.Add(item);
+                    }
+                    summaryLabel.Text=count+" из "+items.Items.Count+(profile?" • 5 общих":"");items.EndUpdate();
+                };
+                mode.SelectedIndexChanged+=(s,e)=>update();
+                reset.Click+=(s,e)=>{
+                    if(MessageBox.Show(dialog,"Сбросить достижения • "+mode.Text+"? Второй раздел сохранится.","Сброс",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                    try{if(mode.SelectedIndex==1)medals.Reset();else{game.ResetAwards();Saves.Write(game,activeSave);}update();}
+                    catch(Exception ex){MessageBox.Show(dialog,ex.Message);}
+                };
+                update();dialog.ShowDialog(owner);
+            }
+        }
+    }
+}

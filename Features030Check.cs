@@ -27,7 +27,7 @@ namespace HockeyOffice
             Expect(b.Journal.Count(x=>x.Camp>0)==1 && b.Shops==1 && b.Work==-1,"camp and project completion");
             Expect(b.Debt==115000000 && b.Journal.Sum(x=>x.Interest)==1200000,"credit first payment");
             Expect(b.PassCount>0 && b.Journal.Count(x=>x.Passes>0)==1,"passes paid once");
-            Expect(Math.Abs(quote[8]-c.Money(21))<=2,"preseason plan reconciles");
+            Expect(Math.Abs(quote[8]-quote[2]+b.Journal.Sum(x=>x.Passes)-c.Money(21))<=2,"preseason plan reconciles");
             int count=b.Journal.Count;c.FinanceDay();c.IssuePasses(21);
             Expect(b.Journal.Count==count,"daily jobs idempotent");
             var g=c.Gate(21,1,40,1,false);
