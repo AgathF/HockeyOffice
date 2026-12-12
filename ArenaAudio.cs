@@ -57,6 +57,9 @@ namespace HockeyOffice
         }
         internal static bool Popups{get{return settings[1]==1;}}
         internal static bool Audible(int speed){return settings[0]==1 && speed<25;}
+        internal static void StopRink(){
+            foreach(var name in new[]{"goal","shot","whistle"})if(opened.ContainsKey(name))opened[name].Stop();
+        }
         internal static void Effect(string name,int speed=1){
             if(!started||!Audible(speed))return;
             int volume=settings[Array.IndexOf(Names,name)+2];

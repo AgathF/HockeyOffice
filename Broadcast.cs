@@ -25,6 +25,7 @@ namespace HockeyOffice
             var options=new Button{Text="Звук и голы",AutoSize=true};
             options.Click+=(s,e)=>{clock.Stop();draw();ArenaAudio.Configure(f);};
             controls.Controls.Add(options);
+            speed.SelectedIndexChanged+=(s,e)=>{if(speed.SelectedIndex>=2)ArenaAudio.StopRink();};
             f.Controls.Add(fact);fact.SendToBack();
             card.Controls.Add(caption);card.Controls.Add(resume);f.Controls.Add(card);
             Action position=()=>{card.Width=Math.Min(f.ClientSize.Width-24,690);card.Left=(f.ClientSize.Width-card.Width)/2;};
@@ -34,7 +35,7 @@ namespace HockeyOffice
             slide.Tick+=(s,e)=>{card.Top=Math.Min(12,card.Top+9);if(card.Top>=12)slide.Stop();};
             resume.Click+=(s,e)=>{slide.Stop();card.Hide();controls.Enabled=true;if(resumeClock)clock.Start();draw();};
             f.Shown+=(s,e)=>{position();change();ticker.Start();ArenaAudio.ChangeScene(true);};
-            f.FormClosed+=(s,e)=>{ticker.Dispose();slide.Dispose();ArenaAudio.ChangeScene(false);};
+            f.FormClosed+=(s,e)=>{ticker.Dispose();slide.Dispose();ArenaAudio.StopRink();ArenaAudio.ChangeScene(false);};
         }
         internal static string Fact(Career c,PeriodGame m,int sequence){
             int side=sequence%2,team=m.TeamAt(side);

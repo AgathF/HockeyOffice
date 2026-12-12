@@ -90,7 +90,7 @@ namespace HockeyOffice
             };
         }
         void ShowTrophies(Form owner){
-            using(var dialog=new Form{Text="Достижения • предварительный набор",ClientSize=new Size(780,575),MinimumSize=new Size(580,400),
+            using(var dialog=new Form{Text="Достижения • предварительный набор",ClientSize=new Size(896,575),MinimumSize=new Size(580,400),
                 Font=Font,StartPosition=FormStartPosition.CenterParent})
             using(var art=new ImageList{ImageSize=new Size(62,62),ColorDepth=ColorDepth.Depth32Bit}){
                 var top=new FlowLayoutPanel{Height=52,Dock=DockStyle.Top,Padding=new Padding(8)};

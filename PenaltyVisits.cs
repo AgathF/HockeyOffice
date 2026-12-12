@@ -56,7 +56,7 @@ namespace HockeyOffice
             InBox=p.Id;PenaltyEnd=time+60*minutes;
             BoxVisits.Add(new PenaltyVisit{Player=p.Id,Side=side,Start=time,Released=PenaltyEnd,Minutes=minutes,Misconduct=misconduct,Reason=Fouls[k]});
             Penalties[side]++;p.Minutes+=minutes+misconduct;Possession(-1);
-            Event(time,Club(side)+" · удаление "+(misconduct>0?"5+20 до конца матча":minutes==4?"2+2":minutes.ToString())+" мин · "+p.Name+" · "+Fouls[k]);
+            Event(time,Club(side)+" · удаление "+(misconduct>0?"5+20 мин, до конца матча":minutes==4?"2+2 мин":minutes+" мин")+" · "+p.Name+" · "+Fouls[k]);
         }
         static string Occupant(PenaltyVisit[] visits,int i){return i<visits.Length?visits[i].Player:null;}
         internal void ReleasePenalty(int second,int side){

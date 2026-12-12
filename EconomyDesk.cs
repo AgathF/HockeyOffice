@@ -96,7 +96,7 @@ namespace HockeyOffice
             int[] low={200,100,50,1000,50},high={10000,1500,1000,15000,3000};
             var fields=new NumericUpDown[5];
             for(int i=0;i<prices.Length;i++){
-                var row=Row();var title=Line(names[i]);title.AutoSize=false;title.Width=130;
+                var row=Row();var title=Line(names[i]);title.AutoSize=false;title.Size=new Size(130,24);
                 fields[i]=new NumericUpDown{Minimum=low[i],Maximum=high[i],Value=prices[i],Increment=i==3?250:50,Width=110};
                 row.Controls.Add(title);row.Controls.Add(fields[i]);row.Controls.Add(Line("₽"));left.Controls.Add(row);
             }
@@ -157,6 +157,7 @@ namespace HockeyOffice
                 b.Medics=j;b.MedicalUntil=game.Day+90;return "Штаб выбран.";
             });
             Heading(rows,"Медицинский отчёт");
+            if(!game.Players.Any(x=>x.Team==game.Club&&(x.ReturnDay>game.Day||x.RehabDays>0)))rows.Controls.Add(Line("Травмированных и восстанавливающихся игроков нет."));
             foreach(var p in game.Players.Where(x=>x.Team==game.Club&&(x.ReturnDay>game.Day||x.RehabDays>0)))
                 rows.Controls.Add(Line(p.Name+" • "+game.HealthText(p)));
         }
