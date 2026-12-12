@@ -19,7 +19,18 @@ try {
     $csv | Copy-Item -Destination $app -Force
     Copy-Item -LiteralPath 'KHL_2026-08-01_research.json' -Destination $app -Force
     Copy-Item -LiteralPath 'AwardArt' -Destination $app -Recurse -Force
-    Copy-Item -LiteralPath 'Sound' -Destination $app -Recurse -Force
+    # Refresh the effects even when the previous build still has retired music.
+    $sound = Join-Path $app 'Sound'
+    New-Item -ItemType Directory -Force $sound | Out-Null
+    foreach ($legacy in 'lobby1.mp3','lobby2.mp3','lobby3.mp3','ice1.mp3','ice2.mp3','ice3.mp3','Music-Credits.txt') {
+        $path = Join-Path $sound $legacy
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
+    }
+    $oldGuide = Join-Path $app 'changes/MenuMusic.md'
+    if (Test-Path -LiteralPath $oldGuide) { Remove-Item -LiteralPath $oldGuide }
+    foreach ($effect in 'click','close','sign','goal','shot','whistle') {
+        Copy-Item -LiteralPath "Sound/$effect.mp3" -Destination $sound -Force
+    }
     Copy-Item -LiteralPath 'Portraits' -Destination $app -Recurse -Force
     foreach ($name in 'README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','ROADMAP.md','changes','docs') {
         if (Test-Path $name) { Copy-Item -LiteralPath $name -Destination $app -Recurse -Force }

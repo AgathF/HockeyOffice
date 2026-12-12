@@ -52,8 +52,9 @@ namespace HockeyOffice
             Expect(dbl.Released==80&&major.Released==300,"major stays active");
             Expect(ArenaAudio.Audible(10)&&!ArenaAudio.Audible(25)&&!ArenaAudio.Audible(100),"high speed suppression");
             Expect(Broadcast.Fact(c,m,0).Contains(Hockey.Clubs[0])&&Broadcast.Fact(c,m,1).Contains(Hockey.Clubs[20]),"alternating teams");
-            foreach(string name in "click close sign goal shot whistle lobby1 lobby2 lobby3 ice1 ice2 ice3".Split(' '))
+            foreach(string name in "click close sign goal shot whistle".Split(' '))
                 Expect(new FileInfo("Sound/"+name+".mp3").Length>1000,name);
+            Expect(Directory.GetFiles("Sound","*.mp3").Length==6,"only six sound effects in the build");
             CheckMedals();
             Console.WriteLine("0.31: 45 career and 5 profile conditions, resets, audio, facts, sales, sponsorship, bonus, penalties and rehab passed.");
         }

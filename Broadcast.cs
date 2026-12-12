@@ -39,8 +39,8 @@ namespace HockeyOffice
             facts.CheckedChanged+=(s,e)=>change();ticker.Tick+=(s,e)=>change();
             slide.Tick+=(s,e)=>{card.Top=Math.Min(12,card.Top+9);if(card.Top>=12)slide.Stop();};
             resume.Click+=(s,e)=>{slide.Stop();card.Hide();controls.Enabled=true;if(resumeClock)clock.Start();draw();};
-            f.Shown+=(s,e)=>{position();change();ticker.Start();ArenaAudio.ChangeScene(true);};
-            f.FormClosed+=(s,e)=>{ticker.Dispose();slide.Dispose();ArenaAudio.StopRink();ArenaAudio.ChangeScene(false);};
+            f.Shown+=(s,e)=>{position();change();ticker.Start();};
+            f.FormClosed+=(s,e)=>{ticker.Dispose();slide.Dispose();ArenaAudio.StopRink();};
         }
         internal static string Fact(Career c,PeriodGame m,int sequence){
             int side=sequence%2,team=m.TeamAt(side);

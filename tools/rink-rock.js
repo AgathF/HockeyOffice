@@ -154,9 +154,12 @@ function play(title,tempo,sequence,lead,hard,b){
   l[i]=28600*Math.tanh(left[i]*1.26);r[i]=28600*Math.tanh(right[i]*1.26);
   sq+=l[i]*l[i]+r[i]*r[i];
  }
+ // Preserve the random stream for the rink tracks, but never overwrite the menu masters.
+ if(title.startsWith('lobby'))return;
  let e=new lamejs.Mp3Encoder(2,S,112),arr=[];
  for(let i=0;i<N;i+=1152)arr.push(Buffer.from(e.encodeBuffer(l.subarray(i,i+1152),r.subarray(i,i+1152))));
- arr.push(Buffer.from(e.flush()));fs.writeFileSync('Sound/'+title+'.mp3',Buffer.concat(arr));
+ arr.push(Buffer.from(e.flush()));fs.mkdirSync('build/legacy-audio',{recursive:true});
+ fs.writeFileSync('build/legacy-audio/'+title+'.mp3',Buffer.concat(arr));
  console.log(title,N/S,10*Math.log10(sq/(2*N*32768**2)));
 }
 const slow=[[[0,59,1.4],[1.5,62,.44],[2,64,1.95]],[[.5,67,1],[1.5,64,.4],[2,62,1.7]],[[0,57,.67],[1,60,1.2],[2.5,64,1.4]],[[0,62,2],[2.5,57,.45],[3,59,.95]]];

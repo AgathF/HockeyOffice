@@ -9,19 +9,18 @@ namespace HockeyOffice
 {
     internal sealed class ArenaAudio : IMessageFilter
     {
-        static readonly string[] Names={"lobby1","lobby2","ice1","ice2","click","close","sign","goal","shot","whistle","lobby3","ice3"};
+        static readonly string[] Names={"click","close","sign","goal","shot","whistle"};
         static readonly Dictionary<string,MediaPlayer> opened=new Dictionary<string,MediaPlayer>();
         static readonly string file=Path.Combine(Path.GetDirectoryName(Saves.FileFor(0)),"sound.cfg");
         static readonly int[] settings={1,1,3,3,33,45,38,43,60,55,26,32};
-        static bool started,match;
-        static string playing;
+        // Preserve the sound.cfg layout. Slots 2–5 formerly held music settings.
+        const int EffectOffset=6;
+        static bool started;
         static bool Open(string name){
             if(opened.ContainsKey(name))return true;
             var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Sound",name+".mp3");
             if(!File.Exists(path))return false;
             var channel=new MediaPlayer();
-            channel.MediaEnded+=(s,e)=>{if(playing==name){channel.Position=TimeSpan.Zero;channel.Play();}};
-            channel.MediaFailed+=(s,e)=>{if(playing==name)playing=null;};
             channel.Open(new Uri(path));opened.Add(name,channel);return true;
         }
         public bool PreFilterMessage(ref Message m){
@@ -44,16 +43,6 @@ namespace HockeyOffice
             started=true;Application.AddMessageFilter(new ArenaAudio());
             Application.ApplicationExit+=(s,e)=>{foreach(var channel in opened.Values)channel.Close();};
             foreach(string name in Names)Open(name);
-            ChangeScene(false);
-        }
-        internal static void ChangeScene(bool ice){
-            match=ice;if(!started)return;
-            string name=(ice?"ice":"lobby")+settings[ice?3:2];
-            int volume=settings[0]*settings[ice?5:4];
-            if(playing!=null && (name!=playing||volume==0)){opened[playing].Stop();playing=null;}
-            if(volume==0||!Open(name))return;
-            opened[name].Volume=volume/100.0;
-            if(name!=playing){opened[name].Play();playing=name;}
         }
         internal static bool Popups{get{return settings[1]==1;}}
         internal static bool Audible(int speed){return settings[0]==1 && speed<25;}
@@ -62,46 +51,41 @@ namespace HockeyOffice
         }
         internal static void Effect(string name,int speed=1){
             if(!started||!Audible(speed))return;
-            int volume=settings[Array.IndexOf(Names,name)+2];
+            int index=Array.IndexOf(Names,name);
+            if(index<0)return;
+            int volume=settings[EffectOffset+index];
             if(volume==0||!Open(name))return;
             var channel=opened[name];channel.Volume=volume/100.0;
             channel.Position=TimeSpan.Zero;channel.Play();
         }
         internal static void Configure(Form parent){
-            bool original=match;
-            {var f=new Form{Text="Звук и голы",ClientSize=new Size(525,518),Font=parent.Font,StartPosition=FormStartPosition.CenterParent};
-                var master=new CheckBox{Left=18,Top=15,AutoSize=true,Text="Включить звук",Checked=settings[0]>0};
-                var goals=new CheckBox{Left=18,Top=48,AutoSize=true,Text="Выездное уведомление и пауза после гола",Checked=Popups};
-                master.CheckedChanged+=(s,e)=>{settings[0]=master.Checked?1:0;ChangeScene(match);
-                    if(!master.Checked)foreach(var channel in opened.Values)channel.Stop();};
-                goals.CheckedChanged+=(s,e)=>settings[1]=goals.Checked?1:0;
-                f.Controls.Add(master);f.Controls.Add(goals);
-                string[] titles={"Меню","Матч","Нажатие","Закрытие","Подписание","Гол","Бросок","Свисток"};
-                for(int n=0;n<8;n++){
-                    int j=n,top=86+n*45;
-                    f.Controls.Add(new Label{Left=18,Top=top,Width=118,Text=titles[j]});
-                    var level=new TrackBar{Left=141,Top=top,Width=166,Height=32,Maximum=100,TickFrequency=20,Value=settings[j+4]};
-                    level.ValueChanged+=(s,e)=>{settings[j+4]=level.Value;if(j<2)ChangeScene(j==1);};
-                    f.Controls.Add(level);
-                    if(j<2){
-                        var track=new ComboBox{Left=314,Top=top,Width=116,DropDownStyle=ComboBoxStyle.DropDownList};
-                        track.Items.AddRange(j==0?new[]{"A • 82 BPM","B • 98 BPM","C • 88 BPM"}:new[]{"A • 134 BPM","B • 154 BPM","C • 122 BPM"});
-                        track.SelectedIndex=settings[2+j]-1;
-                        track.SelectedIndexChanged+=(s,e)=>{settings[2+j]=track.SelectedIndex+1;ChangeScene(j==1);};
-                        f.Controls.Add(track);
-                    }
-                    var play=new Button{Left=437,Top=top,Text="Тест",Width=66,Height=30};
-                    play.Click+=(s,e)=>{if(j<2)ChangeScene(j==1);else Effect(Names[j+2]);};
-                    f.Controls.Add(play);
-                }
-                f.Controls.Add(new Label{Left=18,Top=452,Width=485,Height=55,Text="Ноль выключает канал. С ×25 автоматически отключаются звуки событий на льду. Музыка остаётся."});
-                f.FormClosed+=(s,e)=>{ChangeScene(original);
+            var f=new Form{Text="Звук и голы",ClientSize=new Size(460,408),Font=parent.Font,StartPosition=FormStartPosition.CenterParent};
+            var master=new CheckBox{Left=18,Top=15,AutoSize=true,Text="Включить звук",Checked=settings[0]>0};
+            var goals=new CheckBox{Left=18,Top=48,AutoSize=true,Text="Выездное уведомление и пауза после гола",Checked=Popups};
+            master.CheckedChanged+=(s,e)=>{
+                settings[0]=master.Checked?1:0;
+                if(!master.Checked)foreach(var channel in opened.Values)channel.Stop();
+            };
+            goals.CheckedChanged+=(s,e)=>settings[1]=goals.Checked?1:0;
+            f.Controls.Add(master);f.Controls.Add(goals);
+            string[] titles={"Нажатие","Закрытие","Подписание","Гол","Бросок","Свисток"};
+            for(int n=0;n<Names.Length;n++){
+                int j=n,top=86+n*45;
+                f.Controls.Add(new Label{Left=18,Top=top,Width=118,Text=titles[j]});
+                var level=new TrackBar{Left=141,Top=top,Width=210,Height=32,Maximum=100,TickFrequency=20,Value=settings[EffectOffset+j]};
+                level.ValueChanged+=(s,e)=>settings[EffectOffset+j]=level.Value;
+                f.Controls.Add(level);
+                var play=new Button{Left=365,Top=top,Text="Тест",Width=75,Height=30};
+                play.Click+=(s,e)=>Effect(Names[j]);
+                f.Controls.Add(play);
+            }
+            f.Controls.Add(new Label{Left=18,Top=355,Width=422,Height=48,Text="Ноль выключает канал. На скорости ×25 и выше звуки событий на льду отключаются."});
+            f.FormClosed+=(s,e)=>{
                 try{Directory.CreateDirectory(Path.GetDirectoryName(file));File.WriteAllLines(file,Array.ConvertAll(settings,x=>x.ToString()));}
                 catch(Exception ex){MessageBox.Show(parent,"Не удалось сохранить звук. "+ex.Message);}
-                };
-                var office=parent as Office;
-                if(office!=null)office.ShowDesk(f);else f.Show(parent);
-            }
+            };
+            var office=parent as Office;
+            if(office!=null)office.ShowDesk(f);else f.Show(parent);
         }
     }
 }
