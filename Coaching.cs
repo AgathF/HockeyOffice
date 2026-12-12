@@ -110,7 +110,8 @@ namespace HockeyOffice
         double PreparedKeeper(Player p,int team,int style,int venue=-1)
         {
             p.PrepareDevelopment();
-            return .24*(Hockey.Fit(p,style)-p.Overall)+.09*(p.HockeySense-p.Attributes[4])+p.EfficiencyAt(venue)*Hockey.Weighted(p.Attributes,new[]{2,4,0,3,4,2})+.06*(p.Familiarity[style]-65)
+            int[] weights={2,4,0,3,4,2};
+            return .24*(Hockey.Fit(p,style)-p.Overall)+.09*(p.HockeySense-p.Attributes[4])+p.EfficiencyAt(venue)*(Hockey.Weighted(p.Attributes,weights)+p.Body.Weighted(weights))+.06*(p.Familiarity[style]-65)
                 +.1*(Staff[team].Goalkeeping-75)+.045*(p.Morale-50);
         }
         static int SpecialSkill(Player p,int team,bool power)

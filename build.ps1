@@ -28,7 +28,8 @@ try {
     }
     $oldGuide = Join-Path $app 'changes/MenuMusic.md'
     if (Test-Path -LiteralPath $oldGuide) { Remove-Item -LiteralPath $oldGuide }
-    foreach ($effect in 'click','close','sign','goal','shot','whistle') {
+    $effects = 'click','close','sign','goal','shot','whistle'
+    foreach ($effect in $effects) {
         Copy-Item -LiteralPath "Sound/$effect.mp3" -Destination $sound -Force
     }
     Copy-Item -LiteralPath 'Portraits' -Destination $app -Recurse -Force
@@ -56,8 +57,17 @@ try {
         $version = (Get-Content -Raw -Encoding UTF8 VERSION).Trim()
         if ($version -notmatch '^\d+\.\d+(\.\d+)?$') { throw 'Invalid VERSION.' }
         # Explicit inputs also keep local saves and old test files out of the distribution.
-        $ship = @('HockeyOffice.exe','Portraits','AwardArt','Sound','KHL_2026-08-01_research.json','README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','ROADMAP.md','changes','docs') + $csv.Name
+        $ship = @('HockeyOffice.exe','Portraits','AwardArt','KHL_2026-08-01_research.json','README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','ROADMAP.md','changes','docs') + $csv.Name
         $paths = $ship | ForEach-Object { Join-Path $app $_ }
-        Compress-Archive -LiteralPath $paths -DestinationPath (Join-Path $out "HockeyOffice-Windows-$version.zip") -Force
+        $packagePath = Join-Path $out "HockeyOffice-Windows-$version.zip"
+        Compress-Archive -LiteralPath $paths -DestinationPath $packagePath -Force
+        # The local Sound folder can contain a personal soundtrack. Ship only these six effects.
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archive = [System.IO.Compression.ZipFile]::Open($packagePath, 'Update')
+        try {
+            foreach ($effect in $effects) {
+                [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $sound "$effect.mp3"), "Sound/$effect.mp3")
+            }
+        } finally { $archive.Dispose() }
     }
 } finally { Pop-Location }

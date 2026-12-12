@@ -37,16 +37,27 @@ namespace HockeyOffice
             var skater=Hockey.Skills.Concat(new[]{"Отбор"});
             var skills=marketPosition.Text=="Вратарь"?Hockey.GoalieSkills:marketPosition.SelectedIndex==0?skater.Concat(Hockey.GoalieSkills):skater;
             marketSkill.Items.Clear();marketSkill.Items.Add("Любая характеристика");
-            marketSkill.Items.AddRange(skills.ToArray());
+            marketSkill.Items.AddRange(skills.Concat(new[]{"Рост, см","Вес, кг"}).ToArray());
             marketSkill.SelectedIndex=Math.Max(0,marketSkill.Items.IndexOf(previous));
         }
         void ResetMarket(){
             settingFilters=true;
             try{
                 marketQuery.Clear();marketPosition.SelectedIndex=marketStyle.SelectedIndex=0;
-                SetSkillChoices();marketSkill.SelectedIndex=0;minSkill.Value=1;maxSkill.Value=100;minFit.Value=65;
+                SetSkillChoices();marketSkill.SelectedIndex=0;SetMarketRange();minSkill.Value=1;maxSkill.Value=100;minFit.Value=65;
             }finally{settingFilters=false;}
             ApplyMarket();
+        }
+        bool MeasureFilter {get{return marketSkill.Text=="Рост, см"||marketSkill.Text=="Вес, кг";}}
+        void SetMarketRange(){
+            int limit=marketSkill.Text=="Рост, см"?230:marketSkill.Text=="Вес, кг"?160:100;
+            if(maxSkill.Maximum==limit)return;
+            bool setting=settingFilters;settingFilters=true;
+            try{
+                minSkill.Value=1;minSkill.Maximum=maxSkill.Maximum=limit;
+                maxSkill.Value=limit;
+                if(limit!=100)minSkill.Value=limit==230?150:50;
+            }finally{settingFilters=setting;}
         }
         void ApplyMarket(){
             minFit.Enabled=marketStyle.SelectedIndex>0;
@@ -73,9 +84,9 @@ namespace HockeyOffice
             marketQuery.TextChanged+=(s,e)=>ApplyMarket();
             marketPosition.SelectedIndexChanged+=(s,e)=>{
                 if(settingFilters)return;
-                settingFilters=true;try{SetSkillChoices();}finally{settingFilters=false;}ApplyMarket();
+                settingFilters=true;try{SetSkillChoices();SetMarketRange();}finally{settingFilters=false;}ApplyMarket();
             };
-            marketSkill.SelectedIndexChanged+=(s,e)=>ApplyMarket();marketStyle.SelectedIndexChanged+=(s,e)=>ApplyMarket();
+            marketSkill.SelectedIndexChanged+=(s,e)=>{if(!settingFilters)SetMarketRange();ApplyMarket();};marketStyle.SelectedIndexChanged+=(s,e)=>ApplyMarket();
             minFit.ValueChanged+=(s,e)=>ApplyMarket();
             minSkill.ValueChanged+=(s,e)=>{if(minSkill.Value>maxSkill.Value)maxSkill.Value=minSkill.Value;ApplyMarket();};
             maxSkill.ValueChanged+=(s,e)=>{if(maxSkill.Value<minSkill.Value)minSkill.Value=maxSkill.Value;ApplyMarket();};

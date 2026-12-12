@@ -35,7 +35,7 @@ namespace HockeyOffice
             double f=Limit(((d.X-x)*dx+(d.Y-y)*dy)/Math.Max(.01,length*length),.04,.99);
             double t=elapsed+f*length/speed;
             double gap=Length(d.X+.35*d.Vx*t-x-f*dx,d.Y+.35*d.Vy*t-y-f*dy);
-            return Limit((1+.018*(d.LaneReading-75))/(1+Math.Exp(Limit((gap-.9-t*(1.1+.024*d.Skating))/1.3,-20,20))),0,1.35);
+            return Limit((1+.018*(d.LaneReading-75))/(1+Math.Exp(Limit((gap-.9-d.ReachBonus-t*(1.1+.024*d.Skating))/1.3,-20,20))),0,1.35);
         }
         static void ConsiderBank(MatchPlayer p,MatchPlayer target,double x,double y,MatchPlayer[] opponents,int strength,
             ref double chance,ref double risk,ref MatchPlayer cut,out int wallCode){

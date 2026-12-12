@@ -30,6 +30,14 @@ namespace HockeyOffice
     }
     partial class Office
     {
+        void ChooseTraining(Player p,int index){
+            if(p.Team!=game.Club||p.TrainingFocus==index)return;
+            int before=p.TrainingFocus;
+            p.TrainingFocus=index;
+            try{Saves.Write(game,activeSave);}
+            catch(Exception ex){p.TrainingFocus=before;MessageBox.Show(this,ex.Message,"Не удалось изменить тренировку");}
+            RefreshDesks();
+        }
         void OpenPlayerHistory(Player p)
         {
             if(p==null)return;
@@ -77,12 +85,13 @@ namespace HockeyOffice
                 top.Height=68;top.Text+="\r\n"+LeagueAssessment.Basis(p)+(p.FaceoffRating>0?" · вбрасывания "+game.VisibleAttribute(p,p.FaceoffRating):"");
                 dialog.Controls.Add(table);dialog.Controls.Add(top);dialog.Controls.Add(note);
                 if(p.Team==game.Club){
-                    var focus=new ComboBox{Dock=DockStyle.Bottom,DropDownStyle=ComboBoxStyle.DropDownList};
+                    var focus=new ComboBox {Dock=DockStyle.Bottom,DropDownStyle=ComboBoxStyle.DropDownList};
                     focus.Items.Add("Индивидуальная тренировка · выбор штаба");
                     foreach(var skill in keeper?Hockey.GoalieSkills:Hockey.Skills)focus.Items.Add("Индивидуальная тренировка · "+skill);
                     focus.SelectedIndex=p.TrainingFocus+1;
-                    focus.SelectedIndexChanged+=(s,e)=>{p.TrainingFocus=focus.SelectedIndex-1;Saves.Write(game,activeSave);};dialog.Controls.Add(focus);
-                }ShowDesk(dialog);
+                    focus.SelectedIndexChanged+=(s,e)=>ChooseTraining(p,focus.SelectedIndex-1);dialog.Controls.Add(focus);
+                    ShowDesk(dialog,()=>{focus.Enabled=p.Team==game.Club;focus.SelectedIndex=p.TrainingFocus+1;});
+                }else ShowDesk(dialog);
             }
         }
 

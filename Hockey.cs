@@ -193,7 +193,7 @@ namespace HockeyOffice
             // Keep historical IDs on load, but do not offer duplicate contracts in new careers.
             c.Players.RemoveAll(p=>ForeignQuota.Key(p)!=p.Id);
             c.ApplyPlayerModel(true);c.PrepareStyles();c.RepairNumbers();c.PrepareStaffMarket();
-            foreach(var p in c.Players)p.PrepareDevelopment();
+            foreach(var p in c.Players){p.PrepareDevelopment();p.PreparePhysique();}
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
@@ -551,7 +551,7 @@ namespace HockeyOffice
                 foreach(var p in career.Players.Where(x=>x.BirthYear==0 && seed.ContainsKey(x.Id)))p.BirthYear=seed[p.Id].BirthYear;
                 foreach(int day in career.Players.Where(p=>p.Team==career.Club).SelectMany(p=>p.AppearanceDays).Distinct())
                     if(!career.MatchDays.Contains(day))career.MatchDays.Add(day);
-                foreach(var player in career.Players)player.PrepareDevelopment();
+                foreach(var player in career.Players){player.PrepareDevelopment();player.PreparePhysique();}
                 career.ImportLegacyReports();
                 career.GrantStarterScout();career.RestoreProgress();
                 // Older completed reports had no dated financial snapshot. Permit a new observation.

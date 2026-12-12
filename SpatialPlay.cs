@@ -82,7 +82,7 @@ namespace HockeyOffice
             double arrival=projection*Math.Sqrt(span)/(13+.07*from.PassSkill);
             double gap=Length(defender.X+defender.Vx*arrival*.35-from.X-projection*dx,
                               defender.Y+defender.Vy*arrival*.35-from.Y-projection*dy);
-            double reach=.9+arrival*(1.1+.024*defender.Skating);
+            double reach=.9+defender.ReachBonus+arrival*(1.1+.024*defender.Skating);
             return Limit((1+.018*(defender.LaneReading-75)) / (1+Math.Exp(Limit((gap-reach)/1.3,-20,20))),0,1.35);
         }
         internal static double DeliveryChance(MatchPlayer from,MatchPlayer to,double distance,double risk,int strength){

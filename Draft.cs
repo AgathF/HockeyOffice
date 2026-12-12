@@ -25,7 +25,7 @@ namespace HockeyOffice
                     Overall=People.Rating(position,skills),Leadership=50,Teamwork=50,Discipline=50,FightTendency=50,
                     FaceoffRating=skills[3],Wage=3,Years=2,Role=Hockey.Roles[0],InjuryRisk=Health.Risk(id),
                     Source="Вымышленный новичок клубного драфта "+SeasonYear+"."};
-                PlayerModel.Prospect(p);p.Ceiling=p.Overall+random.Next(5,20);
+                PlayerModel.Prospect(p);p.PreparePhysique();p.Ceiling=p.Overall+random.Next(5,20);
                 return p;
             }).ToArray();
         }
@@ -51,10 +51,10 @@ namespace HockeyOffice
         void OpenDraft(){
             const string title="Клубный драфт";
             if(FocusDesk(title))return;
-            var f=new Form{Text=title,Font=Font,ClientSize=new Size(810,385),MinimumSize=new Size(590,350)};
+            var f=new Form{Text=title,Font=Font,ClientSize=new Size(938,385),MinimumSize=new Size(590,350)};
             var grid=new ListView{View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,Dock=DockStyle.Fill};
             grid.Columns.Add("Новичок",190);grid.Columns.Add("Амплуа",122);grid.Columns.Add("Возраст",80);
-            grid.Columns.Add("Уровень",80);grid.Columns.Add("Сильная сторона",240);
+            grid.Columns.Add("Уровень",80);grid.Columns.Add("Сильная сторона",210);grid.Columns.Add("Рост и вес",195);
             var note=new Label{Dock=DockStyle.Top,Height=88,Padding=new Padding(12),BackColor=Color.AliceBlue};
             var sign=new Button{Dock=DockStyle.Bottom,Height=44,Text="Выбрать и подписать на два сезона • 3 млн ₽ в год"};
             f.Controls.Add(grid);f.Controls.Add(note);f.Controls.Add(sign);
@@ -69,7 +69,7 @@ namespace HockeyOffice
                 foreach(var p in picked?game.Players.Where(x=>x.Id==game.DraftPick):game.ProspectClass()){
                     int skill=Array.IndexOf(p.Attributes,p.Attributes.Max());
                     var row=new ListViewItem(new[]{p.Name,p.Position,p.AgeIn(game.SeasonYear).ToString(),p.Overall.ToString(),
-                        (p.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills)[skill]+"  "+p.Attributes[skill]}){Tag=p.Id};
+                        (p.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills)[skill]+"  "+p.Attributes[skill],p.MeasurementsText()}){Tag=p.Id};
                     grid.Items.Add(row);row.Selected=p.Id==keep;
                 }
                 grid.EndUpdate();sign.Visible=!picked;sign.Enabled=room>=3&&grid.SelectedItems.Count==1;

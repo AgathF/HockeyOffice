@@ -16,7 +16,7 @@ namespace HockeyOffice
         // Steer once per second inside a five-second decision. A reversal consumes acceleration.
         static void SkateTo(MatchPlayer p,double tx,double ty){
             double top=p.Goalie?3.5:4.7+.047*p.Skating;
-            double acceleration=p.Goalie?2.3:1.55+.016*p.Skating;
+            double acceleration=(p.Goalie?2.3:1.55+.016*p.Skating)*(1+p.AccelerationBonus);
             for(int second=0;second<5;second++){
                 double dx=tx-p.X,dy=ty-p.Y,distance=Length(dx,dy);
                 double speed=Math.Min(top,Math.Min(distance,Math.Sqrt(2*acceleration*distance)));

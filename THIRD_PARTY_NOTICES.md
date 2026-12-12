@@ -2,6 +2,8 @@
 
 | Источник | Что использовано в HockeyOffice | Условия и изменения |
 |---|---|---|
+| [Стартовые измерения](PlayerMeasurements.csv) | Рост и заявочный вес 557 хоккеистов. В каждой строке есть ссылка на источник | Срез открытых заявок, профилей и сообщений клубов. Подробности и альтернативные данные в [описании модели](changes/0.39.1.md). |
+| [ZenGM Hockey](https://zengm.com/hockey/manual/), [Eat.Sleep.Sim](https://www.simhockeyfans.com/eat.sleep.sim.ratings.pdf) и [исследование катания](https://pubmed.ncbi.nlm.nih.gov/20543730/) | Сопоставление подходов к досягаемости, борьбе и скорости | Собственная реализация и игровые коэффициенты. |
 | [Спортивный регламент КХЛ 2026/27](https://www.khl.ru/documents/KHL_sports_regulations_2026.pdf) и [Правовой регламент](https://www.khl.ru/documents/KHL_legal_regulations_2026.pdf) | Лимит в заявке, учёт вратаря и определение статуса по сезону | Игровая реализация отдельных норм. См. изменения 0.34. |
 | [Составы клубов](https://khlallstar.ru/club/ska/roster/), [сведения о Катчуке](https://www.sovsport.ru/hockey/articles/lyubimyj-hokkeist-syna-ovechkina-i-izgnannik-spartaka-glavnye-transfery-nedeli-v-khl), [сведения о Рое](https://arenora.ru/news/dzheremi-roy-prodlil-kontrakt-s-tsska-2026-10-30) | Сопоставление игроков стартовой базы с открытыми сведениями о стране и смене статуса | Собственная выборка для игры. Данные неофициальные. |
 | [СЭ 2025/26](https://www.sport-express.ru/hockey/L/khl/2025-2026/statistic/players/?stage=main), [2026/27](https://www.sport-express.ru/hockey/L/khl/2026-2027/statistic/players/) | PlayerRates.csv, в том числе разделение штрафов по типам | Привязка по игроку и сезону, расчёт с поправкой на игровое время. Подробности в changes/0.36.md. |

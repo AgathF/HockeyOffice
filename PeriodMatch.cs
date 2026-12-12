@@ -221,11 +221,14 @@ namespace HockeyOffice
                     p.PrepareDevelopment();
                     bool goalie=p.Position=="Вратарь";
                     double fit=p.ActionFit(home);
+                    var body=p.Body;
                     match.Squad.Add(new MatchPlayer{Id=p.Id,Name=p.Name,Jersey=p.Jersey,Side=i,Goalie=goalie,Played=p==keepers[0],
                         Defender=p.Position=="Защитник",Order=p.Position=="Защитник"?defender++:forward++,
-                        FaceoffRating=p.FaceoffRating,Release=fit*p.Attributes[1],PuckControl=fit*p.Attributes[3],Skating=fit*p.Attributes[0],Strength=fit*p.Attributes[5],Positioning=fit*p.Attributes[4],
+                        FaceoffRating=p.FaceoffRating,Release=fit*p.Attributes[1],PuckControl=fit*p.Attributes[3],Skating=fit*(p.Attributes[0]+body.Skating),
+                        Strength=fit*(p.Attributes[5]+body.Strength),Positioning=fit*(p.Attributes[4]+body.Coverage),
+                        ReachBonus=body.Reach,AccelerationBonus=body.Acceleration,
                         LaneReading=goalie?0:fit*(SeasonReview.LaneReading(p)+.35*(p.HockeySense-p.Attributes[4])),
-                        AttackSkill=fit*(.55*p.Attributes[1]+.45*p.Attributes[2]),DefenceSkill=fit*(.75*p.Attributes[4]+.25*p.Attributes[5]),
+                        AttackSkill=fit*(.55*p.Attributes[1]+.45*p.Attributes[2]),DefenceSkill=fit*(.75*p.Attributes[4]+.25*(p.Attributes[5]+body.Strength)),
                         PowerSkill=SpecialSkill(p,team,true),KillSkill=SpecialSkill(p,team,false),
                         ShotSkill=Math.Max(1,(int)Math.Round(fit*p.Attributes[1]))*(p.Position=="Защитник"?2:5),PassSkill=1+(int)Math.Round(fit*p.Attributes[2]),
                         Support=p.Teamwork,Contact=p.Contact,Roughness=p.Roughness,Discipline=p.Discipline,FoulRisk=p.FoulRisk,Temper=p.FightTendency,Wear=p.Fatigue,KeeperRating=goalie?PreparedKeeper(p,team,style,home):0});

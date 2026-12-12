@@ -51,7 +51,7 @@ namespace HockeyOffice
                 var p=Players.Find(x=>x.Id==sk.Id);
                 if(p==null)continue;
                 double minutes=sk.IceSeconds/60.0;
-                p.Fatigue=Math.Min(100,p.Fatigue+minutes*(sk.Goalie?.48:1.28));
+                p.Fatigue=Math.Min(100,p.Fatigue+minutes*(sk.Goalie?.48:1.28)*p.Body.Load);
                 p.Rhythm=Math.Min(100,p.Rhythm+Math.Min(8,minutes/(sk.Goalie?7:2.5)));
             }
         }
@@ -66,11 +66,14 @@ namespace HockeyOffice
                 var coach=HeadCard(team);
                 int camp=AtCamp(team)?Accounts[team].CampMode:0;
                 foreach(var p in Players.Where(x=>x.Team==team)){
-                    if(match!=null && match.Squad.Any(s=>s.Id==p.Id&&s.IceSeconds>0)){
+                    bool onIce=match!=null && match.Squad.Any(s=>s.Id==p.Id&&s.IceSeconds>0);
+                    bool simulated=match==null && p.AppearanceDays.Contains(Day);
+                    p.ConditionBody(onIce||simulated,!onIce&&!simulated&&p.ReturnDay>Day,match!=null?0:mode);
+                    if(onIce){
                         p.Fatigue=Math.Max(0,p.Fatigue-5);continue;
                     }
-                    if(match==null && p.AppearanceDays.Contains(Day)){
-                        p.Fatigue=Math.Min(100,p.Fatigue+(p.Position=="Вратарь"?22:17));p.Rhythm=Math.Min(100,p.Rhythm+6);continue;
+                    if(simulated){
+                        p.Fatigue=Math.Min(100,p.Fatigue+(p.Position=="Вратарь"?22:17)*p.Body.Load);p.Rhythm=Math.Min(100,p.Rhythm+6);continue;
                     }
                     bool rehab=p.ReturnDay>Day;
                     int load=rehab||match!=null?0:mode;
@@ -102,6 +105,11 @@ namespace HockeyOffice
                     }
                 }
                 PlanTrip(team);
+            }
+            // Unattached players maintain their playing weight independently between contracts.
+            foreach(var p in Players.Where(x=>x.Team<0&&!x.Retired)){
+                if(p.ReturnDay>Day||p.FatChangeKg>0||p.MuscleChangeKg<0||p.LowLoadDays>0)
+                    p.ConditionBody(false,p.ReturnDay>Day,2);
             }
         }
         double MoraleLossFactor(int team){return 1-Staff[team].Psychology/300.0;}
