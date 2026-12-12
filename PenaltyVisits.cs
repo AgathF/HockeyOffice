@@ -45,7 +45,7 @@ namespace HockeyOffice
             int heat=(p.Temper+20)/10+(time>3000?4:0);
             int[] weight={defending?30:14,defending?22:7,boards?22:12,Owner==side?16:10,11,heat,9,slot?11:5,
                 Forward(side,PuckX)<20?8:0,boards?7:0,1,2,2,4,3,boards?1:0,1,2,slot?6:0,1,1,
-                p.Temper>=60?2:0,1,1,1,1,1,2,Owner==-1?2:0,Forward(side,PuckX)<7?1:0,1,1};
+                (p.Temper>=60?5:p.FoulRisk>=55?2:1),1,1,1,1,1,2,Owner==-1?2:0,Forward(side,PuckX)<7?1:0,1,1};
             // Low-frequency incidents share a small tail of the distribution.
             if(rng.Next(5)!=0)for(int j=19;j<weight.Length;j++)weight[j]=0;
             int ticket=rng.Next(weight.Sum()),k=0;
