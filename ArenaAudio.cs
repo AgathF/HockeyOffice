@@ -69,7 +69,7 @@ namespace HockeyOffice
         }
         internal static void Configure(Form parent){
             bool original=match;
-            using(var f=new Form{Text="Звук и голы",ClientSize=new Size(525,518),Font=parent.Font,StartPosition=FormStartPosition.CenterParent}){
+            {var f=new Form{Text="Звук и голы",ClientSize=new Size(525,518),Font=parent.Font,StartPosition=FormStartPosition.CenterParent};
                 var master=new CheckBox{Left=18,Top=15,AutoSize=true,Text="Включить звук",Checked=settings[0]>0};
                 var goals=new CheckBox{Left=18,Top=48,AutoSize=true,Text="Выездное уведомление и пауза после гола",Checked=Popups};
                 master.CheckedChanged+=(s,e)=>{settings[0]=master.Checked?1:0;ChangeScene(match);
@@ -85,7 +85,7 @@ namespace HockeyOffice
                     f.Controls.Add(level);
                     if(j<2){
                         var track=new ComboBox{Left=314,Top=top,Width=116,DropDownStyle=ComboBoxStyle.DropDownList};
-                        track.Items.AddRange(j==0?new[]{"A • 84 BPM","B • 96 BPM"}:new[]{"A • 152 BPM","B • 168 BPM"});
+                        track.Items.AddRange(j==0?new[]{"A • 82 BPM","B • 98 BPM"}:new[]{"A • 134 BPM","B • 154 BPM"});
                         track.SelectedIndex=settings[2+j]-1;
                         track.SelectedIndexChanged+=(s,e)=>{settings[2+j]=track.SelectedIndex+1;ChangeScene(j==1);};
                         f.Controls.Add(track);
@@ -95,9 +95,12 @@ namespace HockeyOffice
                     f.Controls.Add(play);
                 }
                 f.Controls.Add(new Label{Left=18,Top=452,Width=485,Height=55,Text="Ноль выключает канал. С ×25 автоматически отключаются звуки событий на льду. Музыка остаётся."});
-                f.ShowDialog(parent);ChangeScene(original);
+                f.FormClosed+=(s,e)=>{ChangeScene(original);
                 try{Directory.CreateDirectory(Path.GetDirectoryName(file));File.WriteAllLines(file,Array.ConvertAll(settings,x=>x.ToString()));}
                 catch(Exception ex){MessageBox.Show(parent,"Не удалось сохранить звук. "+ex.Message);}
+                };
+                var office=parent as Office;
+                if(office!=null)office.ShowDesk(f);else using(f)f.ShowDialog(parent);
             }
         }
     }

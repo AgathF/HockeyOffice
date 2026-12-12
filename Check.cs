@@ -46,7 +46,7 @@ namespace HockeyOffice
         }
         [STAThread] static void Main()
         {
-            Check031();Check030();Check029();Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
+            Check032();Check031();Check030();Check029();Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();ReleaseScenarios();MatchDeskSmoke();
             if(Environment.GetEnvironmentVariable("HOCKEY_BENCH_SAMPLE")=="1")SampleBench();
@@ -150,12 +150,12 @@ namespace HockeyOffice
                 Expect(list.Items.Count==24 && list.SelectedItems.Count==1,"desktop roster selection");
                 bool cardRead=false;
                 form.BeginInvoke(new Action(()=>{
-                    var dialog=form.OwnedForms.Single();var table=dialog.Controls.OfType<ListView>().Single();
+                    var dialog=form.Desks.Single();var table=dialog.Controls.OfType<ListView>().Single();
                     cardRead=table.Items.Count==12 && table.Items.Cast<ListViewItem>().Any(item=>item.Text=="Чтение линии передачи")
                         && table.Columns.Count==4 && table.Groups.Count>=4;
                     dialog.Close();
                 }));
-                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Характеристики").PerformClick();
+                tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Характеристики").PerformClick();Application.DoEvents();
                 Expect(cardRead,"grouped player skills with current and future ranges");
                 tabs.SelectedIndex=7;Application.DoEvents();
                 Expect(tabs.SelectedTab.Controls.OfType<ListView>().Single().Items.Count==24,"coach draws partial units");
@@ -175,12 +175,12 @@ namespace HockeyOffice
                 Expect(assign.Enabled && owned.Items.Count==1 && !owned.Items.Contains(fast),"only hired scouts in assignment");
                 Exception hiringError=null;
                 form.BeginInvoke(new Action(()=>{
-                    var dlg=form.OwnedForms.Single();try{
+                    var dlg=form.Desks.Single();try{
                     var available=Children(dlg).OfType<ListView>().Single();
                     available.Items.Cast<ListViewItem>().Single(x=>x.Tag==fast).Selected=true;
                     Children(dlg).OfType<Button>().Single().PerformClick();}catch(Exception ex){hiringError=ex;}finally{dlg.Close();}
                 }));
-                scoutMarket.PerformClick();if(hiringError!=null)throw hiringError;owned.SelectedItem=fast;assign.PerformClick();
+                scoutMarket.PerformClick();Application.DoEvents();if(hiringError!=null)throw hiringError;owned.SelectedItem=fast;assign.PerformClick();
                 var active=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 Expect(active.Items.Count==1 && active.Items[0].Text==list.SelectedItems[0].Text && !assign.Enabled && Saves.Read(slot(0)).Reports.Count==1,"active assignments only");
                 tabs.SelectedIndex=0; Application.DoEvents();
@@ -228,7 +228,7 @@ namespace HockeyOffice
                 tabs.SelectedIndex=2; Application.DoEvents();
                 var messages=tabs.SelectedTab.Controls.OfType<ListView>().Single();
                 var welcome=messages.Items.Cast<ListViewItem>().Single(item=>((ClubMessage)item.Tag).Subject=="После подписания");
-                welcome.Selected=true; tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Visible).PerformClick();
+                welcome.Selected=true; tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Visible&&b.Text=="Подтверждаю роль").PerformClick();
                 var saved=Saves.Read(slot(0));
                 Expect(saved.Inbox.Single(m=>m.Subject=="После подписания").Resolution=="Подтверждаю роль","private response persisted");
                 tabs.SelectedIndex=3; Application.DoEvents();
@@ -237,16 +237,16 @@ namespace HockeyOffice
                 var playerLink=feed.Links.Cast<LinkLabel.Link>().First(l=>l.LinkData is Player && ((Player)l.LinkData).Id=="free1");
                 bool profileOpened=false,clubOpened=false;
                 form.BeginInvoke(new Action(()=>{
-                    var profile=form.OwnedForms.Single();profileOpened=profile.Text.Contains("Вершинин");
+                    var profile=form.Desks.Single();profileOpened=profile.Text.Contains("Вершинин");
                     var team=profile.Controls.OfType<Button>().Single(b=>b.Text.StartsWith("Карточка клуба"));
                     profile.BeginInvoke(new Action(()=>{
-                        var clubPage=profile.OwnedForms.Single();clubOpened=clubPage.Text.Contains("СКА") &&
+                        var clubPage=form.Desks.Single(f=>f!=profile);clubOpened=clubPage.Text.Contains("СКА") &&
                             clubPage.Controls.OfType<ListView>().Single().Items.Cast<ListViewItem>().Any(i=>((Player)i.Tag).Id=="free1");
                         clubPage.Close();
                     }));
-                    team.PerformClick();profile.Close();
+                    team.PerformClick();Application.DoEvents();profile.Close();
                 }));
-                ClickLink(feed,playerLink);Expect(profileOpened&&clubOpened,"news to player to current club and back");
+                ClickLink(feed,playerLink);Application.DoEvents();Expect(profileOpened&&clubOpened,"news to player to current club and back");
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 Expect(dates.Items.Count==3 && !feed.Text.Contains("Подписан"),"quiet day");
                 dates.SelectedIndex=1; Expect(feed.Text.Contains("Подписан"),"previous day");

@@ -35,14 +35,18 @@ namespace HockeyOffice
             });
             return string.Join("\r\n\r\n",blocks);
         }
+        Size MatchWindowSize(){
+            var area=Screen.FromControl(this).WorkingArea;
+            return new Size(Math.Max(720,Math.Min(1400,area.Width-64)),Math.Max(480,Math.Min(1120,area.Height-78)));
+        }
         PeriodGame ViewOfficial(IWin32Window owner,Func<string,PeriodGame> lineup)
         {
             var match=lineup(game.NextStartingGoalie);
             using(var f=new Form{Text=Career.StageName(match.Stage)+" · "+game.DateOf(game.Day),
-                ClientSize=new Size(1080,640),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
+                ClientSize=MatchWindowSize(),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
             using(var timer=new Timer{Interval=200}){
-                var heading=new Label{Dock=DockStyle.Top,Height=63,Padding=new Padding(8,4,0,0)};
-                var stats=new Label{Dock=DockStyle.Top,Height=61,Padding=new Padding(8,2,0,0)};
+                var heading=new Label{Dock=DockStyle.Top,AutoEllipsis=true,Height=63,Padding=new Padding(8,4,0,0)};
+                var stats=new Label{Dock=DockStyle.Top,AutoEllipsis=true,Height=61,Padding=new Padding(8,2,0,0)};
                 var panel=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1080,360),SplitterDistance=380};
                 var body=new MatchReportBox();
                 var ice=new MatchIceView(game){Dock=DockStyle.Fill};
@@ -53,7 +57,7 @@ namespace HockeyOffice
                 choose.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;
                 var period=new Button{Text="Смотреть период",AutoSize=true};
                 var quick=new Button{Text="Быстрый результат",AutoSize=true};
-                var shotView=Choice(new[]{"События","Голы и моменты","Броски по зонам","Действия игроков"});
+                var shotView=Choice(new[]{"События","Голы и моменты","Броски по зонам","Действия игроков"});shotView.Width=193;shotView.DropDownWidth=230;
                 var speed=Choice(MatchSpeeds);speed.Width=78;speed.SelectedIndex=2;speed.SelectedIndexChanged+=(s,e)=>timer.Interval=MatchIntervals[speed.SelectedIndex];
                 actions.Controls.AddRange(new Control[]{choose,period,quick,shotView,speed});
                 f.Controls.Add(panel);f.Controls.Add(stats);f.Controls.Add(heading);f.Controls.Add(actions);

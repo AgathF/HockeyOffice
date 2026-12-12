@@ -10,7 +10,8 @@ namespace HockeyOffice
     {
         void OpenLeague()
         {
-            using(var f=new Form{Text="Сезон КХЛ",Size=new Size(880,640),MinimumSize=new Size(650,460),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            {
+                var f=new Form{Text="Сезон КХЛ",Size=new Size(980,770),MinimumSize=new Size(760,640),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var tabs=new TabControl{Dock=DockStyle.Fill};
                 var calendar=new TabPage("Календарь");var table=new TabPage("Таблица");var cup=new TabPage("Кубок Гагарина");
                 var honours=new TabPage("Награды");var coaches=new TabPage("Вклад тренера");
@@ -28,12 +29,15 @@ namespace HockeyOffice
                 var impacts=grid(coaches,new[]{"Тренер","Минуты","Δ xG за 60"});impacts.Columns[0].Width=235;impacts.Columns[1].Width=110;impacts.Columns[2].Width=130;
                 coaches.Controls.Add(new Label{Dock=DockStyle.Top,Height=48,Text="Разница xG с другими тренерами в сходных сменах: сила пятёрок, зона, большинство, счёт и домашний лёд. Малые выборки приближены к нулю. Общий эффект тренера и команды."});
                 var schedule=grid(calendar,new[]{"Дата","Хозяева","Гости","Счёт","Стадия"});
-                var travel=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=68,Padding=new Padding(4)};
+                var month=new HockeyMonth(game){Visible=false,Dock=DockStyle.Fill};
+                calendar.Controls.Add(month);
+                var toggle=new Button{AutoSize=true};
+                var travel=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=69,AutoScroll=true,Padding=new Padding(4)};
                 var next=game.NextClubGame();
                 var picker=new DateTimePicker{Format=DateTimePickerFormat.Short,Width=113,Value=next==null?game.Date.AddDays(1):Fixture.Start.AddDays(next.Day)};
                 var skip=new Button{Text="Симулировать до даты",AutoSize=true};
-                travel.Controls.Add(picker);travel.Controls.Add(skip);
-                travel.Controls.Add(new Label{AutoSize=true,Margin=new Padding(6,7,0,0),Text="Включая игры своего клуба в выбранный день."});
+                travel.Controls.Add(toggle);travel.Controls.Add(picker);travel.Controls.Add(skip);
+                travel.Controls.Add(new Label{AutoSize=true,Margin=new Padding(6,7,0,0),Text="Двойной щелчок по дате открывает список игр."});
                 calendar.Controls.Add(travel);
                 var ranking=new LeagueStandings();table.Controls.Add(ranking);
                 var series=grid(cup,new[]{"Стадия","Хозяева","Гости","Серия"});
@@ -79,6 +83,9 @@ namespace HockeyOffice
                     var fixtures=game.Schedule(shownYear).Select(x=>new[]{x.Day,x.Home,x.Away,1}).ToList();
                     fixtures.AddRange(seasonGames.Where(m=>m.Stage>=2).Select(m=>new[]{m.Day,m.Home,m.Visitors,m.Stage}));
                     fixtures.AddRange(bracket.Where(s=>s.Champion()<0).Select(s=>new[]{s.NextDay(),s.Venue(),s.Venue()==s.Home?s.Away:s.Home,s.Stage}));
+                    month.RefreshMonth(shownYear,filter,fixtures,played);
+                    month.Visible=game.MonthCalendar;schedule.Visible=!game.MonthCalendar;
+                    toggle.Text=game.MonthCalendar?"Списком":"По месяцам";
                     schedule.BeginUpdate();schedule.Items.Clear();ListViewItem near=null;
                     foreach(var x in fixtures.Where(v=>filter<0||v[1]==filter||v[2]==filter).OrderBy(v=>v[0])){
                         PeriodGame m;played.TryGetValue(x[0]+"|"+x[1]+"|"+x[2],out m);
@@ -93,6 +100,14 @@ namespace HockeyOffice
                     var final=bracket.FirstOrDefault(p=>p.Stage==5);
                     cupNote.Text=final!=null&&final.Champion()>=0?"Обладатель Кубка Гагарина — "+Hockey.Clubs[final.Champion()]:bracket.Count>0?"Серии до четырёх побед.":"После регулярного чемпионата выходят по восемь клубов от каждой конференции.";
                 };
+                toggle.Click+=(s,e)=>Change(()=>{game.MonthCalendar=!game.MonthCalendar;return "";});
+                month.PickDay=d=>{if(picker.Enabled&&d>game.Day)picker.Value=Fixture.Start.AddDays(d);};
+                month.ShowGames=d=>{
+                    if(!game.MonthCalendar)return;
+                    toggle.PerformClick();
+                    var row=schedule.Items.Cast<ListViewItem>().FirstOrDefault(x=>x.Name==d.ToString());
+                    if(row!=null){schedule.SelectedItems.Clear();row.Selected=true;row.EnsureVisible();schedule.Focus();}
+                };
                 schedule.SelectedIndexChanged+=(s,e)=>{
                     if(schedule.SelectedItems.Count==0 || !picker.Enabled)return;
                     int day=int.Parse(schedule.SelectedItems[0].Name);
@@ -102,7 +117,8 @@ namespace HockeyOffice
                 schedule.DoubleClick+=(s,e)=>{
                     var row=schedule.SelectedItems.Cast<ListViewItem>().FirstOrDefault();var m=row==null?null:row.Tag as PeriodGame;
                     if(m==null)return;
-                    using(var sheet=new Form{Text=game.DateOf(m.Day)+" · "+Hockey.Clubs[m.Home]+" — "+Hockey.Clubs[m.Visitors],Size=new Size(780,570),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+                    {
+                var sheet=new Form{Text=game.DateOf(m.Day)+" · "+Hockey.Clubs[m.Home]+" — "+Hockey.Clubs[m.Visitors],Size=new Size(780,570),Font=Font,StartPosition=FormStartPosition.CenterParent};
                         var lines=new List<string>{Career.StageName(m.Stage)+" · "+m.Score[0]+":"+m.Score[1]+" · "+m.Outcome()};
                         if(!m.Forfeit){lines.Add("Голы и опасные моменты");lines.AddRange(m.Moments());lines.Add("");lines.Add(MatchForecast(m));lines.Add(MatchFigures(m));lines.AddRange(m.ShotDetails());}
                         foreach(int side in new[]{0,1}){
@@ -114,7 +130,7 @@ namespace HockeyOffice
                         lines.Add("");lines.AddRange(m.Events);
                         var report=new MatchReportBox();sheet.Controls.Add(report);report.Display(string.Join("\r\n",lines),false);
                         var replay=RinkButton(sheet,()=>m);replay.Dock=DockStyle.Bottom;replay.Enabled=m.FrameCount>0;sheet.Controls.Add(replay);
-                        sheet.ShowDialog(f);
+                        ShowDesk(sheet);
                     }
                 };
                 goalie.SelectedIndexChanged+=(s,e)=>{if(updatingGoalies)return;game.NextStartingGoalie=goalie.SelectedIndex>0?keepers[goalie.SelectedIndex-1].Id:null;Saves.Write(game,activeSave);};
@@ -122,7 +138,7 @@ namespace HockeyOffice
                 source.SelectedIndexChanged+=(s,e)=>render();tabs.SelectedIndexChanged+=(s,e)=>render();
                 clubFilter.SelectedIndexChanged+=(s,e)=>render();
                 seasonChoice.SelectedIndexChanged+=(s,e)=>{if(fillingYears||seasonChoice.SelectedIndex<0)return;shownYear=game.SeasonYear-seasonChoice.SelectedIndex;render();};
-                f.Controls.Add(tabs);f.Controls.Add(seasonChoice);f.Controls.Add(actions);f.Shown+=(s,e)=>render();f.ShowDialog(this);RefreshAll(null);
+                f.Controls.Add(tabs);f.Controls.Add(seasonChoice);f.Controls.Add(actions);f.Shown+=(s,e)=>render();ShowDesk(f,render);
             }
         }
     }

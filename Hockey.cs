@@ -138,6 +138,7 @@ namespace HockeyOffice
 
     public class ClubMessage
     {
+        public bool Seen;
         public int Day;
         public string Sender, Subject, Body, Resolution;
         public string PlayerId, OfferedId, CoachAtIssue;

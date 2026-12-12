@@ -9,6 +9,17 @@ namespace HockeyOffice
 {
     internal static class MedalArt
     {
+        internal static Bitmap Icon(int id,string mark,bool earned,Image sheet){
+            if(id!=30&&id<51)return Puck(id,mark,earned);
+            int k=id==30?0:id-50;
+            var result=new Bitmap(84,84);
+            using(var g=Graphics.FromImage(result)){
+                g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+                g.DrawImage(sheet,new Rectangle(0,0,84,84),new Rectangle((k%4)*160,(k/4)*160,160,160),GraphicsUnit.Pixel);
+                if(!earned)using(var veil=new SolidBrush(Color.FromArgb(70,Color.White)))g.FillRectangle(veil,0,0,84,84);
+            }
+            return result;
+        }
         internal static Bitmap Puck(int id,string mark,bool earned){
             var bitmap=new Bitmap(84,84);
             Color steel=earned?Color.FromArgb(146,219,248):Color.FromArgb(176,189,196);
@@ -90,27 +101,33 @@ namespace HockeyOffice
             };
         }
         void ShowTrophies(Form owner){
-            using(var dialog=new Form{Text="Достижения • предварительный набор",ClientSize=new Size(896,575),MinimumSize=new Size(580,400),
-                Font=Font,StartPosition=FormStartPosition.CenterParent})
-            using(var art=new ImageList{ImageSize=new Size(62,62),ColorDepth=ColorDepth.Depth32Bit}){
+            {var dialog=new Form{Text="Достижения • предварительный набор",ClientSize=new Size(896,575),MinimumSize=new Size(580,400),
+                Font=Font,StartPosition=FormStartPosition.CenterParent};
+                var art=new ImageList{ImageSize=new Size(62,62),ColorDepth=ColorDepth.Depth32Bit};
+                dialog.Disposed+=(s,e)=>art.Dispose();
                 var top=new FlowLayoutPanel{Height=52,Dock=DockStyle.Top,Padding=new Padding(8)};
-                var mode=Choice(new[]{"Эта карьера","Общий профиль"});mode.SelectedIndex=0;
+                var mode=Choice(new[]{"Эта карьера","Общий профиль","Хоккейные мемы"});mode.SelectedIndex=0;
                 var reset=new Button{Text="Сбросить выбранное",AutoSize=true};
                 var summaryLabel=Line("",160);top.Controls.AddRange(new Control[]{mode,reset,summaryLabel});
                 var items=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,SmallImageList=art,ShowItemToolTips=true};
                 items.Columns.Add("Награда",305);items.Columns.Add("Условие",550);
                 dialog.Controls.Add(items);dialog.Controls.Add(top);
-                for(int n=0;n<100;n++){
-                    using(var img=MedalArt.Puck(n%50+1,Career.Awards[n%50][3],n>=50)){art.Images.Add(img);var unused=art.Handle;}
-                }
+                int countAll=Career.Awards.Length;
+                using(var sheet=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Memes.jpg")))
+                    for(int n=0;n<2*countAll;n++){
+                        int k=n%countAll;
+                        using(var img=MedalArt.Icon(k+1,Career.Awards[k][3],n>=countAll,sheet)){art.Images.Add(img);var unused=art.Handle;}
+                    }
                 Action update=()=>{
                     bool profile=mode.SelectedIndex==1;int count=0;
                     items.BeginUpdate();items.Items.Clear();
-                    for(int i=1;i<=(profile?50:45);i++){
+                    reset.Visible=mode.SelectedIndex!=2;
+                    for(int i=1;i<=countAll;i++){
+                        if(!profile&&i>45&&i<=50||mode.SelectedIndex==2&&i!=30&&i<51)continue;
                         var a=Career.Awards[i-1];bool earned=profile?medals.Has(i):game.Badges.Earned.Contains(i);
                         if(earned)count++;
-                        var item=new ListViewItem(new[]{a[1],a[2]},i-1+(earned?50:0)){ToolTipText=a[2],
-                            BackColor=i>45?Color.LemonChiffon:earned?Color.Azure:Color.White,ForeColor=earned?ink:Color.SlateGray};
+                        var item=new ListViewItem(new[]{a[1],a[2]},i-1+(earned?countAll:0)){ToolTipText=a[2],
+                            BackColor=i>45&&i<=50?Color.LemonChiffon:earned?Color.Azure:Color.White,ForeColor=earned?ink:Color.SlateGray};
                         items.Items.Add(item);
                     }
                     summaryLabel.Text=count+" из "+items.Items.Count+(profile?" • 5 общих":"");items.EndUpdate();
@@ -121,7 +138,7 @@ namespace HockeyOffice
                     try{if(mode.SelectedIndex==1)medals.Reset();else{game.ResetAwards();Saves.Write(game,activeSave);}update();}
                     catch(Exception ex){MessageBox.Show(dialog,ex.Message);}
                 };
-                update();dialog.ShowDialog(owner);
+                update();ShowDesk(dialog,update);
             }
         }
     }
