@@ -91,7 +91,8 @@ namespace HockeyOffice
         void OpenHistory()
         {
             var data=new LeagueArchive();
-            using(var form=new Form{Text="Архив и проверка прогнозов КХЛ",ClientSize=new Size(930,640),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            {
+                var form=new Form{Text="Архив и проверка прогнозов КХЛ",ClientSize=new Size(930,640),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var filter=Choice(new[]{"С предматчевой линией","Все матчи"}.Concat(Hockey.Clubs).ToArray());filter.Dock=DockStyle.Top;
                 var table=new SortableTable{Dock=DockStyle.Fill};SetupTable(table);
                 foreach(var column in new[]{"Дата","Хозяева","Гости","За 60 мин","Итог","Линии"})table.Columns.Add(column,column=="Хозяева"||column=="Гости"?180:107);
@@ -109,7 +110,7 @@ namespace HockeyOffice
                 };
                 table.SelectedIndexChanged+=(s,e)=>select();filter.SelectedIndexChanged+=(s,e)=>render();
                 form.Controls.Add(table);form.Controls.Add(summary);form.Controls.Add(detail);form.Controls.Add(filter);
-                form.Shown+=(s,e)=>render();form.ShowDialog(this);
+                form.Shown+=(s,e)=>render();ShowDesk(form);
             }
         }
     }

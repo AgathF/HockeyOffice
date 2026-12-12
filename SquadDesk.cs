@@ -60,13 +60,13 @@ namespace HockeyOffice
         void EditNumber()
         {
             var p=SelectedFrom(roster);if(p==null)return;
-            using(var dlg=new Form{Text="Номер · "+p.Name,Font=Font,ClientSize=new Size(400,135),StartPosition=FormStartPosition.CenterParent}){
+            {var dlg=new Form{Text="Номер · "+p.Name,Font=Font,ClientSize=new Size(400,135),StartPosition=FormStartPosition.CenterParent};
                 var value=new NumericUpDown{Minimum=1,Maximum=99,Value=Math.Max(1,p.Jersey)};
                 value.SetBounds(14,12,90,30);dlg.Controls.Add(value);
                 var note=new Label{Text="Номер в клубе от 1 до 99."};note.SetBounds(14,60,370,60);dlg.Controls.Add(note);
                 var ok=new Button{Text="Изменить номер",AutoSize=true};ok.SetBounds(120,10,160,32);dlg.Controls.Add(ok);dlg.AcceptButton=ok;
                 ok.Click+=(s,e)=>{string result=Change(()=>game.ChangeNumber(p,(int)value.Value));if(p.Jersey==(int)value.Value)dlg.Close();else note.Text=result;};
-                dlg.ShowDialog(this);
+                ShowDesk(dlg,()=>{if(p.Team!=game.Club)dlg.Close();});
             }
         }
     }

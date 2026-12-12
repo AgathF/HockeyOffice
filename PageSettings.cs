@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -42,9 +42,12 @@ namespace HockeyOffice
             return bounds;
         }
         void ConfigurePage(Form owner,string key,Button[] buttons,Action apply,bool match){
-            using(var f=new Form{Text="Настройки страницы",StartPosition=FormStartPosition.CenterParent,Font=Font,ClientSize=new Size(610,380)}){
+            if(!match&&FocusDesk("Настройки страницы"))return;
+            if(match){var previous=owner.OwnedForms.FirstOrDefault(x=>x.Text=="Настройки страницы");if(previous!=null){previous.Activate();return;}}
+            {
+                var f=new Form{Text="Настройки страницы",StartPosition=FormStartPosition.CenterParent,Font=Font,ClientSize=new Size(610,380)};
                 var list=new ListBox{Dock=DockStyle.Fill};
-                var tools=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=88};
+                var tools=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=88,AutoScroll=true};
                 var layout=new FlowLayoutPanel{Dock=DockStyle.Top,Height=90,Visible=match,AutoScroll=true};
                 f.Controls.Add(list);f.Controls.Add(tools);f.Controls.Add(layout);
                 Func<int,int> order=i=>{var p=Setting(key,i);return p==null?i:p.Order;};
@@ -60,8 +63,13 @@ namespace HockeyOffice
                     if(list.SelectedIndex<0)return;int i=slots[list.SelectedIndex];var p=edit(i);
                     if(match){int j=list.SelectedIndex+dx+dy;if(j<0||j>=slots.Length)return;int old=p.Order;var other=edit(slots[j]);p.Order=other.Order;other.Order=old;}
                     else{var b=buttons[i];Rectangle initial;if(!designBounds.TryGetValue(b,out initial))return;
-                        p.X=Math.Max(-initial.X,Math.Min(992-initial.Right,p.X+dx*16));
-                        p.Y=Math.Max(-initial.Y,Math.Min(540-initial.Bottom,p.Y+dy*12));}
+                        var proposed=initial;
+                        proposed.Offset(Math.Max(-initial.X,Math.Min(992-initial.Right,p.X+dx*16)),
+                                        Math.Max(-initial.Y,Math.Min(540-initial.Bottom,p.Y+dy*12)));
+                        bool occupied=designBounds.Any(pair=>pair.Key.Parent==b.Parent&&pair.Key!=b&&
+                            UserBounds(pair.Key,pair.Value).IntersectsWith(proposed));
+                        if(occupied){f.Text="Настройки страницы";list.Items[list.SelectedIndex]=b.Text+"   •   место занято";return;}
+                        p.X=proposed.X-initial.X;p.Y=proposed.Y-initial.Y;}
                     apply();refresh(i);
                 };
                 add("←",tools,()=>move(-1,0));add("→",tools,()=>move(1,0));
@@ -78,8 +86,8 @@ namespace HockeyOffice
                 }
                 add("Сбросить",tools,()=>{game.PageTools.RemoveAll(x=>x.Page==key);
                     if(match){game.CardsPercent=48;game.IceWidthPercent=60;game.BoardFirst=game.HideIceCards=game.HideTacticalBoard=false;}apply();refresh(0);});
-                add("Готово",tools,()=>f.Close());refresh(0);f.ShowDialog(owner);
-                Saves.Write(game,activeSave);
+                add("Готово",tools,()=>f.Close());refresh(0);f.FormClosed+=(s,e)=>{if(!closingDesks&&!IsDisposed&&(!match||key=="test"))Change(()=>"");};
+                if(match)f.Show(owner);else ShowDesk(f);
             }
         }
         void MatchPageSettings(Form f,FlowLayoutPanel actions,MatchIceView ice,SplitContainer split,string key,Timer timer,Action paint){
@@ -100,6 +108,7 @@ namespace HockeyOffice
             f.KeyPreview=true;f.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape){e.SuppressKeyPress=true;open();}};
             split.SplitterMoved+=(s,e)=>{if(split.Capture&&split.Width>0)game.IceWidthPercent=Math.Max(25,Math.Min(85,100-(100*split.SplitterDistance/split.Width)));};
             f.Shown+=(s,e)=>apply();f.ResizeEnd+=(s,e)=>apply();
+            f.SizeChanged+=(s,e)=>{if(f.Visible&&f.WindowState!=FormWindowState.Minimized)ice.Arrange();};
         }
     }
 }

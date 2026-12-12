@@ -18,6 +18,7 @@ try {
     if ($LASTEXITCODE) { throw 'Application compilation failed.' }
     $csv | Copy-Item -Destination $app -Force
     Copy-Item -LiteralPath 'KHL_2026-08-01_research.json' -Destination $app -Force
+    Copy-Item -LiteralPath 'Memes.jpg' -Destination $app -Force
     Copy-Item -LiteralPath 'Sound' -Destination $app -Recurse -Force
     Copy-Item -LiteralPath 'Portraits' -Destination $app -Recurse -Force
     foreach ($name in 'README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','changes','docs') {
@@ -44,7 +45,7 @@ try {
         $version = (Get-Content -Raw -Encoding UTF8 VERSION).Trim()
         if ($version -notmatch '^\d+\.\d+(\.\d+)?$') { throw 'Invalid VERSION.' }
         # Explicit inputs also keep local saves and old test files out of the distribution.
-        $ship = @('HockeyOffice.exe','Portraits','Sound','KHL_2026-08-01_research.json','README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','changes','docs') + $csv.Name
+        $ship = @('HockeyOffice.exe','Portraits','Memes.jpg','Sound','KHL_2026-08-01_research.json','README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','changes','docs') + $csv.Name
         $paths = $ship | ForEach-Object { Join-Path $app $_ }
         Compress-Archive -LiteralPath $paths -DestinationPath (Join-Path $out "HockeyOffice-Windows-$version.zip") -Force
     }

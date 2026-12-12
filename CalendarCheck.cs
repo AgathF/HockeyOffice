@@ -39,10 +39,17 @@ namespace HockeyOffice
                 Exception error=null;
                 var timer=new System.Windows.Forms.Timer{Interval=220};
                 timer.Tick+=(sender,args)=>{timer.Stop();
-                    var dialog=form.OwnedForms.Single();try{
+                    var dialog=form.Desks.Single();try{
                         var panels=Children(dialog).OfType<TabControl>().Single();
                         var schedule=panels.TabPages[0].Controls.OfType<ListView>().Single();
                         Expect(schedule.Items.Count==68,"club season schedule");
+                        var toggle=Children(dialog).OfType<Button>().Single(x=>x.Text=="По месяцам");
+                        toggle.PerformClick();Application.DoEvents();
+                        var month=Children(dialog).OfType<HockeyMonth>().Single();
+                        Preview032(dialog,"calendar");
+                        Expect(month.Visible&&!schedule.Visible&&month.Days==30,"September in calendar");
+                        month.MoveMonth(1);month.Refresh();Expect(month.Days==31,"October in calendar");
+                        toggle.PerformClick();Expect(schedule.Visible&&!month.Visible,"restore list");
                         var roster=Children(dialog).OfType<ComboBox>().Single(b=>b.Items.Contains("Выбор тренера"));roster.SelectedIndex=roster.Items.Count-1;
                         string selected=roster.Text;
                         baseline.NextStartingGoalie=baseline.Players.Single(p=>p.Team==0&&p.Name==selected).Id;
@@ -91,7 +98,7 @@ namespace HockeyOffice
                     }catch(Exception ex){error=ex;}finally{dialog.Close();}
                 };timer.Start();
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Календарь и таблица").PerformClick();
-                timer.Dispose();if(error!=null)throw error;
+                PumpDesk(form);timer.Dispose();if(error!=null)throw error;
                 // The ordinary office day button must update the same career as the calendar.
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
                 var next=Saves.Read(slot(0));Expect(next.Day==38&&next.Games.Count(g=>g.Stage==1)==Fixture.Regular.Count(x=>x.Day<=38),"next day through main office");

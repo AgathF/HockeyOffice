@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -195,21 +195,29 @@ namespace HockeyOffice
     {
         void OpenRoom(){
             var roster=game.Players.Where(p=>p.Team==game.Club).OrderBy(p=>p.Name).ToArray();if(roster.Length==0)return;
-            using(var f=new Form{Text="Отношения в команде",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(650,420),Font=Font}){
+            {
+                var f=new Form{Text="Отношения в команде",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(650,420),Font=Font};
                 var select=Choice(roster.Select(p=>p.Name).ToArray());select.Dock=DockStyle.Top;
+                var hint=new Label{Dock=DockStyle.Bottom,Height=88,Padding=new Padding(8),BackColor=Color.AliceBlue};
                 var report=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill};
                 Action paint=()=>report.Text=game.RoomReport(roster[select.SelectedIndex]);select.SelectedIndexChanged+=(s,e)=>paint();
-                var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=46};
-                var mentors=Choice(new[]{"Выбрать наставника"});mentors.Width=200;
+                var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=46,AutoScroll=true};
+                var mentors=Choice(new[]{"Выбрать наставника"});mentors.Width=235;
                 var assign=new Button{Text="Назначить",AutoSize=true};var stop=new Button{Text="Завершить пару",AutoSize=true};
                 Player[] options=null;
                 Action choices=()=>{game.PruneMentors();var p=roster[select.SelectedIndex];options=roster.Where(x=>game.CanMentor(x,p)).ToArray();
                     mentors.Items.Clear();mentors.Items.AddRange(options.Select(x=>x.Name).ToArray());if(options.Length>0)mentors.SelectedIndex=0;
-                    assign.Enabled=options.Length>0;stop.Enabled=game.Mentoring.Any(x=>x.Student==p.Id&&x.Club==game.Club);};
+                    assign.Enabled=mentors.Enabled=options.Length>0;stop.Enabled=game.Mentoring.Any(x=>x.Student==p.Id&&x.Club==game.Club);
+                    string reason=stop.Enabled?"Наставник уже назначен.":p.BirthYear==0?"Нет года рождения.":game.Date.Year-p.BirthYear>23?"Выберите игрока не старше 23 лет.":options.Length==0?"Нет свободных наставников старше минимум на 8 лет.":"Выберите наставника внизу и нажмите «Назначить».";
+                    if(options.Length==0){mentors.Items.Add("Нет доступных кандидатов");mentors.SelectedIndex=0;}
+                    hint.Text=reason+"\r\nУченик до 23 лет включительно. Наставник минимум на 8 лет старше. На совместной тренировке ученик получает от +4% к прогрессу, каждые 5 занятий укрепляют отношения.";
+                };
                 assign.Click+=(s,e)=>{var p=roster[select.SelectedIndex];var mentor=options[mentors.SelectedIndex];var result=Change(()=>game.LinkMentor(mentor,p));choices();paint();report.AppendText("\r\n"+result);};
                 stop.Click+=(s,e)=>{var id=roster[select.SelectedIndex].Id;Change(()=>{game.Mentoring.RemoveAll(x=>x.Student==id&&x.Club==game.Club);return "Пара завершена.";});choices();paint();};
                 select.SelectedIndexChanged+=(s,e)=>choices();bar.Controls.AddRange(new Control[]{mentors,assign,stop});
-                f.Controls.Add(report);f.Controls.Add(select);f.Controls.Add(bar);choices();paint();f.ShowDialog(this);
+                f.MinimumSize=new Size(570,410);f.Controls.Add(report);f.Controls.Add(hint);f.Controls.Add(select);f.Controls.Add(bar);choices();paint();ShowDesk(f,()=>{
+                    if(!roster.OrderBy(p=>p.Id).SequenceEqual(game.Players.Where(p=>p.Team==game.Club).OrderBy(p=>p.Id))){f.Close();return;}
+                    choices();paint();});
             }
         }
     }

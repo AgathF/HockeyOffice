@@ -107,7 +107,8 @@ namespace HockeyOffice
         }
         void OpenClubPlans()
         {
-            using(var dialog=new Form{Text="Составы и планы клубов",ClientSize=new Size(720,405),StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)}){
+            {
+                var dialog=new Form{Text="Составы и планы клубов",ClientSize=new Size(720,405),StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)};
                 var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Клуб",150);list.Columns.Add("Позиция",150);list.Columns.Add("В клубе",85);
                 list.Columns.Add("Мест в заявке",130);list.Columns.Add("Резерв",85);
@@ -122,7 +123,7 @@ namespace HockeyOffice
                 var balance=new TextBox{Dock=DockStyle.Top,Height=75,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=
                     string.Join("\r\n",Hockey.Teams.Select(t=>Hockey.Clubs[t]+"  ·  "+Hockey.Styles[game.SystemFor(t)]+"  ·  под потолком "+(950-game.Payroll(t))+" млн ₽").ToArray())};
                 var note=new Label{Dock=DockStyle.Bottom,Height=88,Padding=new Padding(8),Text="Директор ищет усиление на незакрытую позицию или игрока сильнее замыкающего заявку. Учитывает зарплату, совместимость и глубину резерва. «Северсталь» придаёт больше веса окладу. Конкретные предложения приходят во входящие."};
-                dialog.Controls.Add(list);dialog.Controls.Add(balance);dialog.Controls.Add(note);dialog.ShowDialog(this);
+                dialog.Controls.Add(list);dialog.Controls.Add(balance);dialog.Controls.Add(note);ShowDesk(dialog);
             }
         }
     }

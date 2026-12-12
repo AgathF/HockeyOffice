@@ -58,7 +58,7 @@ namespace HockeyOffice
         }
         static void CheckMedals(){
             var c=Career.New(0);var b=c.Accounts[0];
-            Expect(Career.Awards.Length==50&&Career.Awards.Select((a,i)=>int.Parse(a[0])==i+1).All(x=>x),"50 entries in order");
+            Expect(Career.Awards.Length==65&&Career.Awards.Select((a,i)=>int.Parse(a[0])==i+1).All(x=>x),"65 entries in order");
             foreach(var row in Career.Awards)using(var image=MedalArt.Puck(int.Parse(row[0]),row[3],true))Expect(image.Width==84,row[1]);
             var path=Path.GetTempFileName();
             try{

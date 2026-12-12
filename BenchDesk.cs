@@ -56,23 +56,25 @@ namespace HockeyOffice
         {
             if(!game.CanPlay(game.Club,Hockey.DefaultOpponent(game.Club))){MessageBox.Show(this,"Для заявки нужны здоровые вратарь и минимум два полевых у каждого клуба.");return;}
             var preview=game.CreateMatch(game.Club,new[]{game.Style,game.SystemFor(Hockey.DefaultOpponent(game.Club))},new Player[2],true,0);
-            using(var dlg=new Form{Text="Бригады клуба",ClientSize=new Size(795,490),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            {
+                var dlg=new Form{Text="Бригады клуба",ClientSize=new Size(795,490),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var box=new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=BenchReport.Text(preview,0)};
-                dlg.Controls.Add(box);box.Select(0,0);dlg.ShowDialog(this);
+                dlg.Controls.Add(box);box.Select(0,0);ShowDesk(dlg);
             }
         }
         void OpenPsychologist()
         {
             var roster=game.Players.Where(p=>p.Team==game.Club).OrderBy(p=>p.Morale).ThenBy(p=>p.Name).ToArray();
             if(roster.Length==0)return;
-            using(var dlg=new Form{Text="Индивидуальная встреча с психологом",ClientSize=new Size(510,170),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            {
+                var dlg=new Form{Text="Индивидуальная встреча с психологом",ClientSize=new Size(510,170),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var pick=Choice(roster.Select(p=>p.Name+"  ·  настроение "+p.Morale.ToString("F1")+"/100").ToArray());
                 pick.SetBounds(12,14,480,30);dlg.Controls.Add(pick);
                 var note=new Label{Text="Одна встреча за игровой день. Психолог помогает хоккеисту восстановить настроение до нейтральной отметки 50.",AutoSize=false};
                 note.SetBounds(12,54,480,64);dlg.Controls.Add(note);
                 var talk=new Button{Text="Провести встречу",AutoSize=true};talk.SetBounds(12,120,195,32);
                 talk.Click+=(s,e)=>{var p=roster[pick.SelectedIndex];note.Text=Change(()=>game.Session(p));pick.Items[pick.SelectedIndex]=p.Name+"  ·  настроение "+p.Morale.ToString("F1")+"/100";};
-                dlg.Controls.Add(talk);dlg.ShowDialog(this);
+                dlg.Controls.Add(talk);ShowDesk(dlg);
             }
         }
     }

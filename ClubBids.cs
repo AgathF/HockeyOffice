@@ -40,7 +40,8 @@ namespace HockeyOffice
     {
         void OpenClubBids(Player p){
             if(p==null||p.Team!=game.Club)return;
-            using(var f=new Form{Text=p.Name+" · оценки клубов",ClientSize=new Size(650,485),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            {
+                var f=new Form{Text=p.Name+" · оценки клубов",ClientSize=new Size(650,485),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Клуб",150);list.Columns.Add("Оценка, млн ₽",125);list.Columns.Add("Возможность перехода",270);
                 foreach(var bid in Hockey.Teams.Where(t=>t!=game.Club).Select(t=>game.BuyingPrice(p,t)).OrderByDescending(b=>b.Available).ThenByDescending(b=>b.Value))
@@ -54,7 +55,7 @@ namespace HockeyOffice
                 };
                 f.Controls.Add(list);f.Controls.Add(sell);
                 f.Controls.Add(new Label{Dock=DockStyle.Top,Height=58,Padding=new Padding(5),Text=game.MarketSummary(p)});
-                f.ShowDialog(this);
+                ShowDesk(f);
             }
         }
     }

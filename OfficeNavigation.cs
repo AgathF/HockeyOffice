@@ -70,7 +70,8 @@ namespace HockeyOffice
             if(players.SelectedItems.Count>0)players.SelectedItems[0].EnsureVisible();Defaults();Details();wage.Focus();
         }
         void OpenScoutMarket(){
-            using(var dlg=new Form{Text="Свободные скауты",ClientSize=new Size(700,340),Font=Font,StartPosition=FormStartPosition.CenterParent}){
+            {
+                var dlg=new Form{Text="Свободные скауты",ClientSize=new Size(700,340),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Скаут",225);list.Columns.Add("Дни",70);list.Columns.Add("Интервал оценки",145);list.Columns.Add("За 30 дней, млн ₽",165);
                 var sign=new Button{Dock=DockStyle.Bottom,Height=38,Text="Нанять на 30 дней"};
@@ -84,7 +85,7 @@ namespace HockeyOffice
                 list.SelectedIndexChanged+=(s,e)=>sign.Enabled=list.SelectedItems.Count>0 && game.Cash[game.Club]>=((ScoutProfile)list.SelectedItems[0].Tag).Price;
                 sign.Click+=(s,e)=>{if(list.SelectedItems.Count==0)return;var x=(ScoutProfile)list.SelectedItems[0].Tag;
                     note.Text=Change(()=>game.Hire(x));specialists.SelectedItem=x;fill();};
-                dlg.Controls.Add(list);dlg.Controls.Add(note);dlg.Controls.Add(sign);fill();dlg.Shown+=(s,e)=>{if(list.Items.Count>0 && list.SelectedItems.Count==0)list.Items[0].Selected=true;};dlg.ShowDialog(this);
+                dlg.Controls.Add(list);dlg.Controls.Add(note);dlg.Controls.Add(sign);fill();dlg.Shown+=(s,e)=>{if(list.Items.Count>0 && list.SelectedItems.Count==0)list.Items[0].Selected=true;};ShowDesk(dlg,fill);
             }
         }
         void RefreshEmployed(){
