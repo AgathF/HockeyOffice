@@ -6,9 +6,9 @@ namespace HockeyOffice
     public partial class Player {
         public int FoulRisk{get{return Math.Max(5,Math.Min(95,(int)(.64*(100-Discipline)+.28*FightTendency+.32*Health.Risk("foul"+Id))));}}
     }
-    public partial class MatchPlayer {public int FoulRisk,Temper;public double Wear;}
+    public partial class MatchPlayer {public bool Dismissed;public int FoulRisk,Temper;public double Wear;}
     public class PenaltyVisit {
-        public string Player,Reason;public int Side,Start,Released,Minutes=2;
+        public string Player,Reason;public int Side,Start,Released,Minutes=2,Misconduct;
         public int NextEnd{get{return Minutes==4&&Released==Start+240?Start+120:Released;}}
     }
     public partial class PeriodGame
@@ -27,7 +27,11 @@ namespace HockeyOffice
             "Задержка клюшки соперника • захват рукой","Нарушение численного состава • ошибка при смене",
             "Атака сзади • соперник не видел контакт","Атака в голову • опасный силовой приём",
             "Неспортивное поведение • спор с судьёй","Помеха вратарю • контакт в площади ворот",
-            "Удар концом клюшки • опасное движение","Колющее движение • опасная игра крюком"
+            "Удар концом клюшки • опасное движение","Колющее движение • опасная игра крюком",
+            "Драка • продолжение стычки после свистка","Подсечка • удар ногой сзади","Игра сломанной клюшкой • инвентарь не отброшен",
+            "Игра рукой • шайба зажата в ладони","Бросок клюшки • помеха сопернику","Удар головой • опасный контакт",
+            "Атака игрока без шайбы • запоздалый силовой приём","Нарушение процедуры вбрасывания • повторная ошибка",
+            "Умышленный сдвиг ворот • остановка атаки","Захват маски • опасная стычка","Удар ногой • опасный контакт"
         };
         double FoulChance(int t){
             var risk=Squad.Where(x=>!x.Goalie).Select(p=>p.FoulRisk+.12*p.Wear).DefaultIfEmpty(50).Average();
@@ -40,14 +44,19 @@ namespace HockeyOffice
             bool defending=Owner==1-side,boards=p.Y<4||p.Y>24,slot=Forward(side,p.X)>52;
             int heat=(p.Temper+20)/10+(time>3000?4:0);
             int[] weight={defending?30:14,defending?22:7,boards?22:12,Owner==side?16:10,11,heat,9,slot?11:5,
-                Forward(side,PuckX)<20?8:0,boards?7:0,1,2,2,4,3,boards?1:0,1,2,slot?6:0,1,1};
+                Forward(side,PuckX)<20?8:0,boards?7:0,1,2,2,4,3,boards?1:0,1,2,slot?6:0,1,1,
+                p.Temper>=60?2:0,1,1,1,1,1,2,Owner==-1?2:0,Forward(side,PuckX)<7?1:0,1,1};
+            // Low-frequency incidents share a small tail of the distribution.
+            if(rng.Next(5)!=0)for(int j=19;j<weight.Length;j++)weight[j]=0;
             int ticket=rng.Next(weight.Sum()),k=0;
             while((ticket-=weight[k])>=0)k++;
-            int minutes=(k==15||k==16||k>=19||(k==9&&rng.Next(5)==0))?5:k==6&&rng.Next(4)==0?4:2;
+            int minutes=(k==15||k==16||(k>=19&&k<=22)||k==26||k>=30||(k==9&&rng.Next(5)==0))?5:k==6&&rng.Next(4)==0?4:2;
+            int misconduct=minutes==5 && Squad.Count(x=>x.Side==side&&!x.Goalie&&!x.Dismissed)>6?20:0;
+            if(misconduct>0)p.Dismissed=true;
             InBox=p.Id;PenaltyEnd=time+60*minutes;
-            BoxVisits.Add(new PenaltyVisit{Player=p.Id,Side=side,Start=time,Released=PenaltyEnd,Minutes=minutes,Reason=Fouls[k]});
-            Penalties[side]++;p.Minutes+=minutes;Possession(-1);
-            Event(time,Club(side)+" · удаление "+(minutes==4?"2+2":minutes.ToString())+" мин · "+p.Name+" · "+Fouls[k]);
+            BoxVisits.Add(new PenaltyVisit{Player=p.Id,Side=side,Start=time,Released=PenaltyEnd,Minutes=minutes,Misconduct=misconduct,Reason=Fouls[k]});
+            Penalties[side]++;p.Minutes+=minutes+misconduct;Possession(-1);
+            Event(time,Club(side)+" · удаление "+(misconduct>0?"5+20 до конца матча":minutes==4?"2+2":minutes.ToString())+" мин · "+p.Name+" · "+Fouls[k]);
         }
         static string Occupant(PenaltyVisit[] visits,int i){return i<visits.Length?visits[i].Player:null;}
         internal void ReleasePenalty(int second,int side){

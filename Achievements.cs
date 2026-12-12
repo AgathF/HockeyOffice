@@ -11,7 +11,7 @@ namespace HockeyOffice
         public List<int> Earned=new List<int>();
         public List<string> Seeds=new List<string>(),Added=new List<string>();
         public int Since=-1,Won,Full,Season,LastGame=-1,Transfers;
-        public bool Razin;
+        public bool Razin,Rich,Faithful;
     }
     public partial class Career
     {
@@ -25,7 +25,7 @@ namespace HockeyOffice
             if(NotifyAward!=null)NotifyAward(id);
         }
         internal void ResetAwards(){
-            Badges=new TrophyBook{Key=Badges.Key,Since=Day,LastGame=Day,Season=SeasonYear,Razin=HeadName(Club).Contains("Разин")};
+            Badges=new TrophyBook{Key=Badges.Key,Since=Day,LastGame=Day,Season=SeasonYear,Razin=HeadName(Club).Contains("Разин"),Rich=Accounts[Club].Debt==0&&Money(Club)>=500*Million,Faithful=Accounts[Club].Loyalty>=85};
             TrackDevelopment();
         }
         internal void TrackDevelopment(){
@@ -41,8 +41,9 @@ namespace HockeyOffice
             if(Badges.Season!=SeasonYear){Badges.Season=SeasonYear;Badges.Won=Badges.Full=0;Badges.Added.Clear();}
             bool razin=Club==0 && HeadName(Club).Contains("Разин");
             if(razin&&!Badges.Razin)Unlock(30);Badges.Razin=razin;
-            if(Accounts[Club].Debt==0 && Money(Club)>=500*Million)Unlock(40);
-            if(Accounts[Club].Loyalty>=85)Unlock(45);
+            bool rich=Accounts[Club].Debt==0&&Money(Club)>=500*Million,faithful=Accounts[Club].Loyalty>=85;
+            if(rich&&!Badges.Rich)Unlock(40);Badges.Rich=rich;
+            if(faithful&&!Badges.Faithful)Unlock(45);Badges.Faithful=faithful;
         }
         internal void Acquisition(Player p,int mode){
             ArenaAudio.Effect("sign");TrackOffice();Unlock(mode);Badges.Transfers++;

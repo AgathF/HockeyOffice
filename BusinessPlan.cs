@@ -37,7 +37,10 @@ namespace HockeyOffice
         internal static readonly string[] LeasePlans={"Базовые условия","Меньше аренда, больше доля оператора","Выкуп части торговых прав"};
         internal void InitBusiness(){
             foreach(int i in Hockey.Teams){
-                var b=Accounts[i];if(b.Started)continue;
+                var b=Accounts[i];
+                if(b.Agreement>=0 && b.Guaranteed==0)
+                    b.Guaranteed=(42+ProfileFor(i).Media)*Million*new[]{100,45,36}[b.Agreement]/100;
+                if(b.Started)continue;
                 b.Started=true;b.LastDay=Day;
                 if(Day>=August(SeasonYear)+7)b.CampYear=SeasonYear;
                 if(Day>=August(SeasonYear)+24)b.PassYear=SeasonYear;
