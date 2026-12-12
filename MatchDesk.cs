@@ -108,21 +108,21 @@ namespace HockeyOffice
         void OpenClubPlans()
         {
             {
-                var dialog=new Form{Text="Составы и планы клубов",ClientSize=new Size(720,405),StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)};
+                var dialog=new Form{Text="Составы и планы клубов",ClientSize=new Size(920,505),StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)};
                 var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Клуб",150);list.Columns.Add("Позиция",150);list.Columns.Add("В клубе",85);
-                list.Columns.Add("Мест в заявке",130);list.Columns.Add("Резерв",85);
+                list.Columns.Add("Мест в заявке",130);list.Columns.Add("Резерв",85);list.Columns.Add("Скауты",92);list.Columns.Add("Финансы",98);
                 for(int team=0;team<Hockey.Clubs.Length;team++){
                     foreach(var position in new[]{"Нападающий","Защитник","Вратарь"}){
                         int target=position=="Нападающий"?12:position=="Защитник"?6:2;
                         int count=game.Players.Count(p=>p.Team==team && p.Position==position);
                         list.Items.Add(new ListViewItem(new[]{Hockey.Clubs[team],position,count.ToString(),target.ToString(),
-                            (count>=target?"+":"")+(count-target)}));
+                            (count>=target?"+":"")+(count-target),game.MarketScoutGrade(team,position),game.MarketDirectorGrade(team)}));
                     }
                 }
                 var balance=new TextBox{Dock=DockStyle.Top,Height=75,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=
                     string.Join("\r\n",Hockey.Teams.Select(t=>Hockey.Clubs[t]+"  ·  "+Hockey.Styles[game.SystemFor(t)]+"  ·  под потолком "+(950-game.Payroll(t))+" млн ₽").ToArray())};
-                var note=new Label{Dock=DockStyle.Bottom,Height=88,Padding=new Padding(8),Text="Директор ищет усиление на незакрытую позицию или игрока сильнее замыкающего заявку. Учитывает зарплату, совместимость и глубину резерва. «Северсталь» придаёт больше веса окладу. Конкретные предложения приходят во входящие."};
+                var note=new Label{Dock=DockStyle.Bottom,Height=88,Padding=new Padding(8),Text="Скауты оценивают кандидатов по позициям. Чем выше оценка отдела, тем точнее прогноз. Финансист определяет размер заявки и резерв под потолком зарплат. Оценки служб — игровые, до 100 баллов."};
                 dialog.Controls.Add(list);dialog.Controls.Add(balance);dialog.Controls.Add(note);ShowDesk(dialog);
             }
         }

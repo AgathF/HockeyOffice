@@ -38,7 +38,7 @@ namespace HockeyOffice
 
         public int EstimatedFit(Player player,int observer,int style)
         {
-            int span=observer==Club?SkillSpan(player):player.Team==observer?2:player.Known?8:16;
+            int span=observer==Club?SkillSpan(player):player.Team==observer?2:Math.Max(2,Math.Min(16,2+2*((100-ScoutConfidence(observer,player))/5)));
             return Hockey.Fit(player,style,v=>(Low(v,span)+High(v,span))/2);
         }
         double CoachScore(Player p,int club,int style)
@@ -127,7 +127,10 @@ namespace HockeyOffice
         {
             int depth=Players.Count(x=>x.Team==buyer && x.Position==p.Position);
             int places=p.Position=="Вратарь"?2:p.Position=="Защитник"?8:12;
-            return ContractValue(p,buyer)+CoachScore(p,buyer,ClubStyle(buyer))+MarketReputation(p)+6*Math.Max(0,1.0-depth/(double)places)-p.Wage*(buyer==0?.08:.18);
+            int wage=p.Team<0?RequestedWage(p,2,1):p.Wage;
+            double cost=.065+.0018*(FinanceSkill(buyer)-60);
+            return ContractValue(p,buyer)+CoachScore(p,buyer,ClubStyle(buyer))+MarketReputation(p)
+                +ScoutDeviation(p,buyer)+FutureValue(p,buyer)+6*Math.Max(0,1.0-depth/(double)places)-wage*cost;
         }
         bool BenefitsRoster(Player target,int buyer)
         {
@@ -145,13 +148,14 @@ namespace HockeyOffice
         double ContractValue(Player p,int buyer){
             double surplus=Math.Max(-20,Math.Min(20,MarketWage(p)-p.Wage));
             int term=Math.Min(4,Math.Max(1,p.Years));
-            return .09*term*surplus+Math.Min(4,.18*Commercial(p,buyer))
-                -.18*(term-1)*Math.Max(0,p.AgeIn(SeasonYear)-30)-Math.Min(4,Math.Max(0,p.ReturnDay-Day)/15.0);
+            double skill=(FinanceSkill(buyer)-60)/40.0;
+            double contract=p.Team<0?0:(.055+.06*skill)*term*surplus-(.09+.18*skill)*(term-1)*Math.Max(0,p.AgeIn(SeasonYear)-30);
+            return contract+Math.Min(4,.18*Commercial(p,buyer))-Math.Min(4,Math.Max(0,p.ReturnDay-Day)/15.0);
         }
         double TradeValue(Player p,int observer)
         {
             return .58*p.Overall+.42*EstimatedFit(p,observer,ClubStyle(observer))
-                +MarketReputation(p)-.025*p.Wage+ContractValue(p,observer);
+                +MarketReputation(p)-.025*p.Wage+ContractValue(p,observer)+ScoutDeviation(p,observer)+FutureValue(p,observer);
         }
         public List<Talk> SwapTalks=new List<Talk>();
         public string ProposeSwap(Player wanted,Player offered,int compensation)

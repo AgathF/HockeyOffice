@@ -18,7 +18,7 @@ namespace HockeyOffice
                 c.Style=i;c.RequestReinforcement();var message=c.Inbox.Last();var p=c.Players.Single(x=>x.Id==message.PlayerId);
                 Expect(message.Body.Contains(p.Name)&&message.Body.Contains("Нужен "+p.Position.ToLowerInvariant())&&(i!=3||p.Position=="Защитник")&&(i!=1||p.Position=="Нападающий"),"request matches candidate");
             }
-            var advisor=Career.Candidates.Last(x=>x.Role==5);c.SignStaff(advisor);
+            var advisor=Career.Candidates.Last(x=>x.Role==5&&x.Native<0);c.SignStaff(advisor);
             var fa=c.Players.First(x=>x.Team<0);
             Expect(c.BudgetOpinion(fa,2,1,0).Contains("Клубу 0 ₽"),"free agent has no compensation");
             var target=c.Players.Single(x=>x.Id=="lis");
@@ -81,7 +81,7 @@ namespace HockeyOffice
             string root=Path.Combine(Path.GetTempPath(),"office37-"+Guid.NewGuid());Directory.CreateDirectory(root);
             Func<int,string> slot=i=>Path.Combine(root,i+".xml");
             try{
-                var c=Career.New(0);c.Day=9;c.Advance();c.SignStaff(Career.Candidates.Last(x=>x.Role==5));
+                var c=Career.New(0);c.Day=9;c.Advance();c.SignStaff(Career.Candidates.Last(x=>x.Role==5&&x.Native<0));
                 var hurt=c.Players.Single(p=>p.Id=="plotnikov");
                 hurt.ReturnDay=c.Day+9;c.Injuries.Add(new Injury{PlayerId=hurt.Id,ReturnDay=hurt.ReturnDay,Day=c.Day,Description="Ушиб плеча"});
                 Saves.Write(c,slot(0));
@@ -94,6 +94,12 @@ namespace HockeyOffice
                     var row=roster.Items.Cast<ListViewItem>().First(x=>((Player)x.Tag).Id==hurt.Id);
                     Expect(row.SubItems[2].Text.Contains("9 дн.")&&row.SubItems[3].Text=="Ушиб плеча","injury and recovery");
                     Preview032(tabs.SelectedTab,"roster037");
+                    click("Динамика сезона");
+                    var progress=form.Desks.Single();
+                    var grid=Children(progress).OfType<DataGridView>().Single();
+                    Expect(grid.Rows.Count>15 && grid.Columns.Count==9,"season rows");
+                    grid.Sort(grid.Columns[6],System.ComponentModel.ListSortDirection.Descending);
+                    Application.DoEvents();Preview032(progress,"progress038");progress.Close();
                     tab(4);click("Обсудить кандидата");
                     var consult=form.Desks.Single();
                     Expect(Children(consult).OfType<LinkLabel>().Single().Links.Cast<LinkLabel.Link>().Any(l=>l.LinkData is Player),"candidate link");

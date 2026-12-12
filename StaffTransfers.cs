@@ -22,12 +22,13 @@ namespace HockeyOffice
                     role==0?16:4+(skill-75)/3,team==0||team==3?0:1);
                 if(role==0)specialist.Profile=Hockey.StartingStyle[team]==0?0:1;
                 specialist.Native=team;return specialist;
-            }))).Concat(OutsideMarket.Rows.Select(OutsideMarket.Candidate)).ToArray();
+            }))).Concat(OutsideMarket.Rows.Select(OutsideMarket.Candidate)).Concat(RecruitmentStaff.Directors()).ToArray();
         internal void PrepareStaffMarket()
         {
+            PrepareDirectors();
             int first=StaffMarketReady?Math.Max(4,StaffClubs):0;
             if(first>=Hockey.Clubs.Length)return;
-            foreach(var p in Candidates.Where(x=>x.Native>=first)){
+            foreach(var p in Candidates.Where(x=>x.Native>=first && x.Role!=5)){
                 if(!StaffDeals.Any(d=>d.Role==p.Role&&d.Club==p.Native))
                     StaffDeals.Add(new StaffContract{Name=p.Name,Role=p.Role,Club=p.Native,Previous=70,Until=Day+730});
             }

@@ -21,9 +21,7 @@ namespace HockeyOffice
             int burst=faced.Count(s=>s.Goal&&s.Second>=t-360);
             int side=starter.Side;
             double poor=starter.Against-expected;
-            double urgency=.54*poor+.29*(starter.Against-3)+.19*(deficit-2)
-                +(burst>=3?.46:0)+.014*(backup.KeeperRating-starter.KeeperRating)
-                +.004*(Flexibility[side]-75)-.00019*t;
+            double urgency=KeeperUrgency(side,poor,starter.Against,burst,backup.KeeperRating-starter.KeeperRating,deficit,t);
             // Do not change at 3-1 on three ordinary goals late in a close game.
             if(starter.Against==3 && (t>1550 || poor<1.85))return false;
             return urgency>1.29+.003*(Health.Risk(starter.Id)-50);
@@ -39,10 +37,11 @@ namespace HockeyOffice
             if(weak==null)return;
             var strong=lines.LastOrDefault(x=>x.Number>weak.Number);
             if(strong==null)return;
-            double patience=(time==1200?.97:.66)-.003*(Flexibility[side]-75)-.002*(BenchSkill[side]-75);
+            double patience=(time==1200?.97:.66)-.003*(Flexibility[side]-75)-.004*(Mastery(side)-75)
+                +(Systems[side]==2?-.08:Systems[side]==3?.08:0)+.004*ErrorAtBench(side,time/1200+1);
             if(weak.Result>-.29 || strong.Result-weak.Result<patience || time==1200&&Score[1-side]-Score[side]<2)return;
             // Keep the pivot of each trio in place. Swap one wing, leaving specialist units intact.
-            Func<MatchPlayer,double> impact=p=>.28*p.Shots+.52*p.Assists+.55*p.Goals+.015*p.AttackSkill-.08*p.Minutes;
+            Func<MatchPlayer,double> impact=p=>.28*p.Shots+.52*p.Assists+.55*p.Goals+.026*TacticalChoice(side,p)-.08*p.Minutes;
             var a=weak.Players.Where(p=>p.Order%3!=1).OrderBy(impact).First();
             var b=strong.Players.Where(p=>p.Order%3!=1).OrderByDescending(impact).First();
             int order=a.Order;a.Order=b.Order;b.Order=order;Regrouped[side]=time;
@@ -52,19 +51,21 @@ namespace HockeyOffice
             int deficit=Score[1-side]-Score[side];
             bool pulled=EmptyNet[side];
             // Allow time to establish possession before the observed median departure.
-            int threshold=20+(int)Benchmarks[deficit==1?"pull_1":"pull_2"]+(BenchProfile[side]==0?10:-5)+(Flexibility[side]-75)/2;
-            if(Stage>=2)threshold+=15;
+            int threshold=PullWindow(side,deficit);
             bool available=deficit>=1 && deficit<=2 && strength>=0 && active[side].Length==5 && time>=3600-threshold;
-            bool safe=Owner==side && Forward(side,PuckX)>=22 || Owner<0 && Forward(side,PuckX)>=39;
-            if(available && (pulled || safe || time>=3570 && Owner!=1-side)){
+            double zone=Forward(side,PuckX);
+            bool safe=Owner==side && zone>=(Systems[side]==2?18:Systems[side]==3?26:22)
+                || Owner<0 && zone>=39 && Mastery(side)<82;
+            if(available && (pulled || safe || time>=3570 && Owner!=1-side && zone>0)){
                 var extra=pool.Where(p=>!p.Dismissed&&!active[side].Contains(p))
-                    .OrderByDescending(p=>p.AttackSkill+.18*p.PowerSkill).FirstOrDefault();
+                    .OrderByDescending(p=>pulled && time%45!=0 && p.Id==ExtraId[side])
+                    .ThenByDescending(p=>TacticalChoice(side,p)).FirstOrDefault();
                 if(extra!=null){
                     active[side]=active[side].Concat(new[]{extra}).ToArray();
-                    EmptyNet[side]=true;ExtraSeconds[side]+=5;
+                    ExtraId[side]=extra.Id;EmptyNet[side]=true;ExtraSeconds[side]+=5;
                     if(!pulled){
                         if(PullAt[side]==0)PullAt[side]=time;
-                        Event(time,Club(side)+" · "+goalie.Name+" на скамейке, шестой полевой · "+extra.Name+" · "+Score[0]+":"+Score[1]);
+                        Event(time,Club(side)+" · "+goalie.Name+" на скамейке, шестой полевой · "+extra.Name+" · "+Hockey.Styles[Systems[side]]+" · "+Score[0]+":"+Score[1]);
                     }
                     return;
                 }
@@ -72,7 +73,7 @@ namespace HockeyOffice
             if(pulled)RestoreKeeper(side,time,goalie);
         }
         void RestoreKeeper(int side,int time,MatchPlayer keeper){
-            EmptyNet[side]=false;
+            EmptyNet[side]=false;ExtraId[side]=null;
             Event(time,Club(side)+" · "+keeper.Name+" возвращается в ворота");
         }
         void UpdateUnits(MatchPlayer[][] active,MatchPlayer[] current){

@@ -197,7 +197,7 @@ namespace HockeyOffice
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
-            c.PrepareAccounts();c.AccrueRoster();c.TrackOffice();
+            c.PrepareAccounts();c.AccrueRoster();c.TrackOffice();c.CaptureSeason();
             c.Log("Открыта предсезонная подготовка клубов.");
             c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
             return c;
@@ -553,7 +553,7 @@ namespace HockeyOffice
                     if(!career.MatchDays.Contains(day))career.MatchDays.Add(day);
                 foreach(var player in career.Players)player.PrepareDevelopment();
                 career.ImportLegacyReports();
-                career.GrantStarterScout();
+                career.GrantStarterScout();career.RestoreProgress();
                 // Older completed reports had no dated financial snapshot. Permit a new observation.
                 foreach(var r in career.Reports.Where(r=>r.ReadyDay>career.Day && r.StartedDay<0))
                     r.StartedDay=career.Day;

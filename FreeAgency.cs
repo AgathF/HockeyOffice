@@ -111,8 +111,14 @@ namespace HockeyOffice
             int slots=p.Position=="Вратарь"?2:p.Position=="Защитник"?6:12;
             int depth=Players.Count(x=>x.Team==buyer&&x.Position==p.Position&&x.ReturnDay<=Day);
             int room=950-Payroll(buyer),ask=RequestedWage(p,2,1);
-            int premium=(depth<slots?4:1)+(EstimatedFit(p,buyer,ClubStyle(buyer))>=84?2:0);
-            return ask+Math.Min(premium,Math.Max(0,(room-ask)/4));
+            double skill=(FinanceSkill(buyer)-60)/40.0;
+            double match=EstimatedFit(p,buyer,ClubStyle(buyer))+ScoutDeviation(p,buyer);
+            double need=depth<slots?4:1;
+            double competition=AgentOffers.Any(o=>o.PlayerId==p.Id&&o.Club!=buyer)?1.5:0;
+            double premium=need+competition+Math.Max(-2,Math.Min(4,(match-79)*.35))+(.09-.13*skill)*ask;
+            if(room<70)premium-=skill*ask*.04;
+            int extra=Math.Max(0,(int)Math.Round(premium));
+            return ask+Math.Min(extra,Math.Max(0,(room-ask)/3));
         }
         void SubmitComputerResponses()
         {

@@ -86,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.37"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.38"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -133,6 +133,7 @@ namespace HockeyOffice
                 ShowDesk(new ResearchBook(file));
             });
             ActionAt(squad,"Драфт новичков",520,12,215,(s,e)=>OpenDraft());
+            ActionAt(squad,"Динамика сезона",747,12,215,(s,e)=>OpenProgress());
             players.View=View.Details; players.FullRowSelect=true; players.MultiSelect=false; players.HideSelection=false;
             BuildMarket(market,tabs);
             ActionAt(coaches,"Раздевалка",351,25,172,(s,e)=>OpenRoom());
@@ -396,7 +397,7 @@ namespace HockeyOffice
                     string.Join("\r\n",Hockey.Styles.Select((s,i)=>s+"   · "+Hockey.StyleKeys(player.Position,i)+"   · совместимость "+game.VisibleFit(player,i)+"   · освоение "+game.FamiliarityText(player,i)+(i==game.Style?"   · текущая система":"")).ToArray())+
                     (player.Team==game.Club?"\r\n\r\n"+game.ObservationSummary(player)+
                         "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.":"")+
-                    "\r\n\r\nФинансовые условия\r\n"+(player.Team==game.Club?game.MarketSummary(player):game.ReportTerms(player));};updateProfile();
+                    "\r\n\r\nФинансовые условия\r\n"+(player.Team==game.Club?game.MarketSummary(player)+"\r\n\r\nДинамика сезона\r\n"+game.Progress(player).Detail(game):game.ReportTerms(player));};updateProfile();
                 var historyButton=new Button{Text="История и статистика",Dock=DockStyle.Bottom,Height=36};
                   historyButton.Click+=(s,e)=>OpenPlayerHistory(player);dialog.Controls.Add(body);dialog.Controls.Add(historyButton);
                   var attrs=new Button{Text="Характеристики",Dock=DockStyle.Bottom,Height=33};

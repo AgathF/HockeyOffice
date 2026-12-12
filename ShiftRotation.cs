@@ -9,7 +9,7 @@ namespace HockeyOffice
     {
         readonly MatchPlayer[][] groups;
         readonly MatchPlayer[][] power,kill;
-        readonly int team;
+        readonly int team,attackFrom,defendFrom;
         public readonly double AverageAttack,AverageDefence;
         string lastBox,lastSecondBox;int lastMissing;bool lastFourForwards;
         int lastShift=-1,lastStrength,lastLead;
@@ -17,9 +17,12 @@ namespace HockeyOffice
         public double Attack,Defence;
         public static MatchPlayer[] SpecialOrder(IEnumerable<MatchPlayer> pool,bool powerPlay)
         {return pool.OrderByDescending(p=>powerPlay?p.PowerSkill:p.KillSkill).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();}
-        public ShiftRotation(MatchPlayer[] skaters,int club)
+        public ShiftRotation(MatchPlayer[] skaters,int club,int style=0,int skill=0,int flex=75)
         {
             team=club;
+            int adjustment=skill<=0?0:Math.Max(-135,Math.Min(135,3*(skill-75)+2*(flex-75)));
+            attackFrom=3000-adjustment-(style==2?120:style==1?45:style==3?-60:0);
+            defendFrom=3000-adjustment-(style==3?135:style==2?-90:0);
             groups=new[]{skaters.Where(p=>!p.Defender).OrderBy(p=>p.Order).ToArray(),
                 skaters.Where(p=>p.Defender).OrderBy(p=>p.Order).ToArray()};
             power=groups.Select(group=>SpecialOrder(group,true)).ToArray();
@@ -41,7 +44,7 @@ namespace HockeyOffice
         public MatchPlayer[] OnIce(int time,int lead,int strength,string box,string secondBox=null,int missing=-1,bool fourForwards=false)
         {
             int shift=time/45;
-            int situation=time>=3000?Math.Sign(lead):0;
+            int situation=time>=(lead<0?attackFrom:defendFrom)?Math.Sign(lead):0;
             if(missing<0)missing=strength<0?1:0;
             if(fourForwards==lastFourForwards && secondBox==lastSecondBox && missing==lastMissing && shift==lastShift && situation==lastLead && strength==lastStrength && box==lastBox)return current;
             lastFourForwards=fourForwards;lastSecondBox=secondBox;lastMissing=missing;lastShift=shift;lastLead=situation;lastStrength=strength;lastBox=box;

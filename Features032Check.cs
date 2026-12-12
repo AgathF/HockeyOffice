@@ -20,7 +20,7 @@ namespace HockeyOffice
         static void Check032(){
             var c=Career.New(0);
             var fixture=c.Schedule(c.SeasonYear).First(f=>f.Home==0);
-            var advisor=Career.Candidates.Last(x=>x.Role==5);
+            var advisor=Career.Candidates.Last(x=>x.Role==5&&x.Native<0);
             int balance=c.Cash[0];c.SignStaff(advisor);
             Expect(c.Cash[0]==balance-advisor.Price&&c.AdvisorNote(fixture,1).Contains(advisor.Name),"advisor salary and advice");
             int[] prices;
@@ -113,9 +113,9 @@ namespace HockeyOffice
                     Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text.Contains("Рынок штаба")).PerformClick();
                     Application.DoEvents();
                     var market=office.Desks.Last();var people=Children(market).OfType<ListView>().Single();
-                    Expect(people.Items.Count==3,"select financial advisors directly");
+                    Expect(people.Items.Count==3+Hockey.Clubs.Length-1 && people.Items.Cast<ListViewItem>().All(r=>((StaffCandidate)r.Tag).Role==5),"advisors and transferable directors");
                     var criteria=Children(market).OfType<NumericUpDown>().ToArray();
-                    criteria[3].Value=6;Expect(people.Items.Count==2,"salary constraint");
+                    criteria[3].Value=6;Expect(people.Items.Count>=2&&people.Items.Cast<ListViewItem>().All(r=>((StaffCandidate)r.Tag).Price<=6),"salary constraint");
                     string candidate=people.Items[0].Text;
                     Children(market).OfType<TextBox>().Single(x=>!x.ReadOnly&&x.Parent is FlowLayoutPanel).Text=candidate;
                     Expect(people.Items.Count==1,"staff search");Preview032(market,"staff");

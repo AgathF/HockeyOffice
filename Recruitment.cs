@@ -21,8 +21,9 @@ namespace HockeyOffice
             int span=SkillSpan(p);
             double noise=(Health.Risk(HeadName(Club)+style+p.Id)-50)/35.0;
             double fit=EstimatedFit(p,Club,style);
-            return (.70-.35*quality)*p.Overall+(.30+.35*quality)*fit+noise*(1-quality)*span
-                -quality*.095*MarketWage(p)-Math.Max(0,p.ReturnDay-Day)*.20;
+            double staffing=(FinanceSkill(Club)-60)/40.0;
+            return ScoutDeviation(p,Club)+(.70-.35*quality)*p.Overall+(.30+.35*quality)*fit+noise*(1-quality)*span
+                -quality*(.075+.05*staffing)*MarketWage(p)-Math.Max(0,p.ReturnDay-Day)*.20;
         }
         internal void RequestReinforcement(){
             string pos=Style==3?"Защитник":Style==1?"Нападающий":
@@ -57,9 +58,11 @@ namespace HockeyOffice
             // Only published asks, visible scout ranges and current finances. Never read a reservation price.
             int salary=Quote(p,Club,false,years,role,t!=null&&t.PreviousYears==years&&t.PreviousRole==role?t.WageSteps:0).Ask;
             int fee=Quote(p,Club,true,years,role,t==null?0:t.FeeSteps).Ask;
-            double uncertainty=.04+(100-adviser.Skill)*.002+SkillSpan(p)*.004;
+            double uncertainty=.035+(100-adviser.Skill)*.002+SkillSpan(p)*.003+(100-ScoutConfidence(Club,p))*.0008;
             double adjustment=Math.Max(-.06,Math.Min(.04,(EstimatedFit(p,Club,Style)-80)*.004));
             int room=950-Payroll(Club)-bonus,available=Cash[Club]-bonus;
+            if(years>=3&&p.AgeIn(SeasonYear)>=31)adjustment-=.045*(adviser.Skill-60)/40.0;
+            adjustment-=.025*FinancialPressure(Club)*(adviser.Skill-60)/40.0;
             int low=Math.Max(1,(int)Math.Round(salary*(.77+adjustment-uncertainty*.5))-bonus/years);
             int high=Math.Max(low,(int)Math.Round(salary*(.77+adjustment+uncertainty*.5))-bonus/years);
             int offer=fee==0?0:Math.Max(1,(int)Math.Round(fee*(.74-uncertainty*.5)));
@@ -120,8 +123,8 @@ namespace HockeyOffice
                 var target=surplus.Where(p=>p.Team!=team && CanRegister(team,p) && !Inbox.Any(m=>m.OfferedId==p.Id && string.IsNullOrEmpty(m.Resolution)))
                     .Select(p=>new{P=p,Bid=BuyingPrice(p,team),Depth=roster[team].Count(x=>x.Position==p.Position)})
                     .Where(x=>x.Bid.Available && x.Depth<(x.P.Position=="Вратарь"?3:x.P.Position=="Защитник"?9:15)
-                        && x.Bid.Value>=Quote(x.P,team,true,2,1,1).Accept && Cash[team]-x.Bid.Value>=10)
-                    .OrderByDescending(x=>RecruitmentValue(x.P,team)-.09*x.Bid.Value-1.6*x.Depth+(x.P.Position=="Вратарь"?0:x.P.Position=="Защитник"?6:16))
+                        && x.Bid.Value>=Quote(x.P,team,true,2,1,1).Accept && Cash[team]-x.Bid.Value>=ProtectedFunds(team))
+                    .OrderByDescending(x=>RecruitmentValue(x.P,team)-(.055+.0015*(FinanceSkill(team)-60))*x.Bid.Value-1.6*x.Depth+(x.P.Position=="Вратарь"?0:x.P.Position=="Защитник"?6:16))
                     .FirstOrDefault();
                 if(target==null)continue;
                 var player=target.P;int seller=player.Team,fee=target.Bid.Value;

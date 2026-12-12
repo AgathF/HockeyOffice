@@ -60,7 +60,7 @@ namespace HockeyOffice
             if(PlayingOvertime){
                 Period=3;DecideResult(skaters,current,watchOvertime?seconds:int.MaxValue);return true;
             }
-            var bench=BenchVersion==0?null:new[]{new ShiftRotation(skaters[0],LiveModel?BenchProfile[0]:Home),new ShiftRotation(skaters[1],LiveModel?BenchProfile[1]:Visitors)};
+            var bench=BenchVersion==0?null:new[]{new ShiftRotation(skaters[0],LiveModel?BenchProfile[0]:Home,Systems[0],BenchSkill[0],Flexibility[0]),new ShiftRotation(skaters[1],LiveModel?BenchProfile[1]:Visitors,Systems[1],BenchSkill[1],Flexibility[1])};
             var active=new MatchPlayer[2][];
             int start=Period*1200;
             int from=LiveModel?Elapsed:start;

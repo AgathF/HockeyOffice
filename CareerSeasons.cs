@@ -75,6 +75,7 @@ namespace HockeyOffice
                 }
                 RenewRosters();
             }
+            CaptureSeason();
             Log("Началась предсезонка "+SeasonName(SeasonYear)+". Календарь доступен в матч-центре.");
         }
     }

@@ -62,6 +62,7 @@ namespace HockeyOffice
                 SetStaffValue(d.Role,d.Club,d.Previous);EndStaffContract(d);
                 Log(Hockey.Clubs[d.Club]+": контракт "+d.Name+" завершён. Обязанности принимает штатный специалист.");
             }
+            ReviewDirectors();
         }
     }
     partial class Office
@@ -115,7 +116,7 @@ namespace HockeyOffice
                     sign.Text=contract==null?"Заключить контракт на 365 дней":"Переговоры с клубом";
                     details.Text=p==null?"Выберите специалиста.":(p.Role==0?(p.Profile==0?"Атакующие сочетания и больше времени лидерам.":"Скорость, отбор и равномерная ротация."):"Подготовка по направлению «"+StaffCandidate.Roles[p.Role]+"», "+p.Skill+"/100.")+
                         "\r\nГодовой оклад "+p.Price+" млн ₽ списывается при подписании. Новый специалист занимает место действующего. Игровые кандидаты.";
-                    if(p!=null&&p.Role==5)details.Text="Финансовый советник • "+p.Skill+"/100. На рынке игроков оценит оклад и компенсацию. В «Экономика → Продажи» появится диапазон цен с обоснованием. Более опытный советник точнее учитывает форму, популярность соперника и спрос. Стоимость за год списывается при подписании.";
+                    if(p!=null&&p.Role==5)details.Text="Финансовый советник • "+p.Skill+"/100. На рынке игроков оценит оклад и компенсацию. В «Экономика → Продажи» появится диапазон цен с обоснованием. Повышает точность оценки цены сделки и учитывает риски долгих контрактов. У клуба ИИ влияет на ставки и резерв бюджета. Стоимость за год списывается при подписании.";
                     if(card!=null)details.Text=card.Groups+"\r\nОсновной стиль — "+Hockey.Styles[card.Preferred]+". Оклад "+p.Price+" млн ₽ за год.";
                     if(p!=null&&p.Role==0)details.Text+="\r\n"+string.Join(" · ",Hockey.Styles.Select((style,i)=>style+" "+p.StyleRating(i)))+
                         "\r\nГибкость "+(card!=null?card.Flex:p.Skill-5)+" · общение "+p.Skill+".";
@@ -123,6 +124,7 @@ namespace HockeyOffice
                 };
                 Action refresh=()=>{table.Items.Clear();foreach(var p in Career.Candidates){
                     var d=game.StaffDeals.FirstOrDefault(x=>x.Name==p.Name);
+                    if(p.Role==5&&p.Native==game.Club&&d==null)continue;
                     int rating=p.Role==0&&CoachCard.Find(p.Name)!=null?CoachCard.Find(p.Name).Overall:p.Skill;
                     int cost=p.Origin!=null&&d==null?game.RequestedStaffSalary(p):d!=null&&d.Salary>0?d.Salary:p.Price;
                     if(job.SelectedIndex>0&&p.Role!=job.SelectedIndex-1||!FoldName(p.Name).Contains(FoldName(search.Text.Trim()))||

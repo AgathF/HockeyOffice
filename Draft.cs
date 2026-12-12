@@ -36,7 +36,7 @@ namespace HockeyOffice
             if(p==null||Players.Any(x=>x.Id==id))return "Список изменился. Выберите новичка заново.";
             if(Payroll(Club)+p.Wage>950)return "Освободите 3 млн ₽ под потолком. Выбор сохранён за клубом.";
             p.Signed=true;p.ContractStartSeason=SeasonYear;p.ClubEntryDay=Day;p.LocationClub=Club;
-            p.PrepareDevelopment();MovePlayer(p,Club);Players.Add(p);PrepareStyles();
+            p.PrepareDevelopment();MovePlayer(p,Club);Players.Add(p);PrepareStyles();p.StartingMarketRating=p.Overall;p.StartingMarketWage=p.Wage;CaptureOpening(p,"С драфта");
             DraftYear=SeasonYear;DraftPick=p.Id;
             TrackDevelopment();
             if(p.Overall==draft.Min(x=>x.Overall))Unlock(75);
