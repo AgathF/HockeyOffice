@@ -54,7 +54,7 @@ namespace HockeyOffice
         }
         internal void PlayedForAwards(PeriodGame m){
             if(m.Stage<=0 || m.Period!=3 || m.Forfeit || (m.Home!=Club&&m.Visitors!=Club)||m.Day<=Badges.LastGame)return;
-            Badges.LastGame=m.Day;
+            Badges.LastGame=m.Day;MemeGame(m);
             int side=m.Home==Club?0:1,us=m.Score[side],them=m.Score[1-side];
             bool win=us>them;
             var squad=m.Squad.Where(s=>s.Side==side).ToArray();
@@ -78,6 +78,25 @@ namespace HockeyOffice
                 if(Badges.Full>0)Unlock(39);if(Badges.Full>=3)Unlock(43);
             }
         }
+        internal void MemeGame(PeriodGame m){
+            int s=m.Home==Club?0:1,o=1-s,a=m.Score[s],b=m.Score[o];
+            var players=m.Squad.Where(x=>x.Side==s).ToArray();
+            if(a>b){
+                if(players.Any(x=>x.Goals>=3&&x.Assists>=1))Unlock(51);
+                if(s==1&&a==1&&b==0)Unlock(53);
+                if(m.Stage>=2&&m.OvertimeSeconds>0&&Series.Any(x=>x.Stage==m.Stage&&x.Winners.Count==6&&(x.Home==Club||x.Away==Club)))Unlock(54);
+                if(players.Sum(x=>x.Shots)<=20&&m.Squad.Where(x=>x.Side==o).Sum(x=>x.Shots)>=35)Unlock(55);
+                if(m.PeriodStart[s]==0&&m.PeriodStart[o]==3)Unlock(56);
+                if(s==1&&(Club==0&&m.Home==20||Club==20&&m.Home==0))Unlock(60);
+                if(m.ShortGoals[s]>0&&m.PowerGoals[s]==0)Unlock(62);
+            }
+            if(a>=5&&b>=5)Unlock(52);
+            if(players.Any(x=>x.Goals>=4))Unlock(57);
+            if(b==0&&players.Any(x=>x.Goalie&&x.Saves>=35))Unlock(58);
+            if(m.BoxVisits.Any(x=>x.Side==s&&m.Serving(s,x.Start).Length>=2))Unlock(59);
+            if(m.Shootout&&a+b==1)Unlock(61);
+            if(s==0&&Derby(m.Home,m.Visitors)&&Accounts[Club].Journal.Any(x=>x.Day==m.Day&&x.Capacity>0&&x.Crowd==x.Capacity))Unlock(63);
+        }
         internal void CheckSeasonAwards(){
             var dates=Schedule(SeasonYear);
             if(Day==dates.Last().Day){
@@ -95,6 +114,7 @@ namespace HockeyOffice
                 if(series.Stage==4)Unlock(25);
                 if(series.Stage==5){
                     Unlock(26);
+                    if(SeasonMatches(SeasonYear).Count(x=>x.Stage>=2&&!x.Forfeit&&(x.Home==Club||x.Visitors==Club))>=24)Unlock(64);
                     var sets=Series.Where(s=>s.Home==Club||s.Away==Club).ToArray();
                     if(sets.Length==4&&sets.All(s=>s.Champion()==Club&&s.Winners.Count==4)&&
                         SeasonMatches(SeasonYear).Count(m=>m.Stage>=2&&!m.Forfeit&&(m.Home==Club||m.Visitors==Club))==16){
@@ -104,6 +124,7 @@ namespace HockeyOffice
             }
             if(Day==August(SeasonYear+1)-1 && Badges.Since<=August(SeasonYear)){
                 Reconcile(Club);
+                if(Series.Any(x=>x.Stage==5&&x.Champion()==Club)&&Accounts[Club].Debt==0&&Money(Club)>=300*Million)Unlock(65);
                 if(Accounts[Club].Journal.Where(x=>x.Day>=August(SeasonYear)).Sum(x=>x.Net-x.DebtFlow)>0)Unlock(44);
             }
         }
