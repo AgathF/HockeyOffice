@@ -22,7 +22,7 @@ namespace HockeyOffice
         ToolPosition Setting(string page,int slot){
             return game.PageTools.FirstOrDefault(x=>x.Page==page&&x.Slot==slot);
         }
-        Button[] PageButtons(TabPage tab){return tab.Controls.OfType<Button>().Where(b=>b!=decline).ToArray();}
+        Button[] PageButtons(TabPage tab){return tab.Controls.OfType<Button>().Where(b=>b!=decline&&b!=counter).ToArray();}
         void ApplyOfficeTools(){
             if(pages==null||game==null)return;
             foreach(TabPage page in pages.TabPages){

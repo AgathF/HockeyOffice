@@ -9,6 +9,7 @@ namespace HockeyOffice
         public int Second,Side,Zone;
         public double X,Y;
         public string Shooter,Keeper;
+        public bool Empty;
         public bool AfterPass,Frozen,Rebound,CrossIce;
         public double Chance;
         public bool Goal;
@@ -40,6 +41,14 @@ namespace HockeyOffice
             if(DetailedActions)afterPass=passResult==1;
             int roll=Spatial?0:rng.Next(100);
             int zone=Spatial?ShotArea(side):roll<point?0:roll<point+wing?1:roll<point+wing+slot?2:3;
+            if(EmptyNet[1-side]){
+                double target=Limit(.81-.013*Length(Forward(side,57)-PuckX,14-PuckY)+.003*(shooter.Release-78),.22,.92);
+                location=" · "+Zones[zone];
+                // A miss goes wide, never a save or a shot on target against a goalie.
+                if(rng.NextDouble()>=target)return false;
+                ShotLog.Add(new LocatedShot{Second=time,Side=side,Zone=zone,X=PuckX,Y=PuckY,Shooter=shooter.Id,Empty=true,Chance=target,Goal=true,AfterPass=afterPass});
+                return true;
+            }
             double skill=zone==0?.8*shooter.Release+.2*shooter.PuckControl:
                 zone==1?.7*shooter.Release+.3*shooter.Skating:
                 zone==2?.65*shooter.Release+.35*shooter.PuckControl:.4*shooter.Release+.35*shooter.Strength+.25*shooter.PuckControl;
@@ -72,7 +81,7 @@ namespace HockeyOffice
             foreach(var line in LocationReport())yield return line;
             var names=Squad.ToDictionary(p=>p.Id,p=>p.Name);
             foreach(var shot in ShotLog)
-                yield return MatchPlayer.Clock(shot.Second)+"  "+names[shot.Shooter]+" → "+names[shot.Keeper]+" · "+Zones[shot.Zone]+(Spatial?" ("+shot.X.ToString("F1")+"; "+shot.Y.ToString("F1")+" м)":"")+
+                yield return MatchPlayer.Clock(shot.Second)+"  "+names[shot.Shooter]+" → "+(shot.Empty?"пустые ворота":names[shot.Keeper])+" · "+Zones[shot.Zone]+(Spatial?" ("+shot.X.ToString("F1")+"; "+shot.Y.ToString("F1")+" м)":"")+
                     (shot.CrossIce?" · после поперечной передачи":shot.AfterPass?" · после передачи":shot.Rebound?" · добивание":"")+" · "+shot.Chance.ToString("P1")+" · "+(shot.Goal?"гол":shot.Frozen?"сейв, шайба зафиксирована":"сейв");
         }
         internal IEnumerable<string> LocationReport()
@@ -89,8 +98,3 @@ namespace HockeyOffice
         }
     }
 }
-
-
-
-
-

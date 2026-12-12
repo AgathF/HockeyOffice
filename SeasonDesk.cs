@@ -28,7 +28,7 @@ namespace HockeyOffice
                 var prizeNote=new Label{Dock=DockStyle.Top,Height=40};honours.Controls.Add(prizeNote);
                 var impacts=grid(coaches,new[]{"Тренер","Минуты","Δ xG за 60"});impacts.Columns[0].Width=235;impacts.Columns[1].Width=110;impacts.Columns[2].Width=130;
                 coaches.Controls.Add(new Label{Dock=DockStyle.Top,Height=48,Text="Разница xG с другими тренерами в сходных сменах: сила пятёрок, зона, большинство, счёт и домашний лёд. Малые выборки приближены к нулю. Общий эффект тренера и команды."});
-                var schedule=grid(calendar,new[]{"Дата","Хозяева","Гости","Счёт","Стадия"});
+                var schedule=grid(calendar,new[]{"Дата","Хозяева","Гости","Счёт","Стадия","Результат"});schedule.Columns[5].Width=112;
                 var month=new HockeyMonth(game){Visible=false,Dock=DockStyle.Fill};
                 calendar.Controls.Add(month);
                 var toggle=new Button{AutoSize=true};
@@ -37,7 +37,7 @@ namespace HockeyOffice
                 var picker=new DateTimePicker{Format=DateTimePickerFormat.Short,Width=113,Value=next==null?game.Date.AddDays(1):Fixture.Start.AddDays(next.Day)};
                 var skip=new Button{Text="Симулировать до даты",AutoSize=true};
                 travel.Controls.Add(toggle);travel.Controls.Add(picker);travel.Controls.Add(skip);
-                travel.Controls.Add(new Label{AutoSize=true,Margin=new Padding(6,7,0,0),Text="Двойной щелчок по дате открывает список игр."});
+                travel.Controls.Add(new Label{AutoSize=true,Margin=new Padding(6,7,0,0),Text="Симуляция остановится до матчей выбранного дня."});
                 calendar.Controls.Add(travel);
                 var ranking=new LeagueStandings();table.Controls.Add(ranking);
                 var series=grid(cup,new[]{"Стадия","Хозяева","Гости","Серия"});
@@ -75,7 +75,7 @@ namespace HockeyOffice
                     goalie.Items.Clear();goalie.Items.Add("Выбор тренера");
                     foreach(var keeper in keepers)goalie.Items.Add(keeper.Name+(keeper.ReturnDay>game.Day?" · травма":""));
                     goalie.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;updatingGoalies=false;
-                    date.Text=game.DateOf(game.Day);int filter=clubFilter.SelectedIndex-1;
+                    advance.Text=game.PendingFixtures?"Играть сегодня":"Следующий день";date.Text=game.DateOf(game.Day);int filter=clubFilter.SelectedIndex-1;
                     var seasonEnd=new DateTime(game.SeasonYear+2,7,31);
                     skip.Enabled=picker.Enabled=game.Date<seasonEnd;
                     if(skip.Enabled){picker.MaxDate=seasonEnd;picker.MinDate=game.Date.AddDays(1);}
@@ -90,8 +90,18 @@ namespace HockeyOffice
                     foreach(var x in fixtures.Where(v=>filter<0||v[1]==filter||v[2]==filter).OrderBy(v=>v[0])){
                         PeriodGame m;played.TryGetValue(x[0]+"|"+x[1]+"|"+x[2],out m);
                         string score=m==null?"—":m.Score[0]+":"+m.Score[1]+(m.Forfeit?" тех.":m.Shootout?" Б":m.OvertimeSeconds>0?" ОТ":"");
-                        var row=new ListViewItem(new[]{game.DateOf(x[0]),Hockey.Clubs[x[1]],Hockey.Clubs[x[2]],score,Career.StageName(x[3])});
-                        row.Tag=m;row.Name=x[0].ToString();schedule.Items.Add(row);if(m!=null)row.ForeColor=Color.MidnightBlue;if(near==null&&x[0]>=game.Day)near=row;
+                        var row=new ListViewItem(new[]{game.DateOf(x[0]),Hockey.Clubs[x[1]],Hockey.Clubs[x[2]],score,Career.StageName(x[3]),""});
+                        row.Tag=m;row.Name=x[0].ToString();schedule.Items.Add(row);if(m!=null){
+                            int club=filter<0?game.Club:filter;
+                            if((m.Home==club||m.Visitors==club)&&m.Score[0]!=m.Score[1]){
+                                bool won=(m.Home==club)==(m.Score[0]>m.Score[1]);
+                                row.ForeColor=won?Color.DarkGreen:Color.DarkRed;
+                                row.BackColor=won?Color.Honeydew:Color.MistyRose;
+                                row.SubItems[5].Text=won?"Победа":"Поражение";
+                                row.UseItemStyleForSubItems=false;
+                                foreach(ListViewItem.ListViewSubItem cell in row.SubItems){cell.ForeColor=row.ForeColor;cell.BackColor=row.BackColor;}
+                            }
+                        }if(near==null&&x[0]>=game.Day)near=row;
                     }
                     schedule.EndUpdate();if(near!=null)schedule.TopItem=near;
                     ranking.ShowRows(game.Standings(shownYear));

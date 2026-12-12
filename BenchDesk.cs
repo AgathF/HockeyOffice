@@ -46,7 +46,7 @@ namespace HockeyOffice
             string policy=ClubStaff.Approach(game.HeadProfile(game.Club))+" В последние 10 минут распределение смен зависит от счёта.";
             if(p!=null){
                 policy+="\r\n\r\n"+p.Name+" · "+lines.SelectedItems[0].SubItems[4].Text;
-                if(p.Position=="Вратарь")policy+=". После 40 минут накануне тренер чаще выбирает сменщика.";
+                if(p.Position=="Вратарь")policy+=". Учитываются три матча, качество бросков и вчерашняя нагрузка. Вклад формы "+game.RecentSelection(p,game.Club).ToString("+0.0;-0.0;0")+".";
                 else policy+=". Настроение "+p.Morale.ToString("F0")+"/100. Вклад трёх предыдущих матчей в оценку выбора: "+
                     game.RecentSelection(p,game.Club).ToString("+0.0;-0.0;0")+".";
             }
@@ -58,8 +58,8 @@ namespace HockeyOffice
             var preview=game.CreateMatch(game.Club,new[]{game.Style,game.SystemFor(Hockey.DefaultOpponent(game.Club))},new[]{game.ClubSelection().Keepers.FirstOrDefault(),null},true,0);
             {
                 var dlg=new Form{Text="Бригады клуба",ClientSize=new Size(795,490),Font=Font,StartPosition=FormStartPosition.CenterParent};
-                var box=new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=BenchReport.Text(preview,0)};
-                dlg.Controls.Add(box);box.Select(0,0);ShowDesk(dlg);
+                var box=new LinkLabel();PlaceLinkedText(dlg,box,8,8,775,470);
+                box.Parent.Dock=DockStyle.Fill;SetLinkedText(box,BenchReport.Text(preview,0));ShowDesk(dlg);
             }
         }
         void OpenPsychologist()

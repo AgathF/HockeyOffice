@@ -20,7 +20,7 @@ namespace HockeyOffice
         }
         internal bool MeetsStyle(Player p,int system,int minimum){
             int span=SkillSpan(p);
-            return Hockey.Fit(p.Position,system,p.Attributes.Select(v=>Low(v,span)).ToArray())>=minimum;
+            return Hockey.Fit(p,system,v=>Low(v,span))>=minimum;
         }
     }
 
@@ -81,8 +81,9 @@ namespace HockeyOffice
             maxSkill.ValueChanged+=(s,e)=>{if(maxSkill.Value<minSkill.Value)minSkill.Value=maxSkill.Value;ApplyMarket();};
             Place(market,players,12,70,562,358);Place(market,filterSummary,12,432,562,41);
             interest=ActionAt(market,"В список интересов",12,479,170,(s,e)=>Mark(Selected));
-            ActionAt(market,"Выбрать скаута",190,479,152,(s,e)=>OpenScouts(tabs,Selected));
-            var more=ActionAt(market,"Действия ▾",351,479,144,(s,e)=>{});
+            ActionAt(market,"Выбрать скаута",186,479,134,(s,e)=>OpenScouts(tabs,Selected));
+            var more=ActionAt(market,"Действия ▾",324,479,100,(s,e)=>{});
+            ActionAt(market,"Совет финансиста",428,479,146,(s,e)=>FinancialOpinion());
             var menu=new ContextMenuStrip();
             menu.Items.Add("Карточка игрока",null,(s,e)=>OpenProfile(Selected));
             menu.Items.Add("Совет тренера",null,(s,e)=>{if(Selected!=null)reply.Text=game.CoachOpinion(Selected);});

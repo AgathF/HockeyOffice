@@ -39,7 +39,7 @@ namespace HockeyOffice
         public int EstimatedFit(Player player,int observer,int style)
         {
             int span=observer==Club?SkillSpan(player):player.Team==observer?2:player.Known?8:16;
-            return Hockey.Fit(player.Position,style,player.Attributes.Select(v=>(Low(v,span)+High(v,span))/2).ToArray());
+            return Hockey.Fit(player,style,v=>(Low(v,span)+High(v,span))/2);
         }
         double CoachScore(Player p,int club,int style)
         {return .55*p.Overall+.35*EstimatedFit(p,club,style)+.10*(p.Team==club?p.Familiarity[style]:EstimatedFit(p,club,style));}
@@ -137,7 +137,7 @@ namespace HockeyOffice
         }
         bool CanSwap(Player incoming,Player outgoing)
         {
-            return incoming!=null && outgoing!=null && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
+            return incoming!=null && outgoing!=null && !incoming.Retired && !outgoing.Retired && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
                 CanRegister(Club,incoming,outgoing) && CanRegister(incoming.Team,outgoing,incoming) &&
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
                 Payroll(Club)+CapCharge(incoming)-CapCharge(outgoing)<=950 && Payroll(incoming.Team)+CapCharge(outgoing)-CapCharge(incoming)<=950;
@@ -150,14 +150,14 @@ namespace HockeyOffice
         }
         double TradeValue(Player p,int observer)
         {
-            return .70*p.Overall+.30*Hockey.Fit(p.Position,ClubStyle(observer),p.Attributes)
+            return .58*p.Overall+.42*EstimatedFit(p,observer,ClubStyle(observer))
                 +MarketReputation(p)-.025*p.Wage+ContractValue(p,observer);
         }
         public List<Talk> SwapTalks=new List<Talk>();
         public string ProposeSwap(Player wanted,Player offered,int compensation)
         {
             int seller=wanted==null?-1:wanted.Team;
-            if(wanted!=null && offered!=null && (!CanRegister(Club,wanted,offered)||!CanRegister(seller,offered,wanted)))
+            if(seller>=0 && offered!=null && (!CanRegister(Club,wanted,offered)||!CanRegister(seller,offered,wanted)))
                 return "Обмен невозможен. Один из клубов превысит лимит вратарей-легионеров.";
             if(!CanSwap(wanted,offered))return "Проверьте клубы игроков и остаток под потолком у обеих сторон.";
             if(compensation<0 || compensation>Cash[Club])return "Компенсация превышает доступные средства.";
@@ -168,12 +168,13 @@ namespace HockeyOffice
             if(wanted.Position!=offered.Position)required+=ReplacementPremium(wanted);
             string key=wanted.Id+"/"+offered.Id;
             var talk=SwapTalks.FirstOrDefault(x=>x.PlayerId==key);
-            if(talk!=null&&talk.BlockedUntil>Day)return talk.LastReply;
+            if(talk!=null&&talk.Seller==seller&&talk.BlockedUntil>Day)return "Обсуждение этой пары приостановлено до "+DateOf(talk.BlockedUntil)+".";
             if(talk!=null&&talk.BlockedUntil>0){SwapTalks.Remove(talk);talk=null;}
-            if(talk==null){talk=new Talk{PlayerId=key};SwapTalks.Add(talk);}
+            if(talk!=null && talk.Seller!=seller){SwapTalks.Remove(talk);talk=null;}
+            if(talk==null){talk=new Talk{PlayerId=key,Seller=seller};SwapTalks.Add(talk);}
             if(talk.Round>0 && compensation>talk.PreviousFee)talk.FeeSteps++;
             talk.PreviousFee=compensation;talk.Round++;
-            var price=PriceBand(required,key,Club,true,talk.FeeSteps);
+            var price=SwapQuote(wanted,offered,required,talk.FeeSteps);
             if(compensation<price.Accept){
                 talk.LastReply="Клуб предлагает обсудить доплату "+price.Ask+" млн ₽ или другого игрока взамен.";
                 if(talk.Round>=3){talk.BlockedUntil=Day+5;talk.LastReply+=" К этому варианту клуб вернётся "+DateOf(talk.BlockedUntil)+".";}
@@ -187,8 +188,10 @@ namespace HockeyOffice
         {
             foreach(var m in Inbox.Where(x=>x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) && Day>x.Day+5))
                 m.Resolution="Срок предложения истёк";
-            foreach(int buyer in Hockey.Teams.Where(t=>t!=Club))
-            if(Day%14==10){
+            ComputerTransfers();
+            if(Day%14!=10)return;
+            int invitations=0;
+            foreach(int buyer in Hockey.Teams.Where(t=>t!=Club).OrderBy(t=>(t+Hockey.Clubs.Length-1-(Day/14)%Hockey.Clubs.Length)%Hockey.Clubs.Length)){
                 var candidates=Players.Where(p=>p.Team==Club || p.Team==buyer).ToArray();
                 var own=candidates.ToDictionary(p=>p,p=>TradeValue(p,buyer));
                 var other=candidates.ToDictionary(p=>p,p=>TradeValue(p,Club));
@@ -196,7 +199,8 @@ namespace HockeyOffice
                            from give in candidates where give.Team==buyer && give.Position==wanted.Position
                            let gain=own[wanted]-own[give]
                            let partnerGain=other[give]-other[wanted]
-                           where gain>0 && partnerGain>=-2 && CanSwap(give,wanted)
+                           where gain>0 && partnerGain>=-2 && give.ReturnDay<=Day && wanted.ReturnDay<=Day && CanSwap(give,wanted)
+                              && !Inbox.Any(x=>x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) && x.PlayerId==wanted.Id)
                               && !Inbox.Any(x=>x.Subject=="Предложение обмена" && x.PlayerId==wanted.Id && x.OfferedId==give.Id && Day-x.Day<30)
                            orderby gain+Math.Min(0,partnerGain) descending select new{wanted,give};
                 var offer=offers.FirstOrDefault();
@@ -204,6 +208,7 @@ namespace HockeyOffice
                     Receive(Hockey.Clubs[buyer],"Предложение обмена","Предлагаем "+offer.give.Name+" ("+offer.give.Wage+" млн ₽/год) в обмен на "+offer.wanted.Name+
                         " ("+offer.wanted.Wage+" млн ₽/год). Оклады сохраняются. Ответ ждём до "+DateOf(Day+5)+".",Day);
                     Inbox.Last().PlayerId=offer.wanted.Id;Inbox.Last().OfferedId=offer.give.Id;
+                    if(++invitations==3)break;
                 }
             }
 
@@ -223,7 +228,7 @@ namespace HockeyOffice
                 p.ReviewFrom=Day;p.RoleReview=null;
             }
             Talks.RemoveAll(t=>t.PlayerId==get.Id || t.PlayerId==give.Id);
-            Log("Обмен: "+get.Name+" переходит в "+Hockey.Clubs[Club]+", "+give.Name+" — в "+Hockey.Clubs[seller]+". Доплата "+compensation+" млн ₽.");
+            Log("Обмен: "+get.Name+" переходит в "+Hockey.Clubs[Club]+", "+give.Name+" — в "+Hockey.Clubs[seller]+"."+(compensation==0?" Без доплаты.":" Доплачивает "+Hockey.Clubs[compensation>0?Club:seller]+" · "+Math.Abs(compensation)+" млн ₽."));
         }
         public string SkillOutlook(Player p,int index,bool peak)
         {

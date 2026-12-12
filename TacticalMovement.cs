@@ -115,6 +115,9 @@ namespace HockeyOffice
                 if(FrameValue(frame,12+i*3)!=EmptySlot)home++;
                 if(FrameValue(frame,30+i*3)!=EmptySlot)away++;
             }
+            int h=FrameValue(frame,27),a=FrameValue(frame,45);
+            bool extraHome=h!=EmptySlot&&!Squad[h].Goalie,extraAway=a!=EmptySlot&&!Squad[a].Goalie;
+            if(extraHome||extraAway)return (home+(extraHome?1:0))+" на "+(away+(extraAway?1:0))+" · пустые ворота · "+Club(extraHome?0:1);
             if(home==away)return home+" на "+away+" · "+Hockey.Styles[Systems[0]]+" / "+Hockey.Styles[Systems[1]];
             int power=home>away?0:1,kill=1-power;
             double depth=Forward(power,FrameValue(frame,0)/4.0);

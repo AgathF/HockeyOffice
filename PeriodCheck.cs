@@ -23,8 +23,8 @@ namespace HockeyOffice
                 for(int side=0;side<2;side++){
                     var own=game.Squad.Where(p=>p.Side==side).ToArray();
                     var other=game.Squad.Where(p=>p.Side!=side).ToArray();
-                    Expect(own.Sum(p=>p.Goals)==game.Score[side]-(game.Shootout&&game.MatchPoints[side]==2?1:0)&&other.Sum(p=>p.Against)==own.Sum(p=>p.Goals),"goal attribution");
-                    Expect(own.Sum(p=>p.Shots)==other.Sum(p=>p.Saves+p.Against),"shots accounted");
+                    Expect(own.Sum(p=>p.Goals)==game.Score[side]-(game.Shootout&&game.MatchPoints[side]==2?1:0)&&other.Sum(p=>p.Against)+game.EmptyNetGoals[side]==own.Sum(p=>p.Goals),"goal attribution");
+                    Expect(own.Sum(p=>p.Shots)==other.Sum(p=>p.Saves+p.Against)+game.EmptyNetGoals[side],"shots accounted");
                     Expect(own.Sum(p=>p.Minutes)==game.BoxVisits.Where(v=>v.Side==side).Sum(v=>v.Minutes+v.Misconduct),"penalty minutes");
                 }
             }finally{if(File.Exists(path))File.Delete(path);}

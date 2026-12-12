@@ -31,11 +31,13 @@ namespace HockeyOffice
                         if(m.FrameValue(frame,12+(6*side+j)*3)!=PeriodGame.EmptySlot)own++;
                         if(m.FrameValue(frame,12+(6*(1-side)+j)*3)!=PeriodGame.EmptySlot)opp++;
                     }
-                    seconds+=5*own;if(own>opp)powerTime+=5*own;if(own<opp)killTime+=5*own;
+                    int sixth=m.FrameValue(frame,27+18*side);
+                    int extra=sixth!=PeriodGame.EmptySlot&&!m.Squad[sixth].Goalie?1:0;
+                    seconds+=5*(own+extra);if(own>opp)powerTime+=5*(own+extra);if(own<opp)killTime+=5*own;
                 }
                 Expect(sk.Sum(p=>p.IceSeconds)==seconds,"skater time through regulation and overtime");
                 Expect(sk.Sum(p=>p.KillSeconds)==killTime && sk.Sum(p=>p.PowerSeconds)==powerTime,"special teams time conserved");
-                Expect(m.Squad.Where(p=>p.Goalie&&p.Side==side).Sum(p=>p.IceSeconds)==m.ClockSeconds,"goalies share all played time");
+                Expect(m.Squad.Where(p=>p.Goalie&&p.Side==side).Sum(p=>p.IceSeconds)+m.ExtraSeconds[side]==m.ClockSeconds,"goalies share all played time");
                 Expect(sk.Where(p=>p.Played).All(p=>p.IceSeconds>0),"no bench appearance");
             }
             Expect(c.Players.Any(p=>p.Morale!=50),"match changes individual mood");
@@ -102,5 +104,3 @@ namespace HockeyOffice
         }
     }
 }
-
-

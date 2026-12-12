@@ -20,6 +20,7 @@ namespace HockeyOffice
         }
         internal string EventBeforeDay()
         {
+            if(PendingFixtures)return "На сегодня назначены матчи. Нажмите «Играть сегодня».";
             var match=NextClubGame();
             if(match!=null && match.Day==Day+1)return "Завтра "+Hockey.Clubs[match.Home]+" — "+Hockey.Clubs[match.Away]+". «Следующий день» открывает матч.";
             var offer=Decisions().FirstOrDefault(m=>(m.Subject=="Предложение обмена" && Day>=m.Day+4) || m.Subject=="Конкуренция за игрока");
@@ -60,6 +61,7 @@ namespace HockeyOffice
         }
         void RefreshAgenda()
         {
+            advanceDay.Text=game.PendingFixtures?"Играть сегодня":"Следующий день";
             var f=game.NextClubGame();
             nextFixture.Text=f==null?"Следующий матч клуба пока не назначен":
                 game.DateOf(f.Day)+"   "+Hockey.Clubs[f.Home]+" — "+Hockey.Clubs[f.Away];
@@ -73,7 +75,7 @@ namespace HockeyOffice
             Change(()=>"");
             FinishBusyDesk();
         }
-        // A selected date includes its fixtures. Only event mode interrupts for decisions.
+        // Stop before playing the selected date, including its playoff series.
         async void RunCalendar(IWin32Window owner,int? target)
         {
             int end=target??Career.August(game.SeasonYear+1)+65;
@@ -89,8 +91,8 @@ namespace HockeyOffice
                 Action paint=()=>{bar.Value=game.Day;status.Text=game.DateOf(game.Day)+"   ·   "+Hockey.Clubs[game.Club]+"\r\n"+(reason??"Лига играет. Действуют текущие настройки клуба.");};
                 done.Click+=(s,e)=>f.Close();
                 timer.Tick+=(s,e)=>{
-                    if(target.HasValue)game.Advance();else reason=game.AdvanceToEvent();
-                    if(game.Day==end && reason==null)reason="Выбранная дата достигнута.";
+                    if(target.HasValue)game.AdvanceToward(end);else reason=game.AdvanceToEvent();
+                    if(game.Day==end && reason==null)reason=game.PendingFixtures?"Матчи на сегодня ещё не сыграны. Нажмите «Играть сегодня».":"Выбранная дата достигнута.";
                     if(reason!=null){timer.Stop();done.Text="Вернуться в клуб";done.Focus();}
                     else if((game.Day-first)%14==0){
                         try{Saves.Write(game,activeSave);}

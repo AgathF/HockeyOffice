@@ -25,20 +25,32 @@ namespace HockeyOffice
             "Давление на выход соперника из зоны. Нужны скорость и борьба у борта.",
             "Перекрыть центр и линии передач, дождаться ошибки и вернуть шайбу."
         };
-        private static readonly int[][] Weights = {
-            new[]{2,1,4,4,1,1}, new[]{4,2,4,1,2,1}, new[]{4,1,1,1,2,4}, new[]{2,1,2,1,5,2}
+        // Order matches Skills / GoalieSkills. Each role has a separate tactical profile.
+        static readonly int[][] Weights={
+            new[]{2,1,6,7,1,1},new[]{7,4,5,1,1,0},new[]{5,2,1,1,2,7},new[]{2,1,2,1,9,3},
+            new[]{1,1,6,5,4,1},new[]{5,1,7,1,4,0},new[]{4,1,1,1,5,6},new[]{1,0,2,1,10,4},
+            new[]{2,2,5,5,3,1},new[]{4,2,7,1,3,1},new[]{5,6,1,1,3,2},new[]{1,2,0,5,6,4}
         };
+        static int[] Priorities(string position,int style){
+            return Weights[style+(position=="Вратарь"?8:position=="Защитник"?4:0)];
+        }
+        public static string StyleKeys(string position,int style){
+            var weights=Priorities(position,style);
+            return string.Join(" + ",Enumerable.Range(0,6).OrderByDescending(i=>weights[i]).Take(2)
+                .Select(i=>(position=="Вратарь"?GoalieSkills:Skills)[i].ToLowerInvariant()));
+        }
         public static int Weighted(int[] skills, int[] weights)
         {
             return (int)Math.Round(skills.Select((v,i) => v * weights[i]).Sum() / (double)weights.Sum());
         }
-        public static int Fit(Player p, int style)
-        { return Fit(p.Position,style,p.Attributes); }
-        public static int Fit(string position,int style,int[] values)
-        {
-            if (position == "Вратарь")
-                return style == 1 ? Weighted(values,new[]{3,2,4,1,2,1}) : Weighted(values,new[]{2,3,1,3,3,2});
-            return Weighted(values,Weights[style]);
+        public static int Fit(Player p,int style){return Fit(p,style,v=>v);}
+        internal static int Fit(Player p,int style,Func<int,int> estimate){
+            int baseFit=Weighted(p.Attributes.Select(estimate).ToArray(),Priorities(p.Position,style));
+            if(p.Position=="Вратарь")return baseFit;
+            int discipline=estimate(p.Discipline),support=estimate(p.Teamwork),contact=estimate(p.Contact);
+            double modifier=style==0?.09*(support-60):style==1?.04*(support-60)+.03*(discipline-60):
+                style==2?.115*(contact-42)+.04*(discipline-60):.09*(discipline-60)+.05*(support-60);
+            return Math.Max(1,Math.Min(99,(int)Math.Round(baseFit+modifier)));
         }
         public static int CoachSkill(int club, int style)
         {
@@ -240,8 +252,18 @@ namespace HockeyOffice
         {
             AdvanceAsync(null).GetAwaiter().GetResult();
         }
-        internal async System.Threading.Tasks.Task AdvanceAsync(OfficialViewer viewer)
+        // Daily accounting precedes play. This flag also survives saving at puck drop.
+        public bool PendingFixtures;
+        internal void AdvanceToward(int target){
+            if(Day<target)AdvanceAsync(null,Day+1==target).GetAwaiter().GetResult();
+        }
+        internal async System.Threading.Tasks.Task AdvanceAsync(OfficialViewer viewer,bool beforeFixtures=false)
         {
+            if(PendingFixtures){
+                PendingFixtures=false;
+                await FinishLeagueDate(viewer);
+                return;
+            }
             var open=Games.FirstOrDefault(g=>g.Day==Day && g.Period<3);
             if(open!=null)while(open.Period<3)PlayPeriod(open);
             SubmitComputerResponses();
@@ -249,7 +271,15 @@ namespace HockeyOffice
             RecoverMorale();PracticeDay();
             Day++;
             if(Day>=August(SeasonYear+1))OpenNewSeason(true);
-            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();TrackOffice();await PlayLeagueDay(viewer);TrackDevelopment();CheckSeasonAwards();
+            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();TrackOffice();
+            if(beforeFixtures && (Schedule(SeasonYear).Any(f=>f.Day==Day)||Series.Any(s=>s.Champion()<0 && s.NextDay()==Day))){
+                PendingFixtures=true;
+                return;
+            }
+            await FinishLeagueDate(viewer);
+        }
+        async System.Threading.Tasks.Task FinishLeagueDate(OfficialViewer viewer){
+            await PlayLeagueDay(viewer);TrackDevelopment();CheckSeasonAwards();
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
@@ -267,14 +297,7 @@ namespace HockeyOffice
                 r.FinalTerms=FinancialEstimate(player,r.Span);
                 Receive(r.Author,"Отчёт готов",player.Name+". Потенциал: "+Potential(player)+"\r\n"+r.FinalTerms,Day);
             }
-            if (Day%9==3)
-            {
-                string request=new[]{"найдите игрока с хорошим пасом и контролем шайбы.","нужен быстрый нападающий для выхода из обороны.","ищем игрока для давления и борьбы у борта.","нужен защитник с хорошим выбором позиции."}[Style];
-                var candidate=Players.Where(p=>!p.Retired && p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>EstimatedFit(p,Club,Style)).FirstOrDefault();
-                if(candidate!=null) request+=" Предлагаю рассмотреть: "+candidate.Name+".";
-                Receive(HeadName(Club),"Запрос на усиление",request,Day);
-                if(candidate!=null)Inbox.Last().PlayerId=candidate.Id;
-            }
+            if (Day%9==3)RequestReinforcement();
         }
         Report Best(Player p)
         { return Reports.Where(r=>r.PlayerId==p.Id && r.ReadyDay<=Day).OrderBy(r=>r.Span).FirstOrDefault(); }
@@ -369,8 +392,8 @@ namespace HockeyOffice
         public string VisibleFit(Player p,int style)
         {
             int span=SkillSpan(p);
-            return Range(Hockey.Fit(p.Position,style,p.Attributes.Select(v=>Low(v,span)).ToArray()),
-                Hockey.Fit(p.Position,style,p.Attributes.Select(v=>High(v,span)).ToArray()));
+            return Range(Hockey.Fit(p,style,v=>Low(v,span)),
+                Hockey.Fit(p,style,v=>High(v,span)));
         }
         int RequestedWage(Player p,int years,int role)
         {return Math.Max(1,(int)Math.Ceiling(MarketWage(p)*(p.Team<0?1:1.1))+(2-years)*(p.AgeIn(SeasonYear)>=31?3:2)+(1-role)*3+(p.Team>=0&&years>2&&p.AgeIn(SeasonYear)<24?(years-2)*4:0));}

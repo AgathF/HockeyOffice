@@ -37,13 +37,13 @@ namespace HockeyOffice
         {
             if(p==null || p.Team==Club)return "Выберите кандидата на усиление.";
             if(!CanRegister(Club,p))return ForeignQuota.KeeperWarning;
-            var others=DepthChart(p.Position).ToArray();
+            var others=DepthChart(p.Position).Where(x=>x.ReturnDay<=Day).ToArray();
             int slots=p.Position=="Нападающий"?12:p.Position=="Защитник"?6:2;
             var projected=ProjectUnit(Club,p.Position,Style,int.MaxValue,others.Concat(new[]{p}));
             int rank=Array.IndexOf(projected,p)+1;
             string verdict=rank<=Math.Max(1,slots/2)?"Хочу видеть его в составе":rank<=slots?"Поддерживаю переход для ротации":"Сейчас предпочту своих игроков";
             return "Дополнительная касса и мерч за год при полном сезоне • около "+Commercial(p,Club).ToString("F1")+" млн ₽. "+HeadName(Club)+". "+verdict+". "+p.Name+" — "+rank+"-й кандидат на позиции «"+p.Position+
-                "» при "+slots+" местах в заявке. Система «"+Hockey.Styles[Style]+"», оценка совместимости "+VisibleFit(p,Style)+". Предполагаемая задача: "+Assignment(HeadProfile(Club),p.Position,rank-1)+
+                "» при "+slots+" местах в заявке. Система «"+Hockey.Styles[Style]+"» ("+Hockey.StyleKeys(p.Position,Style)+"), оценка совместимости "+VisibleFit(p,Style)+". Предполагаемая задача: "+Assignment(HeadProfile(Club),p.Position,rank-1)+
                 (others.Length==0?". Позиция свободна.":". Конкурент за место — "+others[Math.Min(others.Length-1,Math.Max(0,rank-1))].Name+".");
         }
     }

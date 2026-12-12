@@ -67,11 +67,12 @@ namespace HockeyOffice
                         ty=.55*ty+.45*py;
                         if(Owner<0 && lane==0){tx=forward;ty=py;}
                     }
-                    if(UnitMovement)TacticalTarget(p,slot,units[side].Length,box,px,py,ref tx,ref ty);
+                    if(slot==5 && EmptyNet[side]){tx=Owner==side?Limit(forward+6,32,53):Limit(forward-4,9,47);ty=py<14?18:10;}
+                    else if(UnitMovement)TacticalTarget(p,slot,units[side].Length,box,px,py,ref tx,ref ty);
                     slot++;
                     MoveSkater(p,Forward(side,tx),ty,time);
                 }
-                MoveSkater(keepers[side],Forward(side,3+.035*Limit(30-Forward(side,px),0,30)),14+.16*(py-14),time);
+                if(!EmptyNet[side])MoveSkater(keepers[side],Forward(side,3+.035*Limit(30-Forward(side,px),0,30)),14+.16*(py-14),time);
             }
         }
         // A defender competes with the puck at the closest point on its flight segment.
@@ -168,6 +169,7 @@ namespace HockeyOffice
         }
         double ShotOpportunity(int side){
             double x=Forward(side,PuckX);
+            if(EmptyNet[1-side] && x<33)return x<12?.25:x<23?.80:1.28;
             return x<33?0:x<38?.58:x<44?1.40:1.92;
         }
         int ShotArea(int side){

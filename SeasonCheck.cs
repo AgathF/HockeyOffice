@@ -67,7 +67,7 @@ namespace HockeyOffice
                     so++;Expect(!string.IsNullOrEmpty(m.DecidingShooter)&&m.OvertimeSeconds==300 && m.MatchPoints.Min()==1 && m.Score.Sum()==m.Squad.Sum(x=>x.Goals)+1,"shootout ledger");
                 }else if(m.OvertimeSeconds>0){ot++;Expect(m.MatchPoints.Min()==1&&m.Squad.Sum(x=>x.Goals)==m.Score.Sum(),"overtime goal");}
                 else {reg++;Expect(m.MatchPoints.Min()==0,"regulation points");}
-                Expect(m.Squad.Where(x=>x.Goalie).Sum(x=>x.IceSeconds)==2*m.ClockSeconds,"keeper exposure");
+                Expect(m.Squad.Where(x=>x.Goalie).Sum(x=>x.IceSeconds)+m.ExtraSeconds.Sum()==2*m.ClockSeconds,"keeper exposure");
             }
             Expect(ot>0&&so>0&&reg>0,"all decision types");
             Console.WriteLine("0.15: jersey repair, travel, training, medical restriction, poaching and three result types verified.");

@@ -73,7 +73,10 @@ namespace HockeyOffice
                         }
                         var loaded=Saves.Read(slot(0));var games=loaded.Games.Where(m=>m.Stage!=0).ToArray();
                         Expect(loaded.Day==35&&games.Length==6&&loaded.Standings().Sum(r=>r.Played)==12,"opening day committed by desktop control");
-                        var mine=games.Single(m=>m.Home==0);Expect(mine.Squad.First(p=>p.Side==0&&p.Goalie).Name==selected,"chosen starting goalie");
+                        var mine=games.Single(m=>m.Home==0);
+                        var playedRow=schedule.Items.Cast<ListViewItem>().First(r=>r.Tag is PeriodGame);
+                        Expect(playedRow.ForeColor==(mine.Score[0]>mine.Score[1]?System.Drawing.Color.DarkGreen:System.Drawing.Color.DarkRed),"result colour follows selected team");
+                        Preview032(panels.SelectedTab,"calendar037");Expect(mine.Squad.First(p=>p.Side==0&&p.Goalie).Name==selected,"chosen starting goalie");
                         Expect(mine.Squad.Any(p=>p.Played&&loaded.Players.Single(x=>x.Id==p.Id).Fatigue>0),"league fatigue");
                         Expect(watched && loaded.OfficialSheets.Zip(baseline.OfficialSheets,(a,b)=>a.SequenceEqual(b)).All(b=>b),"period and quick produce identical signed sheets");
                         Expect(loaded.Players.Zip(baseline.Players,(a,b)=>a.Fatigue==b.Fatigue && a.Rhythm==b.Rhythm).All(b=>b),"same match load once");
@@ -97,13 +100,27 @@ namespace HockeyOffice
                             };
                             wait.Start();Children(dialog).OfType<Button>().Single(b=>b.Text=="Симулировать до даты").PerformClick();WaitForDay(form);
                         }
-                        baseline.Advance();baseline.Advance();loaded=Saves.Read(slot(0));
+                        baseline.Advance();loaded=Saves.Read(slot(0));
+                        Expect(loaded.PendingFixtures && loaded.Day==37 && loaded.OfficialSheets.Count==baseline.OfficialSheets.Count && !loaded.Games.Any(g=>g.Day==37),"stop before selected fixtures");
+                        baseline.Advance();loaded.Advance();
                         Expect(loaded.Day==37 && loaded.OfficialSheets.Count==baseline.OfficialSheets.Count &&
-                            loaded.OfficialSheets.Zip(baseline.OfficialSheets,(a,b)=>a.SequenceEqual(b)).All(b=>b),"inclusive skip exactly matches daily simulation after reload");
+                            loaded.OfficialSheets.Zip(baseline.OfficialSheets,(a,b)=>a.SequenceEqual(b)).All(b=>b),"pending fixtures play exactly once after reload");
                     }catch(Exception ex){error=ex;}finally{dialog.Close();}
                 };timer.Start();
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Календарь и таблица").PerformClick();
                 PumpDesk(form);timer.Dispose();if(error!=null)throw error;
+                // A pending day already exists. Finish its games without performing a second daily update.
+                using(var fast=new System.Windows.Forms.Timer{Interval=80}){
+                    fast.Tick+=(a,b)=>{
+                        var live=form.busyDesk;if(live==null)return;
+                        var buttons=Children(live).OfType<Button>().ToArray();
+                        var quick=buttons.FirstOrDefault(x=>x.Text=="Быстрый результат");
+                        if(quick==null)return;
+                        fast.Stop();quick.PerformClick();buttons.Single(x=>x.Text=="В клуб").PerformClick();
+                    };
+                    fast.Start();Children(form).OfType<Button>().Single(b=>b.Text=="Играть сегодня").PerformClick();WaitForDay(form);
+                }
+                Expect(Saves.Read(slot(0)).Day==37,"office finishes the selected date");
                 // The ordinary office day button must update the same career as the calendar.
                 Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();WaitForDay(form);
                 var next=Saves.Read(slot(0));Expect(next.Day==38&&next.Games.Count(g=>g.Stage==1)==Fixture.Regular.Count(x=>x.Day<=38),"next day through main office");

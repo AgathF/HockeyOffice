@@ -41,7 +41,7 @@ namespace HockeyOffice
             frames.Add(QuarterMetre(passResult==0?0:aimX));frames.Add(QuarterMetre(passResult==0?0:aimY));
             frames.Add((byte)(passResult==0?0:Math.Round(passChance*100)));
             for(int side=0;side<2;side++)for(int slot=0;slot<6;slot++){
-                var p=slot==5?keepers[side]:slot<units[side].Length?units[side][slot]:null;
+                var p=slot==5&&!EmptyNet[side]?keepers[side]:slot<units[side].Length?units[side][slot]:null;
                 frames.Add(SquadSlot(p));frames.Add(QuarterMetre(p==null?0:p.X));frames.Add(QuarterMetre(p==null?0:p.Y));
             }
         }
@@ -55,4 +55,3 @@ namespace HockeyOffice
         }
     }
 }
-

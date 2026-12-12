@@ -48,17 +48,29 @@ namespace HockeyOffice
         }
         public double RecentSelection(Player p,int team)
         {
-            if(p.Position=="Вратарь")return 0;
+            if(p.Position=="Вратарь"){
+                double form=0,weight=1;
+                foreach(var m in RecentClubGames(team)){
+                    var sk=m.Squad.FirstOrDefault(x=>x.Id==p.Id&&x.Played&&x.IceSeconds>0);
+                    if(sk==null)continue;
+                    int faced=sk.Against+sk.Saves;
+                    double expected=m.TrackLocations?m.ShotLog.Where(s=>s.Keeper==p.Id).Sum(s=>s.Chance):.091*faced;
+                    form+=weight*Math.Max(-3.5,Math.Min(2.5,expected-sk.Against))*Math.Min(1,faced/15.0);
+                    weight*=.68;
+                }
+                return Math.Max(-7,Math.Min(4,1.3*form));
+            }
             var games=RecentClubGames(team);
             double sum=0;int appearances=0;
             foreach(var m in games){
                 var sk=m.Squad.FirstOrDefault(x=>x.Id==p.Id && x.Played && m.TeamAt(x.Side)==team);
                 if(sk==null)continue;
                 appearances++;
+                if(sk.EvenSeconds>=240)sum+=Math.Max(-2,Math.Min(2,1.7*(sk.EvenFor-sk.EvenAgainst)-.3*sk.EvenGoalsAgainst));
                 sum+=HeadProfile(team)==0?.8*sk.Goals+.65*sk.Assists+.08*sk.Shots-.07*sk.Minutes:
                     .45*(sk.Goals+sk.Assists)+Math.Min(1.3,sk.KillSeconds/120.0)-.18*sk.Minutes;
             }
-            return appearances==0?0:Math.Max(-2,Math.Min(3,sum/appearances));
+            return appearances==0?0:Math.Max(-4,Math.Min(4,sum/appearances));
         }
         System.Collections.Generic.IEnumerable<PeriodGame> RecentClubGames(int team){
             int found=0;
@@ -98,7 +110,7 @@ namespace HockeyOffice
         double PreparedKeeper(Player p,int team,int style,int venue=-1)
         {
             p.PrepareDevelopment();
-            return .09*(p.HockeySense-p.Attributes[4])+p.EfficiencyAt(venue)*Hockey.Weighted(p.Attributes,new[]{2,4,0,3,4,2})+.06*(p.Familiarity[style]-65)
+            return .24*(Hockey.Fit(p,style)-p.Overall)+.09*(p.HockeySense-p.Attributes[4])+p.EfficiencyAt(venue)*Hockey.Weighted(p.Attributes,new[]{2,4,0,3,4,2})+.06*(p.Familiarity[style]-65)
                 +.1*(Staff[team].Goalkeeping-75)+.045*(p.Morale-50);
         }
         static int SpecialSkill(Player p,int team,bool power)

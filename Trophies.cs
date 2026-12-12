@@ -120,8 +120,20 @@ namespace HockeyOffice
         void LinkAwards(){
             if(medals==null)medals=new MedalProfile(Path.Combine(Path.GetDirectoryName(savePath(0)),"profile.medals"));
             var tracked=game;
+            if(noticeOwner!=game){
+                if(noticeOwner!=null){noticeOwner.NotifyAward=null;noticeOwner.NewAward=null;}
+                notifications.Clear();if(notice!=null)notice.Close();
+                noticeOwner=game;
+                tracked.NewAward=EnqueueAward;
+            }
             tracked.NotifyAward=id=>{
-                try{medals.Add(tracked,id);}
+                try{
+                    if(!medals.Contains(tracked,id)){
+                        var missing=Enumerable.Range(46,5).Where(i=>!medals.Has(i)).ToArray();
+                        medals.Add(tracked,id);
+                        foreach(int i in missing)if(medals.Has(i))EnqueueAward(i);
+                    }
+                }
                 catch(IOException){reply.Text="Не удалось записать награду в профиль.";}
                 catch(UnauthorizedAccessException){reply.Text="Нет доступа к профилю наград.";}
             };

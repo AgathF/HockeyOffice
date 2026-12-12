@@ -64,12 +64,13 @@ namespace HockeyOffice
                     Application.DoEvents();Preview032(pages.SelectedTab,"roster036");
                     var roster=Children(pages.SelectedTab).OfType<ListView>().Single();
                     Expect(roster.Items.Cast<ListViewItem>().Count(r=>r.SubItems[1].Text=="Легионер")==4,"highlighted roster status");
-                    Expect(!Children(pages.TabPages.Cast<TabPage>().Single(p=>p.Text=="Тренерский штаб")).OfType<Button>().Any(b=>b.Text=="Легионеры"),"old staff link removed");
+                    Expect(Children(pages.TabPages.Cast<TabPage>().Single(p=>p.Text=="Тренерский штаб")).OfType<Button>().Any(b=>b.Text=="Легионеры"),"staff link restored");
                     roster.Items.Cast<ListViewItem>().First(r=>((Player)r.Tag).Id=="plotnikov").Selected=true;
                     Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Характеристики").PerformClick();Application.DoEvents();
                     var attributes=office.Desks.Single();
                     Expect(Children(attributes).OfType<TextBox>().Any(b=>b.Text.Contains("капитана")),"captain context");
                     Preview032(attributes,"traits036");attributes.Close();
+                    pages.SelectedTab=pages.TabPages.Cast<TabPage>().Single(p=>p.Text=="Тренерский штаб");
                     Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Легионеры").PerformClick();Application.DoEvents();
                     var f=office.Desks.Single();var grid=Children(f).OfType<ListView>().Single();
                     Expect(grid.Items.Count==4 && grid.Items.Cast<ListViewItem>().All(r=>r.Tag is Player),"foreign list");

@@ -107,7 +107,13 @@ namespace HockeyOffice
             return !p.Retired && p.Team<0 && CanRegister(buyer,p) && BenefitsRoster(p,buyer) && ComputerWage(p,buyer)<=950-Payroll(buyer) &&
                 !AgentOffers.Any(o=>o.PlayerId==p.Id && o.Club==buyer);
         }
-        int ComputerWage(Player p,int buyer){return RequestedWage(p,2,1)+(buyer==0?4:2);}
+        int ComputerWage(Player p,int buyer){
+            int slots=p.Position=="Вратарь"?2:p.Position=="Защитник"?6:12;
+            int depth=Players.Count(x=>x.Team==buyer&&x.Position==p.Position&&x.ReturnDay<=Day);
+            int room=950-Payroll(buyer),ask=RequestedWage(p,2,1);
+            int premium=(depth<slots?4:1)+(EstimatedFit(p,buyer,ClubStyle(buyer))>=84?2:0);
+            return ask+Math.Min(premium,Math.Max(0,(room-ask)/4));
+        }
         void SubmitComputerResponses()
         {
             foreach(int buyer in Hockey.Teams.Where(t=>t!=Club))

@@ -20,11 +20,12 @@ namespace HockeyOffice
     {
         public TrophyBook Badges=new TrophyBook();
         internal static readonly string[][] Awards=LeagueData.ReadRows("Honours.csv");
-        [System.Xml.Serialization.XmlIgnore] public Action<int> NotifyAward;
+        [System.Xml.Serialization.XmlIgnore] public Action<int> NotifyAward,NewAward;
         internal void Unlock(int id){
             if(Badges.Earned.Contains(id)){if(NotifyAward!=null)NotifyAward(id);return;}
             Badges.Earned.Add(id);
             Log("Достижение • "+Awards[id-1][1]);
+            if(NewAward!=null)NewAward(id);
             if(NotifyAward!=null)NotifyAward(id);
         }
         internal void ResetAwards(){
@@ -203,6 +204,7 @@ namespace HockeyOffice
             file=path;
             if(File.Exists(path))foreach(var line in File.ReadAllLines(path))rows.Add(line);
         }
+        internal bool Contains(Career c,int id){return rows.Contains(c.Badges.Key+"|"+c.Club+"|"+id);}
         internal void Add(Career c,int id){
             if(!rows.Add(c.Badges.Key+"|"+c.Club+"|"+id))return;
             Save();

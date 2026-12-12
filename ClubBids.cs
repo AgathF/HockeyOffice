@@ -21,7 +21,7 @@ namespace HockeyOffice
             int value=Math.Max(1,(int)Math.Round(MarketWage(p)*.65*Math.Max(.60,Math.Min(1.55,1+margin*.025))));
             string reason=!CanRegister(buyer,p)?ForeignQuota.KeeperWarning:Payroll(buyer)+CapCharge(p)>950?"Нет места под потолком":
                 Cash[buyer]<value?"Недостаточно бюджета":peers.Length>=slots && margin<=1?"Позиция укомплектована":
-                p.Position=="Вратарь"&&Players.Count(x=>x.Team==Club&&x.Position==p.Position)==1?"Последний вратарь клуба":null;
+                p.Position=="Вратарь"&&Players.Count(x=>x.Team==p.Team&&x.Position==p.Position)==1?"Последний вратарь клуба":null;
             return new ClubBid{Buyer=buyer,Value=value,Reason=reason};
         }
         internal string SellTo(Player p,int buyer){

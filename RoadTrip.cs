@@ -53,7 +53,7 @@ namespace HockeyOffice
     public partial class Career
     {
         internal Fixture NextStop(int team){
-            var next=Schedule(SeasonYear).FirstOrDefault(f=>f.Day>Day && (f.Home==team||f.Away==team));
+            var next=Schedule(SeasonYear).FirstOrDefault(f=>(f.Day>Day || PendingFixtures && f.Day==Day) && (f.Home==team||f.Away==team));
             if(next!=null)return next;
             var pair=Series.FirstOrDefault(x=>x.Champion()<0 && (x.Home==team||x.Away==team));
             if(pair==null)return null;

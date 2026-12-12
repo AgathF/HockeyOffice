@@ -1,0 +1,11 @@
+metric;league;season;value;units;description;source
+extra_goalies;KHL;2025/26;0.11163;per_team_game;1663 выходов на 1496 участий команд. Все причины замены вместе;https://www.sport-express.ru/hockey/L/khl/2025-2026/statistic/players/?stage=main
+forward_shift;KHL;2025/26;44.34;seconds;263283.42 минуты и 356297 смен;https://www.sport-express.ru/hockey/L/khl/2025-2026/statistic/players/?stage=main
+defense_shift;KHL;2025/26;44.92;seconds;170457.05 минуты и 227656 смен;https://www.sport-express.ru/hockey/L/khl/2025-2026/statistic/players/?stage=main
+forward_median;KHL;2025/26;881;seconds;Медиана за игру при 25 и более матчах;https://www.sport-express.ru/hockey/L/khl/2025-2026/statistic/players/?stage=main
+forward_p90;KHL;2025/26;1080;seconds;90-й процентиль при 25 и более матчах;https://www.sport-express.ru/hockey/L/khl/2025-2026/statistic/players/?stage=main
+pull_1;NHL;2025/26;118;seconds;Медиана до конца при отставании в одну шайбу;https://puckapi.com/research/nhl-goalie-pulls
+pull_2;NHL;2025/26;197;seconds;Медиана до конца при отставании в две шайбы;https://puckapi.com/research/nhl-goalie-pulls
+pull_1_tie;NHL;2018-26;0.148;proportion;Не проигрывают к концу третьего периода;https://puckapi.com/research/nhl-goalie-pulls
+pull_1_against;NHL;2018-26;0.412;proportion;Пропускают в пустые минимум один раз;https://puckapi.com/research/nhl-goalie-pulls
+pull_2_against;NHL;2018-26;0.607;proportion;Пропускают в пустые минимум один раз;https://puckapi.com/research/nhl-goalie-pulls

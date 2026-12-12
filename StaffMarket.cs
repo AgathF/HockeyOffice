@@ -72,11 +72,13 @@ namespace HockeyOffice
             {
                 var dlg=new Form{Text="Обсудить кандидата со штабом",ClientSize=new Size(640,230),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var pick=Choice(candidates.Select(p=>p.Name+" · "+p.Position).ToArray());pick.Dock=DockStyle.Top;
-                var note=new Label{Dock=DockStyle.Fill,Padding=new Padding(12)};
+                var note=new LinkLabel();PlaceLinkedText(dlg,note,12,42,610,140);
                 var offer=new Button{Text="К переговорам",Dock=DockStyle.Bottom,Height=36,DialogResult=DialogResult.OK};
-                pick.SelectedIndexChanged+=(s,e)=>note.Text=game.CoachOpinion(candidates[pick.SelectedIndex]);
-                dlg.Controls.Add(note);dlg.Controls.Add(offer);dlg.Controls.Add(pick);note.Text=game.CoachOpinion(candidates[0]);
-                offer.Click+=(s,e)=>{ApproachPlayer(candidates[pick.SelectedIndex]);dlg.Close();};ShowDesk(dlg);
+                Action refresh=()=>{if(pick.SelectedIndex<0)return;var candidate=candidates[pick.SelectedIndex];
+                    SetLinkedText(note,candidate.Name+"\r\n"+game.CoachOpinion(candidate));offer.Enabled=candidate.Team!=game.Club&&!candidate.Retired;};
+                pick.SelectedIndexChanged+=(s,e)=>refresh();
+                dlg.Controls.Add(offer);dlg.Controls.Add(pick);refresh();
+                offer.Click+=(s,e)=>{ApproachPlayer(candidates[pick.SelectedIndex]);dlg.Close();};ShowDesk(dlg,refresh);
             }
         }
         void OpenStaffMarket(int roleFilter=-1){
@@ -113,7 +115,7 @@ namespace HockeyOffice
                     sign.Text=contract==null?"Заключить контракт на 365 дней":"Переговоры с клубом";
                     details.Text=p==null?"Выберите специалиста.":(p.Role==0?(p.Profile==0?"Атакующие сочетания и больше времени лидерам.":"Скорость, отбор и равномерная ротация."):"Подготовка по направлению «"+StaffCandidate.Roles[p.Role]+"», "+p.Skill+"/100.")+
                         "\r\nГодовой оклад "+p.Price+" млн ₽ списывается при подписании. Новый специалист занимает место действующего. Игровые кандидаты.";
-                    if(p!=null&&p.Role==5)details.Text="Советник по билетам • "+p.Skill+"/100. После найма в «Экономика → Продажи» появится диапазон цен с обоснованием. Более опытный советник точнее учитывает форму, популярность соперника и спрос. Стоимость за год списывается при подписании.";
+                    if(p!=null&&p.Role==5)details.Text="Финансовый советник • "+p.Skill+"/100. На рынке игроков оценит оклад и компенсацию. В «Экономика → Продажи» появится диапазон цен с обоснованием. Более опытный советник точнее учитывает форму, популярность соперника и спрос. Стоимость за год списывается при подписании.";
                     if(card!=null)details.Text=card.Groups+"\r\nОсновной стиль — "+Hockey.Styles[card.Preferred]+". Оклад "+p.Price+" млн ₽ за год.";
                     if(p!=null&&p.Role==0)details.Text+="\r\n"+string.Join(" · ",Hockey.Styles.Select((style,i)=>style+" "+p.StyleRating(i)))+
                         "\r\nГибкость "+(card!=null?card.Flex:p.Skill-5)+" · общение "+p.Skill+".";

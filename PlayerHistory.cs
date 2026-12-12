@@ -88,6 +88,7 @@ namespace HockeyOffice
 
         async void OpenMatch(bool test=false)
         {
+            if(!test && game.PendingFixtures){ManualDay(this);return;}
             var existing=test?null:game.Games.FirstOrDefault(g=>g.Day==game.Day && (g.Stage==0 || g.Home==homeClub.SelectedIndex && g.Visitors==awayClub.SelectedIndex));
             if(!test && existing==null && game.MatchDays.Contains(game.Day) && !game.Games.Any(g=>g.Day==game.Day)){
                 MessageBox.Show(this,"За сегодня уже заполнен ручной протокол. Для нового контрольного матча перейдите на следующий день.");return;
