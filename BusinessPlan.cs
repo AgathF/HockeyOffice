@@ -52,7 +52,7 @@ namespace HockeyOffice
         }
         internal long AnnualStaff(int i){return (46+ProfileFor(i).Media)*Million;}
         internal long AnnualSupport(int i){
-            var p=ProfileFor(i);return (p.Owner+p.Public)*Million*(940+Accounts[i].Trust)/1000;
+            var p=ProfileFor(i);return (p.Owner+p.Public)*Million*(940+Accounts[i].Trust)/1000+Accounts[i].SupportAdjustment;
         }
         internal long MonthlyUpkeep(int i){
             var b=Accounts[i];var p=ProfileFor(i);

@@ -28,7 +28,7 @@ namespace HockeyOffice
         internal void RequestReinforcement(){
             string pos=Style==3?"Защитник":Style==1?"Нападающий":
                 (Players.Count(x=>x.Team==Club&&x.Position=="Защитник"&&x.ReturnDay<=Day)<6?"Защитник":"Нападающий");
-            int cap=950-Payroll(Club);
+            int cap=SalaryCap-Payroll(Club);
             var prior=Inbox.Where(m=>m.Subject=="Запрос на усиление"&&Day-m.Day<=30).Select(m=>m.PlayerId).ToArray();
             var candidate=Players.Where(p=>!p.Retired && p.Team!=Club && p.Position==pos && p.ReturnDay<=Day &&
                 CanRegister(Club,p) && !prior.Contains(p.Id) && (p.Team<0||Players.Count(x=>x.Team==p.Team&&x.Position==pos)>1))
@@ -60,7 +60,7 @@ namespace HockeyOffice
             int fee=Quote(p,Club,true,years,role,t==null?0:t.FeeSteps).Ask;
             double uncertainty=.035+(100-adviser.Skill)*.002+SkillSpan(p)*.003+(100-ScoutConfidence(Club,p))*.0008;
             double adjustment=Math.Max(-.06,Math.Min(.04,(EstimatedFit(p,Club,Style)-80)*.004));
-            int room=950-Payroll(Club)-bonus,available=Cash[Club]-bonus;
+            int room=SalaryCap-Payroll(Club)-bonus,available=Cash[Club]-bonus;
             if(years>=3&&p.AgeIn(SeasonYear)>=31)adjustment-=.045*(adviser.Skill-60)/40.0;
             adjustment-=.025*FinancialPressure(Club)*(adviser.Skill-60)/40.0;
             int low=Math.Max(1,(int)Math.Round(salary*(.77+adjustment-uncertainty*.5))-bonus/years);
@@ -75,7 +75,9 @@ namespace HockeyOffice
             if(!CanRegister(Club,p))return terms+"\r\n"+ForeignQuota.KeeperWarning;
             if(p.Position=="Вратарь"&&p.Team>=0&&Players.Count(x=>x.Team==p.Team&&x.Position==p.Position)==1)return terms+"\r\nПонадобится вратарь взамен.";
             if(room<low||available<offer)return terms+"\r\nСначала освободите место под потолком или обсудите обмен. Не отправляйте предложение.";
-            return terms+"\r\nНачните с нижней границы. С учётом бюджета я бы остановился на "+Math.Min(room,high)+" игроку и "+Math.Min(available,limit)+" клубу (млн ₽).";
+            int reserve=Reserve(Club);
+            if(available-offer<reserve)return terms+"\r\nСделка затронет резерв "+reserve+" млн ₽. Рассмотрите обмен или меньшую доплату.";
+            return terms+"\r\nНачните с нижней границы. С учётом бюджета я бы остановился на "+Math.Min(room,high)+" игроку и "+Math.Min(available-reserve,limit)+" клубу (млн ₽).";
         }
         Terms SwapQuote(Player wanted,Player offered,int required,int steps){
             var direct=Talks.Find(t=>t.PlayerId==wanted.Id && t.Seller==wanted.Team && t.BlockedUntil==0);
@@ -119,8 +121,9 @@ namespace HockeyOffice
                 var all=roster[team].Where(x=>x.Position==pos&&x.ReturnDay<=Day).OrderByDescending(x=>TradeValue(x,team)).ToArray();
                 return all.Skip(new[]{2,6,12}[i]).Where(p=>Day-p.ClubEntryDay>=28 && !AgentOffers.Any(o=>o.PlayerId==p.Id));
             })).ToArray();
+            if(Day%20==7 && ExchangeDepth(surplus))return;
             foreach(int team in teams.OrderBy(t=>(t+Hockey.Clubs.Length-(Day/10)%Hockey.Clubs.Length)%Hockey.Clubs.Length)){
-                var target=surplus.Where(p=>p.Team!=team && CanRegister(team,p) && !Inbox.Any(m=>m.OfferedId==p.Id && string.IsNullOrEmpty(m.Resolution)))
+                var target=surplus.Where(p=>p.Team!=team && CanReducePayroll(p.Team,-CapCharge(p)) && CanRegister(team,p) && !Inbox.Any(m=>m.OfferedId==p.Id && string.IsNullOrEmpty(m.Resolution)))
                     .Select(p=>new{P=p,Bid=BuyingPrice(p,team),Depth=roster[team].Count(x=>x.Position==p.Position)})
                     .Where(x=>x.Bid.Available && x.Depth<(x.P.Position=="Вратарь"?3:x.P.Position=="Защитник"?9:15)
                         && x.Bid.Value>=Quote(x.P,team,true,2,1,1).Accept && Cash[team]-x.Bid.Value>=ProtectedFunds(team))

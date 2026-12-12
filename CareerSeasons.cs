@@ -69,11 +69,11 @@ namespace HockeyOffice
             if(develop){
                 DevelopPlayers();
                 foreach(var p in Players.Where(p=>p.Signed && p.Team>=0 && p.Years>0)){
-                    if(p.ContractStartSeason>=SeasonYear || --p.Years>0)continue;
+                    if(p.ContractStartSeason>=SeasonYear || --p.Years>0 || RetainStarter(p))continue;
                     EndPlayerCommitments(p);p.Team=-1;p.Signed=false;p.Role=null;p.ReviewFrom=-1;p.ClubEntryDay=-1;
                     p.AppearanceDays.Clear();Log("Истёк контракт · "+p.Name+" вышел на рынок.");
                 }
-                RenewRosters();
+                RenewRosters();ReviewPayroll();
             }
             CaptureSeason();
             Log("Началась предсезонка "+SeasonName(SeasonYear)+". Календарь доступен в матч-центре.");

@@ -34,7 +34,7 @@ namespace HockeyOffice
             var draft=ProspectClass();
             var p=draft.FirstOrDefault(x=>x.Id==id);
             if(p==null||Players.Any(x=>x.Id==id))return "Список изменился. Выберите новичка заново.";
-            if(Payroll(Club)+p.Wage>950)return "Освободите 3 млн ₽ под потолком. Выбор сохранён за клубом.";
+            if(Payroll(Club)+p.Wage>SalaryCap)return "Освободите 3 млн ₽ под потолком. Выбор сохранён за клубом.";
             p.Signed=true;p.ContractStartSeason=SeasonYear;p.ClubEntryDay=Day;p.LocationClub=Club;
             p.PrepareDevelopment();MovePlayer(p,Club);Players.Add(p);PrepareStyles();p.StartingMarketRating=p.Overall;p.StartingMarketWage=p.Wage;CaptureOpening(p,"С драфта");
             DraftYear=SeasonYear;DraftPick=p.Id;
@@ -61,7 +61,7 @@ namespace HockeyOffice
             Action render=()=>{
                 string keep=grid.SelectedItems.Count==1?(string)grid.SelectedItems[0].Tag:null;
                 bool picked=game.DraftYear==game.SeasonYear;
-                int room=950-game.Payroll(game.Club);
+                int room=game.SalaryCap-game.Payroll(game.Club);
                 note.Text=Career.SeasonName(game.SeasonYear)+"  •  Под потолком "+room+" млн ₽\r\n"+
                     (picked?"Выбор сделан. Дважды щёлкните по строке, чтобы открыть профиль. Новый набор 1 августа.":
                     "Один выбор из шести вымышленных игроков за сезон. Потенциал скрыт. Новичок сразу попадёт в ротацию. Для подписания нужны 3 млн ₽ под потолком.");

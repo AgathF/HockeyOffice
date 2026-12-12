@@ -105,6 +105,14 @@ namespace HockeyOffice
                     Expect(!tab.Text.Contains("(")&&Saves.Read(slot(0)).Inbox.All(x=>x.Seen&&string.IsNullOrEmpty(x.Resolution)),"read does not answer");
                     pages.SelectedTab=pages.TabPages.Cast<TabPage>().Single(p=>p.Text=="Экономика");
                     Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Продажи").PerformClick();
+                    Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Бюджет").PerformClick();Application.DoEvents();
+                    var budget=Children(pages.SelectedTab).OfType<ListView>().Single();
+                    Expect(budget.Items.Count==4,"four ticket strategies");Preview032(pages.SelectedTab,"budget039");
+                    var mode=Children(pages.SelectedTab).OfType<ComboBox>().Single(x=>x.Items.Contains("Заполняемость"));
+                    mode.SelectedIndex=2;
+                    Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Сохранить режим").PerformClick();Application.DoEvents();
+                    Expect(Saves.Read(slot(0)).Accounts[0].PricePlan==2,"policy saved");
+                    Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Продажи").PerformClick();Application.DoEvents();
                     var zoom=Children(office).OfType<ComboBox>().Single(b=>b.Items.Contains("125%"));
                     foreach(int i in new[]{0,2,3,1}){
                         zoom.SelectedIndex=i;Application.DoEvents();

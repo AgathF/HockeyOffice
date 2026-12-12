@@ -19,7 +19,7 @@ namespace HockeyOffice
                 .Select(x=>TradeValue(x,buyer)).OrderByDescending(x=>x).ToArray();
             double margin=TradeValue(p,buyer)-(peers.Length<slots?65:peers[slots-1]);
             int value=BidFor(p,buyer,margin);
-            string reason=!CanRegister(buyer,p)?ForeignQuota.KeeperWarning:Payroll(buyer)+CapCharge(p)>950?"Нет места под потолком":
+            string reason=!CanRegister(buyer,p)?ForeignQuota.KeeperWarning:Payroll(buyer)+CapCharge(p)>SalaryCap?"Нет места под потолком":
                 Cash[buyer]<value+ProtectedFunds(buyer)?"Нужен резерв бюджета":peers.Length>=slots && margin<=.6+.018*(FinanceSkill(buyer)-60)?"Позиция укомплектована":
                 p.Position=="Вратарь"&&Players.Count(x=>x.Team==p.Team&&x.Position==p.Position)==1?"Последний вратарь клуба":null;
             return new ClubBid{Buyer=buyer,Value=value,Reason=reason};

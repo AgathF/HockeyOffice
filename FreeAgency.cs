@@ -65,7 +65,7 @@ namespace HockeyOffice
         }
         List<OfferEvaluation> Ranked(Player p,IEnumerable<AgentOffer> offers,int due)
         {
-            return offers.Where(o=>CanRegister(o.Club,p) && Payroll(o.Club)+o.Wage+o.Signing<=950 && (o.Signing==0||Cash[o.Club]>=o.Signing))
+            return offers.Where(o=>CanRegister(o.Club,p) && Payroll(o.Club)+o.Wage+o.Signing<=SalaryCap && (o.Signing==0||Cash[o.Club]>=o.Signing))
                 .Select(o=>EvaluateOffer(p,o)).OrderByDescending(v=>v.Total).ThenByDescending(v=>v.Offer.Wage)
                 .ThenBy(v=>(v.Offer.Club+due+p.Id.Length)%Hockey.Clubs.Length).ToList();
         }
@@ -91,7 +91,7 @@ namespace HockeyOffice
         internal string SubmitFreeAgentOffer(Player p,int buyer,int wage,int years,int role,int signing=0)
         {
             if(p==null || !Players.Contains(p) || p.Retired || p.Team>=0 || buyer<0 || buyer>=Hockey.Clubs.Length || years<1 || years>4 || role<0 || role>2 ||
-                signing<0||signing>30||wage<1||signing>Math.Max(0,Cash[buyer])||wage+signing/years<Quote(p,buyer,false,years,role,2).Accept || wage>950-Payroll(buyer)-signing)return "Предложение не соответствует условиям агента или потолку.";
+                signing<0||signing>30||wage<1||signing>Math.Max(0,Cash[buyer])||wage+signing/years<Quote(p,buyer,false,years,role,2).Accept || wage>SalaryCap-Payroll(buyer)-signing)return "Предложение не соответствует условиям агента или потолку.";
             if(!CanRegister(buyer,p))return ForeignQuota.KeeperWarning;
             var window=AgentOffers.Where(o=>o.PlayerId==p.Id).ToArray();
             var offer=window.FirstOrDefault(o=>o.Club==buyer);
@@ -104,13 +104,13 @@ namespace HockeyOffice
         }
         bool ComputerInterested(Player p,int buyer)
         {
-            return !p.Retired && p.Team<0 && CanRegister(buyer,p) && BenefitsRoster(p,buyer) && ComputerWage(p,buyer)<=950-Payroll(buyer) &&
+            return !p.Retired && p.Team<0 && CanRegister(buyer,p) && BenefitsRoster(p,buyer) && Cash[buyer]>=ProtectedFunds(buyer) && ComputerWage(p,buyer)<=SalaryCap-Payroll(buyer) &&
                 !AgentOffers.Any(o=>o.PlayerId==p.Id && o.Club==buyer);
         }
         int ComputerWage(Player p,int buyer){
             int slots=p.Position=="Вратарь"?2:p.Position=="Защитник"?6:12;
             int depth=Players.Count(x=>x.Team==buyer&&x.Position==p.Position&&x.ReturnDay<=Day);
-            int room=950-Payroll(buyer),ask=RequestedWage(p,2,1);
+            int room=SalaryCap-Payroll(buyer),ask=RequestedWage(p,2,1);
             double skill=(FinanceSkill(buyer)-60)/40.0;
             double match=EstimatedFit(p,buyer,ClubStyle(buyer))+ScoutDeviation(p,buyer);
             double need=depth<slots?4:1;

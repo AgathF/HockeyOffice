@@ -143,7 +143,7 @@ namespace HockeyOffice
             return incoming!=null && outgoing!=null && !incoming.Retired && !outgoing.Retired && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
                 CanRegister(Club,incoming,outgoing) && CanRegister(incoming.Team,outgoing,incoming) &&
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
-                Payroll(Club)+CapCharge(incoming)-CapCharge(outgoing)<=950 && Payroll(incoming.Team)+CapCharge(outgoing)-CapCharge(incoming)<=950;
+                Payroll(Club)+CapCharge(incoming)-CapCharge(outgoing)<=SalaryCap && Payroll(incoming.Team)+CapCharge(outgoing)-CapCharge(incoming)<=SalaryCap;
         }
         double ContractValue(Player p,int buyer){
             double surplus=Math.Max(-20,Math.Min(20,MarketWage(p)-p.Wage));

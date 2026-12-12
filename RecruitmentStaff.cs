@@ -68,7 +68,7 @@ namespace HockeyOffice
             return uncertainty*(Health.Risk("observe/"+buyer+"/"+SeasonYear+"/"+p.Id)-50)/35.0;
         }
         internal double FinancialPressure(int team){
-            return Math.Max(0,Math.Min(1,(140-(950-Payroll(team)))/140.0));
+            return Math.Max(0,Math.Min(1,(140-(SalaryCap-Payroll(team)))/140.0));
         }
         internal int BidFor(Player p,int buyer,double margin){
             double skill=(FinanceSkill(buyer)-60)/40.0;
@@ -82,7 +82,7 @@ namespace HockeyOffice
             return Math.Max(1,(int)Math.Round(price*adjustment));
         }
         internal int ProtectedFunds(int buyer){
-            return 5+(int)Math.Round((FinanceSkill(buyer)-60)*.28+FinancialPressure(buyer)*8);
+            return Reserve(buyer)+(int)Math.Round(FinancialPressure(buyer)*8);
         }
         internal double FutureValue(Player p,int buyer){
             int age=p.AgeIn(SeasonYear);

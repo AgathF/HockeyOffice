@@ -144,7 +144,8 @@ namespace HockeyOffice
                     shooter.Shots++;
                     var keeper=current[opp];
                     double ratingChange=keepers[opp][0].KeeperRating-keeper.KeeperRating;
-                    double conversion=ShotConversion[side]*Rates[side]/28.8*Math.Exp(.35*ratingChange/40);
+                    // Official schedules include sustained fatigue and defensive breakdowns missing from rested exhibitions.
+                    double conversion=(Stage>0?.865:1)*ShotConversion[side]*Rates[side]/28.8*Math.Exp(.35*ratingChange/40);
                     if(bench!=null)conversion/=Career.ExpectedSpecialFactor(SpecialFactor[side]);
                     string location;
                     bool goal=ResolveShot(random,Spatial?t+5:t,side,shooter,keeper,conversion,out location,active[opp]);

@@ -68,7 +68,7 @@ namespace HockeyOffice
         internal long SponsorFee(int deal,int crowd,bool won){
             return deal==0?1050000L:deal==1?crowd*140L:won?1950000L:250000L;
         }
-        internal ClubEntry Gate(int team,int opponent,int day,int stage,bool won,ClubAccount terms=null,double scale=1,BoxOffice order=null,double slice=1){
+        internal ClubEntry Gate(int team,int opponent,int day,int stage,bool won,ClubAccount terms=null,double scale=1,BoxOffice order=null,double slice=1,int testPrice=0){
             var book=terms??Accounts[team];var building=Building(team);
             int seats=Capacity(team);
             var date=Fixture.Start.AddDays(day);
@@ -81,7 +81,8 @@ namespace HockeyOffice
             if(LeagueData.Distance(team,opponent)<400)interest+=.075;
             interest+=.22*(Arena.All[opponent].Demand-.8);
             double comfort=.75+.0028*building.Condition+Math.Min(.06,book.Parking*0.00006);
-            var rev=Admission(team,book.Ticket,stage,interest*comfort*scale,day,opponent,order,slice);
+            int price=testPrice>0?testPrice:terms!=null?book.Ticket:MatchPrice(team,opponent,day,stage);
+            var rev=Admission(team,price,stage,interest*comfort*scale,day,opponent,order,slice,testPrice>0);
             int crowd=rev.Item1;
             double service=1+.14*book.Shops;
             int food=(int)(crowd*Math.Min(.8,.32*service*Math.Exp(1-book.Food/380.0)));
@@ -91,7 +92,7 @@ namespace HockeyOffice
             var profile=ProfileFor(team);
             long ancillary=rev.Item3+(long)food*(book.Food-165)+drinks*(book.Drink-61L)+parked*(book.ParkingFee-45L);
             return new ClubEntry{Day=day,Opponent=opponent,Description=StageName(stage)+" · "+Hockey.Clubs[opponent],
-                Price=book.Ticket,Crowd=crowd,Capacity=seats,Tickets=rev.Item2,Rent=MatchRent(team),Settlement=Math.Max(0,ancillary)*Share(team)/100,Food=(long)food*book.Food,
+                Price=price,Crowd=crowd,Capacity=seats,Tickets=rev.Item2,Rent=MatchRent(team),Settlement=Math.Max(0,ancillary)*Share(team)/100,Food=(long)food*book.Food,
                 Drinks=(long)drinks*book.Drink,Merch=(long)merch*book.Shirt,Parking=(long)parked*book.ParkingFee,
                 Partners=SponsorFee(book.Sponsor,crowd,won)+SponsorVariable(team,crowd,won),
                 Costs=540000L+seats*(profile.Rights==0?130L:55L)+crowd*76L+food*165L+drinks*61L+merch*1580L+parked*45L+book.Shops*45000L};

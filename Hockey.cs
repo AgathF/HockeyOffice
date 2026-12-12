@@ -465,7 +465,7 @@ namespace HockeyOffice
             if(bonus<0||bonus>30||wage<1||years<1||years>4||role<0||role>2||fee<0) return "Проверьте условия.";
             if(p.Team<0) fee=0;
             int equivalent=wage+bonus/years;
-            if(Payroll(Club)+wage+bonus>950) return "Предложение превышает потолок 950 млн ₽. Раунд не потрачен.";
+            if(Payroll(Club)+wage+bonus>SalaryCap) return "Предложение превышает потолок "+SalaryCap+" млн ₽. Раунд не потрачен.";
             if((long)fee+bonus>Cash[Club]) return "Для компенсации и бонуса недостаточно денег. Раунд не потрачен.";
             Talk talk=Talks.Find(t=>t.PlayerId==p.Id);
             if(talk==null) { talk=new Talk{PlayerId=p.Id}; Talks.Add(talk); }

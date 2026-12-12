@@ -21,11 +21,11 @@ try {
     Copy-Item -LiteralPath 'AwardArt' -Destination $app -Recurse -Force
     Copy-Item -LiteralPath 'Sound' -Destination $app -Recurse -Force
     Copy-Item -LiteralPath 'Portraits' -Destination $app -Recurse -Force
-    foreach ($name in 'README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','changes','docs') {
+    foreach ($name in 'README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','ROADMAP.md','changes','docs') {
         if (Test-Path $name) { Copy-Item -LiteralPath $name -Destination $app -Recurse -Force }
     }
     if ($Analysis) {
-        foreach ($type in 'TrackingSampleCheck','ModelComparisonCheck','CareerSimulationCheck','TravelSampleCheck') {
+        foreach ($type in 'TrackingSampleCheck','ModelComparisonCheck','CareerSimulationCheck','TravelSampleCheck','BalanceStudy') {
             & $csc @flags /target:exe "/main:$type" "/out:$out\$type.exe" @resources @sources
             if ($LASTEXITCODE) { throw "Analysis compilation failed: $type" }
         }
@@ -45,7 +45,7 @@ try {
         $version = (Get-Content -Raw -Encoding UTF8 VERSION).Trim()
         if ($version -notmatch '^\d+\.\d+(\.\d+)?$') { throw 'Invalid VERSION.' }
         # Explicit inputs also keep local saves and old test files out of the distribution.
-        $ship = @('HockeyOffice.exe','Portraits','AwardArt','Sound','KHL_2026-08-01_research.json','README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','changes','docs') + $csv.Name
+        $ship = @('HockeyOffice.exe','Portraits','AwardArt','Sound','KHL_2026-08-01_research.json','README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','CoachReview.md','ROADMAP.md','changes','docs') + $csv.Name
         $paths = $ship | ForEach-Object { Join-Path $app $_ }
         Compress-Archive -LiteralPath $paths -DestinationPath (Join-Path $out "HockeyOffice-Windows-$version.zip") -Force
     }

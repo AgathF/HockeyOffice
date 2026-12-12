@@ -47,7 +47,7 @@ namespace HockeyOffice
             double fill=e.Crowd/(double)e.Capacity;
             double change=(won?1.12:-.61)+1.6*(fill-.72)+(Building(i).Condition-80)*.012+
                 (b.Campaign>0?.64:0)-Math.Max(0,e.Price/(double)a.Ticket-1.18)*1.45;
-            b.Loyalty=Math.Min(100,Math.Max(0,b.Loyalty+change));
+            b.Loyalty=Math.Min(100,Math.Max(0,b.Loyalty+change-.034*(b.Loyalty-55)));
             if(b.Campaign>0)b.Campaign--;
             b.ReferencePrice=.82*(b.ReferencePrice>0?b.ReferencePrice:a.Ticket)+.18*Math.Min(a.Ticket*1.6,e.Price);
             b.Orders.RemoveAll(x=>x.Day==e.Day);
@@ -68,7 +68,7 @@ namespace HockeyOffice
             }
         }
         // Separate purchasing cohorts. Only settled gates enter the journal.
-        internal Tuple<int,long,long> Admission(int i,int ticket,int stage,double interest,int day,int opponent,BoxOffice order,double slice){
+        internal Tuple<int,long,long> Admission(int i,int ticket,int stage,double interest,int day,int opponent,BoxOffice order,double slice,bool forecast=false){
             var b=Accounts[i];var a=Arena.All[i];int capacity=Capacity(i);
             int reserved=stage==1 && b.PassYear==SeasonYear?b.PassCount:0;
             var prior=order??b.Orders.Find(x=>stage==1 && x.Day==day && x.Opponent==opponent)??new BoxOffice();
@@ -80,8 +80,8 @@ namespace HockeyOffice
             double loyalty=(b.Loyalty-55)/100.0;
             double reference=.68*a.Ticket+.32*(b.ReferencePrice==0?a.Ticket:b.ReferencePrice);
             var noise=new Random(StringSeed(AudienceSeed+"|"+day+"|"+i+"|"+opponent+"|"+prior.Round));
-            double shock=(noise.NextDouble()+noise.NextDouble()-1)*.20;
-            double demand=a.Demand*interest*(a.Seats+.4*Building(i).ExtraSeats)*slice*
+            double shock=forecast?0:(noise.NextDouble()+noise.NextDouble()-1)*.20;
+            double demand=(a.Demand<.65?.766:.695)*a.Demand*interest*(a.Seats+.4*Building(i).ExtraSeats)*slice*
                 Math.Exp(eventPull+star+loyalty*.5+shock+(b.Campaign>0?.115:0));
             double sensitivity=Math.Max(.48,1-.6*eventPull-.45*star-.55*loyalty-.32*(interest-1)+.08*Math.Cos(day*.13));
             for(int j=0;j<3;j++){

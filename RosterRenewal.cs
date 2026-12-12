@@ -15,7 +15,7 @@ namespace HockeyOffice
                 if(age<46 && rng.NextDouble()>=Math.Max(0,Math.Min(.92,risk)))continue;
                 // Keep a playable core until a real replacement pool exists.
                 if(p.Team>=0){
-                    int floor=p.Position=="Вратарь"?2:p.Position=="Защитник"?5:9;
+                    int floor=p.Position=="Вратарь"?2:p.Position=="Защитник"?6:12;
                     if(Players.Count(x=>x.Team==p.Team && !x.Retired && x.Position==p.Position)<=floor)continue;
                 }
                 EndPlayerCommitments(p);p.Retired=true;p.Team=-1;p.Signed=false;p.Years=0;

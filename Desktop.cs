@@ -86,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.38"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.39"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -550,7 +550,7 @@ namespace HockeyOffice
                 scoutReply.Text="";
             }
             RefreshEmployed();
-            finances.Text="Под потолком: "+(950-game.Payroll(game.Club))+" млн ₽\r\nНа счету: "+game.Cash[game.Club]+" млн ₽";
+            finances.Text="Под потолком: "+(game.SalaryCap-game.Payroll(game.Club))+" млн ₽\r\nНа счету: "+game.Cash[game.Club]+" млн ₽";
             string ownId=lastClub==game.Club && SelectedFrom(roster)!=null?SelectedFrom(roster).Id:null;
             roster.BeginUpdate(); roster.Items.Clear();
             foreach(var p in game.Players.Where(p=>p.Team==game.Club && (positionFilter.SelectedIndex==0 || p.Position==positionFilter.Text)).OrderByDescending(p=>p.Overall).ThenBy(p=>p.Name))
@@ -672,7 +672,7 @@ namespace HockeyOffice
             if(game==null||refreshing)return;
             var p=Selected;if(p==null||p.Team==game.Club){terms.Text="Игрок вашего клуба.";return;}
             string pending=game.OfferStatus(p);
-            terms.Text=(pending.Length==0?"":pending+"\r\n")+"После сделки: "+(950-game.Payroll(game.Club)-(int)wage.Value-(int)signing.Value)+" млн ₽ под потолком; на счету после всех выплат — "+
+            terms.Text=(pending.Length==0?"":pending+"\r\n")+"После сделки: "+(game.SalaryCap-game.Payroll(game.Club)-(int)wage.Value-(int)signing.Value)+" млн ₽ под потолком; на счету после всех выплат — "+
                 (game.Cash[game.Club]-(int)signing.Value-(p.Team<0?0:(int)fee.Value))+" млн ₽.";
             if(p.Team<0 && pending.Length==0)terms.Text+="\r\nОценка игрового времени: "+game.IceTimeEstimate(p,role.SelectedIndex)+".";
         }

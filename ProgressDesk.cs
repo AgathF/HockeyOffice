@@ -78,7 +78,7 @@ namespace HockeyOffice
                 }finally{grid.ResumeLayout();updating=false;}
                 describe();
             };
-            grid.SelectionChanged+=(s,e)=>{if(!updating)describe();};grid.Sorted+=(s,e)=>{if(!updating)describe();};
+            grid.CurrentCellChanged+=(s,e)=>{if(!updating)describe();};grid.Sorted+=(s,e)=>{if(!updating)describe();};
             role.SelectedIndexChanged+=(s,e)=>show();only.CheckedChanged+=(s,e)=>show();
             card.Click+=(s,e)=>{var r=selected();if(r!=null)OpenProfile(r.P,f);};
             grid.CellDoubleClick+=(s,e)=>{if(e.RowIndex>=0)card.PerformClick();};

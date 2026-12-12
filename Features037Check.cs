@@ -99,7 +99,9 @@ namespace HockeyOffice
                     var grid=Children(progress).OfType<DataGridView>().Single();
                     Expect(grid.Rows.Count>15 && grid.Columns.Count==9,"season rows");
                     grid.Sort(grid.Columns[6],System.ComponentModel.ListSortDirection.Descending);
-                    Application.DoEvents();Preview032(progress,"progress038");progress.Close();
+                    grid.CurrentCell=grid.Rows[1].Cells[0];Application.DoEvents();
+                    Expect(Children(progress).OfType<TextBox>().Single().Text.StartsWith(grid.Rows[1].Cells[0].Value.ToString()),"detail follows sorted player");
+                    Preview032(progress,"progress038");progress.Close();
                     tab(4);click("Обсудить кандидата");
                     var consult=form.Desks.Single();
                     Expect(Children(consult).OfType<LinkLabel>().Single().Links.Cast<LinkLabel.Link>().Any(l=>l.LinkData is Player),"candidate link");

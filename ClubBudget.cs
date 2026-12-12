@@ -13,6 +13,7 @@ namespace HockeyOffice
                 if(b.LastDay>=Day)continue;
                 b.LastDay=Day;
                 if(dayOfSeason==0){
+                    ReviewSupport(i);
                     b.PassCount=0;b.Lease=0;b.RedDays=0;
                     if(b.ThroughSeason<SeasonYear)b.Agreement=-1;
                 }
@@ -20,15 +21,31 @@ namespace HockeyOffice
                 // A tenant only maintains its own portable retail assets.
                 if(dayOfSeason==2 && i!=Club && b.Work<0){
                     var rights=ProfileFor(i).Rights;
-                    if(rights!=3 && Building(i).Condition<74 && Money(i)>145*Million)StartWork(i,0);
-                    else if(Money(i)>335*Million && b.Shops<2)StartWork(i,4);
+                    long free=Money(i)-Reserve(i)*Million;
+                    if(rights!=0){
+                        var past=b.Journal.Where(e=>e.Capacity>0).Reverse().Take(15).ToArray();
+                        double trade=past.Length>0?past.Average(e=>.5*(e.Food+e.Drinks+e.Parking)+.10*e.Tickets):Capacity(i)*Arena.All[i].Demand*(150+.10*Arena.All[i].Ticket);
+                        b.Lease=Enumerable.Range(0,3).OrderBy(k=>MatchRent(i,k)+trade*Share(i,k)/100).First();
+                        b.LeaseSeason=SeasonYear;
+                    }
+                    if(rights!=3 && Building(i).Condition<80 && free>ProjectPrice(i,0)*Million)StartWork(i,0);
+                    else if(free>Math.Max(245,ProjectPrice(i,4))*Million && b.Shops<2)StartWork(i,4);
+                    else if(rights!=3 && free>Math.Max(420,ProjectPrice(i,3))*Million &&
+                        b.Journal.Where(e=>e.Capacity>0).Reverse().Take(15).Select(e=>e.Crowd/(double)e.Capacity).DefaultIfEmpty().Average()>.91 && rights<2)StartWork(i,b.Plots>b.UsedPlots?3:1);
                     if(Money(i)<135*Million)b.Transport=1;
                     else b.Transport=0;
                 }
                 if(dayOfSeason==7)StartCamp(i);
                 if(dayOfSeason==24)IssuePasses(i);
+                if(i!=Club && Date.Day==1){
+                    if(Money(i)<Reserve(i)*2*Million)b.Transport=1;
+                    if(Money(i)<0 && b.Debt==0 && Money(i)>-90*Million && MonthlyGuaranteed(i)>=MonthlyFixed(i)*.78){
+                        b.Debt=120*Million;b.DebtMonths=24;
+                        Post(i,new ClubEntry{Day=Day,DebtFlow=b.Debt,Description="Кредит на 24 месяца"});
+                    }
+                }
                 if(b.Agreement<0 && (i!=Club||dayOfSeason>=24))
-                    ContractPartner(i,i==Club?0:ProfileFor(i).Target<=5?2:Arena.All[i].Demand>.85?1:0);
+                    ContractPartner(i,i==Club?0:SelectSponsor(i));
                 if(dayOfSeason==24 && i==Club)Receive("Коммерческий отдел","Абонементы проданы",
                     b.PassCount+" мест на всю регулярку. Касса разовых билетов учитывает оставшиеся места.",Day);
                 if(Date.AddDays(1).Month!=Date.Month && b.LastMonth!=Day){

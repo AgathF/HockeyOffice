@@ -58,7 +58,9 @@ namespace HockeyOffice
             Log(result);return result;
         }
         void ExpireStaff(){
+            ReviewBench();
             foreach(var d in StaffDeals.Where(x=>x.Until<=Day).ToArray()){
+                if(d.Club!=Club && d.Role>=1 && d.Role<=4){d.Until=Day+365;continue;}
                 SetStaffValue(d.Role,d.Club,d.Previous);EndStaffContract(d);
                 Log(Hockey.Clubs[d.Club]+": контракт "+d.Name+" завершён. Обязанности принимает штатный специалист.");
             }

@@ -54,7 +54,7 @@ namespace HockeyOffice
         static void RunChecks()
         {
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-            Check038();Check037();Check036();Check035();Check034();Check033();Check032();Check031();Check030();Check029();Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
+            Check039();Check038();Check037();Check036();Check035();Check034();Check033();Check032();Check031();Check030();Check029();Check028();Check027();Check026();CheckCoachBook();CheckSpatial();CheckCareerValues();CheckReviewedSeason();
             if(Environment.GetEnvironmentVariable("HOCKEY_SIM_SAMPLE")=="1")SimulationProbes.RunScenarios(2500);
             CalendarWindow();Console.WriteLine("Calendar passed.");
             CheckSeasonTools();CheckExpansion();CheckNewMarket();CheckBench();CheckPeriods();

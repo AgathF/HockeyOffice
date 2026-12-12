@@ -99,7 +99,7 @@ namespace HockeyOffice
                 header.Text=
                     Hockey.Clubs[clubId]+"   ·   "+game.HeadName(clubId)+"   ·   "+Hockey.Styles[game.SystemFor(clubId)]+"\r\n"+
                     "Матчи "+record.Played+"   ·   очки "+record.Points+"   ·   шайбы "+record.For+"–"+record.Against+"\r\n"+
-                    "Платёжная ведомость "+game.Payroll(clubId)+" млн ₽   ·   под потолком "+(950-game.Payroll(clubId))+" млн ₽";};update();
+                    "Платёжная ведомость "+game.Payroll(clubId)+" млн ₽   ·   под потолком "+(game.SalaryCap-game.Payroll(clubId))+" млн ₽";};update();
                 f.Controls.Add(rosterList);f.Controls.Add(header);ShowDesk(f,update);
             }
         }

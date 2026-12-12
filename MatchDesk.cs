@@ -121,7 +121,7 @@ namespace HockeyOffice
                     }
                 }
                 var balance=new TextBox{Dock=DockStyle.Top,Height=75,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=
-                    string.Join("\r\n",Hockey.Teams.Select(t=>Hockey.Clubs[t]+"  ·  "+Hockey.Styles[game.SystemFor(t)]+"  ·  под потолком "+(950-game.Payroll(t))+" млн ₽").ToArray())};
+                    string.Join("\r\n",Hockey.Teams.Select(t=>Hockey.Clubs[t]+"  ·  "+Hockey.Styles[game.SystemFor(t)]+"  ·  под потолком "+(game.SalaryCap-game.Payroll(t))+" млн ₽").ToArray())};
                 var note=new Label{Dock=DockStyle.Bottom,Height=88,Padding=new Padding(8),Text="Скауты оценивают кандидатов по позициям. Чем выше оценка отдела, тем точнее прогноз. Финансист определяет размер заявки и резерв под потолком зарплат. Оценки служб — игровые, до 100 баллов."};
                 dialog.Controls.Add(list);dialog.Controls.Add(balance);dialog.Controls.Add(note);ShowDesk(dialog);
             }

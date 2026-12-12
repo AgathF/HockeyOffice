@@ -12,8 +12,8 @@ namespace HockeyOffice
         readonly Label summary=new Label{Dock=DockStyle.Top,Height=38,ForeColor=Color.White,BackColor=Color.FromArgb(22,62,85),TextAlign=ContentAlignment.MiddleLeft};
         int section,selectedArena=-1,statementYear;
         Career shownCareer;
-        readonly string[] views={"Карта арен","Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз","Болельщики и штаб"};
-        readonly Button[] sections=new Button[8];
+        readonly string[] views={"Карта арен","Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз","Болельщики и штаб","Бюджет"};
+        readonly Button[] sections=new Button[9];
         static string Rubles(long amount){return (amount/1000000.0).ToString("N2")+" млн ₽";}
         void BuildEconomy(){
             var menu=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Top,Padding=new Padding(5,2,5,2)};
@@ -34,7 +34,7 @@ namespace HockeyOffice
             game.Reconcile(game.Club);
             var b=game.Accounts[game.Club];
             summary.Text="   "+Hockey.Clubs[game.Club]+"     •     Счёт  "+Rubles(game.Money(game.Club))+
-                "     •     Под потолком  "+(950-game.Payroll(game.Club))+" млн ₽     •     Билет  "+b.Ticket+" ₽";
+                "     •     Под потолком  "+(game.SalaryCap-game.Payroll(game.Club))+" млн ₽     •     Билет  "+b.Ticket+" ₽";
             for(int i=0;i<sections.Length;i++){
                 sections[i].BackColor=i==section?Color.FromArgb(217,235,244):Color.White;
                 sections[i].ForeColor=Color.FromArgb(20,66,92);
@@ -50,6 +50,7 @@ namespace HockeyOffice
                 if(section==5)RenderPlan(b);
                 if(section==6)RenderForecast(b);
                 if(section==7)RenderSupport(b);
+                if(section==8)RenderBudget(b);
             }finally{economyBody.ResumeLayout(true);}
         }
         static Label Line(string text,int width=750){
@@ -92,7 +93,9 @@ namespace HockeyOffice
         void RenderSales(ClubAccount b){
             var left=Column();var right=Column();right.Dock=DockStyle.Right;right.Width=Math.Max(285,economyBody.Width*4/10);
             var prices=new[]{b.Ticket,b.Food,b.Drink,b.Shirt,b.ParkingFee};
-            Heading(left,"Цены на домашних матчах");
+            Heading(left,"Базовые цены на домашних матчах");
+            var budget=new Button{AutoSize=true,Text="Сравнить режимы  •  "+Career.PricePlans[b.PricePlan]};
+            budget.Click+=(s,e)=>{section=8;RenderEconomy();};left.Controls.Add(budget);
             var names=new[]{"Билет","Еда","Напиток","Джерси","Парковка"};
             var units=new[]{"место • стандарт","порция","стакан","одна игровая форма","одно авто за матч"};
             int[] low={200,100,50,1000,50},high={10000,1500,1000,15000,3000};
@@ -117,7 +120,7 @@ namespace HockeyOffice
             var fares=Line("",390);
             Action sectorPrices=()=>{long v=(long)fields[0].Value;fares.Text="Билет • эконом "+v*65/100+" ₽   /   стандарт "+v+" ₽   /   премиум "+v*210/100+" ₽";};
             fields[0].ValueChanged+=(s,e)=>sectorPrices();sectorPrices();left.Controls.Add(fares);
-            left.Controls.Add(Line("Кнопка сохраняет все пять цен и рекламный договор до следующего изменения. Скидка на абонемент сохраняется отдельно.",395));
+            left.Controls.Add(Line("Кнопка сохраняет базовые цены и договор. Режим расчёта билетов выбирайте в «Бюджете». Скидка на абонемент сохраняется отдельно.",395));
             left.Controls.Add(Line(b.Parking==0?"Парковки у клуба пока нет. Сначала постройте её в разделе «Инвестиции».":"Парковочных мест • "+b.Parking,385));
             fields[4].Enabled=b.Parking>0;
             left.Controls.Add(Line("Сектора • эконом 65%, стандарт 100%, премиум 210% базовой цены.",350));
