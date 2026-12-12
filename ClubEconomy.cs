@@ -7,7 +7,7 @@ namespace HockeyOffice
     // All journal amounts are whole rubles. The existing negotiation API uses whole millions.
     public sealed class ClubEntry
     {
-        public int Price,Day,Opponent=-1,Crowd,Capacity;
+        public int Signing,Price,Day,Opponent=-1,Crowd,Capacity;
         public string Description;
         public long Tickets,Food,Drinks,Merch,Parking,Partners,Costs,Salary,Travel,Investment,Other;
         public long Operations,Founder,Region,League,Events,Passes,Rent,Settlement,StaffCost,Lodging,Camp,Interest,DebtFlow,Bonus,Insurance;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -72,7 +72,8 @@ namespace HockeyOffice
                 choose.SelectedIndexChanged+=(s,e)=>{
                     match=lineup(choose.SelectedIndex==0?null:keepers[choose.SelectedIndex-1].Id);forecast=MatchForecast(match);render();
                 };
-                timer.Tick+=(s,e)=>{int before=match.Period;match.Step(5,true);if(match.Period!=before)timer.Stop();render();};
+                var broadcast=new Broadcast(f,game,()=>match,timer,speed,actions,render);
+                timer.Tick+=(s,e)=>{int before=match.Period;broadcast.Before(match);match.Step(5,true);if(match.Period!=before)timer.Stop();broadcast.After(match);render();};
                 period.Click+=(s,e)=>{if(timer.Enabled)timer.Stop();else timer.Start();render();};
                 quick.Click+=(s,e)=>{
                     timer.Stop();if(match.Period>=3){f.Close();return;}

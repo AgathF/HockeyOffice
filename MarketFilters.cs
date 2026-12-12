@@ -98,11 +98,13 @@ namespace HockeyOffice
             LabelAt(market,"Роль",751,251,129,23);LabelAt(market,"Клубу, млн ₽",885,251,99,23);
             Place(market,wage,586,277,100,29);Place(market,years,699,277,45,29);
             Place(market,role,751,277,126,29);Place(market,fee,885,277,90,29);
-            var termScroll=new Panel{AutoScroll=true};Place(market,termScroll,586,315,393,80);
+            LabelAt(market,"Подписной бонус в потолке, млн ₽",586,310,292,24);
+            Place(market,signing,885,308,90,25);
+            var termScroll=new Panel{AutoScroll=true};Place(market,termScroll,586,336,393,59);
             terms.AutoSize=true;terms.MaximumSize=new Size(360,0);termScroll.Controls.Add(terms);
             termScroll.SizeChanged+=(s,e)=>terms.MaximumSize=new Size(Math.Max(100,termScroll.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-3),0);
             send.Text="Сделать предложение";send.BackColor=blue;send.ForeColor=Color.White;send.FlatStyle=FlatStyle.Flat;
-            Place(market,send,586,398,389,34);send.Click+=(s,e)=>{var p=Selected;if(p!=null)Change(()=>game.Offer(p,(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value));};
+            Place(market,send,586,398,389,34);send.Click+=(s,e)=>{var p=Selected;if(p!=null)Change(()=>game.Offer(p,(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value,(int)signing.Value));};
             reply.Multiline=true;reply.ReadOnly=true;reply.ScrollBars=ScrollBars.Vertical;Place(market,reply,586,441,389,72);
         }
     }

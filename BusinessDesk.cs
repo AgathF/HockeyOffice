@@ -88,7 +88,7 @@ namespace HockeyOffice
                 table.Items.Add(item);
             }
             rows.Controls.Add(table);
-            rows.Controls.Add(Line("План по последним шести играм или нормативу арены. Абонементы по нормативу. Сценарии ±20% вниз и 15% вверх. Новые цены в плане не учитываются. Горизонт ограничен 31 июля."));
+            rows.Controls.Add(Line("План по последним шести играм или нормативу арены. Абонементы по нормативу. Сценарии −20% и +15%. Новые цены в плане не учитываются. Горизонт ограничен 31 июля."));
             Heading(rows,"Зарплаты игроков");
             var payroll=FinanceList(new[]{"Хоккеист","Оклад клуба","Коммерческая часть","В потолке"},new[]{264,151,186,153});
             payroll.Dock=DockStyle.None;payroll.Width=805;payroll.Height=295;
@@ -97,7 +97,7 @@ namespace HockeyOffice
                 payroll.Items.Add(new ListViewItem(new[]{p.Name,(p.Wage-commercial)+" млн ₽",commercial+" млн ₽",game.CapCharge(p)+" млн ₽"}));
             }
             rows.Controls.Add(payroll);
-            rows.Controls.Add(Line("Резерв прочих окладов   "+game.OtherPayroll[i]+" млн ₽ в год. Рекламную часть оплачивает партнёр. На оклады дополнительно начисляется 14% на сопровождение и страхование."));
+            rows.Controls.Add(Line("Подписные бонусы в потолке   "+game.SigningCharge(i)+" млн ₽. Резерв прочих окладов   "+game.OtherPayroll[i]+" млн ₽ в год. Рекламную часть оплачивает партнёр. На оклады дополнительно начисляется 14% на сопровождение и страхование."));
         }
     }
 }

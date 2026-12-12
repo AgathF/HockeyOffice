@@ -12,6 +12,8 @@ try {
     $csv = Get-ChildItem *.csv
     $resources = @($csv | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" })
     $flags = '/nologo','/codepage:65001','/optimize+','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll'
+    $wpf=Join-Path (Split-Path $csc) 'WPF'
+    $flags += @("/r:$wpf\PresentationCore.dll","/r:$wpf\WindowsBase.dll")
     & $csc @flags /target:winexe /main:HockeyOffice.Program /win32manifest:HockeyOffice.manifest "/out:$app\HockeyOffice.exe" @resources @sources
     if ($LASTEXITCODE) { throw 'Application compilation failed.' }
     $csv | Copy-Item -Destination $app -Force

@@ -136,11 +136,14 @@ namespace HockeyOffice
                 bool dirty=false;
                 Action save=()=>{if(!dirty)return;try{Saves.Write(game,activeSave);dirty=false;}
                     catch(Exception ex){timer.Stop();MessageBox.Show(dialog,"Не удалось сохранить матч: "+ex.Message);}};
+                Broadcast broadcast=null;
                 Action<int> tick=seconds=>{
+                    if(seconds==5)broadcast.Before(match);
                     int oldPeriod=match.Period,oldClock=match.ClockSeconds;
                     if(!(test?match.Step(seconds,timer.Enabled):game.PlaySlice(match,seconds,timer.Enabled))){timer.Stop();render();return;}
                     dirty=!test;
                     if(oldPeriod!=match.Period)timer.Stop();
+                    if(seconds==5)broadcast.After(match);
                     if(oldClock/60!=match.ClockSeconds/60||oldClock==0||!timer.Enabled)save();
                     render();
                 };
@@ -158,6 +161,7 @@ namespace HockeyOffice
                 repeat.Click+=(s,e)=>{timer.Stop();match=fresh();archiveGames.Add(match);archive.Items.Add("Тест "+archiveGames.Count+" · "+Hockey.Clubs[match.Home]+" — "+Hockey.Clubs[match.Visitors]);archive.SelectedIndex=archiveGames.Count-1;render();};
                 dialog.FormClosing+=(s,e)=>{timer.Stop();save();if(dirty)e.Cancel=true;};
                 dialog.Controls.Add(split);dialog.Controls.Add(top);dialog.Controls.Add(bar);
+                broadcast=new Broadcast(dialog,game,()=>archiveGames[archive.SelectedIndex],timer,speed,bar,render);
                 render();MatchPageSettings(dialog,bar,rink,split,test?"test":"career-match",timer,render);dialog.ShowDialog(this);RefreshAll(null);
             }
         }

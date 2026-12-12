@@ -42,7 +42,7 @@ namespace HockeyOffice
             game=next;activeSave=path;refreshing=true;club.SelectedIndex=game.Club;
             lastClub=lastDay=-1;refreshing=false;
             homeClub.SelectedIndex=game.Club;awayClub.SelectedIndex=Hockey.DefaultOpponent(game.Club);ResetVisits();ScaleWorkspace();RefreshAll(null);Defaults();Details();
-            Text="Клубный офис 0.30 · "+SlotName(game);
+            Text="Клубный офис 0.31 · "+SlotName(game);
         }
         internal void StartCareer(int team,string name)
         {
@@ -71,12 +71,12 @@ namespace HockeyOffice
         }
         void OpenCareerMenu()
         {
-            using(var dialog=new Form{Text="Карьеры и сохранения",ClientSize=new Size(885,438),MinimumSize=new Size(610,390),
+            using(var dialog=new Form{Text="Карьеры и сохранения",ClientSize=new Size(885,500),MinimumSize=new Size(610,390),
                 StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10)}){
                 var list=new SortableTable{Dock=DockStyle.Fill};SetupTable(list);
                 list.Columns.Add("Название",260);list.Columns.Add("Клуб",130);list.Columns.Add("Игровая дата",115);list.Columns.Add("Тип",135);list.Columns.Add("Записано",114);
                 var current=new Label{Dock=DockStyle.Top,Height=40,Padding=new Padding(9)};
-                var bottom=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=102,Padding=new Padding(6)};
+                var bottom=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=148,AutoScroll=true,Padding=new Padding(6)};
                 var title=new TextBox{Width=215,MaxLength=70};
                 var team=Choice(Hockey.Clubs);team.SelectedIndex=game.Club;
                 var load=new Button{Text="Загрузить выбранное",AutoSize=true};
@@ -87,7 +87,12 @@ namespace HockeyOffice
                 bottom.Controls.Add(title);bottom.Controls.Add(save);bottom.Controls.Add(copy);bottom.Controls.Add(load);bottom.SetFlowBreak(load,true);
                 bottom.Controls.Add(new Label{Text="Клуб новой карьеры",AutoSize=true,Margin=new Padding(3,7,3,3)});
                 bottom.Controls.Add(team);bottom.Controls.Add(start);
-                var settings=new Button{Text="Настройки страницы",AutoSize=true};bottom.Controls.Add(settings);
+                var settings=new Button{Text="Настройки страницы",AutoSize=true};bottom.Controls.Add(settings);bottom.SetFlowBreak(settings,true);
+                var trophies=new Button{Text="Достижения",AutoSize=true};
+                var audio=new Button{Text="Звук и голы",AutoSize=true};
+                bottom.Controls.Add(trophies);bottom.Controls.Add(audio);
+                trophies.Click+=(s,e)=>ShowTrophies(dialog);
+                audio.Click+=(s,e)=>ArenaAudio.Configure(dialog);
                 settings.Click+=(s,e)=>{var tab=pages.SelectedTab;ConfigurePage(dialog,TabKey(tab),PageButtons(tab),()=>{ScaleWorkspace();ApplyOfficeTools();},false);};
                 Action<string> render=select=>{
                     current.Text="Открыта: "+SlotName(game)+" · "+game.DateOf(game.Day);
@@ -118,7 +123,7 @@ namespace HockeyOffice
                 Action<Action> attempt=action=>{try{action();}catch(Exception ex){MessageBox.Show(dialog,ex.Message,"Операция с сохранением");}};
                 save.Click+=(s,e)=>attempt(()=>{
                     if(!string.IsNullOrWhiteSpace(title.Text))game.CareerName=title.Text.Trim();
-                    Saves.Write(game,activeSave);Text="Клубный офис 0.30 · "+SlotName(game);render(activeSave);
+                    Saves.Write(game,activeSave);Text="Клубный офис 0.31 · "+SlotName(game);render(activeSave);
                 });
                 copy.Click+=(s,e)=>attempt(()=>{
                     if(list.SelectedItems.Count==0)return;

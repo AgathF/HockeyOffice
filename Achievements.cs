@@ -45,7 +45,7 @@ namespace HockeyOffice
             if(Accounts[Club].Loyalty>=85)Unlock(45);
         }
         internal void Acquisition(Player p,int mode){
-            TrackOffice();Unlock(mode);Badges.Transfers++;
+            ArenaAudio.Effect("sign");TrackOffice();Unlock(mode);Badges.Transfers++;
             if(p.Overall>=88)Unlock(37);
             if(!Badges.Added.Contains(p.Id))Badges.Added.Add(p.Id);
             if(Badges.Added.Count>=3)Unlock(38);
