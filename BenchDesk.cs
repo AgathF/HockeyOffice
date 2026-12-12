@@ -55,7 +55,7 @@ namespace HockeyOffice
         void ViewBrigades()
         {
             if(!game.CanPlay(game.Club,Hockey.DefaultOpponent(game.Club))){MessageBox.Show(this,"Для заявки нужны здоровые вратарь и минимум два полевых у каждого клуба.");return;}
-            var preview=game.CreateMatch(game.Club,new[]{game.Style,game.SystemFor(Hockey.DefaultOpponent(game.Club))},new Player[2],true,0);
+            var preview=game.CreateMatch(game.Club,new[]{game.Style,game.SystemFor(Hockey.DefaultOpponent(game.Club))},new[]{game.ClubSelection().Keepers.FirstOrDefault(),null},true,0);
             {
                 var dlg=new Form{Text="Бригады клуба",ClientSize=new Size(795,490),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var box=new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=BenchReport.Text(preview,0)};

@@ -426,6 +426,7 @@ namespace HockeyOffice
             if(p==null||!Players.Contains(p))return "Выберите хоккеиста.";
             if(p.Retired)return "Игрок завершил карьеру.";
             if(p.Team==Club) return "Игрок уже в вашем клубе.";
+            if(!CanRegister(Club,p))return ForeignQuota.KeeperWarning;
             if(bonus<0||bonus>30||wage<1||years<1||years>4||role<0||role>2||fee<0) return "Проверьте условия.";
             if(p.Team<0) fee=0;
             int equivalent=wage+bonus/years;

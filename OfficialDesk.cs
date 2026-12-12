@@ -29,9 +29,12 @@ namespace HockeyOffice
                 var rows=m.Squad.Where(p=>p.Side==side).Select(sk=>{
                     var p=game.Players.Find(x=>x.Id==sk.Id);
                     string unit=sk.Goalie?(sk.Played?"Стартовый вратарь":"Запасной вратарь"):sk.Defender?"Пара "+(1+sk.Order/2):"Тройка "+(1+sk.Order/3);
-                    return unit+"   ·   №"+sk.Jersey+" "+sk.Name+string.Format("   ·   усталость {0:F0}/100   ·   {1}",p.Fatigue,Career.FormNames[p.FormTier()]);
+                    return unit+"   ·   №"+sk.Jersey+" "+sk.Name+(game.IsForeign(p)?" · легионер":"")+string.Format("   ·   усталость {0:F0}/100   ·   {1}",p.Fatigue,Career.FormNames[p.FormTier()]);
                 });
-                return Hockey.Clubs[m.TeamAt(side)]+"   ·   "+Hockey.Styles[m.Systems[side]]+"\r\n"+string.Join("\r\n",rows);
+                var foreigners=m.Squad.Where(sk=>sk.Side==side && game.IsForeign(game.Players.Find(p=>p.Id==sk.Id))).ToArray();
+                string limit=ForeignQuota.Applies(m.TeamAt(side))?"Легионеры "+foreigners.Length+" из "+ForeignQuota.Limit+
+                    "  ·  Вратари "+foreigners.Count(sk=>sk.Goalie)+" из 1":"Российский лимит не действует";
+                return Hockey.Clubs[m.TeamAt(side)]+"   ·   "+Hockey.Styles[m.Systems[side]]+"\r\n"+limit+"\r\n"+string.Join("\r\n",rows);
             });
             return string.Join("\r\n\r\n",blocks);
         }
@@ -53,7 +56,7 @@ namespace HockeyOffice
                 panel.Panel1.Controls.Add(body);panel.Panel2.Controls.Add(ice);
                 var actions=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=60,AutoScroll=true};
                 var keepers=game.Players.Where(p=>p.Team==game.Club&&p.Position=="Вратарь"&&p.ReturnDay<=game.Day).ToArray();
-                var choose=Choice(new[]{"Вратарь · выбор тренера"}.Concat(keepers.Select(p=>p.Name)).ToArray());choose.Width=176;
+                var choose=Choice(new[]{"Вратарь · выбор тренера"}.Concat(keepers.Select(p=>p.Name+(game.IsForeign(p)?" · Л":""))).ToArray());choose.Width=176;
                 choose.SelectedIndex=Array.FindIndex(keepers,p=>p.Id==game.NextStartingGoalie)+1;
                 var period=new Button{Text="Смотреть период",AutoSize=true};
                 var quick=new Button{Text="Быстрый результат",AutoSize=true};

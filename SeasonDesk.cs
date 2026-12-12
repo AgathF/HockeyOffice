@@ -133,7 +133,7 @@ namespace HockeyOffice
                         ShowDesk(sheet);
                     }
                 };
-                goalie.SelectedIndexChanged+=(s,e)=>{if(updatingGoalies)return;game.NextStartingGoalie=goalie.SelectedIndex>0?keepers[goalie.SelectedIndex-1].Id:null;Saves.Write(game,activeSave);};
+                goalie.SelectedIndexChanged+=(s,e)=>{if(updatingGoalies)return;game.NextStartingGoalie=goalie.SelectedIndex>0?keepers[goalie.SelectedIndex-1].Id:null;Saves.Write(game,activeSave);RefreshAll(Selected==null?null:Selected.Id);RefreshDesks();};
                 advance.Click+=(s,e)=>{ManualDay(f);};
                 source.SelectedIndexChanged+=(s,e)=>render();tabs.SelectedIndexChanged+=(s,e)=>render();
                 clubFilter.SelectedIndexChanged+=(s,e)=>render();

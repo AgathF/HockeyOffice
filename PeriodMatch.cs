@@ -183,7 +183,7 @@ namespace HockeyOffice
         }
         public PeriodGame CreateMatch(int home,int[] styles,Player[] goalies,bool homeIce,int seed)
         {return CreateMatch(home,Hockey.DefaultOpponent(home),styles,goalies,homeIce,seed);}
-        public bool CanPlay(int home,int away){return home!=away && new[]{home,away}.All(t=>Players.Any(p=>p.Team==t && p.ReturnDay<=Day && p.Position=="Вратарь") && Players.Count(p=>p.Team==t && p.ReturnDay<=Day && p.Position!="Вратарь")>=2);}
+        public bool CanPlay(int home,int away){return home!=away && EligibleOfficial(home) && EligibleOfficial(away);}
         public PeriodGame CreateMatch(int home,int away,int[] styles,Player[] goalies,bool homeIce,int seed)
         {
             if(!CanPlay(home,away))throw new InvalidOperationException("Для матча нужны разные команды, здоровый вратарь и два полевых у каждой.");
@@ -193,9 +193,9 @@ namespace HockeyOffice
             match.TravelLoad=new double[2];
             for(int i=0;i<2;i++){
                 int team=match.TeamAt(i),style=styles[i];
-                sides[i]=Profile(team,style,goalies[i],home);match.Systems[i]=style;match.BenchProfile[i]=HeadProfile(team);
-                var keepers=Unit(team,"Вратарь",style,int.MaxValue).OrderByDescending(p=>p.Name==sides[i].Starter).Take(2).ToArray();
-                var skaters=Unit(team,"Нападающий",style,12).Concat(Unit(team,"Защитник",style,6)).ToArray();
+                var selected=SelectSquad(team,style,goalies[i]);
+                sides[i]=LineupProfile(team,style,home,selected);match.Systems[i]=style;match.BenchProfile[i]=HeadProfile(team);
+                var keepers=selected.Keepers;var skaters=selected.Skaters.ToArray();
                 match.TravelLoad[i]=skaters.Select(p=>Math.Abs(p.GapAt(home))).DefaultIfEmpty(0).Average();
                 if(keepers.Length==0 || skaters.Length<2)throw new InvalidOperationException("Для матча клубу нужны вратарь и как минимум два полевых игрока.");
                 match.SpecialFactor[i]=Math.Exp((Staff[team].PowerPlay-Staff[match.TeamAt(1-i)].PenaltyKill)/100.0);
@@ -252,9 +252,3 @@ namespace HockeyOffice
         }
     }
 }
-
-
-
-
-
-

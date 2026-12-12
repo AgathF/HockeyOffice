@@ -90,7 +90,7 @@ namespace HockeyOffice
                 Action update=()=>{
                 var keep=SelectedFrom(rosterList);rosterList.BeginUpdate();rosterList.Items.Clear();
                 foreach(var p in game.Players.Where(p=>p.Team==clubId).OrderByDescending(p=>p.Overall)){
-                    var row=new ListViewItem(new[]{p.Name,p.Position,p.Overall.ToString(),p.Wage.ToString()}){Tag=p};
+                    var row=new ListViewItem(new[]{p.Name,PositionLabel(p),p.Overall.ToString(),p.Wage.ToString()}){Tag=p};
                     rosterList.Items.Add(row);row.Selected=p==keep;
                 }
                 rosterList.EndUpdate();

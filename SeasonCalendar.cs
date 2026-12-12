@@ -137,6 +137,10 @@ namespace HockeyOffice
             }
             return g;
         }
-        bool EligibleOfficial(int team){return Players.Any(p=>p.Team==team&&p.ReturnDay<=Day&&p.Position=="Вратарь") && Players.Count(p=>p.Team==team&&p.ReturnDay<=Day&&p.Position!="Вратарь")>=2;}
+        bool EligibleOfficial(int team){
+            var ready=Players.Where(p=>p.Team==team && !p.Retired && p.ReturnDay<=Day);
+            return ready.Any(p=>p.Position=="Вратарь") &&
+                ready.Where(p=>p.Position!="Вратарь").Select(ForeignQuota.Key).Distinct().Take(2).Count()==2;
+        }
     }
 }

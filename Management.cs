@@ -60,7 +60,11 @@ namespace HockeyOffice
         }
         public IEnumerable<Player> DepthChart(string position)
         {
-            return Unit(Club,position,Style,int.MaxValue);
+            return DepthChart(position,ClubSelection());
+        }
+        internal IEnumerable<Player> DepthChart(string position,MatchSelection selected)
+        {
+            return selected.All.Where(p=>p.Position==position).Union(Unit(Club,position,Style,int.MaxValue));
         }
         public string DiscussLine(Player p)
         {
@@ -134,6 +138,7 @@ namespace HockeyOffice
         bool CanSwap(Player incoming,Player outgoing)
         {
             return incoming!=null && outgoing!=null && incoming.Team>=0 && incoming.Team!=Club && outgoing.Team==Club &&
+                CanRegister(Club,incoming,outgoing) && CanRegister(incoming.Team,outgoing,incoming) &&
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
                 Payroll(Club)+CapCharge(incoming)-CapCharge(outgoing)<=950 && Payroll(incoming.Team)+CapCharge(outgoing)-CapCharge(incoming)<=950;
         }
@@ -152,6 +157,8 @@ namespace HockeyOffice
         public string ProposeSwap(Player wanted,Player offered,int compensation)
         {
             int seller=wanted==null?-1:wanted.Team;
+            if(wanted!=null && offered!=null && (!CanRegister(Club,wanted,offered)||!CanRegister(seller,offered,wanted)))
+                return "Обмен невозможен. Один из клубов превысит лимит вратарей-легионеров.";
             if(!CanSwap(wanted,offered))return "Проверьте клубы игроков и остаток под потолком у обеих сторон.";
             if(compensation<0 || compensation>Cash[Club])return "Компенсация превышает доступные средства.";
             double loss=TradeValue(wanted,seller)-TradeValue(offered,seller);

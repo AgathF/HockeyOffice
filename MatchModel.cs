@@ -30,12 +30,16 @@ namespace HockeyOffice
         }
         public SideProfile Profile(int team,int style,Player goalie,int venue=-1,Player[] available=null)
         {
-            Func<string,int,Player[]> pick=(position,count)=>available==null?Unit(team,position,style,count):
-                ProjectUnit(team,position,style,count,available.Where(p=>p.Position==position));
-            var forwards=pick("Нападающий",12);
-            var defenders=pick("Защитник",6);
+            if(available==null)return LineupProfile(team,style,venue,SelectSquad(team,style,goalie));
+            // Historical protocols retain their original participants.
+            Func<string,int,Player[]> pick=(position,count)=>ProjectUnit(team,position,style,count,available.Where(p=>p.Position==position));
             if(goalie==null || goalie.Team!=team || goalie.ReturnDay>Day || goalie.Position!="Вратарь")
                 goalie=pick("Вратарь",1).FirstOrDefault();
+            return LineupProfile(team,style,venue,new MatchSelection{Forwards=pick("Нападающий",12),Defenders=pick("Защитник",6),Keepers=new[]{goalie}});
+        }
+        SideProfile LineupProfile(int team,int style,int venue,MatchSelection squad)
+        {
+            var forwards=squad.Forwards;var defenders=squad.Defenders;var goalie=squad.Keepers.FirstOrDefault();
             var unit=forwards.Concat(defenders).ToArray();
             double learning=unit.Select(p=>p.Familiarity[style]).DefaultIfEmpty(50).Average();
             var attack=new[]{2,4,3,2,0,0};

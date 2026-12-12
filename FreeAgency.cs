@@ -65,7 +65,7 @@ namespace HockeyOffice
         }
         List<OfferEvaluation> Ranked(Player p,IEnumerable<AgentOffer> offers,int due)
         {
-            return offers.Where(o=>Payroll(o.Club)+o.Wage+o.Signing<=950 && (o.Signing==0||Cash[o.Club]>=o.Signing))
+            return offers.Where(o=>CanRegister(o.Club,p) && Payroll(o.Club)+o.Wage+o.Signing<=950 && (o.Signing==0||Cash[o.Club]>=o.Signing))
                 .Select(o=>EvaluateOffer(p,o)).OrderByDescending(v=>v.Total).ThenByDescending(v=>v.Offer.Wage)
                 .ThenBy(v=>(v.Offer.Club+due+p.Id.Length)%Hockey.Clubs.Length).ToList();
         }
@@ -92,6 +92,7 @@ namespace HockeyOffice
         {
             if(p==null || !Players.Contains(p) || p.Retired || p.Team>=0 || buyer<0 || buyer>=Hockey.Clubs.Length || years<1 || years>4 || role<0 || role>2 ||
                 signing<0||signing>30||wage<1||signing>Math.Max(0,Cash[buyer])||wage+signing/years<Quote(p,buyer,false,years,role,2).Accept || wage>950-Payroll(buyer)-signing)return "Предложение не соответствует условиям агента или потолку.";
+            if(!CanRegister(buyer,p))return ForeignQuota.KeeperWarning;
             var window=AgentOffers.Where(o=>o.PlayerId==p.Id).ToArray();
             var offer=window.FirstOrDefault(o=>o.Club==buyer);
             if(offer==null){
@@ -153,4 +154,3 @@ namespace HockeyOffice
         }
     }
 }
-

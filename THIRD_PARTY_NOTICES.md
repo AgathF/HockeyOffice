@@ -2,6 +2,8 @@
 
 | Источник | Что использовано в HockeyOffice | Условия и изменения |
 |---|---|---|
+| [Спортивный регламент КХЛ 2026/27](https://www.khl.ru/documents/KHL_sports_regulations_2026.pdf) и [Правовой регламент](https://www.khl.ru/documents/KHL_legal_regulations_2026.pdf) | Лимит в заявке, учёт вратаря и определение статуса по сезону | Игровая реализация отдельных норм. См. изменения 0.34. |
+| [Составы клубов](https://khlallstar.ru/club/ska/roster/), [сведения о Катчуке](https://www.sovsport.ru/hockey/articles/lyubimyj-hokkeist-syna-ovechkina-i-izgnannik-spartaka-glavnye-transfery-nedeli-v-khl), [сведения о Рое](https://arenora.ru/news/dzheremi-roy-prodlil-kontrakt-s-tsska-2026-10-30) | Сопоставление игроков стартовой базы с открытыми сведениями о стране и смене статуса | Собственная выборка для игры. Данные неофициальные. |
 | [Franchise Hockey Manager, руководство](https://manuals.ootpdevelopments.com/index.php?man=fhm7&page=development) | Ориентир для развития по возрасту, практики и выбора навыка тренировки | Публичное описание коммерческой игры. Логика HockeyOffice написана самостоятельно. |
 | [IceAnalytics](https://github.com/andrewderango/IceAnalytics) | Агрегаты опубликованных прогнозов НХЛ для независимого сравнения масштаба | Репозиторий указывает GPL-3.0. Код, веса и таблица прогнозов в поставку не входят. Сводка в docs/Validation.md. |
 | [HockeyViz Magnus](https://hockeyviz.com/txt/magnus7EV) | Идея учитывать персонал и условия смены при оценке тренера | Собственный расчёт по похожим пятисекундным отрезкам. Публикуемые коэффициенты HockeyViz не переносились. |

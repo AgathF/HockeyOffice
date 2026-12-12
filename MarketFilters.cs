@@ -59,7 +59,7 @@ namespace HockeyOffice
         }
         void BuildMarket(TabPage market,TabControl tabs){
             string[] columns={"Хоккеист","Клуб","Амплуа","Ур.","Стиль","Оценка"};
-            int[] widths={150,110,93,42,66,79};
+            int[] widths={150,110,137,42,66,79};
             for(int i=0;i<columns.Length;i++)players.Columns.Add(columns[i],widths[i]);
             LabelAt(market,"Имя или фамилия",12,5,183,22);Place(market,marketQuery,12,28,186,29);
             LabelAt(market,"Амплуа",207,5,129,22);Place(market,marketPosition,207,28,131,29);

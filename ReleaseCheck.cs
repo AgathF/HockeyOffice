@@ -132,17 +132,21 @@ namespace HockeyOffice
                 Expect(KeyAt(form,tabs,Keys.D0)&&tabs.SelectedTab.Text=="Тренировки","keyboard training page");
                 Expect(KeyAt(form,tabs,Keys.NumPad1)&&tabs.SelectedIndex==0,"keyboard roster page");
                 press("Карьера",dlg=>{
-                    dlg.BeginInvoke(new Action(()=>{
-                        var gallery=form.Desks.Single(x=>x!=dlg);
+                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Достижения").PerformClick();
+                    var gallery=form.Desks.Single(x=>x!=dlg);
+                    try{
                         var grid=Children(gallery).OfType<ListView>().Single();
-                        Expect(grid.Items.Count==70,"career gallery");
-                        Children(gallery).OfType<ComboBox>().Single().SelectedIndex=1;
-                        Expect(grid.Items.Count==75,"profile gallery");Children(gallery).OfType<ComboBox>().Single().SelectedIndex=2;
-                        Expect(grid.Items.Count==16,"meme gallery");Preview032(gallery,"memes");
-                        Children(gallery).OfType<ComboBox>().Single().SelectedIndex=3;
-                        Expect(grid.Items.Count==10,"games gallery");grid.Items[0].Selected=true;Preview032(gallery,"games");gallery.Close();
-                    }));
-                    Children(dlg).OfType<Button>().Single(x=>x.Text=="Достижения").PerformClick();Application.DoEvents();
+                        var filter=Children(gallery).OfType<ComboBox>().Single();
+                        Action<int,Func<int,bool>> verify=(mode,keep)=>{
+                            filter.SelectedIndex=mode;
+                            var expected=Career.Awards.Select(a=>int.Parse(a[0])).Where(keep).OrderBy(i=>i).ToArray();
+                            var actual=grid.Items.Cast<ListViewItem>().Select(row=>(int)row.Tag).OrderBy(i=>i).ToArray();
+                            Expect(actual.SequenceEqual(expected),"gallery "+filter.Text+" expected "+expected.Length+", found "+actual.Length);
+                        };
+                        verify(0,i=>i<46||i>50);verify(1,i=>true);
+                        verify(2,i=>i==30||i>=51&&i<=65);Preview032(gallery,"memes");
+                        verify(3,i=>i>=66);grid.Items[0].Selected=true;Preview032(gallery,"games");
+                    }finally{gallery.Close();}
                     dlg.Close();
                 });
                 bool escapeMenu=false;

@@ -36,6 +36,7 @@ namespace HockeyOffice
         public string CoachOpinion(Player p)
         {
             if(p==null || p.Team==Club)return "Выберите кандидата на усиление.";
+            if(!CanRegister(Club,p))return ForeignQuota.KeeperWarning;
             var others=DepthChart(p.Position).ToArray();
             int slots=p.Position=="Нападающий"?12:p.Position=="Защитник"?6:2;
             var projected=ProjectUnit(Club,p.Position,Style,int.MaxValue,others.Concat(new[]{p}));
