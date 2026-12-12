@@ -43,6 +43,13 @@ namespace HockeyOffice
                         var panels=Children(dialog).OfType<TabControl>().Single();
                         var schedule=panels.TabPages[0].Controls.OfType<ListView>().Single();
                         Expect(schedule.Items.Count==68,"club season schedule");
+                        var toggle=Children(dialog).OfType<Button>().Single(x=>x.Text=="По месяцам");
+                        toggle.PerformClick();Application.DoEvents();
+                        var month=Children(dialog).OfType<HockeyMonth>().Single();
+                        Preview032(dialog,"calendar");
+                        Expect(month.Visible&&!schedule.Visible&&month.Days==30,"September in calendar");
+                        month.MoveMonth(1);month.Refresh();Expect(month.Days==31,"October in calendar");
+                        toggle.PerformClick();Expect(schedule.Visible&&!month.Visible,"restore list");
                         var roster=Children(dialog).OfType<ComboBox>().Single(b=>b.Items.Contains("Выбор тренера"));roster.SelectedIndex=roster.Items.Count-1;
                         string selected=roster.Text;
                         baseline.NextStartingGoalie=baseline.Players.Single(p=>p.Team==0&&p.Name==selected).Id;

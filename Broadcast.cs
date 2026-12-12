@@ -6,6 +6,7 @@ using System.Windows.Forms;
 
 namespace HockeyOffice
 {
+    public partial class Career {public bool HideFacts;}
     internal sealed class Broadcast
     {
         readonly Timer ticker=new Timer{Interval=20000},slide=new Timer{Interval=16};
@@ -26,12 +27,16 @@ namespace HockeyOffice
             options.Click+=(s,e)=>{clock.Stop();draw();ArenaAudio.Configure(f);};
             controls.Controls.Add(options);
             speed.SelectedIndexChanged+=(s,e)=>{if(speed.SelectedIndex>=2)ArenaAudio.StopRink();};
+            fact.AutoEllipsis=true;fact.Visible=!c.HideFacts;
+            var facts=new CheckBox{Text="Факты",AutoSize=true,Checked=!c.HideFacts,Margin=new Padding(7,7,5,0)};
+            facts.CheckedChanged+=(s,e)=>{c.HideFacts=!facts.Checked;fact.Visible=facts.Checked;};
+            controls.Controls.Add(facts);
             f.Controls.Add(fact);fact.SendToBack();
             card.Controls.Add(caption);card.Controls.Add(resume);f.Controls.Add(card);
             Action position=()=>{card.Width=Math.Min(f.ClientSize.Width-24,690);card.Left=(f.ClientSize.Width-card.Width)/2;};
             f.Resize+=(s,e)=>position();
-            Action change=()=>{fact.Text=Fact(c,current(),sequence++);};
-            ticker.Tick+=(s,e)=>change();
+            Action change=()=>{if(!c.HideFacts)fact.Text=Fact(c,current(),sequence++);};
+            facts.CheckedChanged+=(s,e)=>change();ticker.Tick+=(s,e)=>change();
             slide.Tick+=(s,e)=>{card.Top=Math.Min(12,card.Top+9);if(card.Top>=12)slide.Stop();};
             resume.Click+=(s,e)=>{slide.Stop();card.Hide();controls.Enabled=true;if(resumeClock)clock.Start();draw();};
             f.Shown+=(s,e)=>{position();change();ticker.Start();ArenaAudio.ChangeScene(true);};

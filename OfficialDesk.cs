@@ -35,14 +35,18 @@ namespace HockeyOffice
             });
             return string.Join("\r\n\r\n",blocks);
         }
+        Size MatchWindowSize(){
+            var area=Screen.FromControl(this).WorkingArea;
+            return new Size(Math.Max(720,Math.Min(1400,area.Width-64)),Math.Max(480,Math.Min(1120,area.Height-78)));
+        }
         PeriodGame ViewOfficial(IWin32Window owner,Func<string,PeriodGame> lineup)
         {
             var match=lineup(game.NextStartingGoalie);
             using(var f=new Form{Text=Career.StageName(match.Stage)+" · "+game.DateOf(game.Day),
-                ClientSize=new Size(1080,640),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
+                ClientSize=MatchWindowSize(),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
             using(var timer=new Timer{Interval=200}){
-                var heading=new Label{Dock=DockStyle.Top,Height=63,Padding=new Padding(8,4,0,0)};
-                var stats=new Label{Dock=DockStyle.Top,Height=61,Padding=new Padding(8,2,0,0)};
+                var heading=new Label{Dock=DockStyle.Top,AutoEllipsis=true,Height=63,Padding=new Padding(8,4,0,0)};
+                var stats=new Label{Dock=DockStyle.Top,AutoEllipsis=true,Height=61,Padding=new Padding(8,2,0,0)};
                 var panel=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1080,360),SplitterDistance=380};
                 var body=new MatchReportBox();
                 var ice=new MatchIceView(game){Dock=DockStyle.Fill};

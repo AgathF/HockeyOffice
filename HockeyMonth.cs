@@ -23,6 +23,7 @@ namespace HockeyOffice
         readonly CultureInfo ru=CultureInfo.GetCultureInfo("ru-RU");
         static readonly string[] Codes={"СКА","СЕВ","ЛОК","АКБ","АВГ","АВТ","АДМ","АМР","БАР","ДМН","ДМС","ЛАД","ММГ","НХК","СЮ","СИБ","СОЧ","СПР","ТОР","ТРК","ЦСК","ШХД"};
         static readonly Color Navy=Color.FromArgb(22,62,85),Blue=Color.FromArgb(11,108,143),Red=Color.FromArgb(168,55,47);
+        static readonly int[] Colors={0x14479a,0x35312d,0xc93241,0x00715b,0x28272b,0xb61d30,0x143459,0x114579,0x0676b6,0x2989bf,0x124091,0x1d408d,0x1d3655,0x194783,0x128049,0x114883,0x15344a,0xd0222a,0x0c3673,0x23252a,0xbf202b,0x9b232b};
         int season,chosen,hover=-1;
         DateTime first;
         internal Action<int> PickDay,ShowGames;
@@ -42,7 +43,7 @@ namespace HockeyOffice
             dates.Clear();rivals.Clear();games.Clear();
             if(year!=season){
                 season=year;first=year==c.SeasonYear?new DateTime(c.Date.Year,c.Date.Month,1):new DateTime(year,8,1);
-                chosen=(first-Fixture.Start).Days;
+                chosen=year==c.SeasonYear?c.Day:(first-Fixture.Start).Days;
             }
             foreach(var x in fixtures.Where(v=>team<0||v[1]==team||v[2]==team)){
                 int d=x[0];PeriodGame m;results.TryGetValue(d+"|"+x[1]+"|"+x[2],out m);
@@ -70,7 +71,7 @@ namespace HockeyOffice
             prev.Enabled=first.Month!=8;next.Enabled=first.Month!=7;strip.Controls[3].Enabled=c.SeasonYear==season;
             details.Text=Info(chosen);hover=-1;hint.SetToolTip(this,"");Invalidate();
         }
-        string Info(int day){return c.DateOf(day)+"   •   "+(dates.ContainsKey(day)?string.Join("    /    ",dates[day]):"Нет событий")+"      Д — дома, В — выезд";}
+        string Info(int day){return c.DateOf(day)+"   •   "+(dates.ContainsKey(day)?string.Join("    /    ",dates[day]):"Нет событий")+"      •   Выберите дату для подробностей";}
         static void Print(Graphics g,string value,Font font,Rectangle r,Color color){
             if(r.Width>1&&r.Height>1)TextRenderer.DrawText(g,value,font,r,color,TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix);
         }
@@ -91,11 +92,17 @@ namespace HockeyOffice
                     g.DrawRectangle(d==chosen?Pens.Teal:Pens.Gainsboro,r);
                     Print(g,(n+1).ToString(),badge,new Rectangle(r.X+4,r.Y+1,22,18),Navy);
                     if(rival){
-                        var area=new Rectangle(r.Right-37,r.Y+2,34,17);
-                        using(var fill=new SolidBrush(games[d].StartsWith("Д")?Blue:Red))g.FillRectangle(fill,area);
-                        Print(g,Codes[rivals[d]],badge,area,Color.White);
+                        int id=rivals[d],left=r.Right-48,top=r.Top+2;
+                        using(var fill=new SolidBrush(Color.FromArgb(Colors[id]|unchecked((int)0xff000000)))){
+                            g.FillPolygon(fill,new[]{new Point(left,top),new Point(left+44,top),new Point(left+41,top+17),new Point(left+22,top+23),new Point(left+3,top+17)});
+                        }
+                        Print(g,Codes[id],badge,new Rectangle(left+9,top,34,17),Color.White);
+                        bool home=games[d].StartsWith("Д");
+                        string place=(home?"Дома":"Выезд")+games[d].Substring(1);
+                        if(r.Height>=59)Print(g,Hockey.Clubs[id],badge,new Rectangle(r.X+5,r.Y+26,r.Width-9,16),Navy);
+                        Print(g,place,badge,new Rectangle(r.X+5,r.Height>=59?r.Y+42:r.Y+23,r.Width-9,r.Height>=59?r.Height-43:r.Height-24),home?Blue:Red);
                     }
-                    if(match)Print(g,games[d],badge,new Rectangle(r.X+4,r.Y+18,r.Width-7,r.Height-19),Blue);
+                    else if(match)Print(g,games[d],badge,new Rectangle(r.X+4,r.Y+18,r.Width-7,r.Height-19),Blue);
                     if(dates.ContainsKey(d)&&(!match||rival&&dates[d].Count>1)){
                         if(match)g.FillEllipse(Brushes.Goldenrod,r.X+26,r.Y+5,8,8);
                         else Print(g,dates[d][0],badge,new Rectangle(r.X+4,r.Y+18,r.Width-6,r.Height-20),Red);

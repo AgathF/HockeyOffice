@@ -7,7 +7,7 @@ namespace HockeyOffice
     {
         internal string AdvisorNote(Fixture next,int stage){
             var hired=StaffDeals.FirstOrDefault(x=>x.Club==Club&&x.Role==5&&x.Until>Day);
-            if(hired==null)return "Вакансия. В рынке штаба выберите финансового советника, чтобы получать ценовой ориентир.";
+            if(hired==null)return "Вакансия. На рынке штаба выберите финансового советника, чтобы получать ценовой ориентир.";
             var p=Candidates.First(x=>x.Name==hired.Name);
             if(next==null)return p.Name+" • ждём назначения следующего матча.";
             // Estimate only from past games, posted prices and public fixture information.

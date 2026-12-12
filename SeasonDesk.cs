@@ -100,7 +100,7 @@ namespace HockeyOffice
                     var final=bracket.FirstOrDefault(p=>p.Stage==5);
                     cupNote.Text=final!=null&&final.Champion()>=0?"Обладатель Кубка Гагарина — "+Hockey.Clubs[final.Champion()]:bracket.Count>0?"Серии до четырёх побед.":"После регулярного чемпионата выходят по восемь клубов от каждой конференции.";
                 };
-                toggle.Click+=(s,e)=>{game.MonthCalendar=!game.MonthCalendar;render();Saves.Write(game,activeSave);};
+                toggle.Click+=(s,e)=>Change(()=>{game.MonthCalendar=!game.MonthCalendar;return "";});
                 month.PickDay=d=>{if(picker.Enabled&&d>game.Day)picker.Value=Fixture.Start.AddDays(d);};
                 month.ShowGames=d=>{
                     if(!game.MonthCalendar)return;

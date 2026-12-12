@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -57,10 +57,10 @@ namespace HockeyOffice
     }
     partial class Office
     {
-        string NegotiateStaff(StaffCandidate p,StaffContract deal)
+        void NegotiateStaff(StaffCandidate p,StaffContract deal)
         {
             string result="";
-            using(var dlg=new Form{Text="Переговоры · "+p.Name,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(500,230)}){
+            {var dlg=new Form{Text="Переговоры · "+p.Name,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(500,230)};
                 int seller=deal.Club;
                 var note=new Label{Text=Hockey.Clubs[seller]+" запрашивает "+game.AskFee(p,deal)+" млн ₽ за досрочный переход."};
                 note.SetBounds(14,12,465,52);dlg.Controls.Add(note);
@@ -72,7 +72,7 @@ namespace HockeyOffice
                 button.SetBounds(14,164,215,34);dlg.Controls.Add(button);
                 button.Click+=(s,e)=>{result=Change(()=>game.TransferStaff(p,seller,(int)fee.Value,(int)pay.Value));note.Text=result;
                     if(game.StaffDeals.Any(d=>d.Club==game.Club&&d.Name==p.Name))dlg.Close();};
-                dlg.ShowDialog(this);return result;
+                ShowDesk(dlg);
             }
         }
     }

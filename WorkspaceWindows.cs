@@ -41,7 +41,10 @@ namespace HockeyOffice
         }
         protected override void OnFormClosing(FormClosingEventArgs e){
             base.OnFormClosing(e);
-            if(!e.Cancel)CloseDesks();
+            if(!e.Cancel){
+                foreach(var settings in Desks.Where(d=>d.Text=="Настройки страницы").ToArray())settings.Close();
+                CloseDesks();
+            }
         }
         void MarkSeen(ClubMessage m){
             if(m==null||m.Seen||pages.SelectedTab!=inbox||!Visible||refreshing)return;

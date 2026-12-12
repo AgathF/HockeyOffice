@@ -81,7 +81,11 @@ namespace HockeyOffice
         }
         void OpenStaffMarket(int roleFilter=-1){
             if(FocusDesk("Рынок тренерского штаба")){
-                if(roleFilter>=0)Desks.First(x=>x.Text=="Рынок тренерского штаба").Controls.OfType<FlowLayoutPanel>().First().Controls.OfType<ComboBox>().First().SelectedIndex=roleFilter+1;
+                if(roleFilter>=0){
+                    var bar=Desks.First(x=>x.Text=="Рынок тренерского штаба").Controls.OfType<FlowLayoutPanel>().First();
+                    bar.Controls.OfType<Button>().Single().PerformClick();
+                    bar.Controls.OfType<ComboBox>().First().SelectedIndex=roleFilter+1;
+                }
                 return;
             }
             {
@@ -96,7 +100,7 @@ namespace HockeyOffice
                 var feeLow=Number(0,1000);var feeHigh=Number(0,1000);feeHigh.Value=1000;
                 foreach(var n in new[]{skillLow,skillHigh,feeLow,feeHigh})n.Width=58;
                 var clear=new Button{Text="Сброс",AutoSize=true};
-                criteria.Controls.AddRange(new Control[]{Line("Имя"),search,job,Line("Рейтинг"),skillLow,skillHigh,Line("млн ₽/год"),feeLow,feeHigh,clear});
+                criteria.Controls.AddRange(new Control[]{Line("Имя"),search,job,Line("Рейтинг от / до"),skillLow,skillHigh,Line("млн ₽/год от / до"),feeLow,feeHigh,clear});
                 var details=new TextBox{Dock=DockStyle.Bottom,Height=126,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BackColor=Color.White};
                 var dossier=new Button{Dock=DockStyle.Bottom,Height=32,Text="Досье тренера"};
                 var sign=new Button{Dock=DockStyle.Bottom,Height=38,Text="Заключить контракт на 365 дней"};
@@ -127,7 +131,9 @@ namespace HockeyOffice
                 }show();if(table.Items.Count==0)details.Text="Нет кандидатов по выбранным условиям.";};
                 table.SelectedIndexChanged+=(s,e)=>show();sign.Click+=(s,e)=>{var p=selected();if(p==null)return;
                     var contract=game.StaffDeals.FirstOrDefault(d=>d.Name==p.Name);
-                    var result=contract==null?(p.Origin==null?Change(()=>game.SignStaff(p)):OfferOutside(p)):NegotiateStaff(p,contract);refresh();details.Text=result;};
+                    if(contract!=null)NegotiateStaff(p,contract);
+                    else if(p.Origin!=null)OfferOutside(p);
+                    else details.Text=Change(()=>game.SignStaff(p));};
                 dossier.Click+=(s,e)=>{var p=selected();if(p!=null)OpenCoachCard(CoachCard.Find(p.Name));};
                 filter.SelectedIndexChanged+=(s,e)=>refresh();
                 job.SelectedIndexChanged+=(s,e)=>refresh();search.TextChanged+=(s,e)=>refresh();

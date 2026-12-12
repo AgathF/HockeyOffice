@@ -137,7 +137,8 @@ namespace HockeyOffice
                         var grid=Children(gallery).OfType<ListView>().Single();
                         Expect(grid.Items.Count==60,"career gallery");
                         Children(gallery).OfType<ComboBox>().Single().SelectedIndex=1;
-                        Expect(grid.Items.Count==65,"profile gallery");gallery.Close();
+                        Expect(grid.Items.Count==65,"profile gallery");Children(gallery).OfType<ComboBox>().Single().SelectedIndex=2;
+                        Expect(grid.Items.Count==16,"meme gallery");Preview032(gallery,"memes");gallery.Close();
                     }));
                     Children(dlg).OfType<Button>().Single(x=>x.Text=="Достижения").PerformClick();Application.DoEvents();
                     dlg.Close();
@@ -208,6 +209,16 @@ namespace HockeyOffice
                         Expect(toggle.Checked && board.Visible && board.Mode==1 && board.Frame==board.Game.FrameCount-1,"tactical board by default");
                         toggle.Checked=false;Expect(!board.Visible,"hide live board");
                         toggle.Checked=true;Expect(board.Visible,"restore live board");
+                        Children(dialog).OfType<Button>().Single(b=>b.Text=="Настройки страницы").PerformClick();
+                        var layout=dialog.OwnedForms.Single();
+                        var cards=Children(surface).OfType<IcePanel>().Single();
+                        foreach(string command in new[]{"Карточки ↑","Лёд шире →","Поменять блоки местами","Скрыть / показать карточки","Сбросить"}){
+                            Children(layout).OfType<Button>().Single(b=>b.Text==command).PerformClick();
+                            if(command=="Поменять блоки местами")Expect(cards.Top>=board.Bottom,"board first");
+                            if(command=="Скрыть / показать карточки")Expect(!cards.Visible,"hide cards");
+                        }
+                        layout.Close();Expect(cards.Visible&&board.Top>=cards.Bottom,"reset layout");
+                        Preview032(dialog,"full-match");
                         dialog.BeginInvoke(new Action(()=>{
                             var replay=dialog.OwnedForms.Single();
                             try{
@@ -217,7 +228,7 @@ namespace HockeyOffice
                                 Expect(Children(replay).OfType<RinkBoard>().Single().Frame==7 && scrub.Maximum>=719,"replay scrub to second 40");
                             }catch(Exception ex){periodError=ex;}finally{replay.Close();}
                         }));
-                        Children(dialog).OfType<Button>().Single(b=>b.Text=="Площадка · повтор").PerformClick();
+                        Children(dialog).OfType<Button>().Single(b=>b.Text=="Площадка · повтор").PerformClick();Application.DoEvents();
                         var output=Children(dialog).OfType<MatchReportBox>().Single();
                         played=!advance.Enabled&&output.Text.Contains("после 60 мин");
                         var view=Children(dialog).OfType<ComboBox>().Single(b=>b.Items.Contains("Смены гостей"));
@@ -229,7 +240,7 @@ namespace HockeyOffice
                 string savePath=prefix+"0.xml";
                 string beforeTest=File.ReadAllText(savePath);
                 form.BeginInvoke(new Action(()=>{
-                    var dialog=form.OwnedForms.Single();
+                    var dialog=form.Desks.Single();
                     try{
                         var finish=Children(dialog).OfType<Button>().Single(x=>x.Text=="До конца матча");
                         var repeat=Children(dialog).OfType<Button>().Single(x=>x.Text=="Сыграть ещё раз");
@@ -241,7 +252,7 @@ namespace HockeyOffice
                         Expect(Children(dialog).OfType<ComboBox>().Any(b=>b.Items.Count==3 && b.Text.StartsWith("Тест 3")),"three independent sessions");
                     }catch(Exception ex){periodError=ex;}finally{dialog.Close();}
                 }));
-                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Новый тестовый матч").PerformClick();
+                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Новый тестовый матч").PerformClick();Application.DoEvents();
                 if(periodError!=null)throw periodError;
                 Expect(beforeTest==File.ReadAllText(savePath),"exhibitions leave recorded career untouched");
 

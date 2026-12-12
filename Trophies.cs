@@ -16,7 +16,7 @@ namespace HockeyOffice
             using(var g=Graphics.FromImage(result)){
                 g.InterpolationMode=InterpolationMode.HighQualityBicubic;
                 g.DrawImage(sheet,new Rectangle(0,0,84,84),new Rectangle((k%4)*160,(k/4)*160,160,160),GraphicsUnit.Pixel);
-                if(!earned)using(var veil=new SolidBrush(Color.FromArgb(110,Color.White)))g.FillRectangle(veil,0,0,84,84);
+                if(!earned)using(var veil=new SolidBrush(Color.FromArgb(70,Color.White)))g.FillRectangle(veil,0,0,84,84);
             }
             return result;
         }

@@ -101,13 +101,14 @@ namespace HockeyOffice
             for(int i=0;i<2;i++)goalies[i]=game.Players.FirstOrDefault(p=>p.Team==(i==0?home:awayClub.SelectedIndex)&&p.Name==trialGoalie[i].Text);
             Func<PeriodGame> fresh=()=>game.CreateMatch(home,awayClub.SelectedIndex,trialStyle.Select((c,i)=>c.SelectedIndex<0?game.SystemFor(i==0?home:awayClub.SelectedIndex):c.SelectedIndex).ToArray(),goalies,homeAdvantage.Checked,Guid.NewGuid().GetHashCode());
             var match=existing??fresh();
-            using(var dialog=new Form{Text=(test?"Тестовый матч · без записи в карьеру · ":match.Stage==0?"Контрольный матч · ":"Официальный матч · ")+game.DateOf(game.Day),ClientSize=new Size(1000,560),MinimumSize=new Size(760,490),StartPosition=FormStartPosition.CenterParent,Font=Font})
-            using(var timer=new System.Windows.Forms.Timer{Interval=200}){
-                var top=new Label{Dock=DockStyle.Top,Height=110,Padding=new Padding(8)};
+            {var dialog=new Form{Text=(test?"Тестовый матч · без записи в карьеру · ":match.Stage==0?"Контрольный матч · ":"Официальный матч · ")+game.DateOf(game.Day),ClientSize=MatchWindowSize(),MinimumSize=new Size(760,490),StartPosition=FormStartPosition.CenterParent,Font=Font};
+                var timer=new System.Windows.Forms.Timer{Interval=200};
+                dialog.FormClosed+=(s,e)=>timer.Dispose();
+                var top=new Label{Dock=DockStyle.Top,AutoEllipsis=true,Height=110,Padding=new Padding(8)};
                 var events=new MatchReportBox();
                 var split=new SplitContainer{Dock=DockStyle.Fill,Size=new Size(1000,360),SplitterDistance=400};
                 var rink=new MatchIceView(game){Dock=DockStyle.Fill};split.Panel1.Controls.Add(events);split.Panel2.Controls.Add(rink);
-                var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=80,Padding=new Padding(4)};
+                var bar=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=80,AutoScroll=true,Padding=new Padding(4)};
                 var next=new Button{AutoSize=true};
                 var finish=new Button{AutoSize=true,Text="До перерыва"};
                 var speed=Choice(MatchSpeeds);speed.Width=78;speed.SelectedIndex=2;
@@ -116,6 +117,7 @@ namespace HockeyOffice
                 foreach(var g in archiveGames)archive.Items.Add(game.DateOf(g.Day)+" · "+Hockey.Clubs[g.Home]+" — "+Hockey.Clubs[g.Visitors]);
                 archive.SelectedIndex=0;
                 var view=Choice(new[]{"События","Смены хозяев","Смены гостей","Броски по зонам","Голы и моменты","Действия игроков"});
+                view.Width=192;view.DropDownWidth=230;
                 var repeat=new Button{Text="Сыграть ещё раз",AutoSize=true,Visible=test};
                 var toEnd=new Button{Text="До конца матча",AutoSize=true,Visible=test};
                 bar.Controls.AddRange(new Control[]{next,finish,speed,archive,view,toEnd,repeat});
@@ -163,7 +165,8 @@ namespace HockeyOffice
                 dialog.FormClosing+=(s,e)=>{timer.Stop();save();if(dirty)e.Cancel=true;};
                 dialog.Controls.Add(split);dialog.Controls.Add(top);dialog.Controls.Add(bar);
                 broadcast=new Broadcast(dialog,game,()=>archiveGames[archive.SelectedIndex],timer,speed,bar,render);
-                render();MatchPageSettings(dialog,bar,rink,split,test?"test":"career-match",timer,render);dialog.ShowDialog(this);RefreshAll(null);
+                render();MatchPageSettings(dialog,bar,rink,split,test?"test":"career-match",timer,render);if(test)ShowDesk(dialog);
+                else{using(dialog)dialog.ShowDialog(this);RefreshAll(null);RefreshDesks();}
             }
         }
     }

@@ -60,17 +60,24 @@ namespace HockeyOffice
                 var f=new Form{Text=Hockey.Clubs[clubId]+" · клуб",ClientSize=new Size(680,460),Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var rosterList=new SortableTable{Dock=DockStyle.Fill};SetupTable(rosterList);
                 rosterList.Columns.Add("Хоккеист",215);rosterList.Columns.Add("Амплуа",130);rosterList.Columns.Add("Уровень",80);rosterList.Columns.Add("Оклад, млн ₽",115);
-                foreach(var p in game.Players.Where(p=>p.Team==clubId).OrderByDescending(p=>p.Overall))
-                    rosterList.Items.Add(new ListViewItem(new[]{p.Name,p.Position,p.Overall.ToString(),p.Wage.ToString()}){Tag=p});
+
                 var profile=new Button{Text="Карточка выбранного игрока",Dock=DockStyle.Bottom,Height=34};
                 profile.Click+=(s,e)=>OpenProfile(SelectedFrom(rosterList),f);f.Controls.Add(profile);
+                var header=new Label{Dock=DockStyle.Top,Height=78,Padding=new Padding(8)};
+                Action update=()=>{
+                var keep=SelectedFrom(rosterList);rosterList.BeginUpdate();rosterList.Items.Clear();
+                foreach(var p in game.Players.Where(p=>p.Team==clubId).OrderByDescending(p=>p.Overall)){
+                    var row=new ListViewItem(new[]{p.Name,p.Position,p.Overall.ToString(),p.Wage.ToString()}){Tag=p};
+                    rosterList.Items.Add(row);row.Selected=p==keep;
+                }
+                rosterList.EndUpdate();
                 var table=game.Standings();
                 var record=table.Single(r=>r.Club==clubId);
-                var header=new Label{Dock=DockStyle.Top,Height=78,Padding=new Padding(8),Text=
+                header.Text=
                     Hockey.Clubs[clubId]+"   ·   "+game.HeadName(clubId)+"   ·   "+Hockey.Styles[game.SystemFor(clubId)]+"\r\n"+
                     "Матчи "+record.Played+"   ·   очки "+record.Points+"   ·   шайбы "+record.For+"–"+record.Against+"\r\n"+
-                    "Платёжная ведомость "+game.Payroll(clubId)+" млн ₽   ·   под потолком "+(950-game.Payroll(clubId))+" млн ₽"};
-                f.Controls.Add(rosterList);f.Controls.Add(header);ShowDesk(f);
+                    "Платёжная ведомость "+game.Payroll(clubId)+" млн ₽   ·   под потолком "+(950-game.Payroll(clubId))+" млн ₽";};update();
+                f.Controls.Add(rosterList);f.Controls.Add(header);ShowDesk(f,update);
             }
         }
     }

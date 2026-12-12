@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -63,14 +63,14 @@ namespace HockeyOffice
     }
     partial class Office
     {
-        string OfferOutside(StaffCandidate p){
-            using(var f=new Form{Text="Переговоры · "+p.Name,Font=Font,ClientSize=new Size(540,180),StartPosition=FormStartPosition.CenterParent}){
+        void OfferOutside(StaffCandidate p){
+            {var f=new Form{Text="Переговоры · "+p.Name,Font=Font,ClientSize=new Size(540,180),StartPosition=FormStartPosition.CenterParent};
                 var info=new Label{Dock=DockStyle.Top,Height=100,Text=game.ExternalTerms(p)+(game.MovePremium(p)>0?" Надбавка моделирует переезд и неопределённость международного контракта.":""),Padding=new Padding(8)};
                 var pay=new NumericUpDown{Minimum=1,Maximum=2000,Value=game.RequestedStaffSalary(p),Dock=DockStyle.Top};
                 var send=new Button{Dock=DockStyle.Bottom,Height=38,Text="Предложить годовой оклад, млн ₽",Enabled=game.CanApproach(p)};
                 string result="";send.Click+=(s,e)=>{result=Change(()=>game.HireOutside(p,(int)pay.Value));info.Text=result;
                     if(game.HeadName(game.Club)==p.Name)f.Close();};
-                f.Controls.Add(pay);f.Controls.Add(info);f.Controls.Add(send);f.ShowDialog(this);return result;
+                f.Controls.Add(pay);f.Controls.Add(info);f.Controls.Add(send);ShowDesk(f);
             }
         }
     }

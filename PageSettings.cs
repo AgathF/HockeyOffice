@@ -63,8 +63,13 @@ namespace HockeyOffice
                     if(list.SelectedIndex<0)return;int i=slots[list.SelectedIndex];var p=edit(i);
                     if(match){int j=list.SelectedIndex+dx+dy;if(j<0||j>=slots.Length)return;int old=p.Order;var other=edit(slots[j]);p.Order=other.Order;other.Order=old;}
                     else{var b=buttons[i];Rectangle initial;if(!designBounds.TryGetValue(b,out initial))return;
-                        p.X=Math.Max(-initial.X,Math.Min(992-initial.Right,p.X+dx*16));
-                        p.Y=Math.Max(-initial.Y,Math.Min(540-initial.Bottom,p.Y+dy*12));}
+                        var proposed=initial;
+                        proposed.Offset(Math.Max(-initial.X,Math.Min(992-initial.Right,p.X+dx*16)),
+                                        Math.Max(-initial.Y,Math.Min(540-initial.Bottom,p.Y+dy*12)));
+                        bool occupied=designBounds.Any(pair=>pair.Key.Parent==b.Parent&&pair.Key!=b&&
+                            UserBounds(pair.Key,pair.Value).IntersectsWith(proposed));
+                        if(occupied){f.Text="Настройки страницы";list.Items[list.SelectedIndex]=b.Text+"   •   место занято";return;}
+                        p.X=proposed.X-initial.X;p.Y=proposed.Y-initial.Y;}
                     apply();refresh(i);
                 };
                 add("←",tools,()=>move(-1,0));add("→",tools,()=>move(1,0));
@@ -81,7 +86,7 @@ namespace HockeyOffice
                 }
                 add("Сбросить",tools,()=>{game.PageTools.RemoveAll(x=>x.Page==key);
                     if(match){game.CardsPercent=48;game.IceWidthPercent=60;game.BoardFirst=game.HideIceCards=game.HideTacticalBoard=false;}apply();refresh(0);});
-                add("Готово",tools,()=>f.Close());refresh(0);f.FormClosed+=(s,e)=>{if(!closingDesks&&!IsDisposed&&!match)Change(()=>"");};
+                add("Готово",tools,()=>f.Close());refresh(0);f.FormClosed+=(s,e)=>{if(!closingDesks&&!IsDisposed&&(!match||key=="test"))Change(()=>"");};
                 if(match)f.Show(owner);else ShowDesk(f);
             }
         }

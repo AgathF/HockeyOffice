@@ -20,15 +20,19 @@ namespace HockeyOffice
         }
         static void Label(Graphics g,string value,float size,float x,float y,Color color,FontStyle style){
             using(var font=new Font("Segoe UI",size,style,GraphicsUnit.Pixel))
-            using(var b=new SolidBrush(color))g.DrawString(value,font,b,x,y);
+            using(var b=new SolidBrush(color))
+            using(var fmt=new StringFormat{Trimming=StringTrimming.EllipsisCharacter,FormatFlags=StringFormatFlags.NoWrap})
+                g.DrawString(value,font,b,new RectangleF(x,y,Math.Max(1,673-x),size*1.45f),fmt);
         }
         internal static void Draw(Graphics g,Rectangle bounds,PeriodGame m,int frame,int mode){
+            if(bounds.Width<=1||bounds.Height<=1)return;
             var state=g.Save();
             g.TranslateTransform(bounds.Left,bounds.Top);
-            float scale=Math.Min(bounds.Width/680f,bounds.Height/450f);
-            g.TranslateTransform((bounds.Width-680*scale)/2,(bounds.Height-450*scale)/2);
+            float scale=Math.Min(bounds.Width/680f,bounds.Height/476f);
+            bool compact=scale<.82f && bounds.Height>=(int)(354*scale)+105;
+            g.TranslateTransform((bounds.Width-680*scale)/2,compact?0:(bounds.Height-476*scale)/2);
             g.ScaleTransform(scale,scale);g.SmoothingMode=SmoothingMode.AntiAlias;
-            using(var bg=new SolidBrush(Color.FromArgb(248,250,251)))g.FillRectangle(bg,0,0,680,450);
+            using(var bg=new SolidBrush(Color.FromArgb(248,250,251)))g.FillRectangle(bg,0,0,680,476);
             int second=5*(frame+1);
             var shot=m.ShotLog.LastOrDefault(s=>s.Second==second);
             Label(g,Views[mode],21,16,6,Ink,FontStyle.Bold);
@@ -57,11 +61,30 @@ namespace HockeyOffice
             if(mode==2){
                 int first=Math.Max(0,frame-5);
                 for(int i=first;i<=frame;i++)DrawPass(g,m,i,xy,i==frame?255:125,true);
-                Label(g,"Последние 30 секунд · у стрелки — время передачи",13,18,376,Ink,FontStyle.Regular);
+                if(!compact)Label(g,"Последние 30 секунд · у стрелки — время передачи",13,18,395,Ink,FontStyle.Regular);
             }
+            if(mode==1 && shot!=null){
+                var origin=xy(shot.X,shot.Y);var net=xy(shot.Side==0?57:3,14);
+                using(var pen=new Pen(shot.Goal?Color.ForestGreen:Color.SteelBlue,3)){
+                    pen.EndCap=LineCap.ArrowAnchor;g.DrawLine(pen,origin,net);
+                }
+            }
+            if(mode==1)DrawPass(g,m,frame,xy,255,false);
+            var markers=new Dictionary<int,PointF>();
             for(int j=0;j<12;j++){
                 int k=12+j*3,id=m.FrameValue(frame,k);if(id==PeriodGame.EmptySlot)continue;
                 var p=m.Squad[id];var c=xy(m.FrameValue(frame,k+1)/4.0,m.FrameValue(frame,k+2)/4.0);
+                if(mode!=2){
+                    // Only displace the printed marker. Keep the underlying tracking coordinates intact.
+                    PointF actual=c;
+                    for(int i=0;i<180;i++){
+                        if(c.X>=33&&c.X<=645&&c.Y>=73&&c.Y<=340&&markers.Values.All(v=>(v.X-c.X)*(v.X-c.X)+(v.Y-c.Y)*(v.Y-c.Y)>=625))break;
+                        double angle=i*2.399963,dist=5*Math.Sqrt(i+1);
+                        c=new PointF(actual.X+(float)(dist*Math.Cos(angle)),actual.Y+(float)(dist*Math.Sin(angle)));
+                    }
+                    markers[id]=c;
+                    if(c!=actual)g.DrawLine(Pens.SlateGray,actual,c);
+                }
                 float r=mode==2?5:12;var color=p.Side==0?HomeColor:AwayColor;
                 using(var brush=new SolidBrush(mode==2?Color.FromArgb(115,color):color))
                     g.FillEllipse(brush,c.X-r,c.Y-r,r*2,r*2);
@@ -72,50 +95,62 @@ namespace HockeyOffice
                 }
             }
             if(mode==1){
-                DrawPass(g,m,frame,xy,255,false);
+
                 int cut=m.FrameValue(frame,6);
-                if(cut!=PeriodGame.EmptySlot)for(int j=0;j<12;j++){int k=12+3*j;if(m.FrameValue(frame,k)!=cut)continue;
-                    var c=xy(m.FrameValue(frame,k+1)/4.0,m.FrameValue(frame,k+2)/4.0);
+                if(markers.ContainsKey(cut)){
+                    var c=markers[cut];
                     using(var ring=new Pen(Color.DarkOrange,3))g.DrawEllipse(ring,c.X-15,c.Y-15,30,30);}
-                Label(g,"Стрелка — цель паса · оранжевое кольцо — автор перехвата",13,18,376,Ink,FontStyle.Regular);
-            }
-            if(mode==1 && shot!=null){
-                var origin=xy(shot.X,shot.Y);var net=xy(shot.Side==0?57:3,14);
-                using(var pen=new Pen(shot.Goal?Color.ForestGreen:Color.SteelBlue,3)){
-                    pen.EndCap=LineCap.ArrowAnchor;g.DrawLine(pen,origin,net);
-                }
+                if(!compact)Label(g,"Стрелка — цель паса · оранжевое кольцо — автор перехвата",13,18,395,Ink,FontStyle.Regular);
             }
             var puck=xy(m.FrameValue(frame,0)/4.0,m.FrameValue(frame,1)/4.0);
             // Mark possession at the edge of the jersey so the number stays readable.
-            if(m.FrameValue(frame,2)!=PeriodGame.EmptySlot && mode!=2){puck.X+=8;puck.Y+=8;}
+            if(markers.ContainsKey(m.FrameValue(frame,2))){puck=markers[m.FrameValue(frame,2)];puck.X+=9;puck.Y+=9;}
             g.FillEllipse(Brushes.White,puck.X-5,puck.Y-5,10,10);g.FillEllipse(Brushes.Black,puck.X-3,puck.Y-3,6,6);
+            if(compact){
+                g.Restore(state);
+                int y=bounds.Top+(int)Math.Ceiling(355*scale);
+                var rows=new List<string>{
+                    shot==null?m.PassCaption(frame):m.Squad.First(p=>p.Id==shot.Shooter).Name+" · "+(shot.Goal?"ГОЛ":"Бросок")+" · "+shot.Chance.ToString("P0"),
+                    m.DeploymentCaption(frame)
+                };
+                for(int s=0;s<2;s++){
+                    var seats=m.BoxVisits.Where(v=>v.Side==s&&v.Start<=second&&second<v.Released)
+                        .Select(v=>"№"+m.Squad.First(p=>p.Id==v.Player).Jersey+" "+MatchPlayer.Clock(v.Released-second));
+                    rows.Add(Hockey.Clubs[m.TeamAt(s)]+" · штрафы  "+(seats.Any()?string.Join("    ",seats):"—"));
+                }
+                using(var font=new Font("Segoe UI",13,GraphicsUnit.Pixel)){
+                    for(int i=0;i<rows.Count;i++)
+                        TextRenderer.DrawText(g,rows[i],font,new Rectangle(bounds.Left+5,y+i*24,bounds.Width-10,23),
+                            i<2?Ink:i==2?HomeColor:AwayColor,TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter);
+                }
+                return;
+            }
             Label(g,shot==null?m.PassCaption(frame):m.Squad.First(p=>p.Id==shot.Shooter).Name+" · "+(shot.Goal?"ГОЛ":shot.Frozen?"Вратарь зафиксировал шайбу":"Сейв")+" · шанс гола "+shot.Chance.ToString("P0"),15,17,354,Ink,FontStyle.Regular);
             if(m.UnitMovement)Label(g,m.DeploymentCaption(frame),13,18,376,Ink,FontStyle.Regular);
-            else if(mode==0)Label(g,"Номер — игрок на льду · чёрная точка — шайба",13,18,376,Ink,FontStyle.Regular);
+            if(mode==0)Label(g,"Номер — игрок на льду · чёрная точка — шайба",13,18,395,Ink,FontStyle.Regular);
             for(int side=0;side<2;side++){
                 int x=side==0?16:345;
-                g.FillRectangle(Brushes.AliceBlue,x,401,318,40);g.DrawRectangle(Pens.LightSlateGray,x,401,318,40);
-                var visits=m.UnitMovement?m.BoxVisits.Where(v=>v.Side==side && v.Start<second && second<v.Released).ToArray():
+                g.FillRectangle(Brushes.AliceBlue,x,422,318,46);g.DrawRectangle(Pens.LightSlateGray,x,422,318,46);
+                var visits=m.UnitMovement ?m.BoxVisits.Where(v=>v.Side==side && v.Start<=second && second<v.Released).ToArray():
                     new[]{m.BoxAt(side,second)}.Where(v=>v!=null).ToArray();
-                Label(g,"Штрафной бокс · "+Hockey.Clubs[m.TeamAt(side)],12,x+6,403,Ink,FontStyle.Regular);
-                if(visits.Length==0)Label(g,"Свободно",14,x+6,419,Ink,FontStyle.Regular);
-                for(int seat=0;seat<visits.Length;seat++){
+                Label(g,"Штрафной бокс · "+Hockey.Clubs[m.TeamAt(side)],12,x+6,424,Ink,FontStyle.Regular);
+                if(visits.Length==0)Label(g,"Свободно",14,x+6,441,Ink,FontStyle.Regular);
+                for(int seat=0;seat<Math.Min(2,visits.Length);seat++){
                     var visit=visits[seat];
                     var player=m.Squad.First(p=>p.Id==visit.Player);
-                    float bx=x+(visits.Length==1?292:seat*156+143),by=421;
-                    if(second-visit.Start<=5 && visit.Start>=5){
-                        int slot=m.Squad.IndexOf(player),previous=visit.Start/5-1;
-                        for(int j=0;j<12;j++){int k=12+3*j;if(m.FrameValue(previous,k)!=slot)continue;
-                            var pos=xy(m.FrameValue(previous,k+1)/4.0,m.FrameValue(previous,k+2)/4.0);
-                            using(var pen=new Pen(Color.DarkOrange,1.8f)){pen.EndCap=LineCap.ArrowAnchor;g.DrawLine(pen,pos,new PointF(bx,by));}break;}
-                    }
+                    float bx=x+(visits.Length==1?292:seat*156+143),by=447;
                     using(var brush=new SolidBrush(side==0?HomeColor:AwayColor))g.FillEllipse(brush,bx-13,by-13,26,26);
                     using(var f=new Font("Segoe UI",11,FontStyle.Bold,GraphicsUnit.Pixel))
                     using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center})
                         g.DrawString(player.Jersey.ToString(),f,Brushes.White,new RectangleF(bx-13,by-13,26,26),fmt);
                     string name=player.Name.Split(' ').Last();
-                    if(visits.Length>1 && name.Length>10)name=name.Substring(0,9)+"…";
-                    Label(g,name+" "+MatchPlayer.Clock(visit.Start+120-second),visits.Length>1?12:15,x+6+seat*156,419,side==0?HomeColor:AwayColor,FontStyle.Bold);
+                    float left=x+6+seat*156;
+                    using(var f=new Font("Segoe UI",visits.Length>1?12:14,FontStyle.Bold,GraphicsUnit.Pixel))
+                    using(var fmt=new StringFormat{FormatFlags=StringFormatFlags.NoWrap,Trimming=StringTrimming.EllipsisCharacter}){
+                        var ink=side==0?Brushes.DarkSlateBlue:Brushes.Firebrick;
+                        g.DrawString(name,f,ink,new RectangleF(left,441,bx-left-61,23),fmt);
+                        g.DrawString(MatchPlayer.Clock(visit.Released-second),f,ink,bx-58,441);
+                    }
                 }
             }
             g.Restore(state);
@@ -148,22 +183,32 @@ namespace HockeyOffice
         readonly Career career;
         PeriodGame current;
         internal MatchIceView(Career game){
-            career=game;show.Checked=!game.HideTacticalBoard;
+            AutoScaleMode=AutoScaleMode.None;AutoScroll=true;career=game;show.Checked=!game.HideTacticalBoard;
             Controls.AddRange(new Control[]{cards,board,show});
             show.CheckedChanged+=(s,e)=>{game.HideTacticalBoard=!show.Checked;Arrange();};
-            Resize+=(s,e)=>Arrange();
+            Resize+=(s,e)=>Arrange();FontChanged+=(s,e)=>Arrange();
         }
+        bool arranging;
         internal void Arrange(){
-            if(career==null)return;
-            bool available=current!=null&&current.Spatial;
-            show.Enabled=available;show.Checked=!career.HideTacticalBoard;
-            board.Visible=available&&show.Checked;
-            cards.Visible=!career.HideIceCards||!board.Visible;
-            int y=26,h=Math.Max(0,ClientSize.Height-y),w=ClientSize.Width;
-            int card=cards.Visible?(board.Visible?h*Math.Max(20,Math.Min(80,career.CardsPercent))/100:h):0;
-            if(career.BoardFirst&&board.Visible){
-                board.SetBounds(0,y,w,h-card);cards.SetBounds(0,y+h-card,w,card);
-            }else{cards.SetBounds(0,y,w,card);board.SetBounds(0,y+card,w,h-card);}
+            if(career==null||arranging)return;
+            arranging=true;
+            try{
+                bool available=current!=null&&current.Spatial;
+                show.Enabled=available;show.Checked=!career.HideTacticalBoard;
+                bool rink=available&&show.Checked,players=!career.HideIceCards||!rink;
+                board.Visible=rink;cards.Visible=players;
+                int top=Math.Max(26,show.PreferredSize.Height+4),h=Math.Max(0,ClientSize.Height-top);
+                int percent=Math.Max(20,Math.Min(80,career.CardsPercent));
+                int card=players?(rink?Math.Max(128,h*percent/100):h):0;
+                int sheet=rink?Math.Max(Math.Min(395,ClientSize.Width*355/680+108),h-card):0;
+                var extent=new Size(0,top+sheet+card>ClientSize.Height?top+sheet+card:0);
+                if(AutoScrollMinSize!=extent)AutoScrollMinSize=extent;
+                var origin=AutoScrollPosition;
+                int y=top+origin.Y,w=Math.Max(1,Width-(extent.Height>0?SystemInformation.VerticalScrollBarWidth:0));
+                show.Location=origin;
+                cards.SetBounds(origin.X,y+(career.BoardFirst?sheet:0),w,card);
+                board.SetBounds(origin.X,y+(career.BoardFirst?0:card),w,sheet);
+            }finally{arranging=false;}
         }
         internal void ShowShift(PeriodGame game){
             current=game;cards.ShowShift(game);board.Game=game;
@@ -173,13 +218,13 @@ namespace HockeyOffice
 
     partial class Office
     {
-        static void OpenRink(IWin32Window owner,PeriodGame m){
+        void OpenRink(IWin32Window owner,PeriodGame m){
             if(m==null || m.FrameCount==0){
                 MessageBox.Show(owner,"Для повтора нужны записанные координаты. В новом матче сыграйте хотя бы пять секунд.");return;
             }
-            using(var f=new Form{Text="Площадка · "+Hockey.Clubs[m.Home]+" — "+Hockey.Clubs[m.Visitors],
-                ClientSize=new Size(835,565),MinimumSize=new Size(640,450),StartPosition=FormStartPosition.CenterParent})
-            using(var timer=new Timer{Interval=300}){
+            {var f=new Form{Text="Площадка · "+Hockey.Clubs[m.Home]+" — "+Hockey.Clubs[m.Visitors],
+                ClientSize=new Size(835,565),MinimumSize=new Size(640,450),StartPosition=FormStartPosition.CenterParent};
+                var timer=new Timer{Interval=300};f.FormClosed+=(s,e)=>timer.Dispose();
                 var board=new RinkBoard{Game=m,Dock=DockStyle.Fill};
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=45,Padding=new Padding(5)};
                 var view=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=185};
@@ -194,10 +239,10 @@ namespace HockeyOffice
                 play.Click+=(s,e)=>{if(timer.Enabled){timer.Stop();play.Text="Воспроизвести";}
                     else{if(timeline.Value==timeline.Maximum)timeline.Value=0;timer.Start();play.Text="Пауза";}};
                 bar.Controls.Add(view);bar.Controls.Add(play);
-                f.Controls.Add(board);f.Controls.Add(timeline);f.Controls.Add(bar);f.ShowDialog(owner);
+                f.Controls.Add(board);f.Controls.Add(timeline);f.Controls.Add(bar);if(Desks.Contains(owner as Form))ShowDesk(f);else f.Show(owner);
             }
         }
-        static Button RinkButton(Form owner,Func<PeriodGame> match){
+        Button RinkButton(Form owner,Func<PeriodGame> match){
             var button=new Button{Text="Площадка · повтор",AutoSize=true};
             button.Click+=(s,e)=>{OpenRink(owner,match());};return button;
         }
