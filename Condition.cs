@@ -96,7 +96,7 @@ namespace HockeyOffice
                     if(random.NextDouble()<chance){
                         var injury=Health.Diagnose(random,p.Id,Day);
                         injury.Source="Тренировка";RegisterInjury(p,injury,random);
-                        string message=p.Name+" · "+injury.Description+". Допуск "+DateOf(p.ReturnDay)+".";
+                        string message=p.Name+" · "+injury.Description+". Пропускает "+(injury.ReturnDay-Day-1)+" дн. Допуск "+DateOf(p.ReturnDay)+".";
                         Log("Травма на тренировке · "+message);
                         if(team==Club)Receive("Врач клуба","Травма на тренировке",message,Day);
                     }

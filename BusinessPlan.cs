@@ -53,7 +53,7 @@ namespace HockeyOffice
         }
         internal long MonthlyUpkeep(int i){
             var b=Accounts[i];var p=ProfileFor(i);
-            return 3200000L+Capacity(i)*new[]{490,205,115,45}[p.Rights]+b.Parking*750L+b.Plots*140000L+b.Shops*85000L;
+            return b.Medics*1500000L+3200000L+Capacity(i)*new[]{490,205,115,45}[p.Rights]+b.Parking*750L+b.Plots*140000L+b.Shops*85000L;
         }
         internal long MatchRent(int i,int option=-1){
             if(option<0)option=Accounts[i].Lease;
@@ -73,7 +73,10 @@ namespace HockeyOffice
         }
         internal long PartnerBase(int i,int kind){
             if(kind<0)return 0;
-            return (42+ProfileFor(i).Media)*Million*new[]{100,45,36}[kind]/100;
+            var b=Accounts[i];
+            if(b.Agreement==kind && b.Guaranteed>0)return b.Guaranteed;
+            double market=.77*(42+ProfileFor(i).Media)+.23*(int.Parse(Sponsors[i][3])>0?int.Parse(Sponsors[i][3]):80);
+            return (long)(market*Million*(.95+.035*DrawPower(i,Day)+.004*(b.Loyalty-55))*new[]{1,.45,.36}[kind]);
         }
         internal long PartnerAdd(int i,int kind,int crowd,bool won){
             if(kind==1)return crowd*225L;
@@ -86,7 +89,7 @@ namespace HockeyOffice
         internal string ContractPartner(int i,int kind){
             var b=Accounts[i];
             if(b.Agreement>=0||kind<0||kind>2)return "Контракт уже подписан.";
-            b.Agreement=kind;b.ThroughSeason=SeasonYear+(kind==1?2:1);
+            b.Guaranteed=PartnerBase(i,kind);b.Agreement=kind;b.ThroughSeason=SeasonYear+(kind==1?2:1);
             return "Генеральный партнёр до июля "+(b.ThroughSeason+1)+" г.";
         }
         internal static long Fare(int i,double km,int option){
@@ -109,7 +112,7 @@ namespace HockeyOffice
         }
         internal int PassDemand(int i,int discount){
             var a=Arena.All[i];var b=Accounts[i];
-            return (int)(Capacity(i)*Math.Min(.48,.23*a.Demand*(.55+discount*.034)*Math.Exp(1-b.Ticket/(double)a.Ticket)));
+            return (int)(Capacity(i)*Math.Min(.48,.23*a.Demand*(.78+.004*b.Loyalty)*(.94+(new Random(AudienceSeed^SeasonYear^i)).NextDouble()*.12)*(.55+discount*.034)*Math.Exp(1-b.Ticket/(double)a.Ticket)));
         }
         internal long PassSales(int i,int discount){
             return PassDemand(i,discount)*34L*Accounts[i].Ticket*(100-discount)/100;
@@ -118,37 +121,6 @@ namespace HockeyOffice
             var b=Accounts[i];if(b.PassYear==SeasonYear)return;
             b.PassYear=SeasonYear;b.PassCount=PassDemand(i,b.Discount);
             Post(i,new ClubEntry{Day=Day,Description="Абонементы • "+b.PassCount+" мест на 34 игры",Passes=PassSales(i,b.Discount)});
-        }
-        // Three independent price bands. Season seats are booked in the standard block.
-        internal Tuple<int,long,long> Admission(int i,int ticket,int stage,double interest,int day){
-            var b=Accounts[i];var a=Arena.All[i];int capacity=Capacity(i);
-            int reserved=0;
-            if(stage==1 && day<August(SeasonYear+1)){
-                reserved=b.PassYear==SeasonYear?b.PassCount:day>=August(SeasonYear)+24?PassDemand(i,b.Discount):0;
-            }
-            int crowd=reserved;long gross=0,premium=0;
-            double market=a.Demand*interest*(a.Seats+.4*Building(i).ExtraSeats);
-            for(int j=0;j<3;j++){
-                int seats=j==0?capacity/4:j==1?capacity-capacity/4-capacity/10:capacity/10;
-                int taken=j==1?reserved:0;
-                double ratio=ticket/(double)a.Ticket;
-                double demand=market*seats/capacity*Math.Exp(new[]{1.64,1.22,.84}[j]*(1-ratio));
-                int sold=Math.Min(seats-taken,Math.Max(0,(int)Math.Round(demand)-taken));
-                long price=ticket*new[]{65L,100L,210L}[j]/100;
-                crowd+=sold;gross+=sold*price;
-                if(j==2)premium=sold*(price-ticket);
-            }
-            return Tuple.Create(crowd,gross,premium);
-        }
-        internal int SuggestedTicket(int i,int opp,int day,int stage){
-            var b=Accounts[i];var quote=new ClubAccount{Food=b.Food,Drink=b.Drink,Shirt=b.Shirt,Parking=b.Parking,
-                ParkingFee=b.ParkingFee,Shops=b.Shops,Sponsor=b.Sponsor};
-            long best=long.MinValue;int choice=b.Ticket;
-            for(int ticket=200;ticket<=Arena.All[i].Ticket*2;ticket+=50){
-                quote.Ticket=ticket;var net=Gate(i,opp,day,stage,false,quote).Net;
-                if(net>best){best=net;choice=ticket;}
-            }
-            return choice;
         }
         internal string Borrow(){
             var b=Accounts[Club];

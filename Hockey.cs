@@ -172,7 +172,7 @@ namespace HockeyOffice
             c.PrepareMarketOrigins(c);
             c.RestoreClubEntryDays();
             c.GrantStarterScout();
-            c.PrepareAccounts();c.AccrueRoster();
+            c.PrepareAccounts();c.AccrueRoster();c.TrackOffice();
             c.Log("Открыта предсезонная подготовка клубов.");
             c.Receive(Hockey.Coaches[club],"План на сборы","Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.",0);
             return c;
@@ -229,7 +229,7 @@ namespace HockeyOffice
             RecoverMorale();PracticeDay();
             Day++;
             if(Day>=August(SeasonYear+1))OpenNewSeason(true);
-            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();PlayLeagueDay(viewer);
+            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();TrackOffice();PlayLeagueDay(viewer);TrackDevelopment();CheckSeasonAwards();
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
@@ -451,7 +451,7 @@ namespace HockeyOffice
                 p.ClubEntryDay=Day;p.AppearanceDays.Clear();
                 p.ReviewFrom=Day;
                 Talks.Remove(talk);
-                reply="Подписан "+p.Name+": "+wage+" млн ₽/сезон, срок "+years+" г., "+p.Role+".";
+                Acquisition(p,32);reply="Подписан "+p.Name+": "+wage+" млн ₽/сезон, срок "+years+" г., "+p.Role+".";
                 Log(Hockey.Clubs[Club]+". "+reply);
                 Receive(p.Name,"После подписания","Готов присоединиться к команде. Прошу подтвердить мою роль на сборах: "+p.Role+".",Day);
                 return reply;

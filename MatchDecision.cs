@@ -34,7 +34,7 @@ namespace HockeyOffice
                     PenaltyVisit[][] serving=null;
                     if(UnitMovement){
                         serving=new[]{Serving(0,t),Serving(1,t)};
-                        if(rng.NextDouble()<.0093){
+                        if(rng.NextDouble()<FoulChance(t)){
                             int side=rng.Next(2);
                             var held=serving[side];
                             if(held.Length<2 && held.Length<skaters[side].Length-1){

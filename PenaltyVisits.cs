@@ -3,26 +3,58 @@ using System.Collections.Generic;
 using System.Linq;
 namespace HockeyOffice
 {
-    public class PenaltyVisit {public string Player;public int Side,Start,Released;}
+    public partial class Player {
+        public int FoulRisk{get{return Math.Max(5,Math.Min(95,(int)(.64*(100-Discipline)+.28*FightTendency+.32*Health.Risk("foul"+Id))));}}
+    }
+    public partial class MatchPlayer {public int FoulRisk,Temper;public double Wear;}
+    public class PenaltyVisit {
+        public string Player,Reason;public int Side,Start,Released,Minutes=2;
+        public int NextEnd{get{return Minutes==4&&Released==Start+240?Start+120:Released;}}
+    }
     public partial class PeriodGame
     {
         public List<PenaltyVisit> BoxVisits=new List<PenaltyVisit>();
         internal PenaltyVisit[] Serving(int side,int time){
             return BoxVisits.Where(v=>v.Side==side && v.Start<=time && time<v.Released).OrderBy(v=>v.Released).ToArray();
         }
+        static readonly string[] Fouls={
+            "Подножка • соперник сбит с ног","Задержка клюшкой • зацеп при погоне","Задержка • соперника придержали рукой",
+            "Блокировка • помеха игроку без шайбы","Удар клюшкой • удар по рукам соперника",
+            "Грубость • лишняя стычка после борьбы","Высокая клюшка • контакт выше плеч",
+            "Толчок клюшкой • давление двумя руками","Задержка игры • шайба выброшена за стекло",
+            "Атака на борт • опасный толчок у борта","Атака коленом • выставленное колено",
+            "Удар локтем • опасный контакт","Неправильная атака • силовой приём с разбега",
+            "Задержка клюшки соперника • захват рукой","Нарушение численного состава • ошибка при смене",
+            "Атака сзади • соперник не видел контакт","Атака в голову • опасный силовой приём",
+            "Неспортивное поведение • спор с судьёй","Помеха вратарю • контакт в площади ворот",
+            "Удар концом клюшки • опасное движение","Колющее движение • опасная игра крюком"
+        };
+        double FoulChance(int t){
+            var risk=Squad.Where(x=>!x.Goalie).Select(p=>p.FoulRisk+.12*p.Wear).DefaultIfEmpty(50).Average();
+            return .0093*(.76+.005*risk)*(t>=3300&&Math.Abs(Score[0]-Score[1])<=1?1.12:1);
+        }
         void AddMinor(int time,Random rng,MatchPlayer[] eligible,int side){
             if(eligible.Length<=1)return;
-            var p=Pick(rng,eligible,s=>Math.Max(10,110-s.Discipline));
-            InBox=p.Id;PenaltyEnd=time+120;
-            BoxVisits.Add(new PenaltyVisit{Player=p.Id,Side=side,Start=time,Released=time+120});
-            Penalties[side]++;p.Minutes+=2;Possession(-1);
-            Event(time,Club(side)+" · удаление на 2 минуты · "+p.Name);
+            var p=Pick(rng,eligible,s=>Math.Max(5,(int)(s.FoulRisk+.14*s.Wear+.006*s.IceSeconds+
+                (s.Defender&&Owner!=side?12:0)+(Length(PuckX-s.X,PuckY-s.Y)<4?15:0))));
+            bool defending=Owner==1-side,boards=p.Y<4||p.Y>24,slot=Forward(side,p.X)>52;
+            int heat=(p.Temper+20)/10+(time>3000?4:0);
+            int[] weight={defending?30:14,defending?22:7,boards?22:12,Owner==side?16:10,11,heat,9,slot?11:5,
+                Forward(side,PuckX)<20?8:0,boards?7:0,1,2,2,4,3,boards?1:0,1,2,slot?6:0,1,1};
+            int ticket=rng.Next(weight.Sum()),k=0;
+            while((ticket-=weight[k])>=0)k++;
+            int minutes=(k==15||k==16||k>=19||(k==9&&rng.Next(5)==0))?5:k==6&&rng.Next(4)==0?4:2;
+            InBox=p.Id;PenaltyEnd=time+60*minutes;
+            BoxVisits.Add(new PenaltyVisit{Player=p.Id,Side=side,Start=time,Released=PenaltyEnd,Minutes=minutes,Reason=Fouls[k]});
+            Penalties[side]++;p.Minutes+=minutes;Possession(-1);
+            Event(time,Club(side)+" · удаление "+(minutes==4?"2+2":minutes.ToString())+" мин · "+p.Name+" · "+Fouls[k]);
         }
         static string Occupant(PenaltyVisit[] visits,int i){return i<visits.Length?visits[i].Player:null;}
-        void ReleasePenalty(int second,int side){
+        internal void ReleasePenalty(int second,int side){
             if(UnitMovement){
                 var active=Serving(side,second-1);
-                if(active.Length>0)active[0].Released=second;
+                var first=active.Where(v=>v.Minutes!=5).OrderBy(v=>v.NextEnd).FirstOrDefault();
+                if(first!=null)first.Released=first.NextEnd<first.Released && second<=first.NextEnd?second+120:second;
                 InBox=null;return;
             }
             var visit=BoxVisits.LastOrDefault();

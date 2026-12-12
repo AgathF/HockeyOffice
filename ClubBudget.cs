@@ -16,7 +16,7 @@ namespace HockeyOffice
                     b.PassCount=0;b.Lease=0;b.RedDays=0;
                     if(b.ThroughSeason<SeasonYear)b.Agreement=-1;
                 }
-                CompleteWorks(i);
+                CompleteWorks(i);OpenSales(i);
                 // A tenant only maintains its own portable retail assets.
                 if(dayOfSeason==2 && i!=Club && b.Work<0){
                     var rights=ProfileFor(i).Rights;
@@ -36,10 +36,15 @@ namespace HockeyOffice
                 }
 
                 if(Money(i)<0){
-                    b.RedDays++;
+                    b.RedDays++;b.OverdraftDays++;
+                    if(b.OverdraftDays%14==0){
+                        foreach(var p in Players.Where(x=>x.Team==i))p.Morale=Math.Max(0,p.Morale-2);
+                        if(i==Club)Receive("Финансовый директор","Затяжной дефицит","Каждые две недели непрерывного дефицита состав теряет два пункта настроения. Агенты учитывают риск.",Day);
+                    }
                     if(b.RedDays==1 && i==Club)Receive("Финансовый директор","Кассовый разрыв",
                         "Баланс отрицательный. За овердрафт начисляется 1,8% в месяц. Сверьте расходы и условия кредита.",Day);
                 }
+                else b.OverdraftDays=0;
             }
             if(Date.Month==7 && Date.Day==1 && Accounts.All(b=>b.PoolYear!=SeasonYear))DistributeFund();
         }
@@ -77,7 +82,7 @@ namespace HockeyOffice
             long interest=b.Debt/100+Math.Max(0,-Money(i))*18/1000;
             if(interest+principal>0){
                 Post(i,new ClubEntry{Day=Day,Interest=interest,DebtFlow=-principal,Description="Обслуживание долга"});
-                b.Debt-=principal;if(b.DebtMonths>0)b.DebtMonths--;
+                b.Debt-=principal;if(i==Club&&principal>0&&b.Debt==0)Unlock(41);if(b.DebtMonths>0)b.DebtMonths--;
             }
             b.LastMonth=Day;
             if(i==Club && Date.Month==8)Receive("Правление","План на сезон",
@@ -104,15 +109,15 @@ namespace HockeyOffice
             for(int d=Day+1;d<=Math.Min(Day+30,end-1);d++){
                 int offset=d-August(SeasonYear);
                 if(offset==7 && b.CampYear!=SeasonYear)r[6]-=CampCost(i,b.CampMode);
-                if(offset==24 && b.PassYear!=SeasonYear)r[2]+=PassSales(i,b.Discount);
+                if(offset==24 && b.PassYear!=SeasonYear)r[2]+=(long)(Capacity(i)*.20*34*Arena.All[i].Ticket*.85*scale);
                 var next=games.FirstOrDefault(f=>f.Day>=d);
                 int stop=OvernightVenue(i,venue,next,d-1);
                 r[6]-=StayPrice(i,stop,d-1)+Fare(i,LeagueData.Distance(venue,stop),b.Transport);
                 venue=stop;
                 if(next!=null && next.Day==d && next.Home==i){
-                    var loss=Gate(i,next.Away,d,1,false,null,scale);
-                    var win=Gate(i,next.Away,d,1,true,null,scale);
-                    r[3]+=(win.Net+loss.Net-350000)/2;
+                    var history=b.Journal.Where(e=>e.Capacity>0).Reverse().Take(6).ToArray();
+                    double typical=history.Length==0?Arena.All[i].Ticket*Capacity(i)*.7-MatchRent(i):history.Average(x=>x.Net);
+                    r[3]+=(long)(typical+Math.Abs(typical)*(scale-1));
                 }
                 unpaid+=AnnualWages(i)/(double)(end-August(SeasonYear));
                 var date=Fixture.Start.AddDays(d);

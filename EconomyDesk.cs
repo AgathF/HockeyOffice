@@ -12,8 +12,8 @@ namespace HockeyOffice
         readonly Label summary=new Label{Dock=DockStyle.Top,Height=38,ForeColor=Color.White,BackColor=Color.FromArgb(22,62,85),TextAlign=ContentAlignment.MiddleLeft};
         int section,selectedArena=-1,statementYear;
         Career shownCareer;
-        readonly string[] views={"Карта арен","Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз"};
-        readonly Button[] sections=new Button[7];
+        readonly string[] views={"Карта арен","Продажи","Инвестиции","Финансы","Переезды","Стратегия","Прогноз","Болельщики и штаб"};
+        readonly Button[] sections=new Button[8];
         static string Rubles(long amount){return (amount/1000000.0).ToString("N2")+" млн ₽";}
         void BuildEconomy(){
             var menu=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Top,Padding=new Padding(5,2,5,2)};
@@ -49,6 +49,7 @@ namespace HockeyOffice
                 if(section==4)RenderTrips(b);
                 if(section==5)RenderPlan(b);
                 if(section==6)RenderForecast(b);
+                if(section==7)RenderSupport(b);
             }finally{economyBody.ResumeLayout(true);}
         }
         static Label Line(string text,int width=750){
@@ -115,7 +116,7 @@ namespace HockeyOffice
                 left.Controls.Add(Line("Абонементы продаются 25 августа. Скидка на 34 игры",350));
                 var discount=new NumericUpDown{Minimum=0,Maximum=35,Increment=5,Width=68,Value=b.Discount};
                 var passes=Line("",350);
-                Action update=()=>passes.Text=game.PassDemand(game.Club,(int)discount.Value)+" мест • "+Rubles(game.PassSales(game.Club,(int)discount.Value))+" по сохранённой цене";
+                Action update=()=>passes.Text="Скидка на полный пакет • "+discount.Value+"%";
                 var save=new Button{Text="Сохранить скидку",AutoSize=true};
                 save.Click+=(s,e)=>Change(()=>{b.Discount=(int)discount.Value;return "Скидка сохранена.";});
                 discount.ValueChanged+=(s,e)=>update();update();
@@ -129,30 +130,35 @@ namespace HockeyOffice
                 next=new Fixture{Day=series.NextDay(),Home=game.Club,Away=series.Home==game.Club?series.Away:series.Home};stage=series.Stage;
             }
             int width=right.Width-42;
-            right.Controls.Add(Line("Прогноз при выбранных ценах",width));
+            Heading(right,"Ближайшая домашняя игра");
             if(next!=null){
-                int best=game.SuggestedTicket(game.Club,next.Away,next.Day,stage);
-                var suggest=new Button{Text="Подставить расчётную цену • "+best+" ₽",AutoSize=true};
-                suggest.Click+=(s,e)=>fields[0].Value=best;
-                right.Controls.Add(suggest);
-                var estimate=Line("",width);
-                right.Controls.Add(estimate);
-                Action preview=()=>{
-                    var terms=new ClubAccount{Ticket=(int)fields[0].Value,Food=(int)fields[1].Value,Drink=(int)fields[2].Value,
-                        Shirt=(int)fields[3].Value,ParkingFee=(int)fields[4].Value,Parking=b.Parking,Shops=b.Shops,Sponsor=sponsor.SelectedIndex};
-                    var quote=game.Gate(game.Club,next.Away,next.Day,stage,false,terms);
-                    var win=game.Gate(game.Club,next.Away,next.Day,stage,true,terms);
-                    estimate.Text=game.DateOf(next.Day)+" · "+Hockey.Clubs[next.Away]+"\r\n"+quote.Crowd.ToString("N0")+" из "+quote.Capacity.ToString("N0")+
-                    " мест\r\nБилеты   "+Rubles(quote.Tickets)+"\r\nЕда и напитки   "+Rubles(quote.Food+quote.Drinks)+
-                    "\r\nМерч   "+Rubles(quote.Merch)+"\r\nПарковка   "+Rubles(quote.Parking)+"\r\nРасходы   "+Rubles(quote.Costs)+
-                    "\r\nАренда и доля оператора   "+Rubles(quote.Rent+quote.Settlement)+
-                    "\r\nИтог с рекламой   "+Rubles(quote.Net)+(win.Net==quote.Net?"":"\r\nПри победе   "+Rubles(win.Net));
-                };
-                foreach(var field in fields)field.ValueChanged+=(s,e)=>preview();
-                sponsor.SelectedIndexChanged+=(s,e)=>preview();preview();
-            }else right.Controls.Add(Line("Ближайшая домашняя игра ещё не назначена.",width));
+                right.Controls.Add(Line(game.DateOf(next.Day)+" · "+Hockey.Clubs[next.Away]+(Career.Derby(game.Club,next.Away)?" • дерби":"")+(stage>1?" • плей-офф":""),width));
+                var sale=b.Orders.Find(x=>x.Day==next.Day);
+                if(sale!=null)right.Controls.Add(Line("Уже куплено разовых билетов • "+sale.Seats.Sum()+" на "+Rubles(sale.Revenue),width));
+            }else right.Controls.Add(Line("Пока не назначена.",width));
+            right.Controls.Add(Line("В регулярке продажи идут за 7, 3 и 1 день и в день игры. Новая цена действует только на оставшиеся места.",width));
+            Heading(right,"Последние матчи • цена в день игры и касса");
+            foreach(var e in b.Journal.Where(x=>x.Capacity>0).Reverse().Take(6))
+                right.Controls.Add(Line(game.DateOf(e.Day)+" · "+Hockey.Clubs[e.Opponent]+"   "+(e.Price>0?e.Price+" ₽":"—")+"   "+e.Crowd+"/"+e.Capacity+"   "+Rubles(e.Tickets),width));
+            if(b.LastGate<0)right.Controls.Add(Line("История появится после первого матча.",width));
             right.Controls.Add(Line("Партнёр платит 1,05 млн ₽ за игру, 140 ₽ за зрителя или 1,95 млн ₽ за победу и 0,25 млн ₽ за поражение.",width));
             economyBody.Controls.Add(left);economyBody.Controls.Add(right);
+        }
+        void RenderSupport(ClubAccount b){
+            var rows=Column();economyBody.Controls.Add(rows);
+            Heading(rows,"Болельщики • лояльность "+b.Loyalty.ToString("F1")+" / 100");
+            rows.Controls.Add(Line("На спрос влияют звёзды обеих команд, календарь и важность игры. Болельщики запоминают цены. Лояльность меняется после домашних игр и влияет на спонсорские предложения."));
+            var promo=new Button{Text=b.Campaign>0?"Реклама • осталось игр "+b.Campaign:"Реклама на три домашних матча • 3 млн ₽",AutoSize=true,Enabled=b.Campaign==0};
+            promo.Click+=(s,e)=>Change(()=>game.Promote());rows.Controls.Add(promo);
+            Heading(rows,"Медицинский штаб");
+            rows.Controls.Add(Line("Расширенный штаб сокращает сроки новых травм и набора формы. Условия фиксируются на 90 дней, оплата ежемесячно в содержании клуба."+(game.Day<b.MedicalUntil?" Смена с "+game.DateOf(b.MedicalUntil):"")));
+            Choice(rows,new[]{"Штатный • включён","Расширенный • +1,5 млн ₽","Клиника • +3 млн ₽"},b.Medics,"Закрепить",game.Day>=b.MedicalUntil,j=>{
+                if(j==b.Medics)return "Штаб без изменений.";
+                b.Medics=j;b.MedicalUntil=game.Day+90;return "Штаб выбран.";
+            });
+            Heading(rows,"Медицинский отчёт");
+            foreach(var p in game.Players.Where(x=>x.Team==game.Club&&(x.ReturnDay>game.Day||x.RehabDays>0)))
+                rows.Controls.Add(Line(p.Name+" • "+game.HealthText(p)));
         }
         void RenderInvestments(ClubAccount b){
             var rows=Column();economyBody.Controls.Add(rows);

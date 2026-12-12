@@ -60,7 +60,7 @@ namespace HockeyOffice
             return new OfferEvaluation{Offer=o,Minutes=minutes,Strength=strength,
                 Money=(priority==0?1.55:1)*100.0*o.Wage/Math.Max(1,p.Wage),
                 Opportunity=(priority==1?3.5:1.2)*minutes*(p.Position=="Вратарь"?.5:1),
-                Ambition=(priority==2?5:1.1)*strength,Term=2*(o.Years-1),
+                Ambition=(priority==2?5:1.1)*strength,Term=(p.AgeIn(SeasonYear)>=31?4:p.AgeIn(SeasonYear)<=23?-2:2)*(o.Years-1)-Math.Min(12,Accounts[team].OverdraftDays/4.0)-Math.Max(0,promised-probable)*.55,
                 Fit=.15*EstimatedFit(p,team,style)};
         }
         List<OfferEvaluation> Ranked(Player p,IEnumerable<AgentOffer> offers,int due)
@@ -144,7 +144,7 @@ namespace HockeyOffice
                     offers.Count>1?"Остальные заявки не прошли итоговую проверку.":"К сроку решения осталась одна подходящая заявка.";
                 p.MarketAdjustmentAtSigning=MarketAdjustment(p);
                 MovePlayer(p,best.Club);p.Wage=best.Wage;p.Years=best.Years;p.ContractStartSeason=Date.Month>=6 && Date.Month<8?SeasonYear+1:SeasonYear;p.Role=Hockey.Roles[best.Role];
-                p.Signed=true;p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
+                p.Signed=true;if(p.Team==Club)Acquisition(p,33);p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
                 Talks.RemoveAll(t=>t.PlayerId==id);
                 string deal=Hockey.Clubs[p.Team]+". Подписан "+p.Name+" на "+p.Years+" г. за "+p.Wage+" млн ₽/сезон. "+p.Role+".";
                 Log(deal);Receive(p.Name,"Решение по контракту",deal+"\r\nПриоритет — "+PlayerPriority(p)+". Ожидает "+choice.Minutes.ToString("F1")+" мин/игру. "+reason,Day);

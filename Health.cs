@@ -34,6 +34,8 @@ namespace HockeyOffice
             int days=severity<.45?random.Next(1,5):severity<.75?random.Next(5,22):
                 severity<.95?random.Next(22,43):random.Next(43,91);
             string diagnosis=days<=4?"Ушиб":days<=21?"Повреждение мышц":days<=42?"Повреждение связок":"Тяжёлая травма";
+            string[] detail=days<=4?new[]{"бедра","предплечья","плеча"}:days<=21?new[]{"паха","бедра","спины"}:days<=42?new[]{"колена","голеностопа","плеча"}:new[]{"колена","плеча","голеностопа"};
+            diagnosis+=" "+detail[Risk(id+day)%3];
             return new Injury{PlayerId=id,Day=day,ReturnDay=day+1+days,Description=diagnosis};
         }
     }
@@ -45,7 +47,9 @@ namespace HockeyOffice
         public string HealthText(Player p)
         {
             string availability=p.ReturnDay>Day?"Вне заявки до "+DateOf(p.ReturnDay):"Допущен к игре";
-            return availability+(p.RehabDays>0?" · набор формы ещё "+p.RehabDays+" дн.":"")+(p.RecoveryLoss>0?" · последствия тяжёлой травмы":"")+" · риск травмы "+p.InjuryRisk+"/100 (игровая оценка)";
+            var injury=Injuries.LastOrDefault(x=>x.PlayerId==p.Id);
+            if(p.ReturnDay>Day&&injury!=null)availability=injury.Description+" • "+(p.ReturnDay-Day)+" дн. до допуска • "+availability;
+            return "Склонность к нарушениям "+p.FoulRisk+"/100 • "+availability+(p.RehabDays>0?" · набор формы ещё "+p.RehabDays+" дн.":"")+(p.RecoveryLoss>0?" · последствия тяжёлой травмы":"")+" · риск травмы "+p.InjuryRisk+"/100 (игровая оценка)";
         }
         void ReviewInjuries(PeriodGame match)
         {

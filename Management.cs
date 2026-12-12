@@ -123,7 +123,7 @@ namespace HockeyOffice
         {
             int depth=Players.Count(x=>x.Team==buyer && x.Position==p.Position);
             int places=p.Position=="Вратарь"?2:p.Position=="Защитник"?8:12;
-            return CoachScore(p,buyer,ClubStyle(buyer))+MarketReputation(p)+6*Math.Max(0,1.0-depth/(double)places)-p.Wage*(buyer==0?.08:.18);
+            return ContractValue(p,buyer)+CoachScore(p,buyer,ClubStyle(buyer))+MarketReputation(p)+6*Math.Max(0,1.0-depth/(double)places)-p.Wage*(buyer==0?.08:.18);
         }
         bool BenefitsRoster(Player target,int buyer)
         {
@@ -137,10 +137,16 @@ namespace HockeyOffice
                 !(outgoing.Position=="Вратарь" && incoming.Position!=outgoing.Position && Players.Count(p=>p.Team==Club && p.Position==outgoing.Position)==1) &&
                 Payroll(Club)+CapCharge(incoming)-CapCharge(outgoing)<=950 && Payroll(incoming.Team)+CapCharge(outgoing)-CapCharge(incoming)<=950;
         }
+        double ContractValue(Player p,int buyer){
+            double surplus=Math.Max(-20,Math.Min(20,MarketWage(p)-p.Wage));
+            int term=Math.Min(4,Math.Max(1,p.Years));
+            return .09*term*surplus+Math.Min(4,.18*Commercial(p,buyer))
+                -.18*(term-1)*Math.Max(0,p.AgeIn(SeasonYear)-30)-Math.Min(4,Math.Max(0,p.ReturnDay-Day)/15.0);
+        }
         double TradeValue(Player p,int observer)
         {
             return .70*p.Overall+.30*Hockey.Fit(p.Position,ClubStyle(observer),p.Attributes)
-                +MarketReputation(p)-.025*p.Wage;
+                +MarketReputation(p)-.025*p.Wage+ContractValue(p,observer);
         }
         public List<Talk> SwapTalks=new List<Talk>();
         public string ProposeSwap(Player wanted,Player offered,int compensation)
@@ -204,7 +210,7 @@ namespace HockeyOffice
         void Exchange(Player get,Player give,int compensation)
         {
             SwapTalks.RemoveAll(t=>t.PlayerId.Split('/').Any(id=>id==get.Id||id==give.Id));
-            int seller=get.Team;MovePlayer(get,Club);MovePlayer(give,seller);
+            int seller=get.Team;MovePlayer(get,Club);MovePlayer(give,seller);Acquisition(get,34);
             foreach(var p in new[]{get,give}){
                 EndPlayerCommitments(p);p.ClubEntryDay=Day;p.AppearanceDays.Clear();p.TrustCoach=p.TrustOwner=50;
                 p.ReviewFrom=Day;p.RoleReview=null;
