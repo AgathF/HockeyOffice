@@ -1,0 +1,49 @@
+name: G21-IP3 TCP loopback
+on:
+  push:
+    branches: ['experiment/v0.41.5-g21-ip']
+    paths: ['.github/workflows/g21-loopback.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  tcp:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Test G2 and G2.1 using only 127.0.0.1
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $commit=git rev-parse HEAD
+          $base='373da3b7de7ef74f9593995e949b9fb92950e858'
+          git diff --exit-code --quiet $base HEAD -- . ':(exclude)tests/LanSeries.cs' ':(exclude).github/workflows/g21-loopback.yml' ':(exclude)docs/**'
+          if ($LASTEXITCODE) {throw 'Expected unchanged G21-IP3 application'}
+          Write-Host "Testing $commit"
+          $dir=Join-Path $env:RUNNER_TEMP ('g21-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          [void][IO.Directory]::CreateDirectory($dir)
+          git archive -o "$dir\source.zip" HEAD
+          if ($LASTEXITCODE) {throw 'archive failed'}
+          [IO.Compression.ZipFile]::ExtractToDirectory("$dir\source.zip","$dir\source")
+          Set-Location "$dir\source"
+          .\tools\PackG21Tests.ps1
+          Expand-Archive -LiteralPath 'artifacts\HockeyOffice-Tests-0.41.5-G21-IP3.zip' -DestinationPath "$dir\kit"
+          try {
+              & "$dir\kit\Test-G21.ps1" -Transport tcp
+          } finally {
+              $result=(Get-ChildItem "$dir\kit" -Directory -Filter 'Result-*').FullName
+              if ($result) {
+                  foreach ($name in 'codes.csv','g2-tcp.csv','g21-tcp.csv') {
+                      $file=Join-Path $result $name
+                      if (Test-Path -LiteralPath $file) {
+                          Write-Host "$name SHA256 $((Get-FileHash $file).Hash)"
+                          Get-Content -LiteralPath $file
+                      }
+                  }
+              }
+          }

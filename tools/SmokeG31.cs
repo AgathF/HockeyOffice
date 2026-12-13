@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Windows.Forms;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Security.Cryptography;
 
 internal class SmokeG31
 {
@@ -16,6 +17,53 @@ internal class SmokeG31
         return obj.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public).GetValue(obj);
     }
     static void Check(bool ok,string message){if(!ok)throw new InvalidDataException(message);}
+    static void CheckPublic(Assembly asm, object game, string mode)
+    {
+        var src=asm.GetManifestResourceStream("PublicPositions32.csv");
+        Check(src!=null,"missing P1 resource");
+        using(src)
+        using(var sha=SHA256.Create())
+        {
+            Check(BitConverter.ToString(sha.ComputeHash(src)).Replace("-","")==
+                "27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA","P1 hash");
+            src.Position=0;
+            var rows=new StreamReader(src).ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)
+                .Select(s=>s.Split('|')).ToDictionary(r=>r[0]);
+            int n=0,staff=0,grips=0,catches=0;
+            var club=game.GetType().GetField("Club");
+            var old=club.GetValue(game);
+            var view=game.GetType().GetMethod("View31",BindingFlags.Instance|BindingFlags.NonPublic);
+            try {
+                foreach(object player in (IEnumerable)Field(game,"Players"))
+                {
+                    int team=(int)Field(player,"Team");
+                    if(team<0)continue;
+                    n++;
+                    var row=rows[(string)Field(player,"Id")];
+                    bool keeper=row[1]=="G";
+                    var profile=Field(player,"Profile31");
+                    var saved=(string)Field(profile,"Map");
+                    var hand=(string)Field(profile,keeper?"Catches":"Shoots");
+                    if(row[4]=="!")hand="?";
+                    else if(hand!="L" && hand!="R")
+                        hand=mode=="none"?row[4]:row[mode=="strict"?2:3].Substring(6,1);
+                    club.SetValue(game,team);
+                    var own=view.Invoke(game,new[]{player});
+                    var text=(string)Field(own,"Observed");
+                    if(text.Contains("Штаб рекомендует"))staff++;
+                    Check(text.Contains("позици") || text.Contains("Штаб рекомендует"),"missing role label");
+                    Check((string)Field(own,"Hand")==hand,"owner hand");
+                    if(hand=="?"){if(keeper)catches++;else grips++;}
+                    club.SetValue(game,(team+1)%22);
+                    var other=view.Invoke(game,new[]{player});
+                    Check((string)Field(other,"Hand")==hand && ((IDictionary)Field(other,"Positions")).Values.Cast<string>().All(x=>x=="?")
+                        && Field(other,"Focus")==null && (string)Field(profile,"Map")==saved,"private projection");
+                }
+            } finally {club.SetValue(game,old);}
+            Check(n==554 && (mode!="none" || (staff==152 && grips==11 && catches==1)),"control population");
+            Console.WriteLine("PASS embedded P1 {0} cards={1} staff={2} missing={3}/{4}",mode,n,staff,grips,catches);
+        }
+    }
     static int Count(object game)
     {
         return ((IEnumerable)Field(game,"Players")).Cast<object>().Count(p=>
@@ -32,7 +80,7 @@ internal class SmokeG31
         var located=Path.Combine(Path.GetDirectoryName(path),"Host",mode,"opening.ho31");
         Environment.SetEnvironmentVariable("HOCKEY_OPENING31",expected>0?located:null);
         var asm=Assembly.LoadFrom(path);
-        Check(asm.GetName().Version.ToString()=="0.41.5.0","build");
+        Check(asm.GetName().Version.ToString()=="0.41.6.0","build");
         Check(!asm.GetManifestResourceNames().Any(x=>x=="skills-start.csv"||x=="sources.csv"||x=="position-fit.csv"||x.EndsWith(".ho31")),"embedded research");
         string slot=null;
         using(var timer=new Timer {Interval=160})
@@ -70,6 +118,7 @@ internal class SmokeG31
         Environment.SetEnvironmentVariable("HOCKEY_OPENING31",null);
         object read=asm.GetType("HockeyOffice.Saves").GetMethod("Read").Invoke(null,new object[]{slot});
         Check(Count(read)==expected,"reopen without external data");
-        Console.WriteLine("PASS 0.41.5 "+mode+" entry point, roster, profile, save and independent reload. KHL roles "+expected);
+        CheckPublic(asm,read,mode);
+        Console.WriteLine("PASS 0.41.6 "+mode+" entry point, roster, profile, save and independent reload. KHL roles "+expected);
     }
 }

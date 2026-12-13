@@ -16,7 +16,7 @@ namespace HockeyOffice
         internal static string Team(int i) { return i<0 ? "Свободный агент" : Hockey.Clubs[i]; }
         internal static void Style(Form f,string title,int w,int h)
         {
-            f.Text=title+"  ·  HockeyOffice 0.41.5";
+            f.Text=title+"  ·  HockeyOffice "+Application.ProductVersion;
             f.Font=new Font("Segoe UI",10f);
             f.ForeColor=Ink; f.BackColor=Paper;
             f.AutoScaleMode=AutoScaleMode.Dpi;
@@ -112,7 +112,8 @@ namespace HockeyOffice
             load.Controls.Add(saves);
             load.Controls.Add(ClubUi.Row(ClubUi.Button("Открыть партию",()=>Guard(Resume),true),
                 ClubUi.Button("Обновить список",RefreshFiles),ClubUi.Button("Открыть резервную копию",()=>Guard(OpenBackup))));
-            load.Controls.Add(ClubUi.Label("Партии на этом ПК. По сети вернитесь по своему приглашению.").DockTop());
+            load.Controls.Add(ClubUi.Label("Выберите сохранение на этом ПК. Гости по IP возвращаются на вкладке «Игра через интернет».").DockTop());
+            InternetTab();
             Tabs.SelectedIndexChanged+=(a,b)=>{status.Text="";RefreshFiles();};
             Shown+=(a,b)=>RefreshFiles();
         }
@@ -170,7 +171,7 @@ namespace HockeyOffice
             if(!File.Exists(src))throw new IOException("Резервная копия появится после следующего сохранения.");
             if(MessageBox.Show(this,"Откроется предыдущий ход под новым именем. Исходная партия сохранится. Для сети остановите старого хоста. Продолжить?",
                 "Восстановление",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
-            string dest=Fresh("Backup"); File.Copy(src,dest);
+            string dest=Fresh("Backup"); Session.CopyBackup(src,dest);
             using(var s=Session.Load(dest)) { if(s.Lan) ResumeNetwork(s); else PlayLocal(s); }
         }
         void Resume()

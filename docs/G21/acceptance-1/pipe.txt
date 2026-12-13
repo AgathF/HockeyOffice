@@ -1,0 +1,70 @@
+[entry]
+PASS IP entry via Windows pipes + TLS: version, pin, invalid, occupied, join, distinct return, replay denied, restart
+
+[guards]
+PASS revoke / expiry / version / wrong room and slot / simultaneous redemption / protected return key / disconnect and exclude / reissue / isolated backup / restart / final close
+PASS malformed frames fail closed / size / type / duplicate / missing version / manager forgery / connection and request rates
+PASS loss before club selection / superseded authority / readiness cleared on exclusion
+
+[screens]
+PASS lobby-100.png {Width=845, Height=535} 96 dpi, scale 100
+PASS host-100.png {Width=820, Height=545} 96 dpi, scale 100
+PASS lobby-125.png {Width=1056, Height=669} 96 dpi, scale 125
+PASS host-125.png {Width=1025, Height=681} 96 dpi, scale 125
+PASS lobby-150.png {Width=1268, Height=802} 96 dpi, scale 150
+PASS host-150.png {Width=1230, Height=818} 96 dpi, scale 150
+
+[audit-check]
+PASS pipe-tls seat 1, 6 guest snapshots matched the host, days 0,1. Confirm devices, networks and the scenario separately.
+
+[g2-pipe]
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 564 -> 45104 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 28544 -> 4404 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS 234 public state / privacy checks, 2 and 4 processes
+
+[g2-pipe-check]
+PASS 2 distinct season samples
+PASS pipe, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS pipe, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+
+[g21-pipe]
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 31284 -> 30288 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 39248 -> 41972 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS G21 bilateral sale, guest drop before consent + lost ACK, replay, one transfer and one charge, public state agrees
+PASS G21 three managers, new guest process via protected profile only, all ready twice, one day, public equality
+PASS 234 public state / privacy checks, 2 and 4 processes
+
+[g21-pipe-check]
+PASS 2 distinct season samples
+PASS pipe, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS pipe, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67

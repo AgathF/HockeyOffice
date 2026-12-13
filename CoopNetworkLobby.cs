@@ -26,7 +26,7 @@ namespace HockeyOffice
             if(options.Length==1)addresses.SelectedIndex=options.Length;
             addresses.SelectedIndexChanged+=(a,b)=>port.Enabled=addresses.SelectedIndex!=options.Length;
             port.Enabled=addresses.SelectedIndex!=options.Length;
-            var create=Page("Создать по сети");
+            var create=Page("Создать LAN");
             create.Controls.Add(Row(Button("Открыть партию",()=>Guard(CreateHost),true)));
             create.Controls.Add(Row(Label("Имя"),hostName,hostClub,Label("Код хоста"),hostPin));
             create.Controls.Add(Label("Код от 4 знаков нужен хосту для продолжения. Друзьям вы выдадите отдельные приглашения.").DockTop());
@@ -34,7 +34,7 @@ namespace HockeyOffice
             create.Controls.Add(Row(Label("Всего вместе с хостом"),capacity));
             create.Controls.Add(Label("Для двух ПК выберите IPv4 общей локальной сети.",12,true).DockTop());
             hostName.Text="Хост";
-            var join=Page("Подключиться");
+            var join=Page("Войти в LAN");
             connect=Button("Подключиться",Join,true);
             join.Controls.Add(Row(connect));
             join.Controls.Add(Row(invite));
@@ -57,6 +57,8 @@ namespace HockeyOffice
             using(var pass=new PassScreen(s,0))
             {
                 if(pass.ShowDialog(this)!=DialogResult.OK)return;
+                if(s.Closed)throw new InvalidOperationException("Хост окончательно закрыл эту партию.");
+                if(s.Direct){PlayInternet(s,pass.User);return;}
                 using(var f=new Form())
                 {
                     Style(f,"Возобновить партию",600,205);
@@ -103,6 +105,33 @@ namespace HockeyOffice
                 f.ShowDialog(this);
             }
         }
+        async Task GuestDesk(LanPeer peer)
+        {
+            var r=await Task.Run(()=>peer.Call(new Query {Kind="sync"}));
+            if(IsDisposed)return;
+            if(r.Lobby!=null && peer.IsInternet)ClearTicket();
+            while(r.Lobby!=null)
+            {
+                using(var pick=new Form())
+                {
+                    Style(pick,"Выбор клуба",624,235);
+                    var name=Field(152);
+                    var ids=Hockey.Teams.Where(i=>r.Lobby.All(x=>x.Club!=i)).ToArray();
+                    var club=Choice(ids.Select(Team),205);
+                    pick.Controls.Add(Label(r.Result.Text).DockTop());
+                    pick.Controls.Add(Row(Label("Имя"),name,club,Button("Войти",()=>pick.DialogResult=DialogResult.OK,true)));
+                    pick.Controls.Add(Label("Заняты   "+string.Join(", ",r.Lobby.Select(x=>Team(x.Club)))).DockTop());
+                    pick.Controls.Add(Banner("Выберите свободный клуб"));
+                    if(pick.ShowDialog(this)!=DialogResult.OK)return;
+                    var q=new Query {Kind="join",Name=name.Text,Club=ids[club.SelectedIndex]};
+                    r=await Task.Run(()=>peer.Call(q));
+                }
+            }
+            if(!r.Result.Ok)throw new IOException(r.Result.Text);
+            status.Text="";
+            using(var f=new CoopDesk(peer.Call,false,false,null))f.ShowDialog(this);
+        }
+
         async void Join()
         {
             connect.Enabled=false;status.Text="Подключаемся…";
@@ -110,28 +139,7 @@ namespace HockeyOffice
             {
                 using(var peer=new LanPeer(invite.Text))
                 {
-                    var r=await Task.Run(()=>peer.Call(new Query {Kind="sync"}));
-                    if(IsDisposed)return;
-                    while(r.Lobby!=null)
-                    {
-                        using(var pick=new Form())
-                        {
-                            Style(pick,"Выбор клуба",624,235);
-                            var name=Field(152);
-                            var ids=Hockey.Teams.Where(i=>r.Lobby.All(x=>x.Club!=i)).ToArray();
-                            var club=Choice(ids.Select(Team),205);
-                            pick.Controls.Add(Label(r.Result.Text).DockTop());
-                            pick.Controls.Add(Row(Label("Имя"),name,club,Button("Войти",()=>pick.DialogResult=DialogResult.OK,true)));
-                            pick.Controls.Add(Label("Заняты   "+string.Join(", ",r.Lobby.Select(x=>Team(x.Club)))).DockTop());
-                            pick.Controls.Add(Banner("Выберите свободный клуб"));
-                            if(pick.ShowDialog(this)!=DialogResult.OK)return;
-                            var q=new Query {Kind="join",Name=name.Text,Club=ids[club.SelectedIndex]};
-                            r=await Task.Run(()=>peer.Call(q));
-                        }
-                    }
-                    if(!r.Result.Ok)throw new IOException(r.Result.Text);
-                    status.Text="";
-                    using(var f=new CoopDesk(peer.Call,false,false,null))f.ShowDialog(this);
+                    await GuestDesk(peer);
                 }
             }
             catch(Exception e) { status.Text="Не удалось войти. "+e.GetBaseException().Message; }

@@ -49,7 +49,7 @@ internal static class ViewerCheck31
         forward.Profile31.Shoots=prior=="R"?"L":"R";
         Check(PublicPositions32.Recommend(forward,"??????")==first,"no handedness bias");
         forward.Profile31.Shoots=prior;
-        if(hasReference) Check(skaters==11 && goalies==1,"verified public directory");
+        if(hasReference) Check(staff==152 && skaters==11 && goalies==1,"verified public directory");
         Console.WriteLine("PASS 22 clubs / {0} owner cards, recommendations {1}, missing grips {2}, catches {3}",n,staff,skaters,goalies);
         foreach(var line in rows.Take(12)) Console.WriteLine(line);
     }

@@ -10,7 +10,7 @@ Push-Location $root
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $v=(Get-Content VERSION -Raw).Trim()
-    if($v -ne '0.41.5'){throw 'Verify the data contract for this version'}
+    if($v -ne '0.41.6'){throw 'Verify the data contract for this version'}
     $client=Join-Path $root "artifacts\HockeyOffice-Windows-$v.zip"
     $hostPath=Join-Path $root "artifacts\HockeyOffice-Host-$v.zip"
     $target=[IO.Directory]::CreateDirectory((Join-Path $root ('artifacts\host-stage-'+[guid]::NewGuid().ToString('N')))).FullName

@@ -20,6 +20,7 @@ internal static class LinkChecks
             using(var peer=new LanPeer(invite))
             {
                 var r=peer.Call(new Query{Kind="sync"});
+                Check(!peer.Call(new Query{Kind="join",Name="Old",Club=1,Protocol=2}).Result.Ok,"reject 0.41.5 before join");
                 Check(r.Lobby.Length==1 && r.View==null,"join scope");
                 var reject=peer.Call(new Query{Kind="join",Name="Guest",Club=0});
                 Check(!reject.Result.Ok && reject.View==null,"occupied");

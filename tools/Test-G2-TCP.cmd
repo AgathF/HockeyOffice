@@ -5,7 +5,7 @@ if not exist "scratch" mkdir "scratch"
 set "TEMP=%~dp0scratch"
 set "TMP=%TEMP%"
 set "HOCKEY_HOME=%TEMP%"
-echo HockeyOffice 0.41.5 - localhost TCP 127.0.0.1 only. Test takes about 45 seconds.
+echo HockeyOffice 0.41.6 - localhost TCP 127.0.0.1 only. Test takes about 45 seconds.
 >check.log echo Not run. Waiting for all TCP observations.
 HockeyCheck.exe tcp tcp.csv > tcp.log 2>&1
 set "rc=%ERRORLEVEL%"

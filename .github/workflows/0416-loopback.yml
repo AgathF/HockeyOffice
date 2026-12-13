@@ -1,0 +1,58 @@
+name: HockeyOffice 0.41.6 Windows TCP
+on:
+  push:
+    branches: ['archive/v0.41.6']
+
+permissions:
+  contents: read
+
+jobs:
+  loopback:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the integrated commit and test both loopback protocols
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $commit=git rev-parse HEAD
+          if($commit -cne $env:GITHUB_SHA){throw "Unexpected checkout"}
+          foreach($rev in '527a3e11ab5c6cac89521134e228dcde43b79f09','26e882b3375524d52a7e00fa5a6e7b6fe910cd1e','d8cad478f9bbdae72a86abb18d12224f955247ab','86e66d507945b1d26ddc07a36d989c56092bf799'){
+              git merge-base --is-ancestor $rev $commit
+              if($LASTEXITCODE){throw "Missing parent $rev"}
+          }
+          $items=@(git ls-tree -r $commit | Where-Object { $_ -cmatch "\t(?!docs/)(.+\.(cs|csproj|ps1|cmd|csv|manifest)|VERSION)$" })
+          if($LASTEXITCODE -or $items.Count -lt 100){throw "Missing sources"}
+          $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($items -join "`n"))))
+          if($hash -cne '9521C4C7D245B47A10BB975292CE7CDEC570F682D238ACA93205D23D0A11C5CC'){throw 'Unexpected application, tests or resources'}
+          Write-Host "Testing $commit, source manifest $hash"
+          $dir=Join-Path $env:RUNNER_TEMP ('ho416-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          [void][IO.Directory]::CreateDirectory($dir)
+          git archive -o "$dir\code.zip" $commit
+          if($LASTEXITCODE){throw 'Could not archive sources'}
+          [IO.Compression.ZipFile]::ExtractToDirectory("$dir\code.zip","$dir\source")
+          Set-Location "$dir\source"
+          if((Get-Content VERSION -Raw).Trim() -cne '0.41.6' -or (Test-Path PublicPositions32.csv)){throw 'Unexpected release inputs'}
+          # The private directory is excluded. LanSeries uses the same fixed card in both builds.
+          .\tools\PackG21Tests.ps1
+          Expand-Archive 'artifacts\HockeyOffice-Tests-0.41.6.zip' "$dir\kit"
+          & "$dir\kit\Test-G21.ps1" -Transport tcp
+          $out=@(Get-ChildItem "$dir\kit" -Directory -Filter 'Result-*')
+          if($out.Count -ne 1){throw 'Ambiguous results'}
+          $out=$out[0].FullName
+          $codes=Import-Csv "$out\codes.csv" -Delimiter ';'
+          if(($codes.test -join ',') -cne 'link-tcp,g2-tcp,g21-tcp' -or ($codes.exit_code -join ',') -cne '0,0,0'){throw 'Non-zero check exit'}
+          foreach($suite in 'g2','g21'){
+              $file="$out\$suite-tcp.csv"
+              & .\tools\CheckG2Log.ps1 -Csv $file -Transport tcp
+              Write-Host "$suite-tcp.csv SHA256 $((Get-FileHash $file).Hash)"
+              Write-Host "BEGIN $suite"
+              Get-Content -LiteralPath $file
+              Write-Host "END $suite"
+          }
+          Write-Host "PASS 0.41.6 $commit link-tcp=0 g2-tcp=0 g21-tcp=0"

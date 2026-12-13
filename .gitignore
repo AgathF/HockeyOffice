@@ -30,3 +30,6 @@ node_modules/
 *.hcoop
 *.hcoop.*
 /PublicPositions32.csv
+*.hreturn
+/IP-Check-Private/
+/IP-Check-Logs/

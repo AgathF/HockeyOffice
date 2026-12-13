@@ -64,7 +64,9 @@ function New-HockeyPackage {
     # Never package everything in the output directory. It can contain old saves or music.
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $dir = Join-Path $PSScriptRoot 'artifacts/windows'
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-I2.zip"
+    $product = (Get-Item (Join-Path $dir 'HockeyOffice.exe')).VersionInfo.ProductVersion
+    if ($product -cne $version) { throw "ProductVersion must match VERSION" }
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
@@ -86,11 +88,14 @@ try {
     $project = [xml](Get-Content -LiteralPath 'HockeyOffice.csproj' -Raw -Encoding UTF8)
     $version = (Get-Content -LiteralPath VERSION -Raw -Encoding UTF8).Trim()
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid VERSION.' }
+    if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
+    if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }
     $gameFiles = @(
         foreach ($item in $project.Project.ItemGroup.GameFiles) {
             foreach ($pattern in $item.Include.Split(';')) {
                 if ($item.Condition -and !(Test-Path -Path $pattern)) { continue }
                 foreach ($file in Get-ChildItem -File -Path $pattern) {
+                    if ($file.Name -eq "PublicPositions32.csv") { continue }
                     $file.FullName.Substring($PSScriptRoot.Length + 1)
                 }
             }
