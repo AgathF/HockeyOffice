@@ -849,7 +849,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41.2 · " + SlotName(game);
+			Text = "Клубный офис 0.41.2 V1 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1197,7 +1197,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41.2 · " + SlotName(game);
+					Text = "Клубный офис 0.41.2 V1 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1522,7 +1522,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41.2";
+			Text = "Клубный офис · КХЛ 0.41.2 V1";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -6511,7 +6511,7 @@ namespace HockeyOffice
 						bool flag = match.Period >= 3;
 						heading.Text = Hockey.Clubs[match.Home] + "   " + match.Score[0] + " : " + match.Score[1] + "   " + Hockey.Clubs[match.Visitors] + "     ·     " + (flag ? match.Outcome() : MatchPlayer.Clock(match.ClockSeconds)) + "\r\n" + forecast;
 						stats.Text = MatchFigures(match);
-						ice.ShowShift(match);
+						ice.ShowShift(match, timer.Enabled ? timer.Interval : 0);
 						body.Display((shotView.SelectedIndex == 3) ? string.Join("\r\n", match.ActionSummary()) : ((shotView.SelectedIndex == 1) ? string.Join("\r\n", match.Moments()) : ((shotView.SelectedIndex == 2) ? string.Join("\r\n", match.ShotDetails()) : ((match.ClockSeconds == 0) ? MatchLineup(match) : string.Join("\r\n", match.Events)))), !flag && match.ClockSeconds > 0);
 						choose.Enabled = match.ClockSeconds == 0 && !timer.Enabled;
 						period.Enabled = !flag;
@@ -7406,7 +7406,7 @@ namespace HockeyOffice
 			{
 				PeriodGame periodGame = archiveGames[archive.SelectedIndex];
 				top.Text = string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n", Hockey.Clubs[periodGame.Home], periodGame.Score[0], periodGame.Score[1], Hockey.Clubs[periodGame.Visitors], MatchPlayer.Clock(periodGame.ClockSeconds), (periodGame.Period == 3) ? periodGame.Outcome() : ((periodGame.ClockSeconds % 1200 == 0 && !timer.Enabled) ? "Перерыв / до начала периода" : (periodGame.PlayingOvertime ? "Овертайм" : ("Период " + (periodGame.Period + 1)))), periodGame.Squad.Where((MatchPlayer p) => p.Side == 0).Sum((MatchPlayer p) => p.Shots), periodGame.Squad.Where((MatchPlayer p) => p.Side == 1).Sum((MatchPlayer p) => p.Shots), periodGame.Penalties[0], periodGame.Penalties[1], periodGame.PowerGoals[0], periodGame.PowerGoals[1], periodGame.ShortGoals[0], periodGame.ShortGoals[1]) + periodGame.LiveNumbers();
-				rink.ShowShift(periodGame);
+				rink.ShowShift(periodGame, timer.Enabled ? timer.Interval : 0);
 				string value = ((view.SelectedIndex == 5) ? string.Join("\r\n", periodGame.ActionSummary()) : ((view.SelectedIndex == 4) ? string.Join("\r\n", periodGame.Moments()) : ((view.SelectedIndex == 3) ? string.Join("\r\n", periodGame.ShotDetails()) : ((view.SelectedIndex > 0) ? BenchReport.Text(periodGame, view.SelectedIndex - 1) : ((periodGame.Events.Count == 0) ? ("Стартовые вратари: " + string.Join(" и ", from p in periodGame.Squad
 					where p.Goalie && p.Played
 					select p.Name) + "\r\nВыберите скорость и запустите первый период.") : string.Join("\r\n", periodGame.Events))))));
@@ -7930,6 +7930,18 @@ namespace HockeyOffice
 				Width = 185
 			};
 			view.Items.AddRange(RinkBoard.Views);
+            var smooth = new CheckBox { Text = "Плавно", Checked = true, AutoSize = true, Margin = new Padding(6,7,3,0) };
+            smooth.CheckedChanged += delegate { board.Smooth = smooth.Checked; board.StopMotion(); };
+            bool replayStep = false;
+            int paceIndex = 0;
+            timer.Interval = MatchIntervals[paceIndex];
+            var pace = new Button { AutoSize = true, Text = MatchSpeeds[paceIndex] };
+            pace.Click += delegate {
+                paceIndex = (paceIndex + 1) % MatchIntervals.Length;
+                timer.Interval = MatchIntervals[paceIndex];
+                pace.Text = MatchSpeeds[paceIndex];
+                board.StopMotion();
+            };
 			view.SelectedIndex = (board.Mode = 1);
 			Button play = new Button
 			{
@@ -7948,22 +7960,25 @@ namespace HockeyOffice
 			view.SelectedIndexChanged += delegate
 			{
 				board.Mode = view.SelectedIndex;
+                board.StopMotion();
 				board.Invalidate();
 			};
 			timeline.ValueChanged += delegate
 			{
-				board.Frame = timeline.Value;
-				board.Invalidate();
+				board.ShowFrame(m, timeline.Value, replayStep ? timer.Interval : 0);
 			};
 			timer.Tick += delegate
 			{
 				if (timeline.Value < timeline.Maximum)
 				{
-					timeline.Value++;
+					replayStep = true;
+                    try { timeline.Value++; }
+                    finally { replayStep = false; }
 				}
 				else
 				{
 					timer.Stop();
+                    board.StopMotion();
 					play.Text = "Воспроизвести";
 				}
 			};
@@ -7972,6 +7987,7 @@ namespace HockeyOffice
 				if (timer.Enabled)
 				{
 					timer.Stop();
+                    board.StopMotion();
 					play.Text = "Воспроизвести";
 				}
 				else
@@ -7986,6 +8002,9 @@ namespace HockeyOffice
 			};
 			flowLayoutPanel2.Controls.Add(view);
 			flowLayoutPanel2.Controls.Add(play);
+            flowLayoutPanel2.Controls.Add(pace);
+            flowLayoutPanel2.Controls.Add(smooth);
+            flowLayoutPanel2.AutoScroll = true;
 			form2.Controls.Add(board);
 			form2.Controls.Add(timeline);
 			form2.Controls.Add(flowLayoutPanel2);

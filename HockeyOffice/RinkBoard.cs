@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace HockeyOffice
 {
-	internal sealed class RinkBoard : Control
+	internal sealed partial class RinkBoard : Control
 	{
 		internal static readonly string[] Views = new string[3] { "Трансляция", "Тактическая доска", "История передач" };
 
@@ -26,6 +26,7 @@ namespace HockeyOffice
 		internal RinkBoard()
 		{
 			DoubleBuffered = true;
+			InitMotion();
 			base.ResizeRedraw = true;
 			BackColor = Color.White;
 		}
@@ -35,7 +36,7 @@ namespace HockeyOffice
 			base.OnPaint(e);
 			if (Game != null && Game.FrameCount > 0)
 			{
-				Draw(e.Graphics, base.ClientRectangle, Game, Frame, Mode);
+				Draw(e.Graphics, base.ClientRectangle, Game, Frame, Mode, Fraction);
 			}
 			else if (Game != null)
 			{
@@ -60,7 +61,7 @@ namespace HockeyOffice
 			}
 		}
 
-		internal static void Draw(Graphics g, Rectangle bounds, PeriodGame m, int frame, int mode)
+		internal static void Draw(Graphics g, Rectangle bounds, PeriodGame m, int frame, int mode, float progress = 1f)
 		{
 			if (bounds.Width <= 1 || bounds.Height <= 1)
 			{
@@ -177,57 +178,38 @@ namespace HockeyOffice
 			{
 				DrawPass(g, m, frame, func, 255, false);
 			}
-			Dictionary<int, PointF> dictionary = new Dictionary<int, PointF>();
-			for (int num11 = 0; num11 < 12; num11++)
-			{
-				int num12 = 12 + num11 * 3;
-				int num13 = m.FrameValue(frame, num12);
-				if (num13 == 255)
-				{
-					continue;
-				}
-				MatchPlayer matchPlayer = m.Squad[num13];
-				PointF c = func((double)(int)m.FrameValue(frame, num12 + 1) / 4.0, (double)(int)m.FrameValue(frame, num12 + 2) / 4.0);
-				if (mode != 2)
-				{
-					PointF pointF3 = c;
-					for (int num14 = 0; num14 < 180; num14++)
-					{
-						if (c.X >= 33f && c.X <= 645f && c.Y >= 73f && c.Y <= 340f && dictionary.Values.All((PointF v) => (v.X - c.X) * (v.X - c.X) + (v.Y - c.Y) * (v.Y - c.Y) >= 625f))
-						{
-							break;
-						}
-						double num15 = (double)num14 * 2.399963;
-						double num16 = 5.0 * Math.Sqrt(num14 + 1);
-						c = new PointF(pointF3.X + (float)(num16 * Math.Cos(num15)), pointF3.Y + (float)(num16 * Math.Sin(num15)));
-					}
-					dictionary[num13] = c;
-					if (c != pointF3)
-					{
-						g.DrawLine(Pens.SlateGray, pointF3, c);
-					}
-				}
-				float num17 = ((mode == 2) ? 5 : 12);
-				Color color = ((matchPlayer.Side == 0) ? HomeColor : AwayColor);
-				using (SolidBrush brush2 = new SolidBrush((mode == 2) ? Color.FromArgb(115, color) : color))
-				{
-					g.FillEllipse(brush2, c.X - num17, c.Y - num17, num17 * 2f, num17 * 2f);
-				}
-				if (mode == 2)
-				{
-					continue;
-				}
-				using (Font font = new Font("Segoe UI", 10f, FontStyle.Bold, GraphicsUnit.Pixel))
-				{
-					StringFormat stringFormat = new StringFormat();
-					stringFormat.Alignment = StringAlignment.Center;
-					stringFormat.LineAlignment = StringAlignment.Center;
-					using (StringFormat format = stringFormat)
-					{
-						g.DrawString(matchPlayer.Jersey.ToString(), font, Brushes.White, new RectangleF(c.X - num17, c.Y - num17, 2f * num17, 2f * num17), format);
-					}
-				}
-			}
+            var motion = mode == 2 ? null : new IceMotion(m, frame, progress);
+            var dictionary = new Dictionary<int, PointF>();
+            using (var number = new Font("Segoe UI", 10.5f, FontStyle.Bold, GraphicsUnit.Pixel))
+            using (var centered = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                int count = mode == 2 ? 12 : motion.Players.Length;
+                for (int i = 0; i < count; ++i)
+                {
+                    int slot = mode == 2 ? m.FrameValue(frame, 12 + i*3) : i;
+                    if (slot == 255 || slot >= m.Squad.Count) continue;
+                    float visibility = mode == 2 ? 0.45f : motion.Players[i].Visibility;
+                    if (visibility <= 0) continue;
+                    PointF c = mode == 2 ? func(m.FrameValue(frame,13+i*3)/4.0, m.FrameValue(frame,14+i*3)/4.0)
+                                          : motion.Players[i].Point;
+                    MatchPlayer player = m.Squad[slot];
+                    int opacity=(int)(255*visibility);
+                    float radius=mode==2?5:12;
+                    Color color=player.Side==0?HomeColor:AwayColor;
+                    if (mode!=2)
+                    {
+                        dictionary[slot]=c;
+                        using (var shadow=new SolidBrush(Color.FromArgb((int)(42*visibility), Ink)))
+                            g.FillEllipse(shadow, c.X-radius,c.Y-radius+1.6f,2*radius,2*radius);
+                    }
+                    using (var fill=new SolidBrush(Color.FromArgb(opacity,color)))
+                        g.FillEllipse(fill,c.X-radius,c.Y-radius,2*radius,2*radius);
+                    if (mode==2) continue;
+                    using (var text=new SolidBrush(Color.FromArgb(opacity, Color.White)))
+                        g.DrawString(player.Jersey.ToString(),number,text,
+                            new RectangleF(c.X-radius,c.Y-radius,2*radius,2*radius),centered);
+                }
+            }
 			if (mode == 1)
 			{
 				int key = m.FrameValue(frame, 6);
@@ -245,12 +227,7 @@ namespace HockeyOffice
 				}
 			}
 			PointF pointF5 = func((double)(int)m.FrameValue(frame, 0) / 4.0, (double)(int)m.FrameValue(frame, 1) / 4.0);
-			if (dictionary.ContainsKey(m.FrameValue(frame, 2)))
-			{
-				pointF5 = dictionary[m.FrameValue(frame, 2)];
-				pointF5.X += 9f;
-				pointF5.Y += 9f;
-			}
+			if (motion != null) pointF5 = motion.Puck;
 			g.FillEllipse(Brushes.White, pointF5.X - 5f, pointF5.Y - 5f, 10f, 10f);
 			g.FillEllipse(Brushes.Black, pointF5.X - 3f, pointF5.Y - 3f, 6f, 6f);
 			if (flag)

@@ -101,14 +101,13 @@ namespace HockeyOffice
 			}
 		}
 
-		internal void ShowShift(PeriodGame game)
+		internal void ShowShift(PeriodGame game, int interval = 0)
 		{
 			current = game;
 			cards.ShowShift(game);
-			board.Game = game;
-			board.Frame = ((game != null) ? Math.Max(0, game.FrameCount - 1) : 0);
-			board.Invalidate();
-			Arrange();
+            bool changed = board.Game != game;
+            board.ShowFrame(game, game == null ? 0 : Math.Max(0, game.FrameCount-1), interval);
+            if (changed || interval == 0 || game == null || game.FrameCount <= 1) Arrange();
 		}
 	}
 }

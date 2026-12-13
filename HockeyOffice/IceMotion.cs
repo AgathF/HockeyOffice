@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    // One transition on a single board. Slots refer to this game's Squad, not to
+    // positions within a line. No screen sample is ever stored in the career.
+    internal sealed class IceMotion
+    {
+        internal struct Marker
+        {
+            internal PointF Point;
+            internal float Visibility;
+        }
+
+        // Coordinates in the same 680 x 476 drawing space as RinkBoard.
+        internal readonly Marker[] Players;
+        internal PointF Puck;
+
+        private static PointF Read(PeriodGame m, int frame, int i)
+        {
+            return new PointF(36f + m.FrameValue(frame, i) * 2.525f,
+                              70f + m.FrameValue(frame, i + 1) * 2.525f);
+        }
+
+        private static Marker[] Snapshot(PeriodGame m, int frame)
+        {
+            var a = new Marker[m.Squad.Count];
+            for (int i = 12; i < PeriodGame.FrameSize; i += 3)
+            {
+                int id = m.FrameValue(frame, i);
+                if (id == 255 || id >= a.Length) continue;
+                a[id] = new Marker { Point = Read(m, frame, i+1), Visibility = 1 };
+            }
+            return a;
+        }
+
+        private static float Ease(float x)
+        {
+            x = Math.Max(0, Math.Min(1, x));
+            return x*x*(3-2*x);
+        }
+
+        private static PointF Mix(PointF a, PointF b, float t)
+        {
+            return new PointF(a.X + (b.X-a.X)*t, a.Y + (b.Y-a.Y)*t);
+        }
+
+        // Shape-preserving Hermite slopes. Zero at reversals, bounded on long
+        // changes of pace. Live viewing never reads a future frame.
+        private static float Speed(float a, float b)
+        {
+            return a*b <= 0 ? 0 : (2*a*b)/(a+b);
+        }
+
+        private static float Glide(float p, float a, float b, float n, float t)
+        {
+            float d = b-a;
+            float v0 = Speed(a-p,d), v1 = Speed(d,n-b);
+            return a + d*t*t*(3-2*t) + t*(1-t)*((1-t)*v0-t*v1);
+        }
+
+        internal static bool Continuous(PeriodGame m, int frame)
+        {
+            if (m == null || frame < 1 || frame >= m.FrameCount || frame%240 == 0) return false;
+            // Do not infer motion across a goal or a face-off after a frozen puck.
+            int second = 5 * (frame + 1);
+            for (int j=m.ShotLog.Count-1; j>=0; --j)
+            {
+                var shot=m.ShotLog[j];
+                if (shot.Second < second-5) break;
+                if (shot.Second <= second && (shot.Goal || shot.Frozen)) return false;
+            }
+            return true;
+        }
+
+        private static PointF Inside(PointF a, float pad)
+        {
+            // The four rounded corners have an outer radius of 32 px.
+            float x = Math.Max(68,Math.Min(578,a.X)), y = Math.Max(102,Math.Min(321,a.Y));
+            float dx=a.X-x, dy=a.Y-y;
+            float len=(float)Math.Sqrt(dx*dx+dy*dy);
+            if (len <= 32-pad || len == 0) return a;
+            float scale=(32-pad)/len;
+            return new PointF(x+dx*scale,y+dy*scale);
+        }
+
+        private void Separate()
+        {
+            // A small symmetric layout correction replaces the old per-paint
+            // spiral search, which could jump from one side of a player to the other.
+            int[] visible = new int[24];
+            int count = 0;
+            for (int i=0; i<Players.Length; i++)
+                if (Players[i].Visibility > 0) visible[count++]=i;
+            for (int pass=0; pass<7; pass++)
+            {
+                bool touched=false;
+                for (int i=0; i<count; i++)
+                {
+                    int left=visible[i];
+                    for (int j=i+1; j<count; j++)
+                    {
+                        int right=visible[j];
+                        var a=Players[left]; var b=Players[right];
+                        float dx=b.Point.X-a.Point.X, dy=b.Point.Y-a.Point.Y;
+                        float dist2=dx*dx+dy*dy;
+                        float gap=24.6f * Math.Min(a.Visibility,b.Visibility);
+                        if (dist2>=gap*gap) continue;
+                        if (dist2<0.0001f) {dx=0.01f; dy=0; dist2=0.0001f;}
+                        float d=(float)Math.Sqrt(dist2);
+                        float move=(gap-d)*0.5f/d;
+                        Players[left].Point=new PointF(a.Point.X-move*dx,a.Point.Y-move*dy);
+                        Players[right].Point=new PointF(b.Point.X+move*dx,b.Point.Y+move*dy);
+                        touched=true;
+                    }
+                }
+                for (int i=0;i<count;i++)
+                {
+                    int slot=visible[i];
+                    Players[slot].Point=Inside(Players[slot].Point,12.4f);
+                }
+                if (!touched && pass>0) break;
+            }
+        }
+
+        private PointF Stick(PeriodGame m,int frame)
+        {
+            int id=m.FrameValue(frame,2);
+            if (id==255 || id>=Players.Length || Players[id].Visibility<=0)
+                return Inside(Read(m,frame,0),4);
+            var p=Players[id].Point;
+            return Inside(new PointF(p.X+9,p.Y+9),4);
+        }
+
+        private PointF PuckAt(PeriodGame m,int frame,float t)
+        {
+            PointF end=Stick(m,frame);
+            if (t>=1) return end;
+            PointF start=Stick(m,frame-1);
+            if (t<=0) return start;
+            int owner=m.FrameValue(frame,2);
+            if (owner!=255 && owner==m.FrameValue(frame-1,2) && m.PassOutcome(frame)==0)
+                return end;
+            // A completed or intercepted pass travels faster than its carrier.
+            // End at the recorded carrier, never at the intended receiver on a turnover.
+            if (m.PassOutcome(frame)==0) return Mix(start,end,Ease(t));
+            float f=Ease((t-0.18f)/0.58f);
+            int wall=m.PassWall(frame);
+            if (wall==0) return Mix(start,end,f);
+            var origin=Read(m,frame,7); var aim=Read(m,frame,9);
+            int y=wall==1?0:28;
+            double x=PeriodGame.BankPoint((origin.X-36)/10.1,(origin.Y-70)/10.1,
+                                         (aim.X-36)/10.1,(aim.Y-70)/10.1,y);
+            if (double.IsNaN(x)||double.IsInfinity(x)) return Mix(start,end,f);
+            var bank=Inside(new PointF(36+(float)x*10.1f,70+y*10.1f),4);
+            return f<0.5f ? Mix(start,bank,2*f) : Mix(bank,end,2*f-1);
+        }
+
+        internal IceMotion(PeriodGame m,int frame,float t)
+        {
+            if (t>=1 || !Continuous(m,frame))
+            {
+                Players=Snapshot(m,frame);
+                Separate();
+                Puck=Stick(m,frame);
+                return;
+            }
+            t=Math.Max(0,t);
+            var start=Snapshot(m,frame-1);
+            var end=Snapshot(m,frame);
+            var prev=Continuous(m,frame-1)?Snapshot(m,frame-2):null;
+            var next=Continuous(m,frame+1)?Snapshot(m,frame+1):null;
+            Players=new Marker[start.Length];
+            for (int i=0;i<Players.Length;i++)
+            {
+                if (start[i].Visibility==0 && end[i].Visibility==0) continue;
+                if (start[i].Visibility==0 || end[i].Visibility==0)
+                {
+                    bool enter=start[i].Visibility==0;
+                    Players[i]=enter?end[i]:start[i];
+                    Players[i].Visibility=enter?Ease((t-0.37f)/0.56f):1-Ease((t-0.07f)/0.56f);
+                    continue;
+                }
+                var a=start[i].Point; var b=end[i].Point;
+                var p=prev!=null && prev[i].Visibility>0?prev[i].Point:a;
+                var n=next!=null && next[i].Visibility>0?next[i].Point:
+                    new PointF(b.X+0.65f*(b.X-a.X),b.Y+0.65f*(b.Y-a.Y));
+                Players[i]=new Marker {Visibility=1, Point=new PointF(
+                    Glide(p.X,a.X,b.X,n.X,t),Glide(p.Y,a.Y,b.Y,n.Y,t))};
+            }
+            Separate();
+            Puck=PuckAt(m,frame,t);
+        }
+    }
+
+    internal sealed partial class RinkBoard
+    {
+        private readonly Timer paintClock = new Timer { Interval=15 };
+        private readonly Stopwatch elapsed = new Stopwatch();
+        private int duration;
+        internal bool Smooth = true;
+        internal bool InMotion { get { return paintClock.Enabled; } }
+        private float Fraction { get { return !InMotion?1:Math.Min(1,(float)elapsed.Elapsed.TotalMilliseconds/duration); } }
+
+        private void InitMotion()
+        {
+            paintClock.Tick += delegate
+            {
+                if (!Visible || Fraction>=1 || Mode==2 || !Smooth) StopMotion();
+                else Invalidate();
+            };
+            VisibleChanged += delegate { if (!Visible) StopMotion(); };
+        }
+
+        internal void StopMotion()
+        {
+            paintClock.Stop();
+            elapsed.Reset();
+            if (!IsDisposed && !Disposing) Invalidate();
+        }
+
+        internal void ShowFrame(PeriodGame game,int index,int ms)
+        {
+            bool follow=game==Game && index==Frame+1 && game!=null && game.FrameCount>0;
+            if (game==Game && Frame==index && ms>0) { Invalidate();return; }
+            Game=game; Frame=index;
+            if (follow && Smooth && ms>0 && Visible && Mode!=2 && IceMotion.Continuous(game,index))
+            {
+                duration=Math.Max(1,ms-8);
+                elapsed.Restart();
+                paintClock.Start();
+                Invalidate();
+            }
+            else StopMotion();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) { paintClock.Dispose(); elapsed.Stop(); }
+            base.Dispose(disposing);
+        }
+    }
+}

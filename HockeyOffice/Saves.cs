@@ -25,7 +25,7 @@ namespace HockeyOffice
 
 		public static string LegacyFileFor(int club)
 		{
-			return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOfficePrototype", "club-" + club + ".xml");
+			return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOfficeMotionV1", "club-" + club + ".xml");
 		}
 
 		public static void Write(Career c, string path)

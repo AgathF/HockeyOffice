@@ -1,0 +1,7 @@
+Match СКА - Северсталь, score 5:0, 720 frames, 20 events, SHA-256 082AB408C1DE6F269735EC8E3963E777EFE23EF2BF222BFA2DF2F199D6E29C9E
+Replays: 1604 changes, 7038 non-static midpoint samples, 60 cuts. Clip 414
+Interval 1000 ms, invalidations 55, visible paints 0, timer active False, frame 415
+Interval 500 ms, invalidations 24, visible paints 0, timer active False, frame 415
+Interval 200 ms, invalidations 10, visible paints 0, timer active False, frame 415
+Interval 50 ms, invalidations 3, visible paints 0, timer active False, frame 415
+PASS V1
