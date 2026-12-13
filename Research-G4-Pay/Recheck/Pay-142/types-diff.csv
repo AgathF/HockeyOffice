@@ -1,0 +1,5 @@
+﻿player_id,season,as_of,name,league,club_id,club,contract_event,contract_end,contracts41_end,end_mismatch,event_published_on,event_source,event_source_kind,game_two_way
+sim100296,2026/27,2026-08-01,Илья Д. Морозов,KHL,6,Адмирал,two_way,2027,2027,no,2026-06-01,https://www.khl.ru/news/2026/06/01/562951.html,league,False
+sim100052,2026/27,2026-08-01,Никита Пышкайло,KHL,9,Динамо Минск,two_way,2027,2027,no,2026-07-17,https://www.championat.com/hockey/news-6548706-forvard-nikita-pyshkajlo-podpisal-novyj-kontrakt-s-minskim-dinamo.html,media,False
+sim100291,2026/27,2026-08-01,Артём А. Чернов,KHL,21,Шанхайские Драконы,two_way,2027,2027,no,2026-07-14,https://www.khl.ru/news/2026/07/14/563700.html,league,False
+sim100294,2026/27,2026-08-01,Фёдор Крощинский,KHL,6,Адмирал,two_way,2027,2027,no,2026-07-09,https://www.khl.ru/news/2026/07/09/563648.html,league,False

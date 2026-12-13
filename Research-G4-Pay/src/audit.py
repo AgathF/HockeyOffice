@@ -484,7 +484,7 @@ for r in read('docs/pay-research').itertuples():
   unbound.append(dict(name=r.name,season=season,source=r.source,secondary=r.contractSource,checked_on=today,decision='no matching ID, do not import'))
 unbound.append(dict(name='Семён Дер-Аргучинцев',season=season,source=refs['der'],secondary=refs['off28'],checked_on=today,decision='no matching ID, do not import'))
 save(unbound,'unlinked')
-assets=['LeaguePlayers','LeaguePay','SalaryYears41','Contracts41','docs/Calibration41','docs/LeaguePay41','docs/pay-research','VhlAudit','VhlReserve','VhlClubs','YouthClubs','YouthFull','AgentPool','ForeignPlayers','PlayerRates','CupWinners']
+assets=['LeagueClubs','LeaguePlayers','LeaguePay','SalaryYears41','Contracts41','docs/Calibration41','docs/LeaguePay41','docs/pay-research','VhlAudit','VhlReserve','VhlClubs','YouthClubs','YouthFull','AgentPool','ForeignPlayers','PlayerRates','CupWinners']
 paths=[p/(a+'.csv') for a in assets]+[p/a for a in ['HockeyOffice/LeagueAssessment.cs','WageCurve41.cs','Age41.csv','HockeyOffice/LeagueData.cs','tests/Season41.cs','VERSION','HockeyOffice/Career.cs','Value41.cs','Deals41.cs','KHL_2026-08-01_research.json','docs/GOAL-STATUS.md','docs/Rolling/decade/seasons.csv','docs/Rolling/decade/clubs.csv','artifacts/windows/HockeyOffice.exe']]+[d/a for a in ['ad.txt','d.plan','pool.tsv','swap20.tsv','validation.tsv','stylecheck.tsv','a1n5d-541000-0.xml']]+[Path('../RollingTests/decade/season.xml'),Path('../HockeyOffice-Goals.md')]+list(Path('inputs').glob('*'))
 save([dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),bytes=path.stat().st_size) for path in paths if path.is_file()],'input-hashes')
 print('missing',list(t for t in paths if not t.is_file()))
