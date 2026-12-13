@@ -9,16 +9,37 @@ namespace HockeyOffice
 {
     internal static class MedalArt
     {
-        internal static Bitmap Icon(int id,string mark,bool earned,Image sheet){
+        internal static Bitmap Icon(int id,string mark,bool earned,Image[] sheets,int size=84){
             if(id!=30&&id<51)return Puck(id,mark,earned);
-            int k=id==30?0:id-50;
-            var result=new Bitmap(84,84);
-            using(var g=Graphics.FromImage(result)){
-                g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-                g.DrawImage(sheet,new Rectangle(0,0,84,84),new Rectangle((k%4)*160,(k/4)*160,160,160),GraphicsUnit.Pixel);
-                if(!earned)using(var veil=new SolidBrush(Color.FromArgb(70,Color.White)))g.FillRectangle(veil,0,0,84,84);
+            int k=id==30?0:id<=65?id-50:id==75?0:id-66;
+            int columns=id<=65?4:id==75?1:3;
+            var sheet=sheets[id<=65?0:id==75?2:1];
+            if(sheet==null)return Puck(id,mark,earned);
+            int x=k%columns,y=k/columns;
+            var source=Rectangle.FromLTRB(sheet.Width*x/columns+3,sheet.Height*y/columns+3,
+                sheet.Width*(x+1)/columns-3,sheet.Height*(y+1)/columns-3);
+            var result=new Bitmap(size,size);
+            using(var g=Graphics.FromImage(result))
+            using(var path=new GraphicsPath())
+            using(var rim=new LinearGradientBrush(new Rectangle(0,0,size,size),
+                earned?Color.LightGoldenrodYellow:Color.LightSteelBlue,earned?Color.DarkGoldenrod:Color.SlateGray,60f)){
+                g.SmoothingMode=SmoothingMode.AntiAlias;g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+                int margin=Math.Max(4,size/18);
+                var face=new Rectangle(margin,margin,size-2*margin,size-2*margin);
+                g.FillEllipse(Brushes.Black,1,3,size-2,size-3);
+                g.FillEllipse(rim,2,1,size-4,size-5);
+                path.AddEllipse(face);g.SetClip(path);
+                g.DrawImage(sheet,face,source,GraphicsUnit.Pixel);
+                if(!earned)using(var veil=new SolidBrush(Color.FromArgb(52,8,21,33)))g.FillRectangle(veil,face);
+                g.ResetClip();g.DrawEllipse(Pens.Black,face);
             }
             return result;
+        }
+        internal static Image[] Sheets(){
+            return new[]{"Hockey","Games","Draft"}.Select(name=>{
+                string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"AwardArt",name+".jpg");
+                return File.Exists(file)?Image.FromFile(file):null;
+            }).ToArray();
         }
         internal static Bitmap Puck(int id,string mark,bool earned){
             var bitmap=new Bitmap(84,84);
@@ -101,19 +122,36 @@ namespace HockeyOffice
             };
         }
         void ShowTrophies(Form owner){
-            {var dialog=new Form{Text="Достижения • предварительный набор",ClientSize=new Size(896,575),MinimumSize=new Size(580,400),
+            {var dialog=new Form{Text="Достижения • коллекция клуба",ClientSize=new Size(896,575),MinimumSize=new Size(580,400),
                 Font=Font,StartPosition=FormStartPosition.CenterParent};
                 var art=new ImageList{ImageSize=new Size(62,62),ColorDepth=ColorDepth.Depth32Bit};
                 dialog.Disposed+=(s,e)=>art.Dispose();
-                var top=new FlowLayoutPanel{Height=52,Dock=DockStyle.Top,Padding=new Padding(8)};
-                var mode=Choice(new[]{"Эта карьера","Общий профиль","Хоккейные мемы"});mode.SelectedIndex=0;
+                var top=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Top,Padding=new Padding(8)};
+                var mode=Choice(new[]{"Эта карьера","Общий профиль","Хоккейные мемы","Игры и стримеры"});mode.SelectedIndex=0;
                 var reset=new Button{Text="Сбросить выбранное",AutoSize=true};
                 var summaryLabel=Line("",160);top.Controls.AddRange(new Control[]{mode,reset,summaryLabel});
-                var items=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,SmallImageList=art,ShowItemToolTips=true};
-                items.Columns.Add("Награда",305);items.Columns.Add("Условие",550);
-                dialog.Controls.Add(items);dialog.Controls.Add(top);
+                var items=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,SmallImageList=art,ShowItemToolTips=true};
+                items.Columns.Add("Награда",345);items.Columns.Add("Условие",520);
+                items.SizeChanged+=(s,e)=>items.Columns[1].Width=Math.Max(180,items.ClientSize.Width-items.Columns[0].Width-22);
+                var detail=new Label{Dock=DockStyle.Bottom,Padding=new Padding(8),Height=82,BackColor=Color.AliceBlue,Text="Выберите награду, чтобы прочитать условие. Двойной щелчок откроет значок."};
+                items.SelectedIndexChanged+=(s,e)=>{
+                    if(items.SelectedItems.Count==0)return;
+                    var item=items.SelectedItems[0];detail.Text="№"+item.Tag+" · "+item.Text+"\r\n"+item.SubItems[1].Text;
+                };
+                dialog.Controls.Add(items);dialog.Controls.Add(detail);dialog.Controls.Add(top);
                 int countAll=Career.Awards.Length;
-                using(var sheet=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Memes.jpg")))
+                var sheet=MedalArt.Sheets();
+                dialog.Disposed+=(s,e)=>{foreach(var img in sheet)if(img!=null)img.Dispose();};
+                items.DoubleClick+=(s,e)=>{
+                    if(items.SelectedItems.Count==0)return;
+                    int id=(int)items.SelectedItems[0].Tag;
+                    var entry=Career.Awards[id-1];
+                    var picture=MedalArt.Icon(id,entry[3],true,sheet,320);
+                    var preview=new Form{Text="№"+id+" · "+entry[1],ClientSize=new Size(400,385),BackColor=ink};
+                    preview.Controls.Add(new PictureBox{Dock=DockStyle.Fill,Image=picture,SizeMode=PictureBoxSizeMode.Zoom});
+                    preview.Controls.Add(new Label{Dock=DockStyle.Bottom,ForeColor=Color.White,TextAlign=ContentAlignment.MiddleCenter,Height=60,Text=entry[2]});
+                    preview.Disposed+=(a,b)=>picture.Dispose();ShowDesk(preview);
+                };
                     for(int n=0;n<2*countAll;n++){
                         int k=n%countAll;
                         using(var img=MedalArt.Icon(k+1,Career.Awards[k][3],n>=countAll,sheet)){art.Images.Add(img);var unused=art.Handle;}
@@ -121,12 +159,13 @@ namespace HockeyOffice
                 Action update=()=>{
                     bool profile=mode.SelectedIndex==1;int count=0;
                     items.BeginUpdate();items.Items.Clear();
-                    reset.Visible=mode.SelectedIndex!=2;
+                    reset.Visible=mode.SelectedIndex<2;
+                    detail.Text="Выберите награду, чтобы прочитать условие. Двойной щелчок откроет значок.";
                     for(int i=1;i<=countAll;i++){
-                        if(!profile&&i>45&&i<=50||mode.SelectedIndex==2&&i!=30&&i<51)continue;
+                        if(!profile&&i>45&&i<=50||mode.SelectedIndex==2&&i!=30&&(i<51||i>65)||mode.SelectedIndex==3&&i<66)continue;
                         var a=Career.Awards[i-1];bool earned=profile?medals.Has(i):game.Badges.Earned.Contains(i);
                         if(earned)count++;
-                        var item=new ListViewItem(new[]{a[1],a[2]},i-1+(earned?countAll:0)){ToolTipText=a[2],
+                        var item=new ListViewItem(new[]{a[1],a[2]},i-1+(earned?countAll:0)){Tag=i,ToolTipText=a[2],
                             BackColor=i>45&&i<=50?Color.LemonChiffon:earned?Color.Azure:Color.White,ForeColor=earned?ink:Color.SlateGray};
                         items.Items.Add(item);
                     }

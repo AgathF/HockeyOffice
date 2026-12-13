@@ -186,7 +186,7 @@ namespace HockeyOffice
             AutoScaleMode=AutoScaleMode.None;AutoScroll=true;career=game;show.Checked=!game.HideTacticalBoard;
             Controls.AddRange(new Control[]{cards,board,show});
             show.CheckedChanged+=(s,e)=>{game.HideTacticalBoard=!show.Checked;Arrange();};
-            Resize+=(s,e)=>Arrange();FontChanged+=(s,e)=>Arrange();
+            Resize+=(s,e)=>Arrange();FontChanged+=(s,e)=>Arrange();cards.FontChanged+=(s,e)=>Arrange();
         }
         bool arranging;
         internal void Arrange(){
@@ -199,12 +199,18 @@ namespace HockeyOffice
                 board.Visible=rink;cards.Visible=players;
                 int top=Math.Max(26,show.PreferredSize.Height+4),h=Math.Max(0,ClientSize.Height-top);
                 int percent=Math.Max(20,Math.Min(80,career.CardsPercent));
-                int card=players?(rink?Math.Max(128,h*percent/100):h):0;
-                int sheet=rink?Math.Max(Math.Min(395,ClientSize.Width*355/680+108),h-card):0;
+                int reserve=SystemInformation.VerticalScrollBarWidth;
+                int availableWidth=Math.Max(1,Width-reserve);
+                int minCards=cards.MinimumFor(availableWidth);
+                int card=players?Math.Max(minCards,rink?h*percent/100:h):0;
+                int sheet=rink?Math.Max(Math.Min(395,availableWidth*355/680+112),h-card):0;
                 var extent=new Size(0,top+sheet+card>ClientSize.Height?top+sheet+card:0);
-                if(AutoScrollMinSize!=extent)AutoScrollMinSize=extent;
+                if(AutoScrollMinSize!=extent){
+                    AutoScrollMinSize=extent;
+                    if(extent.Height==0)AutoScrollPosition=Point.Empty;
+                }
                 var origin=AutoScrollPosition;
-                int y=top+origin.Y,w=Math.Max(1,Width-(extent.Height>0?SystemInformation.VerticalScrollBarWidth:0));
+                int y=top+origin.Y,w=extent.Height>0?availableWidth:Math.Max(1,Width);
                 show.Location=origin;
                 cards.SetBounds(origin.X,y+(career.BoardFirst?sheet:0),w,card);
                 board.SetBounds(origin.X,y+(career.BoardFirst?0:card),w,sheet);
@@ -248,7 +254,3 @@ namespace HockeyOffice
         }
     }
 }
-
-
-
-

@@ -1,0 +1,84 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    public partial class Career
+    {
+        public int DraftYear;
+        public string DraftPick;
+        // A voluntary club event. Reopening the window cannot reroll the class.
+        internal Player[] ProspectClass(){
+            var random=new Random(unchecked(BargainingSeed+SeasonYear*731+Club*31));
+            var first=new[]{"Андрей","Михаил","Всеволод","Ярослав","Павел","Никита","Илья","Даниил","Антон","Егор","Матвей","Марк"};
+            string[] last=new[]{"Ветров","Заречный","Берестов","Волнин","Сиверский","Рудин","Баженов","Вьюгин","Таланов","Вершинин","Озеров","Смолин"};
+            int offset=random.Next(last.Length),given=random.Next(first.Length);
+            return Enumerable.Range(0,6).Select(i=>{
+                string position=i<3?"Нападающий":i<5?"Защитник":"Вратарь";
+                var level=random.Next(66,76);
+                var skills=Enumerable.Range(0,6).Select(j=>level+random.Next(-5,6)).ToArray();
+                var id="rookie-"+SeasonYear+"-"+Club+"-"+i;
+                var p=new Player{Id=id,Name=first[(given+i*5)%first.Length]+" "+last[(offset+i)%last.Length],
+                    Team=-1,BirthYear=SeasonYear-random.Next(18,21),Position=position,Attributes=skills,
+                    Overall=People.Rating(position,skills),Leadership=50,Teamwork=50,Discipline=50,FightTendency=50,
+                    FaceoffRating=skills[3],Wage=3,Years=2,Role=Hockey.Roles[0],InjuryRisk=Health.Risk(id),
+                    Source="Вымышленный новичок клубного драфта "+SeasonYear+"."};
+                p.Ceiling=p.Overall+random.Next(5,20);
+                return p;
+            }).ToArray();
+        }
+        internal string PickRookie(string id){
+            if(DraftYear==SeasonYear)return "Выбор в этом сезоне уже сделан.";
+            var p=ProspectClass().FirstOrDefault(x=>x.Id==id);
+            if(p==null||Players.Any(x=>x.Id==id))return "Список изменился. Выберите новичка заново.";
+            if(Payroll(Club)+p.Wage>950)return "Освободите 3 млн ₽ под потолком. Выбор сохранён за клубом.";
+            p.Signed=true;p.ContractStartSeason=SeasonYear;p.ClubEntryDay=Day;p.LocationClub=Club;
+            p.PrepareDevelopment();MovePlayer(p,Club);Players.Add(p);PrepareStyles();
+            DraftYear=SeasonYear;DraftPick=p.Id;
+            TrackDevelopment();Unlock(75);ArenaAudio.Effect("sign");
+            string message=p.Name+" выбран клубом «"+Hockey.Clubs[Club]+"». Контракт на два сезона, 3 млн ₽ в год. Роль — ротация.";
+            Receive("Служба клуба","Драфт новичков",message,Day);Inbox.Last().PlayerId=p.Id;Log(message);return message;
+        }
+    }
+
+    partial class Office
+    {
+        void OpenDraft(){
+            const string title="Клубный драфт";
+            if(FocusDesk(title))return;
+            var f=new Form{Text=title,Font=Font,ClientSize=new Size(810,385),MinimumSize=new Size(590,350)};
+            var grid=new ListView{View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,Dock=DockStyle.Fill};
+            grid.Columns.Add("Новичок",190);grid.Columns.Add("Амплуа",122);grid.Columns.Add("Возраст",80);
+            grid.Columns.Add("Уровень",80);grid.Columns.Add("Сильная сторона",240);
+            var note=new Label{Dock=DockStyle.Top,Height=88,Padding=new Padding(12),BackColor=Color.AliceBlue};
+            var sign=new Button{Dock=DockStyle.Bottom,Height=44,Text="Выбрать и подписать на два сезона • 3 млн ₽ в год"};
+            f.Controls.Add(grid);f.Controls.Add(note);f.Controls.Add(sign);
+            Action render=()=>{
+                string keep=grid.SelectedItems.Count==1?(string)grid.SelectedItems[0].Tag:null;
+                bool picked=game.DraftYear==game.SeasonYear;
+                int room=950-game.Payroll(game.Club);
+                note.Text=Career.SeasonName(game.SeasonYear)+"  •  Под потолком "+room+" млн ₽\r\n"+
+                    (picked?"Выбор сделан. Дважды щёлкните по строке, чтобы открыть профиль. Новый набор 1 августа.":
+                    "Один выбор из шести вымышленных игроков за сезон. Потенциал скрыт. Новичок сразу попадёт в ротацию. Для подписания нужны 3 млн ₽ под потолком.");
+                grid.BeginUpdate();grid.Items.Clear();
+                foreach(var p in picked?game.Players.Where(x=>x.Id==game.DraftPick):game.ProspectClass()){
+                    int skill=Array.IndexOf(p.Attributes,p.Attributes.Max());
+                    var row=new ListViewItem(new[]{p.Name,p.Position,p.AgeIn(game.SeasonYear).ToString(),p.Overall.ToString(),
+                        (p.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills)[skill]+"  "+p.Attributes[skill]}){Tag=p.Id};
+                    grid.Items.Add(row);row.Selected=p.Id==keep;
+                }
+                grid.EndUpdate();sign.Visible=!picked;sign.Enabled=room>=3&&grid.SelectedItems.Count==1;
+            };
+            grid.SelectedIndexChanged+=(s,e)=>sign.Enabled=grid.SelectedItems.Count==1&&game.DraftYear!=game.SeasonYear&&game.Payroll(game.Club)<=947;
+            grid.DoubleClick+=(s,e)=>{if(game.DraftYear==game.SeasonYear)OpenProfile(game.Players.Find(x=>x.Id==game.DraftPick),f);};
+            sign.Click+=(s,e)=>{
+                if(grid.SelectedItems.Count!=1)return;
+                string id=(string)grid.SelectedItems[0].Tag;
+                Change(()=>game.PickRookie(id));
+            };
+            f.Shown+=(s,e)=>render();ShowDesk(f,render);
+        }
+    }
+}

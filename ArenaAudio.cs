@@ -9,10 +9,10 @@ namespace HockeyOffice
 {
     internal sealed class ArenaAudio : IMessageFilter
     {
-        static readonly string[] Names={"lobby1","lobby2","ice1","ice2","click","close","sign","goal","shot","whistle"};
+        static readonly string[] Names={"lobby1","lobby2","ice1","ice2","click","close","sign","goal","shot","whistle","lobby3","ice3"};
         static readonly Dictionary<string,MediaPlayer> opened=new Dictionary<string,MediaPlayer>();
         static readonly string file=Path.Combine(Path.GetDirectoryName(Saves.FileFor(0)),"sound.cfg");
-        static readonly int[] settings={1,1,1,1,33,45,38,43,60,55,26,32};
+        static readonly int[] settings={1,1,3,3,33,45,38,43,60,55,26,32};
         static bool started,match;
         static string playing;
         static bool Open(string name){
@@ -37,7 +37,7 @@ namespace HockeyOffice
                 if(File.Exists(file)){
                     var s=File.ReadAllLines(file);
                     for(int i=0;i<Math.Min(settings.Length,s.Length);i++){
-                        int n;if(int.TryParse(s[i],out n)&&n>=0&&n<=(i<2?1:i<4?2:100)&&(i<2||i>3||n>0))settings[i]=n;
+                        int n;if(int.TryParse(s[i],out n)&&n>=0&&n<=(i<2?1:i<4?3:100)&&(i<2||i>3||n>0))settings[i]=n;
                     }
                 }
             }catch(IOException){}catch(UnauthorizedAccessException){}
@@ -85,7 +85,7 @@ namespace HockeyOffice
                     f.Controls.Add(level);
                     if(j<2){
                         var track=new ComboBox{Left=314,Top=top,Width=116,DropDownStyle=ComboBoxStyle.DropDownList};
-                        track.Items.AddRange(j==0?new[]{"A • 82 BPM","B • 98 BPM"}:new[]{"A • 134 BPM","B • 154 BPM"});
+                        track.Items.AddRange(j==0?new[]{"A • 82 BPM","B • 98 BPM","C • 88 BPM"}:new[]{"A • 134 BPM","B • 154 BPM","C • 122 BPM"});
                         track.SelectedIndex=settings[2+j]-1;
                         track.SelectedIndexChanged+=(s,e)=>{settings[2+j]=track.SelectedIndex+1;ChangeScene(j==1);};
                         f.Controls.Add(track);
@@ -100,7 +100,7 @@ namespace HockeyOffice
                 catch(Exception ex){MessageBox.Show(parent,"Не удалось сохранить звук. "+ex.Message);}
                 };
                 var office=parent as Office;
-                if(office!=null)office.ShowDesk(f);else using(f)f.ShowDialog(parent);
+                if(office!=null)office.ShowDesk(f);else f.Show(parent);
             }
         }
     }

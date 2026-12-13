@@ -51,14 +51,14 @@ namespace HockeyOffice
             Expect(dbl.Released==80&&major.Released==300,"major stays active");
             Expect(ArenaAudio.Audible(10)&&!ArenaAudio.Audible(25)&&!ArenaAudio.Audible(100),"high speed suppression");
             Expect(Broadcast.Fact(c,m,0).Contains(Hockey.Clubs[0])&&Broadcast.Fact(c,m,1).Contains(Hockey.Clubs[20]),"alternating teams");
-            foreach(string name in "click close sign goal shot whistle lobby1 lobby2 ice1 ice2".Split(' '))
+            foreach(string name in "click close sign goal shot whistle lobby1 lobby2 lobby3 ice1 ice2 ice3".Split(' '))
                 Expect(new FileInfo("Sound/"+name+".mp3").Length>1000,name);
             CheckMedals();
             Console.WriteLine("0.31: 45 career and 5 profile conditions, resets, audio, facts, sales, sponsorship, bonus, penalties and rehab passed.");
         }
         static void CheckMedals(){
             var c=Career.New(0);var b=c.Accounts[0];
-            Expect(Career.Awards.Length==65&&Career.Awards.Select((a,i)=>int.Parse(a[0])==i+1).All(x=>x),"65 entries in order");
+            Expect(Career.Awards.Length==75&&Career.Awards.Select((a,i)=>int.Parse(a[0])==i+1).All(x=>x),"75 entries in order");
             foreach(var row in Career.Awards)using(var image=MedalArt.Puck(int.Parse(row[0]),row[3],true))Expect(image.Width==84,row[1]);
             var path=Path.GetTempFileName();
             try{

@@ -74,7 +74,8 @@ namespace HockeyOffice
             var mentor=Players.Find(x=>x.Id==pair.Mentor&&x.Team==p.Team&&x.ReturnDay<=Day);
             if(mentor==null||mentor.AppearanceDays.Contains(Day))return 1;
             var bond=Bond(p.Id,mentor.Id,true);
-            if(++pair.Sessions%5==0)NoteBond(bond,2,"Пять совместных тренировок с наставником");
+            if(++pair.Sessions==10&&pair.Club==Club)Unlock(73);
+            if(pair.Sessions%5==0)NoteBond(bond,2,"Пять совместных тренировок с наставником");
             return 1.04+Math.Max(0,BondLevel(bond))*.001;
         }
         internal int CoachRelation(Player p,int team){return BondLevel(Bond(p.Id,CoachKey(HeadName(team))));}
@@ -170,6 +171,12 @@ namespace HockeyOffice
             if(p==null||HeadName(Club)!=m.CoachAtIssue)choice="Обращение закрыто после изменения состава или штаба.";
             else{
                 var bond=Bond(p.Id,CoachKey(m.CoachAtIssue),true);
+                if(choice=="Отстранить главного тренера"){
+                    var head=StaffDeals.FirstOrDefault(d=>d.Club==Club&&d.Role==0&&d.Name==m.CoachAtIssue);
+                    if(head==null||!Inbox.Contains(m)||m.Subject!=Grievance||!string.IsNullOrEmpty(m.Resolution))return "Нет действующего обращения к главному тренеру.";
+                    choice="По обращению "+p.Name+" отстранён "+head.Name+". Контракт расторгнут. Назначьте нового главного тренера на рынке штаба.";
+                    Resolve(m,choice);EndStaffContract(head);Log(choice);Unlock(74);return choice;
+                }
                 if(choice=="Согласовать пробу на три матча"){
                     bond.ReviewGames=3;bond.GoodGames=0;p.TrustOwner=Trust(p.TrustOwner+2);
                     NoteBond(bond,2,"Назначен пересмотр роли через три матча");

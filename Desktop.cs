@@ -86,7 +86,7 @@ namespace HockeyOffice
         internal Office(Func<int,string> savePath,Func<int,string> previousSave=null)
         {
             this.savePath=savePath;this.previousSave=previousSave;
-            Text="Клубный офис · КХЛ 0.32"; AutoScaleMode=AutoScaleMode.None;
+            Text="Клубный офис · КХЛ 0.33"; AutoScaleMode=AutoScaleMode.None;
             Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(244,246,247);
             ClientSize=new Size(1040,690); MinimumSize=new Size(640,440); StartPosition=FormStartPosition.CenterScreen;
             Controls.Add(viewport); viewport.Controls.Add(canvas); canvas.Size=ClientSize;
@@ -131,6 +131,7 @@ namespace HockeyOffice
                 if(!File.Exists(file)){MessageBox.Show(this,"Распакуйте файл базы рядом с приложением.","База КХЛ");return;}
                 ShowDesk(new ResearchBook(file));
             });
+            ActionAt(squad,"Драфт новичков",520,12,215,(s,e)=>OpenDraft());
             players.View=View.Details; players.FullRowSelect=true; players.MultiSelect=false; players.HideSelection=false;
             BuildMarket(market,tabs);
             ActionAt(coaches,"Раздевалка",344,25,178,(s,e)=>OpenRoom());
@@ -154,6 +155,8 @@ namespace HockeyOffice
             Place(inbox,letters,15,53,546,403); PlaceLinkedText(inbox,letterBody,568,24,408,265);
             answer=ActionAt(inbox,"Принять к сведению",580,344,202,(s,e)=>{
                 var msg=SelectedLetter;
+                if(msg!=null&&response.Visible&&response.Text=="Отстранить главного тренера"&&
+                    MessageBox.Show(this,"Расторгнуть контракт с "+msg.CoachAtIssue+"? До нового назначения командой будет управлять и. о.","Смена тренера",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                 if(msg!=null) Change(()=>game.Respond(msg,msg.Subject=="Предложение обмена"?"Принять обмен":response.Visible?response.Text:AnswerFor(msg)));
             });
             decline=ActionAt(inbox,"Отказаться",794,344,155,(s,e)=>{
@@ -483,12 +486,12 @@ namespace HockeyOffice
             response.Visible=choice;
             if(choice){
                 response.Items.Clear();
-                response.Items.AddRange(m.Subject=="Разговор о работе с тренером"?new[]{"Согласовать пробу на три матча","Поддержать решение штаба"}:new[]{"Обсудить с тренером","Поддержать выбор тренера"});
+                response.Items.AddRange(m.Subject=="Разговор о работе с тренером"?new[]{"Согласовать пробу на три матча","Поддержать решение штаба","Отстранить главного тренера"}:new[]{"Обсудить с тренером","Поддержать выбор тренера"});
                 response.SelectedIndex=0;
             }
             answer.Text=trade?"Принять обмен":choice?"Ответить":m==null?"Принять к сведению":AnswerFor(m);
             SetLinkedText(letterBody,m==null?"Нет выбранного обращения.":m.Sender+"\r\n"+m.Subject+"\r\n\r\n"+m.Body+
-                (string.IsNullOrEmpty(m.Resolution)?"":"\r\n\r\nВаш ответ: "+m.Resolution),m!=null);
+                (string.IsNullOrEmpty(m.Resolution)?"":"\r\n\r\nВаш ответ: "+m.Resolution),m!=null,m);
         }
         void ShowNews()
         {
@@ -662,8 +665,3 @@ namespace HockeyOffice
         }
     }
 }
-
-
-
-
-

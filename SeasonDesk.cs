@@ -113,7 +113,7 @@ namespace HockeyOffice
                     int day=int.Parse(schedule.SelectedItems[0].Name);
                     if(day>game.Day)picker.Value=Fixture.Start.AddDays(day);
                 };
-                skip.Click+=(s,e)=>{RunCalendar(f,(picker.Value.Date-Fixture.Start).Days);render();};
+                skip.Click+=(s,e)=>{RunCalendar(f,(picker.Value.Date-Fixture.Start).Days);};
                 schedule.DoubleClick+=(s,e)=>{
                     var row=schedule.SelectedItems.Cast<ListViewItem>().FirstOrDefault();var m=row==null?null:row.Tag as PeriodGame;
                     if(m==null)return;
@@ -134,7 +134,7 @@ namespace HockeyOffice
                     }
                 };
                 goalie.SelectedIndexChanged+=(s,e)=>{if(updatingGoalies)return;game.NextStartingGoalie=goalie.SelectedIndex>0?keepers[goalie.SelectedIndex-1].Id:null;Saves.Write(game,activeSave);};
-                advance.Click+=(s,e)=>{ManualDay(f);render();};
+                advance.Click+=(s,e)=>{ManualDay(f);};
                 source.SelectedIndexChanged+=(s,e)=>render();tabs.SelectedIndexChanged+=(s,e)=>render();
                 clubFilter.SelectedIndexChanged+=(s,e)=>render();
                 seasonChoice.SelectedIndexChanged+=(s,e)=>{if(fillingYears||seasonChoice.SelectedIndex<0)return;shownYear=game.SeasonYear-seasonChoice.SelectedIndex;render();};
@@ -143,5 +143,3 @@ namespace HockeyOffice
         }
     }
 }
-
-

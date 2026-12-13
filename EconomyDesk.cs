@@ -100,9 +100,11 @@ namespace HockeyOffice
             for(int i=0;i<prices.Length;i++){
                 var row=Row();var title=Line(names[i]);title.AutoSize=false;title.Size=new Size(104,Math.Max(24,Font.Height+4));
                 fields[i]=new NumericUpDown{Minimum=low[i],Maximum=high[i],Value=prices[i],Increment=i==3?250:50,Width=110};
+                fields[i].AccessibleName=names[i]+", рублей за "+units[i];
                 row.Controls.Add(title);row.Controls.Add(fields[i]);row.Controls.Add(Line("₽  /  "+units[i]));left.Controls.Add(row);
             }
-            var sponsor=new ComboBox{Width=240,DropDownStyle=ComboBoxStyle.DropDownList};
+            var sponsor=new ComboBox{Width=310,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(3,3,3,12)};
+            sponsor.FontChanged+=(s,e)=>sponsor.MinimumSize=new Size(310,sponsor.PreferredHeight);
             sponsor.Items.AddRange(Career.SponsorNames);sponsor.SelectedIndex=b.Sponsor;
             left.Controls.Add(Line("Реклама на домашнем матче"));left.Controls.Add(sponsor);
             var apply=new Button{AutoSize=true,Text="Применить цены и условия"};
@@ -146,7 +148,14 @@ namespace HockeyOffice
             }else right.Controls.Add(Line("Пока не назначена.",width));
             right.Controls.Add(Line("В регулярке продажи идут за 7, 3 и 1 день и в день игры. Новая цена действует только на оставшиеся места.",width));
             Heading(right,"Финансовый советник");
-            right.Controls.Add(Line(game.AdvisorNote(next,stage),width));
+            int[] suggested;
+            right.Controls.Add(Line(game.AdvisorNote(next,stage,out suggested),width));
+            if(suggested!=null){
+                var preview=new Button{Text="Подставить цены советника",AutoSize=true};
+                preview.Click+=(s,e)=>{for(int i=0;i<fields.Length;i++)if(fields[i].Enabled)fields[i].Value=suggested[i];};
+                right.Controls.Add(preview);
+                right.Controls.Add(Line("Проверьте значения слева и нажмите «Применить цены и условия».",width));
+            }
             var hire=new Button{Text="Рынок штаба • советники",AutoSize=true};
             hire.Click+=(s,e)=>OpenStaffMarket(5);right.Controls.Add(hire);
             Heading(right,"Последние матчи • цена в день игры и касса");

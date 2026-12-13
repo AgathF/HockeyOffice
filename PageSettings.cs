@@ -86,12 +86,22 @@ namespace HockeyOffice
                 }
                 add("Сбросить",tools,()=>{game.PageTools.RemoveAll(x=>x.Page==key);
                     if(match){game.CardsPercent=48;game.IceWidthPercent=60;game.BoardFirst=game.HideIceCards=game.HideTacticalBoard=false;}apply();refresh(0);});
-                add("Готово",tools,()=>f.Close());refresh(0);f.FormClosed+=(s,e)=>{if(!closingDesks&&!IsDisposed&&(!match||key=="test"))Change(()=>"");};
+                add("Готово",tools,()=>f.Close());refresh(0);f.FormClosed+=(s,e)=>{if(busyDesk==null&&!closingDesks&&!IsDisposed&&(!match||key=="test"))Change(()=>"");};
                 if(match)f.Show(owner);else ShowDesk(f);
             }
         }
         void MatchPageSettings(Form f,FlowLayoutPanel actions,MatchIceView ice,SplitContainer split,string key,Timer timer,Action paint){
             var originals=actions.Controls.Cast<Control>().ToArray();
+            Font gameFont=null;
+            EventHandler scale=(sender,args)=>{
+                var old=gameFont;
+                gameFont=new Font("Segoe UI",10*new[]{.85f,1f,1.25f,1.5f}[Math.Max(0,zoom.SelectedIndex)]);
+                ice.Font=gameFont;
+                ice.AutoScrollPosition=Point.Empty;ice.Arrange();
+                if(old!=null)old.Dispose();
+            };
+            zoom.SelectedIndexChanged+=scale;scale(null,EventArgs.Empty);
+            f.Disposed+=(s,e)=>{zoom.SelectedIndexChanged-=scale;if(gameFont!=null)gameFont.Dispose();};
             var buttons=originals.OfType<Button>().Where(b=>b.Visible || (b.Text!="Сыграть ещё раз" && b.Text!="До конца матча")||key=="test").ToArray();
             Action apply=()=>{
                 var sorted=buttons.Select((b,i)=>new{Button=b,Pos=Setting(key,i),Index=i}).OrderBy(x=>x.Pos==null?x.Index:x.Pos.Order).ToArray();
@@ -99,13 +109,18 @@ namespace HockeyOffice
                 for(int i=0;i<sequence.Length;i++)if(buttons.Contains(sequence[i]))sequence[i]=sorted[k++].Button;
                 for(int i=0;i<sequence.Length;i++)actions.Controls.SetChildIndex(sequence[i],i);
                 foreach(var item in sorted)item.Button.Visible=item.Pos==null||!item.Pos.Hidden;
-                if(split.ClientSize.Width>120){int w=split.ClientSize.Width;split.SplitterDistance=Math.Max(split.Panel1MinSize,Math.Min(w-split.Panel2MinSize-split.SplitterWidth,w*(100-Math.Max(25,Math.Min(85,game.IceWidthPercent)))/100));}
-                ice.Arrange();
+                if(split.ClientSize.Width>120){
+                    int w=split.ClientSize.Width;
+                    int minIce=Math.Min(330,w/2),minReport=Math.Min(175,w/4);
+                    split.SplitterDistance=Math.Max(minReport,Math.Min(w-minIce-split.SplitterWidth,w*(100-Math.Max(25,Math.Min(85,game.IceWidthPercent)))/100));
+                }
+                ice.AutoScrollPosition=Point.Empty;ice.Arrange();
             };
             var settings=new Button{Text="Настройки страницы",AutoSize=true};actions.Controls.Add(settings);
             Action open=()=>{timer.Stop();paint();ConfigurePage(f,key,buttons,apply,true);};
             settings.Click+=(s,e)=>open();
             f.KeyPreview=true;f.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape){e.SuppressKeyPress=true;open();}};
+            split.SplitterMoving+=(s,e)=>{if(split.Width>400)e.SplitX=Math.Max(Math.Min(175,split.Width/4),Math.Min(e.SplitX,split.Width-Math.Min(330,split.Width/2)-split.SplitterWidth));};
             split.SplitterMoved+=(s,e)=>{if(split.Capture&&split.Width>0)game.IceWidthPercent=Math.Max(25,Math.Min(85,100-(100*split.SplitterDistance/split.Width)));};
             f.Shown+=(s,e)=>apply();f.ResizeEnd+=(s,e)=>apply();
             f.SizeChanged+=(s,e)=>{if(f.Visible&&f.WindowState!=FormWindowState.Minimized)ice.Arrange();};

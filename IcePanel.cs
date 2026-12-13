@@ -15,21 +15,18 @@ namespace HockeyOffice
         PeriodGame match;
         public IcePanel()
         {
-            AutoScroll=true;DoubleBuffered=true;BackColor=Color.FromArgb(239,244,248);
+            AutoScroll=false;DoubleBuffered=true;BackColor=Color.FromArgb(239,244,248);
             ResizeRedraw=true;Resize+=(s,e)=>Fit();FontChanged+=(s,e)=>Fit();
         }
-        int Columns{get{return ClientSize.Width>=3*Math.Max(145,Font.Height*8)?3:ClientSize.Width>=280?2:1;}}
-        int Band{get{return Font.Height+7;}}
-        int RowSize{get{return Math.Max(2*Font.Height+12,Math.Min(82,(ClientSize.Height-3*Band-8)/(12/Columns)));}}
-        bool resizing;
-        void Fit(){
-            if(resizing)return;
-            resizing=true;
-            try{
-                for(int i=0;i<2;i++)AutoScrollMinSize=new Size(0,8+3*Band+(12/Columns)*RowSize);
-                Invalidate();
-            }finally{resizing=false;}
+        int ColumnsFor(int width){
+            int minWidth=Math.Max(174,Font.Height*10);
+            return width>=3*minWidth+10?3:width>=2*minWidth+10?2:1;
         }
+        int Columns{get{return ColumnsFor(ClientSize.Width);}}
+        int Band{get{return Font.Height+7;}}
+        internal int MinimumFor(int width){return 8+3*Band+(12/ColumnsFor(width))*(2*Font.Height+12);}
+        int RowSize{get{return Math.Max(2*Font.Height+12,Math.Min(98,(ClientSize.Height-3*Band-8)/(12/Columns)));}}
+        void Fit(){Invalidate();}
         internal Rectangle[] Cells{get{return labels.Select(x=>x.Key).ToArray();}}
         public void ShowShift(PeriodGame game){match=game;Invalidate();}
         internal static MatchPlayer[] OnIce(PeriodGame g,int side)
@@ -70,7 +67,9 @@ namespace HockeyOffice
             bool puck=match.Period<3 && p.Id==match.Carrier;
             g.FillRectangle(puck?Brushes.LightGoldenrodYellow:Brushes.White,bounds);
             var img=Portrait(p.Id);
-            int face=Math.Min(60,Math.Min(width/3,RowSize-9));
+            var surname=p.Name.Split(' ').Last();
+            int needed=TextRenderer.MeasureText(g,surname,Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.SingleLine).Width;
+            int face=Math.Min(Math.Max(28,width-18-needed),Math.Min(66,Math.Min(width/3,RowSize-9)));
             var slot=new Rectangle(x+4,y+(bounds.Height-face)/2,face,face);
             if(img!=null){
                 float scale=Math.Min(slot.Width/(float)img.Width,slot.Height/(float)img.Height);
@@ -81,7 +80,7 @@ namespace HockeyOffice
             string number=p.Jersey>0?"№"+p.Jersey:"№ —";
             int tx=slot.Right+6,tw=Math.Max(1,bounds.Right-tx-3),mid=y+bounds.Height/2;
             TextAt(g,role+"  "+number,new Rectangle(tx,mid-Font.Height-1,tw,Font.Height+1),Color.FromArgb(24,78,109),TextFormatFlags.Left);
-            TextAt(g,p.Name.Split(' ').Last(),new Rectangle(tx,mid,tw,Font.Height+2),Color.Black,TextFormatFlags.Left);
+            TextAt(g,surname,new Rectangle(tx,mid,tw,Font.Height+2),Color.Black,TextFormatFlags.Left);
             labels.Add(new KeyValuePair<Rectangle,string>(bounds,p.Name+" · "+role+" · "+number));
         }
         protected override void OnPaint(PaintEventArgs e)
@@ -102,7 +101,7 @@ namespace HockeyOffice
                     .Concat(backs.Take(2)).Concat(Enumerable.Repeat<MatchPlayer>(null,Math.Max(0,2-backs.Length))).ToList();
                 var cover=forwards.Skip(3).Concat(backs.Skip(2));
                 foreach(var p in cover){int index=ordered.IndexOf(null);if(index>=0)ordered[index]=p;}
-                ordered.Add(ice.FirstOrDefault(p=>p.Goalie));
+                ordered.Add(ice.FirstOrDefault(p=>p.Goalie)??ice.FirstOrDefault(p=>!ordered.Contains(p)));
                 for(int i=0;i<ordered.Count;i++)
                     if(ordered[i]!=null)Card(g,ordered[i],5+(i%cols)*cell,y+(i/cols)*RowSize,cell);
                 if(ice.Length==0)TextAt(g,"Смена в протоколе не записана",new Rectangle(6,y,width-12,30),Color.DimGray,TextFormatFlags.Left);

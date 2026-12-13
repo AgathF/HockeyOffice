@@ -8,6 +8,11 @@ namespace HockeyOffice
             typeof(LinkLabel).GetMethod("OnLinkClicked",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
                 .Invoke(label,new object[]{new LinkLabelLinkClickedEventArgs(link)});
         }
+        static void WaitForDay(Office form){
+            var limit=DateTime.UtcNow.AddSeconds(12);
+            while(form.busyDesk!=null&&DateTime.UtcNow<limit){Application.DoEvents();System.Threading.Thread.Sleep(5);}
+            Expect(form.busyDesk==null,"career day completed");
+        }
         static void CalendarWindow()
         {
             var urgent=Career.New(0);
@@ -57,14 +62,14 @@ namespace HockeyOffice
                         bool watched=false;
                         using(var matchTimer=new System.Windows.Forms.Timer{Interval=100}){
                             matchTimer.Tick+=(a,b)=>{
-                                var live=dialog.OwnedForms.FirstOrDefault();if(live==null)return;
+                                var live=form.busyDesk;if(live==null)return;
                                 var buttons=Children(live).OfType<Button>().ToArray();
                                 if(!watched){buttons.Single(x=>x.Text=="Смотреть период").PerformClick();watched=true;return;}
                                 if(buttons.Any(x=>x.Text=="Пауза"))buttons.Single(x=>x.Text=="Пауза").PerformClick();
                                 matchTimer.Stop();buttons.Single(x=>x.Text=="Быстрый результат").PerformClick();
                                 buttons.Single(x=>x.Text=="В клуб").PerformClick();
                             };
-                            matchTimer.Start();Children(dialog).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
+                            matchTimer.Start();Children(dialog).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();WaitForDay(form);
                         }
                         var loaded=Saves.Read(slot(0));var games=loaded.Games.Where(m=>m.Stage!=0).ToArray();
                         Expect(loaded.Day==35&&games.Length==6&&loaded.Standings().Sum(r=>r.Played)==12,"opening day committed by desktop control");
@@ -86,11 +91,11 @@ namespace HockeyOffice
                         Expect(picker.Value.Date==Fixture.Start.AddDays(37),"future fixture sets skip date");
                         using(var wait=new System.Windows.Forms.Timer{Interval=90}){
                             wait.Tick+=(a,b)=>{
-                                var progress=dialog.OwnedForms.FirstOrDefault();if(progress==null)return;
+                                var progress=form.busyDesk;if(progress==null)return;
                                 var finish=Children(progress).OfType<Button>().FirstOrDefault(x=>x.Text=="Вернуться в клуб");
                                 if(finish!=null){wait.Stop();finish.PerformClick();}
                             };
-                            wait.Start();Children(dialog).OfType<Button>().Single(b=>b.Text=="Симулировать до даты").PerformClick();
+                            wait.Start();Children(dialog).OfType<Button>().Single(b=>b.Text=="Симулировать до даты").PerformClick();WaitForDay(form);
                         }
                         baseline.Advance();baseline.Advance();loaded=Saves.Read(slot(0));
                         Expect(loaded.Day==37 && loaded.OfficialSheets.Count==baseline.OfficialSheets.Count &&
@@ -100,7 +105,7 @@ namespace HockeyOffice
                 tabs.SelectedTab.Controls.OfType<Button>().Single(b=>b.Text=="Календарь и таблица").PerformClick();
                 PumpDesk(form);timer.Dispose();if(error!=null)throw error;
                 // The ordinary office day button must update the same career as the calendar.
-                Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();
+                Children(form).OfType<Button>().Single(b=>b.Text=="Следующий день").PerformClick();WaitForDay(form);
                 var next=Saves.Read(slot(0));Expect(next.Day==38&&next.Games.Count(g=>g.Stage==1)==Fixture.Regular.Count(x=>x.Day<=38),"next day through main office");
                 var newPhoto=next.Players.First(p=>p.Id.StartsWith("sim1")&&File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Portraits",p.Id+".jpg")));
                 using(var picture=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Portraits",newPhoto.Id+".jpg")))Expect(picture.Width>=80,"new portrait");
@@ -108,5 +113,3 @@ namespace HockeyOffice
         }
     }
 }
-
-

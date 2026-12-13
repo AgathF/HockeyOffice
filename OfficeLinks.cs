@@ -16,8 +16,11 @@ namespace HockeyOffice
             scroll.SizeChanged+=(s,e)=>label.MaximumSize=new Size(Math.Max(80,scroll.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-3),0);
             label.LinkClicked+=(s,e)=>OpenEntity(label.FindForm(),e.Link.LinkData);
         }
-        void SetLinkedText(LinkLabel label,string value,bool linkEntities=true){
-            label.Text=value;label.Links.Clear();
+        void SetLinkedText(LinkLabel label,string value,bool linkEntities=true,ClubMessage message=null){
+            var participants=message==null?new Player[0]:new[]{message.PlayerId,message.OfferedId}
+                .Where(id=>!string.IsNullOrEmpty(id)).Distinct().Select(id=>game.Players.Find(x=>x.Id==id)).Where(p=>p!=null).ToArray();
+            foreach(var p in participants)if(!FoldName(value).Contains(FoldName(p.Name)))value+="\r\nУчастник · "+p.Name;
+            label.Links.Clear();label.Text=value;
             if(game==null || !linkEntities)return;
             string text=FoldName(value);
             var hits=new List<Tuple<int,int,object>>();
@@ -29,10 +32,30 @@ namespace HockeyOffice
                         hits.Add(Tuple.Create(at,key.Length,target));
                 }
             };
+            foreach(var p in participants)add(p.Name,p);
             foreach(var p in game.Players)add(p.Name,p);
             foreach(var coach in Career.Candidates)add(coach.Name,coach);
             foreach(int club in Hockey.Teams)add(Hockey.Clubs[club],club);
-            add("Северстали",Array.IndexOf(Hockey.Clubs,"Северсталь"));
+            if(message!=null){
+                // Only use a short surname when the reference is unambiguous.
+                var people=game.Players.Cast<object>().Concat(Career.Candidates.Where(c=>!c.Name.Contains(" · "))).ToArray();
+                foreach(var group in people.GroupBy(p=>FoldName((p is Player?((Player)p).Name:((StaffCandidate)p).Name).Split(' ').Last()))){
+                    if(group.Key.Length<4)continue;
+                    bool declinable=group.Key.EndsWith("ов")||group.Key.EndsWith("ев")||group.Key.EndsWith("ин");
+                    if(!text.Contains(group.Key))continue;
+                    object target=participants.FirstOrDefault(p=>group.Contains(p));
+                    if(target==null&&group.Count()==1)target=group.First();
+                    if(target==null)continue;
+                    add(group.Key,target);
+                    if(declinable)foreach(var end in new[]{"а","у","ым","е"})add(group.Key+end,target);
+                }
+            }
+            foreach(var aliases in new[]{"Северсталь|Северстали|Северсталью","Локомотив|Локомотива|Локомотивом|Локомотиву","Ак Барс|Ак Барса|Ак Барсом|Ак Барсу","Лада|Лады|Ладой|Ладе","Сибирь|Сибири|Сибирью","Салават Юлаев|Салавата Юлаева|Салаватом Юлаевым","Шанхайские Драконы|Шанхайских Драконов|Шанхайскими Драконами","Динамо Москва|Динамо Мск","Динамо Минск|Динамо Мн"}){
+                var parts=aliases.Split('|');int clubId=Array.IndexOf(Hockey.Clubs,parts[0]);
+                if(clubId>=0)foreach(var alias in parts.Skip(1))add(alias,clubId);
+            }
+            foreach(int club in Hockey.Teams.Where(i=>new[]{"Спартак","Авангард","Адмирал","Амур","Барыс","Металлург","Трактор","Нефтехимик","Автомобилист"}.Contains(Hockey.Clubs[i])))
+                foreach(var suffix in new[]{"а","у","ом","е"})add(Hockey.Clubs[club]+suffix,club);
             int cursor=0;
             foreach(var hit in hits.OrderBy(h=>h.Item1).ThenByDescending(h=>h.Item2)){
                 if(hit.Item1<cursor)continue;

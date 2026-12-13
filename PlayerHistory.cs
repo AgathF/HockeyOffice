@@ -86,7 +86,7 @@ namespace HockeyOffice
             }
         }
 
-        void OpenMatch(bool test=false)
+        async void OpenMatch(bool test=false)
         {
             var existing=test?null:game.Games.FirstOrDefault(g=>g.Day==game.Day && (g.Stage==0 || g.Home==homeClub.SelectedIndex && g.Visitors==awayClub.SelectedIndex));
             if(!test && existing==null && game.MatchDays.Contains(game.Day) && !game.Games.Any(g=>g.Day==game.Day)){
@@ -166,13 +166,8 @@ namespace HockeyOffice
                 dialog.Controls.Add(split);dialog.Controls.Add(top);dialog.Controls.Add(bar);
                 broadcast=new Broadcast(dialog,game,()=>archiveGames[archive.SelectedIndex],timer,speed,bar,render);
                 render();MatchPageSettings(dialog,bar,rink,split,test?"test":"career-match",timer,render);if(test)ShowDesk(dialog);
-                else{using(dialog)dialog.ShowDialog(this);RefreshAll(null);RefreshDesks();}
+                else{await RunBusyDesk(dialog);RefreshAll(null);RefreshDesks();FinishBusyDesk();}
             }
         }
     }
 }
-
-
-
-
-

@@ -23,6 +23,9 @@ namespace HockeyOffice
             var advisor=Career.Candidates.Last(x=>x.Role==5);
             int balance=c.Cash[0];c.SignStaff(advisor);
             Expect(c.Cash[0]==balance-advisor.Price&&c.AdvisorNote(fixture,1).Contains(advisor.Name),"advisor salary and advice");
+            int[] prices;
+            int fare=c.Accounts[0].Ticket;c.AdvisorNote(fixture,1,out prices);
+            Expect(prices.Length==5&&prices[0]>=200&&prices[0]<=10000&&c.Accounts[0].Ticket==fare,"advisor suggests five prices without changing sales");
             c.Day=365;Expect(!c.AdvisorNote(fixture,1).Contains(advisor.Name),"expired advisor");
             c=Career.New(0);
             var series=new CupSeries{Stage=5,Home=20,Away=0,FirstDay=270,Winners=new List<int>{0,20,0,20,0,20}};
@@ -52,7 +55,7 @@ namespace HockeyOffice
                 host.Controls.Add(view);host.Show();view.ShowShift(live);
                 var cards=view.Controls.OfType<IcePanel>().Single();
                 var rink=view.Controls.OfType<RinkBoard>().Single();
-                foreach(int width in new[]{440,680,850,1220})
+                foreach(int width in new[]{320,440,535,680,850,1220})
                 foreach(int zoom in new[]{85,100,125,150})
                 using(var font=new Font("Segoe UI",9*zoom/100f)){
                     host.ClientSize=new Size(width,width==440?440:width==680?580:870);view.Font=font;
@@ -62,6 +65,7 @@ namespace HockeyOffice
                         Expect(first?rink.Bottom<=cards.Top:cards.Bottom<=rink.Top,"no ice view overlap");
                         using(var image=new Bitmap(cards.Width,cards.Height))cards.DrawToBitmap(image,cards.ClientRectangle);
                         var boxes=cards.Cells;
+                        Expect(!cards.VerticalScroll.Visible&&boxes.All(x=>cards.ClientRectangle.Contains(x)),"all portraits fit in one scroll surface");
                         Expect(boxes.Length==12&&boxes.All(x=>boxes.Count(y=>y.IntersectsWith(x))==1),"distinct ice cards");
                         if(part==48&&!first&&zoom==125)Preview032(view,"match-"+width);
                     }
@@ -69,7 +73,7 @@ namespace HockeyOffice
                 }
             }
             CheckInbox032();
-            Console.WriteLine("0.32: 15 memes, advisor, 96 layouts, links, independent windows and persistent read state passed.");
+            Console.WriteLine("0.32: 15 memes, advisor, 144 layouts, links, independent windows and persistent read state passed.");
         }
         static void CheckInbox032(){
             string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());
@@ -112,6 +116,16 @@ namespace HockeyOffice
                     string candidate=people.Items[0].Text;
                     Children(market).OfType<TextBox>().Single(x=>!x.ReadOnly&&x.Parent is FlowLayoutPanel).Text=candidate;
                     Expect(people.Items.Count==1,"staff search");Preview032(market,"staff");
+                    people.Items[0].Selected=true;
+                    Children(market).OfType<Button>().Single(b=>b.Text.StartsWith("Заключить контракт")).PerformClick();
+                    Application.DoEvents();
+                    var preview=Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Подставить цены советника");
+                    var before=Saves.Read(slot(0)).Accounts[0].Shirt;
+                    preview.PerformClick();
+                    Expect(Saves.Read(slot(0)).Accounts[0].Shirt==before,"suggestions remain a preview");
+                    Preview032(pages.SelectedTab,"advisor");
+                    Children(pages.SelectedTab).OfType<Button>().Single(b=>b.Text=="Применить цены и условия").PerformClick();
+                    Expect(Saves.Read(slot(0)).Accounts[0].Shirt!=before,"confirmed advisor prices persist");
                     pages.SelectedIndex=0;
                     Children(office).OfType<Button>().Single(x=>x.Text=="Карьера").PerformClick();Application.DoEvents();
                     var menu=office.Desks.Last();

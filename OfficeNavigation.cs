@@ -32,7 +32,7 @@ namespace HockeyOffice
             jumping=true;try{visit=next;pages.SelectedTab=visits[visit];}finally{jumping=false;}RecordVisit();
         }
         public bool PreFilterMessage(ref Message msg){
-            if(Form.ActiveForm!=this || pages==null)return false;
+            if(busyDesk!=null||Form.ActiveForm!=this || pages==null)return false;
             if(msg.Msg==0x020B||msg.Msg==0x020C){
                 int button=(int)((msg.WParam.ToInt64()>>16)&0xffff);
                 if(button==1||button==2){if(msg.Msg==0x020C)Navigate(button==1?-1:1);return true;}
@@ -44,13 +44,14 @@ namespace HockeyOffice
             return false;
         }
         protected override void WndProc(ref Message msg){
-            if(msg.Msg==0x0319 && pages!=null && Form.ActiveForm==this){
+            if(busyDesk==null && msg.Msg==0x0319 && pages!=null && Form.ActiveForm==this){
                 int cmd=(int)((msg.LParam.ToInt64()>>16)&0xfff);
                 if(cmd==1||cmd==2){Navigate(cmd==1?-1:1);msg.Result=new IntPtr(1);return;}
             }
             base.WndProc(ref msg);
         }
         protected override bool ProcessCmdKey(ref Message msg,Keys keys){
+            if(busyDesk!=null)return base.ProcessCmdKey(ref msg,keys);
             if(keys==(Keys.Alt|Keys.Left)||keys==Keys.BrowserBack){Navigate(-1);return true;}
             if(keys==(Keys.Alt|Keys.Right)||keys==Keys.BrowserForward){Navigate(1);return true;}
             if(keys==Keys.Escape && pages!=null){OpenCareerMenu();return true;}

@@ -135,10 +135,12 @@ namespace HockeyOffice
                     dlg.BeginInvoke(new Action(()=>{
                         var gallery=form.Desks.Single(x=>x!=dlg);
                         var grid=Children(gallery).OfType<ListView>().Single();
-                        Expect(grid.Items.Count==60,"career gallery");
+                        Expect(grid.Items.Count==70,"career gallery");
                         Children(gallery).OfType<ComboBox>().Single().SelectedIndex=1;
-                        Expect(grid.Items.Count==65,"profile gallery");Children(gallery).OfType<ComboBox>().Single().SelectedIndex=2;
-                        Expect(grid.Items.Count==16,"meme gallery");Preview032(gallery,"memes");gallery.Close();
+                        Expect(grid.Items.Count==75,"profile gallery");Children(gallery).OfType<ComboBox>().Single().SelectedIndex=2;
+                        Expect(grid.Items.Count==16,"meme gallery");Preview032(gallery,"memes");
+                        Children(gallery).OfType<ComboBox>().Single().SelectedIndex=3;
+                        Expect(grid.Items.Count==10,"games gallery");grid.Items[0].Selected=true;Preview032(gallery,"games");gallery.Close();
                     }));
                     Children(dlg).OfType<Button>().Single(x=>x.Text=="Достижения").PerformClick();Application.DoEvents();
                     dlg.Close();
@@ -196,7 +198,7 @@ namespace HockeyOffice
                 Expect(checkedArchive,"archive opened and closed");
                 Exception periodError=null;bool played=false;
                 form.BeginInvoke(new Action(()=>{
-                    var dialog=form.OwnedForms.Single();
+                    var dialog=form.busyDesk;
                     try{
                         var advance=Children(dialog).OfType<Button>().Single(x=>x.Text=="До перерыва");
                         var play=Children(dialog).OfType<Button>().Single(x=>x.Text=="Сыграть период 1");
@@ -220,7 +222,7 @@ namespace HockeyOffice
                         layout.Close();Expect(cards.Visible&&board.Top>=cards.Bottom,"reset layout");
                         Preview032(dialog,"full-match");
                         dialog.BeginInvoke(new Action(()=>{
-                            var replay=dialog.OwnedForms.Single();
+                            var replay=form.Desks.Single(w=>w!=dialog);
                             try{
                                 var scrub=Children(replay).OfType<TrackBar>().Single();
                                 var modes=Children(replay).OfType<ComboBox>().Single();
@@ -235,7 +237,7 @@ namespace HockeyOffice
                         view.SelectedIndex=2;played=played&&output.Text.Contains("ББ 1")&&output.Text.Contains("БМ 2")&&output.Text.Contains("Тройка 4");
                     }catch(Exception ex){periodError=ex;}finally{dialog.Close();}
                 }));
-                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Контрольный матч по периодам").PerformClick();
+                tabs.SelectedTab.Controls.OfType<Button>().Single(x=>x.Text=="Контрольный матч по периодам").PerformClick();WaitForDay(form);
                 if(periodError!=null)throw periodError;Expect(played,"complete three periods in match centre");
                 string savePath=prefix+"0.xml";
                 string beforeTest=File.ReadAllText(savePath);
@@ -269,6 +271,3 @@ namespace HockeyOffice
         }
     }
 }
-
-
-

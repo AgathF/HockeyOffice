@@ -12,6 +12,8 @@ namespace HockeyOffice
         public List<string> Seeds=new List<string>(),Added=new List<string>();
         public int Since=-1,Won,Full,Season,LastGame=-1,Transfers;
         public bool Razin,Rich,Faithful;
+        public List<int> HomeWinDays=new List<int>();
+        public int ExtraWins;
     }
     public partial class Career
     {
@@ -82,6 +84,15 @@ namespace HockeyOffice
             int s=m.Home==Club?0:1,o=1-s,a=m.Score[s],b=m.Score[o];
             var players=m.Squad.Where(x=>x.Side==s).ToArray();
             if(a>b){
+                if(a==7&&b==1)Unlock(66);
+                if(a>=2&&!m.Shootout&&players.Any(x=>!x.Goalie&&x.Goals==a))Unlock(67);
+                if(s==0){
+                    Badges.HomeWinDays.RemoveAll(d=>d<m.Day-6);
+                    Badges.HomeWinDays.Add(m.Day);
+                    if(Badges.HomeWinDays.Count>=3)Unlock(69);
+                }
+                if(m.PeriodStart[s]<m.PeriodStart[o]&&m.OvertimeSeconds>0&&!m.Shootout)Unlock(70);
+                if(s==1&&b==0&&players.Any(x=>x.Goalie&&x.Saves>=30))Unlock(72);
                 if(players.Any(x=>x.Goals>=3&&x.Assists>=1))Unlock(51);
                 if(s==1&&a==1&&b==0)Unlock(53);
                 if(m.Stage>=2&&m.OvertimeSeconds>0&&Series.Any(x=>x.Stage==m.Stage&&x.Winners.Count==6&&(x.Home==Club||x.Away==Club)))Unlock(54);
@@ -90,6 +101,9 @@ namespace HockeyOffice
                 if(s==1&&(Club==0&&m.Home==20||Club==20&&m.Home==0))Unlock(60);
                 if(m.ShortGoals[s]>0&&m.PowerGoals[s]==0)Unlock(62);
             }
+            if(players.Any(x=>x.Goals==3&&x.Shots==3))Unlock(68);
+            Badges.ExtraWins=a>b&&(m.Shootout||m.OvertimeSeconds>0)?Badges.ExtraWins+1:0;
+            if(Badges.ExtraWins>=3)Unlock(71);
             if(a>=5&&b>=5)Unlock(52);
             if(players.Any(x=>x.Goals>=4))Unlock(57);
             if(b==0&&players.Any(x=>x.Goalie&&x.Saves>=35))Unlock(58);

@@ -226,9 +226,9 @@ namespace HockeyOffice
         }
         public void Advance()
         {
-            Advance(null);
+            AdvanceAsync(null).GetAwaiter().GetResult();
         }
-        internal void Advance(OfficialViewer viewer)
+        internal async System.Threading.Tasks.Task AdvanceAsync(OfficialViewer viewer)
         {
             var open=Games.FirstOrDefault(g=>g.Day==Day && g.Period<3);
             if(open!=null)while(open.Period<3)PlayPeriod(open);
@@ -237,7 +237,7 @@ namespace HockeyOffice
             RecoverMorale();PracticeDay();
             Day++;
             if(Day>=August(SeasonYear+1))OpenNewSeason(true);
-            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();TrackOffice();PlayLeagueDay(viewer);TrackDevelopment();CheckSeasonAwards();
+            AccrueRoster();FinanceDay();ReportRecoveries();ExpireStaff();TrackOffice();await PlayLeagueDay(viewer);TrackDevelopment();CheckSeasonAwards();
             ReviewRoles();
             RunMarketDay();
             ResolveAgents();
@@ -259,8 +259,9 @@ namespace HockeyOffice
             {
                 string request=new[]{"найдите игрока с хорошим пасом и контролем шайбы.","нужен быстрый нападающий для выхода из обороны.","ищем игрока для давления и борьбы у борта.","нужен защитник с хорошим выбором позиции."}[Style];
                 var candidate=Players.Where(p=>!p.Retired && p.Team!=Club && p.Position!="Вратарь").OrderByDescending(p=>EstimatedFit(p,Club,Style)).FirstOrDefault();
-                if(Day%18==12 && candidate!=null) request+=" Предлагаю рассмотреть: "+candidate.Name+".";
+                if(candidate!=null) request+=" Предлагаю рассмотреть: "+candidate.Name+".";
                 Receive(HeadName(Club),"Запрос на усиление",request,Day);
+                if(candidate!=null)Inbox.Last().PlayerId=candidate.Id;
             }
         }
         Report Best(Player p)
@@ -525,4 +526,3 @@ namespace HockeyOffice
         }
     }
 }
-

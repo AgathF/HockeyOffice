@@ -66,12 +66,15 @@ namespace HockeyOffice
             var pending=OrderedDecisions().ToArray();
             decisions.Text=pending.Length==0?"Дела клуба · нет задач":pending[0].Subject+" ("+pending.Length+")";
         }
-        void ManualDay(IWin32Window owner)
+        async void ManualDay(IWin32Window owner)
         {
-            Change(()=>{game.Advance(create=>ViewOfficial(owner,create));return "";});
+            if(busyDesk!=null)return;
+            await game.AdvanceAsync(create=>ViewOfficial(owner,create));
+            Change(()=>"");
+            FinishBusyDesk();
         }
         // A selected date includes its fixtures. Only event mode interrupts for decisions.
-        void RunCalendar(IWin32Window owner,int? target)
+        async void RunCalendar(IWin32Window owner,int? target)
         {
             int end=target??Career.August(game.SeasonYear+1)+65;
             if(end<=game.Day){MessageBox.Show(owner,"Выберите будущую дату этого сезона.","Календарь");return;}
@@ -99,8 +102,9 @@ namespace HockeyOffice
                 };
                 f.Shown+=(s,e)=>{paint();timer.Start();};
                 f.FormClosing+=(s,e)=>timer.Stop();
-                f.ShowDialog(owner);
+                await RunBusyDesk(f);
                 if(game.Day!=first)Change(()=>"");
+                FinishBusyDesk();
             }
         }
     }

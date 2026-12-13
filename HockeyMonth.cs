@@ -55,6 +55,7 @@ namespace HockeyOffice
             int start=Career.August(year);
             Add(start,"Старт сезона");Add(start+7,"Сборы");Add(start+24,"Абонементы");Add(start+25,"Срок аренды");
             if(team==c.Club&&year==c.SeasonYear){
+                if(c.DraftYear!=year)Add(start,"Открыт драфт новичков");
                 var b=c.Accounts[team];if(b.Work>=0)Add(b.Completion,"Готов объект");
                 foreach(var deal in c.StaffDeals.Where(x=>x.Club==team))Add(deal.Until,"Конец контракта • "+deal.Name);
                 foreach(var p in c.Players.Where(x=>x.Team==team&&x.ReturnDay>c.Day))Add(p.ReturnDay,"Допуск • "+p.Name);
@@ -104,8 +105,8 @@ namespace HockeyOffice
                     }
                     else if(match)Print(g,games[d],badge,new Rectangle(r.X+4,r.Y+18,r.Width-7,r.Height-19),Blue);
                     if(dates.ContainsKey(d)&&(!match||rival&&dates[d].Count>1)){
-                        if(match)g.FillEllipse(Brushes.Goldenrod,r.X+26,r.Y+5,8,8);
-                        else Print(g,dates[d][0],badge,new Rectangle(r.X+4,r.Y+18,r.Width-6,r.Height-20),Red);
+                        if(match||r.Height<36)g.FillEllipse(Brushes.Goldenrod,r.X+26,r.Y+5,8,8);
+                        else Print(g,dates[d][0]+(dates[d].Count>1?" +"+(dates[d].Count-1):""),badge,new Rectangle(r.X+4,r.Y+18,r.Width-6,r.Height-20),Red);
                     }
                 }
             }

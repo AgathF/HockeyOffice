@@ -39,10 +39,10 @@ namespace HockeyOffice
             var area=Screen.FromControl(this).WorkingArea;
             return new Size(Math.Max(720,Math.Min(1400,area.Width-64)),Math.Max(480,Math.Min(1120,area.Height-78)));
         }
-        PeriodGame ViewOfficial(IWin32Window owner,Func<string,PeriodGame> lineup)
+        async System.Threading.Tasks.Task<PeriodGame> ViewOfficial(IWin32Window owner,Func<string,PeriodGame> lineup)
         {
             var match=lineup(game.NextStartingGoalie);
-            using(var f=new Form{Text=Career.StageName(match.Stage)+" · "+game.DateOf(game.Day),
+            using(var f=new Form{Text=Career.StageName(match.Stage)+" · "+game.DateOf(game.Day)+" · При закрытии матч будет доигран автоматически",
                 ClientSize=MatchWindowSize(),MinimumSize=new Size(675,460),Font=Font,StartPosition=FormStartPosition.CenterParent})
             using(var timer=new Timer{Interval=200}){
                 var heading=new Label{Dock=DockStyle.Top,AutoEllipsis=true,Height=63,Padding=new Padding(8,4,0,0)};
@@ -84,16 +84,11 @@ namespace HockeyOffice
                     while(match.NextPeriod()){}shotView.SelectedIndex=1;render();
                 };
                 f.FormClosing+=(s,e)=>{
-                    if(match.Period<3){e.Cancel=true;quick.Focus();}
+                    timer.Stop();while(match.Period<3&&match.NextPeriod()){}
                 };
-                render();MatchPageSettings(f,actions,ice,panel,"official",timer,render);f.ShowDialog(owner);
+                render();MatchPageSettings(f,actions,ice,panel,"official",timer,render);await RunBusyDesk(f);
             }
             return match;
         }
     }
 }
-
-
-
-
-

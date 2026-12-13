@@ -5,6 +5,7 @@ const S=32000,tau=Math.PI*2,sin=Math.sin,exp=Math.exp;
 let seed=93217;
 const random=()=>((seed=seed*16807%2147483647)/2147483647),noise=()=>random()*2-1;
 function play(title,tempo,sequence,lead,hard,b){
+ const long=title.endsWith('3');
  const bars=sequence.length,beat=60/tempo,N=Math.round(S*beat*bars*4);
  const audio=()=>new Float32Array(N);
  const left=audio(),right=audio(),room=audio(),leadTrack=audio(),lowEnd=audio(),wall=[audio(),audio()],clean=[audio(),audio()];
@@ -78,35 +79,52 @@ function play(title,tempo,sequence,lead,hard,b){
  for(let bar=0;bar<bars;bar++){
   let t=4*bar,chord=sequence[bar],root=Math.abs(chord),minor=chord<0;
   let part=Math.floor(bar/4),fill=bar%4==3,peak=part%2==1||bar>=bars-4;
+  const section=Math.floor(bar/8);
+  const sparse=long&&(section===0||section===3||section===6);
+  if(long)peak=section===2||section===5||section===7;
   let base=root<34?root+12:root;
   let third=minor?3:4;
   let voicing=[base,base+7,base+12,base+12+third,base+19,base+24];
-  if(!hard||part==2){
+  if(!hard||part==2||sparse){
    let arp=b?[0,2,3,4,1,3,4,2]:[0,1,2,4,3,2,1,3];
-   arp.forEach((v,j)=>string(clean[0],t+j*.5,voicing[v],1.7,.84+.1*noise(),'clean'));
+   if(long&&bar%2)arp=[0,2,4,3,5,4,2,1];
+   arp.forEach((v,j)=>{if(!long||sparse||j%2===0)string(clean[0],t+j*.5,voicing[v],1.7,.84+.1*noise(),'clean');});
    [0,2.5].forEach((dt,k)=>voicing.slice(1,5).forEach((m,j)=>string(clean[1],t+dt+j*.023,m,k?1.4:2.4,.53,'clean',.064)));
   }
   let pattern=hard?(b?[0,.5,1.25,1.5,2,2.75,3,3.5]:[0,.5,.75,1,1.75,2,2.5,3,3.5]):[0,1.5,2.5];
   if(hard&&!peak&&part==2)pattern=[0,2.5];
+  if(long)pattern=sparse?[0,2.5]:peak?[0,1.5,2,2.75,3.5]:bar%2?[0,.75,1,1.5,2.5,3.5]:[0,.5,1.5,2,3,3.5];
   for(let side=0;side<2;side++)pattern.forEach((dt,i)=>{
    let mute=hard&&dt!=0&&dt!=2&&dt!=1.25&&dt!=1.75&&dt!=3;
    let dur=(pattern[i+1]||4)-dt;
    let r=root+(fill&&dt>=3.5?2:0);
    let notes=mute?[r]:[r,r+7,r+12];
-   let lvl=hard?1:peak?.8:.26;
-   if(!hard&&!peak&&i>0)return;
+   let lvl=long?(sparse?.12:peak?.95:.64):hard?1:peak?.8:.26;
+   if(!hard&&!peak&&i>0&&!long)return;
    notes.forEach((m,j)=>string(wall[side],t+dt+.012*j+.007*side,m,mute?dur*.79:hard||peak?dur*.99:3.85,lvl*(j==2?.59:.9),mute?'mute':'open',side?.045:-.043));
   });
   let bass=hard?[0,.5,1,1.5,2,2.5,3,3.5]:b?[0,.75,1.5,2,3,3.5]:[0,1.5,2,2.75,3.5];
+  if(long)bass=sparse?[0,2,3.5]:bar%2?[0,.75,1.5,2,3,3.5]:[0,.5,1.5,2,2.5,3.5];
   bass.forEach((d,i)=>string(lowEnd,t+d,root-12+(i==bass.length-1?(fill?7:12):0),((bass[i+1]||4)-d)*.98,1,'bass'));
   let kicks=hard?(b?[0,.5,1.5,2,2.75,3.5]:[0,.75,1.5,2,2.5]):b?[0,1.5,2,2.75]:[0,1.5,2.5];
+  if(long)kicks=sparse?[0,2.5]:bar%2?[0,.75,1.5,2,3.5]:[0,1.5,2,2.75];
+  if(long&&bar<4)continue;
   kicks.forEach(d=>hit('kick',t+d,.62));
-  hit('snare',t+1.018,.58);if(!fill)hit('snare',t+3.015,.65);
+  hit('snare',t+1.018,sparse?.24:.58);if(!fill)hit('snare',t+3.015,sparse?.32:.65);
   if(bar%2==1)hit('snare',t+2.72,.13);
   if(bar%4==0)hit('crash',t,.5,part%2?.37:-.35);
   for(let k=0;k<8;k++)if(!fill||k<6)hit(k==7&&peak?'open':'hat',t+k/2,(k%2==0?.33:.20)+.025*noise(),-.27);
   if(fill){hit('snare',t+3,.6);hit('snare',t+3.25,.36);hit('tom',t+3.5,.51,.4);hit('tom',t+3.75,.6,-.46);}
-  if(bar>=2&&(!hard||peak||part==2)){
+  if(long){
+   // Chord-tone responses and held bends alternate with a rhythm-only verse.
+   if([1,2,4,5,7].includes(section)){
+    let m=root+24;
+    if(bar%4===0)string(leadTrack,t+.5,m+7,2.95,.58,'lead',.01,1);
+    if(bar%4===1){string(leadTrack,t,m+third,1.4,.51,'lead');string(leadTrack,t+1.5,m,2.2,.65,'lead');}
+    if(bar%4===2){string(leadTrack,t+.75,m+12,1.1,.48,'lead');string(leadTrack,t+2,m+7,1.65,.53,'lead');}
+    if(peak&&bar%4===3)string(leadTrack,t,m+5,3.35,.56,'lead',0,2);
+   }
+  }else if(bar>=2&&(!hard||peak||part==2)){
    let melody=lead[bar%lead.length];
    for(let [offset,note,len,bend] of melody)string(leadTrack,t+offset,note,len,.78,'lead',.02,bend||0);
   }
@@ -114,7 +132,7 @@ function play(title,tempo,sequence,lead,hard,b){
  amp(lowEnd,1.7,.49,0,.18,.002,.025,.05);
  for(let j=0;j<2;j++){
   amp(clean[j],1.85,.215,j?.48:-.5,.58,.019,.36,.33);
-  amp(wall[j],hard?16:3.3,hard?.255:.137,j?.76:-.77,.44,.037,.14,.56);
+  amp(wall[j],long?(hard?9:5.8):hard?16:3.3,long?(hard?.20:.165):hard?.255:.137,j?.76:-.77,.44,.037,.14,.56);
  }
  amp(leadTrack,hard?9:4,.234,.025,.45,.025,.65,.41);
  for(let i=0;i<N;i++){
@@ -145,7 +163,13 @@ const slow=[[[0,59,1.4],[1.5,62,.44],[2,64,1.95]],[[.5,67,1],[1.5,64,.4],[2,62,1
 const bright=[[[0,64,1.2],[1.5,69,2.45]],[[0,67,1],[1,64,.95],[2,60,1.9]],[[.5,62,.5],[1,64,1.35],[2.5,69,.9],[3.5,67,.4]],[[0,62,2.3],[2.5,64,1.4]]];
 const drive=[[[0,64,1.8],[2,67,.9],[3,69,.8]],[[0,69,1.6,2],[1.75,67,.7],[2.5,64,1.4]],[[0,59,.9],[1,62,.45],[1.5,64,.8],[2.5,62,1.4]],[[0,57,1.45],[1.5,59,.44],[2,62,1.85]]];
 const heavy=[[[0,62,.8],[1,65,1.8],[3,69,.8]],[[0,67,1.25],[1.5,65,.4],[2,62,1.9]],[[.5,60,.75],[1.5,62,.4],[2,65,1.75]],[[0,64,2,1],[2.5,62,1.35]]];
+if(!process.argv.includes('--long-only')){
 play('lobby1',82,[-40,31,-33,38,-40,31,36,38,-40,31,-33,38,36,31,-33,38],slow,false,false);
 play('lobby2',98,[-33,36,41,31,-33,36,41,31,-33,36,-38,40,41,36,-38,40],bright,false,true);
 play('ice1',134,[-28,31,36,38,-28,31,36,38,-28,31,36,38,-28,31,36,38,36,31,-33,38,-28,31,36,38],drive,true,false);
 play('ice2',154,[-26,29,34,36,-26,29,34,36,38,41,34,36,-26,29,34,36,34,36,29,33,-26,29,34,36],heavy,true,true);
+}
+const verse=[-40,36,31,38,-40,36,-33,38],lift=[36,38,-40,31,36,-33,38,38],hook=[31,38,-40,36,31,38,36,36];
+play('lobby3',88,[...verse,...lift,...hook,-33,36,31,38,-33,36,38,38,...verse,...hook],[],false,true);
+const low=[-28,-28,31,33,-28,31,36,38],high=[36,31,38,-28,36,31,33,38],turn=[-33,36,-28,-28,-33,31,36,38];
+play('ice3',122,[...low,...turn,...high,...turn,...low,...high,...low,...high],[],true,false);

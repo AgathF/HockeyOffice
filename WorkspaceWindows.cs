@@ -10,7 +10,27 @@ namespace HockeyOffice
     {
         internal readonly List<Form> Desks=new List<Form>();
         readonly Dictionary<Form,Action> sync=new Dictionary<Form,Action>();
-        bool closingDesks;
+        bool closingDesks,exitAfterDay;
+        internal Form busyDesk;
+        readonly List<Control> pausedControls=new List<Control>();
+        // Keep native title bars available while a single operation owns the career.
+        System.Threading.Tasks.Task RunBusyDesk(Form window){
+            if(busyDesk!=null)throw new InvalidOperationException("Сначала завершите текущую игровую операцию.");
+            busyDesk=window;
+            foreach(var form in Desks.Concat(new Form[]{this}))
+                foreach(Control child in form.Controls)
+                    if(child.Enabled){pausedControls.Add(child);child.Enabled=false;}
+            var done=new System.Threading.Tasks.TaskCompletionSource<bool>();
+            ShowDesk(window);
+            window.FormClosed+=(s,e)=>done.TrySetResult(true);
+            return done.Task;
+        }
+        void FinishBusyDesk(){
+            busyDesk=null;
+            foreach(var c in pausedControls)if(!c.IsDisposed)c.Enabled=true;
+            pausedControls.Clear();
+            if(exitAfterDay&&!IsDisposed)BeginInvoke(new Action(Close));
+        }
         // Independent top-level windows can sit behind the main office or move to another display.
         internal void ShowDesk(Form window,Action refresh=null){
             if(closingDesks){window.Dispose();return;}
@@ -41,13 +61,19 @@ namespace HockeyOffice
         }
         protected override void OnFormClosing(FormClosingEventArgs e){
             base.OnFormClosing(e);
+            if(!e.Cancel&&busyDesk!=null){
+                e.Cancel=true;exitAfterDay=true;
+                var pending=busyDesk;
+                BeginInvoke(new Action(()=>{if(!pending.IsDisposed)pending.Close();}));
+                return;
+            }
             if(!e.Cancel){
                 foreach(var settings in Desks.Where(d=>d.Text=="Настройки страницы").ToArray())settings.Close();
                 CloseDesks();
             }
         }
         void MarkSeen(ClubMessage m){
-            if(m==null||m.Seen||pages.SelectedTab!=inbox||!Visible||refreshing)return;
+            if(busyDesk!=null||m==null||m.Seen||pages.SelectedTab!=inbox||!Visible||refreshing)return;
             m.Seen=true;
             foreach(ListViewItem item in letters.SelectedItems)
                 if(item.Tag==m){item.ForeColor=Color.Black;item.SubItems[3].Text=string.IsNullOrEmpty(m.Resolution)?"Прочитано":"Отвечено";}
