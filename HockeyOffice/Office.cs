@@ -2321,7 +2321,7 @@ namespace HockeyOffice
 				return;
 			}
 			Form form = new Form();
-			form.Text = p.Name + " · Прогноз развития по прежней модели";
+			form.Text = p.Name + " · Базовые навыки и прогноз";
 			form.Font = Font;
 			form.ClientSize = new Size(744, 535);
 			form.MinimumSize = new Size(540, 390);
@@ -2405,7 +2405,7 @@ namespace HockeyOffice
 			textBox.ScrollBars = ScrollBars.Vertical;
 			textBox.Dock = DockStyle.Bottom;
 			textBox.Height = 151;
-			textBox.Text = PlayerModel.Report(p);
+			textBox.Text = (p.Team == game.Club ? game.Notes33(p) + "\r\n" : "") + PlayerModel.Report(p);
 			textBox.BackColor = Color.White;
 			TextBox value = textBox;
 			form2.Controls.Add(sortableTable2);
@@ -8527,7 +8527,7 @@ namespace HockeyOffice
 				showingPlan = false;
 			}
 			int num = game.LoadFor(game.Club);
-			trainingInfo.Text = "План на " + game.DateOf(game.Day) + " · " + Career.Loads[num] + ". Участники матча освобождены от тренировки в день игры.\r\nИнтенсивная работа ускоряет развитие и набор формы, повышает усталость и риск травмы. Восстановление возвращает свежесть. Ритм выше 67 поддерживают матчи.";
+			trainingInfo.Text = "План на " + game.DateOf(game.Day) + " · " + Career.Loads[num] + ". Участники матча освобождены от тренировки в день игры.\r\nИнтенсивные занятия повышают форму и риск травмы. При перегрузке прогресс замедляется. Восстановление снижает усталость, но не даёт тренировочного прогресса.";
 			practiceList.BeginUpdate();
 			practiceList.Items.Clear();
 			foreach (Player item in from p in game.Players

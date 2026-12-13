@@ -1,0 +1,23 @@
+Running DevelopmentCheck33
+OK 34 + 24 named skills, training, ageing, cap and opponent suitability
+Нападающий: low earlier 16/16, high reached 16/16
+Защитник: low earlier 16/16, high reached 16/16
+Вратарь: low earlier 16/16, high reached 16/16
+Нападающий 40 fixtures, channel sum K/V/1min/bench/injury/rehab: 10/11/-2/-4/0/0
+Cameo vs bench incl. credit: -1.21 vs -4
+Защитник 40 fixtures, channel sum K/V/1min/bench/injury/rehab: 10/11/-2/-4/0/0
+Cameo vs bench incl. credit: -1.56 vs -4
+Вратарь 40 fixtures, channel sum K/V/1min/bench/injury/rehab: 11/11/-2/-2/0/0
+Cameo vs bench incl. credit: -1.48 vs -2
+load 0 week fatigue 0.00, rhythm 60.97, credit 0.00
+load 1 week fatigue 2.00, rhythm 61.86, credit 3.65
+load 2 week fatigue 33.69, rhythm 64.87, credit 9.06
+load 3 week fatigue 100.00, rhythm 67.48, credit 8.70
+71 vs 87/68: В основе мало стартов. Полезнее играть в воротах фарма.
+71 vs 87/vacancy: В основе свободно место по амплуа.
+AI calls at day 8: 2
+15 days: 64 VHL, 52 MHL games
+Isolated graduation after short sample: 113 age 20, 84 in VHL, 29 recorded exits
+PASS G3.3: 2263 checks
+Running Cohorts33
+OK cohorts 2026 seed 42191, 44 days, 1644 young, 454 KHL players on ice

@@ -270,7 +270,7 @@ namespace HockeyOffice
 
 		public double Efficiency(double travel = 0.0, double? projectedGap = null)
 		{
-			return Career.FormFactors[FormTier()] * (1.0 - ClockPenalty(projectedGap ?? ClockGap)) * (1.0 - 0.0015 * Math.Min(100.0, Fatigue + travel)) * (1.0 - 0.004 * (double)Math.Min(21, RehabDays));
+			return Development33.Form(Rhythm) * (1.0 - ClockPenalty(projectedGap ?? ClockGap)) * (1.0 - 0.0015 * Math.Min(100.0, Fatigue + travel)) * (1.0 - 0.004 * (double)Math.Min(21, RehabDays));
 		}
 
 		internal void PreparePhysique()
@@ -409,18 +409,7 @@ namespace HockeyOffice
 		internal double AgingRate(int year, int index)
 		{
 			PrepareDevelopment();
-			bool flag = Position == "Вратарь";
-			bool flag2 = index == 0 || (flag ? (index == 1) : (index == 5));
-			bool flag3 = index == 4 || index == 2;
-			int num = AgeIn(year);
-			int num2 = (flag2 ? PhysicalPeak : (flag3 ? (PeakAge + 6) : (PeakAge + 2)));
-			if (num <= num2)
-			{
-				double val = (double)(num2 - num + 1) * (flag3 ? 0.21 : 0.44);
-				return Math.Min((num <= 22) ? 3.2 : 2.0, Math.Max(0.35, val));
-			}
-			int num3 = num - num2;
-			return (0.0 - Math.Min(flag2 ? 5.0 : (flag3 ? 1.5 : 2.8), (double)num3 * (flag2 ? 0.47 : (flag3 ? 0.13 : 0.26)))) * (flag2 ? Math.Max(0.65, 1.0 - (double)(NaturalFitness - 72) / 75.0 + (double)RecoveryLoss * 0.035) : 1.0);
+			return Development33.Rate(this,year,Skills31.Main(Position=="Вратарь",index));
 		}
 
 		internal bool CanTrainSkill(int year, int index)

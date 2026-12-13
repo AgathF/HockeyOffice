@@ -189,6 +189,7 @@ namespace HockeyOffice
                 if(p==null || string.IsNullOrEmpty(p.Id) || !ids.Add(p.Id) || (p.Id==Skills31.Hold)!=(p.Profile31==null))
                     throw new InvalidDataException("Повтор ID, отсутствует профиль или нарушен HOLD для "+p?.Id);
                 if(p.Profile31!=null) p.Profile31.Check(p,Day);
+                p.Progress33?.Check(Day);
                 string source=p.Profile31?.PositionSource;
                 if(source!=null && source.StartsWith("G31-start-v2/",StringComparison.Ordinal) &&
                     (!TrialV2 || source!=(OpeningHash31==StrictV2?"G31-start-v2/strict":"G31-start-v2/archive")))

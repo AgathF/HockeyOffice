@@ -2616,18 +2616,21 @@ namespace HockeyOffice
 
 		internal void MatchLoad(PeriodGame m)
 		{
-			foreach (MatchPlayer sk in m.Squad.Where((MatchPlayer s) => s.IceSeconds > 0))
+			if (m.Forfeit || m.Day!=Day) return;
+			var roster = Players.Where(x=>x.Team==m.Home || x.Team==m.Visitors).ToDictionary(x=>x.Id);
+			var strength = new double[2];
+			for (int side=0;side<2;side++)
+				strength[side] = m.Squad.Where(x=>x.Side==side && x.IceSeconds>0 && roster.ContainsKey(x.Id))
+					.Select(x=>(double)roster[x.Id].Overall).DefaultIfEmpty(Development33.Anchor(League33.Khl)).Average();
+			foreach (var sk in m.Squad.Where(x=>x.IceSeconds>0))
 			{
-				List<Player> players = Players;
-				Predicate<Player> match = (Player x) => x.Id == sk.Id;
-				Player player = players.Find(match);
-				if (player != null)
-				{
-					double num = (double)sk.IceSeconds / 60.0;
-					player.Fatigue = Math.Min(100.0, player.Fatigue + num * (sk.Goalie ? 0.48 : 1.28) * player.Body.Load);
-					player.Rhythm = Math.Min(100.0, player.Rhythm + Math.Min(8.0, num / (sk.Goalie ? 7.0 : 2.5)));
-				}
+				Player p;
+				if (roster.TryGetValue(sk.Id,out p) && p.Progress33?.LastGame != m.Day)
+					LoadAndLearn33(p,sk.IceSeconds/60.0,League33.Khl,strength[1-sk.Side]);
 			}
+			foreach (var p in roster.Values)
+				if (p.Progress33?.LastGame!=m.Day)
+					Development33.Opportunity(p,SeasonYear,m.Day,0);
 		}
 
 		private void PracticeDay()
@@ -2647,59 +2650,27 @@ namespace HockeyOffice
 				int num2 = (AtCamp(team) ? Accounts[team].CampMode : 0);
 				foreach (Player p in Players.Where((Player x) => x.Team == team))
 				{
-					bool flag = periodGame != null && periodGame.Squad.Any((MatchPlayer s) => s.Id == p.Id && s.IceSeconds > 0);
-					bool flag2 = periodGame == null && p.AppearanceDays.Contains(Day);
-					p.ConditionBody(flag || flag2, !flag && !flag2 && p.ReturnDay > Day, (periodGame == null) ? num : 0);
-					if (flag)
+					if (p.Retired) continue;
+					bool played = p.Progress33?.LastGame==Day || (periodGame!=null && periodGame.Squad.Any(s=>s.Id==p.Id && s.IceSeconds>0));
+					// Legacy appearances contain no minutes. No invented full match for training.
+					if (!played && periodGame==null && p.AppearanceDays.Contains(Day))
 					{
-						p.Fatigue = Math.Max(0.0, p.Fatigue - 5.0);
-						continue;
+						played=true;
+						p.Fatigue=Math.Min(100,p.Fatigue+(p.Position=="Вратарь" ? 22 : 17)*p.Body.Load);
+						p.Rhythm=Math.Min(100,p.Rhythm+6);
 					}
-					if (flag2)
-					{
-						p.Fatigue = Math.Min(100.0, p.Fatigue + (double)((p.Position == "Вратарь") ? 22 : 17) * p.Body.Load);
-						p.Rhythm = Math.Min(100.0, p.Rhythm + 6.0);
-						continue;
-					}
-					int num3 = ((p.ReturnDay <= Day && periodGame == null) ? num : 0);
-					double num4 = (double)(new int[4] { 18, 12, 8, 2 })[num3] + (double)num2 * 0.8;
-					if (p.RecoveryLoss > 0 || p.AgeIn(SeasonYear) > 30)
-					{
-						p.PrepareDevelopment();
-						num4 *= Math.Max(0.65, 1.0 - 0.006 * (double)Math.Max(0, p.AgeIn(SeasonYear) - 30) * (double)(110 - p.NaturalFitness) / 35.0 - 0.022 * (double)p.RecoveryLoss);
-					}
-					p.Fatigue = Math.Min(100.0, Math.Max(0.0, p.Fatigue - num4) + (double)(new int[4] { 0, 2, 7, 10 })[num3]);
-					double num5 = (new int[4] { 24, 39, 54, 67 })[num3];
-					p.Rhythm = Math.Max(0.0, Math.Min(100.0, p.Rhythm + (num5 - p.Rhythm) * ((num3 == 3) ? 0.07 : 0.05)));
-					if (p.Fatigue > 65.0)
-					{
-						p.Morale = Math.Max(0.0, p.Morale - 0.65 * MoraleLossFactor(team));
-					}
-					if (num3 == 0)
-					{
-						continue;
-					}
-					double num6 = PracticeSpeed41(staff41, p);
-					p.PracticeProgress += num6 * (new double[4] { 0.0, 0.4, 1.0, 1.65 })[num3] * (1.0 + GroupEffect(c, p, Date.Year) * 0.009) * MentorPractice(p) * (1.0 + (double)num2 * 0.12);
-					if (p.PracticeProgress >= 24.0)
-					{
-						p.PracticeProgress -= 24.0;
-						if (p.Overall < p.Ceiling)
-						{
-							int[] array = (from i in Enumerable.Range(0, p.Attributes.Length)
-								where p.Attributes[i] < Math.Min(99, p.Ceiling + 3) && p.CanTrainSkill(Date.Year, i)
-								select i).ToArray();
-							if (array.Length > 0)
-							{
-								int num7 = ((array.Contains(p.TrainingFocus) && random.NextDouble() < 0.55) ? p.TrainingFocus : array[random.Next(array.Length)]);
-								num7 = CoachedSkill41(staff41, p, num7, Date.Year);
-								p.Attributes[num7]++;
-								p.Adjust31(num7, 1, true);
-								p.Overall = People.Rating(p.Position, p.Attributes);
-							}
-						}
-					}
-					double num8 = (new double[4] { 0.0, 0.00013, 0.00046, 0.0011 })[num3] * (0.5 + (double)p.InjuryRisk / 100.0) * (1.0 + p.Fatigue / 100.0);
+					int load = !played && periodGame==null && p.ReturnDay<=Day ? num : 0;
+					if (p.RehabDays>0) load=Math.Min(load,1);
+					p.ConditionBody(played,!played && p.ReturnDay>Day,load);
+					Development33.Recover(p,SeasonYear,Day,load,Medicine33(p),num2,played);
+					if (played) continue;
+					if (p.Fatigue>65) p.Morale=Math.Max(0,p.Morale-.65*MoraleLossFactor(team));
+					if (load==0) continue;
+					p.Log33(SeasonYear).Practices++;
+					double work=load==3 ? 1.55 : load==2 ? 1 : .40;
+					double teaching=PracticeSpeed41(staff41,p)*(1+GroupEffect(c,p,SeasonYear)*.009)*MentorPractice(p)*(1+num2*.12);
+					Earn33(p,false,work*teaching);
+					double num8=Development33.PracticeRisk(p,load);
 					if (random.NextDouble() < num8)
 					{
 						Injury injury = Health.Diagnose(random, p.Id, Day);
@@ -2714,6 +2685,7 @@ namespace HockeyOffice
 			}
 			foreach (Player item in Players.Where((Player x) => x.Team < 0 && !x.Retired))
 			{
+				Development33.Recover(item,SeasonYear,Day,0,0,0,false);
 				if (item.ReturnDay > Day || item.FatChangeKg > 0.0 || item.MuscleChangeKg < 0.0 || item.LowLoadDays > 0)
 				{
 					item.ConditionBody(false, item.ReturnDay > Day, 2);
@@ -3852,16 +3824,19 @@ namespace HockeyOffice
 						select player3).ToArray();
 					Player player = (from player3 in Farm
 						where player3.Team == t && player3.Position == pos && player3.ReturnDay <= Day && player3.WaiverUntil == 0 && Day - player3.AssignedDay >= 7
-						orderby (double)player3.Overall + 0.012 * CoachDevelopment(t, player3) descending
+						orderby Candidate33(player3) + .012 * CoachDevelopment(t,player3) descending, player3.Id
 						select player3).FirstOrDefault();
-					if (player != null && ((array4.Length < num5 && (array4.Length > 0 || pos != "Вратарь")) || (array4.Length == num5 && player.Overall >= array4.Last().Overall + 2)))
+					string reason;
+					if (player!=null && array4.Length<=num5 && (array4.Length>0 || pos!="Вратарь") &&
+						PreferCall33(player,array4,SeasonYear,out reason))
 					{
 						Recall(player);
 					}
 					if (array4.Length > num5 + 1 && OpenWaiverDate)
 					{
-						Player player2 = array4.Last();
-						if (player2.Overall < 80 && Day - player2.ClubEntryDay > 40 && player2.AppearanceDays.Count((int x) => x >= Day - 28) < 4 && (player2.CanGoDirect || player2.Wage > MarketWage(player2) || player2.Overall < 72))
+						Player player2 = array4.Skip(num5).Where(x=>x.CanGoDirect && x.AgeIn(SeasonYear)<=23 &&
+							x.RehabDays==0 && x.Progress33?.Rust>=6).OrderByDescending(x=>x.Progress33.Rust).FirstOrDefault() ?? array4.Last();
+						if (player2.RehabDays==0 && player2.Overall < 80 && Day - player2.ClubEntryDay > 40 && player2.AppearanceDays.Count((int x) => x >= Day - 28) < 4 && (player2.CanGoDirect || player2.Wage > MarketWage(player2) || player2.Overall < 72))
 						{
 							SendDown(player2, ReserveClub(t));
 						}
@@ -4598,7 +4573,7 @@ namespace HockeyOffice
 				}
 				if (injury == null)
 				{
-					injury = Health.Draw(random, sk, player.InjuryRisk, match.Day);
+					injury = Health.Draw(random, sk, Development33.MatchRisk(player,match.Day), match.Day);
 				}
 				if (injury != null)
 				{
@@ -5902,20 +5877,10 @@ namespace HockeyOffice
 			{
 				return "Неизвестно";
 			}
-			int num = ((p.Team == Club) ? StaffPotentialSpan(p) : 16);
-			if (report != null)
-			{
-				num = Math.Min(num, report.Span);
-			}
-			int num2 = Date.Year + ((Date.Month >= 8) ? 1 : 0);
-			int num3 = p.Attributes[index];
-			int[] array = p.Attributes;
-			for (int i = 0; i < (peak ? 10 : 2); i++)
-			{
-				array = NextSkills(p, num2 + i, array);
-				num3 = (peak ? Math.Max(num3, array[index]) : array[index]);
-			}
-			return Range(Low(num3, num), High(num3, num));
+			string key=Skills31.Main(p.Position=="Вратарь",index);
+			string visible=p.Team==Club ? Skill(p,index) : View31(p).Skills[key];
+			return Outlook33.Band(visible,key,p.Position,p.AgeIn(SeasonYear),p.Overall,
+				p.Team==Club ? Outlook33.Opportunity(p) : .85,peak);
 		}
 
 		internal int[] FilterBand(Player p, string skill)
@@ -6494,7 +6459,8 @@ namespace HockeyOffice
 			return VisibleAttribute(p, (int)Math.Round(p.Familiarity[style]));
 		}
 
-		private static int[] NextSkills(Player p, int year, int[] values)
+		// Only for filling missing years in a legacy reserve import.
+		private static int[] LegacyNextSkills41(Player p, int year, int[] values)
 		{
 			int num = Math.Max(0, p.Ceiling - People.Rating(p.Position, values));
 			int[] array = new int[values.Length];
@@ -6518,9 +6484,11 @@ namespace HockeyOffice
 		{
 			foreach (Player item in Players.Where((Player x) => !x.Retired))
 			{
-				item.ApplySeason31(NextSkills(item, SeasonYear, item.Attributes));
-				item.Overall = People.Rating(item.Position, item.Attributes);
-				if (item.LastSeasonGames >= 15 && item.HockeySense < 96)
+				var log=item.Progress33;
+				bool experienced=log==null ? item.LastSeasonGames>=15 :
+					log.SecondsK+log.SecondsV+log.SecondsM>=15*60*Development33.NormalMinutes(item.Position);
+				AgeSeason33(item);
+				if (experienced && item.HockeySense < 96)
 				{
 					item.HockeySense++;
 				}
@@ -6554,7 +6522,11 @@ namespace HockeyOffice
 					p.Ceiling = Math.Max(1, p.Ceiling - num3);
 					injury.PotentialLoss = ceiling - p.Ceiling;
 					p.RecoveryLoss = Math.Min(10, p.RecoveryLoss + 1);
-					if (p.Attributes[0] > 1) p.Adjust31(0,-1);
+					if (p.Attributes[0] > 1)
+					{
+						p.Adjust31(0,-1);
+						Development33.Mark(p.Log33(SeasonYear),Day,5,0);
+					}
 					p.Attributes[0] = Math.Max(1, p.Attributes[0] - 1);
 					p.Overall = People.Rating(p.Position, p.Attributes);
 				}
@@ -8149,19 +8121,7 @@ namespace HockeyOffice
             if (LastVhlDay41 >= Day) return;
             LastVhlDay41 = Day;
             int day = Day - August(SeasonYear);
-            foreach (Player item in VhlPlayers41())
-			{
-				if (item.RehabDays > 0)
-				{
-					item.RehabDays--;
-				}
-				item.Fatigue = Math.Max(0.0, item.Fatigue - 9.0);
-				item.ConditionBody(false, item.ReturnDay > Day, (item.WaiverUntil <= 0) ? 2 : 0);
-				if (item.WaiverUntil == 0 && item.ReturnDay <= Day)
-				{
-					item.Rhythm += (48.0 - item.Rhythm) * 0.04;
-				}
-			}
+            ReserveTraining33(VhlPlayers41());
 			if (SeasonYear != LegacyVhlYear41)
             {
                 if (DateTime.IsLeapYear(SeasonYear+1))
@@ -8250,6 +8210,8 @@ namespace HockeyOffice
 					where player.Position == pos
 					orderby (double)player.Overall * player.Efficiency() + rnd.NextDouble() * (double)((pos == "Вратарь") ? 14 : 7) descending
 					select player).Take((pos == "Вратарь") ? 1 : RoleSlots(pos))).ToArray();
+				foreach (var unused in pool.Except(array[i]))
+					Development33.Opportunity(unused,SeasonYear,Day,0);
 				array2[i] = 69.0 + (double)(Health.Risk("vhl-" + id) - 50) * 0.066 + array[i].Sum((Player player) => (double)(player.Overall - 69) * ((player.Position == "Вратарь") ? 0.14 : 0.05));
 			}
 			double num = Math.Max(-0.32, Math.Min(0.32, 0.048 * (array2[0] - array2[1])));
@@ -8295,42 +8257,11 @@ namespace HockeyOffice
 						list.Add(vhlStat);
 					}
 					p.LastFarmGame = Day;
-					p.Rhythm = Math.Min(94.0, p.Rhythm + 6.0);
-					p.Fatigue = Math.Min(100.0, p.Fatigue + (double)num3 * (flag2 ? 0.38 : 1.04) * p.Body.Load);
-					FarmGrowth(p, num3, flag2);
+					LoadAndLearn33(p,num3,League33.Vhl,array2[1-i2]);
 				}
 				AwardGoalsVhl41(rnd, array4, list, array3[i2]);
             }
         }
-
-        internal void FarmGrowth(Player p, int minutes, bool goalie)
-		{
-			if (minutes <= 0 || p.AgeIn(SeasonYear) > 26 || p.Overall >= p.Ceiling)
-			{
-				return;
-			}
-			var staff41 = TeachingStaff41(p.Team);
-			double num = TeachingGrade41(staff41, p);
-			double num2 = Measurements.Bound(1.0 - (double)(p.Overall - 72) * 0.052, 0.32, 1.08);
-			p.MinutesCredit += (p.AgeIn(SeasonYear)<23?SchoolBoost41(p.Team):1.0) * (double)minutes * (goalie ? 0.42 : 1.0) * num2 * FarmSpeed41(num);
-			if (p.MinutesCredit < 105.0)
-			{
-				return;
-			}
-			p.MinutesCredit -= 105.0;
-			int num3 = CoachedSkill41(staff41, p, (p.TrainingFocus >= 0 && Day % 3 == 0) ? p.TrainingFocus : (Health.Risk(p.Id + Day) % 6), SeasonYear);
-			for (int i = 0; i < 6; i++)
-			{
-				int num4 = (num3 + i) % 6;
-				if (p.Attributes[num4] < Math.Min(99, p.Ceiling + 3) && p.CanTrainSkill(SeasonYear, num4))
-				{
-					p.Attributes[num4]++;
-					p.Adjust31(num4, 1, true);
-					p.Overall = People.Rating(p.Position, p.Attributes);
-					break;
-				}
-			}
-		}
 
 		private void FarmYear()
 		{
@@ -8340,8 +8271,7 @@ namespace HockeyOffice
 			{
 				player.LastSeasonGames = lookup[player.Id].Sum((VhlStat s) => s.Games);
 				if (FinishReserveYear41(player, Farm)) continue;
-				player.ApplySeason31(NextSkills(player, SeasonYear, player.Attributes));
-				player.Overall = People.Rating(player.Position, player.Attributes);
+				AgeSeason33(player);
 				if (player.Team >= 0 && !player.JuniorRights && player.AgeIn(SeasonYear) >= 39)
 				{
 					Farm.Remove(player);

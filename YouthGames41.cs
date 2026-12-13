@@ -130,7 +130,7 @@ namespace HockeyOffice
         }
 
         private void JuniorBox41(List<JuniorShift41> roster, int team, int stage, int goals, int allowed,
-            int overtime, Random rnd)
+            int overtime, Random rnd, double opposition)
         {
             // Three-on-three before a shootout. Playoff overtime uses five skaters.
             for(int i=0;i<overtime;i++)
@@ -156,9 +156,7 @@ namespace HockeyOffice
                     stat.Shots += allowed + rnd.Next(20,35) + overtime/2;
                 }
                 p.LastFarmGame=Day;
-                p.Rhythm=Math.Min(94,p.Rhythm+6);
-                p.Fatigue=Math.Min(100,p.Fatigue+shift.Minutes*(shift.Goalie ? 0.38 : 1.04)*p.Body.Load);
-                JuniorGrowth41(p,shift.Minutes);
+                LoadAndLearn33(p,shift.Minutes,League33.Mhl,opposition);
             }
             for(int goal=0;goal<goals;goal++)
             {
@@ -194,8 +192,10 @@ namespace HockeyOffice
             JuniorGames41.Add(new JuniorGame41 { Year=SeasonYear, Day=Day, Stage=stage, Home=home, Away=away, A=x, B=y, Extra=extra });
             // The shootout decider is in the result only, never a goal or a save on the player card.
             if(extra==2) { if(x>y) x--; else y--; }
-            JuniorBox41(h,home,stage,x,y,minutes,rnd);
-            JuniorBox41(a,away,stage,y,x,minutes,rnd);
+            JuniorBox41(h,home,stage,x,y,minutes,rnd,JuniorStrength41(a));
+            JuniorBox41(a,away,stage,y,x,minutes,rnd,JuniorStrength41(h));
+            foreach (var p in squads[1000+home].Concat(squads[1000+away]))
+                if(p.LastFarmGame!=Day && p.AssignedDay<=Day) Development33.Opportunity(p,SeasonYear,Day,0);
         }
 
         private sealed class JuniorStanding41
@@ -308,12 +308,7 @@ namespace HockeyOffice
         {
             if(Day<YouthStartDay41 || Day<=JuniorProcessed41 || Youth41==null || Youth41.Count==0) return;
             JuniorProcessed41=Day;
-            foreach(var p in Youth41)
-            {
-                p.Fatigue=Math.Max(0,p.Fatigue-9);
-                double rhythm=p.ReturnDay>Day ? 24 : 51;
-                p.Rhythm+=(rhythm-p.Rhythm)*0.051;
-            }
+            ReserveTraining33(Youth41);
             int day=Day-August(SeasonYear);
             var date=new DateTime(SeasonYear,8,1).AddDays(day);
             // Copy 2026/27 by calendar date, leaving February 29 open.

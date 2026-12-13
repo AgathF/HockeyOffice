@@ -75,7 +75,7 @@ namespace HockeyOffice
                 if (!fresh && SeasonYear > 2026)
                 {
                     for (int year = 2027; year <= SeasonYear; year++)
-                        p.Attributes = NextSkills(p, year, p.Attributes);
+                        p.Attributes = LegacyNextSkills41(p, year, p.Attributes);
                     p.Overall = People.Rating(p.Position, p.Attributes);
                     p.StartingMarketRating = p.Overall;
                 }
@@ -101,7 +101,7 @@ namespace HockeyOffice
             p.WaiverUntil = p.ShortUntil = 0;
             p.Role = null;
             p.ReviewFrom = -1;
-            p.MinutesCredit = 0;
+            // G3.3 uses one minute-credit scale across leagues. Keep the earned balance.
             p.Source = (p.Source ?? "") + " Выпуск " + SeasonYear + " · " + Affiliate.NameOf(affiliate) + ".";
             // Preserve developed skills, physique and character across the league boundary.
             p.AffiliateId = affiliate;
@@ -247,8 +247,7 @@ namespace HockeyOffice
             {
                 p.LastSeasonGames = lookup[p.Id].Sum(s => s.Games);
                 if (FinishReserveYear41(p, Independent41)) continue;
-                p.ApplySeason31(NextSkills(p, SeasonYear, p.Attributes));
-                p.Overall = People.Rating(p.Position, p.Attributes);
+                AgeSeason33(p);
             }
         }
 
@@ -278,8 +277,7 @@ namespace HockeyOffice
             if (retire) RetirePro(p);
             else
             {
-                p.ApplySeason31(NextSkills(p, SeasonYear, p.Attributes));
-                p.Overall = People.Rating(p.Position,p.Attributes);
+                AgeSeason33(p);
                 Log(p.Name + " · вышел на рынок из ВХЛ.");
             }
             return true;
@@ -320,9 +318,9 @@ namespace HockeyOffice
                 int capacity = (group.Key.AffiliateId > 0 ? ReserveCapacity41 : InternalCapacity41)[pos];
                 int excess = group.Count() - capacity;
                 if (excess < 1) continue;
-                // Potential has most weight at 21. Already proven skaters are protected.
+                // Use the observed level and minutes. The exact ceiling is private.
                 extra.AddRange(group.Where(p => CanMoveVhl41(p,protectedIds))
-                    .OrderBy(p => .69*p.Overall + .31*p.Ceiling
+                    .OrderBy(p => p.Overall + .35*Math.Max(0,23-p.AgeIn(SeasonYear))
                                 - .40*Math.Max(0,p.AgeIn(SeasonYear)-23)
                                 + .16*Math.Min(8,p.LastSeasonGames))
                     .ThenBy(p => p.Id,StringComparer.Ordinal).Take(excess));
@@ -339,7 +337,7 @@ namespace HockeyOffice
                         if (counts[id].Count() < depth) vacancies[role].Add(id);
             }
             int ours = 0, moved = 0;
-            foreach (var p in extra.OrderByDescending(x => x.Overall).ThenByDescending(x => x.Ceiling))
+            foreach (var p in extra.OrderByDescending(x => x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal))
             {
                 int pos = Array.IndexOf(FarmRoles,p.Position);
                 int destination = vacancies[pos].FirstOrDefault();

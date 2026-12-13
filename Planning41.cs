@@ -52,8 +52,10 @@ namespace HockeyOffice {
                 var group=Farm.Where(p=>p.Team==team&&p.Position==role&&!p.Retired&&p.WaiverUntil==0&&p.ReturnDay<=Day&&p.AgeIn(SeasonYear)<=21&&p.JuniorRights&&CanRegister(team,p));
                 var pool=Youth41.Where(p=>p.Team==team&&p.Position==role&&p.AgeIn(SeasonYear)>=18&&p.ReturnDay<=Day&&CanRegister(team,p)
                     &&Youth41.Count(q=>q.AffiliateId==p.AffiliateId&&q.Position==role)>need+(role=="Вратарь"?0:1));
-                var pick=group.Concat(pool).Where(p=>p.Overall>=threshold)
-                     .OrderByDescending(p=>p.Overall+.2*(p.Ceiling-p.Overall)+.055*CoachDevelopment(team,p)).FirstOrDefault();
+                var fit=current.Where(x=>x.ReturnDay<=Day).ToArray();
+                var pick=group.Concat(pool).Where(p=>p.Overall>=threshold && PreferCall33(p,fit,SeasonYear,out _))
+                    .OrderByDescending(p=>Candidate33(p)+.055*CoachDevelopment(team,p))
+                    .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
                 if(pick==null||Payroll(team)+3>SalaryCap)continue;
                 if(Youth41.Contains(pick)){
                     if(!GraduateVhl41(pick,team))continue;

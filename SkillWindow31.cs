@@ -8,7 +8,7 @@ using static HockeyOffice.ClubUi;
 namespace HockeyOffice
 {
     // All list items, including sort keys, are built from visible strings.
-    internal sealed class SkillWindow31 : Form
+    internal sealed partial class SkillWindow31 : Form
     {
         internal readonly SortableTable Detail=new SortableTable(), Ranking=new SortableTable();
         internal readonly ComboBox Role, FocusChoice;
@@ -66,7 +66,7 @@ namespace HockeyOffice
                 if(!updating && FocusChoice.SelectedIndex>=0 && cards[id].Focus!=null) practice(FocusChoice.SelectedIndex-1);
             },true);
             var foot=Row(ClubUi.Label("Тренировки"),FocusChoice,save);
-            if(previous!=null)foot.Controls.Add(ClubUi.Button("Прогноз развития",previous));
+            if(previous!=null)foot.Controls.Add(ClubUi.Button("Базовые навыки",previous));
             foot.Dock=DockStyle.Bottom;
             Controls.Add(pages);Controls.Add(foot);Controls.Add(note);Controls.Add(header);
             Resize+=(a,b)=>{selection.MaximumSize=new Size(Math.Max(100,ClientSize.Width-30),0);};
@@ -80,7 +80,7 @@ namespace HockeyOffice
             if(!cards.ContainsKey(id)) { Close();return; }
             var card=cards[id];
             header.Text=people[id].Name+"    /    "+people[id].Rating+"    ·    "+Visible31.Hand(card,goalie);
-            note.Text=card.Observed+"     ·     Расчёт по прежней модели, низкая уверенность.\r\n"+
+            note.Text=card.Observed+"     ·     Стартовая оценка приближённая.\r\n"+
                 "Умения оцениваются от 1 до 99. Нажмите на заголовок столбца для сортировки.";
             FocusChoice.Enabled=save.Enabled=card.Focus!=null;
             FocusChoice.SelectedIndex=card.Focus==null ? -1 : Array.FindIndex(defs,d=>d.Key==card.Focus)+1;
@@ -171,6 +171,7 @@ namespace HockeyOffice
                     (x.Team==game.Club || game.Players.Contains(x) || game.Reports.Any(r=>r.PlayerId==x.Id)))).ToList();
                 if(!group.Contains(p))group.Add(p);
                 f.Populate(group.Select(Summary31),group.Select(game.View31));
+                if(!f.IsDisposed) f.RefreshGrowth33(game,p);
             };
             refresh();ShowDesk(f,refresh);
         }
