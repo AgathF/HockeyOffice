@@ -232,11 +232,11 @@ internal static class LanSeries
             Check(nodes[1].Call(new Query {Kind="card",Target=keeper.Id}).Card.Skills.Count==24,"goalie class");
             var deniedCard=nodes[0].Call(new Query { Kind="card",Target=subject.Id,Club=1 });
             Check(deniedCard.Card.Positions.Count==6 && deniedCard.Card.Positions.Values.All(x=>x=="?") &&
-                deniedCard.Card.Hand=="?" && !deniedCard.View.Ice.ContainsKey(subject.Id),"forged viewer");
+                deniedCard.Card.Hand=="R" && deniedCard.View.Ice[subject.Id]=="??????R","forged viewer");
             Check(nodes[1].Call(new Query{Kind="card",Target=Skills31.Hold}).Card==null,"no HOLD in query");
             Check(!nodes[1].Call(new Query{Kind="card",Protocol=1,Target=subject.Id}).Result.Ok,"protocol downgrade");
             var grid=nodes[0].Call(new Query{Kind="compare",Target=subject.Id,Club=1}).Comparison.Single(x=>x.Id==subject.Id);
-            Check(grid.Hand=="?" && grid.Positions.Values.All(x=>x=="?") && grid.Focus==null,"comparison projection");
+            Check(grid.Hand=="R" && grid.Positions.Values.All(x=>x=="?") && grid.Focus==null,"comparison projection");
             Console.WriteLine("PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager");
             var forged=New(1,"load",null,3);forged.Club=2;
             Apply(1,forged,false);
@@ -370,7 +370,7 @@ internal static class LanSeries
             Check(codes.SequenceEqual(Wire.Json().Deserialize<string[]>(nodes[0].Reply)),"invitation continuity");
             Sync("restart");
             Check(nodes[1].Call(new Query{ Kind="card",Target=subject.Id }).Card.Hand=="R" &&
-                nodes[0].Call(new Query{ Kind="card",Target=subject.Id }).Card.Hand=="?","rejoined projection");
+                nodes[0].Call(new Query{ Kind="card",Target=subject.Id }).Card.Hand=="R","rejoined projection");
             Console.WriteLine("PASS rejoined ice and hand permissions");
             Check(Public(views[0])==digest && nodes[0].Send("inspect")==stats && views[0].League.Seats[1].Ready,"state after crash");
             Check(Apply(1,before).Result.Repeat,"persistent deduplication");

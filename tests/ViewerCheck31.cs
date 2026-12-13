@@ -11,8 +11,51 @@ internal static class ViewerCheck31
     {
         return s.Handle(a,new Query{Kind="card",Target=p.Id,Club=p.Team}).Card;
     }
+    static void CheckClubs()
+    {
+        var c=Career.New(0,42191);
+        bool hasReference=typeof(Career).Assembly.GetManifestResourceNames().Contains("PublicPositions32.csv");
+        int n=0, staff=0, skaters=0, goalies=0;
+        var rows=new System.Collections.Generic.List<string>();
+        foreach(int team in Hockey.Teams)
+        {
+            c.Club=team;
+            foreach(var p in c.Players.Where(x=>x.Team==team))
+            {
+                string saved=p.Profile31.Map;
+                var card=c.View31(p);
+                Check(card.Positions.Values.Any(x=>x=="1" || x=="2" || x=="3"),"missing role "+p.Id);
+                Check(card.Observed.Contains("Штаб") && saved==p.Profile31.Map,"staff, no model write");
+                if(card.Observed.Contains("рекомендует")) staff++;
+                if(card.Hand=="?")
+                {
+                    if(p.Profile31.Goalie) goalies++; else skaters++;
+                    rows.Add(Hockey.Clubs[team]+" | "+p.Name+" | "+p.Id+" | "+p.Position);
+                }
+                c.Club=(team+1)%Hockey.Clubs.Length;
+                var other=c.View31(p);
+                Check(other.Hand==card.Hand && other.Positions.Values.All(x=>x=="?") &&
+                    other.Focus==null && !other.Observed.Contains("Штаб"),"public/private "+p.Id);
+                c.Club=team;
+                n++;
+            }
+        }
+        Check(n==554,"roster size");
+        var forward=c.Players.First(x=>x.Position=="Нападающий");
+        var defender=c.Players.First(x=>x.Position=="Защитник");
+        Check(PublicPositions32.Recommend(defender,"??????")=="???11?","no guessed defensive flank");
+        var prior=forward.Profile31.Shoots;
+        var first=PublicPositions32.Recommend(forward,"??????");
+        forward.Profile31.Shoots=prior=="R"?"L":"R";
+        Check(PublicPositions32.Recommend(forward,"??????")==first,"no handedness bias");
+        forward.Profile31.Shoots=prior;
+        if(hasReference) Check(skaters==11 && goalies==1,"verified public directory");
+        Console.WriteLine("PASS 22 clubs / {0} owner cards, recommendations {1}, missing grips {2}, catches {3}",n,staff,skaters,goalies);
+        foreach(var line in rows.Take(12)) Console.WriteLine(line);
+    }
     public static void Main()
     {
+        CheckClubs();
         string path=Path.Combine(Path.GetTempPath(),Wire.NewId()+".hcoop");
         string id, frozen;
         using(var room=Session.Create(path,2,false,CoopChecks.People(2),42191))
@@ -26,15 +69,15 @@ internal static class ViewerCheck31
             v.Map="?2?0??";v.Shoots="R";g.Profile31.Map="?????3";g.Profile31.Catches="L";
             var viewer=new ManagerPositions31(c);
             var unknown=Card(room,b,p);
-            Check(unknown.Hand=="?" && unknown.Positions.All(r=>r.Value=="?") && unknown.Skills.All(r=>r.Value=="?") &&
+            Check(unknown.Hand=="R" && unknown.Positions.All(r=>r.Value=="?") && unknown.Skills.All(r=>r.Value=="?") &&
                 unknown.Focus==null && Visible31.RoleBand(unknown,Skills31.Roles.First())==null,"unscouted");
-            Check(Card(room,a,p).Hand=="R" && Card(room,a,g).Hand=="L" && Card(room,b,g).Hand=="?","separate hands");
+            Check(Card(room,a,p).Hand=="R" && Card(room,a,g).Hand=="L" && Card(room,b,g).Hand=="L","separate hands");
             Check(Visible31.Hand(Card(room,a,g),true).Contains("Ловушка") && Visible31.Hand(Card(room,a,p),false).Contains("Хват"),"labels");
             var before=Json(unknown);
             var board=Json(room.Handle(b,new Query{Kind="compare",Target=p.Id}).Comparison);
             var ice=Json(CoopChecks.See(room,b).Ice);
             var publicDigest=LanSeries.Public(CoopChecks.See(room,a));
-            v.Points[0]=1;v.Map="30?2?0";v.Shoots="L";
+            v.Points[0]=1;v.Map="30?2?0";
             Check(Json(Card(room,b,p))==before && Json(CoopChecks.See(room,b).Ice)==ice &&
                 Json(room.Handle(b,new Query{Kind="compare",Target=p.Id}).Comparison)==board &&
                 publicDigest==LanSeries.Public(CoopChecks.See(room,b)),"changed secret altered public or comparison view");
@@ -46,15 +89,23 @@ internal static class ViewerCheck31
             Check(v.Focus=="reception" && Card(room,b,p).Focus==null,"focus authorization");
             CoopChecks.Send(room,b,CoopChecks.Act(room,b,"scout",p.Id,0));
             CoopChecks.Step(room,a,1);
-            Check(Card(room,b,p).Hand=="?" && Card(room,b,p).Skills.All(k=>k.Value=="?"),"premature report");
+            Check(Card(room,b,p).Hand=="R" && Card(room,b,p).Skills.All(k=>k.Value=="?"),"premature report");
             CoopChecks.Step(room,a,1);
             var reported=Card(room,b,p);
             Check(reported.Positions["C"]=="2" && reported.Positions["LD"]=="0" && reported.Positions["LW"]=="?" &&
                 reported.Hand=="R" && reported.Observed.Contains(c.DateOf(2)) && reported.Skills.All(k=>k.Value.Contains("–")),"partial report");
+            // The public field can change independently of the frozen report.
+            reported.Hand="L";
             frozen=Json(reported);
             v.Points[0]=99;v.Map="123???";v.Shoots="L";
             Check(frozen==Json(Card(room,b,p)) && Card(room,a,p).Hand=="L" &&
-                CoopChecks.See(room,b).Ice[id]=="?2?0??R","report is not a snapshot");
+                CoopChecks.See(room,b).Ice[id]=="?2?0??L","report is not a snapshot");
+            int oldTeam=p.Team;
+            p.Team=1;
+            Check(Card(room,b,p).Positions["C"]=="2" && Card(room,b,p).Positions["LW"]=="1" &&
+                Card(room,b,p).Observed.Contains("Штаб") && Card(room,a,p).Positions.All(r=>r.Value=="?"),
+                "immediate transfer with old scout report");
+            p.Team=oldTeam;
             Saves.Write(c,path);
             Check(!Json(reported).Contains("career-0.41") && !Json(reported).Contains("Points") && !Json(reported).Contains("PriorMask"),"metadata");
         }

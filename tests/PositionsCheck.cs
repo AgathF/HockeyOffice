@@ -536,8 +536,13 @@ namespace HockeyOffice
         {
             AssertIce(game.Club==0 && game.Day==1 && activeSave.StartsWith(tmp,StringComparison.Ordinal),"restart");
             AssertIce(!game.Players.Any(p=>p.Id.StartsWith("TEST-")),"no sample in save");
-            AssertProfile(rosterMap,"------");
-            Console.WriteLine("PASS restart and role privacy");
+            var selected=SelectedFrom(roster);
+            AssertIce(selected!=null && selected.Team==game.Club,"owner after restart");
+            var card=game.View31(selected);
+            string allowed=String.Concat(Skills31.Slots.Select(k=>card.Positions[k]));
+            AssertIce(PublicPositions32.Rated(allowed),"owner retains role after restart");
+            AssertProfile(rosterMap,allowed.Replace('?','-'));
+            Console.WriteLine("PASS restart, owner position and role privacy");
         }
     }
 }

@@ -59,7 +59,9 @@ namespace HockeyOffice
                 fits = new[] {PositionFit.Unknown,PositionFit.Unknown,PositionFit.Unknown,
                               PositionFit.Unknown,PositionFit.Unknown,PositionFit.Unknown};
             }
-            map.SetProfile(fits);
+            if(currentPositions is ManagerPositions31 && fits.All(v=>v==PositionFit.Unknown))
+                map.SetLine(player.Position);
+            else map.SetProfile(fits);
         }
 
         // ScaleWorkspace restores the design bounds before each pass. On smaller

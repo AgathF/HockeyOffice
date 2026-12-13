@@ -47,6 +47,13 @@ namespace HockeyOffice
                     f.CheckAll31();
                     f.Close();
                 }
+                Environment.SetEnvironmentVariable("HOCKEY_OPENING31",null);
+                using(var f=new Office(i=>Path.Combine(tmp,"ordinary-"+i+".xml")))
+                {
+                    f.Show();Application.DoEvents();
+                    f.PublicCards32();
+                    f.Close();
+                }
                 Console.WriteLine("PASS 22 clubs / 66 club and zoom pairs / both modes / tamper rejection");
             }
             finally{ Environment.SetEnvironmentVariable("HOCKEY_OPENING31",old); }
@@ -69,6 +76,28 @@ namespace HockeyOffice
 
     internal partial class Office
     {
+        internal void PublicCards32()
+        {
+            pages.SelectedIndex=0;
+            LoadClub31(0);
+            Application.DoEvents();
+            var own=game.Players.First(p=>p.Team==0 && p.Position=="Нападающий");
+            var visitor=game.Players.First(p=>p.Team!=0 && p.Team>=0 && p.Position=="Защитник" && !p.Known);
+            foreach(var p in new[]{own,visitor})
+            {
+                bool staff=p==own;
+                OpenProfile(p);
+                Application.DoEvents();
+                var form=Desks.Last();
+                var map=ProfileIce(form);
+                AssertIce(staff ? map.AccessibleDescription.Contains("Хорошо") ||
+                    map.AccessibleDescription.Contains("Уверенно") || map.AccessibleDescription.Contains("Природная")
+                    : map.AccessibleDescription.StartsWith("Защитник · амплуа"),"ordinary card "+p.Id);
+                PositionChecks.Capture(form,staff?"own-public":"visitor-public");
+                form.Close();
+            }
+        }
+
         internal void CheckAll31()
         {
             pages.SelectedIndex=0;

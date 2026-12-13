@@ -21,7 +21,7 @@ try {
         & .\build.ps1 -Test -Package *>&1 | Tee-Object -FilePath "$session\build.log"
         $version=(Get-Content VERSION -Raw).Trim()
         $dir=Join-Path $session 'release'
-        Expand-Archive -LiteralPath "artifacts\HockeyOffice-Windows-$version-G321-M3.zip" -DestinationPath $dir
+        Expand-Archive -LiteralPath "artifacts\HockeyOffice-Windows-$version-I2.zip" -DestinationPath $dir
         $csc=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
         & $csc /nologo /optimize+ /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$session\SmokeG2.exe" "$PSScriptRoot\SmokeG2.cs"
         if($LASTEXITCODE){throw 'SmokeG2 compilation failed'}
