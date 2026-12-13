@@ -1,3 +1,13 @@
+# HockeyOffice 0.41.7 · G3.2 · Эпизоды и спецбригады
+
+**Отдельная экспериментальная ветка** [experiment/v0.41.7-g32-episodes](https://github.com/AgathF/HockeyOffice/tree/experiment/v0.41.7-g32-episodes) от [a8c199804389703d44362df610a699a13803f7e2](https://github.com/AgathF/HockeyOffice/commit/a8c199804389703d44362df610a699a13803f7e2). Рабочая папка `F:\KHL\Work-G32-Episodes`. [Результаты, источники и ограничения](Episodes32/README.md) · [Проверка 58 навыков](Episodes32/skills.csv) · [Запуск](../Episodes32-Guide.txt).
+
+В отдельном окне сопоставляются обычный и экспериментальный матч. Изменены PeriodGame, MatchRules321, Shootout321 и точка входа. Модель и окно вынесены в EpisodeSkills32, EpisodeModel32, EpisodeUnits32 и EpisodeWindow32. Хеш XML контрольного матча прежний. Проверены 20 пар эпизодов, 8 вариантов спецбригад, 44 пары матчей и 44 дополнительные пары на сдвиг голов. Включение в карьеру отложено из-за расхождения фактических голов. Баланс обычной игры сохранён. Онлайн не запускался.
+
+Повторить через `tools\VerifyEpisodes32.ps1 -Package -Seeds -Rules`. Оба архива с суффиксом Episodes32 остаются в artifacts. Следующий шаг — проверить раздельно выбор адресата, смены, розыгрыш точки и реализацию на независимых событиях КХЛ.
+
+---
+
 # HockeyOffice 0.41.7 · одиночный кандидат
 
 **Офлайн-приёмка пройдена 13 декабря 2026 года.** [archive/v0.41.7](https://github.com/AgathF/HockeyOffice/tree/archive/v0.41.7) · [Запуск](../README.md) · [Сборка](../BUILD.md) · [Автономные тесты](../tools/Offline417.md).

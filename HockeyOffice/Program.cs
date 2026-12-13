@@ -12,6 +12,12 @@ namespace HockeyOffice
 			Application.SetCompatibleTextRenderingDefault(false);
 			try
 			{
+				if (args.Length == 1 && args[0] == "--episodes32")
+				{
+					Environment.SetEnvironmentVariable("HOCKEY_OPENING31", null);
+					Application.Run(new EpisodeWindow32());
+					return;
+				}
 				ArenaAudio.Start();
 				if (Array.IndexOf(args, "--coop") >= 0) Application.Run(new CoopLobby());
                 else Application.Run(new Office());

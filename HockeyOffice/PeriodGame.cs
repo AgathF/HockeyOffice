@@ -792,14 +792,18 @@ namespace HockeyOffice
 		{
 			LocatedShot locatedShot = ShotLog[ShotLog.Count - 1];
 			double distance = Length(57.0 - Forward(side, locatedShot.X), 14.0 - locatedShot.Y);
-			if (rng.NextDouble() < FreezeChance(goalie, distance))
+			double freeze = FreezeChance(goalie, distance);
+			if (Experiment32) freeze = Episodes32.Freeze(goalie, freeze);
+			if (rng.NextDouble() < freeze)
 			{
 				locatedShot.Frozen = true;
 				if (Running321) Stop321(time, "фиксация вратарём", End321(1-side), 1-side, goalie.Id);
 				else FaceoffAt(Forward(side, 50.0), (locatedShot.Y < 14.0) ? 7 : 21);
 				return;
 			}
-			bool flag = rng.NextDouble() < Limit(0.48 + 0.012 * (goalie.PuckControl - 78.0), 0.18, 0.85);
+			double deflect = Limit(0.48 + 0.012 * (goalie.PuckControl - 78.0), 0.18, 0.85);
+			if (Experiment32) deflect = Episodes32.Deflect(goalie, deflect);
+			bool flag = rng.NextDouble() < deflect;
 			Drop(Forward(side, flag ? (47.0 + 6.0 * rng.NextDouble()) : (52.0 + 4.0 * rng.NextDouble())), flag ? ((double)((rng.Next(2) == 0) ? 3 : 25)) : (11.0 + 6.0 * rng.NextDouble()));
 			ReboundSide = side;
 			ReboundUntil = time + 10;
@@ -944,6 +948,7 @@ namespace HockeyOffice
 							PowerSeconds[side2] += 5;
 						}
 					}
+					if (Episodes32 != null) PrepareUnits32(array3, keepers, num2);
 					TrackShift41(array3, t, num2, serving);
 					UpdateUnits(array3, keepers);
 					if (Spatial)
@@ -1469,6 +1474,7 @@ namespace HockeyOffice
 						}
 					}
 				}
+				if (Episodes32 != null) PrepareUnits32(array5, array3, num8);
 				TrackShift41(array5, num4, num8, array6);
 				int num12 = -1;
 				if (LiveModel)
@@ -1889,6 +1895,7 @@ namespace HockeyOffice
 				break;
 			}
 			double num13 = num12;
+			double keeping32 = 0;
 			double num14 = (num13 - 78.0) / 100.0;
 			if (UseShotMatchups)
 			{
@@ -1910,6 +1917,7 @@ namespace HockeyOffice
 					break;
 				}
 				double num17 = num16;
+				keeping32 = num17;
 				num14 = (num13 - FinishingReference[side] - (num17 - num15)) / 65.0 + ((flag && num10 >= 2) ? 0.045 : 0.0);
 			}
 			if (Spatial)
@@ -1927,6 +1935,9 @@ namespace HockeyOffice
 				num14 += num22 + (flag2 ? Limit(0.3 - 0.006 * (keeper.Release - 78.0), 0.12, 0.5) : 0.0) - 0.035;
 			}
 			double num23 = Math.Max(0.002, Math.Min(0.85, baseChance * Danger[num10] / num4 * Math.Exp(num14)));
+			var estimate32 = Episodes32?.Shot(shooter, keeper, PuckX, PuckY, num10, fromY,
+				flag && bankWall == 0, flag2, num23, num13, keeping32);
+			if (Experiment32) num23 = estimate32.Adjusted;
 			bool flag3 = rng.NextDouble() < num23;
 			ShotLog.Add(new LocatedShot
 			{
@@ -1944,6 +1955,7 @@ namespace HockeyOffice
 				Rebound = flag2,
 				CrossIce = (num22 > 0.0)
 			});
+			if (estimate32 != null) Episodes32.Forecasts.Add(ShotLog[ShotLog.Count - 1], estimate32);
 			location = " · " + Zones[num10] + " (" + num23.ToString("P0") + ")";
 			return flag3;
 		}
@@ -2175,6 +2187,7 @@ namespace HockeyOffice
 							if (!(num5 > 5.0))
 							{
 								double num6 = Math.Exp(-0.77 * num5 + 0.017 * (matchPlayer2.PuckControl - 78.0) + 0.012 * (matchPlayer2.Strength - 78.0));
+								if (Experiment32) num6 = Episodes32.Pickup(matchPlayer2, EmptyNet[matchPlayer2.Side] ? null : keepers32[matchPlayer2.Side], PuckX, num6);
 								num += num6;
 								if (rng.NextDouble() * num < num6)
 								{
@@ -2261,6 +2274,10 @@ namespace HockeyOffice
 					}
 					chance = Limit(chance + player.PassAdjustment(item), 0.08, 0.98);
 					double num20 = Math.Pow(chance, 4.0) * (item.Defender ? 0.78 : 1.2) * (0.6 + Forward(owner, num14) / 55.0) * Math.Max(0.45, item.Release / 78.0);
+					double choice32 = 1;
+					if (Experiment32) chance = Episodes32.Pass(player, item, cut, num14, num15, risk, wallCode != 0,
+						Slot32(array, item), chance, out choice32);
+					if (Experiment32) num20 *= choice32;
 					num11 += num20;
 					if (!(rng.NextDouble() * num11 >= num20))
 					{
@@ -2331,6 +2348,7 @@ namespace HockeyOffice
 				matchPlayer5.BodyChecks++;
 				num22 = Limit(num22 + 0.035 + (matchPlayer5.Strength - player.Strength) * 0.002, 0.015, 0.76);
 			}
+			if (Experiment32) num22 = Episodes32.Contest(player, matchPlayer5, num22);
 			if (rng.NextDouble() < num22)
 			{
 				Possession(1 - owner);
@@ -2372,8 +2390,11 @@ namespace HockeyOffice
 
 		private int ShotArea(int side)
 		{
-			double num = Forward(side, PuckX);
-			double num2 = Math.Abs(PuckY - 14.0);
+			return Zone32(Forward(side, PuckX), Math.Abs(PuckY - 14.0));
+		}
+
+		private static int Zone32(double num, double num2)
+		{
 			if (num < 44.0)
 			{
 				return 0;

@@ -78,7 +78,7 @@ function New-HockeyPackage {
             if ((Get-FileHash -InputStream $stream).Hash -ne (Get-FileHash $inputFile).Hash) { throw "Embedded digest $resource" }
         } finally { $stream.Dispose() }
     }
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-Episodes32.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
