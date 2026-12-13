@@ -203,7 +203,7 @@ namespace HockeyOffice
         {
             lock(gate)
             {
-                if(lease==null || fault) throw new IOException("Партия остановлена.");
+                if(lease==null || fault || Closed) throw new IOException("Партия остановлена.");
                 if(q==null || q.Protocol!=Wire.Protocol) return Fail("Нужна такая же версия протокола.");
                 if(a==null || a.Room!=Data.Id || (Direct && !Current(a))) return Fail("Нет доступа к партии.");
                 var m=Data.Members.Find(x=>x.Slot==a.Slot);

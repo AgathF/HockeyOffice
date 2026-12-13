@@ -1,0 +1,102 @@
+[entry]
+PASS IP entry via Windows pipes + TLS: version, pin, invalid, occupied, join, distinct return, replay denied, restart
+
+[guards]
+PASS revoke / expiry / version / wrong room and slot / simultaneous redemption / protected return key / disconnect and exclude / reissue / isolated backup / restart / final close
+PASS malformed frames fail closed / size / type / duplicate / missing version / manager forgery / connection and request rates
+PASS loss before club selection / superseded authority / readiness cleared on exclusion
+
+[screens]
+PASS lobby-100.png {Width=845, Height=535} 96 dpi, scale 100
+PASS host-100.png {Width=820, Height=545} 96 dpi, scale 100
+PASS lobby-125.png {Width=1056, Height=669} 96 dpi, scale 125
+PASS host-125.png {Width=1025, Height=681} 96 dpi, scale 125
+PASS lobby-150.png {Width=1268, Height=802} 96 dpi, scale 150
+PASS host-150.png {Width=1230, Height=818} 96 dpi, scale 150
+
+[audit-check]
+PASS pipe-tls seat 1, 6 guest snapshots matched the host, days 0,1. Confirm devices, networks and the scenario separately.
+
+[g2-pipe]
+START G2 pipe target TLS 1.2 host=25888 guests=1
+guest 1 pid=40488
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 25888 -> 33748 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+START G2 pipe target TLS 1.2 host=17788 guests=3
+guest 1 pid=5624
+guest 2 pid=28484
+guest 3 pid=30644
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 17788 -> 44432 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS 234 public state / privacy checks, 2 and 4 processes
+
+[g2-pipe-check]
+PASS 2 distinct season samples
+PASS pipe, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS pipe, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+
+[g21-pipe]
+START G21 pipe target TLS 1.2 host=34452 guests=1
+guest 1 pid=8256
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 34452 -> 37408 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+START G21 pipe target TLS 1.2 host=22024 guests=3
+guest 1 pid=22432
+guest 2 pid=4380
+guest 3 pid=45268
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 22024 -> 43780 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS G21 bilateral sale, guest drop before consent + lost ACK, replay, one transfer and one charge, public state agrees
+PASS G21 three managers, new guest process via protected profile only, all ready twice, one day, public equality
+PASS 234 public state / privacy checks, 2 and 4 processes
+
+[g21-pipe-check]
+PASS 2 distinct season samples
+PASS pipe, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS pipe, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+
+[g2-tcp]
+START G2 127.0.0.1 target TLS 1.2 host=6000 guests=1
+guest 1 pid=6984
+FAILED System.InvalidOperationException: offline:Сделана попытка доступа к сокету методом, запрещенным правами доступа 127.0.0.1
+
+[g21-tcp]
+START G21 127.0.0.1 target TLS 1.2 host=39852 guests=1
+guest 1 pid=20028
+FAILED System.InvalidOperationException: offline:Windows запретила доступ к сокету. Проверьте разрешения приложения.
+
+[release]
+PASS clean G21 package: opt-in, create closed, manage, save, reopen closed and return to desk
+PASS release --coop, create, host ready, pass, guest ready, single day, exit, continue and reload
+PASS 0.41.5 none entry point, roster, profile, save and independent reload. KHL roles 0
+PASS day 364 regular 748 playoff 76 detailed 98 full protocol reference checks 824 players 32935 coach rows 23
+PASS 1693 ordered private events in 4 pages after restart
+PASS guest requested closed year: 864 season rows, 4494 goals, 31454 appearances
+PASS 1 Aug 2027: 61 distinct transfers, 98 detailed, all stats and coach rows intact after second restart, size 5365075 bytes
+PASS Windows TLS guest, disabled during loss, reconnect, matches and season pages

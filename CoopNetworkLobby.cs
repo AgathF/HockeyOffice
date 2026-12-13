@@ -57,6 +57,7 @@ namespace HockeyOffice
             using(var pass=new PassScreen(s,0))
             {
                 if(pass.ShowDialog(this)!=DialogResult.OK)return;
+                if(s.Closed)throw new InvalidOperationException("Хост окончательно закрыл эту партию.");
                 if(s.Direct){PlayInternet(s,pass.User);return;}
                 using(var f=new Form())
                 {

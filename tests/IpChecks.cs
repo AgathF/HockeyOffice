@@ -62,6 +62,14 @@ internal static class IpChecks
         {
             Check(host.Fingerprint==ticket.Pin && peer.Call(Sync()).View.Club==1,"restart");
             Check(!s.Model.Room.Invitations.Any(),"no LAN keys");
+            var now=peer.Call(Sync()).View;
+            var ready=Order.Make(now,"ready");
+            Check(peer.Call(new Query {Kind="act",Command=ready}).Result.Ok,"ready");
+            var owner=s.Enter(0,"6100");
+            CoopChecks.Send(s,owner,CoopChecks.Act(s,owner,"ready"));
+            var next=peer.Call(Sync()).View;
+            Check(next.League.Day==1 && next.League.Seats.All(seat=>!seat.Ready) &&
+                IpAudit.Public(next.League)==LanSeries.Public(CoopChecks.See(s,owner)),"host and guest after day");
         }
         Console.WriteLine("PASS IP entry via Windows pipes + TLS: version, pin, invalid, occupied, join, distinct return, replay denied, restart");
     }

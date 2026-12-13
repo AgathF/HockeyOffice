@@ -24,7 +24,7 @@ namespace HockeyOffice
         {
             lock(gate)
             {
-                if(!Lan)throw new InvalidOperationException("Это партия на одном ПК.");
+                if(!Lan || Closed)throw new InvalidOperationException("Это партия на одном ПК.");
                 if(Data.Certificate==null)
                 {
                     using(var rsa=new RSACng(2048))
@@ -94,6 +94,7 @@ namespace HockeyOffice
     internal sealed class LanHost : IDisposable
     {
         readonly Session session;
+        readonly IpLimits limits=new IpLimits();
         readonly TcpListener listener;
         readonly X509Certificate2 cert;
         readonly object sockets=new object();
@@ -132,6 +133,7 @@ namespace HockeyOffice
                 Invites=direct ? new string[0] : session.Codes().Select(code=>"HO2|"+location+"|"+Frames.Pin(cert)+"|"+code).ToArray();
                 var thread=new Thread(Listen) { IsBackground=true,Name="HockeyOffice LAN" };
                 thread.Start();
+                if(direct)IpAudit.Record(IpEvent.Open,true,listener==null);
             }
             catch { listener?.Stop();cert.Dispose();throw; }
         }
@@ -140,7 +142,24 @@ namespace HockeyOffice
         internal IpTicket Issue(int slot)
         {
             if(stopped)throw new InvalidOperationException("Приём закрыт.");
-            return session.Issue(slot,Fingerprint);
+            var ticket=session.Issue(slot,Fingerprint);
+            IpAudit.Record(IpEvent.Invite,true,listener==null,slot);
+            return ticket;
+        }
+
+        internal void RemoveAccess(int slot,bool exclude)
+        {
+            lock(sockets)
+            {
+                session.RemoveAccess(slot,exclude);
+                IpAudit.Record(exclude?IpEvent.Exclude:IpEvent.Revoke,true,listener==null,slot);
+                Stream client;
+                if(connected.TryGetValue(slot,out client))
+                {
+                    connected.Remove(slot);
+                    client.Close();
+                }
+            }
         }
 
         NamedPipeServerStream NewPipe()
@@ -163,7 +182,8 @@ namespace HockeyOffice
                 return ready;
             }
             var client=listener.AcceptTcpClient();
-            if(!session.Direct && !Frames.Local(((IPEndPoint)client.Client.RemoteEndPoint).Address))
+            var source=((IPEndPoint)client.Client.RemoteEndPoint).Address;
+            if(session.Direct ? !limits.Accept(source.ToString()) : !Frames.Local(source))
             { client.Close(); return null; }
             client.NoDelay=true;
             client.ReceiveTimeout=client.SendTimeout=10000;
@@ -198,47 +218,60 @@ namespace HockeyOffice
             {
                 using(var ssl=new SslStream(client,false))
                 {
-                    ssl.AuthenticateAsServer(cert,false,SslProtocols.Tls12,false);
-                    string code=Frames.Receive(ssl,96);
-                    string result="HO2";
-                    if(session.Direct)
+                    using(var timeout=new Timer(_=>{try{client.Close();}catch(IOException){}},null,session.Direct?15000:Timeout.Infinite,Timeout.Infinite))
                     {
-                        if(code!=IpTicket.Hello){Frames.Send(ssl,"version",96);return;}
-                        Frames.Send(ssl,IpTicket.Hello+"|"+session.Model.Room.Id,96);
-                        code=Frames.Receive(ssl,128);
-                    }
-                    lock(sockets)
-                    {
-                        if(stopped)return;
-                        auth=session.Direct ? session.Admit(code,out result) : session.Identify(code);
-                        if(auth==null && !session.Direct)result="denied";
-                        if(auth!=null)
+                        ssl.AuthenticateAsServer(cert,false,SslProtocols.Tls12,false);
+                        string code=Frames.Receive(ssl,96);
+                        string result="HO2";
+                        if(session.Direct)
                         {
-                            Stream old;
-                            if(connected.TryGetValue(auth.Slot,out old))old.Close();
-                            connected[auth.Slot]=client;
+                            if(listener==null && !limits.Accept("local")){Frames.Send(ssl,"busy",96);return;}
+                            if(code!=IpTicket.Hello){Frames.Send(ssl,"version",96);return;}
+                            Frames.Send(ssl,IpTicket.Hello+"|"+session.Model.Room.Id,96);
+                            code=Frames.Receive(ssl,128);
                         }
+                        lock(sockets)
+                        {
+                            if(stopped)return;
+                            auth=session.Direct ? session.Admit(code,out result) : session.Identify(code);
+                            if(auth==null && !session.Direct)result="denied";
+                            if(auth!=null)
+                            {
+                                Stream old;
+                                if(connected.TryGetValue(auth.Slot,out old))old.Close();
+                                connected[auth.Slot]=client;
+                            }
+                        }
+                        if(session.Direct)IpAudit.Record(auth==null?IpAudit.Failure(result):IpEvent.Accepted,true,listener==null,auth?.Slot??0);
+                        Frames.Send(ssl,result,96);
+                        if(auth==null)return;
                     }
-                    Frames.Send(ssl,result,96);
-                    if(auth==null)return;
                     if(client.CanTimeout)client.ReadTimeout=120000;
                     var json=Wire.Json();
                     while(!stopped)
                     {
                         string request=Frames.Receive(ssl,8192);
-                        Query query=json.Deserialize<Query>(request);
+                        if(session.Direct && !limits.Request(auth.Slot))
+                        {
+                            IpAudit.Record(IpEvent.Busy,true,listener==null,auth.Slot);
+                            Frames.Send(ssl,json.Serialize(new Response {Result=Answer.No(IpErrors.Refused("busy").Message)}),Wire.Limit);
+                            return;
+                        }
+                        Query query=session.Direct?IpQuery.Parse(json,request):json.Deserialize<Query>(request);
                         lock(sockets)
                         {
                             Stream current;
                             if(stopped || !connected.TryGetValue(auth.Slot,out current) || client!=current)return;
                         }
                         var answer=session.Handle(auth,query);
+                        if(session.Direct)IpAudit.Record(IpEvent.State,true,listener==null,auth.Slot,answer.View);
                         Frames.Send(ssl,json.Serialize(answer),Wire.Limit);
                     }
                 }
             }
             catch(Exception e)
             {
+                if(session.Direct && auth!=null)IpAudit.Record(e is InvalidDataException?IpEvent.Invalid:IpEvent.Disconnected,true,listener==null,auth.Slot);
                 // A failed peer cannot end the accept loop. No private payloads in diagnostics.
                 System.Diagnostics.Trace.WriteLine("G2 connection closed: "+e.GetType().Name);
             }
@@ -258,7 +291,9 @@ namespace HockeyOffice
         }
         public void Dispose()
         {
+            if(stopped)return;
             stopped=true; listener?.Stop();
+            if(session.Direct)IpAudit.Record(IpEvent.Stop,true,listener==null);
             lock(sockets)
             {
                 awaiting?.Dispose();
@@ -305,6 +340,7 @@ namespace HockeyOffice
         {
             Frames.Send(stream,IpTicket.Hello,96);
             var hello=Frames.Receive(stream,96).Split('|');
+            if(hello.Length==1 && hello[0]=="busy")throw IpErrors.Refused("busy");
             if(hello.Length!=2 || hello[0]!=IpTicket.Hello)throw IpErrors.Refused("version");
             if(hello[1]!=ticket.Room)throw IpErrors.Refused("denied");
             IpTicket next=null;
@@ -324,6 +360,7 @@ namespace HockeyOffice
                 if(saved!=null)File.Delete(saved);
                 throw IpErrors.Refused(result);
             }
+            IpAudit.Record(ticket.Returning?IpEvent.Return:IpEvent.Accepted,false,pipeName!=null,ticket.Slot);
             if(next!=null)ticket=next;
         }
 
@@ -352,7 +389,8 @@ namespace HockeyOffice
             {
                 client=new TcpClient(AddressFamily.InterNetwork) { NoDelay=true, ReceiveTimeout=20000, SendTimeout=8000 };
                 var connect=client.ConnectAsync(address,port);
-                if(!((IAsyncResult)connect).AsyncWaitHandle.WaitOne(5000))throw new TimeoutException("Хост не отвечает.");
+                using(var wait=((IAsyncResult)connect).AsyncWaitHandle)
+                    if(!wait.WaitOne(5000))throw new TimeoutException("Хост не отвечает.");
                 connect.GetAwaiter().GetResult();
                 channel=client.GetStream();
             }
@@ -385,14 +423,21 @@ namespace HockeyOffice
                     var result=json.Deserialize<Response>(LastJson);
                     if(ticket!=null && (result==null || result.Protocol!=Wire.Protocol ||
                         (result.View!=null && (result.View.League.Room!=ticket.Room ||
+                        !result.View.League.Seats.Any(seat=>seat.Slot==ticket.Slot && seat.Club==result.View.Club) ||
                         result.View.League.Schema!=Wire.Fields || result.View.League.Policy!=Wire.Visibility))))
                         throw IpErrors.Refused("version");
+                    if(ticket!=null)IpAudit.Record(IpEvent.State,false,pipeName!=null,ticket.Slot,result.View);
                     return result;
                 }
                 catch(Exception error)
                 {
                     Disconnect();
-                    if(ticket!=null)throw IpErrors.Map(error);
+                    if(ticket!=null)
+                    {
+                        var mapped=IpErrors.Map(error);
+                        IpAudit.Record(IpAudit.Failure(mapped.Code),false,pipeName!=null,ticket.Slot);
+                        throw mapped;
+                    }
                     throw;
                 }
             }
@@ -401,7 +446,9 @@ namespace HockeyOffice
         {
             lock(serial)
             {
-                client?.Close();pipe?.Dispose();pipe=null;client=null;stream=null;
+                client?.Close();pipe?.Dispose();
+                try {stream?.Dispose();} catch(IOException) {}
+                pipe=null;client=null;stream=null;
             }
         }
         public void Dispose() { lock(serial){disposed=true;Disconnect();} }

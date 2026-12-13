@@ -16,7 +16,7 @@ namespace HockeyOffice
         readonly NumericUpDown ipPort=Number(1024,65535,41532);
         readonly ComboBox savedKeys=Choice(new string[0],320);
         IpTicket[] keys;
-        Button back;
+        Button back,forget;
 
         internal static Label Note(string text,int width=750)
         {
@@ -36,7 +36,12 @@ namespace HockeyOffice
             var page=Page("Игра через интернет");
             page.Name="IP";
             back=AccessButton("Вернуться",()=>ConnectInternet(true));
-            page.Controls.Add(Row(Label("Мои места"),savedKeys,back));
+            forget=AccessButton("Забыть место",()=>{
+                if(MessageBox.Show(this,"Удалить ключ на этом ПК? Для возврата понадобится помощь хоста.",
+                    "Забыть место",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                Guard(()=>{GuestKeys.Forget(keys[savedKeys.SelectedIndex]);LoadKeys();});
+            });
+            page.Controls.Add(Row(Label("Мои места"),savedKeys,back,forget));
             page.Controls.Add(Row(Label("Приглашение"),ipInvite,Button("Войти по IP",()=>ConnectInternet(false),true)));
             page.Controls.Add(Row(Label("IPv4 хоста"),ipAddress,Label("Порт"),ipPort));
             page.Controls.Add(Row(Label("Гость",12,true),Note("Первый вход по приглашению. Ключ возврата хранится в вашем профиле Windows.",580)));
@@ -56,9 +61,10 @@ namespace HockeyOffice
             {keys=new IpTicket[0];status.Text="Не удалось прочитать ключи возврата.";}
             savedKeys.Items.Clear();
             if(keys.Length==0)savedKeys.Items.Add("Нет сохранённых мест");
-            foreach(var key in keys)savedKeys.Items.Add(key.Label);
+            savedKeys.DropDownWidth=Math.Max(savedKeys.Width,380);
+            foreach(var key in keys)savedKeys.Items.Add(key.Label+"  ·  "+File.GetLastWriteTime(key.LocalFile).ToString("dd.MM HH:mm"));
             savedKeys.SelectedIndex=0;
-            savedKeys.Enabled=back.Enabled=keys.Length>0;
+            savedKeys.Enabled=back.Enabled=forget.Enabled=keys.Length>0;
         }
         void ClearTicket()
         {
@@ -107,8 +113,12 @@ namespace HockeyOffice
             using(var access=new IpAccess(s))
             {
                 access.ShowDialog(this);
-                using(var desk=new CoopDesk(q=>s.Handle(owner,q),true,false,()=>access.ShowDialog()))
-                    desk.ShowDialog(this);
+                if(s.Closed)return;
+                CoopDesk desk=null;
+                using(desk=new CoopDesk(q=>s.Handle(owner,q),true,false,()=>{
+                    access.ShowDialog(desk);
+                    if(s.Closed)desk.Close();
+                }))desk.ShowDialog(this);
             }
         }
     }
@@ -119,7 +129,7 @@ namespace HockeyOffice
         readonly ComboBox bind;
         readonly NumericUpDown port=Number(1024,65535,41532);
         readonly Button toggle;
-        readonly Button[] actions;
+        readonly Button[] actions,revoke;
         readonly Label[] rows;
         readonly Label state=Label("",11,true),notice=CoopLobby.Note("");
         readonly Timer timer=new Timer { Interval=1500 };
@@ -138,24 +148,29 @@ namespace HockeyOffice
             toggle=Button("Открыть приём",Toggle,true);
             bind.SelectedIndexChanged+=(a,b)=>RefreshAccess();
             actions=new Button[room.Capacity];
+            revoke=new Button[room.Capacity];
             rows=new Label[room.Capacity];
             Controls.Add(Row(notice));
-            Controls.Add(Row(Button("В кабинет",()=>DialogResult=DialogResult.OK,true)));
+            var end=Button("Завершить партию…",End);
+            end.BackColor=Color.FromArgb(146,50,53);
+            Controls.Add(Row(Button("В кабинет",()=>DialogResult=DialogResult.OK,true),end));
             for(int i=room.Capacity-1;i>=1;i--)
             {
                 int slot=i;
                 rows[i]=Label("");rows[i].MaximumSize=new Size(385,0);
                 actions[i]=CoopLobby.AccessButton("Пригласить",()=>Issue(slot));
-                Controls.Add(Row(actions[i],rows[i]));
+                revoke[i]=CoopLobby.AccessButton("Отозвать",()=>Remove(slot));
+                Controls.Add(Row(actions[i],revoke[i],rows[i]));
             }
-            Controls.Add(Row(Label("Участники",11,true)));
+            var host=room.Roster().First(x=>x.Slot==0);
+            Controls.Add(Row(Label("Участники",11,true),Label("Хост  ·  "+host.Name+" / "+Team(host.Club))));
             Controls.Add(Row(CoopLobby.Note("Сообщите гостю доступный извне IPv4 и порт отдельно. Адрес интерфейса за роутером может отличаться. Игра не меняет настройки доступа.")));
             Controls.Add(Row(Label("Интерфейс"),bind,Label("TCP"),port,toggle));
             Controls.Add(Row(state));
             Controls.Add(Row(CoopLobby.Note("После открытия хост и гость видят IP друг друга. Передавайте приглашения только лично. Выход из кабинета отключит гостей.")));
             Controls.Add(Banner("Закрытая партия   /   "+s.Model.Room.Id.Substring(0,8)));
             timer.Tick+=(a,b)=>RefreshAccess();
-            VisibleChanged+=(a,b)=>{timer.Enabled=Visible;if(Visible)RefreshAccess();};
+            VisibleChanged+=(a,b)=>{if(!Disposing && !IsDisposed){timer.Enabled=Visible;if(Visible)RefreshAccess();}};
             RefreshAccess();
         }
         void Toggle()
@@ -179,6 +194,7 @@ namespace HockeyOffice
         }
         void RefreshAccess()
         {
+            if(room.Closed)return;
             bool open=server!=null;
             state.Text=open?"Приём открыт   ·   "+server.Endpoint:"Приём закрыт";
             if(bind.Text=="127.0.0.1")state.Text+="   ·   Только на этом ПК";
@@ -190,13 +206,48 @@ namespace HockeyOffice
             {
                 var member=roster.FirstOrDefault(m=>m.Slot==i);
                 rows[i].Text="№ "+i+"  ·  "+(member==null?"Выбор клуба":member.Name+" / "+Team(member.Club))+"  ·  "+room.AccessStatus(i);
-                actions[i].Enabled=open && !room.Connected(i) && member==null;
+                bool assigned=room.MayReturn(i);
+                actions[i].Text=member==null?"Пригласить":"Восстановить";
+                actions[i].Enabled=open && !assigned;
+                revoke[i].Enabled=assigned || room.Pending(i);
+                revoke[i].Text=assigned?"Исключить":"Отозвать";
             }
+        }
+        bool Confirm(string message)
+        {
+            return MessageBox.Show(this,message,"Управление доступом",MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+        }
+        void Remove(int slot)
+        {
+            bool exclude=revoke[slot].Text=="Исключить";
+            if(exclude && !Confirm("Отключить гостя № "+slot+" и отменить его ключ возврата? Клуб останется закреплён за ним."))return;
+            try
+            {
+                if(server!=null)server.RemoveAccess(slot,exclude);
+                else
+                {
+                    room.RemoveAccess(slot,exclude);
+                    IpAudit.Record(exclude?IpEvent.Exclude:IpEvent.Revoke,true,false,slot);
+                }
+                notice.Text=exclude?"Гость отключён. Его ключ больше не действует.":"Приглашение отозвано.";
+            }
+            catch(Exception){notice.Text="Статус изменился или запись не удалась. Проверьте место ещё раз.";}
+            RefreshAccess();
+        }
+        void End()
+        {
+            if(!Confirm("Завершить эту партию навсегда? Все подключения закроются, вернуться в эту партию будет нельзя. Для паузы выберите «Закрыть приём»."))return;
+            Stop();
+            try {room.EndInternet();IpAudit.Record(IpEvent.End,true,false);DialogResult=DialogResult.Abort;}
+            catch(Exception){notice.Text="Приём остановлен. Окончательное закрытие не записано.";RefreshAccess();}
         }
         void Issue(int slot)
         {
             try
             {
+                var member=room.Roster().FirstOrDefault(m=>m.Slot==slot);
+                if(member!=null && !Confirm("Восстановить доступ к клубу «"+Team(member.Club)+"» и его личным данным? Передайте приглашение только прежнему менеджеру."))return;
                 string code=server.Issue(slot).Encode();
                 RefreshAccess();
                 using(var f=new Form())

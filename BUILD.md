@@ -1,4 +1,21 @@
-# HockeyOffice 0.41.5 G3.1 · сборка и проверки
+# HockeyOffice 0.41.5 G21-IP3 · сборка и проверки
+
+Это эксперимент от 0.41.5. Ветка experiment/v0.41.5-g21-ip. Числовые FileVersion и VERSION сохранены. Метка этапа в ProductVersion определяет имя архива. Проверьте, что при получении исходников Git не заменил LF во встроенных CSV. Для воспроизведения подходят git archive и чистый клон с core.autocrlf=false.
+
+## Проверка G2.1
+
+Выполняйте последовательно из корня своей копии, без пользовательских слотов. Скрипты проверки создают изолированные профили. Для отдельного стандартного вызова build.ps1 задайте свои TEMP, TMP и HOCKEY_HOME. Флаг -Release в VerifyG2 сам запускает build.ps1 -Test -Package.
+
+~~~powershell
+.\tools\VerifyG2.ps1 -Release -Season -Screen
+.\tools\SmokeIp.ps1 -Zip .\artifacts\HockeyOffice-Windows-0.41.5-G21-IP3.zip
+.\tools\PackG21Tests.ps1
+$dir = Join-Path $PWD ('artifacts\verify-'+[guid]::NewGuid().ToString('N'))
+Expand-Archive .\artifacts\HockeyOffice-Tests-0.41.5-G21-IP3.zip $dir
+& "$dir\Test-G21.ps1" -Transport both
+~~~
+
+Если политика Windows запрещает подключение к сокету, повторите независимый набор с -Transport pipe. Для реального localhost в разрешённой среде используйте -Transport tcp. Папки private и scratch не распространяйте. Сценарий LanSeries принимает только pipe, tcp и 127.0.0.1. Третий параметр ip выбирает новый вход. Нужен отдельный CSV для каждого сочетания. [Протокол и ограничения](docs/G21/protocol.md) · [Инструкция для двух ПК](G21-Guide.md).
 
 Рабочая основа — снимок исходников 0.41. Он был восстановлен из сборки 0.40, поэтому структура классов и локальные имена местами отличаются от исходного дерева 0.40. Итоги и путь для продолжения разработки находятся в [docs/GOAL-STATUS.md](docs/GOAL-STATUS.md).
 
@@ -22,7 +39,7 @@ dotnet build HockeyOffice.csproj -c Release -o artifacts/windows
 
 По умолчанию используется найденный Roslyn, затем SDK. Для нестандартной установки передайте параметр -CompilerPath с полным путём к Roslyn\csc.exe. Встроенный старый csc из папки .NET Framework не поддерживает нужную версию C#.
 
-После сборки запустите artifacts/windows/HockeyOffice.exe. Для переноса используйте полный архив artifacts/HockeyOffice-Windows-0.41.5.zip. В него попадают только игра и файлы из перечня GameFiles в проекте, включая шесть эффектов. Личные слоты, исполняемые файлы проверок, снимки тестов и дополнительные треки в поставку не входят.
+После сборки запустите artifacts/windows/HockeyOffice.exe. Для переноса используйте полный архив artifacts/HockeyOffice-Windows-0.41.5-G21-IP3.zip. В него попадают только игра и файлы из перечня GameFiles в проекте, включая шесть эффектов. Личные слоты, исполняемые файлы проверок, снимки тестов и дополнительные треки в поставку не входят.
 
 ## Профили 0.41.5
 
@@ -144,7 +161,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 .\artifacts\CompatG2.exe artifacts\windows\HockeyOffice.exe artifacts\old-231.xml
 .\artifacts\CompatG2.exe artifacts\windows\HockeyOffice.exe artifacts\old-231.xml artifacts\new-232.xml
 .\artifacts\CompatG2.exe artifacts\reference\HockeyOffice.exe artifacts\new-232.xml
-.\tools\SmokeCompact.ps1 .\artifacts\HockeyOffice-Windows-0.41.5.zip .\artifacts\five\season.xml .\artifacts\old-231.xml .\artifacts\cleanG2
+.\tools\SmokeCompact.ps1 .\artifacts\HockeyOffice-Windows-0.41.5-G21-IP3.zip .\artifacts\five\season.xml .\artifacts\old-231.xml .\artifacts\cleanG2
 ~~~
 
 Протокол и порядок событий описаны в docs/G2/protocol.md. Результаты 0.41.5 приведены в docs/GOAL-STATUS.md. Исторический отчёт 0.41.4 сохранён в docs/G2/HockeyOffice-G2-0.41.4.md.

@@ -19,15 +19,20 @@ namespace HockeyOffice
 
     internal sealed partial class Session
     {
-        const int IpRoomFormat=21;
+        const int IpRoomFormat=21, ClosedFormat=22;
+        internal bool Closed { get {return Data.Format==ClosedFormat;} }
         readonly Dictionary<int,Authority> online=new Dictionary<int,Authority>();
-        internal bool Direct { get { return Data.Format==IpRoomFormat; } }
+        internal bool Direct { get { return Data.Format==IpRoomFormat || Closed; } }
         internal static bool ValidRoom(RoomData d)
         {
             if(d.Format==1)return d.Direct==null || d.Direct.Count==0;
-            return d.Format==IpRoomFormat && d.Lan && d.Invitations.Count==0 &&
+            bool closed=d.Format==ClosedFormat;
+            return (d.Format==IpRoomFormat || closed) && d.Lan && d.Invitations.Count==0 &&
                 d.Direct!=null && d.Direct.Count==d.Capacity-1 && d.Direct.All(x=>x!=null &&
-                (x.InviteHash==null || x.ReturnHash==null)) && Guid.TryParseExact(d.Id,"N",out _);
+                (x.InviteHash==null || x.ReturnHash==null) &&
+                (x.InviteHash==null || (x.InviteHash.Length==44 && x.ExpiresUtc>0 && x.ExpiresUtc<=DateTime.MaxValue.Ticks)) &&
+                (x.ReturnHash==null || x.ReturnHash.Length==44) &&
+                (!closed || (x.InviteHash==null && x.ReturnHash==null))) && Guid.TryParseExact(d.Id,"N",out _);
         }
         bool Current(Authority a)
         {
@@ -46,7 +51,7 @@ namespace HockeyOffice
         }
         IpSeat Seat(int slot)
         {
-            if(lease==null || fault || !Direct || slot<1 || slot>=Capacity)
+            if(lease==null || fault || !Direct || Closed || slot<1 || slot>=Capacity)
                 throw new InvalidOperationException("Место недоступно.");
             return Data.Direct[slot-1];
         }
@@ -61,6 +66,60 @@ namespace HockeyOffice
             for(int i=0;i<actual.Length;i++)bits|=actual[i]^expected[i];
             return bits==0;
         }
+        internal bool MayReturn(int slot) { lock(gate)return Seat(slot).ReturnHash!=null; }
+        internal bool Pending(int slot) { lock(gate)return Seat(slot).InviteHash!=null; }
+
+        // Host operations never enter the Query / Order dispatch table.
+        internal void RemoveAccess(int slot,bool exclude)
+        {
+            lock(gate)
+            {
+                var seat=Seat(slot);
+                // Revocation racing with redemption must not silently kick a signed-in guest.
+                if(!exclude && seat.ReturnHash!=null)
+                    throw new InvalidOperationException("Гость уже вошёл. Для отключения выберите «Исключить».");
+                if(exclude && seat.ReturnHash==null)throw new InvalidOperationException("Место уже отключено.");
+                Data.Direct[slot-1]=new IpSeat();
+                var member=Data.Members.Find(m=>m.Slot==slot);
+                if(exclude && member!=null)
+                {
+                    member.Ready=false;
+                    Data.Version++;
+                }
+                StoreAccess();
+                online.Remove(slot);seen.Remove(slot);
+            }
+        }
+        internal void EndInternet()
+        {
+            lock(gate)
+            {
+                Seat(1);
+                Data.Format=ClosedFormat;
+                Data.Certificate=Data.Key=null;
+                for(int i=1;i<Capacity;i++)Data.Direct[i-1]=new IpSeat();
+                StoreAccess();
+                online.Clear();seen.Clear();
+            }
+        }
+        internal static void CopyBackup(string source,string destination)
+        {
+            // Never put an unmodified backup with live credentials in the selectable slot list.
+            using(var original=Load(source))
+            {
+                if(!original.Direct){File.Copy(source,destination);return;}
+                if(original.Closed)throw new InvalidOperationException("Эта партия окончательно закрыта.");
+                var data=original.Data;
+                data.Id=Wire.NewId();
+                data.Key=Wire.Token();
+                data.Certificate=null;
+                foreach(var m in data.Members)m.Ready=false;
+                for(int i=1;i<data.Capacity;i++)data.Direct[i-1]=new IpSeat();
+                if(File.Exists(destination))throw new IOException("Слот уже существует.");
+                Saves.Write(original.game,destination);
+            }
+        }
+
         internal IpTicket Issue(int slot,string pin)
         {
             lock(gate)
@@ -91,7 +150,7 @@ namespace HockeyOffice
             {
                 result="denied";
                 var f=proof.Split('|');
-                if(!Direct || lease==null || fault || f.Length!=5 || f[0]!=Data.Id ||
+                if(!Direct || Closed || lease==null || fault || f.Length!=5 || f[0]!=Data.Id ||
                     !IpTicket.SlotValid(f[1]) || !IpTicket.TokenValid(f[3]))return null;
                 int slot=f[1][0]-'0';
                 if(slot>=Capacity)return null;
@@ -150,6 +209,7 @@ namespace HockeyOffice
             return string.Join("|",Room,Slot.ToString(),Returning?"R":"I",Secret,next==null?"":next.Secret);
         }
         internal string Label { get { return "Партия "+Room.Substring(0,8)+"  ·  место "+Slot; } }
+        internal string LocalFile;
     }
 
     // One protected, distinct record per exchange. A failed attempt can never
@@ -168,6 +228,10 @@ namespace HockeyOffice
             { f.Write(data,0,data.Length);f.Flush(true); }
             return path;
         }
+        internal static void Forget(IpTicket key)
+        {
+            if(key.LocalFile!=null)File.Delete(key.LocalFile);
+        }
         internal static IpTicket[] Load()
         {
             var list=new List<IpTicket>();
@@ -178,7 +242,9 @@ namespace HockeyOffice
                     {
                         if(file.Length>4096)continue;
                         var bytes=ProtectedData.Unprotect(File.ReadAllBytes(file.FullName),Scope,DataProtectionScope.CurrentUser);
-                        list.Add(IpTicket.Parse(Encoding.UTF8.GetString(bytes),true));
+                        var ticket=IpTicket.Parse(Encoding.UTF8.GetString(bytes),true);
+                        ticket.LocalFile=file.FullName;
+                        list.Add(ticket);
                     }
                     catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is CryptographicException) {}
                 }

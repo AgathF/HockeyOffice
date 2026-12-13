@@ -171,7 +171,7 @@ namespace HockeyOffice
             if(!File.Exists(src))throw new IOException("Резервная копия появится после следующего сохранения.");
             if(MessageBox.Show(this,"Откроется предыдущий ход под новым именем. Исходная партия сохранится. Для сети остановите старого хоста. Продолжить?",
                 "Восстановление",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
-            string dest=Fresh("Backup"); File.Copy(src,dest);
+            string dest=Fresh("Backup"); Session.CopyBackup(src,dest);
             using(var s=Session.Load(dest)) { if(s.Lan) ResumeNetwork(s); else PlayLocal(s); }
         }
         void Resume()

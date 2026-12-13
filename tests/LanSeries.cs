@@ -39,9 +39,11 @@ internal static class LanSeries
         {
             var args=config.Split('|');
             string save=args[0];
-            var owner=new Registration { Name="Owner",Club=2,Pin="TEST-G2" };
-            using(var s=File.Exists(save)?Session.Load(save):Session.Create(save,int.Parse(args[1]),true,new[]{owner},42191))
-            using(var h=new LanHost(s,args[2]=="pipe"?null:IPAddress.Parse(args[2]),int.Parse(args[3])))
+            bool ip=args.Length>4 && args[4]=="IP";
+            bool resumed=File.Exists(save);
+            var owner=new Registration { Name="Owner",Club=args.Length>5?1:2,Pin="TEST-G2" };
+            using(var s=resumed?Session.Load(save):Session.Create(save,int.Parse(args[1]),true,new[]{owner},42191,ip))
+            using(var h=new LanHost(s,args[2]=="pipe"?null:IPAddress.Parse(args[2]),int.Parse(args[3]),ip))
             {
                 var a=s.Enter(0,owner.Pin);
                 if(s.Model.Day==0)
@@ -50,11 +52,24 @@ internal static class LanSeries
                     sample.Profile31.Map="3120??";
                     sample.Profile31.Shoots="R";
                 }
-                Say(Json(h.Invites));
+                if(ip)
+                {
+                    string location=h.Endpoint==null ? "pc:"+s.Model.Room.Id : h.Endpoint.ToString();
+                    Say(Json(Enumerable.Range(1,s.Capacity-1).Select(slot=>"IP|"+location+"|"+
+                        (resumed?s.Model.Room.Id+"|"+h.Fingerprint:h.Issue(slot).Encode())).ToArray()));
+                }
+                else Say(Json(h.Invites));
                 for(;;)
                 {
                     var input=Receive();
                     if(input=="quit")break;
+                    if(input=="trade")
+                    {
+                        var c=s.Model;
+                        var player=c.Players.Single(p=>p.Id=="nedop");
+                        Say(player.Team+"|"+c.Cash[1]+"|"+s.Model.Room.Transfers.Count(t=>t.Player=="nedop"));
+                        continue;
+                    }
                     if(input=="inspect")
                     {
                         CoopChecks.Inspect(s.Model);
@@ -73,7 +88,7 @@ internal static class LanSeries
         }
         else
         {
-            using(var client=new LanPeer(config))
+            using(var client=Client(config))
             {
                 Say("boot");
                 for(;;)
@@ -94,17 +109,27 @@ internal static class LanSeries
         }
     }
 
+    static LanPeer Client(string config)
+    {
+        if(!config.StartsWith("IP|"))return new LanPeer(config);
+        var parts=config.Split(new[]{'|'},3);
+        var endpoint=parts[1].Split(':');
+        var ticket=parts[2]=="saved" ? GuestKeys.Load().Single() : IpTicket.Parse(parts[2]);
+        return endpoint[0]=="pc"?new LanPeer(null,0,ticket):
+            new LanPeer(IPAddress.Loopback,int.Parse(endpoint[1]),ticket);
+    }
+
     sealed class Node : IDisposable
     {
         readonly Process p;
         internal string Reply,Raw;
         internal int Id { get {return p.Id;} }
-        internal Node(string role,string config)
+        internal Node(string role,string config,string profile=null)
         {
             var psi=new ProcessStartInfo(typeof(LanSeries).Assembly.Location,role) {
                 UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true
             };
-            var dir=Directory.CreateDirectory(Path.Combine(root,Wire.NewId())).FullName;
+            var dir=Directory.CreateDirectory(profile??Path.Combine(root,Wire.NewId())).FullName;
             foreach(string k in new[]{"HOCKEY_HOME","TEMP","TMP"})psi.EnvironmentVariables[k]=dir;
             p=Process.Start(psi);
             try{Reply=Send(config);}catch{Dispose();throw;}
@@ -124,7 +149,9 @@ internal static class LanSeries
             Raw=Send(Json(q));
             Check(!Raw.StartsWith("offline:"),Raw.StartsWith("offline:")?Raw:"unexpected disconnect");
             string[] forbidden={"Ceiling","BargainingSeed","AudienceSeed","Private","Credential","Certificate","AgentOffers",
-                "Locker","Invitations","Receipts","Reports","FinalTerms","Attributes","OpeningCommercial","PracticePlan","TrustOwner","Trackers","PositionFrames","Profile31","Scan31","PositionSource","PriorMask","Original","Evidence","OpeningHash31","Sources","Estimates"};
+                "Locker","Invitations","Receipts","Reports","FinalTerms","Attributes","OpeningCommercial","PracticePlan","TrustOwner","Trackers","PositionFrames","Profile31","Scan31","PositionSource","PriorMask","Original","Evidence","OpeningHash31","Sources","Estimates","ReturnHash","InviteHash","Secret","Direct","ExpiresUtc","Career"};
+            // Only the four-part public match identifier may be called Key.
+            Check(!System.Text.RegularExpressions.Regex.IsMatch(Raw,"\"Key\":(?!\"[0-9]+-[0-9]+-[0-9]+-[0-9]+\")"),"non-match key");
             foreach(string name in forbidden)Check(!Raw.Contains("\""+name+"\":"),"leaked "+name);
             return Wire.Json().Deserialize<Response>(Raw);
         }
@@ -140,6 +167,7 @@ internal static class LanSeries
         }
     }
     static string root,mode;
+    static bool direct;
     static Node[] nodes;
     static Overview[] views;
     static int checks;
@@ -202,11 +230,11 @@ internal static class LanSeries
         nodes=new Node[n];views=new Overview[n];
         try
         {
-            nodes[0]=new Node("host",path+"|"+n+"|"+mode+"|0");
+            nodes[0]=new Node("host",path+"|"+n+"|"+mode+"|0"+(direct?"|IP":""));
             var codes=Wire.Json().Deserialize<string[]>(nodes[0].Reply);
             if(mode=="pipe")Check(codes.All(x=>x.Split('|')[1].StartsWith("pc:")),"expected pipe endpoint");
             else Check(codes.All(x=>x.Split('|')[1].StartsWith("127.0.0.1:")),"expected TCP endpoint");
-            Console.WriteLine("START "+mode+" TLS 1.2 host="+nodes[0].Id+" guests="+(n-1));
+            Console.WriteLine("START "+(direct?"G21 ":"G2 ")+mode+" target TLS 1.2 host="+nodes[0].Id+" guests="+(n-1));
             Sync("open");
             for(int i=1;i<n;i++)
             {
@@ -336,8 +364,14 @@ internal static class LanSeries
             for(int i=1;i<n;i++)
                 Check(nodes[i].Send(Json(new Query{Kind="sync"})).StartsWith("offline:"),"host loss not detected");
             string port=mode=="pipe"?"0":codes[0].Split('|')[1].Split(':')[1];
-            nodes[0]=new Node("host",path+"|"+n+"|"+mode+"|"+port);
-            Check(codes.SequenceEqual(Wire.Json().Deserialize<string[]>(nodes[0].Reply)),"invitation continuity");
+            nodes[0]=new Node("host",path+"|"+n+"|"+mode+"|"+port+(direct?"|IP":""));
+            var restored=Wire.Json().Deserialize<string[]>(nodes[0].Reply);
+            if(direct)
+            {
+                Check(codes.Select(c=>c.Split('|')).Select(f=>"IP|"+f[1]+"|"+f[3]+"|"+f[5])
+                    .SequenceEqual(restored),"G21 endpoint, room and pin continuity");
+            }
+            else Check(codes.SequenceEqual(restored),"invitation continuity");
             Sync("restart");
             Check(nodes[1].Call(new Query{ Kind="card",Target=subject.Id }).Card.Hand=="R" &&
                 nodes[0].Call(new Query{ Kind="card",Target=subject.Id }).Card.Hand=="?","rejoined projection");
@@ -351,6 +385,81 @@ internal static class LanSeries
         }
         finally { foreach(var proc in nodes.Reverse())if(proc!=null)proc.Dispose(); }
     }
+    static void GuestRestart()
+    {
+        string save=Path.Combine(root,"three.hcoop"),profile=Path.Combine(root,"returning");
+        using(var host=new Node("host",save+"|3|"+mode+"|0|IP"))
+        {
+            var codes=Wire.Json().Deserialize<string[]>(host.Reply);
+            using(var first=new Node("guest",codes[0],profile))
+            {
+                Check(first.Call(new Query {Kind="join",Name="First",Club=1}).View.Club==1,"first registration");
+                first.Crash();
+            }
+            // No invitation or plaintext return secret passes to the new process.
+            using(var resumed=new Node("guest","IP|"+codes[0].Split('|')[1]+"|saved",profile))
+            using(var second=new Node("guest",codes[1]))
+            {
+                Check(resumed.Call(new Query {Kind="sync"}).View.Club==1,"guest profile after restart");
+                Check(second.Call(new Query {Kind="join",Name="Second",Club=3}).View.Club==3,"third manager");
+                string digest=null;
+                foreach(var n in new[]{host,resumed,second})
+                {
+                    var q=n.Call(new Query {Kind="sync"});
+                    Check(q.View.League.Day==0,"early advance");
+                    var ready=Order.Make(q.View,"ready");
+                    Check(n.Call(Command(ready)).Result.Ok,"ready with three");
+                    Check(n.Call(Command(ready)).Result.Repeat,"replayed ready with three");
+                }
+                foreach(var n in new[]{host,resumed,second})
+                {
+                    var view=n.Call(new Query {Kind="sync"}).View;
+                    Check(view.League.Day==1 && view.League.Seats.All(seat=>!seat.Ready),"three managers day");
+                    string next=Public(view);
+                    Check(digest==null || digest==next,"three managers diverged");
+                    digest=next;
+                }
+            }
+        }
+        Console.WriteLine("PASS G21 three managers, new guest process via protected profile only, all ready twice, one day, public equality");
+    }
+
+    static void Trade()
+    {
+        string path=Path.Combine(root,"trade.hcoop");
+        using(var host=new Node("host",path+"|2|"+mode+"|0|IP|trade"))
+        using(var guest=new Node("guest",Wire.Json().Deserialize<string[]>(host.Reply).Single()))
+        {
+            var seller=guest.Call(new Query{Kind="join",Name="Seller",Club=0}).View;
+            var buyer=host.Call(new Query{Kind="sync"}).View;
+            var proposal=Order.Make(buyer,"offer","nedop");
+            proposal.Seller=0;proposal.Amount=85;proposal.Years=2;proposal.Role=2;proposal.Fee=12;
+            Check(host.Call(Command(proposal)).Result.Ok,"bilateral offer");
+            seller=guest.Call(new Query{Kind="sync"}).View;
+            var accept=Order.Make(seller,"accept",seller.Offers.Single().Id);
+            Check(seller.Offers.Single().Salary==0,"seller cannot see private terms");
+            string before=host.Send("trade");
+            guest.Send("drop");
+            Check(before==host.Send("trade") && before.StartsWith("0|") && before.EndsWith("|0"),"before consent");
+            guest.Call(new Query{Kind="sync"});
+            guest.Send("lose:"+Json(Command(accept)));
+            string now=null;
+            for(int i=0;i<100;i++)
+            {
+                now=host.Send("trade");
+                if(now!=before)break;
+                Thread.Sleep(50);
+            }
+            Check(now.StartsWith("1|") && now.EndsWith("|1") &&
+                int.Parse(before.Split('|')[1])-int.Parse(now.Split('|')[1])==12,"charge and one transfer");
+            var repeat=guest.Call(Command(accept));
+            Check(repeat.Result.Ok && repeat.Result.Repeat && host.Send("trade")==now,"accepted exactly once");
+            var latest=host.Call(new Query{Kind="sync"});
+            Check(Public(repeat.View)==Public(latest.View),"public state after trade");
+            Console.WriteLine("PASS G21 bilateral sale, guest drop before consent + lost ACK, replay, one transfer and one charge, public state agrees");
+        }
+    }
+
     public static int Main(string[] args)
     {
         bool child=args.Length>0 && (args[0]=="host" || args[0]=="guest");
@@ -359,12 +468,15 @@ internal static class LanSeries
             if(child){ Child(args[0]);return 0; }
             root=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"g2-"+Wire.NewId())).FullName;
             mode=args.Length==0 || args[0]=="tcp"?"127.0.0.1":args[0];
+            if(mode!="pipe" && mode!="127.0.0.1")throw new ArgumentException("Local tests only");
+            direct=args.Length>2 && args[2]=="ip";
             string output=args.Length>1?args[1]:"lan-check.csv";
             using(csv=new StreamWriter(output,false,Encoding.UTF8))
             {
                 csv.WriteLine("transport;participants;operation;seat;pid;day;version;public_sha256;offers;mail;events;bytes");
                 Run(2);Run(4);
             }
+            if(direct){Trade();GuestRestart();}
             Console.WriteLine("PASS "+checks+" public state / privacy checks, 2 and 4 processes");
             return 0;
         }
