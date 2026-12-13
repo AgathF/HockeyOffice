@@ -220,7 +220,7 @@ namespace HockeyOffice
                 a.Against += g.Score[rival] - (g.Shootout && g.Score[rival] > g.Score[side] ? 1 : 0);
                 a.Regulation += (g.Regulation ?? g.Score)[side];
                 a.RegAgainst += (g.Regulation ?? g.Score)[rival];
-                a.Shots += g.Squad.Where(p => p.Side == side && !p.Goalie).Sum(p => p.Shots);
+                a.Shots += g.TeamShotsG1(side);
                 a.Chances += g.Chances41(side);
                 a.ChancesAgainst += g.Chances41(rival);
                 a.GoalsPP += g.PowerGoals[side];

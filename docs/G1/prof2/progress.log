@@ -1,0 +1,71 @@
+﻿seasons=5 seed=42191 club=0 depth=True runtime=4.0.30319.42000 x64=True os=Microsoft Windows NT 6.2.9200.0
+START 2026 2026-12-12T21:02:47.3901913Z
+2026 +30 days   0.7 s   KHL 0
+2026 +60 days   3.6 s   KHL 108
+2026 +90 days   6.1 s   KHL 227
+2026 +120 days   8.2 s   KHL 341
+2026 +150 days   9.9 s   KHL 436
+2026 +180 days   11.9 s   KHL 548
+2026 +210 days   13.8 s   KHL 661
+2026 +240 days   15.8 s   KHL 780
+2026 +270 days   16.5 s   KHL 817
+2026 +300 days   16.8 s   KHL 825
+2026 +330 days   19.2 s   KHL 825
+2026 +360 days   21.2 s   KHL 825
+2026 complete   748 REG, 77 PO   31277726 bytes   21.5 s
+START 2027 2026-12-12T21:03:08.8476856Z
+2027 +30 days   1.9 s   KHL 0
+2027 +60 days   4.7 s   KHL 108
+2027 +90 days   7.5 s   KHL 227
+2027 +120 days   10.7 s   KHL 341
+2027 +150 days   13.4 s   KHL 436
+2027 +180 days   16.0 s   KHL 548
+2027 +210 days   18.5 s   KHL 661
+2027 +240 days   21.4 s   KHL 772
+2027 +270 days   23.3 s   KHL 821
+2027 +300 days   24.9 s   KHL 835
+2027 +330 days   29.0 s   KHL 835
+2027 +360 days   31.4 s   KHL 835
+2027 complete   748 REG, 87 PO   62466405 bytes   32.2 s
+START 2028 2026-12-12T21:03:41.0579746Z
+2028 +30 days   2.4 s   KHL 0
+2028 +60 days   7.4 s   KHL 108
+2028 +90 days   14.0 s   KHL 227
+2028 +120 days   20.0 s   KHL 341
+2028 +150 days   25.5 s   KHL 436
+2028 +180 days   31.6 s   KHL 548
+2028 +210 days   38.3 s   KHL 661
+2028 +240 days   43.8 s   KHL 780
+2028 +270 days   48.2 s   KHL 818
+2028 +300 days   52.9 s   KHL 824
+2028 +330 days   59.7 s   KHL 824
+2028 +360 days   65.9 s   KHL 824
+2028 complete   748 REG, 76 PO   93223076 bytes   67.7 s
+START 2029 2026-12-12T21:04:48.7773259Z
+2029 +30 days   6.3 s   KHL 0
+2029 +60 days   15.7 s   KHL 108
+2029 +90 days   28.9 s   KHL 227
+2029 +120 days   39.0 s   KHL 341
+2029 +150 days   49.2 s   KHL 436
+2029 +180 days   60.6 s   KHL 548
+2029 +210 days   67.0 s   KHL 661
+2029 +240 days   73.3 s   KHL 780
+2029 +270 days   79.0 s   KHL 826
+2029 +300 days   86.3 s   KHL 834
+2029 +330 days   94.0 s   KHL 834
+2029 +360 days   101.6 s   KHL 834
+2029 complete   748 REG, 86 PO   124426754 bytes   103.9 s
+START 2030 2026-12-12T21:06:32.7175437Z
+2030 +30 days   6.8 s   KHL 0
+2030 +60 days   20.4 s   KHL 108
+2030 +90 days   30.1 s   KHL 227
+2030 +120 days   39.6 s   KHL 341
+2030 +150 days   49.3 s   KHL 436
+2030 +180 days   62.1 s   KHL 548
+2030 +210 days   73.6 s   KHL 661
+2030 +240 days   85.2 s   KHL 780
+2030 +270 days   96.9 s   KHL 820
+2030 +300 days   106.4 s   KHL 829
+2030 +330 days   118.2 s   KHL 829
+2030 +360 days   128.7 s   KHL 829
+2030 complete   748 REG, 81 PO   155403262 bytes   131.8 s

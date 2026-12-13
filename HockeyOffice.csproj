@@ -9,6 +9,8 @@
     <EnableDefaultItems>false</EnableDefaultItems>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Prefer32Bit>false</Prefer32Bit>
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+    <Deterministic>true</Deterministic>
     <DebugType>none</DebugType>
     <NoWarn>$(NoWarn);0219;0162;0649;0414;0618</NoWarn>
   </PropertyGroup>
@@ -31,6 +33,11 @@
     <Compile Include="*.cs;HockeyOffice/*.cs"/>
     <Compile Include="tests/*.cs" Condition="'$(Study)' != ''"/>
     <EmbeddedResource Include="*.csv" LogicalName="%(Filename)%(Extension)" />
-    <Content Include="*.csv;*.json;*.md;Sound/**/*;AwardArt/**/*;Portraits/**/*;changes/**/*;docs/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The standalone compiler and ZIP builder use this same list. Keep patterns relative. -->
+    <GameFiles Include="*.csv;KHL_2026-08-01_research.json;README.md;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
+    <GameFiles Include="CoachReview.md" Condition="Exists('CoachReview.md')"/>
+    <GameFiles Include="Sound/click.mp3;Sound/close.mp3;Sound/goal.mp3;Sound/shot.mp3;Sound/sign.mp3;Sound/whistle.mp3"/>
+    <GameFiles Include="AwardArt/*.jpg;Portraits/*.jpg;changes/*.md;docs/Balance-0.39.md;docs/Balance-0.40.md;docs/Calibration41.md;docs/Economy-0.30.md;docs/History.md;docs/Office-0.32.md;docs/Season-0.31.md;docs/Validation-0.29.md;docs/Validation.md;docs/*.csv;docs/*.html;docs/*.txt"/>
+    <Content Include="@(GameFiles)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>

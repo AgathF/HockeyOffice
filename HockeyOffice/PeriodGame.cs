@@ -72,7 +72,14 @@ namespace HockeyOffice
 
 		public string DecidingShooter;
 
-		public List<PenaltyVisit> BoxVisits = new List<PenaltyVisit>();
+		// XmlSerializer writes fields before properties. Keep every member following
+		// the first deferred list in property order to retain the 0.41 wire layout.
+		private List<PenaltyVisit> boxVisits = new List<PenaltyVisit>();
+		public List<PenaltyVisit> BoxVisits
+		{
+			get { if (detailsParkedG1) RestoreDetailsG1(); return boxVisits; }
+			set { if (detailsParkedG1) RestoreDetailsG1(); boxVisits = value; }
+		}
 
 		private static readonly string[] Fouls = new string[32]
 		{
@@ -82,105 +89,120 @@ namespace HockeyOffice
 			"Захват маски • опасная стычка", "Удар ногой • опасный контакт"
 		};
 
-		public int Away = -1;
+		public int Away { get; set; } = -1;
 
-		public int Stage;
+		public int Stage { get; set; }
 
-		public bool Forfeit;
+		public bool Forfeit { get; set; }
 
-		public double TiedPace = 1.0;
+		public double TiedPace { get; set; } = 1.0;
 
-		public double[] ShotConversion = new double[2] { 1.0, 1.0 };
+		public double[] ShotConversion { get; set; } = new double[2] { 1.0, 1.0 };
 
-		public bool MedicalReview;
+		public bool MedicalReview { get; set; }
 
-		public int Day;
+		public int Day { get; set; }
 
-		public int Seed;
+		public int Seed { get; set; }
 
-		public int Home;
+		public int Home { get; set; }
 
-		public int Period;
+		public int Period { get; set; }
 
-		public int PenaltyEnd;
+		public int PenaltyEnd { get; set; }
 
-		public int BenchVersion;
+		public int BenchVersion { get; set; }
 
-		public double[] SpecialFactor = new double[2] { 1.0, 1.0 };
+		public double[] SpecialFactor { get; set; } = new double[2] { 1.0, 1.0 };
 
-		public int[] PowerSeconds = new int[2];
+		public int[] PowerSeconds { get; set; } = new int[2];
 
-		public string InBox;
+		public string InBox { get; set; }
 
-		public double[] Rates = new double[2];
+		public double[] Rates { get; set; } = new double[2];
 
-		public int[] Score = new int[2];
+		public int[] Score { get; set; } = new int[2];
 
-		public int[] PowerGoals = new int[2];
+		public int[] PowerGoals { get; set; } = new int[2];
 
-		public int[] ShortGoals = new int[2];
+		public int[] ShortGoals { get; set; } = new int[2];
 
-		public int[] Penalties = new int[2];
+		public int[] Penalties { get; set; } = new int[2];
 
-		public List<MatchPlayer> Squad = new List<MatchPlayer>();
+		private List<MatchPlayer> squad = new List<MatchPlayer>();
+		public List<MatchPlayer> Squad
+		{
+			get { if (detailsParkedG1) RestoreDetailsG1(); return squad; }
+			set { if (detailsParkedG1) RestoreDetailsG1(); squad = value; }
+		}
 
-		public List<string> Events = new List<string>();
+		private List<string> events = new List<string>();
+		public List<string> Events
+		{
+			get { if (detailsParkedG1) RestoreDetailsG1(); return events; }
+			set { if (detailsParkedG1) RestoreDetailsG1(); events = value; }
+		}
 
-		public bool LiveModel;
+		public bool LiveModel { get; set; }
 
-		public int Elapsed;
+		public int Elapsed { get; set; }
 
-		public int Owner = -1;
+		public int Owner { get; set; } = -1;
 
-		public int[] BenchProfile = new int[2];
+		public int[] BenchProfile { get; set; } = new int[2];
 
-		public int[] Systems = new int[2];
+		public int[] Systems { get; set; } = new int[2];
 
-		public int[] PeriodStart = new int[2];
+		public int[] PeriodStart { get; set; } = new int[2];
 
-		public int[] ControlSeconds = new int[2];
+		public int[] ControlSeconds { get; set; } = new int[2];
 
-		public int[] PassAttempts = new int[2];
+		public int[] PassAttempts { get; set; } = new int[2];
 
-		public int[] CompletedPasses = new int[2];
+		public int[] CompletedPasses { get; set; } = new int[2];
 
-		public int LooseSeconds;
+		public int LooseSeconds { get; set; }
 
-		public string Carrier;
+		public string Carrier { get; set; }
 
-		public string LastPass;
+		public string LastPass { get; set; }
 
-		public string SecondPass;
+		public string SecondPass { get; set; }
 
-		public string[] HomeIceIds = new string[0];
+		public string[] HomeIceIds { get; set; } = new string[0];
 
-		public string[] AwayIceIds = new string[0];
+		public string[] AwayIceIds { get; set; } = new string[0];
 
-		public string[] HomeIce = new string[0];
+		public string[] HomeIce { get; set; } = new string[0];
 
-		public string[] AwayIce = new string[0];
+		public string[] AwayIce { get; set; } = new string[0];
 
-		public bool TrackLocations;
+		public bool TrackLocations { get; set; }
 
-		public bool UseShotMatchups;
+		public bool UseShotMatchups { get; set; }
 
-		public double[] FinishingReference = new double[2] { 78.0, 78.0 };
+		public double[] FinishingReference { get; set; } = new double[2] { 78.0, 78.0 };
 
-		public List<LocatedShot> ShotLog = new List<LocatedShot>();
+		private List<LocatedShot> shotLog = new List<LocatedShot>();
+		public List<LocatedShot> ShotLog
+		{
+			get { if (detailsParkedG1) RestoreDetailsG1(); return shotLog; }
+			set { if (detailsParkedG1) RestoreDetailsG1(); shotLog = value; }
+		}
 
 		private static readonly string[] Zones = new string[4] { "синяя линия", "фланг", "слот", "пятак" };
 
 		private static readonly double[] Danger = new double[4] { 0.48, 0.72, 1.3, 1.72 };
 
-		public bool Spatial;
+		public bool Spatial { get; set; }
 
-		public bool PressureMovement;
+		public bool PressureMovement { get; set; }
 
-		public string PressuredRecovery;
+		public string PressuredRecovery { get; set; }
 
-		public double PuckX = 30.0;
+		public double PuckX { get; set; } = 30.0;
 
-		public double PuckY = 14.0;
+		public double PuckY { get; set; } = 14.0;
 
 		private MatchPlayer passFrom;
 
@@ -206,9 +228,9 @@ namespace HockeyOffice
 
 		private int parkedFrameCount;
 
-		public bool UnitMovement;
+		public bool UnitMovement { get; set; }
 
-		public bool ReadPressure;
+		public bool ReadPressure { get; set; }
 
 		private static readonly double[,] Power131 = new double[5, 2]
 		{

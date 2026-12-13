@@ -149,7 +149,7 @@ namespace HockeyOffice
                 output.Dispose();
             }
 
-            private sealed class PartStream : Stream
+            internal sealed class PartStream : Stream
             {
                 private readonly SlotWriter owner;
                 private readonly byte[] name;
@@ -212,7 +212,13 @@ namespace HockeyOffice
                 {
                     payload.Write(data, index, count);
                     length = checked(length + (uint)count);
-                    uint c = checksum;
+                    checksum = Update(checksum, data, index, count);
+                }
+
+                internal uint Checksum { get { return ~checksum; } }
+
+                internal static uint Update(uint c, byte[] data, int index, int count)
+                {
                     int end = index + count;
                     var t = crc;
                     while (index <= end - 4)
@@ -222,7 +228,7 @@ namespace HockeyOffice
                         index += 4;
                     }
                     while (index < end) c = (c >> 8) ^ t[(data[index++] ^ c) & 255];
-                    checksum = c;
+                    return c;
                 }
 
                 protected override void Dispose(bool disposing)
@@ -271,6 +277,7 @@ namespace HockeyOffice
                 using (var xml = Writer(data)) Codec.Main.Serialize(xml, c);
                 // Each signed game is already compressed. Copying it as bytes avoids
                 // expanding it to base64 and compressing it again on every autosave.
+                uint sheetsCrc;
                 using (var data = zip.Add(MatchesName, false))
                 using (var output = new BinaryWriter(data))
                 {
@@ -283,7 +290,10 @@ namespace HockeyOffice
                         output.Write(sheet.Length);
                         output.Write(sheet);
                     }
+                    var part = data as SlotWriter.PartStream;
+                    sheetsCrc = part == null ? SheetsCrcG1(c) : part.Checksum;
                 }
+                WriteIndexG1(c, zip, sheetsCrc);
             }
         }
 
@@ -317,6 +327,7 @@ namespace HockeyOffice
                     }
                     if (left != 0 || data.ReadByte() != -1) throw new InvalidDataException(Broken);
                 }
+                ReadIndexG1(c, zip);
                 return c;
             }
         }

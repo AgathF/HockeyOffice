@@ -1,0 +1,18 @@
+EXE HockeyOffice, Version=0.41.1.0, Culture=neutral, PublicKeyToken=null
+Creating isolated Office
+Showing
+Fresh advance
+Advanced
+Fresh close
+Fresh closed
+Creating isolated Office
+Showing
+office-100 Клубный офис 0.41.1 · СКА · сезон 2031/32 1056x729
+office-125 Клубный офис 0.41.1 · СКА · сезон 2031/32 1296x839
+History first open 87 ms
+history Данил Аймурзин · история и статистика 926x519
+Deferred after opening player history 4141/4147
+Diagnostic System.Exception: unexpected expansion
+   в SmokeWindowsG1.Main(String[] args)
+System.Exception: unexpected expansion
+   в SmokeWindowsG1.Main(String[] args)

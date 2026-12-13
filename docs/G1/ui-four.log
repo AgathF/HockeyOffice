@@ -1,0 +1,10 @@
+EXE HockeyOffice, Version=0.41.1.0, Culture=neutral, PublicKeyToken=null
+Creating isolated Office
+Showing
+Fresh advance
+Advanced
+Fresh close
+Fresh closed
+Creating isolated Office
+Diagnostic System.OverflowException: Ошибка переполнения.
+   в System.Drawing.StringFormat.SetMeasurableCharacterRanges(CharacterRange[] ranges)

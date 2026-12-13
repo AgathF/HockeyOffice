@@ -1,0 +1,29 @@
+﻿seasons=2 seed=31013 club=1 depth=False runtime=4.0.30319.42000 x64=True os=Microsoft Windows NT 6.2.9200.0
+START 2026 2026-12-12T21:11:14.2674907Z
+2026 +30 days   0.5 s   KHL 0
+2026 +60 days   2.2 s   KHL 108
+2026 +90 days   3.7 s   KHL 227
+2026 +120 days   5.2 s   KHL 341
+2026 +150 days   6.4 s   KHL 436
+2026 +180 days   7.7 s   KHL 548
+2026 +210 days   9.1 s   KHL 661
+2026 +240 days   10.4 s   KHL 780
+2026 +270 days   11.0 s   KHL 819
+2026 +300 days   11.2 s   KHL 828
+2026 +330 days   12.8 s   KHL 828
+2026 +360 days   14.8 s   KHL 828
+2026 complete   748 REG, 80 PO   31390762 bytes   15.0 s
+START 2027 2026-12-12T21:11:29.2734376Z
+2027 +30 days   1.9 s   KHL 0
+2027 +60 days   4.7 s   KHL 108
+2027 +90 days   7.7 s   KHL 227
+2027 +120 days   11.2 s   KHL 341
+2027 +150 days   13.9 s   KHL 436
+2027 +180 days   16.6 s   KHL 548
+2027 +210 days   19.4 s   KHL 661
+2027 +240 days   22.5 s   KHL 772
+2027 +270 days   24.7 s   KHL 821
+2027 +300 days   26.5 s   KHL 830
+2027 +330 days   29.7 s   KHL 830
+2027 +360 days   32.0 s   KHL 830
+2027 complete   748 REG, 82 PO   62223663 bytes   32.8 s

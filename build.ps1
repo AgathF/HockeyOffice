@@ -1,28 +1,128 @@
 [CmdletBinding()]
-param([switch]$Test, [switch]$Package, [int]$Seasons = 0, [int]$Seed = 42191)
+param(
+    [switch]$Test,
+    [switch]$Package,
+    [ValidateRange(0, 1000)][int]$Seasons = 0,
+    [int]$Seed = 42191,
+    [ValidatePattern('^[a-zA-Z_][\w.]*$')][string]$Study,
+    [ValidateSet('Auto','Roslyn','Sdk')][string]$Toolchain = 'Auto',
+    [string]$CompilerPath
+)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
-function Invoke-HockeyBuild {
-    param([string]$Study = '')
-    $out = if ($Study) { 'artifacts/tests' } else { 'artifacts/windows' }
-    $buildArgs = @('build','HockeyOffice.csproj','-c','Release','-o',$out)
-    if ($Study) { $buildArgs += "-p:Study=$Study" }
-    & dotnet @buildArgs
-    if ($LASTEXITCODE -ne 0) { throw "Build failed $Study" }
+
+function Find-HockeyCompiler {
+    if ($CompilerPath) { return (Get-Item -LiteralPath $CompilerPath).FullName }
+    $locator = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (Test-Path -LiteralPath $locator) {
+        return (& $locator -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\Roslyn\csc.exe' | Select-Object -First 1)
+    }
 }
+
+function Invoke-HockeyBuild {
+    param([string]$Entry)
+    $out = if ($Entry) { 'artifacts/tests' } else { 'artifacts/windows' }
+    $target = if ($Entry) { 'Study.exe' } else { 'HockeyOffice.exe' }
+    $dir = [IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot $out)).FullName
+    if ($csc) {
+        $mode = if ($Entry) { 'exe' } else { 'winexe' }
+        $main = if ($Entry) { $Entry } else { 'HockeyOffice.Program' }
+        $flags = @('/nologo','/nostdlib+','/codepage:65001','/langversion:7.3','/optimize+','/deterministic+',
+            '/nowarn:0219,0162,0649,0414,0618','/win32manifest:app.manifest',"/target:$mode","/main:$main","/out:$dir\$target")
+        $names = @('mscorlib') + $project.Project.ItemGroup.Reference.Include
+        foreach ($name in $names) {
+            $dll = Join-Path $framework "$name.dll"
+            if (!(Test-Path -LiteralPath $dll)) { $dll = Join-Path $framework "WPF\$name.dll" }
+            $flags += "/reference:$dll"
+        }
+        foreach ($csv in Get-ChildItem -File -Path '*.csv') { $flags += "/resource:$($csv.FullName),$($csv.Name)" }
+        $flags += (Get-ChildItem -File -Path '*.cs','HockeyOffice/*.cs').FullName
+        if ($Entry) { $flags += (Get-ChildItem -File -Path 'tests/*.cs').FullName }
+        # The complete source list exceeds the Windows command line length.
+        $rsp = Join-Path $PSScriptRoot "artifacts/$target.rsp"
+        [IO.File]::WriteAllLines($rsp, [string[]]($flags | ForEach-Object { '"' + $_ + '"' }), [Text.Encoding]::UTF8)
+        & $csc /noconfig "@$rsp"
+        if ($LASTEXITCODE) { throw "Roslyn compilation failed: $main" }
+        foreach ($relative in $gameFiles) {
+            $destination = Join-Path $dir $relative
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
+            [IO.File]::Copy((Join-Path $PSScriptRoot $relative), $destination, $true)
+        }
+    } else {
+        # Switching the entry point between runs must also refresh Study.exe.
+        $buildArgs = @('build','HockeyOffice.csproj','-c','Release','--no-incremental','-o',$dir)
+        if ($Entry) { $buildArgs += "-p:Study=$Entry" }
+        & dotnet @buildArgs
+        if ($LASTEXITCODE) { throw "SDK compilation failed: $target $Entry" }
+    }
+    $product = (Get-Item -LiteralPath (Join-Path $dir $target)).VersionInfo
+    if ($product.FileVersion -ne "$version.0") { throw 'VERSION must match Build41.cs' }
+    Write-Host "$target $($product.ProductVersion) $Entry -> $dir"
+}
+
+function New-HockeyPackage {
+    # Never package everything in the output directory. It can contain old saves or music.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $dir = Join-Path $PSScriptRoot 'artifacts/windows'
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
+    $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
+    try {
+        $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
+        try {
+            $files = @('HockeyOffice.exe') + $gameFiles
+            if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $files += 'HockeyOffice.exe.config' }
+            foreach ($file in $files) {
+                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $dir $file), $file.Replace('\','/'))
+            }
+        } finally { $zip.Dispose() }
+        Move-Item -LiteralPath $temp -Destination $path -Force
+        Write-Host "Packed $path"
+    } finally {
+        if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp }
+    }
+}
+
 try {
-    Invoke-HockeyBuild
+    $project = [xml](Get-Content -LiteralPath 'HockeyOffice.csproj' -Raw -Encoding UTF8)
+    $version = (Get-Content -LiteralPath VERSION -Raw -Encoding UTF8).Trim()
+    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid VERSION.' }
+    $gameFiles = @(
+        foreach ($item in $project.Project.ItemGroup.GameFiles) {
+            foreach ($pattern in $item.Include.Split(';')) {
+                if ($item.Condition -and !(Test-Path -Path $pattern)) { continue }
+                foreach ($file in Get-ChildItem -File -Path $pattern) {
+                    $file.FullName.Substring($PSScriptRoot.Length + 1)
+                }
+            }
+        }
+    )
+    $csc = if ($Toolchain -ne 'Sdk') { Find-HockeyCompiler }
+    if ($csc) {
+        $framework = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8'
+        if (!(Test-Path -LiteralPath "$framework\mscorlib.dll")) {
+            $framework = [Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()
+            if (!(Test-Path -LiteralPath "$framework\WPF\PresentationCore.dll")) {
+                $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+            }
+        }
+        Write-Host "Roslyn: $csc | References: $framework"
+    } elseif ($Toolchain -eq 'Roslyn' -or !(Get-Command dotnet -ErrorAction SilentlyContinue)) {
+        throw 'Install Visual Studio Build Tools with Roslyn, pass -CompilerPath, or install .NET SDK and the .NET Framework 4.8 Developer Pack.'
+    }
+    if (!$Study -or $Test -or $Package) { Invoke-HockeyBuild }
     if ($Test) {
         Invoke-HockeyBuild 'Run'
-        & ./artifacts/tests/Study.exe Tests41 TestCoaches TestLines TestTables TestPlayoff TestYouth GuiVhl
-        if ($LASTEXITCODE -ne 0) {throw 'Regression tests failed'}
+        Push-Location 'artifacts/tests'
+        try {
+            & .\Study.exe Tests41 TestCoaches TestLines TestTables TestPlayoff TestYouth GuiVhl RegressionG1
+            if ($LASTEXITCODE) { throw 'Regression tests failed' }
+        } finally { Pop-Location }
     }
     if ($Seasons -gt 0) {
         Invoke-HockeyBuild 'Season41'
-        & ./artifacts/tests/Study.exe $Seasons $Seed 'artifacts/study'
-        if ($LASTEXITCODE -ne 0) {throw 'Season study failed'}
+        & .\artifacts\tests\Study.exe $Seasons $Seed 'artifacts/study'
+        if ($LASTEXITCODE) { throw 'Season study failed' }
     }
-    if ($Package) {
-        Compress-Archive -Path 'artifacts/windows/*' -DestinationPath 'artifacts/HockeyOffice-Windows-0.41.zip' -Force
-    }
+    if ($Study) { Invoke-HockeyBuild $Study }
+    if ($Package) { New-HockeyPackage }
 } finally { Pop-Location }

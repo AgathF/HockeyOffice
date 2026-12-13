@@ -1,0 +1,19 @@
+PASS docs/seasons.csv vs release5/seasons.csv    5 x 109 common non-timing non-size columns
+PASS docs/clubs.csv vs release5/clubs.csv    110 x 40 common non-timing non-size columns
+PASS baseA 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS newA 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS baseB 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS newB 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS baseC 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS newC 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS release5 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS trainBase 2 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS trainNew 2 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS decade 10 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS final10 10 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS iter1 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS iter2 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS prof0 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS prof2 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS profFinal 5 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences
+PASS verifyMeasure 1 seasons, zero forfeits, over-cap days, duplicate IDs and ledger differences

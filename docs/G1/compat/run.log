@@ -1,0 +1,89 @@
+Control samples and result logs: F:\KHL\G1-compat\final
+sample040.xml: day 54, 83 games, 60643 frames
+sample041.xml: day 54, 83 games, 60782 frames
+OK protocols=83 frames=60643 reopened=0,41,82
+OK 040 → day 55 stop, 3 fixtures, day 61 after continue, 111 games; locked, short, damaged, rollback
+OK protocols=83 frames=60782 reopened=0,41,82
+OK 041 → day 55 stop, 3 fixtures, day 61 after continue, 111 games; locked, short, damaged, rollback
+OK protocols=83 frames=60643 reopened=0,41,82
+OK 040 → day 55 stop, 3 fixtures, day 61 after continue, 111 games; locked, short, damaged, rollback
+OK protocols=83 frames=60782 reopened=0,41,82
+OK 041 → day 55 stop, 3 fixtures, day 61 after continue, 111 games; locked, short, damaged, rollback
+OK 040 SHA256 F3B090948F4B503FEEFDCA21DD903C7EF84A99B02DA35A68CCB2219F818F5C53
+OK 041 SHA256 823E94DEB30D8B3078A1B38528F6938369C9E3A93DF0615B6A9C3EB1B8DEB432
+OK 0.41 reader after G1 (040 → day 62)
+OK 0.41 reader after G1 (041 → day 62)
+Read and upgrade 83 old sheets in 866 ms
+Save in 106 ms
+Before 9348131 after 3517009 saving 62,4%
+Read new in 286 ms
+OK - 83 complete games and 60643 frames, 2910864 raw replay bytes
+Old menu 10 reads 465,9218 ms
+New menu 200 reads 27,7248 ms
+New menu on old files 10 reads 62,7185 ms
+OK - backup, preview, atomic write, invalid and truncated data
+OK. Roster protection and depth.
+players 561, farm 635, independent 264, previous 875, legacy 0
+MANUAL Дмитрий Ивченко переходит в резерв · Омские Крылья. Вызвать его можно в разделе «ВХЛ и резерв».
+2026 R 870 playoff 85 clubGoals 4610 skaterGoals 4610 goalieGA 4610 totals 1109
+players 561, farm 636, independent 264, previous 875, legacy 0
+players 573, farm 692, independent 289, previous 863, legacy 0
+Youth=986, outside=29, fill=0, junior=29, VHL=981
+Range 26-35 goalies=2
+2027 R 870 playoff 84 clubGoals 4551 skaterGoals 4551 goalieGA 4551 totals 2263
+players 592, farm 742, independent 295, previous 837, legacy 0
+Youth=924, outside=216, fill=0, junior=184, VHL=1037
+Range 31-36 goalies=3
+2028 R 870 playoff 86 clubGoals 4661 skaterGoals 4661 goalieGA 4661 totals 3456
+players 622, farm 744, independent 297, previous 792, legacy 0
+Youth=918, outside=293, fill=0, junior=254, VHL=1041
+Range 31-35 goalies=2
+2029 R 870 playoff 93 clubGoals 4598 skaterGoals 4598 goalieGA 4598 totals 4662
+players 649, farm 747, independent 297, previous 754, legacy 0
+Youth=918, outside=236, fill=0, junior=209, VHL=1044
+Range 32-35 goalies=4
+2030 R 870 playoff 78 clubGoals 4402 skaterGoals 4402 goalieGA 4402 totals 5861
+players 713, farm 735, independent 297, previous 683, legacy 0
+Youth=918, outside=118, fill=0, junior=104, VHL=1032
+Range 30-34 goalies=3
+2031 R 870 playoff 87 clubGoals 4563 skaterGoals 4563 goalieGA 4563 totals 7025
+players 789, farm 726, independent 297, previous 595, legacy 0
+Youth=918, outside=141, fill=0, junior=97, VHL=1023
+Range 31-34 goalies=3
+2032 R 870 playoff 91 clubGoals 4677 skaterGoals 4677 goalieGA 4677 totals 8183
+players 855, farm 733, independent 297, previous 515, legacy 0
+Youth=918, outside=191, fill=0, junior=145, VHL=1030
+Range 31-34 goalies=3
+2033 R 870 playoff 84 clubGoals 4639 skaterGoals 4639 goalieGA 4639 totals 9357
+players 909, farm 728, independent 297, previous 451, legacy 0
+Youth=918, outside=179, fill=0, junior=132, VHL=1025
+Range 29-34 goalies=3
+2034 R 870 playoff 88 clubGoals 4652 skaterGoals 4652 goalieGA 4652 totals 10532
+players 953, farm 733, independent 297, previous 397, legacy 0
+Youth=918, outside=185, fill=0, junior=135, VHL=1030
+Range 29-34 goalies=3
+2035 R 870 playoff 87 clubGoals 4659 skaterGoals 4659 goalieGA 4659 totals 11708
+players 1014, farm 735, independent 297, previous 343, legacy 0
+Youth=918, outside=153, fill=0, junior=112, VHL=1032
+Range 29-34 goalies=3
+Save archive
+players 550, farm 654, independent 264, previous 870, legacy 2026
+2026 R 870 playoff 92 clubGoals 4617 skaterGoals 4133 goalieGA 4455 totals 1160
+PASS
+Original five-season slot SHA256 F3BC0836EE8ADC7C7293DA988B40A1E3FB03108AF9800203F3A99035E2E761FD
+OK history of 5 seasons, 22 clubs; SHA256 F852CD63ABDA0189407EE742AC098C4CCE1BC2A910FC51FD0F8A308C0B958BB5
+OK replay 0;35;2;19;720;0A3ACC1BB258D5F224EDBB5FAA145D5B3BD233C5EF4DE01A8FEC8CD08067460E;215E3E792D05BB3460B8462EADBA42BE033D08AC4BA87DDD0E7CEBFB1D431464
+OK replay 2073;876;2;20;720;34600F2E935F0E4A3422A054944A8EB8533E5435F452F7F290A9D04F875C1F6A;44E3D968572137A3C177E13254AA994AED909C20CFBE94E3223D83D07A387FB8
+OK replay 4146;1750;2;19;720;F0CF1A19D7908313617DA48F5E9CADC4A83FB91DA264EFE7649881366757142B;66B1707A724E4100AFC7D12ED15E8F12377E0E8C9F5CD2E145BE3C93A9EC6631
+OK 4147 signed matches, 3031500 frames; SHA256 83CBC53E0D3D534B6FF8677ADEC5BF6B79FF086B0112CB70EEC241DFE71B39E3
+OK first matchday of season 6, day 1861, games 4153
+OK history of 5 seasons, 22 clubs; SHA256 F852CD63ABDA0189407EE742AC098C4CCE1BC2A910FC51FD0F8A308C0B958BB5
+OK replay 0;35;2;19;720;0A3ACC1BB258D5F224EDBB5FAA145D5B3BD233C5EF4DE01A8FEC8CD08067460E;215E3E792D05BB3460B8462EADBA42BE033D08AC4BA87DDD0E7CEBFB1D431464
+OK replay 2073;876;2;20;720;34600F2E935F0E4A3422A054944A8EB8533E5435F452F7F290A9D04F875C1F6A;44E3D968572137A3C177E13254AA994AED909C20CFBE94E3223D83D07A387FB8
+OK replay 4146;1750;2;19;720;F0CF1A19D7908313617DA48F5E9CADC4A83FB91DA264EFE7649881366757142B;66B1707A724E4100AFC7D12ED15E8F12377E0E8C9F5CD2E145BE3C93A9EC6631
+OK 4147 signed matches, 3031500 frames; SHA256 83CBC53E0D3D534B6FF8677ADEC5BF6B79FF086B0112CB70EEC241DFE71B39E3
+OK first matchday of season 6, day 1861, games 4153
+OK replays.csv SHA256 83CBC53E0D3D534B6FF8677ADEC5BF6B79FF086B0112CB70EEC241DFE71B39E3
+OK state.txt SHA256 17B1702C3375AED89B8712E9B952BF8EE93696B883B051E295293037AC2D6435
+OK original reader continued G1 career to day 1862, 4155 games
+PASS compatibility

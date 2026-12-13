@@ -1,0 +1,40 @@
+baseA -> newA
+PASS seasons 5 rows x 114 columns
+PASS clubs 110 rows x 42 columns
+PASS loads 5 rows x 5 columns
+PASS replays 15 rows x 12 columns
+PASS time reduction 91,55% Y5/Y1 0,871
+baseB -> newB
+PASS seasons 5 rows x 114 columns
+PASS clubs 110 rows x 42 columns
+PASS loads 5 rows x 5 columns
+PASS replays 15 rows x 12 columns
+PASS time reduction 88,63% Y5/Y1 1,026
+baseC -> newC
+PASS seasons 5 rows x 114 columns
+PASS clubs 110 rows x 42 columns
+PASS loads 5 rows x 5 columns
+PASS replays 15 rows x 12 columns
+PASS time reduction 85,96% Y5/Y1 1,197
+baseA -> release5
+PASS seasons 5 rows x 114 columns
+PASS clubs 110 rows x 42 columns
+PASS loads 5 rows x 5 columns
+PASS replays 15 rows x 12 columns
+PASS time reduction 87,73% Y5/Y1 1,302
+baseA -> iter1
+PASS seasons 5 rows x 114 columns
+PASS clubs 110 rows x 42 columns
+PASS loads 5 rows x 5 columns
+PASS replays 15 rows x 12 columns
+PASS time reduction 87,44% Y5/Y1 0,907
+trainBase -> trainNew
+PASS seasons 2 rows x 114 columns
+PASS clubs 44 rows x 42 columns
+PASS loads 2 rows x 5 columns
+PASS replays 6 rows x 12 columns
+decade -> final10
+PASS seasons 10 rows x 114 columns
+PASS clubs 220 rows x 42 columns
+PASS loads 10 rows x 5 columns
+PASS replays 30 rows x 12 columns

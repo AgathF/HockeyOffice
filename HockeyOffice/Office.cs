@@ -849,7 +849,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41 · " + SlotName(game);
+			Text = "Клубный офис 0.41.1 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1197,7 +1197,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41 · " + SlotName(game);
+					Text = "Клубный офис 0.41.1 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1522,7 +1522,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41";
+			Text = "Клубный офис · КХЛ 0.41.1";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -2133,7 +2133,7 @@ namespace HockeyOffice
 				ManualDay(this);
 				return;
 			}
-			if (game.Games.Any((PeriodGame m) => m.Day == game.Day))
+			if (game.MatchesOn(game.Day).Any())
 			{
 				OpenMatch();
 				return;
@@ -2195,7 +2195,7 @@ namespace HockeyOffice
 			};
 			button2.Click += delegate
 			{
-				if (game.Day == day && !game.Games.Any((PeriodGame m) => m.Day == day))
+				if (game.Day == day && !game.MatchesOn(day).Any())
 				{
 					Change(delegate
 					{
@@ -2209,7 +2209,7 @@ namespace HockeyOffice
 			};
 			ShowDesk(dialog, delegate
 			{
-				if (game.Day != day || game.Games.Any((PeriodGame m) => m.Day == day))
+				if (game.Day != day || game.MatchesOn(day).Any())
 				{
 					dialog.Close();
 				}
@@ -5766,20 +5766,34 @@ namespace HockeyOffice
 
 		private void PlaceLinkedText(Control parent, LinkLabel label, int x, int y, int w, int h)
 		{
-			Panel scroll = new Panel
+			var scroll = new FlowLayoutPanel
 			{
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
 				AutoScroll = true
 			};
 			Place(parent, scroll, x, y, w, h);
+			AttachLinkedBlock(scroll, label);
+			scroll.SizeChanged += delegate
+			{
+				foreach (LinkLabel part in scroll.Controls)
+					part.MaximumSize = LinkedBlockWidth(scroll);
+			};
+		}
+
+		private static Size LinkedBlockWidth(Control scroll)
+		{
+			return new Size(Math.Max(80, scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
+		}
+
+		private void AttachLinkedBlock(Control scroll, LinkLabel label)
+		{
 			label.AutoSize = true;
 			label.UseMnemonic = false;
 			label.LinkColor = blue;
-			label.MaximumSize = new Size(w - 20, 0);
+			label.Margin = Padding.Empty;
+			label.MaximumSize = LinkedBlockWidth(scroll);
 			scroll.Controls.Add(label);
-			scroll.SizeChanged += delegate
-			{
-				label.MaximumSize = new Size(Math.Max(80, scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
-			};
 			label.LinkClicked += delegate(object s, LinkLabelLinkClickedEventArgs e)
 			{
 				OpenEntity(label.FindForm(), e.Link.LinkData);
@@ -5800,10 +5814,9 @@ namespace HockeyOffice
 					value = value + "\r\nУчастник · " + player.Name;
 				}
 			}
-			label.Links.Clear();
-			label.Text = value;
 			if (game == null || !linkEntities)
 			{
+				RenderLinkedBlocks(label, value, new List<Tuple<int, int, object>>());
 				return;
 			}
 			string text = FoldName(value);
@@ -5905,16 +5918,60 @@ namespace HockeyOffice
 				}
 			}
 			int num7 = 0;
+			var links = new List<Tuple<int, int, object>>();
 			foreach (Tuple<int, int, object> item6 in from h in hits
 				orderby h.Item1, h.Item2 descending
 				select h)
 			{
 				if (item6.Item1 >= num7)
 				{
-					label.Links.Add(item6.Item1, item6.Item2, item6.Item3);
+					links.Add(item6);
 					num7 = item6.Item1 + item6.Item2;
 				}
 			}
+			RenderLinkedBlocks(label, value, links);
+		}
+
+		// GDI+ cannot measure more than 32 character ranges per LinkLabel.
+		// Long August news feeds can contain hundreds of links. Split between
+		// paragraphs where possible, keeping every character and target.
+		private void RenderLinkedBlocks(LinkLabel label, string value, List<Tuple<int, int, object>> links)
+		{
+			const int limit = 30;
+			var scroll = label.Parent;
+			scroll.SuspendLayout();
+			try
+			{
+				while (scroll.Controls.Count > 1)
+					scroll.Controls[scroll.Controls.Count - 1].Dispose();
+				int start = 0, index = 0;
+				do
+				{
+					int next = Math.Min(index + limit, links.Count);
+					int end = value.Length;
+					if (next < links.Count)
+					{
+						end = links[next].Item1;
+						int line = value.LastIndexOf('\n', end - 1, end - start);
+						if (line >= links[index].Item1)
+						{
+							end = line + 1;
+							while (next > index && links[next - 1].Item1 >= end) next--;
+						}
+					}
+					var part = start == 0 ? label : new LinkLabel();
+					if (part != label) AttachLinkedBlock(scroll, part);
+					part.Links.Clear();
+					part.Text = value.Substring(start, end - start);
+					while (index < next)
+					{
+						var link = links[index++];
+						part.Links.Add(link.Item1 - start, link.Item2, link.Item3);
+					}
+					start = end;
+				} while (start < value.Length);
+			}
+			finally { scroll.ResumeLayout(true); }
 		}
 
 		private void OpenEntity(Form owner, object target)
@@ -7133,8 +7190,7 @@ namespace HockeyOffice
 			}
 			var enumerable = from m in game.Games
 				where m.Period == 3 && !m.Forfeit
-				from sk in m.Squad
-				where sk.Played && sk.Id == p.Id
+				from sk in m.AppearancesG1(p.Id)
 				let date = Fixture.Start.AddDays(m.Day)
 				group sk by new
 				{
@@ -7218,14 +7274,14 @@ namespace HockeyOffice
 				ManualDay(this);
 				return;
 			}
-			PeriodGame existing = (test ? null : game.Games.FirstOrDefault((PeriodGame g) => g.Day == game.Day && (g.Stage == 0 || (g.Home == homeClub.SelectedIndex && g.Visitors == awayClub.SelectedIndex))));
-			if (!test && existing == null && game.MatchDays.Contains(game.Day) && !game.Games.Any((PeriodGame g) => g.Day == game.Day))
+			PeriodGame existing = (test ? null : game.MatchesOn(game.Day).FirstOrDefault(g => (g.Stage == 0 || (g.Home == homeClub.SelectedIndex && g.Visitors == awayClub.SelectedIndex))));
+			if (!test && existing == null && game.MatchDays.Contains(game.Day) && !game.MatchesOn(game.Day).Any())
 			{
 				MessageBox.Show(this, "За сегодня уже заполнен ручной протокол. Для нового контрольного матча перейдите на следующий день.");
 				return;
 			}
 			int home = ((homeClub.SelectedIndex < 0) ? game.Club : homeClub.SelectedIndex);
-			if (!test && existing == null && game.Games.Any((PeriodGame g) => g.Day == game.Day && (g.Home == home || g.Visitors == home || g.Home == awayClub.SelectedIndex || g.Visitors == awayClub.SelectedIndex)))
+			if (!test && existing == null && game.MatchesOn(game.Day).Any(g => (g.Home == home || g.Visitors == home || g.Home == awayClub.SelectedIndex || g.Visitors == awayClub.SelectedIndex)))
 			{
 				MessageBox.Show(this, "Один из клубов сегодня уже играл. Для повторной симуляции выберите «Новый тестовый матч».");
 				return;

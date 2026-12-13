@@ -1,0 +1,70 @@
+Roslyn: C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe | References: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319
+HockeyOffice.exe 0.41.1 G1  -> F:\KHL\HockeyOffice-G1\artifacts\windows
+Study.exe 0.41.1 G1 Run -> F:\KHL\HockeyOffice-G1\artifacts\tests
+Running Tests41
+KHL 554, reserve 635, independent 264, MHL 1044, measured juniors 948
+payroll 933,550,821,774,950,949,592,618,565,772,834,561,832,525,563,600,552,692,692,792,862,753
+Leivo Доход за сезон · 20 оклад + 50 реклама = 70 млн ₽ · оценка прессы
+Ещё 50 млн ₽ за топ-3 бомбардиров регулярки
+Под потолком до учёта лимита клуба · 20 млн ₽. Реклама сверх 50 млн ₽ на клуб учитывается в ведомости.
+Рыночный ориентир · 79 млн ₽ за сезон   /   переход ≈ 54 млн ₽
+Сопоставимые игроки ≈ 81,3 млн ₽ · база с учётом договора и роста 72,6 млн ₽
+Навыки сверх рейтинга 0%  ·  прошлый сезон +8,3%  ·  регулярка 0%
+Плей-офф 0%  ·  место и раунд 0%  ·  Кубки 0%
+Это оценка для переговоров. Действующий оклад сохраняется.
+OVR +2, wage and transfer 79 / 54 => 88 / 63
+Джошуа Ливо · продление до 31.05.2029, 81 млн ₽/сезон. Вступит в силу 01.06.2027.
+role signal Нападающий 0,38661238055671
+role signal Защитник 0,25464546184739
+role signal Вратарь 0,403189627228525
+OK. Economy / roles / performance / settlement / roster / renewals
+Forms Джошуа Ливо · Стили и условия, Продление · Джошуа Ливо, ВХЛ и резерв, МХЛ и академия, Бюджет академии, КХЛ · Сочетания и спецбригады
+Running TestCoaches
+OK. Development 87,82 vs 86,38, specialist choices 220/1000.
+Running TestLines
+Тройка 4 · Владислав Ю. Романов, Линус Вайссбак, Николай Чебыкин. Тренер согласен до 08.08.2026.
+Пара 3 · Никита И. Зайцев, Алексей Маклюков. Тренер согласен до 08.08.2026.
+OK - line and pair simultaneously used in depth chart and match
+OK - line and pair simultaneously used in depth chart and match
+Тройка 4 временно изменена. Владислав Ю. Романов восстанавливается до 02.08.2026.
+OK - line and pair simultaneously used in depth chart and match
+Владислав Ю. Романов переведён в СКА-ВМФ.
+Игорь Ларионов отклонил предложение. Нынешний состав лучше подходит по ролям, форме и сыгранности. Новый разговор 08.08.2026.
+OK - validations, simultaneous plans, XML, injury, return, transfer, withdrawal, denial, expiration
+Running TestTables
+Checking roster and market...
+Simulating a match...
+Verified after game on day 35
+OK. Age, measurements, contract, sorting, redraw, completed match, zoom, profile reload and per-tab reset.
+Running TestPlayoff
+OK: opportunities, double minors, major, 5v3, offset penalties, reload
+OK: actual players on ice, stable IDs, empty net, recent form and season filters
+OK: stage 1, games 15, PP 7/46, PK 85,7%, real match and XML
+OK: stage 2, games 15, PP 5/41, PK 88,9%, real match and XML
+OK: stats form, five tabs, two stages, narrow window
+Running TestYouth
+Initial MHL 1044 VHL 899
+2026 players 1044 min depth 1/7/13 games 1005 goals 5837 development 1,89 VHL graduates 0 champion 24
+2027 players 987 min depth 3/9/15 games 997 goals 5831 development 2,00 VHL graduates 82 champion 24
+2028 players 925 min depth 3/9/15 games 996 goals 5872 development 1,82 VHL graduates 156 champion 33
+2029 players 918 min depth 3/9/15 games 1007 goals 5936 development 1,80 VHL graduates 192 champion 22
+2030 players 918 min depth 3/9/15 games 996 goals 5708 development 1,74 VHL graduates 214 champion 19
+2031 players 918 min depth 3/9/15 games 1003 goals 5899 development 1,70 VHL graduates 222 champion 1
+2032 players 918 min depth 3/9/15 games 1003 goals 5836 development 1,60 VHL graduates 237 champion 24
+2033 players 918 min depth 3/9/15 games 994 goals 5850 development 1,60 VHL graduates 266 champion 20
+2034 players 918 min depth 3/9/15 games 998 goals 5803 development 1,62 VHL graduates 281 champion 12
+2035 players 918 min depth 3/9/15 games 1001 goals 5953 development 1,61 VHL graduates 294 champion 5
+Legacy, promotion OK
+Running GuiVhl
+Составы ВХЛ: 8 878 {Width=1040, Height=295}
+Календарь ВХЛ: 5 870 {Width=1040, Height=295}
+Переходы: 7 0 {Width=1040, Height=288}
+Резерв: 8 30 {Width=1040, Height=288}
+Таблица ВХЛ: 8 30 {Width=1040, Height=295}
+Статистика ВХЛ: 11 0 {Width=1040, Height=295}
+Составы ВХЛ: 8 878 {Width=1040, Height=295}
+Кирилл Устименко -1 79
+OK
+Running RegressionG1
+OK G1: market depth and competing offers, calendar boundaries and long linked news
+Packed F:\KHL\HockeyOffice-G1\artifacts\HockeyOffice-Windows-0.41.1.zip

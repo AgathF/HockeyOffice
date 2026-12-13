@@ -1,5 +1,4 @@
-// ./compile <game> study.exe Season41 tests/Season41.cs
-// mono study.exe 5 42191 <output-directory>
+// Study.exe 5 42191 <output-directory> [club=0] [delegateDepth=true] [keepSlots=false]
 // One career, normal Advance() for every day. No edits to match results or player data.
 // Snapshot league totals before 1 August, then save after the annual review.
 using System;
@@ -115,13 +114,15 @@ internal static class Season41
     static readonly string[] Role = { "G", "D", "F" };
     static readonly int[] Need = { 2, 6, 12 };
 
-    static void Run(Career c, int count, int seed, string directory, StreamWriter summary, StreamWriter clubs, StreamWriter progress)
+    static void Run(Career c, int count, int seed, string directory, StreamWriter summary, StreamWriter clubs, StreamWriter progress, bool keepSlots)
     {
         var total = Stopwatch.StartNew();
         var file = Path.Combine(directory, "season.xml");
         for (int season = 0; season < count; ++season)
         {
             var clock = Stopwatch.StartNew();
+            var days = new List<double>(366);
+            int gc0 = GC.CollectionCount(0), gc2 = GC.CollectionCount(2);
             int year = c.SeasonYear, first = Career.August(year), end = Career.August(year + 1);
             int emergency = c.EmergencyCalls, calls = c.FarmCalls, sent = c.FarmSends;
             int filed = c.WaiversFiled, claimed = c.WaiversWon, retired = c.Retirements;
@@ -130,12 +131,17 @@ internal static class Season41
             int overCap = 0, belowFloor = 0, peak = 0, under = int.MaxValue;
             var row = new Output();
             row.Add("Seed", seed);
+            row.Add("ManagedClub", c.Club);
+            row.Add("DelegateDepth", c.DelegateDepth);
+            row.Add("Clubs", Hockey.Teams.Count());
             row.Add("Year", year);
             RosterStats(row, "Opening", Roster(c), year);
             progress.WriteLine("START " + year + " " + DateTime.UtcNow.ToString("o"));
             while (c.Day < end - 1)
             {
+                long tick = Stopwatch.GetTimestamp();
                 c.Advance();
+                days.Add((Stopwatch.GetTimestamp() - tick) * 1000.0 / Stopwatch.Frequency);
                 if ((c.Day - first) % 30 == 0)
                 {
                     string msg = year + " +" + (c.Day - first) + " days   " + clock.Elapsed.TotalSeconds.ToString("F1") +
@@ -217,6 +223,8 @@ internal static class Season41
                 var p = all.Where(x => x.Team == t).ToArray();
                 var log = account.Journal.Where(j => j.Day >= first && j.Day < end).ToArray();
                 var tr = new Output();
+                tr.Add("Seed", seed);
+                tr.Add("ManagedClub", c.Club);
                 tr.Add("Year", year);
                 tr.Add("Club", Hockey.Clubs[t]);
                 tr.Add("Head", c.HeadName(t));
@@ -246,8 +254,27 @@ internal static class Season41
                 tr.Flush(clubs);
             }
             row.Add("BalanceMismatch", mismatches);
-            row.Add("SimulationSeconds", clock.Elapsed.TotalSeconds);
+            row.Add("PreReviewWallSeconds", clock.Elapsed.TotalSeconds);
+            long transition = Stopwatch.GetTimestamp();
             c.Advance();
+            double augustMs = (Stopwatch.GetTimestamp() - transition) * 1000.0 / Stopwatch.Frequency;
+            days.Add(augustMs);
+            double runMs = days.Sum();
+            row.Add("SimulationSeconds", runMs / 1000.0);
+            row.Add("Days", days.Count);
+            row.Add("DayMeanMs", runMs / days.Count);
+            row.Add("MsPerKHLMatch", runMs / (regular.Length + playoffs.Length));
+            days.Sort();
+            row.Add("DayMedianMs", (days[(days.Count - 1) / 2] + days[days.Count / 2]) / 2);
+            row.Add("DayP95Ms", days[(int)Math.Ceiling(days.Count * .95) - 1]);
+            row.Add("AugustMs", augustMs);
+            row.Add("ArchiveCount", c.OfficialSheets.Count);
+            row.Add("GC0", GC.CollectionCount(0) - gc0);
+            row.Add("GC2", GC.CollectionCount(2) - gc2);
+            using (var proc = Process.GetCurrentProcess()) {
+                row.Add("WorkingSetBytes", proc.WorkingSet64);
+                row.Add("PeakWorkingSetBytes", proc.PeakWorkingSet64);
+            }
             if (c.SeasonYear != year + 1 || c.Day != end) throw new Exception("Season transition failed " + year);
             row.Add("Retired", c.Retirements - retired);
             row.Add("StaffGraduates", c.Graduates.Count - graduates);
@@ -265,6 +292,8 @@ internal static class Season41
             Saves.Write(c, file);
             row.Add("SaveSeconds", save.Elapsed.TotalSeconds);
             row.Add("SaveBytes", new FileInfo(file).Length);
+            if (keepSlots && season + 1 < count)
+                File.Copy(file, Path.Combine(directory, "year-" + year + ".xml"), true);
             row.Add("WallSeconds", clock.Elapsed.TotalSeconds);
             row.Add("CumulativeSeconds", total.Elapsed.TotalSeconds);
             row.Flush(summary);
@@ -290,9 +319,11 @@ internal static class Season41
             progress.AutoFlush = true;
             try
             {
-                var c = Career.New(0, seed);
-                c.DelegateDepth = true;
-                Run(c, n, seed, folder, seasons, clubs, progress);
+                var c = Career.New(args.Length > 3 ? int.Parse(args[3]) : 0, seed);
+                c.DelegateDepth = args.Length < 5 || bool.Parse(args[4]);
+                progress.WriteLine("seasons={0} seed={1} club={2} depth={3} runtime={4} x64={5} os={6}",
+                    n, seed, c.Club, c.DelegateDepth, Environment.Version, Environment.Is64BitProcess, Environment.OSVersion);
+                Run(c, n, seed, folder, seasons, clubs, progress, args.Length > 5 && bool.Parse(args[5]));
             }
             catch (Exception ex) { progress.WriteLine(ex.ToString()); throw; }
         }
