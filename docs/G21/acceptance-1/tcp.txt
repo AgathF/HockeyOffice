@@ -1,0 +1,63 @@
+Testing a2892bcca69eb6c2b4f65ba05b6eb6f711d311e5
+START G2 127.0.0.1 target TLS 1.2 host=8324 guests=1
+guest 1 pid=8144
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 8324 -> 5264 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+START G2 127.0.0.1 target TLS 1.2 host=5788 guests=3
+guest 1 pid=836
+guest 2 pid=6088
+guest 3 pid=8304
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 5788 -> 3864 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS 234 public state / privacy checks, 2 and 4 processes
+PASS 2 distinct season samples
+PASS 127.0.0.1, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS 127.0.0.1, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+START G21 127.0.0.1 target TLS 1.2 host=7088 guests=1
+guest 1 pid=9056
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 7088 -> 3504 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+START G21 127.0.0.1 target TLS 1.2 host=3416 guests=3
+guest 1 pid=8936
+guest 2 pid=6880
+guest 3 pid=8376
+PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS rejoined ice and hand permissions
+PASS crash host 3416 -> 9404 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS G21 bilateral sale, guest drop before consent + lost ACK, replay, one transfer and one charge, public state agrees
+PASS G21 three managers, new guest process via protected profile only, all ready twice, one day, public equality
+PASS 234 public state / privacy checks, 2 and 4 processes
+PASS 2 distinct season samples
+PASS 127.0.0.1, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS 127.0.0.1, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+codes.csv SHA256 7B2176B2D01B3A234F9BEABB903D4E63E09A062DCB7C2421C65B77367A4FF2B9
+test;exit_code
+g2-tcp;0
+g21-tcp;0
+g2-tcp.csv SHA256 A8E9C7A657CF6B02FCAC6E7B2D7B8A6C5FF9EB29270F5A4311D5879FB96F5323
+g21-tcp.csv SHA256 A045871F8BEE3F13D9EBCB49DB7035640F2040AC250E774CCFF9B8055E4ADBDB

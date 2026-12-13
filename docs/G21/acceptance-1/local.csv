@@ -1,0 +1,7 @@
+"package";"suite";"transport";"exit_code";"count";"first_event";"guest_rows";"failure";"csv_sha256"
+"package";"g2-tcp";"127.0.0.1";"1";"1";"open";"0";"socket_access_denied";"29D637B232E54D9DDA829A47E0DA639BB1276AA177BDEFE794AD50494C922137"
+"package";"g21-tcp";"127.0.0.1";"1";"1";"open";"0";"socket_access_denied";"49A23F6B38BEA2EDA4B3D13FB81E3ECE3AADBC19654FE7083E8E38D1D9410789"
+"rebuilt";"g2-tcp";"127.0.0.1";"1";"1";"open";"0";"socket_access_denied";"17AB92456A9A130B19C2870C5983D8F7D5E3E9D4C198C097441D2B0C83EDF142"
+"rebuilt";"g21-tcp";"127.0.0.1";"1";"1";"open";"0";"socket_access_denied";"24F7D1D1012CA2813FB6B39548B8C0A3613487DA8B42C3BDD5CB4166A5C25199"
+"A2";"g2-tcp";"127.0.0.1";"1";"1";"open";"0";"socket_access_denied";"8FE568A358855BA14D5600156A4F731E01563FF795D375E9AE7CF39387E62A03"
+"A2";"g21-tcp";"127.0.0.1";"1";"1";"open";"0";"socket_access_denied";"A47DEBCA44BEC5E800363C590DC185000B2BBCF846FB0A3A55AA35731B91FAA8"
