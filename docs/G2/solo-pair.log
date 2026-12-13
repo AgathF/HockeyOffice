@@ -1,0 +1,8 @@
+PASS seasons 5 rows x 114 columns
+PASS clubs 110 rows x 42 columns
+PASS loads 5 rows x 3 columns
+PASS 2026 825 matches, 99 retained, 5197220 -> 5197220 bytes, 0.4938 -> 0.5105 s load
+PASS 2027 1660 matches, 98 retained, 6080062 -> 6080062 bytes, 0.5565 -> 0.5638 s load
+PASS 2028 2484 matches, 95 retained, 6886805 -> 6886809 bytes, 0.6299 -> 0.6121 s load
+PASS 2029 3318 matches, 98 retained, 7927514 -> 7927529 bytes, 0.7271 -> 0.7045 s load
+PASS 2030 4147 matches, 97 retained, 8804654 -> 8804657 bytes, 0.7829 -> 0.7809 s load

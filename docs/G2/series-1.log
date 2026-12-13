@@ -1,0 +1,7 @@
+START pipe TLS 1.2 host=18220 guests=1
+guest 1 pid=8080
+FAILED System.InvalidOperationException: public mismatch on skip-denied node 1
+   в LanSeries.Sync(String op, Int32 omit)
+   в LanSeries.Apply(Int32 i, Order o, Boolean ok, Int32 omit)
+   в LanSeries.Run(Int32 n)
+   в LanSeries.Main(String[] args)

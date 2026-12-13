@@ -1,0 +1,77 @@
+Results in F:\KHL\Work-G2\artifacts\g2-check-a21af32a23f9427eb4573969a1a90358
+Roslyn: C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe | References: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319
+Study.exe 0.41.4 G2 CoopChecks -> F:\KHL\Work-G2\artifacts\tests
+PASS hotseat 2 PIN, lock, role, owner, goalie, reports, tamper, ready, repeat, reload pending
+PASS hotseat restart 2
+PASS hotseat 3 PIN, lock, role, owner, goalie, reports, tamper, ready, repeat, reload pending
+PASS hotseat restart 3
+PASS hotseat 4 PIN, lock, role, owner, goalie, reports, tamper, ready, repeat, reload pending
+PASS hotseat restart 4
+0:933/340 | 1:550/165 | 2:821/235 | 3:774/285 | 4:950/245 | 5:949/245 | 6:592/245 | 7:618/245 | 8:565/245 | 9:772/245 | 10:834/245 | 11:561/245 | 12:832/245 | 13:525/245 | 14:563/245 | 15:600/245 | 16:552/245 | 17:692/245 | 18:692/245 | 19:792/245 | 20:862/245 | 21:753/245
+PASS bilateral transfer nedop seller consent + one fee
+PASS public replay 35-1-14-1 frames=720 rendered 3 frames
+PASS hotseat day 97 played=255 detailed=59 regular impact=255
+PASS hotseat load, public state + exact coach accumulator
+Roslyn: C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe | References: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319
+Study.exe 0.41.4 G2 LinkChecks -> F:\KHL\Work-G2\artifacts\tests
+Named pipe. PID 44308
+TLS join OK 67483 chars
+idle 168 chars
+PASS TLS host identity, token, club, version, reconnect
+Roslyn: C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe | References: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319
+Study.exe 0.41.4 G2 LanSeries -> F:\KHL\Work-G2\artifacts\tests
+START pipe TLS 1.2 host=43056 guests=1
+guest 1 pid=10380
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS crash host 43056 -> 20348 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+START pipe TLS 1.2 host=27156 guests=3
+guest 1 pid=4928
+guest 2 pid=45096
+guest 3 pid=23620
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS season, coach rows=22 without replay tracks
+PASS crash host 27156 -> 43936 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS 234 public state / privacy checks, 2 and 4 processes
+Roslyn: C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe | References: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319
+Study.exe 0.41.4 G2 CoopScreens -> F:\KHL\Work-G2\artifacts\tests
+lobby {Width=845, Height=535} 96 dpi
+lan {Width=845, Height=535} 96 dpi
+join {Width=845, Height=535} 96 dpi
+pass {Width=566, Height=235} 96 dpi
+Wait for line 74
+office {Width=1100, Height=735} 96 dpi
+Wait for line 77
+card {Width=570, Height=430} 96 dpi
+small {Width=800, Height=555} 96 dpi
+Wait for line 80
+mail {Width=800, Height=555} 96 dpi
+bids {Width=800, Height=555} 96 dpi
+tactics {Width=800, Height=555} 96 dpi
+scale125 {Width=1060, Height=730} 96 dpi
+scale150 {Width=1260, Height=810} 96 dpi
+replay {Width=950, Height=640} 96 dpi
+replay-small {Width=800, Height=540} 96 dpi
+PASS WinForms hotseat, password entry, ready action, view and replay
+Wait for line 114
+initial guest day 0
+Wait for line 117
+guest ready=True
+host day 1
+Wait for line 120
+guest {Width=1100, Height=735} 96 dpi
+Wait for line 124
+offline {Width=1100, Height=735} 96 dpi
+Wait for line 131
+rejoined {Width=1100, Height=735} 96 dpi
+Wait for line 136
+totals {Width=1000, Height=595} 96 dpi
+coaches {Width=1000, Height=595} 96 dpi
+PASS Windows TLS guest, disabled during loss, reconnect, matches and season pages
+PASS selected G2 scenarios in F:\KHL\Work-G2\artifacts\g2-check-a21af32a23f9427eb4573969a1a90358. Keep scratch private.

@@ -1,0 +1,10 @@
+﻿transport;participants;operation;seat;pid;day;version;public_sha256;offers;mail;events;bytes
+pipe;2;open;0;18220;0;1;7PULSbWoiJ7A572NFdI0oKjcc7MtXS1VUO5+JTewygc=;0;1;1;80099
+pipe;2;occupied;0;18220;0;1;7PULSbWoiJ7A572NFdI0oKjcc7MtXS1VUO5+JTewygc=;0;1;1;80099
+pipe;2;join-1;0;18220;0;2;4otj3Qls7WiWvxclHiE7DHZaHYsqo9nfL8UD+dP1wyk=;0;1;2;80220
+pipe;2;join-1;1;8080;0;2;4otj3Qls7WiWvxclHiE7DHZaHYsqo9nfL8UD+dP1wyk=;0;1;1;80138
+pipe;2;load-denied;0;18220;0;2;4otj3Qls7WiWvxclHiE7DHZaHYsqo9nfL8UD+dP1wyk=;0;1;2;80220
+pipe;2;load-denied;1;8080;0;2;4otj3Qls7WiWvxclHiE7DHZaHYsqo9nfL8UD+dP1wyk=;0;1;1;80138
+pipe;2;skip-denied;0;18220;0;2;4otj3Qls7WiWvxclHiE7DHZaHYsqo9nfL8UD+dP1wyk=;0;1;2;80220
+pipe;2;skip-denied;1;8080;0;2;4otj3Qls7WiWvxclHiE7DHZaHYsqo9nfL8UD+dP1wyk=;0;1;1;80138
+pipe;2;skip-denied;0;18220;0;2;4otj3Qls7WiWvxclHiE7DHZaHYsqo9nfL8UD+dP1wyk=;0;1;2;80220

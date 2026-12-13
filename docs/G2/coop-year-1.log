@@ -1,0 +1,10 @@
+PASS failed replacement rolls back, no receipt, retry once, readable previous revision
+day 50 matches 68 wall 5,00s
+day 100 matches 265 wall 11,83s
+day 150 matches 436 wall 18,77s
+day 200 matches 618 wall 25,68s
+day 250 matches 795 wall 32,92s
+day 300 matches 824 wall 39,36s
+PASS day 364 regular 748 playoff 76 detailed 98 full protocol reference checks 824 players 32935 coach rows 23
+PASS day 364 regular 748 playoff 76 detailed 98 full protocol reference checks 824 players 32935 coach rows 23
+PASS 1 Aug 2027: 61 distinct transfers, 98 detailed, all stats and coach rows intact after second restart, size 5222192 bytes

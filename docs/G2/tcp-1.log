@@ -1,0 +1,6 @@
+START 127.0.0.1 TLS 1.2 host=13844 guests=1
+guest 1 pid=22432
+FAILED System.InvalidOperationException: offline:Сделана попытка доступа к сокету методом, запрещенным правами доступа 127.0.0.1:50390
+   в LanSeries.Node.Call(Query q)
+   в LanSeries.Run(Int32 n)
+   в LanSeries.Main(String[] args)

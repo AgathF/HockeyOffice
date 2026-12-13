@@ -1,0 +1,33 @@
+lobby {Width=845, Height=535} 96 dpi
+lan {Width=845, Height=535} 96 dpi
+join {Width=845, Height=535} 96 dpi
+pass {Width=566, Height=235} 96 dpi
+Wait for line 74
+office {Width=1100, Height=735} 96 dpi
+Wait for line 77
+card {Width=570, Height=430} 96 dpi
+small {Width=800, Height=555} 96 dpi
+Wait for line 80
+mail {Width=800, Height=555} 96 dpi
+bids {Width=800, Height=555} 96 dpi
+tactics {Width=800, Height=555} 96 dpi
+scale125 {Width=1060, Height=730} 96 dpi
+scale150 {Width=1260, Height=810} 96 dpi
+replay {Width=950, Height=640} 96 dpi
+replay-small {Width=800, Height=540} 96 dpi
+PASS WinForms hotseat, password entry, ready action, view and replay
+Wait for line 114
+initial guest day 0
+Wait for line 117
+guest ready=True
+host day 1
+Wait for line 120
+guest {Width=1100, Height=735} 96 dpi
+Wait for line 124
+offline {Width=1100, Height=735} 96 dpi
+Wait for line 131
+rejoined {Width=1100, Height=735} 96 dpi
+Wait for line 136
+totals {Width=1000, Height=595} 96 dpi
+coaches {Width=1000, Height=595} 96 dpi
+PASS Windows TLS guest, disabled during loss, reconnect, matches and season pages

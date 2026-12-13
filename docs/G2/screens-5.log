@@ -1,0 +1,25 @@
+lobby {Width=845, Height=535} 96 dpi
+lan {Width=845, Height=535} 96 dpi
+join {Width=845, Height=535} 96 dpi
+pass {Width=566, Height=235} 96 dpi
+Wait for line 58
+office {Width=1100, Height=735} 96 dpi
+small {Width=800, Height=555} 96 dpi
+Wait for line 61
+mail {Width=800, Height=555} 96 dpi
+tactics {Width=800, Height=555} 96 dpi
+scale125 {Width=1060, Height=730} 96 dpi
+replay {Width=950, Height=640} 96 dpi
+replay-small {Width=800, Height=540} 96 dpi
+PASS WinForms hotseat, password entry, ready action, view and replay
+Wait for line 92
+initial guest day 0
+Wait for line 95
+guest ready=True
+host day 1
+Wait for line 98
+timeout-98 {Width=1100, Height=735} 96 dpi
+
+Необработанное исключение: System.Exception: window timeout at line 98
+   в CoopScreens.WaitFor(Func`1 condition, Int32 line)
+   в CoopScreens.Main(String[] args)

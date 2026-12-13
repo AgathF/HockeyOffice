@@ -1,0 +1,9 @@
+
+Необработанное исключение: System.Reflection.TargetInvocationException: Адресат вызова создал исключение. ---> System.InvalidOperationException: До создания первого объекта IWin32Window в приложении необходимо вызвать SetCompatibleTextRenderingDefault.
+   в System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(Boolean defaultValue)
+   в HockeyOffice.Program.Main(String[] args)
+   --- Конец трассировки внутреннего стека исключений ---
+   в System.RuntimeMethodHandle.InvokeMethod(Object target, Object[] arguments, Signature sig, Boolean constructor)
+   в System.Reflection.RuntimeMethodInfo.UnsafeInvokeInternal(Object obj, Object[] parameters, Object[] arguments)
+   в System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   в SmokeG2.Main(String[] args)

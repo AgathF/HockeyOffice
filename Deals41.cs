@@ -201,9 +201,9 @@ namespace HockeyOffice {
                 int need=q.Position=="Вратарь"?3:q.Position=="Защитник"?8:14;
                 int kept=roster.Count(x=>x.Position==q.Position&&x.Team==team&&x.ContractEnd41>SeasonYear+1&&!x.InSystem);
                 int role=q.Overall>=83?2:q.Overall>=75?1:0;
-                int term=(team==Club||q.AgeIn(SeasonYear)>=33)?1:2;
+                int term=(Managed(team)||q.AgeIn(SeasonYear)>=33)?1:2;
                 int cost=RenewalAsk41(q,term,role);
-                bool keep=team==Club?DelegateDepth&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Ceiling>=82&&kept<need+2);
+                bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Ceiling>=82&&kept<need+2);
                 if(keep && cost+ReservePayroll41(roster,team,q)<=available && cost<=FutureRoom41(q,term) && q.Morale>=15 && q.Cooldown41<=Day){
                     q.Wage=cost;q.Years=term;q.Role=Hockey.Roles[role];q.Signed=true;
                     q.ContractStartSeason=SeasonYear+1;q.ReviewFrom=August(SeasonYear+1);q.RoleReview=null;

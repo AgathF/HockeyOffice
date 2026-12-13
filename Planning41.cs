@@ -5,7 +5,7 @@ namespace HockeyOffice {
  public partial class Career {
     public int[] WagePlans41 = new int[22];
     int AiLimit41(int team){
-        if(team==Club && !DelegateDepth || WagePlans41[team]<=0)return SalaryCap;
+        if(Managed(team) && !Assisted(team) || WagePlans41[team]<=0)return SalaryCap;
         return Math.Min(SalaryCap,WagePlans41[team]);
     }
     void WagePlan41(int team){
@@ -42,7 +42,7 @@ namespace HockeyOffice {
     // At summer camp, compare ready juniors to the last player of their line.
     // The user's roster is untouched unless summer help is enabled.
     void CampProspects41(){
-        foreach(int team in Hockey.Teams.Where(t=>t!=Club||DelegateDepth)){
+        foreach(int team in Hockey.Teams.Where(t=>!Managed(t)||Assisted(t))){
             int calls=0;
             foreach(string role in FarmRoles){
                 var current=Players.Where(p=>p.Team==team&&p.Position==role&&!p.Retired).OrderByDescending(p=>p.Overall).ToArray();

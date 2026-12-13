@@ -4,6 +4,8 @@ namespace HockeyOffice
 	{
 		public string PlayerId;
 
+        public string BidId;
+
 		public int Club;
 
 		public int Wage;

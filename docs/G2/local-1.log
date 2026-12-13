@@ -1,0 +1,11 @@
+PASS hotseat 2 PIN, lock, role, owner, goalie, reports, tamper, ready, repeat, reload pending
+PASS hotseat restart 2
+PASS hotseat 3 PIN, lock, role, owner, goalie, reports, tamper, ready, repeat, reload pending
+PASS hotseat restart 3
+PASS hotseat 4 PIN, lock, role, owner, goalie, reports, tamper, ready, repeat, reload pending
+PASS hotseat restart 4
+0:933/340 | 1:550/165 | 2:821/235 | 3:774/285 | 4:950/245 | 5:949/245 | 6:592/245 | 7:618/245 | 8:565/245 | 9:772/245 | 10:834/245 | 11:561/245 | 12:832/245 | 13:525/245 | 14:563/245 | 15:600/245 | 16:552/245 | 17:692/245 | 18:692/245 | 19:792/245 | 20:862/245 | 21:753/245
+PASS bilateral transfer nedop seller consent + one fee
+PASS public replay 35-1-14-1 frames=720 rendered 3 frames
+PASS hotseat day 97 played=255 detailed=59 regular impact=255
+PASS hotseat load, public state + exact coach accumulator

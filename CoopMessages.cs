@@ -1,0 +1,266 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace HockeyOffice
+{
+    // Allow lists only. No transport contract refers to Career, Player, Report,
+    // Manager, ClubMessage, MatchPlayer or another persisted domain object.
+    internal static class Wire
+    {
+        internal const int Protocol = 1, Fields = 1, Visibility = 1;
+        internal const int Limit = 8 * 1024 * 1024;
+        internal static JavaScriptSerializer Json()
+        {
+            return new JavaScriptSerializer { MaxJsonLength = Limit, RecursionLimit = 20 };
+        }
+        internal static string Hash(string value)
+        {
+            using (var h = SHA256.Create())
+                return Convert.ToBase64String(h.ComputeHash(Encoding.UTF8.GetBytes(value)));
+        }
+        internal static string Token()
+        {
+            byte[] data = new byte[24];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(data);
+            return Convert.ToBase64String(data).Replace('/', '_').Replace('+', '-');
+        }
+        internal static string NewId() { return Guid.NewGuid().ToString("N"); }
+    }
+
+    internal sealed class Order
+    {
+        public string Room, Id, Kind, Target;
+        public int Club, Day, Seller, Amount, Years, Role, Fee, Bonus, Option;
+        public long Number;
+        public bool Confirm;
+        // Hash a fixed tuple. Framework reflection may return JSON members in a different order after GC.
+        internal string Digest()
+        {
+            return Wire.Hash(Wire.Json().Serialize(new object[]{Wire.Protocol,Room,Id,Kind,Target,
+                Club,Day,Seller,Amount,Years,Role,Fee,Bonus,Option,Number,Confirm}));
+        }
+        internal static Order Make(Overview v, string kind, string target = null)
+        {
+            return new Order { Room = v.League.Room, Club = v.Club, Day = v.League.Day,
+                Id = Wire.NewId(), Number = v.Next, Kind = kind, Target = target };
+        }
+    }
+
+    internal sealed class Answer
+    {
+        public bool Ok, Repeat;
+        public string Text;
+        internal static Answer No(string text) { return new Answer { Text = text }; }
+        internal static Answer Yes(string text) { return new Answer { Ok = true, Text = text }; }
+    }
+
+    internal sealed class SeatInfo
+    {
+        public int Slot, Club;
+        public bool Ready;
+        public string Id, Name;
+    }
+    internal sealed class PlayerRow
+    {
+        public string Id, Name, Position;
+        public int Team, Rating, Age, Wage, Back;
+    }
+    internal sealed class CardInfo
+    {
+        public string Id, Forecast, Fit, Contract, Scout, Talk, Request;
+        public Dictionary<string, string> Skills = new Dictionary<string, string>();
+        public Dictionary<string, string> Positions = new Dictionary<string, string>();
+    }
+    internal sealed class GameRow
+    {
+        public int Day, Home, Away, Goals, Against, Stage;
+        public string Key;
+        public bool Forfeit, Replay;
+    }
+    internal sealed class RankRow
+    {
+        public int Club, Played, Wins, Points, Goals, Against;
+    }
+    internal sealed class LeagueView
+    {
+        public int Schema, Policy, Day, Year, Capacity;
+        public long Version;
+        public string Room;
+        public SeatInfo[] Seats;
+        public PlayerRow[] Players;
+        public GameRow[] Games;
+        public RankRow[] Table;
+    }
+    internal sealed class BidInfo
+    {
+        public string Id, Player;
+        public int Buyer, Seller, Salary, Fee, Bonus, Term, Role, Until;
+    }
+    internal sealed class Letter
+    {
+        public int Index, Day;
+        public string From, Subject, Body;
+        public bool Read, Exchange;
+    }
+    internal sealed class Overview
+    {
+        public LeagueView League;
+        public long Next;
+        public int Club, Payroll, Cap, Floor, Cash, Style, Load, Price, After, Total;
+        public string Goalie, NextGame;
+        public bool Help;
+        public string[] Feed, Scouts;
+        public Letter[] Mail;
+        public BidInfo[] Offers;
+    }
+    internal sealed class PublicSkater
+    {
+        public string Id, Name;
+        public int Side, Jersey, Goals, Assists, Shots, Ice, Saves, Against;
+        public bool Goalie;
+    }
+    internal sealed class PublicShot
+    {
+        public int Second, Side;
+        public string Shooter;
+        public double X, Y, Chance;
+        public bool Goal, Frozen;
+    }
+    internal sealed class PublicPenalty
+    {
+        public int Start, Released, Side;
+        public string Player;
+    }
+    internal sealed class BroadcastData
+    {
+        public GameRow Game;
+        public PublicSkater[] Squad;
+        public PublicShot[] Shots;
+        public PublicPenalty[] Box;
+        public string Tracks;
+        public bool Units, Pressure;
+        public int[] Systems;
+
+        // Only used by RinkBoard as a local replay. Never simulate from these data.
+        internal PeriodGame ForBoard()
+        {
+            return new PeriodGame { Home = Game.Home, Away = Game.Away,
+                Systems = Systems, UnitMovement = Units, ReadPressure = Pressure, PositionFrames = Convert.FromBase64String(Tracks),
+                Squad = Squad.Select(p => new MatchPlayer { Id=p.Id, Name=p.Name, Jersey=p.Jersey, Side=p.Side, Goalie=p.Goalie }).ToList(),
+                ShotLog = Shots.Select(s => new LocatedShot { Side=s.Side, Second=s.Second, Shooter=s.Shooter,
+                    Goal=s.Goal, X=s.X, Y=s.Y, Chance=s.Chance, Frozen=s.Frozen }).ToList(),
+                BoxVisits = Box.Select(b => new PenaltyVisit { Start=b.Start, Side=b.Side, Released=b.Released, Player=b.Player }).ToList()
+            };
+        }
+    }
+
+    internal static partial class Projection
+    {
+        internal static SeatInfo[] Seats(RoomData room)
+        {
+            return room.Members.Select(m => new SeatInfo { Id=m.Id, Slot=m.Slot, Club=m.Club, Name=m.Name, Ready=m.Ready }).ToArray();
+        }
+        internal static string GameId(PeriodGame g)
+        {
+            return g.Day + "-" + g.Home + "-" + g.Visitors + "-" + g.Stage;
+        }
+        static GameRow Summary(PeriodGame g)
+        {
+            return new GameRow { Day=g.Day, Home=g.Home, Away=g.Visitors, Stage=g.Stage,
+                Goals=g.Score[0], Against=g.Score[1], Forfeit=g.Forfeit, Key=GameId(g),
+                Replay=!g.SummaryOnly && g.FrameCount > 0 };
+        }
+        internal static LeagueView Public(Career c)
+        {
+            return new LeagueView { Schema=Wire.Fields, Policy=Wire.Visibility, Day=c.Day,
+                Year=c.SeasonYear, Capacity=c.Room.Capacity, Version=c.Room.Version, Room=c.Room.Id,
+                Seats=Seats(c.Room),
+                Players=c.Players.Where(p => !p.Retired && !p.InSystem && !p.Relief).Select(p => new PlayerRow {
+                    Id=p.Id, Name=p.Name, Team=p.Team, Position=p.Position, Age=p.AgeIn(c.SeasonYear),
+                    Wage=p.Team < 0 ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
+                Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
+                    .Select(Summary).Reverse().ToArray(),
+                Table=c.Standings().Select(t => new RankRow { Club=t.Club, Played=t.Played,
+                    Points=t.Points, Goals=t.For, Against=t.Against, Wins=t.Wins+t.Overtime+t.Shootouts }).ToArray()
+            };
+        }
+        internal static Overview Personal(Career c, Manager m, int after)
+        {
+            var v = new Overview { League=Public(c), Next=m.Receipts.Count+1, Club=m.Club };
+            c.AsManager(m.Club, () => {
+                v.Payroll=c.Payroll(m.Club); v.Cap=c.SalaryCap; v.Floor=c.SalaryFloor;
+                v.Cash=c.Cash[m.Club]; v.Style=c.Style; v.Load=c.PracticePlan[m.Club];
+                v.Help=c.DelegateDepth; v.Price=c.Accounts[m.Club].PricePlan;
+                v.Goalie=c.NextStartingGoalie;
+                var f=c.NextStop(m.Club);
+                v.NextGame=f == null ? "Ожидаем календарь" : c.DateOf(f.Day) + "   " +
+                    Hockey.Clubs[f.Home] + " — " + Hockey.Clubs[f.Away];
+                v.After=after < 0 || after > m.Feed.Count ? 0 : after;
+                v.Total=m.Feed.Count;
+                v.Feed=m.Feed.Skip(v.After).Take(500).ToArray();
+                v.Scouts=ScoutProfile.Market.Select(s => {
+                    var r=c.Working(s);
+                    return s.Name + " · " + (r!=null ? "занят до " + c.DateOf(r.ReadyDay)
+                        : c.EmployedThrough(s) > c.Day ? "до " + c.DateOf(c.EmployedThrough(s))
+                        : "найм " + s.Price + " млн");
+                }).ToArray();
+                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender,
+                    Subject=x.Subject, Body=x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution), Read=x.Seen,
+                    Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();
+                v.Offers=c.AgentOffers.Where(o => o.Club == m.Club).Select(o => new BidInfo {
+                    Id=o.BidId, Player=o.PlayerId, Buyer=m.Club, Seller=-1, Fee=0,
+                    Salary=o.Wage, Bonus=o.Signing, Term=o.Years, Role=o.Role, Until=o.Due
+                }).Concat(c.Room.Requests.Where(r => r.Seller == m.Club || r.Buyer == m.Club).Select(r =>
+                    new BidInfo { Id=r.Id, Player=r.Player, Buyer=r.Buyer, Seller=r.Seller, Fee=r.Fee,
+                        Salary=r.Buyer==m.Club ? r.Salary : 0, Bonus=r.Buyer==m.Club ? r.Bonus : 0,
+                        Term=r.Buyer==m.Club ? r.Term : 0, Role=r.Buyer==m.Club ? r.Role : -1, Until=r.Until })).ToArray();
+            });
+            return v;
+        }
+        internal static CardInfo Card(Career c, Manager m, string id)
+        {
+            Player p=c.Players.Find(x => x.Id == id && !x.Retired && !x.InSystem && !x.Relief);
+            if (p==null) return null;
+            var result=new CardInfo { Id=id };
+            c.AsManager(m.Club, () => {
+                result.Forecast=c.Potential(p);
+                result.Fit=c.VisibleFit(p);
+                if (p.Team!=m.Club && !c.Managed(p.Team)) result.Request=c.AskingTerms(p,2,1);
+                result.Contract=p.Team==m.Club ? c.DealText41(p) : c.ContractText41(p);
+                result.Talk=c.Talks.LastOrDefault(t => t.PlayerId==id && t.Seller==p.Team)?.LastReply;
+                var report=c.Reports.LastOrDefault(r => r.PlayerId==id);
+                if (report != null) result.Scout=report.FinalTerms ?? report.PreliminaryTerms ?? "Задание выполняется";
+                var names=p.Position=="Вратарь" ? Hockey.GoalieSkills : Hockey.Skills;
+                for(int i=0; i<Math.Min(names.Length,p.Attributes.Length); i++) result.Skills.Add(names[i],c.Skill(p,i));
+                result.Positions.Add(p.Position,"Амплуа");
+            });
+            return result;
+        }
+        internal static BroadcastData Replay(Career c, string id)
+        {
+            var g = c.Games.LastOrDefault(x => x.Period==3 && GameId(x)==id);
+            if (g==null) return null;
+            var b=new BroadcastData { Game=Summary(g), Squad=g.Squad.Select(p => new PublicSkater {
+                Id=p.Id, Name=p.Name, Side=p.Side, Jersey=p.Jersey, Goalie=p.Goalie, Goals=p.Goals,
+                Assists=p.Assists, Shots=p.Shots, Saves=p.Saves, Against=p.Against, Ice=p.IceSeconds
+            }).ToArray() };
+            if (!b.Game.Replay) return b;
+            try
+            {
+                b.Systems=(int[])g.Systems.Clone(); b.Units=g.UnitMovement; b.Pressure=g.ReadPressure;
+                b.Tracks=Convert.ToBase64String(g.PositionFrames);
+                b.Shots=g.ShotLog.Select(s=>new PublicShot { Side=s.Side, Second=s.Second, Shooter=s.Shooter,
+                    X=s.X, Y=s.Y, Goal=s.Goal, Chance=s.Chance, Frozen=s.Frozen }).ToArray();
+                b.Box=g.BoxVisits.Select(s=>new PublicPenalty { Player=s.Player, Side=s.Side,
+                    Start=s.Start, Released=s.Released }).ToArray();
+            }
+            finally { g.ParkReplay(); }
+            return b;
+        }
+    }
+}

@@ -1,0 +1,4 @@
+PASS 127.0.0.1, 2 managers, 36 host snapshots, 67 observations, 3 PIDs including replacement host, day 67
+PASS 127.0.0.1, 4 managers, 44 host snapshots, 161 observations, 5 PIDs including replacement host, day 67
+PASS pipe, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS pipe, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67

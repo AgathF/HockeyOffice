@@ -1,0 +1,61 @@
+lobby {Width=845, Height=535} 96 dpi
+lan {Width=845, Height=535} 96 dpi
+join {Width=845, Height=535} 96 dpi
+pass {Width=566, Height=235} 96 dpi
+Wait for line 58
+01:57:47.068 begin sync
+01:57:47.071 await
+01:57:47.078 host replied 0
+01:57:47.083 ui resumed
+01:57:47.090 draw
+01:57:47.097 table
+01:57:47.098 tabs
+01:57:47.100 rendered
+01:57:47.143 exit poll=False
+office {Width=1100, Height=735} 96 dpi
+small {Width=800, Height=555} 96 dpi
+01:57:47.353 begin act
+01:57:47.380 await
+Wait for line 61
+01:57:47.461 host replied 0
+01:57:47.461 ui resumed
+01:57:48.427 draw
+01:57:56.926 table
+01:57:56.926 tabs
+01:57:57.473 rendered
+mail {Width=800, Height=555} 96 dpi
+01:57:58.778 exit poll=False
+tactics {Width=800, Height=555} 96 dpi
+scale125 {Width=1060, Height=730} 96 dpi
+replay {Width=950, Height=640} 96 dpi
+replay-small {Width=800, Height=540} 96 dpi
+PASS WinForms hotseat, password entry, ready action, view and replay
+Wait for line 92
+01:58:00.506 begin sync
+01:58:00.506 await
+01:58:00.513 host replied 0
+01:58:00.514 ui resumed
+01:58:00.521 draw
+01:58:00.525 table
+01:58:00.525 tabs
+01:58:00.526 rendered
+01:58:00.567 exit poll=True
+initial guest day 0
+01:58:00.627 begin act
+01:58:00.647 await
+Wait for line 95
+01:58:00.706 host replied 0
+01:58:00.706 ui resumed
+01:58:01.159 draw
+01:58:04.625 table
+01:58:04.625 tabs
+01:58:05.160 rendered
+guest ready=True
+host day 1
+Wait for line 98
+01:58:07.304 exit poll=True
+timeout-98 {Width=1100, Height=735} 96 dpi
+
+Необработанное исключение: System.Exception: window timeout at line 98
+   в CoopScreens.WaitFor(Func`1 condition, Int32 line)
+   в CoopScreens.Main(String[] args)

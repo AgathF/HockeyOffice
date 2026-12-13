@@ -25,7 +25,7 @@ namespace HockeyOffice
 
 		public static string LegacyFileFor(int club)
 		{
-			return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOfficePrototype", "club-" + club + ".xml");
+			return Path.Combine(Environment.GetEnvironmentVariable("HOCKEY_HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOfficePrototype", "club-" + club + ".xml");
 		}
 
 		public static void Write(Career c, string path)
@@ -38,10 +38,11 @@ namespace HockeyOffice
 				using (FileStream stream = File.Create(text))
 				{
 					Write41(c, stream);
+                    if (c.Room != null) stream.Flush(true);
 				}
 				if (File.Exists(path))
 				{
-					File.Replace(text, path, Backup41(path, c));
+					File.Replace(text, path, c.Room == null ? Backup41(path, c) : path + ".bak");
 					if (string.Equals(c.BackupBeforeCompact, path, StringComparison.OrdinalIgnoreCase)) c.BackupBeforeCompact = null;
 				}
 				else

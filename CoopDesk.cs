@@ -1,0 +1,384 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using static HockeyOffice.ClubUi;
+
+namespace HockeyOffice
+{
+    internal sealed partial class CoopDesk : Form
+    {
+        readonly Func<Query,Response> call;
+        readonly bool host, hotseat;
+        readonly Timer poll=new Timer { Interval=1500 };
+        internal readonly TabControl Tabs=new TabControl { Dock=DockStyle.Fill, Padding=new Point(12,6) };
+        readonly Panel body=new Panel { Dock=DockStyle.Fill };
+        readonly Label header=Banner("Открываем клуб…"), people=Label("",10,true), money=Label("");
+        readonly TextBox notice=TextArea();
+        readonly Button ready, retry;
+        readonly NumericUpDown days=Number(1,31,1);
+        internal readonly ListView roster=Table("Хоккеист|235","Амплуа|126","Клуб|174","Рейт.|70","Лет|65","Оклад|80","Статус|148"),
+            bids=Table("Игрок|200","Покупатель|153","Продавец|153","Оклад|85","Лет|54","Бонус|75","Выплата|98","До|112"),
+            inbox=Table("Дата|110","Отправитель|178","Тема|345","Статус|96"),
+            games=Table("Дата|110","Хозяева|175","Счёт|90","Гости|175","Этап|132","Протокол|143"),
+            table=Table("№|55","Клуб|235","И|82","В|82","Шайбы|116","Очки|88");
+        readonly ComboBox filter=Choice(new[]{"Мой состав","Свободные агенты","Другие клубы","Все игроки"},170),
+            role=Choice(Hockey.Roles,156), scout=Choice(new string[]{"Скаут"},278),
+            style=Choice(Hockey.Styles,203), load=Choice(new[]{"Решает тренер"}.Concat(Career.Loads),164),
+            price=Choice(Career.PricePlans,195);
+        readonly TextBox search=Field(188,65), letter=TextArea(), history=TextArea();
+        readonly NumericUpDown wage=Number(1,250,20), years=Number(1,4,2), bonus=Number(0,30,0), fee=Number(0,10000,0);
+        readonly CheckBox help=new CheckBox { Text="Доверить штабу летнюю комплектацию",AutoSize=true,Margin=new Padding(8,10,5,4) };
+        readonly CheckBox mine=new CheckBox { Text="Только мой клуб",Checked=true,AutoSize=true,Margin=new Padding(8,10,5,4) };
+        readonly List<string> feed=new List<string>();
+        internal Overview State;
+        internal bool Busy;
+        Query pending;
+        bool offline;
+        string[] online=new string[0];
+
+        internal CoopDesk(Func<Query,Response> call, bool host, bool hotseat, Action codes)
+        {
+            this.call=call;this.host=host;this.hotseat=hotseat;
+            Style(this,"Кабинет менеджера",1100,735);
+            MinimumSize=new Size(780,570);
+            var usable=Screen.PrimaryScreen.WorkingArea;
+            Size=new Size(Math.Min(Width,usable.Width),Math.Min(Height,usable.Height));
+            Controls.Add(body);
+            var footer=new Panel { Height=64,Dock=DockStyle.Bottom,Padding=new Padding(7,4,7,5) };
+            retry=Button("Переподключиться",Reconnect,true);retry.Dock=DockStyle.Right;retry.Visible=false;
+            footer.Controls.Add(notice);footer.Controls.Add(retry);
+            Controls.Add(footer);
+            Controls.Add(header);
+            ready=Button("Готов",()=>Act(State.League.Seats.First(x=>x.Club==State.Club).Ready?"cancel":"ready"),true);
+            var bar=Row(ready);
+            if(hotseat)bar.Controls.Add(Button("Передать управление",()=>{ DialogResult=DialogResult.Retry;Close(); }));
+            if(host)
+            {
+                bar.Controls.Add(Label("Дней"));
+                bar.Controls.Add(days);
+                bar.Controls.Add(Button("Пропустить…",Skip));
+                if(codes!=null)bar.Controls.Add(Button("Приглашения",codes));
+            }
+            bar.Controls.Add(Button("Выйти",Close));
+            body.Controls.Add(Tabs);
+            body.Controls.Add(bar);
+            body.Controls.Add(money.DockTop());body.Controls.Add(people.DockTop());
+            people.ForeColor=Mint;
+            body.Resize+=(a,b)=>{people.MaximumSize=money.MaximumSize=new Size(Math.Max(100,body.ClientSize.Width-10),0);};
+            var market=Page("Состав и рынок");
+            market.Controls.Add(roster);
+            market.Controls.Add(Row(Button("Предложить контракт",Offer,true),Button("Выбрать вратаря",()=>PlayerAction("goalie")),
+                Button("Вратарь по решению штаба",()=>Act("goalie"))));
+            market.Controls.Add(Row(Label("Оклад"),wage,Label("Лет"),years,role,Label("Бонус"),bonus,Label("Клубу"),fee,Label("млн ₽")));
+            market.Controls.Add(Row(filter,search,Button("Карточка",Card),scout,Button("Изучить",()=>PlayerAction("scout",scout.SelectedIndex)),
+                Button("Нанять",()=>Act("hire",null,scout.SelectedIndex))));
+            role.SelectedIndex=1;
+            search.TextChanged+=(a,b)=>DrawPlayers();filter.SelectedIndexChanged+=(a,b)=>DrawPlayers();
+            roster.DoubleClick+=(a,b)=>Card();
+            var proposals=Page("Заявки");
+            proposals.Controls.Add(bids);
+            proposals.Controls.Add(Row(Button("Принять",()=>Respond("accept"),true),Button("Отклонить",()=>Respond("reject")),
+                Button("Отозвать",()=>Respond("recall"))));
+            proposals.Controls.Add(Label("Мои переговоры и входящие предложения. Суммы в млн ₽.").DockTop());
+            var tactics=Page("Управление");
+            tactics.Controls.Add(Row(help,Button("Сохранить выбор",()=>Act("help",null,0,help.Checked))));
+            tactics.Controls.Add(Row(Label("Цены на билеты"),price,Button("Применить цены",()=>Act("price",null,price.SelectedIndex))));
+            tactics.Controls.Add(Row(Label("Тренировки"),load,Button("Задать нагрузку",()=>Act("load",null,load.SelectedIndex-1))));
+            tactics.Controls.Add(Row(Label("Система"),style,Button("Обсудить с тренером",()=>Act("style",null,style.SelectedIndex))));
+            tactics.Controls.Add(Label("Штаб определяет звенья. Ваш выбор вратаря действует на один матч.",11,true).DockTop());
+            var messages=Page("Входящие");
+            var split=new SplitContainer { Orientation=Orientation.Horizontal,Dock=DockStyle.Fill,Height=400,SplitterDistance=176 };
+            split.Panel1.Controls.Add(inbox);split.Panel2.Controls.Add(letter);
+            messages.Controls.Add(split);
+            messages.Controls.Add(Row(Button("Отметить прочитанным",ReadMail),Button("Принять обмен",()=>Swap(true)),Button("Отказаться",()=>Swap(false))));
+            inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
+            var matches=Page("Матчи");
+            matches.Controls.Add(games);
+            matches.Controls.Add(Row(mine,Button("Протокол и повтор",Watch,true),Label("Скорость просмотра у каждого своя.")));
+            games.DoubleClick+=(a,b)=>Watch();mine.CheckedChanged+=(a,b)=>DrawGames();
+            var standings=Page("Таблица");
+            standings.Controls.Add(table);
+            standings.Controls.Add(Row(Label("Сезон"),season,Button("Статистика и тренеры",ShowSeason,true)));
+            Page("Журнал").Controls.Add(history);
+            body.Enabled=false;
+            poll.Tick+=(a,b)=>{if(!Busy && !offline) Fetch(new Query { Kind="sync" });};
+            Shown+=(a,b)=>Fetch(new Query { Kind="sync" });
+            FormClosing+=(a,b)=>{if(Busy && pending!=null)b.Cancel=true;};
+            FormClosed+=(a,b)=>poll.Dispose();
+        }
+
+        TabPage Page(string title)
+        {
+            var page=new TabPage(title) { BackColor=Color.White, Padding=new Padding(6), AutoScroll=true };
+            Tabs.TabPages.Add(page);return page;
+        }
+        static ListView Table(params string[] columns)
+        {
+            var list=new SortableTable { View=View.Details,FullRowSelect=true,MultiSelect=false,HideSelection=false,
+                Dock=DockStyle.Fill,BorderStyle=BorderStyle.FixedSingle,ForeColor=Ink };
+            foreach(string item in columns)
+            {
+                var pieces=item.Split('|');list.Columns.Add(pieces[0],int.Parse(pieces[1]));
+            }
+            return list;
+        }
+        static object Selected(ListView l) { return l.SelectedItems.Count==0 ? null : l.SelectedItems[0].Tag; }
+        static void Fill(ListView l,IEnumerable<ListViewItem> rows,Func<object,string> key)
+        {
+            object current=Selected(l);
+            string id=current==null?null:key(current);
+            l.BeginUpdate();
+            try
+            {
+                l.Items.Clear();var items=rows.ToArray();
+                for(int i=1;i<items.Length;i+=2)items[i].BackColor=Paper;
+                l.Items.AddRange(items);
+                var select=items.FirstOrDefault(x=>key(x.Tag)==id)??items.FirstOrDefault();
+                if(select!=null){select.Selected=true;select.Focused=true;select.EnsureVisible();}
+            }
+            finally{l.EndUpdate();}
+        }
+        static ListViewItem Item(object tag,params object[] values)
+        {
+            return new ListViewItem(values.Select(x=>Convert.ToString(x)).ToArray()) { Tag=tag };
+        }
+        string NameOf(string id)
+        {
+            return State.League.Players.FirstOrDefault(x=>x.Id==id)?.Name??id;
+        }
+        void DrawPlayers()
+        {
+            if(State==null)return;
+            int k=filter.SelectedIndex;
+            var list=State.League.Players.Where(p=> k==0 ? p.Team==State.Club : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club : true)
+                .Where(p=> (p.Name+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
+                .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
+            Fill(roster,list.Select(p=>Item(p,p.Name,p.Position,Team(p.Team),p.Rating,p.Age,p.Team<0?"—":p.Wage.ToString(),
+                p.Id==State.Goalie?"Стартовый":p.Back>State.League.Day?"До "+Date(p.Back):"")),x=>((PlayerRow)x).Id);
+        }
+        void DrawGames()
+        {
+            if(State==null)return;
+            Fill(games,State.League.Games.Where(g=>!mine.Checked||g.Home==State.Club||g.Away==State.Club)
+                .Select(g=>Item(g,Date(g.Day),Team(g.Home),g.Goals+" : "+g.Against,Team(g.Away),g.Stage==1?"Регулярка":"Плей-офф",
+                    g.Forfeit?"Тех. результат":g.Replay?"▶  Повтор":"Сводка")),x=>((GameRow)x).Key);
+        }
+        void Render(Overview v)
+        {
+            long previousVersion=State?.League.Version??-1;
+            bool first=State==null;
+            bool next=first||State.League.Day!=v.League.Day;
+            bool change=next || State.Next!=v.Next || State.Total!=v.Total;
+            State=v;
+            if(v.After==0)feed.Clear();
+            if(feed.Count!=v.After)throw new InvalidOperationException("Ошибка порядка событий. Подключитесь заново.");
+            feed.AddRange(v.Feed);
+            var me=v.League.Seats.First(x=>x.Club==v.Club);
+            header.Text=Team(v.Club)+"   /   "+me.Name+"     ·     "+Date(v.League.Day)+(host?"     ·     Хост":"");
+            money.Text="Касса "+v.Cash+" млн ₽      Ведомость "+v.Payroll+" / "+v.Cap+" млн ₽      Пол "+v.Floor+"      Далее   "+v.NextGame;
+            ready.Text=me.Ready ? "Отменить готовность":"Готов";
+            if(change || first || v.League.Version!=previousVersion)
+            {
+                int chosen=scout.SelectedIndex;
+                scout.Items.Clear();scout.Items.AddRange(v.Scouts);scout.SelectedIndex=Math.Max(0,chosen);
+                if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
+                if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;price.SelectedIndex=v.Price;help.Checked=v.Help; }
+                DrawPlayers();DrawGames();
+                Fill(table,v.League.Table.Select((t,i)=>Item(t,i+1,Team(t.Club),t.Played,t.Wins,t.Goals+"–"+t.Against,t.Points)),x=>((RankRow)x).Club.ToString());
+                Fill(inbox,v.Mail.Select(m=>Item(m,Date(m.Day),m.From,m.Subject,m.Read?"":"Новое")),x=>((Letter)x).Index.ToString());
+                letter.Text=(Selected(inbox) as Letter)?.Body??"";
+                Fill(bids,v.Offers.Select(b=>Item(b,NameOf(b.Player),Team(b.Buyer),Team(b.Seller),
+                    b.Buyer==v.Club?b.Salary.ToString():"—",b.Buyer==v.Club?b.Term.ToString():"—",
+                    b.Buyer==v.Club?b.Bonus.ToString():"—",b.Fee,Date(b.Until))),x=>((BidInfo)x).Id);
+                Tabs.TabPages[1].Text="Заявки ("+v.Offers.Length+")";
+                Tabs.TabPages[3].Text="Входящие ("+v.Mail.Count(x=>!x.Read)+")";
+            }
+            history.Text=string.Join("\r\n",feed.Select((e,i)=>(i+1)+"   "+e).Reverse().Take(2500));
+            if(next)Info("Выберите игрока. В поле рядом с фильтром можно искать по имени, амплуа и клубу. После решений нажмите «Готов».");
+        }
+        void Presence()
+        {
+            if(State==null)return;
+            people.Text=string.Join("      ",State.League.Seats.Select(x=>x.Name+"  ·  "+Team(x.Club)+
+                (x.Ready?" ✓":" …")+(!hotseat&&!online.Contains(x.Name)?" (нет связи)":"")))+
+                (State.League.Seats.Length<State.League.Capacity?"     Ждём ещё "+(State.League.Capacity-State.League.Seats.Length):"");
+        }
+        void Info(string text,bool error=false) { notice.ForeColor=error?Color.Firebrick:Ink;notice.Text=text; }
+        internal async void Fetch(Query q)
+        {
+            if(Busy || IsDisposed)return;
+            Busy=true;poll.Stop();
+            if(q.Kind=="act")pending=q;
+            bool interaction=q.Kind!="sync"||State==null;
+            if(interaction) { body.Enabled=false;UseWaitCursor=true;Info("Хост обрабатывает запрос…"); }
+            try
+            {
+                q.After=feed.Count;
+                q.Version=State!=null && !offline ? State.League.Version : -1;
+                Response r=await Task.Run(()=>call(q));
+                if(IsDisposed || Disposing)return;
+                if(r==null || r.Protocol!=Wire.Protocol || r.Result==null)throw new InvalidOperationException("Неверная версия ответа.");
+                if(r.View!=null && (r.View.League.Schema!=Wire.Fields || r.View.League.Policy!=Wire.Visibility))
+                    throw new InvalidOperationException("Разные версии представления клуба.");
+                if(r.Lobby!=null)throw new InvalidOperationException("Участник не зарегистрирован.");
+                bool recovered=offline;
+                offline=false;retry.Visible=false;pending=null;
+                online=r.Online??new string[0];
+                if(r.View!=null)Render(r.View);
+                Presence();
+                if(!r.Result.Ok || q.Kind=="act") Info((r.Result.Repeat?"Решение уже учтено. ":"")+r.Result.Text,!r.Result.Ok);
+                else if(recovered)Info("Связь восстановлена. Журнал и клуб обновлены.");
+                else if(q.Kind=="card")
+                {
+                    Info("Карточка клуба · только доступные вам сведения.");
+                    if(r.Card!=null)ShowCard(r.Card);else Info("Игрок уже недоступен.",true);
+                }
+                else if(q.Kind=="season")
+                {
+                    if(r.Year!=null) ShowTotals(r.Year);
+                    Info("Статистика запрошенного сезона получена.");
+                }
+                else if(q.Kind=="game")
+                {
+                    Info("Повтор доступен независимо от других менеджеров.");
+                    if(r.Broadcast!=null) { var viewer=new CoopReplay(r.Broadcast); viewer.Show(this); }
+                    else Info("Матч не найден.",true);
+                }
+            }
+            catch(Exception e)
+            {
+                if(IsDisposed)return;
+                offline=true;retry.Visible=true;
+                Info("Пауза. "+e.Message+(pending==null?"":" После подключения решение будет проверено повторно."),true);
+            }
+            finally
+            {
+                Busy=false;
+                if(!IsDisposed && !Disposing)
+                {
+                    UseWaitCursor=false;
+                    body.Enabled=!offline && State!=null;
+                    if(!offline && State!=null && (!hotseat || feed.Count<State.Total))poll.Start();
+                }
+            }
+        }
+        void Reconnect()
+        {
+            if(!Busy)Fetch(pending??new Query { Kind="sync" });
+        }
+        void Act(string kind,string target=null,int k=0,bool confirm=false)
+        {
+            if(Busy || offline)return;
+            var o=Order.Make(State,kind,target);o.Option=k;o.Confirm=confirm;
+            Fetch(new Query { Kind="act",Command=o });
+        }
+        void Skip()
+        {
+            if(Busy || offline)return;
+            int n=(int)days.Value;
+            var order=Order.Make(State,"skip");order.Option=n;order.Confirm=true;
+            if(MessageBox.Show(this,"Хост переведёт дату на "+Date(State.League.Day+n)+
+                ". Матчи будут рассчитаны, сроки заявок могут истечь. Готовность сбросится, пропуск попадёт в журнал. Продолжить?",
+                "Принудительный переход",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
+                Fetch(new Query { Kind="act",Command=order });
+        }
+        void Offer()
+        {
+            var p=Selected(roster) as PlayerRow;
+            if(p==null || Busy)return;
+            var o=Order.Make(State,p.Team==State.Club?"renew":"offer",p.Id);
+            o.Seller=p.Team;o.Amount=(int)wage.Value;o.Years=(int)years.Value;o.Role=o.Option=role.SelectedIndex;
+            o.Fee=p.Team<0 || p.Team==State.Club?0:(int)fee.Value;
+            o.Bonus=p.Team==State.Club?0:(int)bonus.Value;
+            string msg=(o.Kind=="renew"?"Продление · ":"Предложение · ")+p.Name+"\r\n"+o.Amount+" млн ₽/сезон, "+o.Years+" г. · "+Hockey.Roles[o.Role]+
+                "\r\nБонус "+o.Bonus+" млн ₽. Компенсация "+o.Fee+" млн ₽.\r\nОтправить условия?";
+            if(MessageBox.Show(this,msg,"Переговоры",MessageBoxButtons.YesNo)==DialogResult.Yes)Fetch(new Query { Kind="act",Command=o });
+        }
+        void PlayerAction(string action,int k=0)
+        {
+            var p=Selected(roster) as PlayerRow;
+            if(p!=null)Act(action,p.Id,k);
+        }
+        void Respond(string kind)
+        {
+            var bid=Selected(bids) as BidInfo;
+            if(bid==null)return;
+            if(kind=="accept" && MessageBox.Show(this,"Продать игрока "+NameOf(bid.Player)+" за "+bid.Fee+" млн ₽?",
+                "Подтвердите переход",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+            if(kind=="recall" && bid.Seller<0)Act("withdraw",bid.Player);else Act(kind,bid.Id);
+        }
+        void Swap(bool accept)
+        {
+            var m=Selected(inbox) as Letter;
+            if(m==null || !m.Exchange){Info("Выберите действующее предложение обмена от клуба ИИ.",true);return;}
+            if(MessageBox.Show(this,m.Body,accept?"Подтвердите обмен":"Отказаться от обмена?",MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes) Act("exchange",null,m.Index,accept);
+        }
+        void ReadMail()
+        {
+            var m=Selected(inbox) as Letter;
+            if(m!=null && !m.Read) Act("read",null,m.Index);
+        }
+        void Watch()
+        {
+            var g=Selected(games) as GameRow;
+            if(g!=null)Fetch(new Query { Kind="game",Target=g.Key });
+        }
+        void Card()
+        {
+            var p=Selected(roster) as PlayerRow;
+            if(p!=null)Fetch(new Query { Kind="card",Target=p.Id });
+        }
+        void ShowCard(CardInfo x)
+        {
+            var p=State.League.Players.FirstOrDefault(y=>y.Id==x.Id);
+            if(p==null)return;
+            var f=new Form();
+            Style(f,"Карточка игрока",570,430);
+            var txt=TextArea();
+            txt.Text=Team(p.Team)+"    ·    "+p.Position+"    ·    "+p.Age+" лет\r\n"+x.Contract+
+                "\r\n\r\nОценка потенциала   "+x.Forecast+"\r\nСовместимость   "+x.Fit+"\r\n\r\n"+
+                string.Join("\r\n",x.Skills.Select(row=>row.Key+"    "+row.Value))+"\r\n\r\n"+x.Scout+"\r\n"+x.Request+"\r\n"+x.Talk;
+            f.Controls.Add(txt);f.Controls.Add(Banner(p.Name+"    /    "+p.Rating));f.Show(this);
+        }
+    }
+
+    internal sealed class CoopReplay : Form
+    {
+        internal readonly RinkBoard Board=new RinkBoard { Dock=DockStyle.Fill };
+        internal readonly TrackBar Seek=new TrackBar { Dock=DockStyle.Bottom,TickStyle=TickStyle.None,Height=32,AutoSize=false };
+        internal CoopReplay(BroadcastData b)
+        {
+            Style(this,"Матч-центр",950,640);
+            MinimumSize=new Size(660,470);
+            var g=b.Game;
+            var stats=TextArea();
+            stats.Text=string.Join("\r\n\r\n",new[]{0,1}.Select(i=>Team(i==0?g.Home:g.Away)+"\r\n"+
+                string.Join("\r\n",b.Squad.Where(x=>x.Side==i).OrderByDescending(x=>x.Goals+x.Assists)
+                    .Select(x=>x.Name+"    "+(x.Goalie?x.Saves+" сейв.":x.Goals+" + "+x.Assists+"  ·  "+x.Shots+" бр.")+"    "+MatchPlayer.Clock(x.Ice)))));
+            if(g.Replay)
+            {
+                stats.Dock=DockStyle.Right;stats.Width=280;
+                Board.Game=b.ForBoard();
+                Seek.Maximum=Board.Game.FrameCount-1;
+                Seek.ValueChanged+=(a,e)=>{ Board.Frame=Seek.Value;Board.Invalidate(); };
+                var timer=new Timer { Interval=120 };
+                var speed=Choice(new[]{"×1","×2","×4","×8"},76);
+                timer.Tick+=(a,e)=>{ if(Seek.Value==Seek.Maximum)timer.Stop();else Seek.Value++; };
+                speed.SelectedIndexChanged+=(a,e)=>timer.Interval=120>>speed.SelectedIndex;
+                var play=Button("Пуск / пауза",()=>{if(Seek.Value==Seek.Maximum)Seek.Value=0;timer.Enabled=!timer.Enabled;},true);
+                Controls.Add(Board);Controls.Add(stats);Controls.Add(Seek);
+                Controls.Add(Row(play,speed,Button("1-й период",()=>Seek.Value=0),
+                    Button("2-й период",()=>Seek.Value=Math.Min(240,Seek.Maximum)),
+                    Button("3-й период",()=>Seek.Value=Math.Min(480,Seek.Maximum))));
+                Shown+=(a,e)=>timer.Start();FormClosed+=(a,e)=>timer.Dispose();
+            }
+            else Controls.Add(stats);
+            Controls.Add(Banner(Date(g.Day)+"    "+Team(g.Home)+"    "+g.Goals+" : "+g.Against+"    "+Team(g.Away)+
+                (g.Forfeit?"  ·  Технический результат":g.Replay?"":"  ·  Сводка")));
+        }
+    }
+}

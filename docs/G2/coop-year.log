@@ -1,0 +1,11 @@
+PASS failed replacement rolls back, no receipt, retry once, readable previous revision
+day 50 matches 68 wall 4,97s
+day 100 matches 265 wall 11,24s
+day 150 matches 436 wall 17,82s
+day 200 matches 618 wall 25,30s
+day 250 matches 795 wall 32,83s
+day 300 matches 824 wall 40,30s
+PASS day 364 regular 748 playoff 76 detailed 98 full protocol reference checks 824 players 32935 coach rows 23
+PASS day 364 regular 748 playoff 76 detailed 98 full protocol reference checks 824 players 32935 coach rows 23
+PASS guest requested closed year: 864 season rows, 4494 goals, 31454 appearances
+PASS 1 Aug 2027: 61 distinct transfers, 98 detailed, all stats and coach rows intact after second restart, size 5222194 bytes

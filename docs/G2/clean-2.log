@@ -1,0 +1,109 @@
+EXE HockeyOffice, Version=0.41.4.0, Culture=neutral, PublicKeyToken=null
+START Office new
+OK Office new 691 ms
+START manual day and autosave 0
+OK manual day and autosave 0 9814 ms
+START Office past
+OK Office past 1258 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 97, summaries 732
+Closed games 4147, calendar SHA-256 B7341C04F59E766A171C4735BADD3AB231C891B84A012BA2D0CC37375E50B313
+START news and date selection
+Day 1826, blocks 5, links 143
+Day 1825, blocks 1, links 0
+Day 1826, blocks 5, links 143
+OK news and date selection 547 ms
+PNG news-100 1056x729
+PNG news-125 1296x839
+PNG news-summary 706x395
+START player history
+Player aim, previous season 68 games
+OK player history 148 ms
+PNG history 926x519
+START archived team statistics
+OK archived team statistics 210 ms
+PNG stats 1146x654
+START past standings and calendar
+START calendar summary-2026
+OK calendar summary-2026 37 ms
+PNG summary-2026 706x395
+START calendar summary-2028
+OK calendar summary-2028 61 ms
+PNG summary-2028 706x395
+PNG standings 980x770
+START calendar summary-2030
+OK calendar summary-2030 58 ms
+PNG summary-2030 706x367
+START calendar retained
+PNG retained-report 780x570
+PNG retained-frame-0 851x604
+PNG retained-frame-360 851x604
+PNG retained-frame-719 851x604
+retained replay 720 frames
+OK calendar retained 226 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 97, summaries 732
+Closed games 4147, calendar SHA-256 B7341C04F59E766A171C4735BADD3AB231C891B84A012BA2D0CC37375E50B313
+START manual day and autosave 1826
+OK manual day and autosave 1826 398 ms
+START Office live
+OK Office live 580 ms
+START current calendar
+OK current calendar 396 ms
+PNG live-calendar-800 800x650
+START calendar live-summary-800
+OK calendar live-summary-800 58 ms
+PNG live-summary-800 706x395
+PNG live-calendar-1120 1120x800
+START calendar live-summary-1120
+OK calendar live-summary-1120 40 ms
+PNG live-summary-1120 706x395
+START calendar live
+PNG live-report 780x570
+PNG live-frame-0 851x604
+PNG live-frame-360 851x604
+PNG live-frame-719 851x604
+live replay 720 frames
+OK calendar live 216 ms
+PNG live-coaches 1120x800
+OK current coach ratings: 23
+START current calendar
+OK current calendar 281 ms
+PNG live-calendar-800-125 800x650
+START calendar live-summary-800-125
+OK calendar live-summary-800-125 53 ms
+PNG live-summary-800-125 706x395
+PNG live-calendar-1120-125 1120x800
+START calendar live-summary-1120-125
+OK calendar live-summary-1120-125 36 ms
+PNG live-summary-1120-125 706x395
+START calendar live-125
+PNG live-125-report 780x570
+PNG live-125-frame-0 851x604
+PNG live-125-frame-360 851x604
+PNG live-125-frame-719 851x604
+live-125 replay 720 frames
+OK calendar live-125 228 ms
+PNG live-coaches-125 1120x800
+OK current coach ratings: 23
+PASS exercise
+EXE HockeyOffice, Version=0.41.4.0, Culture=neutral, PublicKeyToken=null
+START Office new
+OK Office new 698 ms
+START Office past
+OK Office past 1115 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 97, summaries 732
+Closed games 4147, calendar SHA-256 B7341C04F59E766A171C4735BADD3AB231C891B84A012BA2D0CC37375E50B313
+Reloaded day 1827
+PASS restart
+PASS clean ZIP, two independent Windows processes, original SHA-256 values unchanged.

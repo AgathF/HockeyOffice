@@ -1,0 +1,7 @@
+Named pipe. PID 9616
+
+Необработанное исключение: System.IO.IOException: Канал Windows недоступен. Код 5
+   в HockeyOffice.LanPeer.OpenLocal()
+   в HockeyOffice.LanPeer.Connect()
+   в HockeyOffice.LanPeer.Call(Query q)
+   в LinkChecks.Main(String[] args)

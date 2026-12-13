@@ -1,0 +1,7 @@
+Named pipe. PID 12076
+
+Необработанное исключение: System.TimeoutException: Время ожидания операции истекло.
+   в System.IO.Pipes.NamedPipeClientStream.Connect(Int32 timeout)
+   в HockeyOffice.LanPeer.Connect()
+   в HockeyOffice.LanPeer.Call(Query q)
+   в LinkChecks.Main(String[] args)

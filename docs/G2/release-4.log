@@ -1,0 +1,11 @@
+Step 1  Создать на одном ПК
+Step 2  Войти
+Step 3  Готов
+Step 4  Передать управление
+Step 5  Войти
+Step 6  Готов
+Step 7  Выйти
+Step 8  Открыть партию
+Step 9  Войти
+Step 10  Выйти
+PASS release --coop, create, host ready, pass, guest ready, single day, exit, continue and reload

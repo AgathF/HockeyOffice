@@ -1,0 +1,108 @@
+lobby {Width=845, Height=535} 96 dpi
+lan {Width=845, Height=535} 96 dpi
+join {Width=845, Height=535} 96 dpi
+pass {Width=566, Height=235} 96 dpi
+Wait for line 74
+01:58:25.465 thread 1 begin sync
+01:58:25.467 thread 1 await
+01:58:25.478 thread 3 host replied 0
+01:58:25.479 thread 1 ui resumed
+01:58:25.480 thread 1 draw
+01:58:25.495 thread 1 table
+01:58:25.495 thread 1 tabs
+01:58:25.497 thread 1 rendered
+01:58:25.543 thread 1 exit poll=False
+office {Width=1100, Height=735} 96 dpi
+small {Width=800, Height=555} 96 dpi
+01:58:25.746 thread 1 begin act
+01:58:25.771 thread 1 await
+Wait for line 77
+01:58:25.844 thread 4 host replied 0
+01:58:25.877 thread 1 ui resumed
+01:58:25.883 thread 1 draw
+01:58:25.886 thread 1 table
+01:58:25.886 thread 1 tabs
+01:58:25.886 thread 1 rendered
+01:58:25.910 thread 1 exit poll=False
+mail {Width=800, Height=555} 96 dpi
+tactics {Width=800, Height=555} 96 dpi
+scale125 {Width=1060, Height=730} 96 dpi
+scale150 {Width=1260, Height=810} 96 dpi
+replay {Width=950, Height=640} 96 dpi
+replay-small {Width=800, Height=540} 96 dpi
+PASS WinForms hotseat, password entry, ready action, view and replay
+Wait for line 110
+01:58:28.015 thread 1 begin sync
+01:58:28.016 thread 1 await
+01:58:28.026 thread 3 host replied 0
+01:58:28.028 thread 1 ui resumed
+01:58:28.036 thread 1 draw
+01:58:28.040 thread 1 table
+01:58:28.041 thread 1 tabs
+01:58:28.042 thread 1 rendered
+01:58:28.082 thread 1 exit poll=True
+initial guest day 0
+01:58:28.136 thread 1 begin act
+01:58:28.156 thread 1 await
+Wait for line 113
+01:58:28.210 thread 10 host replied 0
+01:58:28.221 thread 1 ui resumed
+01:58:28.226 thread 1 draw
+01:58:28.229 thread 1 table
+01:58:28.229 thread 1 tabs
+01:58:28.229 thread 1 rendered
+01:58:28.259 thread 1 exit poll=True
+guest ready=True
+host day 1
+Wait for line 116
+01:58:29.768 thread 1 begin sync
+01:58:29.769 thread 1 await
+01:58:29.776 thread 10 host replied 1
+01:58:29.802 thread 1 ui resumed
+01:58:29.808 thread 1 draw
+01:58:29.810 thread 1 table
+01:58:29.811 thread 1 tabs
+01:58:29.812 thread 1 rendered
+01:58:29.813 thread 1 exit poll=True
+guest {Width=1100, Height=735} 96 dpi
+Wait for line 120
+01:58:31.359 thread 1 begin sync
+01:58:31.360 thread 1 await
+01:58:31.394 thread 1 offline System.IO.IOException: Канал нарушен.
+   в System.IO.Pipes.PipeStream.WinIOError(Int32 errorCode)
+   в System.IO.Pipes.PipeStream.WriteCore(Byte[] buffer, Int32 offset, Int32 count)
+   в System.Net.Security._SslStream.StartWriting(Byte[] buffer, Int32 offset, Int32 count, AsyncProtocolRequest asyncRequest)
+   в System.Net.Security._SslStream.ProcessWrite(Byte[] buffer, Int32 offset, Int32 count, AsyncProtocolRequest asyncRequest)
+   в System.Net.Security.SslStream.Write(Byte[] buffer, Int32 offset, Int32 count)
+   в HockeyOffice.Frames.Send(Stream stream, String json, Int32 max)
+   в HockeyOffice.LanPeer.Call(Query q)
+   в HockeyOffice.CoopDesk.<>c__DisplayClass52_0.<Fetch>b__0()
+   в System.Threading.Tasks.Task`1.InnerInvoke()
+   в System.Threading.Tasks.Task.Execute()
+--- Конец трассировка стека из предыдущего расположения, где возникло исключение ---
+   в System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
+   в System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task)
+   в HockeyOffice.CoopDesk.<Fetch>d__52.MoveNext()
+01:58:31.410 thread 1 exit poll=False
+offline {Width=1100, Height=735} 96 dpi
+01:58:32.110 thread 1 begin sync
+01:58:32.110 thread 1 await
+Wait for line 127
+01:58:32.134 thread 4 host replied 40
+01:58:32.156 thread 1 ui resumed
+01:58:32.163 thread 1 draw
+01:58:32.166 thread 1 table
+01:58:32.166 thread 1 tabs
+01:58:32.167 thread 1 rendered
+01:58:32.199 thread 1 exit poll=True
+rejoined {Width=1100, Height=735} 96 dpi
+01:58:32.329 thread 1 begin season
+01:58:32.343 thread 1 await
+Wait for line 132
+01:58:32.365 thread 3 host replied 
+01:58:32.365 thread 1 ui resumed
+01:58:32.365 thread 1 rendered
+01:58:32.508 thread 1 exit poll=True
+totals {Width=1000, Height=595} 96 dpi
+coaches {Width=1000, Height=595} 96 dpi
+PASS Windows TLS guest, disabled during loss, reconnect, matches and season pages

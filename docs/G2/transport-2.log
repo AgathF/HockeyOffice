@@ -1,0 +1,7 @@
+host pid=33316 TCP 127.0.0.1:49551
+guest pid=44600
+System.Net.Sockets.SocketException (0x80004005): ������� ����⪠ ����㯠 � ᮪��� ��⮤��, ����饭�� �ࠢ��� ����㯠 127.0.0.1:49551
+   � System.Net.Sockets.Socket.InternalEndConnect(IAsyncResult asyncResult)
+   � System.Net.Sockets.Socket.EndConnect(IAsyncResult asyncResult)
+   � System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   � System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)

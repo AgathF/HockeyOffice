@@ -1,0 +1,7 @@
+START pipe TLS 1.2 host=24948 guests=1
+guest 1 pid=21364
+DIFF 66654 66654 66654 ,"Wins":0,"Points":0,"Goals":0,"Against":0}]} VS ,"Wins":0,"Points":0,"Goals":0,"Against":0}]}
+FAILED System.InvalidOperationException: public mismatch on join-1 node 1
+   в LanSeries.Sync(String op, Int32 omit)
+   в LanSeries.Run(Int32 n)
+   в LanSeries.Main(String[] args)

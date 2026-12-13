@@ -1,0 +1,17 @@
+START pipe TLS 1.2 host=32060 guests=1
+guest 1 pid=43036
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS crash host 32060 -> 30472 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 WkKPFNlqI9xVlEJQvIt9Vl/V592wZH289xbsK6gnCOg=
+START pipe TLS 1.2 host=10656 guests=3
+guest 1 pid=35128
+guest 2 pid=39220
+guest 3 pid=18992
+PASS permissions, budget, salary cap, ready lock, cancel, stale sequence
+PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up 8
+PASS private scout reports, independent matches 35-2-19-1 / 35-1-14-1, same tracks, goalie
+PASS crash host 10656 -> 23508 all peers paused, recovered, played to day 67
+PASS totals day, games, regular, full, winner, wage, charges, pending, impact SHA256: 66 133 133 57 1 72 1 0 pABR/PkvIRWN4eUNRODBAb9d2/qti3I1PvKR17BhBO4=
+PASS 228 public state / privacy checks, 2 and 4 processes

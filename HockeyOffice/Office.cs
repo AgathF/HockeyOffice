@@ -849,7 +849,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41.3 · " + SlotName(game);
+			Text = "Клубный офис 0.41.4 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1086,6 +1086,7 @@ namespace HockeyOffice
 			flowLayoutPanel2.Controls.Add(button8);
 			flowLayoutPanel2.Controls.Add(button10);
 			flowLayoutPanel2.Controls.Add(remove);
+            flowLayoutPanel2.Controls.Add(ClubUi.Button("Совместная игра", () => { using(var lobby = new CoopLobby()) lobby.ShowDialog(dialog); }, true));
 			Dictionary<string, DateTime> stamps = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
 			Action selection = delegate
 			{
@@ -1197,7 +1198,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41.3 · " + SlotName(game);
+					Text = "Клубный офис 0.41.4 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1522,7 +1523,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41.3";
+			Text = "Клубный офис · КХЛ 0.41.4";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);

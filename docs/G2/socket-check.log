@@ -1,0 +1,5 @@
+
+Необработанное исключение: System.Net.Sockets.SocketException: Сделана попытка доступа к сокету методом, запрещенным правами доступа
+   в System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   в System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   в SocketCheck.Main()
