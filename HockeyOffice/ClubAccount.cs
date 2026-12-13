@@ -1,0 +1,121 @@
+using System.Collections.Generic;
+
+namespace HockeyOffice
+{
+	public sealed class ClubAccount
+	{
+		public double Loyalty = 55.0;
+
+		public double ReferencePrice;
+
+		public int Campaign;
+
+		public int Medics;
+
+		public int MedicalUntil;
+
+		public int OverdraftDays;
+
+		public long Guaranteed;
+
+		public List<BoxOffice> Orders = new List<BoxOffice>();
+
+		public int Work = -1;
+
+		public int Completion;
+
+		public int Transport;
+
+		public int CampMode = 1;
+
+		public int CampYear;
+
+		public int PassYear;
+
+		public int PassCount;
+
+		public int Discount = 15;
+
+		public int Agreement = -1;
+
+		public int ThroughSeason;
+
+		public int Lease;
+
+		public int LeaseSeason;
+
+		public int EventMonth = -1;
+
+		public int LastDay = -1;
+
+		public int PoolYear;
+
+		public int Trust = 60;
+
+		public int DebtMonths;
+
+		public int RedDays;
+
+		public long Debt;
+
+		public long Accrued;
+
+		public double PayFraction;
+
+		public bool Started;
+
+		public string Review;
+
+		public int Ticket;
+
+		public int Food = 380;
+
+		public int Drink = 180;
+
+		public int Shirt = 3200;
+
+		public int ParkingFee = 450;
+
+		public int Parking;
+
+		public int Plots;
+
+		public int UsedPlots;
+
+		public int ExtraSeats;
+
+		public int Shops;
+
+		public int Sponsor;
+
+		public int BaseFunding;
+
+		public int LastMonth = -1;
+
+		public int LastGate = -1;
+
+		public double Condition;
+
+		public int LastTrip = -1;
+
+		public int LastFrom = -1;
+
+		public int LastTo = -1;
+
+		public int LastCash;
+
+		public int Opened;
+
+		public int OpeningMillions;
+
+		public long Remainder;
+
+		public List<ClubEntry> Journal = new List<ClubEntry>();
+
+		public int PricePlan;
+
+		public long SupportAdjustment;
+
+		public int LastBoardReview = -1;
+	}
+}

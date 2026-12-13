@@ -1,0 +1,79 @@
+namespace HockeyOffice
+{
+	public sealed class ClubEntry
+	{
+		public int Signing;
+
+		public int Price;
+
+		public int Day;
+
+		public int Opponent = -1;
+
+		public int Crowd;
+
+		public int Capacity;
+
+		public string Description;
+
+		public long Tickets;
+
+		public long Food;
+
+		public long Drinks;
+
+		public long Merch;
+
+		public long Parking;
+
+		public long Partners;
+
+		public long Costs;
+
+		public long Salary;
+
+		public long Travel;
+
+		public long Investment;
+
+		public long Other;
+
+		public long Operations;
+
+		public long Founder;
+
+		public long Region;
+
+		public long League;
+
+		public long Events;
+
+		public long Passes;
+
+		public long Rent;
+
+		public long Settlement;
+
+		public long StaffCost;
+
+		public long Lodging;
+
+		public long Camp;
+
+		public long Interest;
+
+		public long DebtFlow;
+
+		public long Bonus;
+
+		public long Insurance;
+
+		public long Net
+		{
+			get
+			{
+				return -Operations + Founder + Region + League + Events + Passes + DebtFlow - Rent - Settlement - StaffCost - Lodging - Camp - Interest - Bonus - Insurance + Tickets + Food + Drinks + Merch + Parking + Partners + Other - Costs - Salary - Travel - Investment;
+			}
+		}
+	}
+}

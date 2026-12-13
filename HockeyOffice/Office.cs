@@ -1,0 +1,9400 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Xml;
+
+namespace HockeyOffice
+{
+	internal partial class Office : Form, IMessageFilter
+	{
+		private sealed class AwardNotice : Form
+		{
+			protected override bool ShowWithoutActivation
+			{
+				get
+				{
+					return true;
+				}
+			}
+		}
+
+		private readonly Label staffRoles = new Label();
+
+		private readonly Label benchPolicy = new Label();
+
+		private string activeSave;
+
+		private Career game;
+
+		private readonly Func<int, string> savePath;
+
+		private bool refreshing;
+
+		private readonly Color ink = Color.FromArgb(26, 43, 61);
+
+		private readonly Color blue = Color.FromArgb(28, 82, 118);
+
+		private readonly ComboBox club = Choice(Hockey.Clubs);
+
+		private readonly ComboBox style = Choice(Hockey.Styles);
+
+		private readonly ComboBox role = Choice(Hockey.Roles);
+
+		private readonly NumericUpDown wage = Number(1, 300);
+
+		private readonly NumericUpDown years = Number(1, 4);
+
+		private readonly NumericUpDown fee = Number(0, 300);
+
+		private readonly NumericUpDown signing = Number(0, 30);
+
+		private readonly ListView players = new SortableTable();
+
+		private readonly Label header = new Label();
+
+		private readonly Label finances = new Label();
+
+		private readonly Label card = new Label();
+
+		private readonly Label staff = new Label();
+
+		private readonly Label terms = new Label();
+
+		private readonly TextBox reply = new TextBox();
+
+		private readonly LinkLabel journal = new LinkLabel();
+
+		private readonly LinkLabel letterBody = new LinkLabel();
+
+		private readonly Button send = new Button();
+
+		private readonly ComboBox mailCategory = Choice(new string[6] { "Все обращения", "Трансферы", "Запросы тренера", "Запросы игроков", "Сообщения игроков", "Службы клуба" });
+
+		private readonly ListView roster = new SortableTable();
+
+		private readonly ListView letters = new SortableTable();
+
+		private readonly ComboBox positionFilter = Choice(new string[4] { "Все амплуа", "Нападающий", "Защитник", "Вратарь" });
+
+		private readonly Label rosterCard = new Label();
+
+		private readonly Label rosterNote = new Label();
+
+		private readonly ComboBox newsDay = new ComboBox
+		{
+			DropDownStyle = ComboBoxStyle.DropDownList
+		};
+
+		private readonly TabPage inbox = new TabPage("Входящие клуба");
+
+		private readonly TabPage scouting = new TabPage("Скауты");
+
+		private readonly TabPage tactics = new TabPage("Звенья");
+
+		private readonly ListView lines = new SortableTable();
+
+		private readonly Label lineReply = new Label();
+
+		private readonly ComboBox response = new ComboBox
+		{
+			DropDownStyle = ComboBoxStyle.DropDownList,
+			Visible = false
+		};
+
+		private readonly ListBox specialists = new ListBox();
+
+		private Player scoutTarget;
+
+		private readonly Label targetName = new Label();
+
+		private readonly TabPage recruiting = new TabPage("Интересы и отчёты");
+
+		private readonly ComboBox shortlistMode = Choice(new string[2] { "В интересах", "Готовые отчёты" });
+
+		private readonly TextBox marketQuery = new TextBox
+		{
+			MaxLength = 80
+		};
+
+		private readonly TextBox nameFilter = new TextBox();
+
+		private readonly ListView shortlist = new SortableTable();
+
+		private readonly ListView assignments = new SortableTable();
+
+		private readonly Label shortlistNote = new Label();
+
+		private readonly Label activeTitle = new Label();
+
+		private readonly TextBox reportBody = new TextBox
+		{
+			Multiline = true,
+			ReadOnly = true,
+			ScrollBars = ScrollBars.Vertical,
+			BackColor = Color.White
+		};
+
+		private Button interest;
+
+		private Button shortlistInterest;
+
+		private Button shortlistAssign;
+
+		private Button shortlistProfile;
+
+		private readonly Label scoutDetails = new Label();
+
+		private readonly Label taskDetails = new Label();
+
+		private readonly Label scoutReply = new Label();
+
+		private Button hire;
+
+		private Button assign;
+
+		private Button answer;
+
+		private Button decline;
+
+		private Button counter;
+
+		private Button advanceDay;
+
+		private int lastClub = -1;
+
+		private int lastDay = -1;
+
+		private readonly Panel viewport = new Panel
+		{
+			Dock = DockStyle.Fill,
+			AutoScroll = true
+		};
+
+		private readonly Panel canvas = new Panel();
+
+		private readonly ComboBox zoom = Choice(new string[4] { "85%", "100%", "125%", "150%" });
+
+		private readonly Dictionary<Control, Rectangle> designBounds = new Dictionary<Control, Rectangle>();
+
+		private readonly Dictionary<ColumnHeader, int> columnSizes = new Dictionary<ColumnHeader, int>();
+
+		private Font normalFont;
+
+		private Font titleFont;
+
+		private Font sectionFont;
+
+		private float lastScale;
+
+		private bool layingOut;
+
+		private readonly Func<int, string> previousSave;
+
+		private readonly TabPage economyPage = new TabPage("Экономика")
+		{
+			BackColor = Color.White
+		};
+
+		private readonly Panel economyBody = new Panel
+		{
+			Dock = DockStyle.Fill
+		};
+
+		private readonly Label summary = new Label
+		{
+			Dock = DockStyle.Top,
+			Height = 38,
+			ForeColor = Color.White,
+			BackColor = Color.FromArgb(22, 62, 85),
+			TextAlign = ContentAlignment.MiddleLeft
+		};
+
+		private int section;
+
+		private int selectedArena = -1;
+
+		private int statementYear;
+
+		private Career shownCareer;
+
+		private readonly string[] views = new string[9] { "Карта арен", "Продажи", "Инвестиции", "Финансы", "Переезды", "Стратегия", "Прогноз", "Болельщики и штаб", "Бюджет" };
+
+		private readonly Button[] sections = new Button[9];
+
+		private readonly ComboBox marketPosition = Choice(new string[4] { "Все амплуа", "Защитник", "Нападающий", "Вратарь" });
+
+		private readonly ComboBox marketStyle = Choice(new string[1] { "Любой стиль" }.Concat(Hockey.Styles).ToArray());
+
+		private readonly ComboBox marketSkill = Choice(new string[1] { "Любая характеристика" });
+
+		private readonly NumericUpDown minFit = Number(1, 100);
+
+		private readonly NumericUpDown minSkill = Number(1, 100);
+
+		private readonly NumericUpDown maxSkill = Number(1, 100);
+
+		private readonly Label filterSummary = new Label();
+
+		private bool settingFilters;
+
+		private readonly TabPage matchTab = new TabPage("Матч-центр");
+
+		private readonly ComboBox homeClub = Choice(Hockey.Clubs);
+
+		private readonly ComboBox awayClub = Choice(Hockey.Clubs);
+
+		private readonly ComboBox[] trialStyle = new ComboBox[2]
+		{
+			Choice(Hockey.Styles),
+			Choice(Hockey.Styles)
+		};
+
+		private readonly ComboBox[] trialGoalie = new ComboBox[2]
+		{
+			Choice(new string[1] { "Выбор тренера" }),
+			Choice(new string[1] { "Выбор тренера" })
+		};
+
+		private readonly Label[] profiles = new Label[2]
+		{
+			new Label(),
+			new Label()
+		};
+
+		private readonly Label projection = new Label();
+
+		private readonly Label matchContext = new Label();
+
+		private readonly CheckBox homeAdvantage = new CheckBox
+		{
+			Text = "Домашний лёд",
+			Checked = true
+		};
+
+		private bool changingPreview;
+
+		private readonly Dictionary<float, Font> linkFonts = new Dictionary<float, Font>();
+
+		private readonly Queue<int> notifications = new Queue<int>();
+
+		private AwardNotice notice;
+
+		private Career noticeOwner;
+
+		private readonly Label nextFixture = new Label
+		{
+			AutoEllipsis = true,
+			TextAlign = ContentAlignment.MiddleLeft
+		};
+
+		private Button decisions;
+
+		private TabControl pages;
+
+		private readonly List<TabPage> visits = new List<TabPage>();
+
+		private int visit = -1;
+
+		private bool jumping;
+
+		private Button back;
+
+		private Button forward;
+
+		private Button scoutOffer;
+
+		private Button shortOffer;
+
+		private readonly HashSet<Button> hiddenPageButtons = new HashSet<Button>();
+
+		private static readonly string[] MatchSpeeds = new string[4] { "×5", "×10", "×25", "×100" };
+
+		private static readonly int[] MatchIntervals = new int[4] { 1000, 500, 200, 50 };
+
+		private readonly PictureBox portrait = new PictureBox
+		{
+			SizeMode = PictureBoxSizeMode.Zoom
+		};
+
+		private readonly Label trainingInfo = new Label();
+
+		private readonly ListView practiceList = new SortableTable();
+
+		private ComboBox plan;
+
+		private bool showingPlan;
+
+		private MedalProfile medals;
+
+		internal readonly List<Form> Desks = new List<Form>();
+
+		private readonly Dictionary<Form, Action> sync = new Dictionary<Form, Action>();
+
+		private bool closingDesks;
+
+		private bool exitAfterDay;
+
+		internal Form busyDesk;
+
+		private readonly List<Control> pausedControls = new List<Control>();
+
+		private ScoutProfile CurrentScout
+		{
+			get
+			{
+				return specialists.SelectedItem as ScoutProfile;
+			}
+		}
+
+		private Player ShortlistPlayer
+		{
+			get
+			{
+				return SelectedFrom(shortlist);
+			}
+		}
+
+		private Player Selected
+		{
+			get
+			{
+				if (players.SelectedItems.Count != 0)
+				{
+					return players.SelectedItems[0].Tag as Player;
+				}
+				return null;
+			}
+		}
+
+		private ClubMessage SelectedLetter
+		{
+			get
+			{
+				if (letters.SelectedItems.Count != 0)
+				{
+					return (ClubMessage)letters.SelectedItems[0].Tag;
+				}
+				return null;
+			}
+		}
+
+		private bool MeasureFilter
+		{
+			get
+			{
+				if (!(marketSkill.Text == "Рост, см"))
+				{
+					return marketSkill.Text == "Вес, кг";
+				}
+				return true;
+			}
+		}
+
+		private void DescribeSelection()
+		{
+			Player player = SelectedFrom(lines);
+			string text = ClubStaff.Approach(game.HeadProfile(game.Club)) + " В последние 10 минут распределение смен зависит от счёта.";
+			if (player != null)
+			{
+				string text2 = text;
+				text = text2 + "\r\n\r\n" + player.Name + " · " + lines.SelectedItems[0].SubItems[4].Text;
+				if (player.Position == "Вратарь")
+				{
+					text = text + ". Учитываются три матча, качество бросков и вчерашняя нагрузка. Вклад формы " + game.RecentSelection(player, game.Club).ToString("+0.0;-0.0;0") + ".";
+				}
+				else
+				{
+					string text3 = text;
+					text = text3 + ". Настроение " + player.Morale.ToString("F0") + "/100. Вклад трёх предыдущих матчей в оценку выбора: " + game.RecentSelection(player, game.Club).ToString("+0.0;-0.0;0") + ".";
+				}
+			}
+			benchPolicy.Text = text;
+		}
+
+		private void ViewBrigades()
+		{
+			if (!game.CanPlay(game.Club, Hockey.DefaultOpponent(game.Club)))
+			{
+				MessageBox.Show(this, "Для заявки нужны здоровые вратарь и минимум два полевых у каждого клуба.");
+				return;
+			}
+			PeriodGame match = game.CreateMatch(game.Club, new int[2]
+			{
+				game.Style,
+				game.SystemFor(Hockey.DefaultOpponent(game.Club))
+			}, new Player[2]
+			{
+				game.ClubSelection().Keepers.FirstOrDefault(),
+				null
+			}, true, 0);
+			Form form = new Form();
+			form.Text = "Бригады клуба";
+			form.ClientSize = new Size(795, 490);
+			form.Font = Font;
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			LinkLabel linkLabel = new LinkLabel();
+			PlaceLinkedText(form2, linkLabel, 8, 8, 775, 470);
+			linkLabel.Parent.Dock = DockStyle.Fill;
+			SetLinkedText(linkLabel, BenchReport.Text(match, 0));
+			ShowDesk(form2);
+		}
+
+		private void OpenPsychologist()
+		{
+			Player[] roster = (from p in game.Players
+				where p.Team == game.Club
+				orderby p.Morale, p.Name
+				select p).ToArray();
+			if (roster.Length == 0)
+			{
+				return;
+			}
+			Form form = new Form();
+			form.Text = "Индивидуальная встреча с психологом";
+			form.ClientSize = new Size(510, 170);
+			form.Font = Font;
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			ComboBox pick = Choice(roster.Select((Player p) => p.Name + "  ·  настроение " + p.Morale.ToString("F1") + "/100").ToArray());
+			pick.SetBounds(12, 14, 480, 30);
+			form2.Controls.Add(pick);
+			Label note = new Label
+			{
+				Text = "Одна встреча за игровой день. Психолог помогает хоккеисту восстановить настроение до нейтральной отметки 50.",
+				AutoSize = false
+			};
+			note.SetBounds(12, 54, 480, 64);
+			form2.Controls.Add(note);
+			Button button = new Button();
+			button.Text = "Провести встречу";
+			button.AutoSize = true;
+			Button button2 = button;
+			button2.SetBounds(12, 120, 195, 32);
+			button2.Click += delegate
+			{
+				Player p = roster[pick.SelectedIndex];
+				note.Text = Change(() => game.Session(p));
+				pick.Items[pick.SelectedIndex] = p.Name + "  ·  настроение " + p.Morale.ToString("F1") + "/100";
+			};
+			form2.Controls.Add(button2);
+			ShowDesk(form2);
+		}
+
+		private void RenderBudget(ClubAccount b)
+		{
+			int team = game.Club;
+			int num = Math.Max(530, economyBody.Width - 65);
+			FlowLayoutPanel flowLayoutPanel = Column();
+			economyBody.Controls.Add(flowLayoutPanel);
+			long num2 = game.Money(team) - (long)game.Reserve(team) * 1000000L;
+			int num3 = game.Payroll(team);
+			Heading(flowLayoutPanel, "01    Сколько можно потратить");
+			Label label = Line("На счету   " + Rubles(game.Money(team)) + "      Резерв   " + game.Reserve(team) + " млн ₽      " + ((num2 >= 0) ? "Свободно   " : "Не хватает до резерва   ") + Rubles(Math.Abs(num2)), num);
+			label.ForeColor = ((num2 < 0) ? Color.Firebrick : Color.DarkGreen);
+			flowLayoutPanel.Controls.Add(label);
+			flowLayoutPanel.Controls.Add(Line("За месяц   •   стабильные поступления " + Rubles(game.MonthlyGuaranteed(team)) + "   /   обязательные расходы ≈ " + Rubles(game.MonthlyFixed(team)) + "\r\nРезерв покрывает часть расходов и разницу между ними и гарантиями. Касса матчей, перелёты, стройки и новые сделки в расчёт не входят.", num));
+			Label label2 = Line("Ведомость   " + num3 + " млн ₽      Пол   " + game.SalaryFloor + "      Потолок   " + game.SalaryCap + "      Остаток   " + (game.SalaryCap - num3) + " млн ₽" + ((num3 < game.SalaryFloor) ? ("\r\nДо минимума не хватает " + (game.SalaryFloor - num3) + " млн ₽. Рассмотрите усиление состава.") : ""), num);
+			if (num3 < game.SalaryFloor || num3 > game.SalaryCap)
+			{
+				label2.ForeColor = Color.Firebrick;
+			}
+			flowLayoutPanel.Controls.Add(label2);
+			Heading(flowLayoutPanel, "02    Цены на оставшиеся места");
+			flowLayoutPanel.Controls.Add(Line("Базовый билет   " + b.Ticket + " ₽     •     Текущий режим   " + Career.PricePlans[b.PricePlan] + "     •     Оценка финансиста   " + game.FinanceSkill(team) + "/100", num));
+			Choice(flowLayoutPanel, Career.PricePlans, b.PricePlan, "Сохранить режим", true, delegate(int j)
+			{
+				b.PricePlan = j;
+				return "Билетная политика сохранена. " + Career.PricePlans[j] + ".";
+			});
+			Fixture next = game.Schedule(game.SeasonYear).FirstOrDefault((Fixture f) => f.Home == team && (f.Day > game.Day || (f.Day == game.Day && game.PendingFixtures)));
+			int stage = 1;
+			CupSeries cupSeries = game.Series.FirstOrDefault((CupSeries x) => x.Champion() < 0 && x.Venue() == team);
+			if (next == null && cupSeries != null)
+			{
+				next = new Fixture
+				{
+					Day = cupSeries.NextDay(),
+					Home = team,
+					Away = ((cupSeries.Home == team) ? cupSeries.Away : cupSeries.Home)
+				};
+				stage = cupSeries.Stage;
+			}
+			if (next != null)
+			{
+				BoxOffice boxOffice = b.Orders.FirstOrDefault((BoxOffice x) => x.Day == next.Day);
+				flowLayoutPanel.Controls.Add(Line(game.DateOf(next.Day) + "    " + Hockey.Clubs[team] + " — " + Hockey.Clubs[next.Away] + (Career.Derby(team, next.Away) ? "   •   дерби" : "") + "     Уже продано разовых билетов   " + ((boxOffice != null) ? boxOffice.Seats.Sum() : 0), num));
+				ListView listView = new ListView();
+				listView.View = View.Details;
+				listView.FullRowSelect = true;
+				listView.Height = Math.Max(147, Font.Height * 7 + 22);
+				listView.Width = num;
+				listView.HeaderStyle = ColumnHeaderStyle.Nonclickable;
+				listView.HideSelection = false;
+				ListView listView2 = listView;
+				string[] array = new string[6] { "Режим", "Стандарт", "Зрителей", "Заполнение", "Билеты, млн ₽", "Итог, млн ₽" };
+				foreach (string text in array)
+				{
+					listView2.Columns.Add(text, Math.Max(123, (text == "Режим") ? 210 : ((num - 224) / 5)));
+				}
+				for (int num5 = 0; num5 < Career.PricePlans.Length; num5++)
+				{
+					int num6 = game.MatchPrice(team, next.Away, next.Day, stage, num5);
+					ClubEntry clubEntry = game.Gate(team, next.Away, next.Day, stage, false, null, 1.0, null, 1.0, num6);
+					ListViewItem listViewItem = new ListViewItem(new string[6]
+					{
+						Career.PricePlans[num5],
+						num6 + " ₽",
+						clubEntry.Crowd.ToString("N0"),
+						((double)clubEntry.Crowd / (double)clubEntry.Capacity).ToString("P0"),
+						((double)clubEntry.Tickets / 1000000.0).ToString("N2"),
+						((double)clubEntry.Net / 1000000.0).ToString("N2")
+					});
+					if (num5 == b.PricePlan)
+					{
+						listViewItem.BackColor = Color.FromArgb(211, 238, 235);
+					}
+					listView2.Items.Add(listViewItem);
+				}
+				flowLayoutPanel.Controls.Add(listView2);
+				flowLayoutPanel.Controls.Add(Line("Прогноз на ближайший матч без бонуса за победу. Итог включает торговлю и рекламу за вычетом расходов матча и доли арены. Абонементы оплачены отдельно.", num));
+			}
+			else
+			{
+				flowLayoutPanel.Controls.Add(Line("Следующая домашняя игра пока не назначена. Режим можно выбрать заранее.", num));
+			}
+			flowLayoutPanel.Controls.Add(Line("Фиксированная цена берётся из «Продаж». В остальных режимах клуб пересчитывает цену каждой волны по спросу, дате, сопернику и темпу продаж. «Доход» выбирает максимальный расчётный итог среди пробных тарифов. Диапазон — от 75 до 150% базы с шагом округления 25 ₽ и ограничениями кассы. Проданные места сохраняют цену.", num));
+			flowLayoutPanel.Controls.Add(Line("Годовая поддержка   " + Rubles(game.AnnualSupport(team)) + "    •    Поправка правления   " + Rubles(b.SupportAdjustment) + "\r\nС 1 августа правление корректирует поддержку в пределах 25% базовой суммы по текущим расходам, доходам и запасу денег за вычетом долга.", num));
+			Button button = new Button();
+			button.Text = "Изменить базовые цены";
+			button.AutoSize = true;
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				section = 1;
+				RenderEconomy();
+			};
+			flowLayoutPanel.Controls.Add(button2);
+		}
+
+		private static void Heading(FlowLayoutPanel panel, string title)
+		{
+			Label label = Line(title, 405);
+			label.ForeColor = Color.FromArgb(0, 98, 125);
+			label.Font = new Font(SystemFonts.MessageBoxFont, FontStyle.Bold);
+			panel.Controls.Add(label);
+		}
+
+		private void Choice(FlowLayoutPanel rows, string[] items, int selected, string text, bool enabled, Func<int, string> apply)
+		{
+			FlowLayoutPanel flowLayoutPanel = Row();
+			ComboBox options = new ComboBox
+			{
+				Width = 252,
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Enabled = enabled
+			};
+			options.Items.AddRange(items);
+			options.SelectedIndex = Math.Max(0, selected);
+			Button button = new Button();
+			button.Text = text;
+			button.AutoSize = true;
+			button.Enabled = enabled;
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				Change(() => apply(options.SelectedIndex));
+			};
+			flowLayoutPanel.Controls.Add(options);
+			flowLayoutPanel.Controls.Add(button2);
+			rows.Controls.Add(flowLayoutPanel);
+		}
+
+		private void RenderPlan(ClubAccount b)
+		{
+			int i = game.Club;
+			ClubProfile clubProfile = Career.ProfileFor(i);
+			TableLayoutPanel tableLayoutPanel = new TableLayoutPanel();
+			tableLayoutPanel.Dock = DockStyle.Fill;
+			tableLayoutPanel.ColumnCount = 2;
+			tableLayoutPanel.RowCount = 1;
+			tableLayoutPanel.AutoScroll = true;
+			TableLayoutPanel tableLayoutPanel2 = tableLayoutPanel;
+			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+			tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+			tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+			FlowLayoutPanel flowLayoutPanel = Column();
+			FlowLayoutPanel flowLayoutPanel2 = Column();
+			tableLayoutPanel2.Controls.Add(flowLayoutPanel, 0, 0);
+			tableLayoutPanel2.Controls.Add(flowLayoutPanel2, 1, 0);
+			economyBody.Controls.Add(tableLayoutPanel2);
+			int width = Math.Max(315, economyBody.Width / 2 - 58);
+			Heading(flowLayoutPanel, "01    Цели и бюджет • " + Career.SeasonName(game.SeasonYear));
+			flowLayoutPanel.Controls.Add(Line(clubProfile.Source + "\r\nЦель — топ-" + clubProfile.Target + " регулярки. Доверие " + b.Trust + "/100.\r\nУчредители и регион   " + Rubles(game.AnnualSupport(i)) + " в год\r\nИгроки   " + Rubles(game.AnnualWages(i)) + " в год • начислено к выплате " + Rubles(b.Accrued) + "\r\nАппарат клуба   " + Rubles(game.AnnualStaff(i)) + " в год\r\nБаза и обеспечение   " + Rubles(game.AnnualOperations(i)) + " в год\r\nСодержание   " + Rubles(game.MonthlyUpkeep(i)) + " в месяц", width));
+			if (!string.IsNullOrEmpty(b.Review))
+			{
+				flowLayoutPanel.Controls.Add(Line(b.Review, width));
+			}
+			Heading(flowLayoutPanel, "02    Генеральный партнёр");
+			string[] array = Career.Sponsors[i];
+			flowLayoutPanel.Controls.Add(Line("Партнёр из открытых источников • " + array[1] + ". " + ((array[3] == "0") ? "Сумма неизвестна." : ("Исторический ориентир для отдельной сделки • " + array[2] + ", оценка " + array[3] + " млн ₽.")) + " Ниже игровые предложения. На ставку влияют лояльность и звёзды.", width));
+			if (b.Agreement >= 0)
+			{
+				flowLayoutPanel.Controls.Add(Line(Career.PartnerOptions[b.Agreement] + " до июля " + (b.ThroughSeason + 1) + ". Гарантия в год " + Rubles(game.PartnerBase(i, b.Agreement)) + ".", width));
+			}
+			else
+			{
+				flowLayoutPanel.Controls.Add(Line("До 25 августа выберите контракт. По умолчанию действует гарантия. Условия фиксируются сразу.", width));
+			}
+			for (int j = 0; j < 3; j++)
+			{
+				if (b.Agreement < 0 || j == b.Agreement)
+				{
+					Control.ControlCollection controls = flowLayoutPanel.Controls;
+					string obj = Career.PartnerOptions[j];
+					string text = Rubles(game.PartnerBase(i, j));
+					object obj2;
+					switch (j)
+					{
+					default:
+						obj2 = "";
+						break;
+					case 2:
+						obj2 = " + " + Rubles(game.PartnerAdd(i, 2, 0, true)) + " за домашнюю победу";
+						break;
+					case 1:
+						obj2 = " + 225 ₽ за зрителя";
+						break;
+					}
+					controls.Add(Line(obj + "   " + text + (string)obj2, width));
+				}
+			}
+			if (b.Agreement < 0)
+			{
+				Choice(flowLayoutPanel, Career.PartnerOptions, 0, "Подписать", true, (int kind) => game.ContractPartner(i, kind));
+			}
+			Heading(flowLayoutPanel, "03    Ликвидность");
+			flowLayoutPanel.Controls.Add(Line("Долг   " + Rubles(b.Debt) + " • " + b.DebtMonths + " мес. до погашения. Дней в минусе   " + b.RedDays + ". Овердрафт 1,8% в месяц. Кредит на 24 месяца под 1% в месяц, основной долг по 5 млн ₽.", width));
+			Button button = new Button();
+			button.AutoSize = true;
+			button.Text = "Взять кредит 120 млн ₽";
+			button.Enabled = b.Debt == 0;
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				if (MessageBox.Show(this, "Оформить кредит на 24 месяца?", "Кредит", MessageBoxButtons.YesNo) == DialogResult.Yes)
+				{
+					Change(() => game.Borrow());
+				}
+			};
+			flowLayoutPanel.Controls.Add(button2);
+			Heading(flowLayoutPanel2, "04    Права на арену");
+			flowLayoutPanel2.Controls.Add(Line(clubProfile.ArenaInfo + "\r\n" + ClubProfile.RightsNames[clubProfile.Rights] + ". " + ((i == 0) ? "Доходы от матчей «Драконов» за вычетом расходов получает оператор." : "Условия на сезон можно выбрать до 26 августа."), width));
+			if (clubProfile.Rights > 0)
+			{
+				for (int num = 0; num < 3; num++)
+				{
+					if (game.CanLease(i) || b.Lease == num)
+					{
+						flowLayoutPanel2.Controls.Add(Line(num + 1 + ". " + Career.LeasePlans[num] + " • " + Rubles(game.MatchRent(i, num)) + " за матч + " + game.Share(i, num) + "% надбавки премиум, маржи питания и парковки.", width));
+					}
+				}
+				if (game.CanLease(i))
+				{
+					Choice(flowLayoutPanel2, Career.LeasePlans, b.Lease, "Закрепить", true, (int option) => game.SignLease(option));
+				}
+			}
+			Heading(flowLayoutPanel2, "05    Предсезонка • 8–21 августа");
+			for (int num2 = 0; num2 < 3; num2++)
+			{
+				flowLayoutPanel2.Controls.Add(Line(Career.Camps[num2] + "   " + Rubles(game.CampCost(i, num2)) + " • прогресс тренировок +" + num2 * 12 + "% • восстановление +" + ((double)num2 * 0.8).ToString("F1"), width));
+			}
+			Choice(flowLayoutPanel2, Career.Camps, b.CampMode, "Выбрать", b.CampYear != game.SeasonYear, delegate(int campMode)
+			{
+				b.CampMode = campMode;
+				return "План сборов сохранён.";
+			});
+			Heading(flowLayoutPanel2, "06    Переезды и ночёвки");
+			flowLayoutPanel2.Controls.Add(Line("Экономичный рейс дешевле на 21%, дорожная усталость выше на 25%. Прямой дороже на 24%, усталость ниже на 22%. Уровень гостиниц также меняется. На коротких маршрутах команда едет автобусом.", width));
+			Choice(flowLayoutPanel2, Career.TransportOptions, b.Transport, "Выбрать", true, delegate(int transport)
+			{
+				b.Transport = transport;
+				return "Условия поездок изменены.";
+			});
+		}
+
+		private void RenderForecast(ClubAccount b)
+		{
+			FlowLayoutPanel flowLayoutPanel = Column();
+			economyBody.Controls.Add(flowLayoutPanel);
+			int i = game.Club;
+			Heading(flowLayoutPanel, "План на 30 дней • с " + game.DateOf(game.Day + 1));
+			flowLayoutPanel.Controls.Add(Line("Расчёт при текущих ценах, составе и маршруте. Учитываются запланированные матчи регулярки. Сравните сценарии для следующих домашних игр. В прогноз не входят новые сделки, бонусы за выездные победы, будущие серии плей-офф, выплаты лиги и концерты."));
+			ListView listView = FinanceList(new string[4] { "Статья", "Базовый", "Слабый спрос", "Высокий спрос" }, new int[4] { 310, 155, 155, 155 });
+			listView.Dock = DockStyle.None;
+			listView.Width = 805;
+			listView.Height = 330;
+			long[][] array = new long[3][]
+			{
+				game.Outlook(1.0),
+				game.Outlook(0.8),
+				game.Outlook(1.15)
+			};
+			string[] array2 = new string[9] { "Сейчас на счёте", "Поддержка и партнёры", "Абонементы", "Домашние матчи после расходов", "Оклады, сервис и обеспечение", "Содержание арены", "Поездки, отели и сборы", "Обслуживание кредита", "Прогноз остатка" };
+			int j;
+			for (j = 0; j < array2.Length; j++)
+			{
+				ListViewItem listViewItem = new ListViewItem(new string[1] { array2[j] }.Concat(array.Select((long[] r) => Rubles(r[j]))).ToArray());
+				if (j == array2.Length - 1)
+				{
+					listViewItem.BackColor = ((array[0][j] < 0) ? Color.MistyRose : Color.LightCyan);
+				}
+				listView.Items.Add(listViewItem);
+			}
+			flowLayoutPanel.Controls.Add(listView);
+			flowLayoutPanel.Controls.Add(Line("План по последним шести играм или нормативу арены. Абонементы по нормативу. Сценарии −20% и +15%. Новые цены в плане не учитываются. Горизонт ограничен 31 июля."));
+			Heading(flowLayoutPanel, "Зарплаты игроков");
+			ListView listView2 = FinanceList(new string[4] { "Хоккеист", "Оклад клуба", "Коммерческая часть", "В потолке" }, new int[4] { 264, 151, 186, 153 });
+			listView2.Dock = DockStyle.None;
+			listView2.Width = 805;
+			listView2.Height = 295;
+			foreach (Player item in from x in game.Players.Concat(game.Farm)
+				where x.Team == i && !x.JuniorRights && !x.Relief
+				orderby x.Wage descending
+				select x)
+			{
+				int num = ((!item.Signed) ? item.OpeningCommercial : 0);
+				listView2.Items.Add(new ListViewItem(new string[4]
+				{
+					item.Name,
+					item.Wage - num + " млн ₽",
+					num + " млн ₽",
+					game.CapCharge(item) + " млн ₽"
+				}));
+			}
+			if(game.ExtraCap41(i)>0)listView2.Items.Add(new ListViewItem(new[]{ "Реклама сверх льготы", "—","—",game.ExtraCap41(i)+" млн ₽" }));
+			flowLayoutPanel.Controls.Add(listView2);
+			flowLayoutPanel.Controls.Add(Line("Подписные бонусы в потолке   " + game.SigningCharge(i) + " млн ₽. Резерв прочих окладов   " + game.OtherPayroll[i] + " млн ₽ в год. Реклама входит в расходы клуба. Сумма сверх клубной льготы 50 млн ₽ добавлена в потолок отдельной строкой — " + game.ExtraCap41(i) + " млн ₽. Накладные расходы составляют 14%."));
+		}
+
+		private string SlotDirectory(int team)
+		{
+			string path = savePath(team);
+			return Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "-careers");
+		}
+
+		private string NewSlot(int team, bool snapshot)
+		{
+			return Path.Combine(SlotDirectory(team), (snapshot ? "save-" : "auto-") + Guid.NewGuid().ToString("N") + ".xml");
+		}
+
+		private IEnumerable<string> Slots(int team, bool includeSnapshots)
+		{
+			string path = savePath(team);
+			if (File.Exists(path))
+			{
+				yield return path;
+			}
+			string dir = SlotDirectory(team);
+			if (!Directory.Exists(dir))
+			{
+				yield break;
+			}
+			try
+			{
+				string[] files = Directory.GetFiles(dir, includeSnapshots ? "*.xml" : "auto-*.xml");
+				for (int i = 0; i < files.Length; i++)
+				{
+					yield return files[i];
+				}
+			}
+			finally
+			{
+			}
+		}
+
+		private string Latest(int team)
+		{
+			return Slots(team, false).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+		}
+
+		private static string SlotName(Career c)
+		{
+			if (!string.IsNullOrWhiteSpace(c.CareerName))
+			{
+				return c.CareerName;
+			}
+			return Hockey.Clubs[c.Club] + " · сезон " + Career.SeasonName(c.SeasonYear);
+		}
+
+		private void Activate(Career next, string path)
+		{
+			CloseDesks();
+			game = next;
+			activeSave = path;
+			refreshing = true;
+			club.SelectedIndex = game.Club;
+			lastClub = (lastDay = -1);
+			refreshing = false;
+			homeClub.SelectedIndex = game.Club;
+			awayClub.SelectedIndex = Hockey.DefaultOpponent(game.Club);
+			ResetVisits();
+			ScaleWorkspace();
+			RefreshAll(null);
+			Defaults();
+			Details();
+			Text = "Клубный офис 0.41 · " + SlotName(game);
+		}
+
+		internal void StartCareer(int team, string name)
+		{
+			Career career = Career.New(team);
+			career.CareerName = (string.IsNullOrWhiteSpace(name) ? (Hockey.Clubs[team] + " · новая карьера") : name.Trim());
+			Saves.Write(game, activeSave);
+			string path = NewSlot(team, false);
+			Saves.Write(career, path);
+			Activate(career, path);
+		}
+
+		internal string SaveSnapshot(string label)
+		{
+			string text = NewSlot(game.Club, true);
+			game.SaveLabel = (string.IsNullOrWhiteSpace(label) ? (SlotName(game) + " · " + game.DateOf(game.Day)) : label.Trim());
+			try
+			{
+				Saves.Write(game, text);
+				return text;
+			}
+			finally
+			{
+				game.SaveLabel = null;
+			}
+		}
+
+		internal void ResumeSlot(string source, bool isAuto)
+		{
+			if (!string.Equals(source, activeSave, StringComparison.OrdinalIgnoreCase))
+			{
+				Career career = Saves.Read(source);
+				if (career.Club < 0 || career.Club >= Hockey.Clubs.Length)
+				{
+					throw new InvalidDataException("Неизвестный клуб в сохранении.");
+				}
+				if (!isAuto && !string.IsNullOrWhiteSpace(career.SaveLabel))
+				{
+					career.CareerName = career.SaveLabel;
+				}
+				career.SaveLabel = null;
+				string path = (isAuto ? source : NewSlot(career.Club, false));
+				Saves.Write(game, activeSave);
+				Saves.Write(career, path);
+				Activate(career, path);
+			}
+		}
+
+		private bool IsSaveFile(string path)
+		{
+			if (string.IsNullOrEmpty(path) || !File.Exists(path))
+			{
+				return false;
+			}
+			Func<string, bool> same = (string f) => f != null && string.Equals(Path.GetFullPath(f), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
+			if (Hockey.Teams.Any((int t) => same(savePath(t))) || (previousSave != null && Enumerable.Range(0, 2).Any((int t) => same(previousSave(t)))))
+			{
+				return true;
+			}
+			string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(path);
+			Guid result;
+			if (Path.GetExtension(path).Equals(".xml", StringComparison.OrdinalIgnoreCase) && (fileNameWithoutExtension.StartsWith("auto-", StringComparison.Ordinal) || fileNameWithoutExtension.StartsWith("save-", StringComparison.Ordinal)) && Guid.TryParseExact(fileNameWithoutExtension.Substring(5), "N", out result))
+			{
+				return Hockey.Teams.Any((int t) => same(Path.Combine(SlotDirectory(t), Path.GetFileName(path))) && (File.GetAttributes(SlotDirectory(t)) & FileAttributes.ReparsePoint) == 0);
+			}
+			return false;
+		}
+
+		internal bool DeleteSlot(string path, DateTime listed, Func<string, bool> confirm)
+		{
+			if (busyDesk != null)
+			{
+				throw new InvalidOperationException("Сначала завершите текущую игровую операцию.");
+			}
+			if (!IsSaveFile(path) || File.GetLastWriteTimeUtc(path) != listed)
+			{
+				throw new IOException("Сохранение изменилось или недоступно. Обновите список.");
+			}
+			bool flag = string.Equals(Path.GetFullPath(path), Path.GetFullPath(activeSave), StringComparison.OrdinalIgnoreCase);
+			string path2 = null;
+			Career career = null;
+			string arg = "Остальные сохранения останутся на месте.";
+			if (flag)
+			{
+				foreach (string item in (from f in Slots(game.Club, false)
+					where !string.Equals(f, path, StringComparison.OrdinalIgnoreCase) && IsSaveFile(f)
+					select f).OrderByDescending(File.GetLastWriteTimeUtc))
+				{
+					try
+					{
+						Career career2 = Saves.Read(item);
+						if (career2.Club == game.Club)
+						{
+							career = career2;
+							path2 = item;
+							break;
+						}
+					}
+					catch (InvalidOperationException)
+					{
+					}
+					catch (InvalidDataException) { }
+                    catch (IOException)
+					{
+					}
+					catch (UnauthorizedAccessException)
+					{
+					}
+				}
+				arg = "Открытая карьера закроется. " + ((career == null) ? "Начнётся новая игра за тот же клуб." : ("Откроется «" + SlotName(career) + "» от " + career.DateOf(career.Day) + "."));
+			}
+			if (!confirm(arg))
+			{
+				return false;
+			}
+			if (flag && career == null)
+			{
+				career = Career.New(game.Club);
+				path2 = NewSlot(game.Club, false);
+			}
+			if (!IsSaveFile(path) || File.GetLastWriteTimeUtc(path) != listed)
+			{
+				throw new IOException("Файл изменился. Удаление отменено.");
+			}
+			File.Delete(path);
+			if (flag)
+			{
+				Activate(career, path2);
+			}
+			return true;
+		}
+
+		private void OpenCareerMenu()
+		{
+			if (FocusDesk("Карьеры и сохранения"))
+			{
+				return;
+			}
+			Form dialog = new Form
+			{
+				Text = "Карьеры и сохранения",
+				ClientSize = new Size(885, 500),
+				MinimumSize = new Size(610, 390),
+				StartPosition = FormStartPosition.CenterParent,
+				Font = new Font("Segoe UI", 10f)
+			};
+			SortableTable list = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(list);
+			list.Columns.Add("Название", 260);
+			list.Columns.Add("Клуб", 130);
+			list.Columns.Add("Игровая дата", 115);
+			list.Columns.Add("Тип", 135);
+			list.Columns.Add("Записано", 114);
+			Label current = new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 40,
+				Padding = new Padding(9)
+			};
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Bottom;
+			flowLayoutPanel.Height = 148;
+			flowLayoutPanel.AutoScroll = true;
+			flowLayoutPanel.Padding = new Padding(6);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			TextBox title = new TextBox
+			{
+				Width = 215,
+				MaxLength = 70
+			};
+			ComboBox team = Choice(Hockey.Clubs);
+			team.SelectedIndex = game.Club;
+			Button load = new Button
+			{
+				Text = "Загрузить выбранное",
+				AutoSize = true
+			};
+			Button button = new Button();
+			button.Text = "Сохранить игру";
+			button.AutoSize = true;
+			Button button2 = button;
+			Button copy = new Button
+			{
+				Text = "Создать копию",
+				AutoSize = true
+			};
+			Button button3 = new Button();
+			button3.Text = "Новая карьера";
+			button3.AutoSize = true;
+			Button button4 = button3;
+			flowLayoutPanel2.Controls.Add(new Label
+			{
+				Text = "Название",
+				AutoSize = true,
+				Margin = new Padding(3, 7, 3, 3)
+			});
+			flowLayoutPanel2.Controls.Add(title);
+			flowLayoutPanel2.Controls.Add(button2);
+			flowLayoutPanel2.Controls.Add(copy);
+			flowLayoutPanel2.Controls.Add(load);
+			flowLayoutPanel2.SetFlowBreak(load, true);
+			flowLayoutPanel2.Controls.Add(new Label
+			{
+				Text = "Клуб новой карьеры",
+				AutoSize = true,
+				Margin = new Padding(3, 7, 3, 3)
+			});
+			flowLayoutPanel2.Controls.Add(team);
+			flowLayoutPanel2.Controls.Add(button4);
+			Button button5 = new Button();
+			button5.Text = "Настройки страницы";
+			button5.AutoSize = true;
+			Button button6 = button5;
+			flowLayoutPanel2.Controls.Add(button6);
+			flowLayoutPanel2.SetFlowBreak(button6, true);
+			Button button7 = new Button();
+			button7.Text = "Достижения";
+			button7.AutoSize = true;
+			Button button8 = button7;
+			Button button9 = new Button();
+			button9.Text = "Звук и голы";
+			button9.AutoSize = true;
+			Button button10 = button9;
+			Button remove = new Button
+			{
+				Text = "Удалить выбранное",
+				AutoSize = true,
+				ForeColor = Color.Firebrick,
+				Enabled = false
+			};
+			flowLayoutPanel2.Controls.Add(button8);
+			flowLayoutPanel2.Controls.Add(button10);
+			flowLayoutPanel2.Controls.Add(remove);
+			Dictionary<string, DateTime> stamps = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+			Action selection = delegate
+			{
+				ListViewItem listViewItem = ((list.SelectedItems.Count == 1) ? list.SelectedItems[0] : null);
+				remove.Enabled = listViewItem != null && IsSaveFile(listViewItem.Tag as string);
+				Button button11 = load;
+				bool enabled = (copy.Enabled = listViewItem != null && listViewItem.Tag != null && listViewItem.Name != "bad");
+				button11.Enabled = enabled;
+			};
+			button8.Click += delegate
+			{
+				ShowTrophies(dialog);
+			};
+			button10.Click += delegate
+			{
+				if (!FocusDesk("Звук и голы"))
+				{
+					ArenaAudio.Configure(this);
+				}
+			};
+			button6.Click += delegate
+			{
+				TabPage selectedTab = pages.SelectedTab;
+				dialog.Close();
+				ConfigurePage(this, TabKey(selectedTab), PageButtons(selectedTab), delegate
+				{
+					ScaleWorkspace();
+					ApplyOfficeTools();
+				}, false);
+			};
+			Action<string> render = delegate(string select)
+			{
+				current.Text = "Открыта: " + SlotName(game) + " · " + game.DateOf(game.Day);
+				string[] array = ((previousSave == null) ? new string[0] : Enumerable.Range(0, 2).Select(previousSave).Where(File.Exists)
+					.ToArray());
+				IOrderedEnumerable<string> orderedEnumerable = Hockey.Teams.SelectMany((int t) => Slots(t, true)).Concat(array).Distinct(StringComparer.OrdinalIgnoreCase)
+					.OrderByDescending(File.GetLastWriteTimeUtc);
+				list.Items.Clear();
+				stamps.Clear();
+				foreach (string item in orderedEnumerable)
+				{
+					stamps[item] = File.GetLastWriteTimeUtc(item);
+					bool flag = Path.GetFileName(item).StartsWith("save-", StringComparison.Ordinal);
+					try
+					{
+						int num, num2;
+                        string text = Saves.Preview41(item, flag, out num, out num2);
+                        if (string.IsNullOrWhiteSpace(text))
+						{
+							DateTime dateTime = Fixture.Start.AddDays(num2);
+							text = Hockey.Clubs[num] + " · сезон " + Career.SeasonName((dateTime.Month >= 8) ? dateTime.Year : (dateTime.Year - 1));
+						}
+						ListViewItem listViewItem = new ListViewItem(new string[5]
+						{
+							text,
+							Hockey.Clubs[num],
+							game.DateOf(num2),
+							flag ? "Ручная копия" : (array.Contains(item) ? "Версия 0.9 или раньше" : ((item == activeSave) ? "Открыта · авто" : "Автосохранение")),
+							File.GetLastWriteTime(item).ToString("dd.MM HH:mm:ss")
+						})
+						{
+							Tag = item
+						};
+						list.Items.Add(listViewItem);
+						if (item == select)
+						{
+							listViewItem.Selected = true;
+						}
+					}
+					catch (Exception ex)
+					{
+						list.Items.Add(new ListViewItem(new string[4]
+						{
+							Path.GetFileName(item),
+							"—",
+							"—",
+							"Ошибка чтения"
+						})
+						{
+							Name = "bad",
+							Tag = item,
+							ToolTipText = ex.Message
+						});
+					}
+				}
+				if (list.SelectedItems.Count == 0 && list.Items.Count > 0)
+				{
+					list.Items[0].Selected = true;
+				}
+				selection();
+			};
+			Action<Action> attempt = delegate(Action action)
+			{
+				try
+				{
+					action();
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show(dialog, ex.Message, "Операция с сохранением");
+				}
+			};
+			button2.Click += delegate
+			{
+				attempt(delegate
+				{
+					if (!string.IsNullOrWhiteSpace(title.Text))
+					{
+						game.CareerName = title.Text.Trim();
+					}
+					Saves.Write(game, activeSave);
+					Text = "Клубный офис 0.41 · " + SlotName(game);
+					render(activeSave);
+				});
+			};
+			copy.Click += delegate
+			{
+				attempt(delegate
+				{
+					if (list.SelectedItems.Count != 0)
+					{
+						string text = list.SelectedItems[0].Tag as string;
+						if (text != null)
+						{
+							if (text == activeSave)
+							{
+								render(SaveSnapshot(title.Text));
+							}
+							else
+							{
+								Career career = Saves.Read(text);
+								string text2 = NewSlot(career.Club, true);
+								career.SaveLabel = (string.IsNullOrWhiteSpace(title.Text) ? ((career.SaveLabel ?? SlotName(career)) + " · копия") : title.Text.Trim());
+								Saves.Write(career, text2);
+								render(text2);
+							}
+						}
+					}
+				});
+			};
+			dialog.KeyPreview = true;
+			dialog.KeyDown += delegate(object s, KeyEventArgs e)
+			{
+				if (e.KeyCode == Keys.Escape)
+				{
+					dialog.Close();
+				}
+			};
+			button4.Click += delegate
+			{
+				attempt(delegate
+				{
+					StartCareer(team.SelectedIndex, title.Text);
+					dialog.Close();
+				});
+			};
+			load.Click += delegate
+			{
+				attempt(delegate
+				{
+					if (list.SelectedItems.Count != 0)
+					{
+						string text = list.SelectedItems[0].Tag as string;
+						if (text != null)
+						{
+							bool flag = previousSave != null && Enumerable.Range(0, 2).Select(previousSave).Contains(text, StringComparer.OrdinalIgnoreCase);
+							ResumeSlot(text, !flag && !Path.GetFileName(text).StartsWith("save-", StringComparison.Ordinal));
+							dialog.Close();
+						}
+					}
+				});
+			};
+			list.SelectedIndexChanged += delegate
+			{
+				selection();
+			};
+			remove.Click += delegate
+			{
+				attempt(delegate
+				{
+					if (list.SelectedItems.Count != 1)
+					{
+						return;
+					}
+					ListViewItem listViewItem = list.SelectedItems[0];
+					string text = (string)listViewItem.Tag;
+					string description = string.Join(" · ", from ListViewItem.ListViewSubItem v in listViewItem.SubItems
+						select v.Text);
+					try
+					{
+						if (DeleteSlot(text, stamps[text], (string notice) => MessageBox.Show(dialog, "Удалить без возможности восстановления?\r\n\r\n" + description + "\r\n\r\n" + notice, "Удаление сохранения", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
+						{
+							if (dialog.IsDisposed)
+							{
+								OpenCareerMenu();
+							}
+							else
+							{
+								render(activeSave);
+							}
+						}
+					}
+					catch
+					{
+						if (!dialog.IsDisposed)
+						{
+							render(activeSave);
+						}
+						throw;
+					}
+				});
+			};
+			list.DoubleClick += delegate
+			{
+				load.PerformClick();
+			};
+			dialog.Controls.Add(list);
+			dialog.Controls.Add(current);
+			dialog.Controls.Add(flowLayoutPanel2);
+			dialog.Shown += delegate
+			{
+				render(activeSave);
+			};
+			ShowDesk(dialog, delegate
+			{
+				render(activeSave);
+			});
+		}
+
+		private void OpenClubBids(Player p)
+		{
+			if (p == null || p.Team != game.Club)
+			{
+				return;
+			}
+			Form f = new Form
+			{
+				Text = p.Name + " · оценки клубов",
+				ClientSize = new Size(650, 485),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			SortableTable list = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(list);
+			list.Columns.Add("Клуб", 150);
+			list.Columns.Add("Оценка, млн ₽", 125);
+			list.Columns.Add("Возможность перехода", 270);
+			foreach (ClubBid item in from t in Hockey.Teams
+				where t != game.Club
+				select game.BuyingPrice(p, t) into b
+				orderby b.Available descending, b.Value descending
+				select b)
+			{
+				list.Items.Add(new ListViewItem(new string[3]
+				{
+					Hockey.Clubs[item.Buyer],
+					item.Value.ToString(),
+					item.Reason ?? "Готов купить"
+				})
+				{
+					Tag = item
+				});
+			}
+			Button sell = new Button
+			{
+				Dock = DockStyle.Bottom,
+				Height = 38,
+				Text = "Продать выбранному клубу",
+				Enabled = false
+			};
+			list.SelectedIndexChanged += delegate
+			{
+				sell.Enabled = list.SelectedItems.Count == 1 && ((ClubBid)list.SelectedItems[0].Tag).Available;
+			};
+			sell.Click += delegate
+			{
+				ClubBid bid = (ClubBid)list.SelectedItems[0].Tag;
+				if (MessageBox.Show(f, "Продать " + p.Name + " в " + Hockey.Clubs[bid.Buyer] + " за " + bid.Value + " млн ₽ с сохранением контракта?", "Продажа игрока", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+				{
+					Change(() => game.SellTo(p, bid.Buyer));
+					f.Close();
+				}
+			};
+			f.Controls.Add(list);
+			f.Controls.Add(sell);
+			f.Controls.Add(new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 58,
+				Padding = new Padding(5),
+				Text = game.MarketSummary(p)
+			});
+			ShowDesk(f);
+		}
+
+		private void OpenCoachCard(CoachCard card)
+		{
+			if (card == null)
+			{
+				MessageBox.Show(this, "Для этого специалиста пока нет исторического досье.", "Тренерский штаб");
+				return;
+			}
+			Form form = new Form
+			{
+				Text = "Досье · " + card.Name,
+				Font = Font,
+				ClientSize = new Size(780, 520),
+				StartPosition = FormStartPosition.CenterParent
+			};
+			StaffCandidate staffCandidate = game.PeopleMarket.FirstOrDefault((StaffCandidate x) => x.Name == card.Name);
+			string text = ((staffCandidate == null) ? "" : ("Оценка в карьере   " + game.Grade(staffCandidate) + "/100    ·    " + Career.SeasonName(game.SeasonYear) + "\r\n" + game.Evaluation(staffCandidate) + "\r\n\r\n"));
+			RichTextBox richTextBox = new RichTextBox();
+			richTextBox.Dock = DockStyle.Fill;
+			richTextBox.ReadOnly = true;
+			richTextBox.BackColor = Color.White;
+			richTextBox.BorderStyle = BorderStyle.None;
+			richTextBox.Font = Font;
+			richTextBox.Text = text + Career.SpecialtyNote41(staffCandidate) + "\r\n\r\n" + card.Dossier();
+			RichTextBox richTextBox2 = richTextBox;
+			richTextBox2.LinkClicked += delegate(object s, LinkClickedEventArgs e)
+			{
+				Uri result;
+				if (Uri.TryCreate(e.LinkText, UriKind.Absolute, out result) && result.Scheme == Uri.UriSchemeHttps)
+				{
+					try
+					{
+						Process.Start(new ProcessStartInfo(result.AbsoluteUri)
+						{
+							UseShellExecute = true
+						});
+					}
+					catch (Win32Exception)
+					{
+						MessageBox.Show(form, result.AbsoluteUri);
+					}
+				}
+			};
+			form.Padding = new Padding(14);
+			form.Controls.Add(richTextBox2);
+			ShowDesk(form);
+		}
+
+		private static int MailCategory(ClubMessage m)
+		{
+			switch (m.Subject)
+			{
+			case "Предложение обмена":
+			case "Ответ по предложению":
+			case "Решение по контракту":
+			case "Переговоры завершены":
+			case "Конкуренция за игрока":
+				return 1;
+			case "Запрос на усиление":
+			case "План на сборы":
+			case "Ответ по игровой системе":
+				return 2;
+			case "Обещанная роль":
+			case "Разговор о работе с тренером":
+			case "После подписания":
+				return 3;
+			case "Итог разговора":
+			case "Взаимопонимание в звене":
+				return 4;
+			default:
+				return 5;
+			}
+		}
+
+		private static ComboBox Choice(string[] values)
+		{
+			ComboBox comboBox = new ComboBox();
+			comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+			comboBox.Width = 152;
+			ComboBox comboBox2 = comboBox;
+			comboBox2.Items.AddRange(values);
+			comboBox2.SelectedIndex = 0;
+			return comboBox2;
+		}
+
+		private static NumericUpDown Number(int low, int high)
+		{
+			NumericUpDown numericUpDown = new NumericUpDown();
+			numericUpDown.Width = 76;
+			numericUpDown.Minimum = low;
+			numericUpDown.Maximum = high;
+			numericUpDown.Value = low;
+			return numericUpDown;
+		}
+
+		private static void Place(Control parent, Control child, int x, int y, int w, int h)
+		{
+			child.SetBounds(x, y, w, h);
+			parent.Controls.Add(child);
+		}
+
+		private static Label LabelAt(Control par, string label, int x, int y, int w, int h)
+		{
+			Label label2 = new Label();
+			label2.Text = label;
+			Label label3 = label2;
+			Place(par, label3, x, y, w, h);
+			return label3;
+		}
+
+		private Button ActionAt(Control par, string caption, int x, int y, int w, EventHandler action)
+		{
+			Button button = new Button();
+			button.Text = caption;
+			button.FlatStyle = FlatStyle.Flat;
+			button.BackColor = blue;
+			button.ForeColor = Color.White;
+			Button button2 = button;
+			button2.FlatAppearance.BorderSize = 0;
+			button2.Click += action;
+			Place(par, button2, x, y, w, 34);
+			return button2;
+		}
+
+		private void Title(Label l, int size)
+		{
+			l.Font = new Font("Segoe UI", size, FontStyle.Bold);
+			l.ForeColor = ink;
+		}
+
+		public Office()
+			: this(Saves.FileFor, Saves.PreviousFileFor)
+		{
+		}
+
+		internal Office(Func<int, string> savePath, Func<int, string> previousSave = null)
+		{
+			this.savePath = savePath;
+			this.previousSave = previousSave;
+			Text = "Клубный офис · КХЛ 0.41";
+			base.AutoScaleMode = AutoScaleMode.None;
+			Font = new Font("Segoe UI", 10f);
+			BackColor = Color.FromArgb(244, 246, 247);
+			base.ClientSize = new Size(1040, 690);
+			MinimumSize = new Size(640, 440);
+			base.StartPosition = FormStartPosition.CenterScreen;
+			base.Controls.Add(viewport);
+			viewport.Controls.Add(canvas);
+			canvas.Size = base.ClientSize;
+			Panel panel = new Panel
+			{
+				BackColor = ink
+			};
+			Place(canvas, panel, 0, 0, 1040, 76);
+			header.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
+			header.ForeColor = Color.White;
+			Place(panel, header, 94, 16, 138, 48);
+			EventHandler action = delegate
+			{
+				OpenCareerMenu();
+			};
+			ActionAt(panel, "Карьера", 227, 18, 103, action);
+			Place(panel, club, 345, 24, 158, 32);
+			advanceDay = ActionAt(panel, "Следующий день", 517, 18, 161, delegate
+			{
+				ManualDay(this);
+			});
+			finances.ForeColor = Color.White;
+			Place(panel, finances, 690, 9, 236, 63);
+			Label label = LabelAt(panel, "Масштаб", 940, 4, 87, 22);
+			label.ForeColor = Color.White;
+			zoom.SelectedIndex = 1;
+			Place(panel, zoom, 940, 29, 83, 30);
+			BuildAgenda();
+			TabControl tabs = new TabControl();
+			Place(canvas, tabs, 15, 126, 1010, 549);
+			TabPage tabPage = new TabPage("Мой состав");
+			TabPage tabPage2 = new TabPage("Рынок");
+			TabPage tabPage3 = new TabPage("Тренерский штаб");
+			TabPage tabPage4 = new TabPage("Лента дня");
+			TabPage[] array = new TabPage[9] { tabPage, tabPage2, inbox, tabPage4, tabPage3, scouting, recruiting, tactics, matchTab };
+			foreach (TabPage tabPage5 in array)
+			{
+				tabPage5.BackColor = Color.White;
+				tabs.TabPages.Add(tabPage5);
+			}
+			InitNavigation(tabs, panel);
+			BuildMatchDesk();
+			BuildTraining(tabs);
+			Label l = LabelAt(tabPage, "Мой состав", 16, 12, 260, 38);
+			Title(l, 16);
+			Place(tabPage, positionFilter, 299, 17, 200, 30);
+			positionFilter.SelectedIndexChanged += delegate
+			{
+				if (!refreshing && game != null)
+				{
+					RefreshAll(null);
+				}
+			};
+			roster.View = View.Details;
+			roster.FullRowSelect = true;
+			roster.HideSelection = false;
+			roster.MultiSelect = false;
+			roster.ShowItemToolTips = true;
+			roster.Columns.Add("Хоккеист", 157);
+			roster.Columns.Add("Статус", 84);
+			roster.Columns.Add("До игры", 71);
+			roster.Columns.Add("Травма", 146);
+			roster.Columns.Add("№", 38);
+			roster.Columns.Add("Амплуа", 111);
+			roster.Columns.Add("Ур.", 48);
+			roster.Columns.Add("Освоение", 87);
+			roster.Columns.Add("млн ₽", 60);
+			roster.Columns.Add("Допуск", 85);
+			AddPlayerColumns41(roster, 6);
+			Place(tabPage, roster, 16, 60, 485, 360);
+			Panel panel2 = new Panel
+			{
+				AutoScroll = true
+			};
+			Place(tabPage, panel2, 520, 60, 328, 303);
+			rosterCard.AutoSize = true;
+			rosterCard.MaximumSize = new Size(298, 0);
+			panel2.Controls.Add(rosterCard);
+			Place(tabPage, portrait, 851, 62, 112, 150);
+			portrait.Paint += delegate(object s, PaintEventArgs e)
+			{
+				if (portrait.Image == null && portrait.Tag != null)
+				{
+					TextRenderer.DrawText(e.Graphics, "Фото пока нет", Font, portrait.ClientRectangle, Color.SlateGray, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+				}
+			};
+			ActionAt(tabPage,"Продлить",851,273,134,delegate{
+                Player p=SelectedFrom(roster);if(p==null){rosterNote.Text="Выберите хоккеиста в таблице.";return;}
+                if(p.Relief||p.JuniorRights){rosterNote.Text="Это игрок резерва. Подписание доступно при постоянном вызове.";return;}
+                OpenRenewal41(p);
+            });
+            ActionAt(tabPage,"Академия",851,323,134,(s,e)=>OpenAcademy41());
+            ActionAt(tabPage, "Сменить номер", 851, 223, 134, delegate
+			{
+				EditNumber();
+			});
+			Place(tabPage, rosterNote, 16, 425, 480, 51);
+			ActionAt(tabPage, "История и статистика", 16, 482, 265, delegate
+			{
+				OpenPlayerHistory(SelectedFrom(roster));
+			});
+			ActionAt(tabPage, "Оценки клубов", 294, 482, 204, delegate
+			{
+				OpenClubBids(SelectedFrom(roster));
+			});
+			ActionAt(tabPage, "Выбрать скаута", 520, 376, 215, delegate
+			{
+				OpenScouts(tabs, SelectedFrom(roster));
+			});
+			ActionAt(tabPage, "Физическая форма", 520, 429, 215, delegate
+			{
+				OpenProgress(true);
+			});
+			ActionAt(tabPage, "ВХЛ и резерв", 748, 429, 205, delegate
+			{
+				OpenFarm();
+			});
+			ActionAt(tabPage, "Стили и условия", 748, 376, 205, delegate
+			{
+				OpenProfile(SelectedFrom(roster));
+			});
+			roster.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					ShowRosterCard();
+				}
+			};
+			ActionAt(tabPage, "Характеристики", 520, 482, 210, delegate
+			{
+				OpenAttributes(SelectedFrom(roster));
+			});
+			ActionAt(tabPage, "База КХЛ", 748, 482, 205, delegate
+			{
+				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "KHL_2026-08-01_research.json");
+				if (!File.Exists(path))
+				{
+					MessageBox.Show(this, "Распакуйте файл базы рядом с приложением.", "База КХЛ");
+				}
+				else
+				{
+					ShowDesk(new ResearchBook(path));
+				}
+			});
+			ActionAt(tabPage, "Выпускники школы", 520, 12, 215, delegate
+			{
+				OpenDraft();
+			});
+			ActionAt(tabPage, "Динамика сезона", 747, 12, 215, delegate
+			{
+				OpenProgress();
+			});
+			players.View = View.Details;
+			players.FullRowSelect = true;
+			players.MultiSelect = false;
+			players.HideSelection = false;
+			BuildMarket(tabPage2, tabs);
+			ActionAt(tabPage3, "Раздевалка", 351, 25, 172, delegate
+			{
+				OpenRoom();
+			});
+			Label l2 = LabelAt(tabPage3, "Штаб клуба", 22, 23, 193, 44);
+			Title(l2, 16);
+			ActionAt(tabPage3, "Обсудить кандидата", 745, 25, 229, delegate
+			{
+				ConsultHead();
+			});
+			ActionAt(tabPage3, "Досье тренера", 540, 25, 190, delegate
+			{
+				StaffCandidate staffCandidate = game.PeopleMarket.FirstOrDefault((StaffCandidate x) => x.Name == game.HeadName(game.Club));
+				if (staffCandidate != null)
+				{
+					OpenEntity(this, staffCandidate);
+				}
+				else
+				{
+					OpenStaffMarket(0);
+				}
+			});
+			Place(tabPage3, staff, 23, 81, 946, 221);
+			Place(tabPage3, style, 23, 320, 205, 30);
+			ActionAt(tabPage3, "Обсудить смену стиля", 247, 316, 238, delegate
+			{
+				string text = Change(() => game.AskStyle(style.SelectedIndex));
+				MessageBox.Show(this, text, "Ответ тренера");
+			});
+			ActionAt(tabPage3, "Встреча с психологом", 530, 316, 245, delegate
+			{
+				OpenPsychologist();
+			});
+			ActionAt(tabPage3, "Рынок тренеров", 791, 316, 177, delegate
+			{
+				OpenStaffMarket();
+			});
+			Place(tabPage3, staffRoles, 23, 373, 925, 136);
+			ActionAt(tabPage3, "Легионеры", 229, 25, 111, delegate
+			{
+				OpenForeignDesk();
+			});
+			Title(LabelAt(tabPage4, "События дня", 16, 14, 400, 40), 16);
+			Place(tabPage4, newsDay, 16, 63, 175, 30);
+			PlaceLinkedText(tabPage4, journal, 16, 108, 942, 390);
+			newsDay.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					ShowNews();
+				}
+			};
+			letters.View = View.Details;
+			letters.FullRowSelect = true;
+			letters.HideSelection = false;
+			letters.MultiSelect = false;
+			letters.Columns.Add("Дата", 65);
+			letters.Columns.Add("Отправитель", 183);
+			letters.Columns.Add("Тема", 183);
+			letters.Columns.Add("Статус", 100);
+			Place(inbox, mailCategory, 15, 17, 277, 30);
+			ActionAt(inbox, "Прочитать все", 303, 13, 245, delegate
+			{
+				Change(delegate
+				{
+					foreach (ClubMessage item in game.Inbox)
+					{
+						item.Seen = true;
+					}
+					return "Все сообщения отмечены прочитанными.";
+				});
+			});
+			mailCategory.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					RefreshAll(null);
+				}
+			};
+			Place(inbox, letters, 15, 53, 546, 403);
+			PlaceLinkedText(inbox, letterBody, 568, 24, 408, 265);
+			answer = ActionAt(inbox, "Принять к сведению", 580, 344, 202, delegate
+			{
+				ClubMessage msg = SelectedLetter;
+				if ((msg == null || !response.Visible || !(response.Text == "Отстранить главного тренера") || MessageBox.Show(this, "Расторгнуть контракт с " + msg.CoachAtIssue + "? До нового назначения командой будет управлять и. о.", "Смена тренера", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes) && msg != null)
+				{
+					Change(() => game.Respond(msg, (msg.Subject == "Предложение обмена") ? "Принять обмен" : (response.Visible ? response.Text : AnswerFor(msg))));
+				}
+			});
+			decline = ActionAt(inbox, "Отказаться", 794, 344, 155, delegate
+			{
+				ClubMessage msg = SelectedLetter;
+				if (msg != null && msg.Subject == "Предложение обмена")
+				{
+					Change(() => game.Respond(msg, "Отказаться"));
+				}
+			});
+			decline.Visible = false;
+			counter = ActionAt(inbox, "Контрпредложение", 580, 391, 369, delegate
+			{
+				OpenCounter(SelectedLetter);
+			});
+			counter.Visible = false;
+			Place(inbox, response, 580, 302, 370, 30);
+			Title(LabelAt(tactics, "Решение главного тренера", 16, 12, 650, 40), 16);
+			SetupTable(lines);
+			lines.Columns.Add("Место", 120);
+			lines.Columns.Add("Хоккеист", 186);
+			lines.Columns.Add("Амплуа", 137);
+			lines.Columns.Add("Освоение", 95);
+			lines.Columns.Add("Задача", 135);
+			Place(tactics, lines, 16, 66, 715, 343);
+			Place(tactics, benchPolicy, 749, 72, 225, 243);
+			lines.MouseMove += delegate(object s, MouseEventArgs e)
+			{
+				ListViewHitTestInfo listViewHitTestInfo = lines.HitTest(e.Location);
+				lines.Cursor = ((listViewHitTestInfo.Item != null && listViewHitTestInfo.SubItem == listViewHitTestInfo.Item.SubItems[1]) ? Cursors.Hand : Cursors.Default);
+			};
+			lines.MouseClick += delegate(object s, MouseEventArgs e)
+			{
+				ListViewHitTestInfo listViewHitTestInfo = lines.HitTest(e.Location);
+				if (e.Button == MouseButtons.Left && listViewHitTestInfo.Item != null && listViewHitTestInfo.SubItem == listViewHitTestInfo.Item.SubItems[1])
+				{
+					OpenProfile((Player)listViewHitTestInfo.Item.Tag);
+				}
+			};
+			lines.KeyDown += delegate(object s, KeyEventArgs e)
+			{
+				if (e.KeyCode == Keys.Return && SelectedFrom(lines) != null)
+				{
+					OpenProfile(SelectedFrom(lines));
+				}
+			};
+			lines.SelectedIndexChanged += delegate
+			{
+				if (!refreshing && game != null)
+				{
+					DescribeSelection();
+				}
+			};
+			ActionAt(tactics, "Статистика КХЛ", 749, 375, 218, (s,e)=>OpenStats41());
+			ActionAt(tactics, "Спецбригады", 749, 325, 218, delegate
+			{
+				ViewBrigades();
+			});
+			ActionAt(tactics, "Предложить тройку", 16, 427, 202, (s, e) => OpenCombination(false));
+            ActionAt(tactics, "Предложить пару", 226, 427, 180, (s, e) => OpenCombination(true));
+            ActionAt(tactics, "Поднять игрока", 414, 427, 164, delegate
+			{
+				Player p = SelectedFrom(lines);
+				if (p != null)
+				{
+					lineReply.Text = Change(() => game.DiscussLine(p));
+				}
+			});
+			ActionAt(tactics, "Вероятности матча", 586, 427, 201, delegate
+			{
+				tabs.SelectedTab = matchTab;
+			});
+			ActionAt(tactics, "Планы клубов", 795, 427, 175, delegate
+			{
+				OpenClubPlans();
+			});
+			Place(tactics, lineReply, 16, 473, 940, 60);
+			letters.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					ShowLetter();
+				}
+			};
+			Title(LabelAt(scouting, "Мои скауты", 16, 16, 600, 40), 16);
+			Place(scouting, specialists, 16, 67, 230, 112);
+			Place(scouting, scoutDetails, 265, 68, 680, 85);
+			hire = ActionAt(scouting, "Рынок скаутов", 265, 158, 205, delegate
+			{
+				OpenScoutMarket();
+			});
+			Place(scouting, targetName, 16, 215, 230, 68);
+			Place(scouting, taskDetails, 265, 213, 690, 59);
+			assign = ActionAt(scouting, "Поручить наблюдение", 265, 278, 205, delegate
+			{
+				scoutReply.Text = Change(() => game.Assign(scoutTarget, CurrentScout));
+			});
+			Place(scouting, scoutReply, 16, 316, 925, 36);
+			Place(scouting, activeTitle, 16, 355, 930, 25);
+			SetupTable(assignments);
+			assignments.Columns.Add("Хоккеист", 270);
+			assignments.Columns.Add("Скаут", 310);
+			assignments.Columns.Add("Отчёт к", 160);
+			Place(scouting, assignments, 16, 383, 937, 137);
+			scoutOffer = ActionAt(scouting, "К переговорам", 690, 278, 200, delegate
+			{
+				ApproachPlayer((assignments.SelectedItems.Count > 0) ? SelectedFrom(assignments) : scoutTarget);
+			});
+			assignments.SelectedIndexChanged += delegate
+			{
+				Player player = SelectedFrom(assignments) ?? scoutTarget;
+				scoutOffer.Enabled = player != null && !player.Retired && player.Team != game.Club;
+			};
+			specialists.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					ShowScout();
+				}
+			};
+			Title(LabelAt(recruiting, "Интересы и отчёты", 16, 12, 600, 40), 16);
+			Place(recruiting, shortlistMode, 16, 65, 210, 30);
+			LabelAt(recruiting, "Поиск по имени", 250, 68, 145, 26);
+			Place(recruiting, nameFilter, 394, 65, 240, 30);
+			SetupTable(shortlist);
+			shortlist.Columns.Add("Хоккеист", 180);
+			shortlist.Columns.Add("Клуб", 120);
+			shortlist.Columns.Add("Наблюдение", 180);
+			Place(recruiting, shortlist, 16, 115, 525, 320);
+			Place(recruiting, reportBody, 557, 115, 412, 320);
+			Place(recruiting, shortlistNote, 16, 443, 945, 32);
+			shortlistInterest = ActionAt(recruiting, "Убрать из интересов", 16, 486, 211, delegate
+			{
+				Mark(ShortlistPlayer);
+			});
+			shortlistAssign = ActionAt(recruiting, "Выбрать скаута", 244, 486, 200, delegate
+			{
+				OpenScouts(tabs, ShortlistPlayer);
+			});
+			shortlistProfile = ActionAt(recruiting, "Стили и условия", 461, 486, 205, delegate
+			{
+				OpenProfile(ShortlistPlayer);
+			});
+			shortOffer = ActionAt(recruiting, "К переговорам", 690, 486, 220, delegate
+			{
+				ApproachPlayer(ShortlistPlayer);
+			});
+			shortlist.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					ShowShortlistPlayer();
+				}
+			};
+			shortlistMode.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					RefreshShortlist();
+				}
+			};
+			nameFilter.TextChanged += delegate
+			{
+				if (!refreshing)
+				{
+					RefreshShortlist();
+				}
+			};
+			tabs.SelectedIndexChanged += delegate
+			{
+				ShowRosterCard();
+				Details();
+				ShowLetter();
+				if (tabs.SelectedTab == recruiting)
+				{
+					RefreshShortlist();
+				}
+			};
+			players.SelectedIndexChanged += delegate
+			{
+				if (!refreshing && Selected != null)
+				{
+					Defaults();
+					Details();
+				}
+			};
+			NumericUpDown[] array2 = new NumericUpDown[4] { wage, years, fee, signing };
+			foreach (NumericUpDown numericUpDown in array2)
+			{
+				numericUpDown.ValueChanged += delegate
+				{
+					Preview();
+				};
+			}
+			role.SelectedIndex = 1;
+			role.SelectedIndexChanged += delegate
+			{
+				Preview();
+			};
+			club.SelectedIndexChanged += delegate
+			{
+				if (!refreshing)
+				{
+					OpenCareer(club.SelectedIndex);
+				}
+			};
+			CaptureLayout(canvas);
+			BindTables41();
+			BuildEconomy();
+			using (Graphics graphics = CreateGraphics())
+			{
+				float num2 = graphics.DpiX / 96f;
+				Rectangle workingArea = Screen.FromControl(this).WorkingArea;
+				base.ClientSize = new Size(Math.Min((int)(1040f * num2), workingArea.Width - 32), Math.Min((int)(690f * num2), workingArea.Height - 72));
+			}
+			viewport.ClientSizeChanged += delegate
+			{
+				ScaleWorkspace();
+			};
+			zoom.SelectedIndexChanged += delegate
+			{
+				ScaleWorkspace();
+			};
+			int idx = (from t in Hockey.Teams
+				where Latest(t) != null
+				orderby File.GetLastWriteTimeUtc(Latest(t)) descending
+				select t).FirstOrDefault();
+			OpenCareer(idx);
+			base.Shown += delegate
+			{
+				ScaleWorkspace();
+				RefreshAll(null);
+				Defaults();
+				Details();
+			};
+		}
+
+		private void CaptureLayout(Control parent)
+		{
+			foreach (Control control in parent.Controls)
+			{
+				if (!(control is TabPage) && control != rosterCard && control != card && control != terms && control != journal && control != letterBody)
+				{
+					designBounds[control] = control.Bounds;
+				}
+				ListView listView = control as ListView;
+				if (listView != null)
+				{
+					foreach (ColumnHeader column in listView.Columns)
+					{
+						columnSizes[column] = column.Width;
+					}
+				}
+				if (control is Panel || control is TabControl)
+				{
+					CaptureLayout(control);
+				}
+			}
+		}
+
+		private void ScaleWorkspace()
+		{
+			if (layingOut || zoom.SelectedIndex < 0 || viewport.ClientSize.Width <= 0)
+			{
+				return;
+			}
+			CaptureTableEdits41();
+			layingOut = true;
+			try
+			{
+				float num;
+				using (Graphics graphics = CreateGraphics())
+				{
+					num = graphics.DpiX / 96f;
+				}
+				float num2 = (new float[4] { 0.85f, 1f, 1.25f, 1.5f })[zoom.SelectedIndex] * num;
+				Size autoScrollMinSize = new Size((int)Math.Ceiling(940f * num2), (int)Math.Ceiling(654f * num2));
+				viewport.AutoScrollMinSize = autoScrollMinSize;
+				int num3 = Math.Max(autoScrollMinSize.Width, viewport.ClientSize.Width);
+				int num4 = Math.Max(autoScrollMinSize.Height, viewport.ClientSize.Height);
+				double num5 = (double)num3 / 1040.0;
+				double num6 = (double)num4 / 690.0;
+				canvas.SuspendLayout();
+				try
+				{
+					canvas.Size = new Size(num3, num4);
+					if (lastScale != num2)
+					{
+						Font font = normalFont;
+						Font font2 = titleFont;
+						Font font3 = sectionFont;
+						normalFont = new Font("Segoe UI", 10f * num2 / num);
+						titleFont = new Font("Segoe UI", 16f * num2 / num, FontStyle.Bold);
+						sectionFont = new Font("Segoe UI", 17f * num2 / num, FontStyle.Bold);
+						canvas.Font = normalFont;
+						foreach (Control item in designBounds.Keys.Where((Control c) => c.Font.Bold))
+						{
+							item.Font = ((item == header) ? titleFont : sectionFont);
+						}
+						if (font != null)
+						{
+							font.Dispose();
+							font2.Dispose();
+							font3.Dispose();
+						}
+						lastScale = num2;
+					}
+					foreach (KeyValuePair<Control, Rectangle> designBound in designBounds)
+					{
+						Rectangle rectangle = UserBounds(designBound.Key, designBound.Value);
+						designBound.Key.SetBounds((int)Math.Round((double)rectangle.X * num5), (int)Math.Round((double)rectangle.Y * num6), (int)Math.Round((double)rectangle.Width * num5), (int)Math.Round((double)rectangle.Height * num6));
+					}
+					rosterCard.MaximumSize = new Size(Math.Max(60, rosterCard.Parent.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
+					ScaleTables41(Math.Max((double)num2, num5));
+					foreach (ListViewItem item2 in lines.Items)
+					{
+						item2.SubItems[1].Font = LinkFont(lines.Font);
+					}
+				}
+				finally
+				{
+					canvas.ResumeLayout();
+				}
+			}
+			finally
+			{
+				layingOut = false;
+			}
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				DisposeNotifications();
+				CloseDesks();
+				Application.RemoveMessageFilter(this);
+			}
+			if (disposing && portrait.Image != null)
+			{
+				portrait.Image.Dispose();
+				portrait.Image = null;
+			}
+			base.Dispose(disposing);
+			if (disposing && normalFont != null)
+			{
+				normalFont.Dispose();
+				titleFont.Dispose();
+				sectionFont.Dispose();
+				normalFont = null;
+			}
+		}
+
+		private void OpenFriendlySheet()
+		{
+			if (game.PendingFixtures)
+			{
+				ManualDay(this);
+				return;
+			}
+			if (game.Games.Any((PeriodGame m) => m.Day == game.Day))
+			{
+				OpenMatch();
+				return;
+			}
+			int day = game.Day;
+			Form dialog = new Form
+			{
+				Text = "Контрольный матч · " + game.DateOf(game.Day),
+				Font = Font,
+				ClientSize = new Size(520, 365),
+				MinimumSize = new Size(420, 340),
+				StartPosition = FormStartPosition.CenterParent
+			};
+			Label label = new Label();
+			label.Dock = DockStyle.Top;
+			label.Height = 66;
+			label.Padding = new Padding(10);
+			label.Text = "Отметьте только тех, кто выходил на лёд. За дату можно учесть один контрольный матч клуба. Сегодняшний протокол можно исправить.";
+			Label value = label;
+			CheckedListBox list = new CheckedListBox
+			{
+				Dock = DockStyle.Fill,
+				CheckOnClick = true
+			};
+			List<Player> squad = (from p in game.Players
+				where p.Team == game.Club && p.ReturnDay <= game.Day
+				orderby p.Name
+				select p).ToList();
+			foreach (Player item in squad)
+			{
+				list.Items.Add(item.Name, item.AppearanceDays.Contains(game.Day));
+			}
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Bottom;
+			flowLayoutPanel.Height = 49;
+			flowLayoutPanel.FlowDirection = FlowDirection.RightToLeft;
+			flowLayoutPanel.Padding = new Padding(5);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			Button button = new Button();
+			button.Text = "Сохранить";
+			button.AutoSize = true;
+			button.DialogResult = DialogResult.OK;
+			Button button2 = button;
+			Button button3 = new Button();
+			button3.Text = "Отмена";
+			button3.AutoSize = true;
+			button3.DialogResult = DialogResult.Cancel;
+			Button button4 = button3;
+			flowLayoutPanel2.Controls.Add(button2);
+			flowLayoutPanel2.Controls.Add(button4);
+			dialog.Controls.Add(list);
+			dialog.Controls.Add(value);
+			dialog.Controls.Add(flowLayoutPanel2);
+			dialog.AcceptButton = button2;
+			dialog.CancelButton = button4;
+			button4.Click += delegate
+			{
+				dialog.Close();
+			};
+			button2.Click += delegate
+			{
+				if (game.Day == day && !game.Games.Any((PeriodGame m) => m.Day == day))
+				{
+					Change(delegate
+					{
+						game.SaveFriendlyLineup(from int i in list.CheckedIndices
+							where squad[i].Team == game.Club
+							select squad[i].Id);
+						return "";
+					});
+				}
+				dialog.Close();
+			};
+			ShowDesk(dialog, delegate
+			{
+				if (game.Day != day || game.Games.Any((PeriodGame m) => m.Day == day))
+				{
+					dialog.Close();
+				}
+			});
+		}
+
+		private void OpenOdds()
+		{
+			Form form = new Form();
+			form.Text = "Вероятности за 60 минут";
+			form.Font = Font;
+			form.ClientSize = new Size(570, 255);
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			LabelAt(form2, "Разница силы", 15, 15, 152, 29);
+			NumericUpDown delta = Number(-30, 30);
+			delta.Value = 10m;
+			Place(form2, delta, 15, 54, 100, 30);
+			LabelAt(form2, "База голов на клуб", 180, 15, 183, 29);
+			NumericUpDown baseline = Number(1, 4);
+			baseline.DecimalPlaces = 1;
+			baseline.Increment = 0.1m;
+			baseline.Value = 2.5m;
+			Place(form2, baseline, 180, 54, 105, 30);
+			LabelAt(form2, "Делитель разницы сил", 360, 15, 205, 29);
+			NumericUpDown sensitivity = Number(30, 100);
+			sensitivity.Value = 50m;
+			Place(form2, sensitivity, 360, 54, 105, 30);
+			Label result = LabelAt(form2, "", 15, 110, 535, 136);
+			Action update = delegate
+			{
+				MatchOdds matchOdds = MatchOdds.Calculate((int)delta.Value, (double)baseline.Value, (double)sensitivity.Value);
+				result.Text = string.Format("Ожидаемые голы   {0:F2}  /  {1:F2}\r\nПобеда первой   {2:P1}     Ничья   {3:P1}     Победа второй   {4:P1}\r\n\r\nЧем больше делитель, тем ближе шансы команд. Проценты относятся к основному времени.", matchOdds.HomeGoals, matchOdds.AwayGoals, matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin);
+			};
+			NumericUpDown[] array = new NumericUpDown[3] { delta, baseline, sensitivity };
+			foreach (NumericUpDown numericUpDown in array)
+			{
+				numericUpDown.ValueChanged += delegate
+				{
+					update();
+				};
+			}
+			update();
+			ShowDesk(form2);
+		}
+
+		private void OpenSwap(Player target)
+		{
+			if (target == null || target.Team < 0)
+			{
+				reply.Text = "Для обмена выберите хоккеиста другого клуба.";
+				return;
+			}
+			Player[] own = (from p in game.Players
+				where p.Team == game.Club
+				orderby p.Name
+				select p).ToArray();
+			if (own.Length == 0)
+			{
+				return;
+			}
+			Form dialog = new Form
+			{
+				Text = "Обмен · " + target.Name,
+				Font = Font,
+				ClientSize = new Size(490, 190),
+				StartPosition = FormStartPosition.CenterParent
+			};
+			LabelAt(dialog, "Кого предложить взамен", 15, 15, 265, 25);
+			ComboBox pick = Choice(own.Select((Player p) => p.Name).ToArray());
+			Place(dialog, pick, 15, 46, 260, 32);
+			LabelAt(dialog, "Доплата, млн ₽", 290, 15, 170, 25);
+			NumericUpDown cash = Number(0, Math.Max(0, game.Cash[game.Club]));
+			Place(dialog, cash, 290, 46, 135, 32);
+			LabelAt(dialog, "Действующие оклады переходят вместе с игроками.", 15, 86, 455, 35);
+			Button button = ActionAt(dialog, "Отправить предложение", 15, 128, 265, delegate
+			{
+			});
+			dialog.AcceptButton = button;
+			int owner = target.Team;
+			Label status = LabelAt(dialog, "", 15, 174, 455, 84);
+			dialog.ClientSize = new Size(490, 270);
+			button.Click += delegate
+			{
+				status.Text = Change(() => (target.Team != owner) ? "Игрок сменил клуб." : game.ProposeSwap(target, own[pick.SelectedIndex], (int)cash.Value));
+				if (target.Team == game.Club)
+				{
+					dialog.Close();
+				}
+			};
+			ShowDesk(dialog);
+		}
+
+		private void OpenAttributes(Player p)
+		{
+			if (p == null)
+			{
+				return;
+			}
+			Form form = new Form();
+			form.Text = p.Name + " · Характеристики";
+			form.Font = Font;
+			form.ClientSize = new Size(744, 535);
+			form.MinimumSize = new Size(540, 390);
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			SortableTable sortableTable = new SortableTable();
+			sortableTable.Dock = DockStyle.Fill;
+			SortableTable sortableTable2 = sortableTable;
+			SetupTable(sortableTable2);
+			sortableTable2.Columns.Add("Характеристика", 235);
+			sortableTable2.Columns.Add("Сейчас", 100);
+			sortableTable2.Columns.Add("Через 2 сезона", 155);
+			sortableTable2.Columns.Add("Пик за 10 лет", 162);
+			TrackTable41(sortableTable2, "skills");
+			bool flag = p.Position == "Вратарь";
+			ListViewGroup listViewGroup = sortableTable2.Groups.Add("size", "Телосложение" + (p.HasMeasurements ? "" : " · игровая модель"));
+			sortableTable2.Items.Add(new ListViewItem(new string[4]
+			{
+				"Рост",
+				p.HeightCm + " см",
+				"—",
+				"—"
+			}, listViewGroup));
+			sortableTable2.Items.Add(new ListViewItem(new string[4]
+			{
+				"Вес",
+				p.WeightKg.ToString("0.#") + " кг",
+				"—",
+				"—"
+			}, listViewGroup));
+			string[] array = (flag ? Hockey.GoalieSkills : Hockey.Skills);
+			string[] array2 = (flag ? new string[6] { "Вратарская техника", "Вратарская техника", "Пас", "Вратарская техника", "Позиционная игра", "Вратарская техника" } : new string[6] { "Катание и борьба", "Атака", "Пас и контроль", "Пас и контроль", "Защита", "Катание и борьба" });
+			for (int i = 0; i < array.Length; i++)
+			{
+				if (sortableTable2.Groups[array2[i]] == null)
+				{
+					sortableTable2.Groups.Add(array2[i], array2[i]);
+				}
+				sortableTable2.Items.Add(new ListViewItem(new string[4]
+				{
+					array[i],
+					game.Skill(p, i),
+					game.SkillOutlook(p, i, false),
+					game.SkillOutlook(p, i, true)
+				}, sortableTable2.Groups[array2[i]]));
+			}
+			if (!flag)
+			{
+				ListViewGroup listViewGroup2 = sortableTable2.Groups.Add("situational", "Игровые действия · расчётная оценка");
+				sortableTable2.Items.Add(new ListViewItem(new string[4]
+				{
+					"Чтение линии передачи",
+					game.VisibleAttribute(p, (int)Math.Round(SeasonReview.LaneReading(p))),
+					"—",
+					"—"
+				}, listViewGroup2));
+				sortableTable2.Items.Add(new ListViewItem(new string[4]
+				{
+					"Бросок от синей",
+					game.VisibleAttribute(p, (int)Math.Round(0.8 * (double)p.Attributes[1] + 0.2 * (double)p.Attributes[3])),
+					"—",
+					"—"
+				}, listViewGroup2));
+			}
+			ListViewGroup listViewGroup3 = sortableTable2.Groups.Add("mental", "Игровые оценки поведения");
+			int[] array3 = new int[7] { p.Leadership, p.Discipline, p.Teamwork, p.Contact, p.Roughness, p.FightTendency, p.FoulRisk };
+			string[] array4 = new string[7] { "Лидерство", "Дисциплина", "Поддержка партнёров", "Контактность", "Грубость", "Склонность к стычкам", "Риск удаления" };
+			for (int j = 0; j < array3.Length; j++)
+			{
+				sortableTable2.Items.Add(new ListViewItem(new string[4]
+				{
+					array4[j],
+					game.VisibleAttribute(p, array3[j]),
+					"Нет прогноза",
+					"Нет прогноза"
+				}, listViewGroup3));
+			}
+			TextBox textBox = new TextBox();
+			textBox.ReadOnly = true;
+			textBox.Multiline = true;
+			textBox.ScrollBars = ScrollBars.Vertical;
+			textBox.Dock = DockStyle.Bottom;
+			textBox.Height = 151;
+			textBox.Text = PlayerModel.Report(p);
+			textBox.BackColor = Color.White;
+			TextBox value = textBox;
+			form2.Controls.Add(sortableTable2);
+			form2.Controls.Add(value);
+			ShowDesk(form2);
+		}
+
+		private void OpenProfile(Player player, Form owner = null)
+		{
+			if (player == null)
+			{
+				return;
+			}
+			Form dialog = new Form
+			{
+				Text = player.Name + " · Стили и условия",
+				Font = Font,
+				MinimumSize = new Size(440, 330),
+				Size = new Size(Math.Min(base.Width, 790), Math.Min(base.Height, 550)),
+				StartPosition = FormStartPosition.CenterParent
+			};
+			TextBox body = new TextBox
+			{
+				ReadOnly = true,
+				Multiline = true,
+				Dock = DockStyle.Fill,
+				ScrollBars = ScrollBars.Vertical,
+				BackColor = Color.White
+			};
+			Button team = new Button
+			{
+				Dock = DockStyle.Top,
+				Height = 34
+			};
+			team.Click += delegate
+			{
+				if (player.Team >= 0)
+				{
+					OpenClub(player.Team, dialog);
+				}
+			};
+			Action action = delegate
+			{
+				team.Visible = player.Team >= 0;
+				team.Text = ((player.Team < 0) ? "" : ("Карточка клуба · " + Hockey.Clubs[player.Team]));
+				SeasonReview seasonReview = SeasonReview.For(player.Id);
+				body.Text = CardText(player) + "\r\n" + ((player.Team == game.Club) ? ("\r\n" + player.BodyReport() + "\r\n\r\n") : "") + PositionStats.Current(game, player) + "\r\n" + ((player.Position == "Вратарь") ? "" : ("Отбор (55% силовая борьба, 45% оборона) " + string.Join("–", game.FilterBand(player, "Отбор")) + "\r\n")) + game.StyleAdvice(player) + "\r\n" + PlayerModel.Report(player) + "\r\n" + ((seasonReview == null) ? "" : (seasonReview.Note() + "\r\n")) + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string s, int i) => s + "   · " + Hockey.StyleKeys(player.Position, i) + "   · совместимость " + game.VisibleFit(player, i) + "   · освоение " + game.FamiliarityText(player, i) + ((i == game.Style) ? "   · текущая система" : "")).ToArray()) + ((player.Team == game.Club) ? ("\r\n\r\n" + game.ObservationSummary(player) + "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.") : "") + "\r\n\r\nФинансовые условия\r\n" + ((player.Team == game.Club) ? (game.MarketSummary(player) + "\r\n\r\nДинамика сезона\r\n" + game.Progress(player).Detail(game)) : game.ReportTerms(player));
+			};
+			action();
+			Button button = new Button();
+			button.Text = "История и статистика";
+			button.Dock = DockStyle.Bottom;
+			button.Height = 36;
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				OpenPlayerHistory(player);
+			};
+			dialog.Controls.Add(body);
+			dialog.Controls.Add(button2);
+			Button button3 = new Button();
+			button3.Text = "Характеристики";
+			button3.Dock = DockStyle.Bottom;
+			button3.Height = 33;
+			Button button4 = button3;
+			button4.Click += delegate
+			{
+				OpenAttributes(player);
+			};
+			dialog.Controls.Add(button4);
+			var top41=new TableLayoutPanel{Dock=DockStyle.Top,Height=40,RowCount=1,ColumnCount=2,Padding=Padding.Empty,Margin=Padding.Empty};
+            top41.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,60));
+            top41.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,40));
+            team.Dock=DockStyle.Fill;
+            var price41=new Button{Text="Цена и контракт",Dock=DockStyle.Fill,BackColor=Color.FromArgb(229,240,250),FlatStyle=FlatStyle.Flat};
+            price41.Click+=delegate{
+                int index=body.Text.LastIndexOf("Финансовые условия",StringComparison.Ordinal);
+                int target=(price41.Text=="К профилю"||index<0)?0:index;
+                body.Select(target,0);body.ScrollToCaret();body.Focus();price41.Text=target>0?"К профилю":"Цена и контракт";
+            };
+            top41.Controls.Add(team,0,0);top41.Controls.Add(price41,1,0);dialog.Controls.Add(top41);
+            if (player.Team==game.Club&&!player.Retired&&!player.JuniorRights&&!player.Relief){
+                var renewal=new Button{Text=player.NextWage41>0?"Условия продления":"Продлить контракт",Dock=DockStyle.Bottom,Height=35,BackColor=Color.FromArgb(16,77,125),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
+                renewal.Click+=(s,e)=>OpenRenewal41(player);
+                action+=()=>{renewal.Enabled=player.Team==game.Club&&!player.Retired;renewal.Text=player.NextWage41>0?"Условия продления":"Продлить контракт";};
+                dialog.Controls.Add(renewal);
+            }
+			body.Select(0, 0);
+			ShowDesk(dialog, action);
+		}
+
+		private static void SetupTable(ListView list)
+		{
+			list.View = View.Details;
+			list.FullRowSelect = true;
+			list.HideSelection = false;
+			list.MultiSelect = false;
+		}
+
+		private void Mark(Player p)
+		{
+			if (p != null)
+			{
+				Change(delegate
+				{
+					game.ToggleInterest(p);
+					return "";
+				});
+			}
+		}
+
+		private string MarkCaption(Player p)
+		{
+			if (p == null || !game.Watchlist.Contains(p.Id))
+			{
+				return "В список интересов";
+			}
+			return "Убрать из интересов";
+		}
+
+		private void RefreshShortlist()
+		{
+			if (game == null)
+			{
+				return;
+			}
+			Player shortlistPlayer = ShortlistPlayer;
+			bool flag = shortlistMode.SelectedIndex == 1;
+			ILookup<string, Report> lookup = game.Reports.ToLookup((Report r) => r.PlayerId);
+			HashSet<string> hashSet = new HashSet<string>(game.Watchlist);
+			shortlist.BeginUpdate();
+			shortlist.Items.Clear();
+			foreach (Player item in from p in game.Players
+				where !p.Retired && p.Name.IndexOf(nameFilter.Text.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0
+				orderby p.Name
+				select p)
+			{
+				IEnumerable<Report> source = lookup[item.Id];
+				Report report = (from r in source
+					where r.ReadyDay <= game.Day
+					orderby r.ReadyDay descending
+					select r).FirstOrDefault();
+				if (!(flag ? (report == null) : (!hashSet.Contains(item.Id))))
+				{
+					Report report2 = source.FirstOrDefault((Report r) => r.ReadyDay > game.Day);
+					string text = ((!flag && report2 != null) ? ("К " + game.DateOf(report2.ReadyDay)) : ((report != null) ? ("Готов " + game.DateOf(report.ReadyDay)) : "Без задания"));
+					ListViewItem listViewItem = new ListViewItem(new string[3]
+					{
+						item.Name,
+						(item.Team < 0) ? "Своб. агент" : Hockey.Clubs[item.Team],
+						text
+					});
+					listViewItem.Tag = item;
+					ListViewItem listViewItem2 = listViewItem;
+					shortlist.Items.Add(listViewItem2);
+					if (item == shortlistPlayer)
+					{
+						listViewItem2.Selected = true;
+					}
+				}
+			}
+			if (shortlist.Items.Count > 0 && !shortlist.Items.Cast<ListViewItem>().Any((ListViewItem i) => i.Selected))
+			{
+				shortlist.Items[0].Selected = true;
+			}
+			shortlist.EndUpdate();
+			shortlistNote.Text = ((shortlist.Items.Count > 0) ? ("Хоккеистов в списке: " + shortlist.Items.Count) : ((nameFilter.Text.Trim().Length > 0) ? "По вашему запросу никого не найдено." : (flag ? "Здесь появятся хоккеисты с завершёнными отчётами." : "Отметьте интересующего хоккеиста на рынке.")));
+			ShowShortlistPlayer();
+		}
+
+		private void ShowShortlistPlayer()
+		{
+			Player p = ShortlistPlayer;
+			shortOffer.Enabled = p != null && !p.Retired && p.Team != game.Club;
+			Button button = shortlistInterest;
+			Button button2 = shortlistAssign;
+			bool flag = (shortlistProfile.Enabled = p != null);
+			bool enabled = (button2.Enabled = flag);
+			button.Enabled = enabled;
+			shortlistInterest.Text = MarkCaption(p);
+			if (p == null)
+			{
+				reportBody.Clear();
+				return;
+			}
+			IOrderedEnumerable<Report> source = from r in game.Reports
+				where r.PlayerId == p.Id && r.ReadyDay <= game.Day
+				orderby r.ReadyDay descending
+				select r;
+			List<string> list = source.Select((Report r) => "Отчёт от " + game.DateOf(r.ReadyDay) + " · " + r.Author + "\r\n" + (r.FinalTerms ?? "Финансовые условия в этом отчёте не указаны.")).ToList();
+			Report report = game.Reports.FirstOrDefault((Report r) => r.PlayerId == p.Id && r.ReadyDay > game.Day);
+			if (report != null && shortlistMode.SelectedIndex == 0)
+			{
+				list.Insert(0, "Наблюдает " + report.Author + " · до " + game.DateOf(report.ReadyDay) + ((report.PreliminaryTerms == null) ? "" : ("\r\nПредварительные условия\r\n" + report.PreliminaryTerms)));
+			}
+			reportBody.Text = p.Name + "\r\n\r\n" + ((list.Count == 0) ? "Отчётов пока нет." : string.Join("\r\n\r\n", list.ToArray()));
+		}
+
+		private void OpenScouts(TabControl tabs, Player p)
+		{
+			if (p != null)
+			{
+				tabs.SelectedTab = scouting;
+				scoutTarget = p;
+				specialists.SelectedItem = (from x in ScoutProfile.Market
+					where game.EmployedThrough(x) > game.Day
+					orderby game.Working(x) != null, x.Span
+					select x).FirstOrDefault();
+				scoutReply.Text = "";
+				ShowScout();
+			}
+		}
+
+		private void ShowScout()
+		{
+			if (game == null)
+			{
+				return;
+			}
+			ScoutProfile currentScout = CurrentScout;
+			Report report = ((currentScout == null) ? null : game.Working(currentScout));
+			scoutDetails.Text = ((currentScout == null) ? "В штате нет скаутов. Свободные специалисты доступны на рынке." : (((report == null) ? "Свободен" : ("Занят до " + game.DateOf(report.ReadyDay))) + " · договор до " + game.DateOf(game.EmployedThrough(currentScout)) + "\r\nНаблюдение " + currentScout.Days + " дн. · интервал оценки " + currentScout.Span));
+			targetName.Text = ((scoutTarget == null) ? "" : ("Кандидат на наблюдение\r\n" + scoutTarget.Name));
+			string text = game.AssignmentIssue(scoutTarget, currentScout);
+			taskDetails.Text = ((scoutTarget == null) ? "Чтобы поручить наблюдение, выберите хоккеиста на рынке, в составе или в списке интересов." : (text ?? ("Отчёт ожидается " + game.DateOf(game.Day + currentScout.Days) + ".")));
+			assign.Enabled = text == null;
+			Player player = SelectedFrom(assignments);
+			assignments.BeginUpdate();
+			assignments.Items.Clear();
+			IOrderedEnumerable<Report> source = from report2 in game.Reports
+				where report2.ReadyDay > game.Day
+				orderby report2.ReadyDay
+				select report2;
+			Report currentLegacy = source.FirstOrDefault((Report report2) => report2.Author == "Служба клуба (старые задания)");
+			foreach (Report r in source.Where((Report report2) => report2.Author != "Служба клуба (старые задания)" || report2 == currentLegacy))
+			{
+				List<Player> list = game.Players;
+				Predicate<Player> match = (Player x) => x.Id == r.PlayerId;
+				Player player2 = list.Find(match);
+				if (player2 != null)
+				{
+					ListViewItem listViewItem = new ListViewItem(new string[3]
+					{
+						player2.Name,
+						r.Author,
+						game.DateOf(r.ReadyDay)
+					});
+					listViewItem.Tag = player2;
+					ListViewItem listViewItem2 = listViewItem;
+					assignments.Items.Add(listViewItem2);
+					listViewItem2.Selected = player2 == player;
+				}
+			}
+			assignments.EndUpdate();
+			Player player3 = SelectedFrom(assignments) ?? scoutTarget;
+			scoutOffer.Enabled = player3 != null && player3.Team != game.Club;
+			activeTitle.Text = ((assignments.Items.Count == 0) ? "Сейчас никто не находится под наблюдением." : ("Текущие наблюдения · " + assignments.Items.Count));
+		}
+
+		private static Player SelectedFrom(ListView list)
+		{
+			if (list.SelectedItems.Count != 0)
+			{
+				return (Player)list.SelectedItems[0].Tag;
+			}
+			return null;
+		}
+
+		private static string AnswerFor(ClubMessage m)
+		{
+			if (m.Subject == "Взаимопонимание в звене")
+			{
+				return "Совместная тренировка";
+			}
+			if (m.Subject == "После подписания")
+			{
+				return "Подтверждаю роль";
+			}
+			if (m.Subject == "Запрос на усиление")
+			{
+				return "Принято в работу";
+			}
+			return "Принято к сведению";
+		}
+
+		private void ShowLetter()
+		{
+			ClubMessage selectedLetter = SelectedLetter;
+			MarkSeen(selectedLetter);
+			if (answer != null)
+			{
+				answer.Enabled = selectedLetter != null && string.IsNullOrEmpty(selectedLetter.Resolution);
+				bool flag = selectedLetter != null && answer.Enabled && selectedLetter.Subject == "Предложение обмена";
+				Button button = decline;
+				bool visible = (counter.Visible = flag);
+				button.Visible = visible;
+				bool flag3 = selectedLetter != null && answer.Enabled && (selectedLetter.Subject == "Обещанная роль" || selectedLetter.Subject == "Разговор о работе с тренером");
+				response.Visible = flag3;
+				if (flag3)
+				{
+					response.Items.Clear();
+					response.Items.AddRange((selectedLetter.Subject == "Разговор о работе с тренером") ? new string[3] { "Согласовать пробу на три матча", "Поддержать решение штаба", "Отстранить главного тренера" } : new string[2] { "Обсудить с тренером", "Поддержать выбор тренера" });
+					response.SelectedIndex = 0;
+				}
+				answer.Text = (flag ? "Принять обмен" : (flag3 ? "Ответить" : ((selectedLetter == null) ? "Принять к сведению" : AnswerFor(selectedLetter))));
+				SetLinkedText(letterBody, (selectedLetter == null) ? "Нет выбранного обращения." : (selectedLetter.Sender + "\r\n" + selectedLetter.Subject + "\r\n\r\n" + selectedLetter.Body + (string.IsNullOrEmpty(selectedLetter.Resolution) ? "" : ("\r\n\r\nВаш ответ: " + selectedLetter.Resolution))), selectedLetter != null, selectedLetter);
+			}
+		}
+
+		private void ShowNews()
+		{
+			if (game != null && newsDay.SelectedIndex >= 0)
+			{
+				string[] array = (from n in game.News
+					where n.Day == game.Day - newsDay.SelectedIndex
+					select "•  " + n.Text).Reverse().ToArray();
+				SetLinkedText(journal, (array.Length == 0) ? "Событий за этот день пока нет." : string.Join("\r\n\r\n", array));
+			}
+		}
+
+		private void ShowRosterCard()
+		{
+			Player player = SelectedFrom(roster);
+			ShowPortrait(player);
+			rosterCard.Text = ((player == null) ? "Выберите хоккеиста." : ("№" + player.Jersey + " · " + CardText(player) + "\r\nУсталость " + player.Fatigue.ToString("F0") + "/100 · " + Career.FormNames[player.FormTier()] + "\r\n" + player.JetLagText() + "\r\nНастроение " + player.Morale.ToString("F1") + "/100\r\n" + PositionStats.Current(game, player) + "\r\n" + game.ObservationSummary(player) + (player.Signed ? ("\r\nДоверие владельцу " + player.TrustOwner + " · тренеру " + player.TrustCoach + "\r\n" + (player.RoleReview ?? "Проверка роли после трёх матчей.")) : "")));
+		}
+
+		private void OpenCareer(int idx)
+		{
+			string text = Latest(idx);
+			string path = text ?? savePath(idx);
+			string path2 = text ?? ((previousSave == null) ? null : previousSave(idx));
+			try
+			{
+				Career career = (File.Exists(path2) ? Saves.Read(path2) : Career.New(idx));
+				if (!File.Exists(path))
+				{
+					Saves.Write(career, path);
+				}
+				Activate(career, path);
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(this, ex.Message, "Не удалось открыть карьеру");
+				if (game == null)
+				{
+					Activate(Career.New(idx), NewSlot(idx, false));
+					return;
+				}
+				refreshing = true;
+				club.SelectedIndex = game.Club;
+				refreshing = false;
+			}
+		}
+
+		private string Change(Func<string> action)
+		{
+			string id = ((Selected == null) ? null : Selected.Id);
+			string text = action();
+			game.TrackOffice();
+			try
+			{
+				Saves.Write(game, activeSave);
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(this, "Сохранение не удалось: " + ex.Message);
+			}
+			RefreshAll(id);
+			RefreshDesks();
+			if (!string.IsNullOrEmpty(text))
+			{
+				reply.Text = text;
+			}
+			return text;
+		}
+
+		private void RefreshAll(string id)
+		{
+			LinkAwards();
+			refreshing = true;
+			header.Text = game.Date.ToString("dd.MM.yyyy");
+			RefreshAgenda();
+			if (lastClub != game.Club)
+			{
+				lineReply.Text = "";
+				ResetMarket();
+				positionFilter.SelectedIndex = 0;
+				scoutTarget = null;
+				nameFilter.Clear();
+				shortlistMode.SelectedIndex = 0;
+				scoutReply.Text = "";
+			}
+			RefreshEmployed();
+			finances.Text = "Под потолком: " + (game.SalaryCap - game.Payroll(game.Club)) + " млн ₽\r\nНа счету: " + game.Cash[game.Club] + " млн ₽";
+			string text = ((lastClub == game.Club && SelectedFrom(roster) != null) ? SelectedFrom(roster).Id : null);
+			roster.BeginUpdate();
+			roster.Items.Clear();
+			foreach (Player p in from player2 in game.Players
+				where player2.Team == game.Club && (positionFilter.SelectedIndex == 0 || player2.Position == positionFilter.Text)
+				orderby player2.Overall descending, player2.Name
+				select player2)
+			{
+				bool flag = p.ReturnDay > game.Day;
+				Injury injury = (flag ? game.Injuries.LastOrDefault((Injury x) => x.PlayerId == p.Id && x.ReturnDay == p.ReturnDay) : null);
+				ListViewItem listViewItem = new ListViewItem(new string[10]
+				{
+					p.Name,
+					game.IsForeign(p) ? "Легионер" : "",
+					flag ? ("≈ " + (p.ReturnDay - game.Day) + " дн.") : "Готов",
+					(!flag) ? "—" : ((injury == null) ? "Повреждение" : injury.Description),
+					p.Jersey.ToString(),
+					p.Position,
+					p.Overall.ToString(),
+					game.FamiliarityText(p, game.Style),
+					p.Wage.ToString(),
+					(p.ReturnDay > game.Day) ? game.DateOf(p.ReturnDay) : "Готов"
+				});
+				if (game.IsForeign(p))
+				{
+					listViewItem.UseItemStyleForSubItems = false;
+					listViewItem.SubItems[1].ForeColor = Color.FromArgb(0, 83, 104);
+					listViewItem.SubItems[1].BackColor = Color.FromArgb(211, 240, 244);
+				}
+				if (flag)
+				{
+					listViewItem.UseItemStyleForSubItems = false;
+					ListViewItem.ListViewSubItem listViewSubItem = listViewItem.SubItems[2];
+					Color foreColor = (listViewItem.SubItems[3].ForeColor = Color.Firebrick);
+					listViewSubItem.ForeColor = foreColor;
+					listViewItem.ToolTipText = listViewItem.SubItems[3].Text + " · ожидаемый допуск " + game.DateOf(p.ReturnDay);
+				}
+				listViewItem.Tag = p;
+				AddPlayerInfo41(listViewItem, p);
+				roster.Items.Add(listViewItem);
+				if (p.Id == text)
+				{
+					listViewItem.Selected = true;
+				}
+			}
+			if (roster.Items.Count > 0 && !roster.Items.Cast<ListViewItem>().Any((ListViewItem i) => i.Selected))
+			{
+				roster.Items[0].Selected = true;
+			}
+			roster.EndUpdate();
+			MatchSelection matchSelection = game.ClubSelection();
+			Player player = SelectedFrom(lines);
+			lines.BeginUpdate();
+			lines.Items.Clear();
+			string[] array = new string[3] { "Нападающий", "Защитник", "Вратарь" };
+			foreach (string text2 in array)
+			{
+				int num2 = 0;
+				foreach (Player item in game.DepthChart(text2, matchSelection))
+				{
+					string text3 = ((!matchSelection.All.Contains(item)) ? "Резерв" : ((text2 == "Нападающий") ? ("Тройка " + (num2 / 3 + 1) + " · " + (num2 % 3 + 1)) : ((text2 == "Защитник") ? ("Пара " + (num2 / 2 + 1) + " · " + (num2 % 2 + 1)) : ("Вратарь № " + (num2 + 1)))));
+					ListViewItem listViewItem2 = new ListViewItem(new string[5]
+					{
+						text3,
+						item.Name,
+						PositionLabel(item),
+						game.FamiliarityText(item, game.Style),
+						(text3 == "Резерв") ? "Резерв" : Career.Assignment(game.HeadProfile(game.Club), text2, num2)
+					});
+					listViewItem2.Tag = item;
+					ListViewItem listViewItem3 = listViewItem2;
+					listViewItem3.UseItemStyleForSubItems = false;
+					listViewItem3.SubItems[1].ForeColor = blue;
+					listViewItem3.SubItems[1].Font = LinkFont(lines.Font);
+					lines.Items.Add(listViewItem3);
+					if (player == item)
+					{
+						listViewItem3.Selected = true;
+					}
+					num2++;
+				}
+			}
+			lines.EndUpdate();
+            lineReply.Text = string.Join("\r\n", new[]{ game.LineStatus(false, matchSelection), game.LineStatus(true, matchSelection) }.Where(s => s.Length > 0));
+            DescribeSelection();
+			ResetPreview();
+			rosterNote.Text = Hockey.Clubs[game.Club] + " · " + game.Players.Count((Player player2) => player2.Team == game.Club) + " игроков · показано " + roster.Items.Count + "\r\nЛегионеры · " + QuotaText(matchSelection);
+			FillMarket(id);
+			style.SelectedIndex = game.Style;
+			staff.Text = "Главный тренер: " + game.HeadName(game.Club) + "\r\nТекущий стиль: " + Hockey.Styles[game.Style] + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string st, int i) => st + "   " + game.HeadStyle(game.Club, i) + "/100   ·   " + Hockey.StyleDetails[i]).ToArray()) + "\r\nГибкость " + game.HeadFlex(game.Club) + " · Общение с составом " + game.HeadCommunication(game.Club) + ". Общение и доверие состава влияют на исполнение тактики.";
+			CoachCard coachCard = game.HeadCard(game.Club);
+			if (coachCard != null)
+			{
+				Label label = staff;
+				label.Text = label.Text + "\r\n" + coachCard.Groups;
+			}
+			staff.Text += "\r\nГлавный тренер выбирает звенья и момент смены вратаря. Владение стилем влияет и на атаку, и на оборону.";
+			staffRoles.Text = game.StaffRoles41();
+			ClubMessage selectedLetter = SelectedLetter;
+			letters.BeginUpdate();
+			letters.Items.Clear();
+			foreach (ClubMessage item2 in from x in game.Inbox.AsEnumerable().Reverse()
+				where mailCategory.SelectedIndex <= 0 || MailCategory(x) == mailCategory.SelectedIndex
+				select x)
+			{
+				DateTime dateTime = game.Date.AddDays(item2.Day - game.Day);
+				ListViewItem listViewItem4 = new ListViewItem(new string[4]
+				{
+					dateTime.ToString("dd.MM"),
+					item2.Sender,
+					item2.Subject,
+					(!item2.Seen) ? "Новое" : (string.IsNullOrEmpty(item2.Resolution) ? "Прочитано" : "Отвечено")
+				});
+				listViewItem4.Tag = item2;
+				if (!item2.Seen)
+				{
+					listViewItem4.ForeColor = Color.Teal;
+				}
+				letters.Items.Add(listViewItem4);
+				if (item2 == selectedLetter)
+				{
+					listViewItem4.Selected = true;
+				}
+			}
+			if (letters.Items.Count > 0 && !letters.Items.Cast<ListViewItem>().Any((ListViewItem i) => i.Selected))
+			{
+				letters.Items[0].Selected = true;
+			}
+			letters.EndUpdate();
+			CountUnread();
+			if (lastDay != game.Day || lastClub != game.Club)
+			{
+				scoutReply.Text = "";
+				newsDay.BeginUpdate();
+				newsDay.Items.Clear();
+				for (int num3 = 0; num3 <= game.Day; num3++)
+				{
+					newsDay.Items.Add(game.Date.AddDays(-num3).ToString("dd.MM.yyyy"));
+				}
+				newsDay.SelectedIndex = 0;
+				newsDay.EndUpdate();
+			}
+			lastDay = game.Day;
+			lastClub = game.Club;
+			refreshing = false;
+			if (Selected == null || Selected.Id != id)
+			{
+				Defaults();
+			}
+			ShowRosterCard();
+			ShowLetter();
+			ShowNews();
+			Details();
+			ShowScout();
+			RefreshShortlist();
+			ShowPractice();
+			ApplyOfficeTools();
+			RenderEconomy();
+		}
+
+		private void FillMarket(string id)
+		{
+			players.BeginUpdate();
+			players.Items.Clear();
+			foreach (Player item in MarketSearch.Filter(from p in game.Players
+				where !p.Retired && p.Team != game.Club
+				orderby game.AgentOffers.Any((AgentOffer o) => o.PlayerId == p.Id) descending, (p.Team >= 0) ? 1 : 0, p.Overall descending
+				select p, marketQuery.Text))
+			{
+				if (marketPosition.SelectedIndex > 0 && item.Position != marketPosition.Text)
+				{
+					continue;
+				}
+				int system = ((marketStyle.SelectedIndex > 0) ? (marketStyle.SelectedIndex - 1) : game.Style);
+				if (marketStyle.SelectedIndex > 0 && !game.MeetsStyle(item, system, (int)minFit.Value))
+				{
+					continue;
+				}
+				string text = "—";
+				if (MeasureFilter)
+				{
+					decimal num = ((marketSkill.Text == "Рост, см") ? ((decimal)item.HeightCm) : ((decimal)Math.Round(item.WeightKg, 1)));
+					if (num < minSkill.Value || num > maxSkill.Value)
+					{
+						continue;
+					}
+					text = num.ToString("0.#");
+				}
+				else if (marketSkill.SelectedIndex > 0)
+				{
+					int[] array = game.FilterBand(item, marketSkill.Text);
+					if (array == null || (decimal)array[0] < minSkill.Value || (decimal)array[1] > maxSkill.Value)
+					{
+						continue;
+					}
+					text = array[0] + "–" + array[1];
+				}
+				ListViewItem listViewItem = new ListViewItem(new string[6]
+				{
+					item.Name,
+					(item.Team < 0) ? "Своб. агент" : Hockey.Clubs[item.Team],
+					PositionLabel(item),
+					item.Overall.ToString(),
+					game.VisibleFit(item, system),
+					text
+				});
+				listViewItem.Tag = item;
+				AddPlayerInfo41(listViewItem, item);
+				players.Items.Add(listViewItem);
+				if (item.Id == id || (id == null && players.Items.Count == 1))
+				{
+					listViewItem.Selected = true;
+				}
+			}
+			if (players.Items.Count > 0 && !players.Items.Cast<ListViewItem>().Any((ListViewItem i) => i.Selected))
+			{
+				players.Items[0].Selected = true;
+			}
+			players.EndUpdate();
+			players.Columns[5].Text = (MeasureFilter ? "Фильтр" : "Оценка");
+			filterSummary.Text = "Найдено: " + players.Items.Count + " · " + (MeasureFilter ? (marketSkill.Text + " · от " + minSkill.Value + " до " + maxSkill.Value) : ((marketSkill.SelectedIndex > 0) ? "Весь интервал оценки внутри заданных границ." : ("Совместимость: " + Hockey.Styles[(marketStyle.SelectedIndex > 0) ? (marketStyle.SelectedIndex - 1) : game.Style] + ".")));
+		}
+
+		private void Defaults()
+		{
+			Player p = Selected;
+			if (p != null)
+			{
+				signing.Value = 0m;
+				wage.Value = Math.Min(wage.Maximum, ((p.Team < 0) ? 10 : p.Wage));
+				years.Value = 2m;
+				role.SelectedIndex = 1;
+				fee.Value = 0m;
+				Talk talk = game.Talks.FirstOrDefault((Talk a) => a.PlayerId == p.Id);
+				AgentOffer agentOffer = game.AgentOffers.FirstOrDefault((AgentOffer a) => a.PlayerId == p.Id && a.Club == game.Club);
+				if (talk != null && talk.PreviousYears > 0 && talk.Seller == p.Team)
+				{
+					wage.Value = Math.Min(wage.Maximum, talk.PreviousWage);
+					years.Value = talk.PreviousYears;
+					role.SelectedIndex = talk.PreviousRole;
+					fee.Value = Math.Min(fee.Maximum, talk.PreviousFee);
+					signing.Value = talk.PreviousBonus;
+				}
+				else if (agentOffer != null)
+				{
+					wage.Value = Math.Min(wage.Maximum, agentOffer.Wage);
+					years.Value = agentOffer.Years;
+					role.SelectedIndex = agentOffer.Role;
+					signing.Value = agentOffer.Signing;
+				}
+				reply.Text = ((talk == null) ? "" : talk.LastReply);
+			}
+		}
+
+		private string CardText(Player p)
+		{
+			string[] source = ((p.Position == "Вратарь") ? Hockey.GoalieSkills : Hockey.Skills);
+			string text = "Лидерство " + game.VisibleAttribute(p, p.Leadership) + " · Дисциплина " + game.VisibleAttribute(p, p.Discipline) + " · Поддержка " + game.VisibleAttribute(p, p.Teamwork) + "\r\nКонтактность " + game.VisibleAttribute(p, p.Contact) + " · Грубость " + game.VisibleAttribute(p, p.Roughness) + " · Стычки " + game.VisibleAttribute(p, p.FightTendency);
+			return PlayerHeading41(p) + "\r\n" + ForeignNote(p) + "\r\n" + game.HealthText(p) + "\r\n" + ShortDevelopment41(p) + "\r\nПотенциал: " + game.Potential(p) + "\r\n" + string.Join("   ·   ", source.Take(3).Select((string n, int i) => n + " " + game.Skill(p, i)).ToArray()) + "\r\n" + string.Join("   ·   ", source.Skip(3).Select((string n, int i) => n + " " + game.Skill(p, i + 3)).ToArray()) + "\r\n" + text + "\r\n" + (p.InSystem ? (Affiliate.NameOf(p.AffiliateId) + " · " + ((p.WaiverUntil > 0) ? ("Список отказов до " + game.DateOf(p.WaiverUntil)) : (p.JuniorRights ? "Права клуба" : p.Kind)) + "\r\n") : (p.Relief ? "Экстренный вызов из резерва\r\n" : "")) + (p.Retired ? "Завершил карьеру." : ((p.Team < 0) ? ("Свободный агент. Приоритет — " + Career.PlayerPriority(p) + ".") : game.DealText41(p))) + (p.Team==game.Club?"\r\n"+game.StaffImpact41(p):"");
+		}
+
+		private void Details()
+		{
+			Player p = Selected;
+			interest.Enabled = p != null;
+			interest.Text = MarkCaption(p);
+			if (p == null)
+			{
+				card.Text = "Нет игроков с такими условиями поиска.";
+				terms.Text = "";
+				send.Enabled = false;
+				return;
+			}
+			card.Text = CardText(p);
+			NumericUpDown numericUpDown = signing;
+			NumericUpDown numericUpDown2 = wage;
+			NumericUpDown numericUpDown3 = years;
+			bool flag = (role.Enabled = !p.Retired && p.Team != game.Club);
+			bool flag3 = (numericUpDown3.Enabled = flag);
+			bool enabled = (numericUpDown2.Enabled = flag3);
+			numericUpDown.Enabled = enabled;
+			fee.Enabled = p.Team >= 0 && !p.Retired && p.Team != game.Club;
+			Talk talk = game.Talks.Find((Talk a) => a.PlayerId == p.Id);
+			send.Enabled = !p.Retired && p.Team != game.Club && (talk == null || talk.BlockedUntil <= game.Day);
+			Preview();
+		}
+
+		private void Preview()
+		{
+			if (game == null || refreshing)
+			{
+				return;
+			}
+			Player selected = Selected;
+			if (selected == null || selected.Team == game.Club)
+			{
+				terms.Text = "Игрок вашего клуба.";
+				return;
+			}
+			string text = game.OfferStatus(selected);
+			terms.Text = ((text.Length == 0) ? "" : (text + "\r\n")) + "После сделки: " + (game.SalaryCap - game.Payroll(game.Club) - (int)wage.Value - (int)signing.Value) + " млн ₽ под потолком; на счету после всех выплат — " + (game.Cash[game.Club] - (int)signing.Value - ((selected.Team >= 0) ? ((int)fee.Value) : 0)) + " млн ₽.";
+			if (selected.Team < 0 && text.Length == 0)
+			{
+				Label label = terms;
+				label.Text = label.Text + "\r\nОценка игрового времени: " + game.IceTimeEstimate(selected, role.SelectedIndex) + ".";
+			}
+		}
+
+		private void OpenDraft()
+		{
+			if (FocusDesk("Выпускники школы · права клуба"))
+			{
+				return;
+			}
+			Form f = new Form
+			{
+				Text = "Выпускники школы · права клуба",
+				Font = Font,
+				ClientSize = new Size(938, 385),
+				MinimumSize = new Size(590, 350)
+			};
+			ListView grid = new ListView
+			{
+				View = View.Details,
+				FullRowSelect = true,
+				MultiSelect = false,
+				HideSelection = false,
+				Dock = DockStyle.Fill
+			};
+			grid.Columns.Add("Новичок", 190);
+			grid.Columns.Add("Амплуа", 122);
+			grid.Columns.Add("Возраст", 80);
+			grid.Columns.Add("Уровень", 80);
+			grid.Columns.Add("Сильная сторона", 210);
+			grid.Columns.Add("Рост и вес", 195);
+			Label note = new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 88,
+				Padding = new Padding(12),
+				BackColor = Color.AliceBlue
+			};
+			Button sign = new Button
+			{
+				Dock = DockStyle.Bottom,
+				Height = 44,
+				Text = "Выбрать и подписать на два сезона • 3 млн ₽ в год"
+			};
+			CheckBox reserve = new CheckBox
+			{
+				Dock = DockStyle.Bottom,
+				Height = 29,
+				Text = "Начать сезон в ВХЛ · отправить в свободный фарм-клуб после подписания"
+			};
+			f.Controls.Add(grid);
+			f.Controls.Add(note);
+			f.Controls.Add(reserve);
+			f.Controls.Add(sign);
+			Action render = delegate
+			{
+				string text = ((grid.SelectedItems.Count == 1) ? ((string)grid.SelectedItems[0].Tag) : null);
+				bool flag = game.DraftYear == game.SeasonYear;
+				int num = game.SalaryCap - game.Payroll(game.Club);
+				note.Text = Career.SeasonName(game.SeasonYear) + "  •  Под потолком " + num + " млн ₽\r\n" + (flag ? "Выбор сделан. Дважды щёлкните по строке, чтобы открыть профиль. Новый набор 1 августа." : "Здесь клуб выбирает одного из шести выпускников своей школы. Это игровой набор, общего драфта КХЛ нет. Для отказов откройте «ВХЛ и резерв». Договор двусторонний.");
+				grid.BeginUpdate();
+				grid.Items.Clear();
+				foreach (Player item in flag ? (from x in game.Players.Concat(game.Farm)
+					where x.Id == game.DraftPick
+					select x) : game.ProspectClass())
+				{
+					int num2 = Array.IndexOf(item.Attributes, item.Attributes.Max());
+					ListViewItem listViewItem = new ListViewItem(new string[6]
+					{
+						item.Name,
+						item.Position,
+						item.AgeIn(game.SeasonYear).ToString(),
+						item.Overall.ToString(),
+						((item.Position == "Вратарь") ? Hockey.GoalieSkills : Hockey.Skills)[num2] + "  " + item.Attributes[num2],
+						item.MeasurementsText()
+					})
+					{
+						Tag = item.Id
+					};
+					grid.Items.Add(listViewItem);
+					listViewItem.Selected = item.Id == text;
+				}
+				reserve.Visible = !flag && Affiliate.All.Any((Affiliate a) => game.FarmSlot(game.Club, a.Id));
+				grid.EndUpdate();
+				sign.Visible = !flag;
+				sign.Enabled = num >= 3 && grid.SelectedItems.Count == 1;
+			};
+			grid.SelectedIndexChanged += delegate
+			{
+				sign.Enabled = grid.SelectedItems.Count == 1 && game.DraftYear != game.SeasonYear && game.Payroll(game.Club) + 3 <= game.SalaryCap;
+			};
+			grid.DoubleClick += delegate
+			{
+				if (game.DraftYear == game.SeasonYear)
+				{
+					OpenProfile(game.FindPro(game.DraftPick), f);
+				}
+			};
+			sign.Click += delegate
+			{
+				if (grid.SelectedItems.Count == 1)
+				{
+					string id = (string)grid.SelectedItems[0].Tag;
+					bool startInFarm = reserve.Visible && reserve.Checked;
+					Change(delegate
+					{
+						string text = game.PickRookie(id);
+						Affiliate affiliate = Affiliate.All.FirstOrDefault((Affiliate x) => game.FarmSlot(game.Club, x.Id));
+						return (!startInFarm || !(game.DraftPick == id) || affiliate == null) ? text : game.SendDown(game.FindPro(id), affiliate.Id);
+					});
+				}
+			};
+			f.Shown += delegate
+			{
+				render();
+			};
+			ShowDesk(f, render);
+		}
+
+		private void OpenRoom()
+		{
+			Player[] roster = (from p in game.Players
+				where p.Team == game.Club
+				orderby p.Name
+				select p).ToArray();
+			if (roster.Length == 0)
+			{
+				return;
+			}
+			Form f = new Form
+			{
+				Text = "Отношения в команде",
+				StartPosition = FormStartPosition.CenterParent,
+				ClientSize = new Size(650, 420),
+				Font = Font
+			};
+			ComboBox select = Choice(roster.Select((Player p) => p.Name).ToArray());
+			select.Dock = DockStyle.Top;
+			Label hint = new Label
+			{
+				Dock = DockStyle.Bottom,
+				Height = 108,
+				Padding = new Padding(8),
+				BackColor = Color.AliceBlue
+			};
+			TextBox report = new TextBox
+			{
+				ReadOnly = true,
+				Multiline = true,
+				ScrollBars = ScrollBars.Vertical,
+				Dock = DockStyle.Fill
+			};
+			Action paint = delegate
+			{
+				report.Text = game.RoomReport(roster[select.SelectedIndex]);
+			};
+			select.SelectedIndexChanged += delegate
+			{
+				paint();
+			};
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Bottom;
+			flowLayoutPanel.Height = 46;
+			flowLayoutPanel.AutoScroll = true;
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			ComboBox mentors = Choice(new string[1] { "Выбрать наставника" });
+			mentors.Width = 235;
+			Button assign = new Button
+			{
+				Text = "Назначить",
+				AutoSize = true
+			};
+			Button stop = new Button
+			{
+				Text = "Снять наставника",
+				AutoSize = true
+			};
+			Player[] options = null;
+			Action choices = delegate
+			{
+				game.PruneMentors();
+				Player p = roster[select.SelectedIndex];
+				options = roster.Where((Player x) => game.CanMentor(x, p)).ToArray();
+				mentors.Items.Clear();
+				mentors.Items.AddRange(options.Select((Player x) => x.Name).ToArray());
+				if (options.Length > 0)
+				{
+					mentors.SelectedIndex = 0;
+				}
+				Button button = assign;
+				bool enabled = (mentors.Enabled = options.Length > 0);
+				button.Enabled = enabled;
+				stop.Enabled = game.Mentoring.Any((Career.MentoringPair x) => x.Student == p.Id && x.Club == game.Club);
+				string text = (stop.Enabled ? "«Снять наставника» завершает совместные занятия. Прогресс ученика сохраняется." : ((p.BirthYear == 0) ? "Нет года рождения." : ((game.Date.Year - p.BirthYear > 23) ? "Выберите игрока не старше 23 лет." : ((options.Length == 0) ? "Нет свободных наставников старше минимум на 8 лет." : "Выберите наставника внизу и нажмите «Назначить»."))));
+				if (options.Length == 0)
+				{
+					mentors.Items.Add("Нет доступных кандидатов");
+					mentors.SelectedIndex = 0;
+				}
+				hint.Text = text + "\r\nУченик до 23 лет включительно. Наставник минимум на 8 лет старше. На совместной тренировке ученик получает от +4% к прогрессу, каждые 5 занятий укрепляют отношения.";
+			};
+			
+			assign.Click += delegate
+			{
+				Player p = roster[select.SelectedIndex];
+				string text = Change(() => game.LinkMentor(options[mentors.SelectedIndex], p));
+				choices();
+				paint();
+				report.AppendText("\r\n" + text);
+			};
+			stop.Click += delegate
+			{
+				string id = roster[select.SelectedIndex].Id;
+				Change(delegate
+				{
+					game.Mentoring.RemoveAll((Career.MentoringPair x) => x.Student == id && x.Club == game.Club);
+					return "Наставничество завершено. Вы можете назначить нового наставника.";
+				});
+				choices();
+				paint();
+			};
+			select.SelectedIndexChanged += delegate
+			{
+				choices();
+			};
+			flowLayoutPanel2.Controls.AddRange(new Control[3] { mentors, assign, stop });
+			f.MinimumSize = new Size(570, 410);
+			f.Controls.Add(report);
+			f.Controls.Add(hint);
+			f.Controls.Add(select);
+			f.Controls.Add(flowLayoutPanel2);
+			choices();
+			paint();
+			ShowDesk(f, delegate
+			{
+				if (!roster.OrderBy((Player p) => p.Id).SequenceEqual(from p in game.Players
+					where p.Team == game.Club
+					orderby p.Id
+					select p))
+				{
+					f.Close();
+				}
+				else
+				{
+					choices();
+					paint();
+				}
+			});
+		}
+
+		private static string Rubles(long amount)
+		{
+			return ((double)amount / 1000000.0).ToString("N2") + " млн ₽";
+		}
+
+		private void BuildEconomy()
+		{
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.AutoSize = true;
+			flowLayoutPanel.Dock = DockStyle.Top;
+			flowLayoutPanel.Padding = new Padding(5, 2, 5, 2);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			for (int i = 0; i < views.Length; i++)
+			{
+				int index = i;
+				Button button = new Button();
+				button.Text = views[i];
+				button.AutoSize = true;
+				button.FlatStyle = FlatStyle.Flat;
+				button.Padding = new Padding(6, 1, 6, 1);
+				Button button2 = button;
+				button2.FlatAppearance.BorderSize = 0;
+				button2.Click += delegate
+				{
+					section = index;
+					RenderEconomy();
+				};
+				flowLayoutPanel2.Controls.Add(button2);
+				sections[i] = button2;
+			}
+			economyPage.Controls.Add(economyBody);
+			economyPage.Controls.Add(flowLayoutPanel2);
+			economyPage.Controls.Add(summary);
+			pages.TabPages.Add(economyPage);
+			pages.SelectedIndexChanged += delegate
+			{
+				RenderEconomy();
+			};
+		}
+
+		private void RenderEconomy()
+		{
+			if (game == null || pages.SelectedTab != economyPage)
+			{
+				return;
+			}
+			if (shownCareer != game)
+			{
+				selectedArena = game.Club;
+				statementYear = 0;
+				shownCareer = game;
+			}
+			game.Reconcile(game.Club);
+			ClubAccount clubAccount = game.Accounts[game.Club];
+			summary.Text = "   " + Hockey.Clubs[game.Club] + "     •     Счёт  " + Rubles(game.Money(game.Club)) + "     •     Под потолком  " + (game.SalaryCap - game.Payroll(game.Club)) + " млн ₽     •     Билет  " + clubAccount.Ticket + " ₽";
+			for (int i = 0; i < sections.Length; i++)
+			{
+				sections[i].BackColor = ((i == section) ? Color.FromArgb(217, 235, 244) : Color.White);
+				sections[i].ForeColor = Color.FromArgb(20, 66, 92);
+			}
+			economyBody.SuspendLayout();
+			try
+			{
+				while (economyBody.Controls.Count > 0)
+				{
+					economyBody.Controls[0].Dispose();
+				}
+				if (section == 0)
+				{
+					RenderMap();
+				}
+				if (section == 1)
+				{
+					RenderSales(clubAccount);
+				}
+				if (section == 2)
+				{
+					RenderInvestments(clubAccount);
+				}
+				if (section == 3)
+				{
+					RenderStatement(clubAccount);
+				}
+				if (section == 4)
+				{
+					RenderTrips(clubAccount);
+				}
+				if (section == 5)
+				{
+					RenderPlan(clubAccount);
+				}
+				if (section == 6)
+				{
+					RenderForecast(clubAccount);
+				}
+				if (section == 7)
+				{
+					RenderSupport(clubAccount);
+				}
+				if (section == 8)
+				{
+					RenderBudget(clubAccount);
+				}
+			}
+			finally
+			{
+				economyBody.ResumeLayout(true);
+			}
+		}
+
+		private static Label Line(string text, int width = 750)
+		{
+			Label label = new Label();
+			label.Text = text;
+			label.AutoSize = true;
+			label.MaximumSize = new Size(width, 0);
+			label.Margin = new Padding(5, 6, 4, 5);
+			label.ForeColor = Color.FromArgb(30, 60, 78);
+			return label;
+		}
+
+		private static FlowLayoutPanel Column()
+		{
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Fill;
+			flowLayoutPanel.FlowDirection = FlowDirection.TopDown;
+			flowLayoutPanel.AutoScroll = true;
+			flowLayoutPanel.WrapContents = false;
+			flowLayoutPanel.Padding = new Padding(10);
+			return flowLayoutPanel;
+		}
+
+		private static FlowLayoutPanel Row()
+		{
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.AutoSize = true;
+			flowLayoutPanel.WrapContents = false;
+			flowLayoutPanel.Margin = new Padding(2);
+			return flowLayoutPanel;
+		}
+
+		private void RenderMap()
+		{
+			ClubMap map = new ClubMap();
+			FlowLayoutPanel flowLayoutPanel = Column();
+			flowLayoutPanel.Dock = DockStyle.Right;
+			flowLayoutPanel.Width = Math.Max(265, Math.Min(375, economyBody.Width / 3));
+			ComboBox list = new ComboBox
+			{
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Width = flowLayoutPanel.Width - 45
+			};
+			list.Items.AddRange(Hockey.Teams.Select((int t) => t + 1 + " · " + Hockey.Clubs[t]).ToArray());
+			Label info = Line("", flowLayoutPanel.Width - 48);
+			flowLayoutPanel.Controls.Add(list);
+			flowLayoutPanel.Controls.Add(info);
+			list.SelectedIndexChanged += delegate
+			{
+				int selectedIndex = list.SelectedIndex;
+				if (selectedIndex >= 0)
+				{
+					selectedArena = (map.Selected = selectedIndex);
+					map.Invalidate();
+					Arena arena = Arena.All[selectedIndex];
+					ClubAccount clubAccount = game.Accounts[selectedIndex];
+					ClubAccount clubAccount2 = game.Building(selectedIndex);
+					ClubEntry[] array = clubAccount.Journal.Where((ClubEntry j) => j.Capacity > 0 && j.Day >= Career.August(game.SeasonYear)).ToArray();
+					string text = ((array.Length == 0) ? "Пока нет домашних игр" : (array.Average((ClubEntry j) => (double)j.Crowd / (double)j.Capacity).ToString("P1") + " за " + array.Length + " игр"));
+					ClubProfile clubProfile = Career.ProfileFor(selectedIndex);
+					info.Text = arena.City + "  ·  UTC+" + arena.Zone + "\r\n" + arena.Name + "\r\n" + clubProfile.ArenaInfo + "\r\n" + ClubProfile.RightsNames[clubProfile.Rights] + " • " + Rubles(game.MatchRent(selectedIndex)) + " за матч\r\n" + clubProfile.Source + " • поддержка " + Rubles(game.AnnualSupport(selectedIndex)) + " в год\r\nЦель • топ-" + clubProfile.Target + "   Доверие " + clubAccount.Trust + "/100\r\n\r\nВместимость   " + game.Capacity(selectedIndex).ToString("N0") + "\r\nСостояние   " + clubAccount2.Condition.ToString("F0") + "/100\r\nЗаполняемость   " + text + "\r\nБилет   " + clubAccount.Ticket + " ₽\r\nМеста на парковке   " + clubAccount.Parking + "\r\nЦена участка   " + game.ProjectPrice(selectedIndex, 1) + " млн ₽\r\n\r\nОт базы клуба   " + LeagueData.Distance(game.Club, selectedIndex).ToString("N0") + " км" + ((selectedIndex == 0 || selectedIndex == 21) ? "\r\nОбщая арена СКА и «Драконов»." : "") + "\r\n\r\nДеньги, права и состояние — игровые оценки. Источники в docs/Economy-0.30.md.";
+				}
+			};
+			map.SelectClub = delegate(int t)
+			{
+				list.SelectedIndex = t;
+			};
+			economyBody.Controls.Add(map);
+			economyBody.Controls.Add(flowLayoutPanel);
+			list.SelectedIndex = selectedArena;
+		}
+
+		private void RenderSales(ClubAccount b)
+		{
+			FlowLayoutPanel flowLayoutPanel = Column();
+			FlowLayoutPanel flowLayoutPanel2 = Column();
+			flowLayoutPanel2.Dock = DockStyle.Right;
+			flowLayoutPanel2.Width = Math.Max(285, economyBody.Width * 4 / 10);
+			int[] array = new int[5] { b.Ticket, b.Food, b.Drink, b.Shirt, b.ParkingFee };
+			Heading(flowLayoutPanel, "Базовые цены на домашних матчах");
+			Button button = new Button();
+			button.AutoSize = true;
+			button.Text = "Сравнить режимы  •  " + Career.PricePlans[b.PricePlan];
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				section = 8;
+				RenderEconomy();
+			};
+			flowLayoutPanel.Controls.Add(button2);
+			string[] array2 = new string[5] { "Билет", "Еда", "Напиток", "Джерси", "Парковка" };
+			string[] array3 = new string[5] { "место • стандарт", "порция", "стакан", "одна игровая форма", "одно авто за матч" };
+			int[] array4 = new int[5] { 200, 100, 50, 1000, 50 };
+			int[] array5 = new int[5] { 10000, 1500, 1000, 15000, 3000 };
+			NumericUpDown[] fields = new NumericUpDown[5];
+			for (int num = 0; num < array.Length; num++)
+			{
+				FlowLayoutPanel flowLayoutPanel3 = Row();
+				Label label = Line(array2[num]);
+				label.AutoSize = false;
+				label.Size = new Size(104, Math.Max(24, Font.Height + 4));
+				fields[num] = new NumericUpDown
+				{
+					Minimum = array4[num],
+					Maximum = array5[num],
+					Value = array[num],
+					Increment = ((num == 3) ? 250 : 50),
+					Width = 110
+				};
+				fields[num].AccessibleName = array2[num] + ", рублей за " + array3[num];
+				flowLayoutPanel3.Controls.Add(label);
+				flowLayoutPanel3.Controls.Add(fields[num]);
+				flowLayoutPanel3.Controls.Add(Line("₽  /  " + array3[num]));
+				flowLayoutPanel.Controls.Add(flowLayoutPanel3);
+			}
+			ComboBox sponsor = new ComboBox
+			{
+				Width = 310,
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Margin = new Padding(3, 3, 3, 12)
+			};
+			sponsor.FontChanged += delegate
+			{
+				sponsor.MinimumSize = new Size(310, sponsor.PreferredHeight);
+			};
+			sponsor.Items.AddRange(Career.SponsorNames);
+			sponsor.SelectedIndex = b.Sponsor;
+			flowLayoutPanel.Controls.Add(Line("Реклама на домашнем матче"));
+			flowLayoutPanel.Controls.Add(sponsor);
+			Button button3 = new Button();
+			button3.AutoSize = true;
+			button3.Text = "Применить цены и условия";
+			Button button4 = button3;
+			button4.Click += delegate
+			{
+				Change(delegate
+				{
+					b.Ticket = (int)fields[0].Value;
+					b.Food = (int)fields[1].Value;
+					b.Drink = (int)fields[2].Value;
+					b.Shirt = (int)fields[3].Value;
+					b.ParkingFee = (int)fields[4].Value;
+					b.Sponsor = sponsor.SelectedIndex;
+					return "Условия продаж сохранены.";
+				});
+			};
+			flowLayoutPanel.Controls.Add(button4);
+			Label fares = Line("", 390);
+			Action sectorPrices = delegate
+			{
+				long num3 = (long)fields[0].Value;
+				fares.Text = "Билет • эконом " + num3 * 65 / 100 + " ₽   /   стандарт " + num3 + " ₽   /   премиум " + num3 * 210 / 100 + " ₽";
+			};
+			fields[0].ValueChanged += delegate
+			{
+				sectorPrices();
+			};
+			sectorPrices();
+			flowLayoutPanel.Controls.Add(fares);
+			flowLayoutPanel.Controls.Add(Line("Кнопка сохраняет базовые цены и договор. Режим расчёта билетов выбирайте в «Бюджете». Скидка на абонемент сохраняется отдельно.", 395));
+			flowLayoutPanel.Controls.Add(Line((b.Parking == 0) ? "Парковки у клуба пока нет. Сначала постройте её в разделе «Инвестиции»." : ("Парковочных мест • " + b.Parking), 385));
+			fields[4].Enabled = b.Parking > 0;
+			flowLayoutPanel.Controls.Add(Line("Сектора • эконом 65%, стандарт 100%, премиум 210% базовой цены.", 350));
+			if (b.PassYear == game.SeasonYear)
+			{
+				flowLayoutPanel.Controls.Add(Line("Зарезервировано по абонементам • " + b.PassCount + " мест.", 350));
+			}
+			else
+			{
+				flowLayoutPanel.Controls.Add(Line("Абонементы продаются 25 августа. Скидка на 34 игры", 350));
+				NumericUpDown discount = new NumericUpDown
+				{
+					Minimum = 0m,
+					Maximum = 35m,
+					Increment = 5m,
+					Width = 68,
+					Value = b.Discount
+				};
+				Label passes = Line("", 350);
+				Action update = delegate
+				{
+					passes.Text = "Скидка на полный пакет • " + discount.Value + "%";
+				};
+				Button button5 = new Button();
+				button5.Text = "Сохранить скидку";
+				button5.AutoSize = true;
+				Button button6 = button5;
+				button6.Click += delegate
+				{
+					Change(delegate
+					{
+						b.Discount = (int)discount.Value;
+						return "Скидка сохранена.";
+					});
+				};
+				discount.ValueChanged += delegate
+				{
+					update();
+				};
+				update();
+				FlowLayoutPanel flowLayoutPanel4 = Row();
+				flowLayoutPanel4.Controls.Add(discount);
+				flowLayoutPanel4.Controls.Add(Line("%"));
+				flowLayoutPanel4.Controls.Add(button6);
+				flowLayoutPanel.Controls.Add(flowLayoutPanel4);
+				flowLayoutPanel.Controls.Add(passes);
+			}
+			Fixture next = game.Schedule(game.SeasonYear).FirstOrDefault((Fixture f) => f.Day > game.Day && f.Home == game.Club);
+			CupSeries cupSeries = game.Series.FirstOrDefault((CupSeries x) => x.Champion() < 0 && x.Venue() == game.Club);
+			int num2 = 1;
+			if (next == null && cupSeries != null)
+			{
+				next = new Fixture
+				{
+					Day = cupSeries.NextDay(),
+					Home = game.Club,
+					Away = ((cupSeries.Home == game.Club) ? cupSeries.Away : cupSeries.Home)
+				};
+				num2 = cupSeries.Stage;
+			}
+			int width = flowLayoutPanel2.Width - 42;
+			Heading(flowLayoutPanel2, "Ближайшая домашняя игра");
+			if (next != null)
+			{
+				flowLayoutPanel2.Controls.Add(Line(game.DateOf(next.Day) + " · " + Hockey.Clubs[next.Away] + (Career.Derby(game.Club, next.Away) ? " • дерби" : "") + ((num2 > 1) ? " • плей-офф" : ""), width));
+				BoxOffice boxOffice = b.Orders.Find((BoxOffice x) => x.Day == next.Day);
+				if (boxOffice != null)
+				{
+					flowLayoutPanel2.Controls.Add(Line("Уже куплено разовых билетов • " + boxOffice.Seats.Sum() + " на " + Rubles(boxOffice.Revenue), width));
+				}
+			}
+			else
+			{
+				flowLayoutPanel2.Controls.Add(Line("Пока не назначена.", width));
+			}
+			flowLayoutPanel2.Controls.Add(Line("В регулярке продажи идут за 7, 3 и 1 день и в день игры. Новая цена действует только на оставшиеся места.", width));
+			Heading(flowLayoutPanel2, "Финансовый советник");
+			int[] suggested;
+			flowLayoutPanel2.Controls.Add(Line(game.AdvisorNote(next, num2, out suggested), width));
+			if (suggested != null)
+			{
+				Button button7 = new Button();
+				button7.Text = "Подставить цены советника";
+				button7.AutoSize = true;
+				Button button8 = button7;
+				button8.Click += delegate
+				{
+					for (int i = 0; i < fields.Length; i++)
+					{
+						if (fields[i].Enabled)
+						{
+							fields[i].Value = suggested[i];
+						}
+					}
+				};
+				flowLayoutPanel2.Controls.Add(button8);
+				flowLayoutPanel2.Controls.Add(Line("Проверьте значения слева и нажмите «Применить цены и условия».", width));
+			}
+			Button button9 = new Button();
+			button9.Text = "Рынок штаба • советники";
+			button9.AutoSize = true;
+			Button button10 = button9;
+			button10.Click += delegate
+			{
+				OpenStaffMarket(5);
+			};
+			flowLayoutPanel2.Controls.Add(button10);
+			Heading(flowLayoutPanel2, "Последние матчи • цена в день игры и касса");
+			foreach (ClubEntry item in b.Journal.Where((ClubEntry x) => x.Capacity > 0).Reverse().Take(6))
+			{
+				flowLayoutPanel2.Controls.Add(Line(game.DateOf(item.Day) + " · " + Hockey.Clubs[item.Opponent] + "   " + ((item.Price > 0) ? (item.Price + " ₽") : "—") + "   " + item.Crowd + "/" + item.Capacity + "   " + Rubles(item.Tickets), width));
+			}
+			if (b.LastGate < 0)
+			{
+				flowLayoutPanel2.Controls.Add(Line("История появится после первого матча.", width));
+			}
+			flowLayoutPanel2.Controls.Add(Line("Партнёр платит 1,05 млн ₽ за игру, 140 ₽ за зрителя или 1,95 млн ₽ за победу и 0,25 млн ₽ за поражение.", width));
+			economyBody.Controls.Add(flowLayoutPanel);
+			economyBody.Controls.Add(flowLayoutPanel2);
+		}
+
+		private void RenderSupport(ClubAccount b)
+		{
+			FlowLayoutPanel flowLayoutPanel = Column();
+			economyBody.Controls.Add(flowLayoutPanel);
+			Heading(flowLayoutPanel, "Болельщики • лояльность " + b.Loyalty.ToString("F1") + " / 100");
+			flowLayoutPanel.Controls.Add(Line("На спрос влияют звёзды обеих команд, календарь и важность игры. Болельщики запоминают цены. Лояльность меняется после домашних игр и влияет на спонсорские предложения."));
+			Button button = new Button();
+			button.Text = ((b.Campaign > 0) ? ("Реклама • осталось игр " + b.Campaign) : "Реклама на три домашних матча • 3 млн ₽");
+			button.AutoSize = true;
+			button.Enabled = b.Campaign == 0;
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				Change(() => game.Promote());
+			};
+			flowLayoutPanel.Controls.Add(button2);
+			Heading(flowLayoutPanel, "Медицинский штаб");
+			flowLayoutPanel.Controls.Add(Line("Расширенный штаб сокращает сроки новых травм и набора формы. Условия фиксируются на 90 дней, оплата ежемесячно в содержании клуба." + ((game.Day < b.MedicalUntil) ? (" Смена с " + game.DateOf(b.MedicalUntil)) : "")));
+			Choice(flowLayoutPanel, new string[3] { "Штатный • включён", "Расширенный • +1,5 млн ₽", "Клиника • +3 млн ₽" }, b.Medics, "Закрепить", game.Day >= b.MedicalUntil, delegate(int j)
+			{
+				if (j == b.Medics)
+				{
+					return "Штаб без изменений.";
+				}
+				b.Medics = j;
+				b.MedicalUntil = game.Day + 90;
+				return "Штаб выбран.";
+			});
+			Heading(flowLayoutPanel, "Медицинский отчёт");
+			if (!game.Players.Any((Player x) => x.Team == game.Club && (x.ReturnDay > game.Day || x.RehabDays > 0)))
+			{
+				flowLayoutPanel.Controls.Add(Line("Травмированных и восстанавливающихся игроков нет."));
+			}
+			foreach (Player item in game.Players.Where((Player x) => x.Team == game.Club && (x.ReturnDay > game.Day || x.RehabDays > 0)))
+			{
+				flowLayoutPanel.Controls.Add(Line(item.Name + " • " + game.HealthText(item)));
+			}
+		}
+
+		private void RenderInvestments(ClubAccount b)
+		{
+			FlowLayoutPanel flowLayoutPanel = Column();
+			economyBody.Controls.Add(flowLayoutPanel);
+			flowLayoutPanel.Controls.Add(Line(Arena.All[game.Club].Name + "  ·  " + game.Capacity(game.Club).ToString("N0") + " мест  ·  состояние " + game.Building(game.Club).Condition.ToString("F1") + "/100  ·  свободно участков " + (b.Plots - b.UsedPlots) + " из " + b.Plots + "  ·  парковка " + b.Parking + "  ·  торговля " + b.Shops + "/3"));
+			flowLayoutPanel.Controls.Add(Line(ClubProfile.RightsNames[Career.ProfileFor(game.Club).Rights] + ". " + ((b.Work < 0) ? "Активных проектов нет." : (Career.Projects[b.Work] + " • ввод " + game.DateOf(b.Completion)))));
+			flowLayoutPanel.Controls.Add(Line("Ремонт поддерживает спрос. Для первой парковки участок не нужен. Следующая парковка или расширение трибун занимает один участок. Дополнительные точки увеличивают продажи еды и мерча."));
+			for (int i = 0; i < Career.Projects.Length; i++)
+			{
+				int type = i;
+				string text = game.ProjectLimit(game.Club, i);
+				int price = game.ProjectPrice(game.Club, i);
+				FlowLayoutPanel flowLayoutPanel2 = Row();
+				Button button = new Button();
+				button.Text = Career.Projects[i];
+				button.Width = 295;
+				button.Height = 36;
+				button.Enabled = text.Length == 0;
+				Button button2 = button;
+				button2.Click += delegate
+				{
+					if (MessageBox.Show(this, Career.Projects[type] + " за " + price + " млн ₽?", "Инвестиция клуба", MessageBoxButtons.YesNo) == DialogResult.Yes)
+					{
+						Change(() => game.Invest(type));
+					}
+				};
+				flowLayoutPanel2.Controls.Add(button2);
+				flowLayoutPanel2.Controls.Add(Line(price + " млн ₽ • " + game.ProjectDays(game.Club, type) + " дн.   " + text));
+				flowLayoutPanel.Controls.Add(flowLayoutPanel2);
+			}
+			flowLayoutPanel.Controls.Add(Line("Оплата при заказе, эффект после завершения. Содержание за месяц — 140 тыс. ₽ за участок и 750 ₽ за парковочное место."));
+			if (Career.ProfileFor(game.Club).Rights > 1)
+			{
+				return;
+			}
+			Button button3 = new Button();
+			button3.Text = "Организовать концерт";
+			button3.AutoSize = true;
+			button3.Enabled = game.EventAllowed(game.Club);
+			Button button4 = button3;
+			button4.Click += delegate
+			{
+				Change(() => game.HoldEvent());
+			};
+			flowLayoutPanel.Controls.Add(button4);
+			flowLayoutPanel.Controls.Add(Line("Раз в месяц вне кубковой весны. Нужны два свободных дня до и после. Состояние арены снизится на 0,95."));
+		}
+
+		private static ListView FinanceList(string[] columns, int[] widths)
+		{
+			ListView listView = new ListView();
+			listView.View = View.Details;
+			listView.Dock = DockStyle.Fill;
+			listView.FullRowSelect = true;
+			listView.GridLines = false;
+			listView.HideSelection = false;
+			ListView listView2 = listView;
+			for (int i = 0; i < columns.Length; i++)
+			{
+				listView2.Columns.Add(columns[i], widths[i]);
+			}
+			return listView2;
+		}
+
+		private void RenderStatement(ClubAccount b)
+		{
+			int year = ((statementYear == 0) ? game.SeasonYear : statementYear);
+			ComboBox filter = new ComboBox
+			{
+				Dock = DockStyle.Top,
+				DropDownStyle = ComboBoxStyle.DropDownList
+			};
+			for (int num = game.SeasonYear; num >= 2026; num--)
+			{
+				filter.Items.Add(Career.SeasonName(num));
+			}
+			filter.SelectedIndex = game.SeasonYear - year;
+			filter.SelectedIndexChanged += delegate
+			{
+				statementYear = game.SeasonYear - filter.SelectedIndex;
+				RenderEconomy();
+			};
+			ClubEntry[] source = b.Journal.Where((ClubEntry j) => j.Day >= Career.August(year) && j.Day < Career.August(year + 1)).ToArray();
+			FlowLayoutPanel totals = Column();
+			totals.Dock = DockStyle.Right;
+			totals.Width = 300;
+			Action<string, long> action = delegate(string label, long value)
+			{
+				totals.Controls.Add(Line(label + "   " + Rubles(value), 256));
+			};
+			action("Билеты", source.Sum((ClubEntry x) => x.Tickets));
+			action("Еда и напитки", source.Sum((ClubEntry x) => x.Food + x.Drinks));
+			action("Мерч", source.Sum((ClubEntry x) => x.Merch));
+			action("Парковка", source.Sum((ClubEntry x) => x.Parking));
+			action("Абонементы", source.Sum((ClubEntry x) => x.Passes));
+			action("Учредители", source.Sum((ClubEntry x) => x.Founder));
+			action("Регион", source.Sum((ClubEntry x) => x.Region));
+			action("Спонсоры и реклама", source.Sum((ClubEntry x) => x.Partners));
+			action("Лига", source.Sum((ClubEntry x) => x.League));
+			action("Арендаторы и концерты", source.Sum((ClubEntry x) => x.Events));
+			action("Аренда и доля оператора", -source.Sum((ClubEntry x) => x.Rent + x.Settlement));
+			action("Аппарат клуба", -source.Sum((ClubEntry x) => x.StaffCost));
+			action("База и обеспечение", -source.Sum((ClubEntry x) => x.Operations));
+			action("Страхование и сервис", -source.Sum((ClubEntry x) => x.Insurance));
+			action("Премии", -source.Sum((ClubEntry x) => x.Bonus));
+			action("Сборы", -source.Sum((ClubEntry x) => x.Camp));
+			action("Проживание", -source.Sum((ClubEntry x) => x.Lodging));
+			action("Проценты", -source.Sum((ClubEntry x) => x.Interest));
+			action("Кредит и погашение", source.Sum((ClubEntry x) => x.DebtFlow));
+			action("Оклады", -source.Sum((ClubEntry x) => x.Salary));
+			action("Арена и закупки", -source.Sum((ClubEntry x) => x.Costs));
+			action("Поездки", -source.Sum((ClubEntry x) => x.Travel));
+			action("Вложения", -source.Sum((ClubEntry x) => x.Investment));
+			action("Сделки и штаб", source.Sum((ClubEntry x) => x.Other));
+			action("Итог", source.Sum((ClubEntry x) => x.Net));
+			totals.Controls.Add(Line("Учёт с " + game.DateOf(b.Opened) + ". Оклады и поддержка в конце месяца. Итог показывает движение денег с учётом займов.", 255));
+			ListView listView = FinanceList(new string[4] { "Дата", "Операция", "Зрители", "Итог, млн ₽" }, new int[4] { 99, 271, 80, 112 });
+			foreach (ClubEntry item in source.Reverse())
+			{
+				ListViewItem listViewItem = new ListViewItem(new string[4]
+				{
+					game.DateOf(item.Day),
+					item.Description,
+					(item.Crowd == 0) ? "" : item.Crowd.ToString("N0"),
+					((double)item.Net / 1000000.0).ToString("+0.00;-0.00;0")
+				});
+				listViewItem.ForeColor = ((item.Net < 0) ? Color.Maroon : Color.DarkGreen);
+				listViewItem.ToolTipText = "Аренда и комиссия " + Rubles(item.Rent + item.Settlement) + " · билеты " + Rubles(item.Tickets) + " · еда " + Rubles(item.Food) + " · напитки " + Rubles(item.Drinks) + " · партнёры " + Rubles(item.Partners) + " · мерч " + Rubles(item.Merch) + " · парковка " + Rubles(item.Parking);
+				listView.Items.Add(listViewItem);
+			}
+			listView.ShowItemToolTips = true;
+			economyBody.Controls.Add(listView);
+			economyBody.Controls.Add(totals);
+			economyBody.Controls.Add(filter);
+		}
+
+		private void RenderTrips(ClubAccount b)
+		{
+			Player[] source = game.Players.Where((Player p) => p.Team == game.Club).ToArray();
+			Fixture fixture = game.NextClubGame();
+			int home = fixture.Home;
+			int key = (from p in source
+				group p by p.Origin into g
+				orderby g.Count() descending
+				select g).First().Key;
+			Label label = new Label();
+			label.Dock = DockStyle.Top;
+			label.Height = 82;
+			label.Padding = new Padding(9);
+			label.Text = "Сейчас   " + Arena.All[key].City + "    ·    Следующий матч   " + game.DateOf(fixture.Day) + " в городе " + Arena.All[home].City + "    ·    " + LeagueData.Distance(key, home).ToString("N0") + " км по прямой\r\nСдвиг внутренних часов в среднем   " + source.Average((Player p) => Math.Abs(p.ClockGap)).ToString("F1") + " ч. Адаптация — один час за сутки. Индивидуальные значения есть в тренировках.";
+			Label value = label;
+			ListView listView = FinanceList(new string[3] { "Дата выезда", "Маршрут", "Затраты" }, new int[3] { 135, 465, 170 });
+			foreach (ClubEntry item in b.Journal.Where((ClubEntry x) => x.Travel + x.Lodging > 0).Reverse())
+			{
+				listView.Items.Add(new ListViewItem(new string[3]
+				{
+					game.DateOf(item.Day),
+					item.Description,
+					Rubles(item.Travel + item.Lodging)
+				}));
+			}
+			economyBody.Controls.Add(listView);
+			economyBody.Controls.Add(value);
+		}
+
+		private void OfferOutside(StaffCandidate p)
+		{
+			Form f = new Form
+			{
+				Text = "Переговоры · " + p.Name,
+				Font = Font,
+				ClientSize = new Size(540, 180),
+				StartPosition = FormStartPosition.CenterParent
+			};
+			Label info = new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 100,
+				Text = game.ExternalTerms(p) + ((game.MovePremium(p) > 0) ? " Надбавка моделирует переезд и неопределённость международного контракта." : ""),
+				Padding = new Padding(8)
+			};
+			NumericUpDown pay = new NumericUpDown
+			{
+				Minimum = 1m,
+				Maximum = 2000m,
+				Value = game.RequestedStaffSalary(p),
+				Dock = DockStyle.Top
+			};
+			Button button = new Button();
+			button.Dock = DockStyle.Bottom;
+			button.Height = 38;
+			button.Text = "Предложить годовой оклад, млн ₽";
+			button.Enabled = game.CanApproach(p);
+			Button button2 = button;
+			string result = "";
+			button2.Click += delegate
+			{
+				result = Change(() => game.HireOutside(p, (int)pay.Value));
+				info.Text = result;
+				if (game.HeadName(game.Club) == p.Name)
+				{
+					f.Close();
+				}
+			};
+			f.Controls.Add(pay);
+			f.Controls.Add(info);
+			f.Controls.Add(button2);
+			ShowDesk(f);
+		}
+
+		private void OpenFarm(int initial = 0)
+		{
+			if (FocusDesk("ВХЛ и резерв"))
+			{
+				if (initial != 0)
+				{
+					Desks.First((Form d) => d.Text == "ВХЛ и резерв").Controls.OfType<FlowLayoutPanel>().SelectMany((FlowLayoutPanel p) => p.Controls.OfType<Button>()).First((Button b) => b.Text == "Отказы")
+						.PerformClick();
+				}
+				return;
+			}
+			Form f = new Form
+			{
+				Text = "ВХЛ и резерв",
+				ClientSize = new Size(1040, 650),
+				MinimumSize = new Size(755, 480),
+				Font = Font,
+				BackColor = Color.White
+			};
+			Label banner = new Label
+			{
+				Dock = DockStyle.Top,
+				BackColor = ink,
+				ForeColor = Color.White,
+				Padding = new Padding(12, 9, 5, 4),
+				Height = 68
+			};
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.AutoSize = true;
+			flowLayoutPanel.Dock = DockStyle.Top;
+			flowLayoutPanel.BackColor = Color.FromArgb(230, 239, 247);
+			flowLayoutPanel.Padding = new Padding(6, 3, 6, 3);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			string[] source = new string[10] { "Основной состав", "Резерв", "Отказы", "Таблица ВХЛ", "Статистика ВХЛ", "Штаб", "Драки", "Составы ВХЛ", "Календарь ВХЛ", "Переходы" };
+			FlowLayoutPanel flowLayoutPanel3 = new FlowLayoutPanel();
+			flowLayoutPanel3.Dock = DockStyle.Top;
+			flowLayoutPanel3.AutoSize = true;
+			flowLayoutPanel3.Padding = new Padding(6, 4, 0, 4);
+			FlowLayoutPanel flowLayoutPanel4 = flowLayoutPanel3;
+			Affiliate[] partners = Affiliate.All.Where((Affiliate a) => a.Parent == game.Club).ToArray();
+			ComboBox target = Choice((partners.Length == 0) ? new string[1] { "Нет партнёра ВХЛ" } : partners.Select((Affiliate a) => a.Name + ((a.Limit == 40) ? " · фарм" : " · партнёр")).ToArray());
+			target.Width = 215;
+			ComboBox pos = Choice(new string[4] { "Все амплуа", "Вратарь", "Защитник", "Нападающий" });
+			pos.Width = 155;
+			ComboBox years = Choice(Enumerable.Range(2026, game.SeasonYear - 2025).Reverse().Select(Career.SeasonName)
+				.ToArray());
+			years.Width = 108;
+			ComboBox team = Choice(new string[1] { "Все клубы ВХЛ" }.Concat(Affiliate.All.Select((Affiliate x) => x.Name)).ToArray());
+			team.Width = 185;
+			ComboBox stage = Choice(new string[2] { "Регулярный сезон", "Плей-офф" });
+			stage.Width = 175;
+			CheckBox only = new CheckBox
+			{
+				Text = "Мой клуб",
+				Checked = true,
+				AutoSize = true,
+				Margin = new Padding(7, 7, 5, 3)
+			};
+			CheckBox delegateDepth = new CheckBox
+			{
+				Text = "Помощь с составом летом",
+				Checked = game.DelegateDepth,
+				AutoSize = true,
+				Margin = new Padding(8, 7, 5, 3)
+			};
+			delegateDepth.CheckedChanged += delegate
+			{
+				if (delegateDepth.Checked != game.DelegateDepth)
+				{
+					if (delegateDepth.Checked && MessageBox.Show(f, "Каждое лето штаб сможет продлевать на год договоры при дефиците позиции, вызывать резерв и пересматривать расчётные оклады до пола зарплат. Продажи и отказы останутся за вами.", "Помощь штаба", MessageBoxButtons.YesNo) != DialogResult.Yes)
+					{
+						delegateDepth.Checked = false;
+					}
+					else
+					{
+						Change(delegate
+						{
+							game.DelegateDepth = delegateDepth.Checked;
+							return "Настройки сохранены.";
+						});
+					}
+				}
+			};
+			flowLayoutPanel4.Controls.AddRange(new Control[7] { years, target, team, stage, pos, only, delegateDepth });
+			SortableTable grid = new SortableTable
+			{
+				Dock = DockStyle.Fill,
+				BorderStyle = BorderStyle.None,
+				ForeColor = ink
+			};
+			SetupTable(grid);
+			ImageList rowSize = new ImageList
+			{
+				ImageSize = new Size(1, 26)
+			};
+			grid.SmallImageList = rowSize;
+			f.FormClosed += delegate
+			{
+				rowSize.Dispose();
+			};
+			FlowLayoutPanel flowLayoutPanel5 = new FlowLayoutPanel();
+			flowLayoutPanel5.Dock = DockStyle.Bottom;
+			flowLayoutPanel5.AutoSize = true;
+			flowLayoutPanel5.Padding = new Padding(7, 4, 6, 6);
+			FlowLayoutPanel flowLayoutPanel6 = flowLayoutPanel5;
+			TextBox info = new TextBox
+			{
+				ReadOnly = true,
+				Multiline = true,
+				ScrollBars = ScrollBars.Vertical,
+				BackColor = Color.FromArgb(238, 245, 251),
+				ForeColor = ink,
+				Height = 104,
+				BorderStyle = BorderStyle.FixedSingle,
+				Dock = DockStyle.Bottom
+			};
+			Func<string, Button> func = (string text) => new Button
+			{
+				Text = text,
+				FlatStyle = FlatStyle.Flat,
+				AutoSize = true,
+				BackColor = blue,
+				ForeColor = Color.White,
+				Padding = new Padding(6, 3, 6, 3)
+			};
+			Button act = func("Отправить в ВХЛ");
+			Button brief = func("После травмы · 21 день");
+			Button profile = func("Карточка игрока");
+			Button history = func("История игрока");
+			Button school = func("Выпускники");
+			Button academy=func("МХЛ и академия"); academy.Click+=(s,e)=>OpenAcademy41();
+			Button market = func("Рынок штаба");
+			flowLayoutPanel6.Controls.AddRange(new Control[7] { academy, act, brief, profile, history, school, market });
+			int view = initial;
+			bool busy = false;
+			int maxYear = game.SeasonYear;
+			Button[] nav = source.Select(func).ToArray();
+			Func<Player> pick = () => (grid.SelectedItems.Count != 1) ? null : (grid.SelectedItems[0].Tag as Player);
+			Func<int> destination = () => (partners.Length != 0) ? partners[Math.Max(0, target.SelectedIndex)].Id : (-1);
+			Func<int> yr = () => maxYear - Math.Max(0, years.SelectedIndex);
+			Func<Player, bool> matches = (Player p) => pos.SelectedIndex == 0 || pos.Text == p.Position;
+			Action describe = delegate
+			{
+				if (!busy)
+				{
+					Player player = pick();
+					act.Visible = view <= 2;
+					brief.Visible = view == 0;
+					profile.Visible = view <= 2 || view == 4 || view == 7;
+					school.Visible = view < 2;
+					market.Visible = view == 5;
+					history.Visible = view == 1 || view == 4 || view == 7;
+					Button button = history;
+					bool enabled = (profile.Enabled = player != null);
+					button.Enabled = enabled;
+					if (view == 5)
+					{
+						profile.Visible = true;
+						profile.Enabled = grid.SelectedItems.Count > 0;
+						profile.Text = "Досье специалиста";
+					}
+					else
+					{
+						profile.Text = "Карточка игрока";
+					}
+					bool flag2 = player != null && player.ReturnDay <= game.Day;
+					act.Enabled = flag2;
+					brief.Enabled = flag2 && game.RehabLoan(player) && partners.Length > 0 && game.OpenWaiverDate && game.Date.AddDays(21.0) <= new DateTime(game.SeasonYear + 1, 1, 23);
+					if (view == 0)
+					{
+						act.Text = ((player != null && !player.CanGoDirect) ? "На отказы · 48 ч" : "Отправить в ВХЛ");
+						act.Enabled = flag2 && partners.Length > 0 && game.FarmSlot(game.Club, destination()) && (player.CanGoDirect || game.OpenWaiverDate);
+						info.Text = ((partners.Length == 0) ? "Для этого клуба нет подтверждённого партнёра ВХЛ. Доступен внутренний резерв." : ((player == null) ? "Выберите хоккеиста и команду назначения." : (player.Name + " · " + player.Kind + " · " + player.Wage + " млн ₽ в год. При переводе зарплата остаётся в бюджете. \r\n" + (player.CanGoDirect ? "Перевод без списка отказов. Вызовите обратно из раздела «Резерв»." : "Другие клубы смогут получить игрока без компенсации. После травмы можно выбрать до 21 дня без отказов. Верните его до истечения срока, иначе он попадёт на отказы автоматически.") + "\r\nСрок отказов в игре — до 23 января. Травмированных переводить нельзя.")));
+					}
+					else if (view == 1)
+					{
+						act.Text = "Вызвать в КХЛ";
+						act.Enabled = flag2 && player.WaiverUntil == 0 && player.LastFarmGame != game.Day;
+						info.Text = ((player == null) ? "Резерв по выбранному амплуа пуст." : (player.Name + " · " + player.MeasurementsText() + " · " + player.Source + "\r\n" + (player.JuniorRights ? "Первый вызов оформляет договор на два сезона, 3 млн ₽ в год." : "Действующий договор · без повторной оплаты.") + "  Штаб по развитию · " + game.CoachDevelopment(player.Team, player).ToString("F0") + "/100." + ((player.AgeIn(game.SeasonYear) <= 26 && player.Overall < player.Ceiling) ? (" До следующего улучшения · " + Math.Max(0, (int)Math.Ceiling(105.0 - player.MinutesCredit)) + " усл. мин.") : " Дополнительный рост за минуты сейчас недоступен.") + "\r\n" + ((player.WaiverUntil > 0) ? ("Решение по отказам " + game.DateOf(player.WaiverUntil)) : ((player.LastFarmGame == game.Day) ? "Сегодня уже сыграл в ВХЛ. Вызов со следующего дня." : ((player.ShortUntil > 0) ? ("Вернуть до " + game.DateOf(player.ShortUntil)) : "Если в КХЛ нет здоровых вратарей, штаб вызовет доступного перед матчем.")))));
+					}
+					else if (view == 2)
+					{
+						act.Text = ((player != null && player.Claims.Contains(game.Club)) ? "Отозвать заявку" : "Подать заявку");
+						act.Enabled = player != null && game.MayClaim(player, game.Club);
+						info.Text = ((player == null) ? "Список отказов пуст. Заявки принимаются 48 часов, в этот период игрок не выходит на лёд." : (player.Name + " · " + Hockey.Clubs[player.Team] + " · " + player.Wage + " млн ₽ в год. Условия сохраняются, компенсации нет. Решение " + game.DateOf(player.WaiverUntil) + ". Приоритет у клуба ниже в таблице. До 15 ноября учитывается прошлая регулярка, затем текущая. " + ((player.Team == game.Club) ? "Ваш игрок." : (act.Enabled ? "" : "Проверьте потолок, пол зарплат и легионеров."))));
+					}
+					else if (view == 3)
+					{
+						VhlLine line = ((grid.SelectedItems.Count == 0) ? null : (grid.SelectedItems[0].Tag as VhlLine));
+						info.Text = "30 клубов · 58 матчей · первые 16 выходят в плей-офф. Серии до четырёх побед. Двойной щелчок открывает статистику клуба. Для просмотра всех игроков выберите «Составы ВХЛ».";
+						if (line != null)
+						{
+							TextBox textBox = info;
+							textBox.Text = textBox.Text + "\r\n" + string.Join("    ", from g in game.VhlGames.Where((VhlGame g) => g.Year == yr() && (g.Home == line.Id || g.Away == line.Id)).Reverse().Take(5)
+								select game.DateOf(g.Day) + "  " + Affiliate.NameOf(g.Home) + " " + g.A + ":" + g.B + " " + Affiliate.NameOf(g.Away));
+						}
+						IGrouping<int, VhlGame> grouping = (from g in game.VhlGames
+							where g.Year == yr() && g.Stage == 4
+							group g by g.Winner).FirstOrDefault((IGrouping<int, VhlGame> g) => g.Count() == 4);
+						if (grouping != null)
+						{
+							TextBox textBox2 = info;
+							textBox2.Text = textBox2.Text + "\r\nКубок Петрова · " + Affiliate.NameOf(grouping.Key);
+						}
+					}
+					else if (view == 4)
+					{
+						info.Text = "Статистика по сезонам и клубам. ОБ% — доля отражённых бросков. Вклад учитывается в той команде, за которую игрок провёл матч.";
+                    }
+                    else if (view == 7)
+                    {
+                        info.Text = player == null ? "Выберите клуб и амплуа." :
+                            player.Name + " · " + Affiliate.NameOf(player.AffiliateId) + " · " + player.MeasurementsText()
+                            + "\r\n" + (player.Team < 0 ? "Самостоятельный клуб ВХЛ. Прямой вызов в КХЛ недоступен." :
+                                "Клуб КХЛ · " + Hockey.Clubs[player.Team] + (player.Team == game.Club ? ". Для вызова откройте «Резерв»." : "."))
+                            + "\r\n" + player.Source;
+                    }
+                    else if (view == 9)
+                    {
+                        info.Text = "Летние переходы после выпуска МХЛ. Ориентир клуба ВХЛ в модели — 4 вратаря, 11 защитников и 18 нападающих. В приоритете уровень, потенциал и игровая практика." +
+                            "\r\nВне лиг — хоккеист продолжает карьеру за пределами моделируемых турниров. Его статистика прошедших сезонов сохраняется.";
+                    }
+                    else if (view == 8)
+                    {
+                        info.Text = yr() == game.LegacyVhlYear41 ? "Начатый в 0.40 сезон завершается по прежнему расписанию. Показаны сыгранные матчи." :
+                            (yr() == 2026 ? "Регулярный сезон 2026/27 · календарь ВХЛ от 2 сентября до 18 марта." :
+                                           "Регулярный сезон · модель на основе календаря 2026/27.") +
+                            " Результаты моделируются. Матчи плей-офф появляются после проведения. ОТ — дополнительное время.";
+                    }
+                    else if (view == 5)
+					{
+						info.Text = "Оценка меняется по итогам сезона. Учитываются место относительно плана, плей-офф, стаж и число матчей. Отдельно показаны бывшие игроки, которые проходят стажировку или уже доступны на рынке.";
+					}
+					else
+					{
+						info.Text = "Драки в официальных матчах КХЛ. Пять минут каждому при равных составах. Зачинщик может получить дополнительный штраф. Реакция партнёров зависит от ситуации. Подробности — в протоколе матча.";
+					}
+				}
+			};
+			Action render = delegate
+			{
+				if (!busy)
+				{
+					Player keep = pick();
+					busy = true;
+					try
+					{
+						if (maxYear != game.SeasonYear)
+						{
+							maxYear = game.SeasonYear;
+							years.Items.Insert(0, Career.SeasonName(maxYear));
+							years.SelectedIndex = 0;
+						}
+						Button[] array2 = nav;
+						foreach (Button button in array2)
+						{
+							button.BackColor = ((button == nav[view]) ? blue : Color.White);
+							button.ForeColor = ((button == nav[view]) ? Color.White : ink);
+						}
+						delegateDepth.Visible = view < 2;
+						target.Visible = view == 0;
+						years.Visible = view == 3 || view == 4 || view == 6 || view == 8 || view == 9;
+						team.Visible = view == 4 || view == 7 || view == 8;
+						stage.Visible = view == 4;
+						pos.Visible = view < 3 || view == 4 || view == 7 || view == 9;
+						only.Visible = view == 5 || view == 6 || view == 9;
+						string text = ((partners.Length == 0) ? "Внутренний резерв" : string.Join("   ·   ", partners.Select((Affiliate a) => a.Name + "  " + game.Farm.Count((Player x) => x.AffiliateId == a.Id && !x.JuniorRights) + "/" + a.Limit)));
+						banner.Text = Hockey.Clubs[game.Club] + "   /   " + game.DateOf(game.Day) + "     ·     Под потолком " + (game.SalaryCap - game.Payroll(game.Club)) + " млн ₽\r\n" + text + "     ·     Список отказов   " + game.Farm.Count((Player p) => p.WaiverUntil > 0);
+						grid.BeginUpdate();
+						grid.ClearSort();
+						grid.Items.Clear();
+						grid.Columns.Clear();
+						Action<string, int[]> action = delegate(string labels, int[] widths)
+						{
+							string[] array4 = labels.Split('|');
+							for (int j = 0; j < array4.Length; j++)
+							{
+								grid.Columns.Add(array4[j], widths[j]);
+							}
+							TrackTable41(grid, "vhl-" + view);
+						};
+						Action<object, object[]> action2 = delegate(object item, object[] cells)
+						{
+							ListViewItem listViewItem = new ListViewItem(cells.Select((object x) => Convert.ToString(x)).ToArray())
+							{
+								Tag = item
+							};
+							if (grid.Items.Count % 2 == 1)
+							{
+								listViewItem.BackColor = Color.FromArgb(241, 246, 251);
+							}
+							grid.Items.Add(listViewItem);
+							if (item != null && item == keep)
+							{
+								listViewItem.Selected = true;
+							}
+						};
+						if (view <= 2)
+						{
+							action("Хоккеист|Амплуа|Возраст|Ур. КХЛ|Команда|Договор|млн ₽|Готовность", new int[8] { 183, 125, 75, 79, 148, 150, 65, 161 });
+							IEnumerable<Player> source2 = ((view == 0) ? game.Players.Where((Player p) => p.Team == game.Club) : ((view == 1) ? game.Farm.Where((Player p) => p.Team == game.Club) : game.Farm.Where((Player p) => p.WaiverUntil > 0)));
+							foreach (Player item in from p in source2.Where(matches)
+								orderby p.Overall descending
+								select p)
+							{
+								string text2 = ((item.WaiverUntil > 0) ? ((item.Claims.Contains(game.Club) ? "Заявка · " : "До ") + game.DateOf(item.WaiverUntil)) : ((item.ReturnDay > game.Day) ? ("Травма до " + game.DateOf(item.ReturnDay)) : ((item.ShortUntil > 0) ? ("До " + game.DateOf(item.ShortUntil)) : ((item.LastFarmGame == game.Day) ? "Сыграл в ВХЛ" : "Готов"))));
+								action2(item, new object[8]
+								{
+									item.Name,
+									item.Position,
+									item.AgeIn(game.SeasonYear),
+									item.Overall,
+									(view == 1) ? Affiliate.NameOf(item.AffiliateId) : Hockey.Clubs[item.Team],
+									item.Relief ? "Подмена" : (item.JuniorRights ? "Резерв" : item.Kind),
+									item.Wage,
+									text2
+								});
+							}
+						}
+						else if (view == 3)
+						{
+							action("№|Клуб ВХЛ|Связь с КХЛ|Тип|И|В|Шайбы|Очки", new int[8] { 48, 202, 205, 133, 64, 65, 100, 81 });
+							int num3 = 0;
+							VhlLine[] array3 = game.VhlTable(yr());
+							foreach (VhlLine row in array3)
+							{
+								Affiliate[] all = Affiliate.All;
+								Func<Affiliate, bool> predicate = (Affiliate x) => x.Id == row.Id;
+								Affiliate affiliate = all.Single(predicate);
+								action2(row, new object[8]
+								{
+									++num3,
+									affiliate.Name,
+									(affiliate.Parent < 0) ? "—" : Hockey.Clubs[affiliate.Parent],
+									(affiliate.Limit == 40) ? "Фарм" : ((affiliate.Limit == 10) ? "Партнёр" : "—"),
+									row.Games,
+									row.Wins,
+									row.For + " : " + row.Against,
+									row.Points
+								});
+								if (affiliate.Parent == game.Club)
+								{
+									grid.Items[num3 - 1].BackColor = Color.FromArgb(205, 240, 226);
+								}
+							}
+						}
+						else if (view == 4)
+						{
+							action("Игрок|Команда|Амплуа|И|Мин|Г|П|О|ОБ%|Проп.|Ур. КХЛ", new int[11]
+							{
+								191, 165, 128, 50, 68, 45, 45, 45, 75, 65,
+								84
+							});
+							foreach (VhlStat item2 in from s in game.VhlStats
+								where s.Year == yr() && s.Stage == stage.SelectedIndex && (team.SelectedIndex == 0 || team.Text == Affiliate.NameOf(s.Team)) && (pos.SelectedIndex == 0 || pos.Text == s.Position)
+								orderby s.Goals + s.Assists descending, s.Minutes descending
+								select s)
+							{
+								Player player = game.FindPro(item2.Id);
+								action2(player, new object[11]
+								{
+									item2.Name,
+									Affiliate.NameOf(item2.Team),
+									item2.Position,
+									item2.Games,
+									item2.Minutes,
+									item2.Goals,
+									item2.Assists,
+									item2.Goals + item2.Assists,
+									item2.SaveRate,
+									(item2.Position == "Вратарь") ? item2.Against.ToString() : "—",
+									(player == null) ? "—" : player.Overall.ToString()
+								});
+							}
+						}
+						else if (view == 5)
+						{
+							action("Специалист|Роль|Клуб|Ур.|Последний пересмотр", new int[5] { 185, 173, 136, 54, 455 });
+							foreach (StaffCandidate c in from s in Career.Candidates.Concat(game.Graduates)
+								where s.Role < 5 && !s.Name.Contains(" · ")
+								select s)
+							{
+								List<StaffContract> staffDeals = game.StaffDeals;
+								Func<StaffContract, bool> predicate2 = (StaffContract x) => x.Name == c.Name;
+								StaffContract staffContract = staffDeals.FirstOrDefault(predicate2);
+								StaffRecord staffRecord = game.StaffRecords.FirstOrDefault((StaffRecord x) => x.Name == c.Name);
+								if (!only.Checked || (staffContract != null && staffContract.Club == game.Club) || (staffRecord != null && staffRecord.Team == game.Club))
+								{
+									action2(c, new object[5]
+									{
+										c.Name,
+										StaffCandidate.Roles[c.Role],
+										(staffContract != null) ? Hockey.Clubs[staffContract.Club] : ((c.ReadyYear > game.SeasonYear) ? "Стажировка" : (game.MarketOrigin(c) ?? "Свободен")),
+										game.Grade(c),
+										(c.ReadyYear > game.SeasonYear) ? ("Доступен летом " + c.ReadyYear) : ((staffRecord == null || staffRecord.LastYear == 0) ? "Оценка после сезона" : (staffRecord.LastReview + " · " + ProgressRow.Signed(staffRecord.LastChange)))
+									});
+								}
+							}
+						}
+						else if (view == 7)
+                        {
+                            action("Хоккеист|Клуб ВХЛ|Амплуа|Возраст|Рост, см|Вес, кг|Ур. КХЛ|Связь с КХЛ", new int[]{195,166,135,86,80,82,86,178});
+                            foreach (var skater in game.VhlPlayers41().Where(p => p.AffiliateId > 0 && p.WaiverUntil == 0 &&
+                                    (team.SelectedIndex == 0 || team.Text == Affiliate.NameOf(p.AffiliateId)) && matches(p))
+                                    .OrderBy(p => p.AffiliateId).ThenBy(p => p.Position).ThenByDescending(p => p.Overall))
+                            {
+                                action2(skater, new object[]{ skater.Name, Affiliate.NameOf(skater.AffiliateId), skater.Position,
+                                    skater.AgeIn(game.SeasonYear), skater.HeightCm, skater.WeightKg.ToString("F1"),
+                                    skater.Overall, skater.Team < 0 ? "Самостоятельный" : Hockey.Clubs[skater.Team] });
+                            }
+                        }
+                        else if (view == 9)
+                        {
+                            action("Хоккеист|Амплуа|Возраст|Ур.|Из резерва|Куда|Причина",new int[]{179,123,78,56,158,174,197});
+                            foreach (var move41 in game.VhlMoves41.Where(x => x.Year == yr() &&
+                                    (!only.Checked || x.Parent == game.Club) &&
+                                    (pos.SelectedIndex == 0 || Career.FarmRoles[x.Position] == pos.Text)))
+                            {
+                                action2(move41, new object[]{move41.Name, Career.FarmRoles[move41.Position],
+                                    move41.Year - move41.Birth,move41.Grade,
+                                    move41.From > 0 ? Affiliate.NameOf(move41.From) : (move41.Parent >= 0 ? Hockey.Clubs[move41.Parent] : "Резерв"),
+                                    move41.To > 0 ? Affiliate.NameOf(move41.To) : "Вне лиг",
+                                    move41.Graduate ? "Конкурс после МХЛ" : "Мало игр · " + move41.Games });
+                            }
+                        }
+                        else if (view == 8)
+                        {
+                            action("Дата|Стадия|Хозяева|Счёт|Гости",new int[]{127,191,216,139,220});
+                            foreach (var fixture41 in game.VhlSchedule41(yr()).Where(g => team.SelectedIndex == 0 ||
+                                     team.Text == Affiliate.NameOf(g.Home) || team.Text == Affiliate.NameOf(g.Away)).OrderBy(g => g.Day))
+                            {
+                                string score41 = fixture41.A + fixture41.B == 0 ? "—" : fixture41.A + " : " + fixture41.B + (fixture41.Extra ? " ОТ" : "");
+                                action2(fixture41, new object[]{game.DateOf(fixture41.Day),
+                                    new string[]{"Регулярный сезон","1/8 финала","1/4 финала","Полуфинал","Финал"}[fixture41.Stage],
+                                    Affiliate.NameOf(fixture41.Home),score41,Affiliate.NameOf(fixture41.Away)});
+                            }
+                        }
+                        else
+                        {
+                            action("Дата|Матч|Драки|Участники|Реакция скамейки", new int[5] { 108, 244, 72, 355, 190 });
+							foreach (PeriodGame m in (from g in game.SeasonMatches(yr())
+								where g.Stage > 0 && g.Fights > 0 && (!only.Checked || g.Home == game.Club || g.Visitors == game.Club)
+								select g).Reverse())
+							{
+								IEnumerable<string> values = from v in m.BoxVisits
+									where v.Coincidental
+									select m.Squad.Single((MatchPlayer p) => p.Id == v.Player).Name;
+								action2(m, new object[5]
+								{
+									game.DateOf(m.Day),
+									Hockey.Clubs[m.Home] + " — " + Hockey.Clubs[m.Visitors],
+									m.Fights,
+									string.Join(", ", values),
+									ProgressRow.Signed(m.FightSpirit[0]) + " / " + ProgressRow.Signed(m.FightSpirit[1])
+								});
+							}
+						}
+						if (grid.Items.Count > 0 && grid.SelectedItems.Count == 0)
+						{
+							grid.Items[0].Selected = true;
+						}
+					}
+					finally
+					{
+						grid.EndUpdate();
+						busy = false;
+					}
+					describe();
+				}
+			};
+			for (int num = 0; num < nav.Length; num++)
+			{
+				int index = num;
+				flowLayoutPanel2.Controls.Add(nav[num]);
+				nav[num].Click += delegate
+				{
+					view = index;
+					render();
+				};
+			}
+			ComboBox[] array = new ComboBox[5] { years, pos, target, team, stage };
+			foreach (ComboBox comboBox in array)
+			{
+				comboBox.SelectedIndexChanged += delegate
+				{
+					render();
+				};
+			}
+			only.CheckedChanged += delegate
+			{
+				render();
+			};
+			grid.SelectedIndexChanged += delegate
+			{
+				describe();
+			};
+			history.Click += delegate
+			{
+				OpenPlayerHistory(pick());
+			};
+			profile.Click += delegate
+			{
+				if (view == 5 && grid.SelectedItems.Count == 1)
+				{
+					OpenEntity(f, grid.SelectedItems[0].Tag);
+				}
+				else
+				{
+					Player player = pick();
+					if (player != null)
+					{
+						OpenProfile(player, f);
+					}
+				}
+			};
+			grid.DoubleClick += delegate
+			{
+				if (view == 3 && grid.SelectedItems.Count == 1)
+				{
+					VhlLine vhlLine = (VhlLine)grid.SelectedItems[0].Tag;
+					view = 4;
+					team.SelectedItem = Affiliate.NameOf(vhlLine.Id);
+					render();
+				}
+				else if (view == 5 || pick() != null)
+				{
+					profile.PerformClick();
+				}
+			};
+			school.Click += delegate
+			{
+				OpenDraft();
+			};
+			market.Click += delegate
+			{
+				OpenStaffMarket();
+			};
+			Action<bool> run = delegate(bool shortLoan)
+			{
+				Player p = pick();
+				if (p != null && (view != 0 || p.CanGoDirect || MessageBox.Show(f, p.Name + " · " + (shortLoan ? "Если через 21 день вы не вернёте игрока, он автоматически попадёт на отказы." : "Другие клубы смогут забрать хоккеиста без компенсации в течение 48 часов.") + " Продолжить?", "Список отказов", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
+				{
+					int page = view;
+					string text = Change(() => (page != 0) ? ((page != 1) ? game.Claim(p) : game.Recall(p)) : game.SendDown(p, destination(), shortLoan));
+					render();
+					info.Text = text + "\r\n" + info.Text;
+				}
+			};
+			act.Click += delegate
+			{
+				run(false);
+			};
+			brief.Click += delegate
+			{
+				run(true);
+			};
+			f.Controls.Add(grid);
+			f.Controls.Add(info);
+			f.Controls.Add(flowLayoutPanel6);
+			f.Controls.Add(flowLayoutPanel4);
+			f.Controls.Add(flowLayoutPanel2);
+			f.Controls.Add(banner);
+			f.Shown += delegate
+			{
+				render();
+			};
+			ShowDesk(f, render);
+		}
+
+		private string PositionLabel(Player p)
+		{
+			if (!game.IsForeign(p))
+			{
+				return p.Position;
+			}
+			return "Л · " + p.Position;
+		}
+
+		private string ForeignNote(Player p)
+		{
+			if (!game.IsForeign(p))
+			{
+				return "Не занимает место легионера";
+			}
+			string text = "Легионер · " + ForeignQuota.Country(p);
+			if (p.Team >= 0 && !ForeignQuota.Applies(p.Team))
+			{
+				text += " · в этом клубе без лимита";
+			}
+			if (p.Team != game.Club && !game.CanRegister(game.Club, p))
+			{
+				text += "\r\nВ основной команде уже есть вратарь-легионер. Допускается только один.";
+			}
+			return text;
+		}
+
+		private string QuotaText(MatchSelection selected)
+		{
+			int num = game.ClubForeign().Count();
+			string text = "В клубе " + num + "   ·   В заявке " + selected.All.Count(game.IsForeign);
+			if (!ForeignQuota.Applies(game.Club))
+			{
+				return text + "   ·   Российский лимит не действует";
+			}
+			return text + " из " + 5 + "   ·   Вратари " + selected.Keepers.Count(game.IsForeign) + " из 1";
+		}
+
+		private void OpenForeignDesk()
+		{
+			if (FocusDesk("Легионеры"))
+			{
+				return;
+			}
+			Form form = new Form
+			{
+				Text = "Легионеры",
+				ClientSize = new Size(822, 422),
+				MinimumSize = new Size(640, 350),
+				Font = Font,
+				BackColor = BackColor
+			};
+			Label header = new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 54,
+				BackColor = ink,
+				ForeColor = Color.White,
+				Padding = new Padding(14, 0, 0, 0),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+			SortableTable list = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(list);
+			list.Columns.Add("Хоккеист", 210);
+			list.Columns.Add("Страна", 120);
+			list.Columns.Add("Амплуа", 125);
+			list.Columns.Add("Уровень", 85);
+			list.Columns.Add("Заявка на сегодня", 245);
+			Label note = new Label
+			{
+				Dock = DockStyle.Bottom,
+				Height = 74,
+				Padding = new Padding(12, 7, 10, 0)
+			};
+			Button open = new Button
+			{
+				Dock = DockStyle.Bottom,
+				Height = 38,
+				Text = "Открыть карточку игрока",
+				BackColor = blue,
+				ForeColor = Color.White,
+				FlatStyle = FlatStyle.Flat
+			};
+			open.Click += delegate
+			{
+				OpenProfile(SelectedFrom(list), form);
+			};
+			list.ItemActivate += delegate
+			{
+				open.PerformClick();
+			};
+			list.SelectedIndexChanged += delegate
+			{
+				open.Enabled = SelectedFrom(list) != null;
+			};
+			Action action = delegate
+			{
+				MatchSelection selected = game.ClubSelection();
+				bool flag = ForeignQuota.Applies(game.Club);
+				Player[] array = (from p in game.ClubForeign()
+					orderby selected.All.Contains(p) descending, p.Name
+					select p).ToArray();
+				Player player = SelectedFrom(list);
+				header.Text = Hockey.Clubs[game.Club] + "   /   " + game.DateOf(game.Day) + "      " + QuotaText(selected);
+				list.BeginUpdate();
+				list.Items.Clear();
+				Player[] array2 = array;
+				foreach (Player player2 in array2)
+				{
+					bool flag2 = selected.All.Contains(player2);
+					bool flag3 = player2.Position == "Вратарь";
+					bool flag4 = flag && (selected.All.Count(game.IsForeign) >= 5 || (flag3 && selected.Keepers.Any(game.IsForeign)));
+					string text = (flag2 ? (flag3 ? ((player2 == selected.Keepers[0]) ? "В заявке · старт" : "В заявке · запасной") : "В заявке") : ((player2.ReturnDay > game.Day) ? ("Травма до " + game.DateOf(player2.ReturnDay)) : (flag4 ? "Резерв · лимит заполнен" : "Резерв · выбор тренера")));
+					ListViewItem listViewItem = new ListViewItem(new string[5]
+					{
+						player2.Name,
+						ForeignQuota.Country(player2),
+						player2.Position,
+						player2.Overall.ToString(),
+						text
+					})
+					{
+						Tag = player2,
+						ForeColor = (flag2 ? Color.Teal : ((player2.ReturnDay > game.Day) ? Color.Firebrick : Color.SlateGray))
+					};
+					list.Items.Add(listViewItem);
+					listViewItem.Selected = player2 == player;
+				}
+				list.EndUpdate();
+				if (list.SelectedItems.Count == 0 && list.Items.Count > 0)
+				{
+					list.Items[0].Selected = true;
+				}
+				open.Enabled = SelectedFrom(list) != null;
+				note.Text = ((array.Length == 0) ? "В клубе нет легионеров. " : "") + (flag ? "На матч можно заявить до пяти легионеров. Среди них может быть не более одного вратаря, включая запасного. Полевых игроков в клубе может быть больше. Состав пересчитывается перед матчем." : "Здесь показаны игроки, которые заняли бы место легионера при переходе в российский клуб. Для вашего клуба российская квота не действует.");
+			};
+			form.Controls.AddRange(new Control[4] { list, header, note, open });
+			ShowDesk(form, action);
+			action();
+		}
+
+		private void OpenHistory()
+		{
+			LeagueArchive data = new LeagueArchive();
+			Form form = new Form();
+			form.Text = "Архив и проверка прогнозов КХЛ";
+			form.ClientSize = new Size(930, 640);
+			form.Font = Font;
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			ComboBox filter = Choice(new string[2] { "С предматчевой линией", "Все матчи" }.Concat(Hockey.Clubs).ToArray());
+			filter.Dock = DockStyle.Top;
+			SortableTable table = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(table);
+			string[] array = new string[6] { "Дата", "Хозяева", "Гости", "За 60 мин", "Итог", "Линии" };
+			foreach (string text in array)
+			{
+				table.Columns.Add(text, (text == "Хозяева" || text == "Гости") ? 180 : 107);
+			}
+			TextBox detail = new TextBox
+			{
+				Multiline = true,
+				ReadOnly = true,
+				ScrollBars = ScrollBars.Vertical,
+				Dock = DockStyle.Bottom,
+				Height = 245
+			};
+			Label summary = new Label
+			{
+				Dock = DockStyle.Bottom,
+				Height = 29
+			};
+			Action select = delegate
+			{
+				detail.Text = ((table.SelectedItems.Count == 0) ? "" : data.Detail((string[])table.SelectedItems[0].Tag));
+			};
+			Action render = delegate
+			{
+				table.BeginUpdate();
+				table.Items.Clear();
+				string[][] scores = data.Scores;
+				foreach (string[] array2 in scores)
+				{
+					string[][] array3 = data.Prices(array2);
+					if ((filter.SelectedIndex != 0 || array3.Length != 0) && (filter.SelectedIndex <= 1 || !(filter.Text != array2[2]) || !(filter.Text != array2[3])))
+					{
+						table.Items.Add(new ListViewItem(new string[6]
+						{
+							array2[1],
+							array2[2],
+							array2[3],
+							array2[7] + ":" + array2[8],
+							array2[4] + ":" + array2[5] + " " + array2[6],
+							string.Join(", ", array3.Select((string[] b) => b[3]))
+						})
+						{
+							Tag = array2
+						});
+					}
+				}
+				table.EndUpdate();
+				if (table.Items.Count > 0)
+				{
+					table.Items[0].Selected = true;
+				}
+				summary.Text = "Матчей в выборке: " + table.Items.Count + ". Выберите строку для разбора.";
+				select();
+			};
+			table.SelectedIndexChanged += delegate
+			{
+				select();
+			};
+			filter.SelectedIndexChanged += delegate
+			{
+				render();
+			};
+			form2.Controls.Add(table);
+			form2.Controls.Add(summary);
+			form2.Controls.Add(detail);
+			form2.Controls.Add(filter);
+			form2.Shown += delegate
+			{
+				render();
+			};
+			ShowDesk(form2);
+		}
+
+		private void SetSkillChoices()
+		{
+			string text = marketSkill.Text;
+			IEnumerable<string> enumerable = Hockey.Skills.Concat(new string[1] { "Отбор" });
+			IEnumerable<string> first = ((marketPosition.Text == "Вратарь") ? Hockey.GoalieSkills : ((marketPosition.SelectedIndex == 0) ? enumerable.Concat(Hockey.GoalieSkills) : enumerable));
+			marketSkill.Items.Clear();
+			marketSkill.Items.Add("Любая характеристика");
+			marketSkill.Items.AddRange(first.Concat(new string[2] { "Рост, см", "Вес, кг" }).ToArray());
+			marketSkill.SelectedIndex = Math.Max(0, marketSkill.Items.IndexOf(text));
+		}
+
+		private void ResetMarket()
+		{
+			settingFilters = true;
+			try
+			{
+				marketQuery.Clear();
+				ComboBox comboBox = marketPosition;
+				int selectedIndex = (marketStyle.SelectedIndex = 0);
+				comboBox.SelectedIndex = selectedIndex;
+				SetSkillChoices();
+				marketSkill.SelectedIndex = 0;
+				SetMarketRange();
+				minSkill.Value = 1m;
+				maxSkill.Value = 100m;
+				minFit.Value = 65m;
+			}
+			finally
+			{
+				settingFilters = false;
+			}
+			ApplyMarket();
+		}
+
+		private void SetMarketRange()
+		{
+			int num = ((marketSkill.Text == "Рост, см") ? 230 : ((marketSkill.Text == "Вес, кг") ? 160 : 100));
+			if (maxSkill.Maximum == (decimal)num)
+			{
+				return;
+			}
+			bool flag = settingFilters;
+			settingFilters = true;
+			try
+			{
+				minSkill.Value = 1m;
+				NumericUpDown numericUpDown = minSkill;
+				decimal maximum = (maxSkill.Maximum = num);
+				numericUpDown.Maximum = maximum;
+				maxSkill.Value = num;
+				if (num != 100)
+				{
+					minSkill.Value = ((num == 230) ? 150 : 50);
+				}
+			}
+			finally
+			{
+				settingFilters = flag;
+			}
+		}
+
+		private void ApplyMarket()
+		{
+			minFit.Enabled = marketStyle.SelectedIndex > 0;
+			NumericUpDown numericUpDown = minSkill;
+			bool enabled = (maxSkill.Enabled = marketSkill.SelectedIndex > 0);
+			numericUpDown.Enabled = enabled;
+			if (!settingFilters && !refreshing && game != null)
+			{
+				Player selected = Selected;
+				((SortableTable)players).ClearSort();
+				refreshing = true;
+				try
+				{
+					FillMarket((selected == null) ? null : selected.Id);
+				}
+				finally
+				{
+					refreshing = false;
+				}
+				if (Selected != selected)
+				{
+					Defaults();
+				}
+				Details();
+				if (Selected == null)
+				{
+					reply.Clear();
+				}
+			}
+		}
+
+		private void BuildMarket(TabPage market, TabControl tabs)
+		{
+			string[] array = new string[6] { "Хоккеист", "Клуб", "Амплуа", "Ур.", "Стиль", "Оценка" };
+			int[] array2 = new int[6] { 157, 110, 137, 48, 72, 81 };
+			for (int i = 0; i < array.Length; i++)
+			{
+				players.Columns.Add(array[i], array2[i]);
+			}
+			AddPlayerColumns41(players, 3);
+			LabelAt(market, "Имя или фамилия", 12, 5, 183, 22);
+			Place(market, marketQuery, 12, 28, 186, 29);
+			LabelAt(market, "Амплуа", 207, 5, 129, 22);
+			Place(market, marketPosition, 207, 28, 131, 29);
+			LabelAt(market, "Стиль", 347, 5, 163, 22);
+			Place(market, marketStyle, 347, 28, 159, 29);
+			LabelAt(market, "Стиль от", 513, 5, 63, 22);
+			Place(market, minFit, 513, 28, 61, 29);
+			LabelAt(market, "Характеристика", 584, 5, 171, 22);
+			Place(market, marketSkill, 584, 28, 169, 29);
+			LabelAt(market, "От", 760, 5, 53, 22);
+			Place(market, minSkill, 760, 28, 54, 29);
+			LabelAt(market, "До", 820, 5, 53, 22);
+			Place(market, maxSkill, 820, 28, 54, 29);
+			ActionAt(market, "Сбросить", 882, 25, 95, delegate
+			{
+				ResetMarket();
+			});
+			SetSkillChoices();
+			minFit.Value = 65m;
+			maxSkill.Value = 100m;
+			ApplyMarket();
+			marketQuery.TextChanged += delegate
+			{
+				ApplyMarket();
+			};
+			marketPosition.SelectedIndexChanged += delegate
+			{
+				if (!settingFilters)
+				{
+					settingFilters = true;
+					try
+					{
+						SetSkillChoices();
+						SetMarketRange();
+					}
+					finally
+					{
+						settingFilters = false;
+					}
+					ApplyMarket();
+				}
+			};
+			marketSkill.SelectedIndexChanged += delegate
+			{
+				if (!settingFilters)
+				{
+					SetMarketRange();
+				}
+				ApplyMarket();
+			};
+			marketStyle.SelectedIndexChanged += delegate
+			{
+				ApplyMarket();
+			};
+			minFit.ValueChanged += delegate
+			{
+				ApplyMarket();
+			};
+			minSkill.ValueChanged += delegate
+			{
+				if (minSkill.Value > maxSkill.Value)
+				{
+					maxSkill.Value = minSkill.Value;
+				}
+				ApplyMarket();
+			};
+			maxSkill.ValueChanged += delegate
+			{
+				if (maxSkill.Value < minSkill.Value)
+				{
+					minSkill.Value = maxSkill.Value;
+				}
+				ApplyMarket();
+			};
+			Place(market, players, 12, 70, 562, 358);
+			Place(market, filterSummary, 12, 432, 562, 41);
+			interest = ActionAt(market, "В список интересов", 12, 479, 170, delegate
+			{
+				Mark(Selected);
+			});
+			ActionAt(market, "Выбрать скаута", 186, 479, 134, delegate
+			{
+				OpenScouts(tabs, Selected);
+			});
+			Button more = ActionAt(market, "Действия ▾", 324, 479, 100, delegate
+			{
+			});
+			ActionAt(market, "Совет финансиста", 428, 479, 146, delegate
+			{
+				FinancialOpinion();
+			});
+			ContextMenuStrip menu = new ContextMenuStrip();
+			menu.Items.Add("Карточка игрока", null, delegate
+			{
+				OpenProfile(Selected);
+			});
+			menu.Items.Add("Совет тренера", null, delegate
+			{
+				if (Selected != null)
+				{
+					reply.Text = game.CoachOpinion(Selected);
+				}
+			});
+			menu.Items.Add("Запросить условия", null, delegate
+			{
+				if (Selected != null)
+				{
+					reply.Text = game.AskingTerms(Selected, (int)years.Value, role.SelectedIndex);
+				}
+			});
+			menu.Items.Add("Предложить обмен", null, delegate
+			{
+				OpenSwap(Selected);
+			});
+			menu.Items.Add("Отозвать предложение", null, delegate
+			{
+				if (Selected != null)
+				{
+					Change(() => game.Withdraw(Selected));
+				}
+			});
+			menu.Items.Add(new ToolStripSeparator());
+			menu.Items.Add("Список отказов", null, delegate
+			{
+				OpenFarm(2);
+			});
+			more.Click += delegate
+			{
+				for (int j = 0; j < 5; j++)
+				{
+					menu.Items[j].Enabled = Selected != null;
+				}
+				
+				menu.Items[3].Enabled = Selected != null && Selected.Team >= 0;
+				menu.Show(more, 0, more.Height);
+			};
+			more.Disposed += delegate
+			{
+				menu.Dispose();
+			};
+			Panel scroll = new Panel
+			{
+				AutoScroll = true
+			};
+			Place(market, scroll, 586, 70, 393, 173);
+			card.AutoSize = true;
+			card.MaximumSize = new Size(360, 0);
+			card.ForeColor = ink;
+			scroll.Controls.Add(card);
+			scroll.SizeChanged += delegate
+			{
+				card.MaximumSize = new Size(Math.Max(100, scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
+			};
+			LabelAt(market, "Оклад, млн ₽", 586, 251, 109, 23);
+			LabelAt(market, "Лет", 699, 251, 45, 23);
+			LabelAt(market, "Роль", 751, 251, 129, 23);
+			LabelAt(market, "Клубу, млн ₽", 885, 251, 99, 23);
+			Place(market, wage, 586, 277, 100, 29);
+			Place(market, years, 699, 277, 45, 29);
+			Place(market, role, 751, 277, 126, 29);
+			Place(market, fee, 885, 277, 90, 29);
+			LabelAt(market, "Подписной бонус в потолке, млн ₽", 586, 310, 292, 24);
+			Place(market, signing, 885, 308, 90, 25);
+			Panel termScroll = new Panel
+			{
+				AutoScroll = true
+			};
+			Place(market, termScroll, 586, 336, 393, 59);
+			terms.AutoSize = true;
+			terms.MaximumSize = new Size(360, 0);
+			termScroll.Controls.Add(terms);
+			termScroll.SizeChanged += delegate
+			{
+				terms.MaximumSize = new Size(Math.Max(100, termScroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
+			};
+			send.Text = "Сделать предложение";
+			send.BackColor = blue;
+			send.ForeColor = Color.White;
+			send.FlatStyle = FlatStyle.Flat;
+			Place(market, send, 586, 398, 389, 34);
+			send.Click += delegate
+			{
+				Player p = Selected;
+				if (p != null)
+				{
+					Change(() => game.Offer(p, (int)wage.Value, (int)years.Value, role.SelectedIndex, (int)fee.Value, (int)signing.Value));
+				}
+			};
+			reply.Multiline = true;
+			reply.ReadOnly = true;
+			reply.ScrollBars = ScrollBars.Vertical;
+			Place(market, reply, 586, 441, 389, 72);
+		}
+
+		private void BuildMatchDesk()
+		{
+			Title(LabelAt(matchTab, "Прогноз на 60 минут", 16, 14, 510, 38), 16);
+			LabelAt(matchTab, "Хозяева", 18, 66, 90, 27);
+			Place(matchTab, homeClub, 115, 62, 180, 30);
+			LabelAt(matchTab, "Гости", 308, 66, 56, 27);
+			Place(matchTab, awayClub, 365, 62, 145, 30);
+			Place(matchTab, homeAdvantage, 323, 16, 175, 30);
+			awayClub.SelectedIndex = 1;
+			ActionAt(matchTab, "Сравнить с КХЛ", 526, 58, 190, delegate
+			{
+				CompareScores();
+			});
+			ActionAt(matchTab, "Архив сезона", 733, 58, 220, delegate
+			{
+				OpenHistory();
+			});
+			for (int num = 0; num < 2; num++)
+			{
+				int num2 = 18 + 480 * num;
+				Place(matchTab, profiles[num], num2, 118, 450, 83);
+				LabelAt(matchTab, "Система", num2, 208, 110, 24);
+				LabelAt(matchTab, "Вратарь", num2 + 206, 208, 155, 24);
+				Place(matchTab, trialStyle[num], num2, 236, 195, 31);
+				Place(matchTab, trialGoalie[num], num2 + 206, 236, 238, 31);
+				trialStyle[num].SelectedIndexChanged += delegate
+				{
+					RenderPreview();
+				};
+				trialGoalie[num].SelectedIndexChanged += delegate
+				{
+					RenderPreview();
+				};
+			}
+			Place(matchTab, projection, 18, 298, 937, 83);
+			Title(projection, 14);
+			Place(matchTab, matchContext, 18, 384, 935, 48);
+			ActionAt(matchTab, "Календарь и таблица", 18, 435, 270, delegate
+			{
+				OpenLeague();
+			});
+			ActionAt(matchTab, "Новый тестовый матч", 613, 435, 350, delegate
+			{
+				OpenMatch(true);
+			});
+			ActionAt(matchTab, "Вернуть выбор тренеров", 18, 480, 268, delegate
+			{
+				ResetPreview();
+			});
+			ActionAt(matchTab, "Калькулятор разницы сил", 310, 480, 282, delegate
+			{
+				OpenOdds();
+			});
+			ActionAt(matchTab, "Контрольный матч по периодам", 613, 480, 350, delegate
+			{
+				OpenMatch();
+			});
+			homeClub.SelectedIndexChanged += delegate
+			{
+				if (homeClub.SelectedIndex == awayClub.SelectedIndex)
+				{
+					awayClub.SelectedIndex = Hockey.DefaultOpponent(homeClub.SelectedIndex);
+				}
+				ResetPreview();
+			};
+			awayClub.SelectedIndexChanged += delegate
+			{
+				if (awayClub.SelectedIndex == homeClub.SelectedIndex)
+				{
+					homeClub.SelectedIndex = Hockey.DefaultOpponent(awayClub.SelectedIndex);
+				}
+				ResetPreview();
+			};
+			homeAdvantage.CheckedChanged += delegate
+			{
+				RenderPreview();
+			};
+		}
+
+		private void ResetPreview()
+		{
+			if (game == null)
+			{
+				return;
+			}
+			changingPreview = true;
+			for (int i = 0; i < 2; i++)
+			{
+				int clubId = ((i == 0) ? homeClub.SelectedIndex : awayClub.SelectedIndex);
+				trialStyle[i].SelectedIndex = game.SystemFor(clubId);
+				trialGoalie[i].Items.Clear();
+				trialGoalie[i].Items.Add("Выбор тренера");
+				foreach (Player item in game.Players.Where((Player p) => p.Team == clubId && p.ReturnDay <= game.Day && p.Position == "Вратарь"))
+				{
+					trialGoalie[i].Items.Add(item.Name);
+				}
+				trialGoalie[i].SelectedIndex = 0;
+			}
+			changingPreview = false;
+			RenderPreview();
+		}
+
+		private void RenderPreview()
+		{
+			if (changingPreview || game == null)
+			{
+				return;
+			}
+			SideProfile[] array = new SideProfile[2];
+			for (int i = 0; i < 2; i++)
+			{
+				int team = ((i == 0) ? homeClub.SelectedIndex : awayClub.SelectedIndex);
+				Player goalie = game.Players.FirstOrDefault((Player p) => p.Team == team && p.Name == trialGoalie[i].Text);
+				array[i] = game.Profile(team, trialStyle[i].SelectedIndex, goalie, homeClub.SelectedIndex);
+				SideProfile sideProfile = array[i];
+				profiles[i].Text = string.Format("{0}  ·  {1}\r\nАтака {2:F1}    Оборона {3:F1}    Вратарь {4:F1}\r\n{5}  ·  освоение системы {6:F0}/100", Hockey.Clubs[team], (i == 0) ? "хозяева" : "гости", sideProfile.Attack, sideProfile.Defence, sideProfile.Goalie, sideProfile.Starter, sideProfile.Learning);
+			}
+			MatchOdds matchOdds = Career.Forecast(array[0], array[1], homeAdvantage.Checked);
+			projection.Text = string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nП1   {3:P1}        Ничья за 60 мин   {4:P1}        П2   {5:P1}", matchOdds.HomeGoals, matchOdds.AwayGoals, matchOdds.HomeGoals + matchOdds.AwayGoals, matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin);
+			matchContext.Text = "В расчёте четыре тройки, три пары и один вратарь. База расчёта — результаты КХЛ и предматчевые линии. Звенья, вратарь, форма и штаб меняют ожидаемые шайбы. Тестовые матчи можно повторять в тот же день.";
+		}
+
+		private static double ExactScore(double rate, int goals)
+		{
+			double num = Math.Exp(0.0 - rate);
+			for (int i = 1; i <= goals; i++)
+			{
+				num *= rate / (double)i;
+			}
+			return num;
+		}
+
+		private void CompareScores()
+		{
+			SideProfile[] array = new SideProfile[2];
+			for (int i = 0; i < 2; i++)
+			{
+				int team = ((i == 0) ? homeClub.SelectedIndex : awayClub.SelectedIndex);
+				Player goalie = game.Players.FirstOrDefault((Player p) => p.Team == team && p.Name == trialGoalie[i].Text);
+				array[i] = game.Profile(team, trialStyle[i].SelectedIndex, goalie, homeClub.SelectedIndex);
+			}
+			MatchOdds matchOdds = Career.Forecast(array[0], array[1], homeAdvantage.Checked);
+			string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LeagueScores_2026-12-06.csv");
+			if (!File.Exists(path))
+			{
+				MessageBox.Show(this, "Распакуйте таблицу счетов рядом с приложением.");
+				return;
+			}
+			int[][] array2 = (from l in File.ReadAllLines(path).Skip(1)
+				select l.Split(';') into r
+				select new int[2]
+				{
+					int.Parse(r[7]),
+					int.Parse(r[8])
+				}).ToArray();
+			string text = string.Format("{0} — {1}   ·   прогноз на 60 минут {2:F2} : {3:F2}\r\nКХЛ с 5 сентября по 6 декабря 2026 года   ·   {4} матчей   ·   средний тотал {5:F2}", Hockey.Clubs[homeClub.SelectedIndex], Hockey.Clubs[awayClub.SelectedIndex], matchOdds.HomeGoals, matchOdds.AwayGoals, array2.Length, array2.Average((int[] x) => x[0] + x[1]));
+			int[] array3 = new int[2] { 7, 8 };
+			foreach (int goals in array3)
+			{
+				double num2 = ExactScore(matchOdds.HomeGoals, goals) * ExactScore(matchOdds.AwayGoals, 1);
+				double num3 = ExactScore(matchOdds.HomeGoals, 1) * ExactScore(matchOdds.AwayGoals, goals);
+				Func<int[], bool> predicate = (int[] x) => x.Min() == 1 && x.Max() == goals;
+				int num4 = array2.Count(predicate);
+				text += string.Format("\r\n\r\n{0}:1 · победа хозяев {1:P2}, любой победитель {2:P2}.\r\nВ КХЛ с любым победителем {3} из {4} ({5:P2}).", goals, num2, num2 + num3, num4, array2.Length, (double)num4 / (double)array2.Length);
+			}
+			MessageBox.Show(this, text + "\r\n\r\nРедкие точные счета здесь оценены по независимому Пуассону с указанными средними. Основной прогноз дополнительно учитывает снижение темпа при равном счёте в последние 10 минут.", "Счета и результативность КХЛ");
+		}
+
+		private void OpenClubPlans()
+		{
+			Form form = new Form();
+			form.Text = "Составы и планы клубов";
+			form.ClientSize = new Size(920, 505);
+			form.StartPosition = FormStartPosition.CenterParent;
+			form.Font = new Font("Segoe UI", 10f);
+			Form form2 = form;
+			SortableTable sortableTable = new SortableTable();
+			sortableTable.Dock = DockStyle.Fill;
+			SortableTable sortableTable2 = sortableTable;
+			SetupTable(sortableTable2);
+			sortableTable2.Columns.Add("Клуб", 150);
+			sortableTable2.Columns.Add("Позиция", 150);
+			sortableTable2.Columns.Add("В клубе", 85);
+			sortableTable2.Columns.Add("Мест в заявке", 130);
+			sortableTable2.Columns.Add("Резерв", 85);
+			sortableTable2.Columns.Add("Скауты", 92);
+			sortableTable2.Columns.Add("Финансы", 98);
+			for (int team = 0; team < Hockey.Clubs.Length; team++)
+			{
+				string[] array = new string[3] { "Нападающий", "Защитник", "Вратарь" };
+				foreach (string position in array)
+				{
+					int num = ((position == "Нападающий") ? 12 : ((position == "Защитник") ? 6 : 2));
+					int num2 = game.Players.Count((Player p) => p.Team == team && p.Position == position);
+					sortableTable2.Items.Add(new ListViewItem(new string[7]
+					{
+						Hockey.Clubs[team],
+						position,
+						num2.ToString(),
+						num.ToString(),
+						((num2 >= num) ? "+" : "") + (num2 - num),
+						game.MarketScoutGrade(team, position),
+						game.MarketDirectorGrade(team)
+					}));
+				}
+			}
+			TextBox textBox = new TextBox();
+			textBox.Dock = DockStyle.Top;
+			textBox.Height = 75;
+			textBox.Multiline = true;
+			textBox.ReadOnly = true;
+			textBox.ScrollBars = ScrollBars.Vertical;
+			textBox.Text = string.Join("\r\n", Hockey.Teams.Select((int t) => Hockey.Clubs[t] + "  ·  " + Hockey.Styles[game.SystemFor(t)] + "  ·  под потолком " + (game.SalaryCap - game.Payroll(t)) + " млн ₽").ToArray());
+			TextBox value = textBox;
+			Label label = new Label();
+			label.Dock = DockStyle.Bottom;
+			label.Height = 88;
+			label.Padding = new Padding(8);
+			label.Text = "Скауты оценивают кандидатов по позициям. Чем выше оценка отдела, тем точнее прогноз. Финансист определяет размер заявки и резерв под потолком зарплат. Оценки служб — игровые, до 100 баллов.";
+			Label value2 = label;
+			form2.Controls.Add(sortableTable2);
+			form2.Controls.Add(value);
+			form2.Controls.Add(value2);
+			ShowDesk(form2);
+		}
+
+		private Font LinkFont(Font font)
+		{
+			Font value;
+			if (!linkFonts.TryGetValue(font.SizeInPoints, out value))
+			{
+				value = (linkFonts[font.SizeInPoints] = new Font(font, FontStyle.Underline));
+			}
+			return value;
+		}
+
+		private void FinancialOpinion()
+		{
+			Player p = Selected;
+			if (p == null)
+			{
+				reply.Text = "Сначала выберите хоккеиста.";
+				return;
+			}
+			if (game.ActiveFinancier() == null)
+			{
+				reply.Text = "Финансовый советник пока не нанят. Выберите его на рынке штаба.";
+				OpenStaffMarket(5);
+				return;
+			}
+			Form dlg = new Form
+			{
+				Text = "Совет финансиста · " + p.Name,
+				Font = Font,
+				ClientSize = new Size(500, 290),
+				StartPosition = FormStartPosition.CenterParent
+			};
+			TextBox note = new TextBox
+			{
+				Multiline = true,
+				ReadOnly = true,
+				TabStop = false,
+				BackColor = Color.White,
+				Dock = DockStyle.Fill,
+				ScrollBars = ScrollBars.Vertical
+			};
+			LinkLabel linkLabel = new LinkLabel();
+			linkLabel.Text = p.Name;
+			linkLabel.Dock = DockStyle.Top;
+			linkLabel.Height = 34;
+			linkLabel.TextAlign = ContentAlignment.MiddleLeft;
+			LinkLabel linkLabel2 = linkLabel;
+			linkLabel2.LinkClicked += delegate
+			{
+				OpenProfile(p, dlg);
+			};
+			dlg.Controls.Add(note);
+			dlg.Controls.Add(linkLabel2);
+			int length = (int)years.Value;
+			int task = role.SelectedIndex;
+			int bonus = (int)signing.Value;
+			Action action = delegate
+			{
+				note.Text = game.BudgetOpinion(p, length, task, bonus);
+				note.Select(0, 0);
+			};
+			action();
+			ShowDesk(dlg, action);
+		}
+
+		private void OpenCounter(ClubMessage msg)
+		{
+			if (msg == null || !string.IsNullOrEmpty(msg.Resolution))
+			{
+				return;
+			}
+			int seller = Array.IndexOf(Hockey.Clubs, msg.Sender);
+			if (seller < 0)
+			{
+				return;
+			}
+			Player[] ours = (from x in game.Players
+				where x.Team == game.Club && !x.Retired
+				orderby x.Name
+				select x).ToArray();
+			Player[] theirs = (from x in game.Players
+				where x.Team == seller && !x.Retired
+				orderby x.Name
+				select x).ToArray();
+			int num = Array.FindIndex(ours, (Player x) => x.Id == msg.PlayerId);
+			int num2 = Array.FindIndex(theirs, (Player x) => x.Id == msg.OfferedId);
+			if (num < 0 || num2 < 0 || game.Day > msg.Day + 5)
+			{
+				Change(() => game.CounterTrade(msg, null, null, 0));
+				return;
+			}
+			Form form = new Form();
+			form.Text = "Контрпредложение · " + msg.Sender;
+			form.Font = Font;
+			form.ClientSize = new Size(565, 350);
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			Func<Player, string> selector = (Player p) => p.Name + " · " + p.Position + " · " + p.Wage + " млн ₽";
+			ComboBox give = Choice(ours.Select(selector).ToArray());
+			ComboBox get = Choice(theirs.Select(selector).ToArray());
+			LabelAt(form2, "Отдаём", 14, 12, 100, 26);
+			Place(form2, give, 119, 12, 426, 32);
+			give.SelectedIndex = num;
+			LabelAt(form2, "Получаем", 14, 55, 102, 26);
+			Place(form2, get, 119, 55, 426, 32);
+			get.SelectedIndex = num2;
+			ComboBox payer = Choice(new string[2] { "Доплачиваем мы", "Доплачивает соперник" });
+			Place(form2, payer, 14, 100, 245, 32);
+			NumericUpDown amount = Number(0, Math.Max(0, Math.Max(game.Cash[game.Club], game.Cash[seller])));
+			Place(form2, amount, 273, 100, 125, 32);
+			LabelAt(form2, "млн ₽", 408, 101, 110, 28);
+			LinkLabel preview = new LinkLabel();
+			PlaceLinkedText(form2, preview, 14, 144, 530, 48);
+			Action redraw = delegate
+			{
+				SetLinkedText(preview, "Сравнить · " + ours[give.SelectedIndex].Name + "  /  " + theirs[get.SelectedIndex].Name);
+			};
+			give.SelectedIndexChanged += delegate
+			{
+				redraw();
+			};
+			get.SelectedIndexChanged += delegate
+			{
+				redraw();
+			};
+			redraw();
+			Label note = LabelAt(form2, "Можно изменить обе стороны и доплату. До согласования исходное предложение остаётся в силе.", 14, 197, 527, 81);
+			Button send = ActionAt(form2, "Отправить контрпредложение", 14, 292, 330, delegate
+			{
+			});
+			send.Click += delegate
+			{
+				note.Text = Change(() => game.CounterTrade(msg, theirs[get.SelectedIndex], ours[give.SelectedIndex], ((payer.SelectedIndex == 0) ? 1 : (-1)) * (int)amount.Value));
+				if (!string.IsNullOrEmpty(msg.Resolution))
+				{
+					send.Enabled = false;
+				}
+			};
+			ShowDesk(form2, delegate
+			{
+				if (!string.IsNullOrEmpty(msg.Resolution))
+				{
+					note.Text = msg.Resolution;
+					send.Enabled = false;
+				}
+			});
+		}
+
+		private void DisposeNotifications()
+		{
+			notifications.Clear();
+			if (notice != null)
+			{
+				notice.Close();
+			}
+			foreach (Font value in linkFonts.Values)
+			{
+				value.Dispose();
+			}
+			linkFonts.Clear();
+		}
+
+		private void EnqueueAward(int id)
+		{
+			if (!base.IsDisposed && !base.Disposing && base.IsHandleCreated)
+			{
+				notifications.Enqueue(id);
+				if (notice == null)
+				{
+					DisplayAward();
+				}
+			}
+		}
+
+		private void DisplayAward()
+		{
+			if (notice != null || notifications.Count == 0 || base.IsDisposed || base.Disposing)
+			{
+				return;
+			}
+			int num = notifications.Dequeue();
+			string[] array = Career.Awards[num - 1];
+			AwardNotice toast = (notice = new AwardNotice
+			{
+				FormBorderStyle = FormBorderStyle.None,
+				ShowInTaskbar = false,
+				StartPosition = FormStartPosition.Manual,
+				BackColor = Color.FromArgb(14, 46, 68),
+				ClientSize = new Size(408, 113),
+				Font = Font
+			});
+			Image[] array2 = MedalArt.Sheets();
+			Image badge;
+			try
+			{
+				badge = MedalArt.Icon(num, array[3], true, array2);
+			}
+			finally
+			{
+				Image[] array3 = array2;
+				foreach (Image image in array3)
+				{
+					if (image != null)
+					{
+						image.Dispose();
+					}
+				}
+			}
+			PictureBox pictureBox = new PictureBox();
+			pictureBox.Location = new Point(9, 14);
+			pictureBox.Size = new Size(84, 84);
+			pictureBox.Image = badge;
+			pictureBox.SizeMode = PictureBoxSizeMode.Zoom;
+			PictureBox pictureBox2 = pictureBox;
+			Label label = new Label();
+			label.Text = "ДОСТИЖЕНИЕ ПОЛУЧЕНО";
+			label.AutoEllipsis = true;
+			label.ForeColor = Color.Gold;
+			label.Bounds = new Rectangle(101, 12, 298, 23);
+			Label label2 = label;
+			Label label3 = new Label();
+			label3.Text = array[1];
+			label3.ForeColor = Color.White;
+			label3.AutoEllipsis = true;
+			label3.Bounds = new Rectangle(101, 37, 295, 68);
+			Label label4 = label3;
+			toast.Controls.AddRange(new Control[3] { pictureBox2, label2, label4 });
+			Form form = Form.ActiveForm;
+			if (form == null || form.IsDisposed || !form.Visible || form is AwardNotice)
+			{
+				form = this;
+			}
+			Rectangle workingArea = Screen.FromControl(form).WorkingArea;
+			toast.Location = new Point(Math.Max(workingArea.Left, Math.Min(form.Right, workingArea.Right) - toast.Width - 16), Math.Max(workingArea.Top, Math.Min(form.Bottom, workingArea.Bottom) - toast.Height - 18));
+			Timer duration = new Timer
+			{
+				Interval = 3900
+			};
+			duration.Tick += delegate
+			{
+				toast.Close();
+			};
+			toast.Click += delegate
+			{
+				toast.Close();
+			};
+			foreach (Control control in toast.Controls)
+			{
+				control.Click += delegate
+				{
+					toast.Close();
+				};
+			}
+			toast.FormClosed += delegate
+			{
+				duration.Dispose();
+				badge.Dispose();
+				notice = null;
+				if (notifications.Count > 0 && base.IsHandleCreated && !base.Disposing)
+				{
+					BeginInvoke(new Action(DisplayAward));
+				}
+			};
+			toast.Show(this);
+			duration.Start();
+		}
+
+		private void BuildAgenda()
+		{
+			Place(canvas, nextFixture, 17, 78, 419, 41);
+			decisions = ActionAt(canvas, "Дела клуба", 441, 81, 218, delegate
+			{
+				mailCategory.SelectedIndex = 0;
+				pages.SelectedTab = inbox;
+				ClubMessage priority = OrderedDecisions().FirstOrDefault();
+				ListViewItem listViewItem = letters.Items.Cast<ListViewItem>().FirstOrDefault((ListViewItem i) => i.Tag == priority);
+				if (listViewItem != null)
+				{
+					listViewItem.Selected = true;
+					listViewItem.Focused = true;
+					listViewItem.EnsureVisible();
+				}
+			});
+			ActionAt(canvas, "Календарь", 670, 81, 137, delegate
+			{
+				OpenLeague();
+			});
+			ActionAt(canvas, "До ближайшего события", 816, 81, 209, delegate
+			{
+				RunCalendar(this, null);
+			});
+		}
+
+		private IEnumerable<ClubMessage> OrderedDecisions()
+		{
+			return from m in game.Decisions()
+				orderby (!(m.Subject == "Конкуренция за игрока")) ? ((m.Subject == "Предложение обмена") ? 1 : 2) : 0, m.Day
+				select m;
+		}
+
+		private void RefreshAgenda()
+		{
+			advanceDay.Text = (game.PendingFixtures ? "Играть сегодня" : "Следующий день");
+			Fixture fixture = game.NextClubGame();
+			nextFixture.Text = ((fixture == null) ? "Следующий матч клуба пока не назначен" : (game.DateOf(fixture.Day) + "   " + Hockey.Clubs[fixture.Home] + " — " + Hockey.Clubs[fixture.Away]));
+			ClubMessage[] array = OrderedDecisions().ToArray();
+			decisions.Text = ((array.Length == 0) ? "Дела клуба · нет задач" : (array[0].Subject + " (" + array.Length + ")"));
+		}
+
+		private async void ManualDay(IWin32Window owner)
+		{
+			if (busyDesk == null)
+			{
+				await game.AdvanceAsync((Func<string, PeriodGame> create) => ViewOfficial(owner, create));
+				Change(() => "");
+				FinishBusyDesk();
+			}
+		}
+
+		private async void RunCalendar(IWin32Window owner, int? target)
+		{
+			int end = target ?? (Career.August(game.SeasonYear + 1) + 65);
+			if (end <= game.Day)
+			{
+				MessageBox.Show(owner, "Выберите будущую дату этого сезона.", "Календарь");
+				return;
+			}
+			Form f = new Form
+			{
+				Text = (target.HasValue ? ("Автосимуляция до " + game.DateOf(end)) : "До ближайшего события"),
+				ClientSize = new Size(500, 145),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent,
+				FormBorderStyle = FormBorderStyle.FixedDialog,
+				MaximizeBox = false,
+				MinimizeBox = false
+			};
+			try
+			{
+				Timer timer = new Timer
+				{
+					Interval = 15
+				};
+				try
+				{
+					Label status = new Label
+					{
+						Dock = DockStyle.Fill,
+						Padding = new Padding(12),
+						TextAlign = ContentAlignment.MiddleLeft
+					};
+					ProgressBar bar = new ProgressBar
+					{
+						Dock = DockStyle.Top,
+						Minimum = game.Day,
+						Maximum = end,
+						Value = game.Day
+					};
+					Button done = new Button
+					{
+						Dock = DockStyle.Bottom,
+						Height = 36,
+						Text = "Остановить после игрового дня"
+					};
+					string reason = null;
+					int first = game.Day;
+					f.Controls.Add(status);
+					f.Controls.Add(bar);
+					f.Controls.Add(done);
+					Action paint = delegate
+					{
+						bar.Value = game.Day;
+						status.Text = game.DateOf(game.Day) + "   ·   " + Hockey.Clubs[game.Club] + "\r\n" + (reason ?? "Лига играет. Действуют текущие настройки клуба.");
+					};
+					done.Click += delegate
+					{
+						f.Close();
+					};
+					timer.Tick += delegate
+					{
+						if (target.HasValue)
+						{
+							game.AdvanceToward(end);
+						}
+						else
+						{
+							reason = game.AdvanceToEvent();
+						}
+						if (game.Day == end && reason == null)
+						{
+							reason = (game.PendingFixtures ? "Матчи на сегодня ещё не сыграны. Нажмите «Играть сегодня»." : "Выбранная дата достигнута.");
+						}
+						if (reason != null)
+						{
+							timer.Stop();
+							done.Text = "Вернуться в клуб";
+							done.Focus();
+						}
+						else if ((game.Day - first) % 14 == 0)
+						{
+							try
+							{
+								Saves.Write(game, activeSave);
+							}
+							catch (IOException ex)
+							{
+								reason = "Автосохранение не удалось. " + ex.Message;
+							}
+							catch (UnauthorizedAccessException ex2)
+							{
+								reason = "Автосохранение не удалось. " + ex2.Message;
+							}
+							if (reason != null)
+							{
+								timer.Stop();
+								done.Text = "Вернуться в клуб";
+							}
+						}
+						paint();
+					};
+					f.Shown += delegate
+					{
+						paint();
+						timer.Start();
+					};
+					f.FormClosing += delegate
+					{
+						timer.Stop();
+					};
+					await RunBusyDesk(f);
+					if (game.Day != first)
+					{
+						Change(() => "");
+					}
+					FinishBusyDesk();
+				}
+				finally
+				{
+					if (timer != null)
+					{
+						((IDisposable)timer).Dispose();
+					}
+				}
+			}
+			finally
+			{
+				if (f != null)
+				{
+					((IDisposable)f).Dispose();
+				}
+			}
+		}
+
+		private static string FoldName(string s)
+		{
+			return s.ToLowerInvariant().Replace('ё', 'е');
+		}
+
+		private void PlaceLinkedText(Control parent, LinkLabel label, int x, int y, int w, int h)
+		{
+			Panel scroll = new Panel
+			{
+				AutoScroll = true
+			};
+			Place(parent, scroll, x, y, w, h);
+			label.AutoSize = true;
+			label.UseMnemonic = false;
+			label.LinkColor = blue;
+			label.MaximumSize = new Size(w - 20, 0);
+			scroll.Controls.Add(label);
+			scroll.SizeChanged += delegate
+			{
+				label.MaximumSize = new Size(Math.Max(80, scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
+			};
+			label.LinkClicked += delegate(object s, LinkLabelLinkClickedEventArgs e)
+			{
+				OpenEntity(label.FindForm(), e.Link.LinkData);
+			};
+		}
+
+		private void SetLinkedText(LinkLabel label, string value, bool linkEntities = true, ClubMessage message = null)
+		{
+			Player[] array = ((message == null) ? new Player[0] : (from id in new string[2] { message.PlayerId, message.OfferedId }.Where((string id) => !string.IsNullOrEmpty(id)).Distinct()
+				select game.Players.Find((Player x) => x.Id == id) into p
+				where p != null
+				select p).ToArray());
+			Player[] array2 = array;
+			foreach (Player player in array2)
+			{
+				if (!FoldName(value).Contains(FoldName(player.Name)))
+				{
+					value = value + "\r\nУчастник · " + player.Name;
+				}
+			}
+			label.Links.Clear();
+			label.Text = value;
+			if (game == null || !linkEntities)
+			{
+				return;
+			}
+			string text = FoldName(value);
+			List<Tuple<int, int, object>> hits = new List<Tuple<int, int, object>>();
+			Action<string, object> action = delegate(string name, object target)
+			{
+				if (!string.IsNullOrWhiteSpace(name))
+				{
+					string text5 = FoldName(name);
+					int startIndex = 0;
+					while ((startIndex = text.IndexOf(text5, startIndex, StringComparison.Ordinal)) >= 0)
+					{
+						int num8 = startIndex + text5.Length;
+						if ((startIndex == 0 || !char.IsLetterOrDigit(text[startIndex - 1])) && (num8 == text.Length || !char.IsLetterOrDigit(text[num8])))
+						{
+							hits.Add(Tuple.Create(startIndex, text5.Length, target));
+						}
+						startIndex += text5.Length;
+					}
+				}
+			};
+			Player[] array3 = array;
+			foreach (Player player2 in array3)
+			{
+				action(player2.Name, player2);
+			}
+			foreach (StaffCandidate item in game.Graduates.Where((StaffCandidate x) => x.ReadyYear <= game.SeasonYear))
+			{
+				action(item.Name, item);
+			}
+			foreach (Player item2 in game.Players.Concat(game.Farm))
+			{
+				action(item2.Name, item2);
+			}
+			foreach (StaffCandidate item3 in game.PeopleMarket)
+			{
+				action(item3.Name, item3);
+			}
+			foreach (int team in Hockey.Teams)
+			{
+				action(Hockey.Clubs[team], team);
+			}
+			if (message != null)
+			{
+				object[] source = game.Players.Concat(game.Farm).Cast<object>().Concat(game.PeopleMarket.Where((StaffCandidate c) => !c.Name.Contains(" · ")))
+					.ToArray();
+				foreach (IGrouping<string, object> group in from p in source
+					group p by FoldName(((p is Player) ? ((Player)p).Name : ((StaffCandidate)p).Name).Split(' ').Last()))
+				{
+					if (group.Key.Length < 4)
+					{
+						continue;
+					}
+					bool flag = group.Key.EndsWith("ов") || group.Key.EndsWith("ев") || group.Key.EndsWith("ин");
+					if (!text.Contains(group.Key))
+					{
+						continue;
+					}
+					object obj = array.FirstOrDefault((Player p) => group.Contains(p));
+					if (obj == null && group.Count() == 1)
+					{
+						obj = group.First();
+					}
+					if (obj == null)
+					{
+						continue;
+					}
+					action(group.Key, obj);
+					if (flag)
+					{
+						string[] array4 = new string[4] { "а", "у", "ым", "е" };
+						foreach (string text2 in array4)
+						{
+							action(group.Key + text2, obj);
+						}
+					}
+				}
+			}
+			string[] array5 = new string[9] { "Северсталь|Северстали|Северсталью", "Локомотив|Локомотива|Локомотивом|Локомотиву", "Ак Барс|Ак Барса|Ак Барсом|Ак Барсу", "Лада|Лады|Ладой|Ладе", "Сибирь|Сибири|Сибирью", "Салават Юлаев|Салавата Юлаева|Салаватом Юлаевым", "Шанхайские Драконы|Шанхайских Драконов|Шанхайскими Драконами", "Динамо Москва|Динамо Мск", "Динамо Минск|Динамо Мн" };
+			foreach (string text3 in array5)
+			{
+				string[] array6 = text3.Split('|');
+				int num5 = Array.IndexOf(Hockey.Clubs, array6[0]);
+				if (num5 < 0)
+				{
+					continue;
+				}
+				foreach (string item4 in array6.Skip(1))
+				{
+					action(item4, num5);
+				}
+			}
+			foreach (int item5 in Hockey.Teams.Where((int i) => new string[9] { "Спартак", "Авангард", "Адмирал", "Амур", "Барыс", "Металлург", "Трактор", "Нефтехимик", "Автомобилист" }.Contains(Hockey.Clubs[i])))
+			{
+				string[] array7 = new string[4] { "а", "у", "ом", "е" };
+				foreach (string text4 in array7)
+				{
+					action(Hockey.Clubs[item5] + text4, item5);
+				}
+			}
+			int num7 = 0;
+			foreach (Tuple<int, int, object> item6 in from h in hits
+				orderby h.Item1, h.Item2 descending
+				select h)
+			{
+				if (item6.Item1 >= num7)
+				{
+					label.Links.Add(item6.Item1, item6.Item2, item6.Item3);
+					num7 = item6.Item1 + item6.Item2;
+				}
+			}
+		}
+
+		private void OpenEntity(Form owner, object target)
+		{
+			StaffCandidate coach = target as StaffCandidate;
+			if (coach != null)
+			{
+				CoachCard coachCard = CoachCard.Find(coach.Name);
+				if (coachCard != null)
+				{
+					OpenCoachCard(coachCard);
+					return;
+				}
+				Form form = new Form();
+				form.Text = coach.Name;
+				form.Font = Font;
+				form.ClientSize = new Size(500, 245);
+				form.MinimumSize = new Size(410, 240);
+				Form form2 = form;
+				StaffContract staffContract = game.StaffDeals.FirstOrDefault((StaffContract d) => d.Name == coach.Name);
+				TextBox textBox = new TextBox();
+				textBox.Dock = DockStyle.Fill;
+				textBox.ReadOnly = true;
+				textBox.Multiline = true;
+				textBox.BackColor = Color.White;
+				textBox.ScrollBars = ScrollBars.Vertical;
+				TextBox textBox2 = textBox;
+				form2.Padding = new Padding(12);
+				form2.Controls.Add(textBox2);
+				if (coach.FromId != null)
+				{
+					Button button = new Button();
+					button.Dock = DockStyle.Bottom;
+					button.Height = 38;
+					button.Text = "Статистика игровой карьеры";
+					Button button2 = button;
+					button2.Click += delegate
+					{
+						OpenPlayerHistory(game.FindPro(coach.FromId));
+					};
+					form2.Controls.Add(button2);
+				}
+				textBox2.Text = coach.Name + "\r\n" + StaffCandidate.Roles[coach.Role] + " • " + game.Grade(coach) + "/100\r\n" + ((staffContract != null) ? (Hockey.Clubs[staffContract.Club] + " до " + game.DateOf(staffContract.Until)) : ((coach.ReadyYear > game.SeasonYear) ? ("Стажировка до " + coach.ReadyYear) : "Рынок штаба")) + "\r\n\r\n" + Career.SpecialtyNote41(coach) + "\r\n" + game.Evaluation(coach);
+				ShowDesk(form2);
+			}
+			else
+			{
+				Player player = target as Player;
+				if (player != null)
+				{
+					OpenProfile(player, owner);
+				}
+				else if (target is int && (int)target >= 0)
+				{
+					OpenClub((int)target, owner);
+				}
+			}
+		}
+
+		private void OpenClub(int clubId, Form owner)
+		{
+			Form f = new Form
+			{
+				Text = Hockey.Clubs[clubId] + " · клуб",
+				ClientSize = new Size(680, 460),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			SortableTable rosterList = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(rosterList);
+			rosterList.Columns.Add("Хоккеист", 215);
+			rosterList.Columns.Add("Амплуа", 130);
+			rosterList.Columns.Add("Уровень", 80);
+			rosterList.Columns.Add("Оклад, млн ₽", 115);
+			AddPlayerColumns41(rosterList, 2);
+			TrackTable41(rosterList, "club");
+			Button button = new Button();
+			button.Text = "Карточка выбранного игрока";
+			button.Dock = DockStyle.Bottom;
+			button.Height = 34;
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				OpenProfile(SelectedFrom(rosterList), f);
+			};
+			f.Controls.Add(button2);
+			Label header = new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 78,
+				Padding = new Padding(8)
+			};
+			Action action = delegate
+			{
+				Player player = SelectedFrom(rosterList);
+				rosterList.BeginUpdate();
+				rosterList.Items.Clear();
+				foreach (Player item in from p in game.Players
+					where p.Team == clubId
+					orderby p.Overall descending
+					select p)
+				{
+					ListViewItem listViewItem = new ListViewItem(new string[4]
+					{
+						item.Name,
+						PositionLabel(item),
+						item.Overall.ToString(),
+						item.Wage.ToString()
+					})
+					{
+						Tag = item
+					};
+					AddPlayerInfo41(listViewItem, item);
+					rosterList.Items.Add(listViewItem);
+					listViewItem.Selected = item == player;
+				}
+				rosterList.EndUpdate();
+				TableRow[] source = game.Standings();
+				TableRow tableRow = source.Single((TableRow r) => r.Club == clubId);
+				header.Text = Hockey.Clubs[clubId] + "   ·   " + game.HeadName(clubId) + "   ·   " + Hockey.Styles[game.SystemFor(clubId)] + "\r\nМатчи " + tableRow.Played + "   ·   очки " + tableRow.Points + "   ·   шайбы " + tableRow.For + "–" + tableRow.Against + "\r\nПлатёжная ведомость " + game.Payroll(clubId) + " млн ₽   ·   под потолком " + (game.SalaryCap - game.Payroll(clubId)) + " млн ₽";
+			};
+			action();
+			f.Controls.Add(rosterList);
+			f.Controls.Add(header);
+			ShowDesk(f, action);
+		}
+
+		private void InitNavigation(TabControl tabs, Panel bar)
+		{
+			pages = tabs;
+			back = ActionAt(bar, "←", 6, 18, 38, delegate
+			{
+				Navigate(-1);
+			});
+			forward = ActionAt(bar, "→", 47, 18, 38, delegate
+			{
+				Navigate(1);
+			});
+			back.AccessibleName = "Назад";
+			forward.AccessibleName = "Вперёд";
+			pages.SelectedIndexChanged += delegate
+			{
+				RecordVisit();
+			};
+			RecordVisit();
+			Application.AddMessageFilter(this);
+		}
+
+		private void RecordVisit()
+		{
+			if (!jumping && pages.SelectedTab != null && (visit < 0 || visits[visit] != pages.SelectedTab))
+			{
+				visits.RemoveRange(visit + 1, visits.Count - visit - 1);
+				visits.Add(pages.SelectedTab);
+				visit++;
+			}
+			back.Enabled = visit > 0;
+			forward.Enabled = visit >= 0 && visit + 1 < visits.Count;
+		}
+
+		private void ResetVisits()
+		{
+			if (pages != null)
+			{
+				visits.Clear();
+				visit = -1;
+				RecordVisit();
+			}
+		}
+
+		private void Navigate(int move)
+		{
+			int num = visit + move;
+			if (num >= 0 && num < visits.Count)
+			{
+				jumping = true;
+				try
+				{
+					visit = num;
+					pages.SelectedTab = visits[visit];
+				}
+				finally
+				{
+					jumping = false;
+				}
+				RecordVisit();
+			}
+		}
+
+		public bool PreFilterMessage(ref Message msg)
+		{
+			if (busyDesk != null || Form.ActiveForm != this || pages == null)
+			{
+				return false;
+			}
+			if (msg.Msg == 523 || msg.Msg == 524)
+			{
+				int num = (int)((msg.WParam.ToInt64() >> 16) & 0xFFFF);
+				if (num == 1 || num == 2)
+				{
+					if (msg.Msg == 524)
+					{
+						Navigate((num != 1) ? 1 : (-1));
+					}
+					return true;
+				}
+			}
+			if (msg.Msg == 793)
+			{
+				int num2 = (int)((msg.LParam.ToInt64() >> 16) & 0xFFF);
+				if (num2 == 1 || num2 == 2)
+				{
+					Navigate((num2 != 1) ? 1 : (-1));
+					return true;
+				}
+			}
+			return false;
+		}
+
+		protected override void WndProc(ref Message msg)
+		{
+			if (busyDesk == null && msg.Msg == 793 && pages != null && Form.ActiveForm == this)
+			{
+				int num = (int)((msg.LParam.ToInt64() >> 16) & 0xFFF);
+				if (num == 1 || num == 2)
+				{
+					Navigate((num != 1) ? 1 : (-1));
+					msg.Result = new IntPtr(1);
+					return;
+				}
+			}
+			base.WndProc(ref msg);
+		}
+
+		protected override bool ProcessCmdKey(ref Message msg, Keys keys)
+		{
+			if (busyDesk != null)
+			{
+				return base.ProcessCmdKey(ref msg, keys);
+			}
+			switch (keys)
+			{
+			case Keys.BrowserBack:
+			case Keys.Left | Keys.Alt:
+				Navigate(-1);
+				return true;
+			case Keys.BrowserForward:
+			case Keys.Right | Keys.Alt:
+				Navigate(1);
+				return true;
+			case Keys.Escape:
+				if (pages != null)
+				{
+					OpenCareerMenu();
+					return true;
+				}
+				break;
+			}
+			Control control = Control.FromHandle(msg.HWnd);
+			if (pages != null && !(control is TextBoxBase) && !(control is NumericUpDown) && (control == null || !(control.Parent is NumericUpDown)))
+			{
+				int num = (int)((keys >= Keys.D0 && keys <= Keys.D9) ? (keys - 48) : ((keys >= Keys.NumPad0 && keys <= Keys.NumPad9) ? (keys - 96) : (Keys.Modifiers | Keys.KeyCode)));
+				if (num >= 0)
+				{
+					int num2 = (num + 9) % 10;
+					if (num2 < pages.TabCount)
+					{
+						pages.SelectedIndex = num2;
+						return true;
+					}
+				}
+			}
+			return base.ProcessCmdKey(ref msg, keys);
+		}
+
+		private void ApproachPlayer(Player p)
+		{
+			if (p == null || p.Team == game.Club)
+			{
+				return;
+			}
+			ResetMarket();
+			pages.SelectedTab = pages.TabPages[1];
+			foreach (ListViewItem item in players.Items)
+			{
+				item.Selected = item.Tag as Player == p;
+			}
+			if (players.SelectedItems.Count > 0)
+			{
+				players.SelectedItems[0].EnsureVisible();
+			}
+			Defaults();
+			Details();
+			wage.Focus();
+		}
+
+		private void OpenScoutMarket()
+		{
+			Form form = new Form();
+			form.Text = "Свободные скауты";
+			form.ClientSize = new Size(700, 340);
+			form.Font = Font;
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			SortableTable list = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(list);
+			list.Columns.Add("Скаут", 225);
+			list.Columns.Add("Дни", 70);
+			list.Columns.Add("Интервал оценки", 145);
+			list.Columns.Add("За 30 дней, млн ₽", 165);
+			Button sign = new Button
+			{
+				Dock = DockStyle.Bottom,
+				Height = 38,
+				Text = "Нанять на 30 дней"
+			};
+			Label note = new Label
+			{
+				Dock = DockStyle.Bottom,
+				Height = 36,
+				Padding = new Padding(5)
+			};
+			Action fill = delegate
+			{
+				list.Items.Clear();
+				foreach (ScoutProfile item in ScoutProfile.Market.Where((ScoutProfile x) => game.EmployedThrough(x) <= game.Day))
+				{
+					list.Items.Add(new ListViewItem(new string[4]
+					{
+						item.Name,
+						item.Days.ToString(),
+						item.Span.ToString(),
+						item.Price.ToString()
+					})
+					{
+						Tag = item
+					});
+				}
+				if (list.Items.Count > 0)
+				{
+					list.Items[0].Selected = true;
+				}
+				else
+				{
+					note.Text = "Все доступные скауты работают в клубе.";
+				}
+				sign.Enabled = list.SelectedItems.Count > 0 && game.Cash[game.Club] >= ((ScoutProfile)list.SelectedItems[0].Tag).Price;
+			};
+			list.SelectedIndexChanged += delegate
+			{
+				sign.Enabled = list.SelectedItems.Count > 0 && game.Cash[game.Club] >= ((ScoutProfile)list.SelectedItems[0].Tag).Price;
+			};
+			sign.Click += delegate
+			{
+				if (list.SelectedItems.Count != 0)
+				{
+					ScoutProfile x = (ScoutProfile)list.SelectedItems[0].Tag;
+					note.Text = Change(() => game.Hire(x));
+					specialists.SelectedItem = x;
+					fill();
+				}
+			};
+			form2.Controls.Add(list);
+			form2.Controls.Add(note);
+			form2.Controls.Add(sign);
+			fill();
+			form2.Shown += delegate
+			{
+				if (list.Items.Count > 0 && list.SelectedItems.Count == 0)
+				{
+					list.Items[0].Selected = true;
+				}
+			};
+			ShowDesk(form2, fill);
+		}
+
+		private void RefreshEmployed()
+		{
+			ScoutProfile currentScout = CurrentScout;
+			ScoutProfile[] array = ScoutProfile.Market.Where((ScoutProfile x) => game.EmployedThrough(x) > game.Day).ToArray();
+			specialists.Items.Clear();
+			specialists.Items.AddRange(array);
+			specialists.SelectedItem = (array.Contains(currentScout) ? currentScout : (from x in array
+				orderby game.Working(x) != null, x.Span
+				select x).FirstOrDefault());
+		}
+
+		private static string MatchForecast(PeriodGame m)
+		{
+			MatchOdds matchOdds = CloseGames.Forecast(m.Rates[0], m.Rates[1], m.TiedPace);
+			return string.Format("Прогноз за 60 минут    П1 {0:P0}    Х {1:P0}    П2 {2:P0}    ·    Ожидаемые шайбы {3:F2} — {4:F2}", matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin, matchOdds.HomeGoals, matchOdds.AwayGoals);
+		}
+
+		private static string MatchFigures(PeriodGame m)
+		{
+			IEnumerable<string> values = Enumerable.Range(0, 2).Select(delegate(int side)
+			{
+				MatchPlayer[] source = m.Squad.Where((MatchPlayer p) => p.Side == side).ToArray();
+				return Hockey.Clubs[m.TeamAt(side)] + "   ·   броски " + source.Sum((MatchPlayer p) => p.Shots) + "   ·   удаления " + m.Penalties[side] + "   ·   голы в большинстве " + m.PowerGoals[side] + "   ·   " + string.Join(", ", from p in source
+					where p.Goalie && p.Played
+					select p.Name + " · " + PositionStats.KeeperLine(new MatchPlayer[1] { p }));
+			});
+			return string.Join("\r\n", values);
+		}
+
+		private string MatchLineup(PeriodGame m)
+		{
+			IEnumerable<string> values = Enumerable.Range(0, 2).Select(delegate(int side)
+			{
+				IEnumerable<string> values2 = m.Squad.Where((MatchPlayer p) => p.Side == side).Select(delegate(MatchPlayer sk)
+				{
+					Player player = game.Players.Find((Player x) => x.Id == sk.Id);
+					string text2 = ((!sk.Goalie) ? (sk.Defender ? ("Пара " + (1 + sk.Order / 2)) : ("Тройка " + (1 + sk.Order / 3))) : (sk.Played ? "Стартовый вратарь" : "Запасной вратарь"));
+					return text2 + "   ·   №" + sk.Jersey + " " + sk.Name + (game.IsForeign(player) ? " · легионер" : "") + string.Format("   ·   усталость {0:F0}/100   ·   {1}", player.Fatigue, Career.FormNames[player.FormTier()]);
+				});
+				MatchPlayer[] array = m.Squad.Where((MatchPlayer sk) => sk.Side == side && game.IsForeign(game.Players.Find((Player p) => p.Id == sk.Id))).ToArray();
+				string text = (ForeignQuota.Applies(m.TeamAt(side)) ? ("Легионеры " + array.Length + " из " + 5 + "  ·  Вратари " + array.Count((MatchPlayer sk) => sk.Goalie) + " из 1") : "Российский лимит не действует");
+				return Hockey.Clubs[m.TeamAt(side)] + "   ·   " + Hockey.Styles[m.Systems[side]] + "\r\n" + text + "\r\n" + string.Join("\r\n", values2);
+			});
+			return string.Join("\r\n\r\n", values);
+		}
+
+		private Size MatchWindowSize()
+		{
+			Rectangle workingArea = Screen.FromControl(this).WorkingArea;
+			return new Size(Math.Max(720, Math.Min(1400, workingArea.Width - 64)), Math.Max(480, Math.Min(1120, workingArea.Height - 78)));
+		}
+
+		private async Task<PeriodGame> ViewOfficial(IWin32Window owner, Func<string, PeriodGame> lineup)
+		{
+			PeriodGame match = lineup(game.NextStartingGoalie);
+			Form f = new Form
+			{
+				Text = Career.StageName(match.Stage) + " · " + game.DateOf(game.Day) + " · При закрытии матч будет доигран автоматически",
+				ClientSize = MatchWindowSize(),
+				MinimumSize = new Size(675, 460),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			try
+			{
+				Timer timer = new Timer
+				{
+					Interval = 200
+				};
+				try
+				{
+					Label heading = new Label
+					{
+						Dock = DockStyle.Top,
+						AutoEllipsis = true,
+						Height = 63,
+						Padding = new Padding(8, 4, 0, 0)
+					};
+					Label stats = new Label
+					{
+						Dock = DockStyle.Top,
+						AutoEllipsis = true,
+						Height = 61,
+						Padding = new Padding(8, 2, 0, 0)
+					};
+					SplitContainer panel = new SplitContainer
+					{
+						Dock = DockStyle.Fill,
+						Size = new Size(1080, 360),
+						SplitterDistance = 380
+					};
+					MatchReportBox body = new MatchReportBox();
+					MatchIceView ice = new MatchIceView(game)
+					{
+						Dock = DockStyle.Fill
+					};
+					panel.Panel1.Controls.Add(body);
+					panel.Panel2.Controls.Add(ice);
+					FlowLayoutPanel actions = new FlowLayoutPanel
+					{
+						Dock = DockStyle.Bottom,
+						Height = 60,
+						AutoScroll = true
+					};
+					Player[] keepers = game.Players.Where((Player p) => p.Team == game.Club && p.Position == "Вратарь" && p.ReturnDay <= game.Day).ToArray();
+					ComboBox choose = Choice(new string[1] { "Вратарь · выбор тренера" }.Concat(keepers.Select((Player p) => p.Name + (game.IsForeign(p) ? " · Л" : ""))).ToArray());
+					choose.Width = 176;
+					choose.SelectedIndex = Array.FindIndex(keepers, (Player p) => p.Id == game.NextStartingGoalie) + 1;
+					Button period = new Button
+					{
+						Text = "Смотреть период",
+						AutoSize = true
+					};
+					Button quick = new Button
+					{
+						Text = "Быстрый результат",
+						AutoSize = true
+					};
+					ComboBox shotView = Choice(new string[4] { "События", "Голы и моменты", "Броски по зонам", "Действия игроков" });
+					shotView.Width = 193;
+					shotView.DropDownWidth = 230;
+					ComboBox speed = Choice(MatchSpeeds);
+					speed.Width = 78;
+					speed.SelectedIndex = 2;
+					speed.SelectedIndexChanged += delegate
+					{
+						timer.Interval = MatchIntervals[speed.SelectedIndex];
+					};
+					actions.Controls.AddRange(new Control[5] { choose, period, quick, shotView, speed });
+					f.Controls.Add(panel);
+					f.Controls.Add(stats);
+					f.Controls.Add(heading);
+					f.Controls.Add(actions);
+					string forecast = MatchForecast(match);
+					Action render = delegate
+					{
+						bool flag = match.Period >= 3;
+						heading.Text = Hockey.Clubs[match.Home] + "   " + match.Score[0] + " : " + match.Score[1] + "   " + Hockey.Clubs[match.Visitors] + "     ·     " + (flag ? match.Outcome() : MatchPlayer.Clock(match.ClockSeconds)) + "\r\n" + forecast;
+						stats.Text = MatchFigures(match);
+						ice.ShowShift(match);
+						body.Display((shotView.SelectedIndex == 3) ? string.Join("\r\n", match.ActionSummary()) : ((shotView.SelectedIndex == 1) ? string.Join("\r\n", match.Moments()) : ((shotView.SelectedIndex == 2) ? string.Join("\r\n", match.ShotDetails()) : ((match.ClockSeconds == 0) ? MatchLineup(match) : string.Join("\r\n", match.Events)))), !flag && match.ClockSeconds > 0);
+						choose.Enabled = match.ClockSeconds == 0 && !timer.Enabled;
+						period.Enabled = !flag;
+						period.Text = (timer.Enabled ? "Пауза" : (match.PlayingOvertime ? "Смотреть овертайм" : "Смотреть период"));
+						quick.Text = (flag ? "В клуб" : "Быстрый результат");
+					};
+					actions.Controls.Add(RinkButton(f, delegate
+					{
+						timer.Stop();
+						render();
+						return match;
+					}));
+					shotView.SelectedIndexChanged += delegate
+					{
+						render();
+					};
+					choose.SelectedIndexChanged += delegate
+					{
+						match = lineup((choose.SelectedIndex == 0) ? null : keepers[choose.SelectedIndex - 1].Id);
+						forecast = MatchForecast(match);
+						render();
+					};
+					Broadcast broadcast = new Broadcast(f, game, () => match, timer, speed, actions, render);
+					timer.Tick += delegate
+					{
+						int period2 = match.Period;
+						broadcast.Before(match);
+						match.Step(5, true);
+						if (match.Period != period2)
+						{
+							timer.Stop();
+						}
+						broadcast.After(match);
+						render();
+					};
+					period.Click += delegate
+					{
+						if (timer.Enabled)
+						{
+							timer.Stop();
+						}
+						else
+						{
+							timer.Start();
+						}
+						render();
+					};
+					quick.Click += delegate
+					{
+						timer.Stop();
+						if (match.Period >= 3)
+						{
+							f.Close();
+						}
+						else
+						{
+							while (match.NextPeriod())
+							{
+							}
+							shotView.SelectedIndex = 1;
+							render();
+						}
+					};
+					f.FormClosing += delegate
+					{
+						timer.Stop();
+						while (match.Period < 3 && match.NextPeriod())
+						{
+						}
+					};
+					render();
+					MatchPageSettings(f, actions, ice, panel, "official", timer, render);
+					await RunBusyDesk(f);
+				}
+				finally
+				{
+					if (timer != null)
+					{
+						((IDisposable)timer).Dispose();
+					}
+				}
+			}
+			finally
+			{
+				if (f != null)
+				{
+					((IDisposable)f).Dispose();
+				}
+			}
+			return match;
+		}
+
+		private string TabKey(TabPage tab)
+		{
+			return "office-" + pages.TabPages.IndexOf(tab);
+		}
+
+		private ToolPosition Setting(string page, int slot)
+		{
+			return game.PageTools.FirstOrDefault((ToolPosition x) => x.Page == page && x.Slot == slot);
+		}
+
+		private Button[] PageButtons(TabPage tab)
+		{
+			return (from b in tab.Controls.OfType<Button>()
+				where b != decline && b != counter
+				select b).ToArray();
+		}
+
+		private void ApplyOfficeTools()
+		{
+			if (pages == null || game == null)
+			{
+				return;
+			}
+			foreach (TabPage tabPage in pages.TabPages)
+			{
+				Button[] array = PageButtons(tabPage);
+				for (int i = 0; i < array.Length; i++)
+				{
+					Button button = array[i];
+					ToolPosition toolPosition = Setting(TabKey(tabPage), i);
+					if (toolPosition != null && toolPosition.Hidden)
+					{
+						button.Visible = false;
+						hiddenPageButtons.Add(button);
+					}
+					else if (hiddenPageButtons.Remove(button))
+					{
+						button.Visible = true;
+					}
+				}
+			}
+		}
+
+		private Rectangle UserBounds(Control c, Rectangle bounds)
+		{
+			TabPage tabPage = c.Parent as TabPage;
+			Button button = c as Button;
+			if (tabPage == null || button == null || game == null || game.PageTools.Count == 0)
+			{
+				return bounds;
+			}
+			ToolPosition toolPosition = Setting(TabKey(tabPage), Array.IndexOf(PageButtons(tabPage), button));
+			if (toolPosition != null)
+			{
+				bounds.Offset(toolPosition.X, toolPosition.Y);
+			}
+			return bounds;
+		}
+
+		private void ConfigurePage(Form owner, string key, Button[] buttons, Action apply, bool match)
+		{
+			if (!match && FocusDesk("Настройки страницы"))
+			{
+				return;
+			}
+			if (match)
+			{
+				Form form = owner.OwnedForms.FirstOrDefault((Form x) => x.Text == "Настройки страницы");
+				if (form != null)
+				{
+					form.Activate();
+					return;
+				}
+			}
+			Form f = new Form
+			{
+				Text = "Настройки страницы",
+				StartPosition = FormStartPosition.CenterParent,
+				Font = Font,
+				ClientSize = new Size(610, 380)
+			};
+			ListBox list = new ListBox
+			{
+				Dock = DockStyle.Fill
+			};
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Bottom;
+			flowLayoutPanel.Height = 88;
+			flowLayoutPanel.AutoScroll = true;
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			FlowLayoutPanel flowLayoutPanel3 = new FlowLayoutPanel();
+			flowLayoutPanel3.Dock = DockStyle.Top;
+			flowLayoutPanel3.Height = 90;
+			flowLayoutPanel3.Visible = match;
+			flowLayoutPanel3.AutoScroll = true;
+			FlowLayoutPanel flowLayoutPanel4 = flowLayoutPanel3;
+			f.Controls.Add(list);
+			f.Controls.Add(flowLayoutPanel2);
+			f.Controls.Add(flowLayoutPanel4);
+			Func<int, int> order = delegate(int i)
+			{
+				ToolPosition toolPosition = Setting(key, i);
+				return (toolPosition != null) ? toolPosition.Order : i;
+			};
+			int[] slots = null;
+			Action<int> refresh = delegate(int keep)
+			{
+				slots = Enumerable.Range(0, buttons.Length).OrderBy(order).ToArray();
+				list.Items.Clear();
+				int[] array = slots;
+				foreach (int num in array)
+				{
+					ToolPosition toolPosition = Setting(key, num);
+					list.Items.Add(((toolPosition != null && toolPosition.Hidden) ? "Скрыта · " : "") + ((!string.IsNullOrEmpty(buttons[num].AccessibleName)) ? buttons[num].AccessibleName : buttons[num].Text));
+				}
+				if (slots.Length > 0)
+				{
+					list.SelectedIndex = Math.Max(0, Array.IndexOf(slots, keep));
+				}
+			};
+			Func<int, ToolPosition> edit = delegate(int i)
+			{
+				ToolPosition toolPosition = Setting(key, i);
+				if (toolPosition == null)
+				{
+					toolPosition = new ToolPosition
+					{
+						Page = key,
+						Slot = i,
+						Order = i
+					};
+					game.PageTools.Add(toolPosition);
+				}
+				return toolPosition;
+			};
+			Action<string, FlowLayoutPanel, Action> action = delegate(string caption, FlowLayoutPanel bar, Action act)
+			{
+				Button button = new Button
+				{
+					Text = caption,
+					AutoSize = true
+				};
+				bar.Controls.Add(button);
+				button.Click += delegate
+				{
+					act();
+				};
+			};
+			Action<int, int> move = delegate(int dx, int dy)
+			{
+				if (list.SelectedIndex >= 0)
+				{
+					int num = slots[list.SelectedIndex];
+					ToolPosition toolPosition = edit(num);
+					if (match)
+					{
+						int num2 = list.SelectedIndex + dx + dy;
+						if (num2 < 0 || num2 >= slots.Length)
+						{
+							return;
+						}
+						int order2 = toolPosition.Order;
+						ToolPosition toolPosition2 = edit(slots[num2]);
+						toolPosition.Order = toolPosition2.Order;
+						toolPosition2.Order = order2;
+					}
+					else
+					{
+						Button b = buttons[num];
+						Rectangle value;
+						if (!designBounds.TryGetValue(b, out value))
+						{
+							return;
+						}
+						Rectangle proposed = value;
+						proposed.Offset(Math.Max(-value.X, Math.Min(992 - value.Right, toolPosition.X + dx * 16)), Math.Max(-value.Y, Math.Min(540 - value.Bottom, toolPosition.Y + dy * 12)));
+						if (designBounds.Any((KeyValuePair<Control, Rectangle> pair) => pair.Key.Parent == b.Parent && pair.Key != b && UserBounds(pair.Key, pair.Value).IntersectsWith(proposed)))
+						{
+							f.Text = "Настройки страницы";
+							list.Items[list.SelectedIndex] = b.Text + "   •   место занято";
+							return;
+						}
+						toolPosition.X = proposed.X - value.X;
+						toolPosition.Y = proposed.Y - value.Y;
+					}
+					apply();
+					refresh(num);
+				}
+			};
+			if (!match && PageTables41(key).Any())
+			{
+				flowLayoutPanel4.Visible = true;
+				flowLayoutPanel4.AutoSize = true;
+				flowLayoutPanel4.Height = 40;
+				action("Сбросить ширину столбцов", flowLayoutPanel4, () => ResetTables41(key));
+			}
+			action("←", flowLayoutPanel2, delegate
+			{
+				move(-1, 0);
+			});
+			action("→", flowLayoutPanel2, delegate
+			{
+				move(1, 0);
+			});
+			if (!match)
+			{
+				action("↑", flowLayoutPanel2, delegate
+				{
+					move(0, -1);
+				});
+				action("↓", flowLayoutPanel2, delegate
+				{
+					move(0, 1);
+				});
+			}
+			action("Скрыть / показать", flowLayoutPanel2, delegate
+			{
+				if (list.SelectedIndex >= 0)
+				{
+					int num = slots[list.SelectedIndex];
+					ToolPosition toolPosition = edit(num);
+					toolPosition.Hidden = !toolPosition.Hidden;
+					apply();
+					refresh(num);
+				}
+			});
+			if (match)
+			{
+				action("Карточки ↑", flowLayoutPanel4, delegate
+				{
+					game.CardsPercent = Math.Min(80, game.CardsPercent + 5);
+					apply();
+				});
+				action("Карточки ↓", flowLayoutPanel4, delegate
+				{
+					game.CardsPercent = Math.Max(20, game.CardsPercent - 5);
+					apply();
+				});
+				action("Лёд шире →", flowLayoutPanel4, delegate
+				{
+					game.IceWidthPercent = Math.Min(85, game.IceWidthPercent + 5);
+					apply();
+				});
+				action("Лёд уже ←", flowLayoutPanel4, delegate
+				{
+					game.IceWidthPercent = Math.Max(25, game.IceWidthPercent - 5);
+					apply();
+				});
+				action("Поменять блоки местами", flowLayoutPanel4, delegate
+				{
+					game.BoardFirst = !game.BoardFirst;
+					apply();
+				});
+				action("Скрыть / показать карточки", flowLayoutPanel4, delegate
+				{
+					game.HideIceCards = !game.HideIceCards;
+					if (game.HideIceCards)
+					{
+						game.HideTacticalBoard = false;
+					}
+					apply();
+				});
+				action("Скрыть / показать доску", flowLayoutPanel4, delegate
+				{
+					game.HideTacticalBoard = !game.HideTacticalBoard;
+					if (game.HideTacticalBoard)
+					{
+						game.HideIceCards = false;
+					}
+					apply();
+				});
+			}
+			action("Сбросить", flowLayoutPanel2, delegate
+			{
+				game.PageTools.RemoveAll((ToolPosition x) => x.Page == key);
+				if (match)
+				{
+					game.CardsPercent = 48;
+					game.IceWidthPercent = 60;
+					game.BoardFirst = (game.HideIceCards = (game.HideTacticalBoard = false));
+				}
+				apply();
+				refresh(0);
+			});
+			action("Готово", flowLayoutPanel2, delegate
+			{
+				f.Close();
+			});
+			refresh(0);
+			f.FormClosed += delegate
+			{
+				if (busyDesk == null && !closingDesks && !base.IsDisposed && (!match || key == "test"))
+				{
+					Change(() => "");
+				}
+			};
+			if (match)
+			{
+				f.Show(owner);
+			}
+			else
+			{
+				ShowDesk(f);
+			}
+		}
+
+		private void MatchPageSettings(Form f, FlowLayoutPanel actions, MatchIceView ice, SplitContainer split, string key, Timer timer, Action paint)
+		{
+			Control[] originals = actions.Controls.Cast<Control>().ToArray();
+			Font gameFont = null;
+			EventHandler scale = delegate
+			{
+				Font font = gameFont;
+				gameFont = new Font("Segoe UI", 10f * (new float[4] { 0.85f, 1f, 1.25f, 1.5f })[Math.Max(0, zoom.SelectedIndex)]);
+				ice.Font = gameFont;
+				ice.AutoScrollPosition = Point.Empty;
+				ice.Arrange();
+				if (font != null)
+				{
+					font.Dispose();
+				}
+			};
+			zoom.SelectedIndexChanged += scale;
+			scale(null, EventArgs.Empty);
+			f.Disposed += delegate
+			{
+				zoom.SelectedIndexChanged -= scale;
+				if (gameFont != null)
+				{
+					gameFont.Dispose();
+				}
+			};
+			Button[] buttons = (from b in originals.OfType<Button>()
+				where b.Visible || (b.Text != "Сыграть ещё раз" && b.Text != "До конца матча") || key == "test"
+				select b).ToArray();
+			Action apply = delegate
+			{
+				var array = (from x in buttons.Select((Button b, int i) => new
+					{
+						Button = b,
+						Pos = Setting(key, i),
+						Index = i
+					})
+					orderby (x.Pos != null) ? x.Pos.Order : x.Index
+					select x).ToArray();
+				Control[] array2 = originals.ToArray();
+				int num = 0;
+				for (int num2 = 0; num2 < array2.Length; num2++)
+				{
+					if (buttons.Contains(array2[num2]))
+					{
+						array2[num2] = array[num++].Button;
+					}
+				}
+				for (int num3 = 0; num3 < array2.Length; num3++)
+				{
+					actions.Controls.SetChildIndex(array2[num3], num3);
+				}
+				var array3 = array;
+				foreach (var anon in array3)
+				{
+					anon.Button.Visible = anon.Pos == null || !anon.Pos.Hidden;
+				}
+				if (split.ClientSize.Width > 120)
+				{
+					int width = split.ClientSize.Width;
+					int num5 = Math.Min(330, width / 2);
+					int val = Math.Min(175, width / 4);
+					split.SplitterDistance = Math.Max(val, Math.Min(width - num5 - split.SplitterWidth, width * (100 - Math.Max(25, Math.Min(85, game.IceWidthPercent))) / 100));
+				}
+				ice.AutoScrollPosition = Point.Empty;
+				ice.Arrange();
+			};
+			Button button = new Button();
+			button.Text = "Настройки страницы";
+			button.AutoSize = true;
+			Button button2 = button;
+			actions.Controls.Add(button2);
+			Action open = delegate
+			{
+				timer.Stop();
+				paint();
+				ConfigurePage(f, key, buttons, apply, true);
+			};
+			button2.Click += delegate
+			{
+				open();
+			};
+			f.KeyPreview = true;
+			f.KeyDown += delegate(object s, KeyEventArgs e)
+			{
+				if (e.KeyCode == Keys.Escape)
+				{
+					e.SuppressKeyPress = true;
+					open();
+				}
+			};
+			split.SplitterMoving += delegate(object s, SplitterCancelEventArgs e)
+			{
+				if (split.Width > 400)
+				{
+					e.SplitX = Math.Max(Math.Min(175, split.Width / 4), Math.Min(e.SplitX, split.Width - Math.Min(330, split.Width / 2) - split.SplitterWidth));
+				}
+			};
+			split.SplitterMoved += delegate
+			{
+				if (split.Capture && split.Width > 0)
+				{
+					game.IceWidthPercent = Math.Max(25, Math.Min(85, 100 - 100 * split.SplitterDistance / split.Width));
+				}
+			};
+			f.Shown += delegate
+			{
+				apply();
+			};
+			f.ResizeEnd += delegate
+			{
+				apply();
+			};
+			f.SizeChanged += delegate
+			{
+				if (f.Visible && f.WindowState != FormWindowState.Minimized)
+				{
+					ice.Arrange();
+				}
+			};
+		}
+
+		private void ChooseTraining(Player p, int index)
+		{
+			if (p.Team == game.Club && p.TrainingFocus != index)
+			{
+				int trainingFocus = p.TrainingFocus;
+				p.TrainingFocus = index;
+				try
+				{
+					Saves.Write(game, activeSave);
+				}
+				catch (Exception ex)
+				{
+					p.TrainingFocus = trainingFocus;
+					MessageBox.Show(this, ex.Message, "Не удалось изменить тренировку");
+				}
+				RefreshDesks();
+			}
+		}
+
+		private void OpenPlayerHistory(Player p)
+		{
+			if (p == null)
+			{
+				return;
+			}
+			Form form = new Form();
+			form.Text = p.Name + " · история и статистика";
+			form.ClientSize = new Size(910, 480);
+			form.MinimumSize = new Size(600, 360);
+			form.StartPosition = FormStartPosition.CenterParent;
+			form.Font = Font;
+			Form form2 = form;
+			SortableTable table = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(table);
+			bool flag = p.Position == "Вратарь";
+			string[] array = new string[5] { "Сезон", "Клуб", "Лига", "Этап", "И" }.Concat(flag ? new string[6] { "Бр", "ОБ", "ПШ", "%ОБ", "КН", "Время" } : new string[5] { "Г", "П", "О", "Бр", "Штр" }).ToArray();
+			for (int i = 0; i < array.Length; i++)
+			{
+				ListView.ColumnHeaderCollection columns = table.Columns;
+				string text = array[i];
+				int width;
+				switch (i)
+				{
+				default:
+					width = 65;
+					break;
+				case 2:
+				case 3:
+					width = 90;
+					break;
+				case 1:
+					width = 148;
+					break;
+				case 0:
+					width = 94;
+					break;
+				}
+				columns.Add(text, width);
+			}
+			TextBox note = new TextBox
+			{
+				Multiline = true,
+				ReadOnly = true,
+				Dock = DockStyle.Bottom,
+				Height = 65,
+				BackColor = Color.White
+			};
+			Label label = new Label();
+			label.Dock = DockStyle.Top;
+			label.Height = 46;
+			label.Padding = new Padding(6);
+			label.Text = PositionStats.Current(game, p);
+			Label label2 = label;
+			string[][] array2 = PositionStats.History[p.Id].ToArray();
+			List<ListViewItem> list = new List<ListViewItem>();
+			if (flag)
+			{
+				string[][] array3 = array2;
+				foreach (string[] array4 in array3)
+				{
+					int num = int.Parse(array4[5]);
+					int num2 = int.Parse(array4[6]);
+					list.Add(new ListViewItem(new string[5]
+					{
+						array4[1],
+						array4[2],
+						"КХЛ",
+						array4[3],
+						array4[4]
+					}.Concat(PositionStats.Keeper(num, num2, num - num2, int.Parse(array4[7]))).ToArray())
+					{
+						Tag = array4[8]
+					});
+				}
+			}
+			foreach (string[] r in HockeyHistory.Rows(p.Id))
+			{
+				if (!flag || !(r[3] == "КХЛ") || !array2.Any((string[] x) => x[1] == r[1] && x[3] == r[4] && x[2] == r[2]))
+				{
+					string[] second = (flag ? new string[6]
+					{
+						"—",
+						"—",
+						r[9],
+						"—",
+						"—",
+						"—"
+					} : new string[5]
+					{
+						r[6],
+						r[7],
+						(r[6] != "" && r[7] != "") ? (int.Parse(r[6]) + int.Parse(r[7])).ToString() : "",
+						"—",
+						r[8]
+					});
+					list.Add(new ListViewItem((from v in r.Skip(1).Take(5).Concat(second)
+						select (!(v == "")) ? v : "—").ToArray())
+					{
+						Tag = r[10]
+					});
+				}
+			}
+			string[] value;
+			if (!flag && !list.Any((ListViewItem row) => row.Text == "2025/2026" && row.SubItems[2].Text == "КХЛ" && row.SubItems[3].Text == "РЧ") && Career.PreviousRegular.TryGetValue(p.Id, out value))
+			{
+				list.Add(new ListViewItem(new string[10]
+				{
+					"2025/2026",
+					value[2],
+					"КХЛ",
+					"РЧ",
+					value[7],
+					value[5],
+					value[6],
+					value[4],
+					"—",
+					"—"
+				})
+				{
+					Tag = value[8]
+				});
+			}
+			foreach (VhlStat item in game.VhlStats.Where((VhlStat s) => s.Id == p.Id))
+			{
+				string[] second2 = (flag ? new string[5]
+				{
+					(item.Shots - item.Against).ToString(),
+					item.SaveRate,
+					item.Against.ToString(),
+					(60.0 * (double)item.Against / (double)Math.Max(1, item.Minutes)).ToString("F2"),
+					item.Minutes + " мин"
+				} : new string[5]
+				{
+					item.Goals.ToString(),
+					item.Assists.ToString(),
+					(item.Goals + item.Assists).ToString(),
+					"—",
+					"—"
+				});
+				list.Add(new ListViewItem(new string[5]
+				{
+					Career.SeasonName(item.Year),
+					Affiliate.NameOf(item.Team),
+					"ВХЛ",
+					(item.Stage == 0) ? "РЧ" : "ПО",
+					item.Games.ToString()
+				}.Concat(second2).ToArray())
+				{
+					Tag = "Карьера ВХЛ · игровое время " + item.Minutes + " мин"
+				});
+			}
+			var enumerable = from m in game.Games
+				where m.Period == 3 && !m.Forfeit
+				from sk in m.Squad
+				where sk.Played && sk.Id == p.Id
+				let date = Fixture.Start.AddDays(m.Day)
+				group sk by new
+				{
+					Year = ((date.Month >= 8) ? date.Year : (date.Year - 1)),
+					Team = m.TeamAt(sk.Side),
+					Stage = Math.Min(2, m.Stage)
+				};
+			foreach (var item2 in enumerable)
+			{
+				int num3 = item2.Sum((MatchPlayer x) => x.Against);
+				int num4 = item2.Sum((MatchPlayer x) => x.Saves);
+				string[] second3 = (flag ? PositionStats.Keeper(num4 + num3, num4, num3, item2.All((MatchPlayer x) => x.IceSeconds > 0) ? item2.Sum((MatchPlayer x) => x.IceSeconds) : 0) : new int[5]
+				{
+					item2.Sum((MatchPlayer x) => x.Goals),
+					item2.Sum((MatchPlayer x) => x.Assists),
+					item2.Sum((MatchPlayer x) => x.Goals + x.Assists),
+					item2.Sum((MatchPlayer x) => x.Shots),
+					item2.Sum((MatchPlayer x) => x.Minutes)
+				}.Select((int n) => n.ToString()).ToArray());
+				list.Add(new ListViewItem(new string[5]
+				{
+					item2.Key.Year + "/" + (item2.Key.Year + 1),
+					Hockey.Clubs[item2.Key.Team],
+					"Карьера",
+					(item2.Key.Stage == 0) ? "Контрольные" : ((item2.Key.Stage == 1) ? "РЧ" : "ПО"),
+					item2.Count().ToString()
+				}.Concat(second3).ToArray())
+				{
+					Tag = "Матчи этой карьеры · ББ " + MatchPlayer.Clock(item2.Sum((MatchPlayer x) => x.PowerSeconds)) + " · БМ " + MatchPlayer.Clock(item2.Sum((MatchPlayer x) => x.KillSeconds)) + " · решающие буллиты " + item2.Count((MatchPlayer x) => x.WinningShootout) + (flag ? "" : (" · силовые " + item2.Sum((MatchPlayer x) => x.BodyChecks) + " · штраф за игру " + item2.Average((MatchPlayer x) => x.Minutes).ToString("F2") + " мин"))
+				});
+			}
+			table.Items.AddRange((from row in list
+				orderby row.Text descending, row.SubItems[3].Text == "ПО"
+				select row).ToArray());
+			string guide = (flag ? "ОБ — отражённые броски, %ОБ — их доля в процентах. КН — пропущенные шайбы за 60 минут игры. " : "Г — голы, П — передачи, О — очки, Бр — броски в створ. ") + "Прочерк — нет данных. Выберите строку для источника.";
+			note.Text = guide;
+			table.SelectedIndexChanged += delegate
+			{
+				note.Text = guide + ((table.SelectedItems.Count == 0) ? "" : ("\r\n" + table.SelectedItems[0].Tag));
+			};
+			label2.Height = 68;
+			label2.Text = label2.Text + "\r\n" + LeagueAssessment.Basis(p) + ((p.FaceoffRating > 0) ? (" · вбрасывания " + game.VisibleAttribute(p, p.FaceoffRating)) : "");
+			form2.Controls.Add(table);
+			form2.Controls.Add(label2);
+			form2.Controls.Add(note);
+			if (p.Team == game.Club)
+			{
+				ComboBox focus = new ComboBox
+				{
+					Dock = DockStyle.Bottom,
+					DropDownStyle = ComboBoxStyle.DropDownList
+				};
+				focus.Items.Add("Индивидуальная тренировка · выбор штаба");
+				string[] array5 = (flag ? Hockey.GoalieSkills : Hockey.Skills);
+				foreach (string text2 in array5)
+				{
+					focus.Items.Add("Индивидуальная тренировка · " + text2);
+				}
+				focus.SelectedIndex = p.TrainingFocus + 1;
+				focus.SelectedIndexChanged += delegate
+				{
+					ChooseTraining(p, focus.SelectedIndex - 1);
+				};
+				form2.Controls.Add(focus);
+				ShowDesk(form2, delegate
+				{
+					focus.Enabled = p.Team == game.Club;
+					focus.SelectedIndex = p.TrainingFocus + 1;
+				});
+			}
+			else
+			{
+				ShowDesk(form2);
+			}
+		}
+
+		private async void OpenMatch(bool test = false)
+		{
+			if (!test && game.PendingFixtures)
+			{
+				ManualDay(this);
+				return;
+			}
+			PeriodGame existing = (test ? null : game.Games.FirstOrDefault((PeriodGame g) => g.Day == game.Day && (g.Stage == 0 || (g.Home == homeClub.SelectedIndex && g.Visitors == awayClub.SelectedIndex))));
+			if (!test && existing == null && game.MatchDays.Contains(game.Day) && !game.Games.Any((PeriodGame g) => g.Day == game.Day))
+			{
+				MessageBox.Show(this, "За сегодня уже заполнен ручной протокол. Для нового контрольного матча перейдите на следующий день.");
+				return;
+			}
+			int home = ((homeClub.SelectedIndex < 0) ? game.Club : homeClub.SelectedIndex);
+			if (!test && existing == null && game.Games.Any((PeriodGame g) => g.Day == game.Day && (g.Home == home || g.Visitors == home || g.Home == awayClub.SelectedIndex || g.Visitors == awayClub.SelectedIndex)))
+			{
+				MessageBox.Show(this, "Один из клубов сегодня уже играл. Для повторной симуляции выберите «Новый тестовый матч».");
+				return;
+			}
+			if (existing == null && !game.CanPlay(home, awayClub.SelectedIndex))
+			{
+				MessageBox.Show(this, "Для матча у каждого клуба должны быть здоровые вратарь и два полевых.");
+				return;
+			}
+			Player[] goalies = new Player[2];
+			int i;
+			for (i = 0; i < 2; i++)
+			{
+				goalies[i] = game.Players.FirstOrDefault((Player p) => p.Team == ((i == 0) ? home : awayClub.SelectedIndex) && p.Name == trialGoalie[i].Text);
+			}
+			Func<PeriodGame> fresh = () => game.CreateMatch(home, awayClub.SelectedIndex, trialStyle.Select((ComboBox c, int num) => (c.SelectedIndex >= 0) ? c.SelectedIndex : game.SystemFor((num == 0) ? home : awayClub.SelectedIndex)).ToArray(), goalies, homeAdvantage.Checked, Guid.NewGuid().GetHashCode());
+			PeriodGame match = existing ?? fresh();
+			Form dialog = new Form
+			{
+				Text = (test ? "Тестовый матч · без записи в карьеру · " : ((match.Stage == 0) ? "Контрольный матч · " : "Официальный матч · ")) + game.DateOf(game.Day),
+				ClientSize = MatchWindowSize(),
+				MinimumSize = new Size(760, 490),
+				StartPosition = FormStartPosition.CenterParent,
+				Font = Font
+			};
+			Timer timer = new Timer
+			{
+				Interval = 200
+			};
+			dialog.FormClosed += delegate
+			{
+				timer.Dispose();
+			};
+			Label top = new Label
+			{
+				Dock = DockStyle.Top,
+				AutoEllipsis = true,
+				Height = 110,
+				Padding = new Padding(8)
+			};
+			MatchReportBox events = new MatchReportBox();
+			SplitContainer split = new SplitContainer
+			{
+				Dock = DockStyle.Fill,
+				Size = new Size(1000, 360),
+				SplitterDistance = 400
+			};
+			MatchIceView rink = new MatchIceView(game)
+			{
+				Dock = DockStyle.Fill
+			};
+			split.Panel1.Controls.Add(events);
+			split.Panel2.Controls.Add(rink);
+			FlowLayoutPanel bar = new FlowLayoutPanel
+			{
+				Dock = DockStyle.Bottom,
+				Height = 80,
+				AutoScroll = true,
+				Padding = new Padding(4)
+			};
+			Button next = new Button
+			{
+				AutoSize = true
+			};
+			Button finish = new Button
+			{
+				AutoSize = true,
+				Text = "До перерыва"
+			};
+			ComboBox speed = Choice(MatchSpeeds);
+			speed.Width = 78;
+			speed.SelectedIndex = 2;
+			ComboBox archive = new ComboBox
+			{
+				Width = 260,
+				DropDownStyle = ComboBoxStyle.DropDownList
+			};
+			List<PeriodGame> archiveGames = new PeriodGame[1] { match }.Concat(from g in game.Games
+				where !test && g != match
+				orderby g.Day descending
+				select g).ToList();
+			foreach (PeriodGame item in archiveGames)
+			{
+				archive.Items.Add(game.DateOf(item.Day) + " · " + Hockey.Clubs[item.Home] + " — " + Hockey.Clubs[item.Visitors]);
+			}
+			archive.SelectedIndex = 0;
+			ComboBox view = Choice(new string[6] { "События", "Смены хозяев", "Смены гостей", "Броски по зонам", "Голы и моменты", "Действия игроков" });
+			view.Width = 192;
+			view.DropDownWidth = 230;
+			Button repeat = new Button
+			{
+				Text = "Сыграть ещё раз",
+				AutoSize = true,
+				Visible = test
+			};
+			Button toEnd = new Button
+			{
+				Text = "До конца матча",
+				AutoSize = true,
+				Visible = test
+			};
+			bar.Controls.AddRange(new Control[7] { next, finish, speed, archive, view, toEnd, repeat });
+			Action render = delegate
+			{
+				PeriodGame periodGame = archiveGames[archive.SelectedIndex];
+				top.Text = string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n", Hockey.Clubs[periodGame.Home], periodGame.Score[0], periodGame.Score[1], Hockey.Clubs[periodGame.Visitors], MatchPlayer.Clock(periodGame.ClockSeconds), (periodGame.Period == 3) ? periodGame.Outcome() : ((periodGame.ClockSeconds % 1200 == 0 && !timer.Enabled) ? "Перерыв / до начала периода" : (periodGame.PlayingOvertime ? "Овертайм" : ("Период " + (periodGame.Period + 1)))), periodGame.Squad.Where((MatchPlayer p) => p.Side == 0).Sum((MatchPlayer p) => p.Shots), periodGame.Squad.Where((MatchPlayer p) => p.Side == 1).Sum((MatchPlayer p) => p.Shots), periodGame.Penalties[0], periodGame.Penalties[1], periodGame.PowerGoals[0], periodGame.PowerGoals[1], periodGame.ShortGoals[0], periodGame.ShortGoals[1]) + periodGame.LiveNumbers();
+				rink.ShowShift(periodGame);
+				string value = ((view.SelectedIndex == 5) ? string.Join("\r\n", periodGame.ActionSummary()) : ((view.SelectedIndex == 4) ? string.Join("\r\n", periodGame.Moments()) : ((view.SelectedIndex == 3) ? string.Join("\r\n", periodGame.ShotDetails()) : ((view.SelectedIndex > 0) ? BenchReport.Text(periodGame, view.SelectedIndex - 1) : ((periodGame.Events.Count == 0) ? ("Стартовые вратари: " + string.Join(" и ", from p in periodGame.Squad
+					where p.Goalie && p.Played
+					select p.Name) + "\r\nВыберите скорость и запустите первый период.") : string.Join("\r\n", periodGame.Events))))));
+				events.Display(value, view.SelectedIndex == 0);
+				next.Text = (timer.Enabled ? "Пауза" : ((periodGame.Period == 3) ? "Матч завершён" : (periodGame.PlayingOvertime ? "Продолжить овертайм" : ((periodGame.ClockSeconds % 1200 == 0) ? ("Сыграть период " + (periodGame.Period + 1)) : "Продолжить период"))));
+				Button button = next;
+				bool enabled = (finish.Enabled = periodGame == match && periodGame.Period < 3);
+				button.Enabled = enabled;
+				speed.Enabled = next.Enabled && periodGame.LiveModel;
+			};
+			bar.Controls.Add(RinkButton(dialog, delegate
+			{
+				timer.Stop();
+				render();
+				return archiveGames[archive.SelectedIndex];
+			}));
+			bool dirty = false;
+			Action save = delegate
+			{
+				if (!dirty)
+				{
+					return;
+				}
+				try
+				{
+					Saves.Write(game, activeSave);
+					dirty = false;
+				}
+				catch (Exception ex)
+				{
+					timer.Stop();
+					MessageBox.Show(dialog, "Не удалось сохранить матч: " + ex.Message);
+				}
+			};
+			Broadcast broadcast = null;
+			Action<int> tick = delegate(int seconds)
+			{
+				if (seconds == 5)
+				{
+					broadcast.Before(match);
+				}
+				int period = match.Period;
+				int clockSeconds = match.ClockSeconds;
+				if (!(test ? match.Step(seconds, timer.Enabled) : game.PlaySlice(match, seconds, timer.Enabled)))
+				{
+					timer.Stop();
+					render();
+				}
+				else
+				{
+					dirty = !test;
+					if (period != match.Period)
+					{
+						timer.Stop();
+					}
+					if (seconds == 5)
+					{
+						broadcast.After(match);
+					}
+					if (clockSeconds / 60 != match.ClockSeconds / 60 || clockSeconds == 0 || !timer.Enabled)
+					{
+						save();
+					}
+					render();
+				}
+			};
+			timer.Tick += delegate
+			{
+				tick(5);
+			};
+			speed.SelectedIndexChanged += delegate
+			{
+				timer.Interval = MatchIntervals[speed.SelectedIndex];
+			};
+			view.SelectedIndexChanged += delegate
+			{
+				render();
+			};
+			archive.SelectedIndexChanged += delegate
+			{
+				timer.Stop();
+				save();
+				render();
+			};
+			next.Click += delegate
+			{
+				if (timer.Enabled)
+				{
+					timer.Stop();
+					save();
+					render();
+				}
+				else if (!match.LiveModel)
+				{
+					tick(1200);
+				}
+				else
+				{
+					timer.Start();
+					tick(5);
+				}
+			};
+			finish.Click += delegate
+			{
+				timer.Stop();
+				tick(1200);
+			};
+			toEnd.Click += delegate
+			{
+				timer.Stop();
+				while (match.Period < 3)
+				{
+					match.NextPeriod();
+				}
+				archive.SelectedIndex = archiveGames.IndexOf(match);
+				render();
+			};
+			repeat.Click += delegate
+			{
+				timer.Stop();
+				match = fresh();
+				archiveGames.Add(match);
+				archive.Items.Add("Тест " + archiveGames.Count + " · " + Hockey.Clubs[match.Home] + " — " + Hockey.Clubs[match.Visitors]);
+				archive.SelectedIndex = archiveGames.Count - 1;
+				render();
+			};
+			dialog.FormClosing += delegate(object s, FormClosingEventArgs e)
+			{
+				timer.Stop();
+				save();
+				if (dirty)
+				{
+					e.Cancel = true;
+				}
+			};
+			dialog.Controls.Add(split);
+			dialog.Controls.Add(top);
+			dialog.Controls.Add(bar);
+			broadcast = new Broadcast(dialog, game, () => archiveGames[archive.SelectedIndex], timer, speed, bar, render);
+			render();
+			MatchPageSettings(dialog, bar, rink, split, test ? "test" : "career-match", timer, render);
+			if (test)
+			{
+				ShowDesk(dialog);
+				return;
+			}
+			await RunBusyDesk(dialog);
+			RefreshAll(null);
+			RefreshDesks();
+			FinishBusyDesk();
+		}
+
+		private void OpenProgress(bool body = false)
+		{
+			string text = (body ? "Физическая форма" : "Динамика сезона");
+			if (FocusDesk(text))
+			{
+				return;
+			}
+			Form f = new Form
+			{
+				Text = text,
+				Font = Font,
+				ClientSize = new Size(1000, 626),
+				MinimumSize = new Size(735, 480),
+				BackColor = Color.White
+			};
+			TableLayoutPanel top = new TableLayoutPanel
+			{
+				Dock = DockStyle.Top,
+				Height = 78,
+				ColumnCount = 3,
+				RowCount = 1,
+				BackColor = ink
+			};
+			Label[] summary = new Label[3];
+			for (int i = 0; i < 3; i++)
+			{
+				top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333332f));
+				summary[i] = new Label
+				{
+					Dock = DockStyle.Fill,
+					ForeColor = Color.White,
+					TextAlign = ContentAlignment.MiddleLeft,
+					Padding = new Padding(8, 0, 2, 0),
+					AutoEllipsis = true
+				};
+				top.Controls.Add(summary[i], i, 0);
+			}
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Top;
+			flowLayoutPanel.AutoSize = true;
+			flowLayoutPanel.WrapContents = true;
+			flowLayoutPanel.Padding = new Padding(7, 5, 0, 4);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			ComboBox role = Choice(new string[4] { "Все амплуа", "Нападающий", "Защитник", "Вратарь" });
+			role.Width = 170;
+			CheckBox only = new CheckBox
+			{
+				AutoSize = true,
+				Text = "Только изменения",
+				Margin = new Padding(10, 6, 8, 0)
+			};
+			Button card = new Button
+			{
+				Text = "Карточка игрока",
+				AutoSize = true,
+				FlatStyle = FlatStyle.Flat,
+				BackColor = blue,
+				ForeColor = Color.White
+			};
+			flowLayoutPanel2.Controls.AddRange(new Control[4]
+			{
+				role,
+				only,
+				card,
+				new Label
+				{
+					Text = (body ? "Изменения за сезон, кг" : "Цены в млн ₽   ·   Сортировка по заголовку"),
+					AutoSize = true,
+					Margin = new Padding(10, 8, 0, 0)
+				}
+			});
+			ComboBox training = null;
+			if (body)
+			{
+				training = new ComboBox
+				{
+					Width = 240,
+					DropDownStyle = ComboBoxStyle.DropDownList
+				};
+				flowLayoutPanel2.Controls.Add(training);
+				flowLayoutPanel2.Controls.SetChildIndex(training, 3);
+			}
+			DataGridView grid = new DataGridView
+			{
+				Dock = DockStyle.Fill,
+				ReadOnly = true,
+				MultiSelect = false,
+				SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+				BackgroundColor = Color.White,
+				AllowUserToResizeRows = false,
+				AllowUserToAddRows = false,
+				AllowUserToDeleteRows = false,
+				RowHeadersVisible = false,
+				AutoGenerateColumns = false,
+				BorderStyle = BorderStyle.None,
+				CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+				GridColor = Color.FromArgb(224, 232, 238),
+				ColumnHeadersHeight = 46,
+				EnableHeadersVisualStyles = false
+			};
+			grid.RowTemplate.Height = 27;
+			grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(226, 237, 245);
+			grid.ColumnHeadersDefaultCellStyle.ForeColor = ink;
+			grid.DefaultCellStyle.ForeColor = ink;
+			grid.DefaultCellStyle.SelectionBackColor = blue;
+			grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(244, 248, 251);
+			string[] array = new string[9] { "Хоккеист", "Ур. был", "Сейчас", "Δ ур.", "Цена была", "Цена сейчас", "Δ цена", "Δ навыки", "Главное изменение" };
+			int[] array2 = new int[9] { 184, 66, 74, 60, 78, 87, 74, 86, 190 };
+			if (body)
+			{
+				array = new string[9] { "Хоккеист", "Рост, см", "Было, кг", "Вес, кг", "Δ вес", "Δ мышцы", "Δ жир", "Усталость", "Форма" };
+				array2 = new int[9] { 186, 78, 82, 82, 74, 95, 78, 100, 180 };
+			}
+			for (int j = 0; j < array.Length; j++)
+			{
+				DataGridViewTextBoxColumn dataGridViewTextBoxColumn = new DataGridViewTextBoxColumn();
+				dataGridViewTextBoxColumn.HeaderText = array[j];
+				dataGridViewTextBoxColumn.Name = "col" + j;
+				dataGridViewTextBoxColumn.Width = array2[j];
+				dataGridViewTextBoxColumn.SortMode = DataGridViewColumnSortMode.Automatic;
+				dataGridViewTextBoxColumn.ValueType = ((j == 0 || j == 8) ? typeof(string) : ((body && j >= 2 && j <= 6) ? typeof(double) : typeof(int)));
+				DataGridViewTextBoxColumn dataGridViewTextBoxColumn2 = dataGridViewTextBoxColumn;
+				if (j != 0 && j != 8)
+				{
+					dataGridViewTextBoxColumn2.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+				}
+				if (body && j >= 2 && j <= 6)
+				{
+					dataGridViewTextBoxColumn2.DefaultCellStyle.Format = ((j < 4) ? "0.0" : "+0.0;−0.0;0.0");
+				}
+				if (!body && (j == 3 || j == 6 || j == 7))
+				{
+					dataGridViewTextBoxColumn2.DefaultCellStyle.Format = "+0;−0;0";
+				}
+				dataGridViewTextBoxColumn2.DefaultCellStyle.NullValue = "—";
+				grid.Columns.Add(dataGridViewTextBoxColumn2);
+			}
+			grid.Columns[0].Frozen = true;
+			grid.Columns[8].MinimumWidth = 180;
+			grid.Columns[8].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+			TextBox detail = new TextBox
+			{
+				Dock = DockStyle.Bottom,
+				Height = (body ? 148 : 145),
+				BackColor = Color.FromArgb(239, 246, 250),
+				ForeColor = ink,
+				BorderStyle = BorderStyle.FixedSingle,
+				ReadOnly = true,
+				Multiline = true,
+				ScrollBars = ScrollBars.Vertical,
+				TabStop = false
+			};
+			Label hint = flowLayoutPanel2.Controls.OfType<Label>().Last();
+			Action compact = delegate
+			{
+				hint.Visible = f.ClientSize.Width >= (body ? 932 : 880);
+				bool flag = f.ClientSize.Height < 535;
+				top.Height = (flag ? 58 : 78);
+				detail.Height = (flag ? 112 : (body ? 148 : 145));
+			};
+			f.ClientSizeChanged += delegate
+			{
+				compact();
+			};
+			compact();
+			Func<ProgressRow> selected = () => (grid.CurrentRow != null) ? (grid.CurrentRow.Tag as ProgressRow) : null;
+			bool syncingFocus = false;
+			Action describe = delegate
+			{
+				ProgressRow progressRow = selected();
+				card.Enabled = progressRow != null;
+				if (body)
+				{
+					syncingFocus = true;
+					try
+					{
+						training.Enabled = progressRow != null;
+						training.Items.Clear();
+						if (progressRow != null)
+						{
+							training.Items.Add("Тренировки · выбор штаба");
+							string[] labels = progressRow.Labels;
+							foreach (string text2 in labels)
+							{
+								training.Items.Add("Тренировки · " + text2);
+							}
+							training.SelectedIndex = progressRow.P.TrainingFocus + 1;
+						}
+					}
+					finally
+					{
+						syncingFocus = false;
+					}
+				}
+				detail.Text = ((progressRow == null) ? "Нет игроков по выбранным условиям." : (body ? (progressRow.P.Name + "  ·  " + progressRow.P.Position + "  ·  " + ((progressRow.Start.Day == progressRow.Start.BodyDay) ? progressRow.Start.Source : "С обновления") + " " + game.DateOf(progressRow.Start.BodyDay) + "\r\n" + progressRow.P.BodyReport() + "\r\nАкцент тренировок  ·  " + ((progressRow.P.TrainingFocus < 0) ? "Выбор штаба" : progressRow.Labels[progressRow.P.TrainingFocus]) + "    ·    Выберите акцент в списке над таблицей") : progressRow.Detail(game)));
+				detail.Select(0, 0);
+			};
+			if (body)
+			{
+				training.SelectedIndexChanged += delegate
+				{
+					ProgressRow progressRow = selected();
+					if (!syncingFocus && progressRow != null && training.SelectedIndex >= 0 && progressRow.P.TrainingFocus != training.SelectedIndex - 1)
+					{
+						ChooseTraining(progressRow.P, training.SelectedIndex - 1);
+					}
+				};
+			}
+			bool updating = false;
+			Action show = delegate
+			{
+				ProgressRow previous = selected();
+				int index = ((grid.SortedColumn == null) ? 3 : grid.SortedColumn.Index);
+				bool flag = grid.SortOrder == SortOrder.Ascending;
+				ProgressRow[] source = (from r in game.ClubProgress()
+					where role.SelectedIndex == 0 || r.P.Position == role.Text
+					select r).ToArray();
+				ProgressRow[] visible = source.Where((ProgressRow r) => !only.Checked || r.BodyChanged || (!body && (r.RatingDelta != 0 || r.MarketDelta != 0 || r.FeeDelta.GetValueOrDefault() != 0 || r.Start.Wage != r.P.Wage || !r.Start.Skills.SequenceEqual(r.P.Attributes)))).ToArray();
+				Action<int, string, Func<ProgressRow, int>, string> action = delegate(int num3, string label, Func<ProgressRow, int> metric, string unit)
+				{
+					ProgressRow progressRow = visible.OrderByDescending(metric).ThenBy((ProgressRow r) => r.P.Name).FirstOrDefault();
+					summary[num3].Text = label + "\r\n" + ((progressRow == null || metric(progressRow) <= 0) ? "Пока без роста" : (progressRow.P.Name + "  " + ProgressRow.Signed(metric(progressRow)) + unit));
+				};
+				if (body)
+				{
+					summary[0].Text = "СРЕДНИЙ РОСТ  /  ВЕС\r\n" + ((visible.Length == 0) ? "—" : (visible.Average((ProgressRow r) => r.P.HeightCm).ToString("F1") + " см  ·  " + visible.Average((ProgressRow r) => r.P.WeightKg).ToString("F1") + " кг"));
+					summary[1].Text = "НАБРАЛИ МЫШЦЫ\r\n" + visible.Count((ProgressRow r) => r.MuscleDelta > 0.0) + " из " + visible.Length;
+					summary[2].Text = "ДОЛГИЙ ПРОСТОЙ\r\n" + visible.Count((ProgressRow r) => r.P.LowLoadDays > 9) + " из " + visible.Length;
+				}
+				else
+				{
+					action(0, "РЕЙТИНГ", (ProgressRow r) => r.RatingDelta, "");
+					action(1, "ЦЕНА ПЕРЕХОДА", (ProgressRow r) => r.FeeDelta.GetValueOrDefault(), " млн ₽");
+					action(2, "СУММА НАВЫКОВ", (ProgressRow r) => r.Gain, "");
+				}
+				updating = true;
+				grid.SuspendLayout();
+				try
+				{
+					grid.Rows.Clear();
+					foreach (ProgressRow item in visible.OrderBy((ProgressRow r) => r.P.Name))
+					{
+						int index2 = (body ? grid.Rows.Add(item.P.Name, item.P.HeightCm, Math.Round(item.Start.WeightKg, 1), Math.Round(item.P.WeightKg, 1), item.WeightDelta, item.MuscleDelta, item.FatDelta, (int)Math.Round(item.P.Fatigue), Career.FormNames[item.P.FormTier()]) : grid.Rows.Add(item.P.Name, item.Start.Rating, item.P.Overall, item.RatingDelta, (item.Start.Team < 0) ? ((int?)null) : new int?(item.Start.Fee), item.Fee, item.FeeDelta, item.Gain, item.KeyChange));
+						DataGridViewRow dataGridViewRow = grid.Rows[index2];
+						dataGridViewRow.Tag = item;
+						dataGridViewRow.Cells[0].ToolTipText = item.Start.Source + " · " + game.DateOf(item.Start.Day) + " · двойной щелчок открывает карточку";
+						if (body)
+						{
+							if (item.MuscleDelta != 0.0)
+							{
+								dataGridViewRow.Cells[5].Style.ForeColor = ((item.MuscleDelta > 0.0) ? Color.SeaGreen : Color.Firebrick);
+							}
+							if (item.FatDelta != 0.0)
+							{
+								dataGridViewRow.Cells[6].Style.ForeColor = ((item.FatDelta < 0.0) ? Color.SeaGreen : Color.Firebrick);
+							}
+						}
+						else
+						{
+							int[] array3 = new int[3] { 3, 6, 7 };
+							foreach (int index3 in array3)
+							{
+								int num2 = Convert.ToInt32(dataGridViewRow.Cells[index3].Value);
+								if (num2 != 0)
+								{
+									dataGridViewRow.Cells[index3].Style.ForeColor = ((num2 > 0) ? Color.SeaGreen : Color.Firebrick);
+								}
+							}
+						}
+					}
+					grid.Sort(grid.Columns[index], (!flag) ? ListSortDirection.Descending : ListSortDirection.Ascending);
+					if (grid.Rows.Count > 0)
+					{
+						DataGridViewRow dataGridViewRow2 = ((previous == null) ? null : grid.Rows.Cast<DataGridViewRow>().FirstOrDefault((DataGridViewRow row) => ((ProgressRow)row.Tag).P == previous.P));
+						grid.CurrentCell = (dataGridViewRow2 ?? grid.Rows[0]).Cells[0];
+					}
+				}
+				finally
+				{
+					grid.ResumeLayout();
+					updating = false;
+				}
+				describe();
+			};
+			grid.CurrentCellChanged += delegate
+			{
+				if (!updating)
+				{
+					describe();
+				}
+			};
+			grid.Sorted += delegate
+			{
+				if (!updating)
+				{
+					describe();
+				}
+			};
+			role.SelectedIndexChanged += delegate
+			{
+				show();
+			};
+			only.CheckedChanged += delegate
+			{
+				show();
+			};
+			card.Click += delegate
+			{
+				ProgressRow progressRow = selected();
+				if (progressRow != null)
+				{
+					OpenProfile(progressRow.P, f);
+				}
+			};
+			grid.CellDoubleClick += delegate(object s, DataGridViewCellEventArgs e)
+			{
+				if (e.RowIndex >= 0)
+				{
+					card.PerformClick();
+				}
+			};
+			f.Controls.Add(grid);
+			f.Controls.Add(detail);
+			f.Controls.Add(flowLayoutPanel2);
+			f.Controls.Add(top);
+			show();
+			ShowDesk(f, show);
+		}
+
+		private void OpenRink(IWin32Window owner, PeriodGame m)
+		{
+			if (m == null || m.FrameCount == 0)
+			{
+				MessageBox.Show(owner, "Для повтора нужны записанные координаты. В новом матче сыграйте хотя бы пять секунд.");
+				return;
+			}
+			Form form = new Form();
+			form.Text = "Площадка · " + Hockey.Clubs[m.Home] + " — " + Hockey.Clubs[m.Visitors];
+			form.ClientSize = new Size(835, 565);
+			form.MinimumSize = new Size(640, 450);
+			form.StartPosition = FormStartPosition.CenterParent;
+			Form form2 = form;
+			Timer timer = new Timer
+			{
+				Interval = 300
+			};
+			form2.FormClosed += delegate
+			{
+				timer.Dispose();
+			};
+			RinkBoard board = new RinkBoard
+			{
+				Game = m,
+				Dock = DockStyle.Fill
+			};
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Top;
+			flowLayoutPanel.Height = 45;
+			flowLayoutPanel.Padding = new Padding(5);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			ComboBox view = new ComboBox
+			{
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Width = 185
+			};
+			view.Items.AddRange(RinkBoard.Views);
+			view.SelectedIndex = (board.Mode = 1);
+			Button play = new Button
+			{
+				Text = "Воспроизвести",
+				AutoSize = true
+			};
+			TrackBar timeline = new TrackBar
+			{
+				Dock = DockStyle.Bottom,
+				Minimum = 0,
+				Maximum = m.FrameCount - 1,
+				LargeChange = 12,
+				TickStyle = TickStyle.None
+			};
+			timeline.Value = (board.Frame = ((m.Period != 3) ? (m.FrameCount - 1) : 0));
+			view.SelectedIndexChanged += delegate
+			{
+				board.Mode = view.SelectedIndex;
+				board.Invalidate();
+			};
+			timeline.ValueChanged += delegate
+			{
+				board.Frame = timeline.Value;
+				board.Invalidate();
+			};
+			timer.Tick += delegate
+			{
+				if (timeline.Value < timeline.Maximum)
+				{
+					timeline.Value++;
+				}
+				else
+				{
+					timer.Stop();
+					play.Text = "Воспроизвести";
+				}
+			};
+			play.Click += delegate
+			{
+				if (timer.Enabled)
+				{
+					timer.Stop();
+					play.Text = "Воспроизвести";
+				}
+				else
+				{
+					if (timeline.Value == timeline.Maximum)
+					{
+						timeline.Value = 0;
+					}
+					timer.Start();
+					play.Text = "Пауза";
+				}
+			};
+			flowLayoutPanel2.Controls.Add(view);
+			flowLayoutPanel2.Controls.Add(play);
+			form2.Controls.Add(board);
+			form2.Controls.Add(timeline);
+			form2.Controls.Add(flowLayoutPanel2);
+			if (Desks.Contains(owner as Form))
+			{
+				ShowDesk(form2);
+			}
+			else
+			{
+				form2.Show(owner);
+			}
+		}
+
+		private Button RinkButton(Form owner, Func<PeriodGame> match)
+		{
+			Button button = new Button();
+			button.Text = "Площадка · повтор";
+			button.AutoSize = true;
+			Button button2 = button;
+			button2.Click += delegate
+			{
+				OpenRink(owner, match());
+			};
+			return button2;
+		}
+
+		private void OpenLeague()
+		{
+			Form f = new Form
+			{
+				Text = "Сезон КХЛ",
+				Size = new Size(980, 770),
+				MinimumSize = new Size(760, 640),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			TabControl tabs = new TabControl
+			{
+				Dock = DockStyle.Fill
+			};
+			TabPage tabPage = new TabPage("Календарь");
+			TabPage tabPage2 = new TabPage("Таблица");
+			TabPage tabPage3 = new TabPage("Кубок Гагарина");
+			TabPage honours = new TabPage("Награды");
+			TabPage coaches = new TabPage("Вклад тренера");
+			TabPage stats = new TabPage("Статистика игроков");
+			ScoringTable leaders = new ScoringTable();
+			stats.Controls.Add(leaders);
+			tabs.TabPages.AddRange(new TabPage[6] { tabPage, tabPage2, tabPage3, honours, coaches, stats });
+			Func<TabPage, string[], ListView> func = delegate(TabPage page, string[] columns)
+			{
+				ListView listView = new ListView
+				{
+					View = View.Details,
+					FullRowSelect = true,
+					Dock = DockStyle.Fill,
+					HideSelection = false
+				};
+				string text;
+				ListView.ColumnHeaderCollection columns2;
+				int width;
+				for (int i = 0; i < columns.Length; columns2.Add(text, width), i++)
+				{
+					text = columns[i];
+					columns2 = listView.Columns;
+					if (!(text == "Хозяева"))
+					{
+						switch (text)
+						{
+						default:
+							width = 70;
+							continue;
+						case "Дата":
+							width = 92;
+							continue;
+						case "Стадия":
+							width = 160;
+							continue;
+						case "Гости":
+						case "Клуб":
+							break;
+						}
+					}
+					width = 165;
+				}
+				page.Controls.Add(listView);
+				return listView;
+			};
+			ListView prizes = func(honours, new string[3] { "Номинация", "Игрок", "Результат" });
+			prizes.Columns[0].Width = 205;
+			prizes.Columns[1].Width = 245;
+			prizes.Columns[2].Width = 330;
+			ComboBox source = Choice(new string[2] { "Выбранный сезон карьеры", "КХЛ 2025/26 · реальные итоги" });
+			source.Dock = DockStyle.Top;
+			honours.Controls.Add(source);
+			Label prizeNote = new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 40
+			};
+			honours.Controls.Add(prizeNote);
+			ListView impacts = func(coaches, new string[3] { "Тренер", "Минуты", "Δ xG за 60" });
+			impacts.Columns[0].Width = 235;
+			impacts.Columns[1].Width = 110;
+			impacts.Columns[2].Width = 130;
+			coaches.Controls.Add(new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 48,
+				Text = "Разница xG с другими тренерами в сходных сменах: сила пятёрок, зона, большинство, счёт и домашний лёд. Малые выборки приближены к нулю. Общий эффект тренера и команды."
+			});
+			ListView schedule = func(tabPage, new string[6] { "Дата", "Хозяева", "Гости", "Счёт", "Стадия", "Результат" });
+			schedule.Columns[5].Width = 112;
+			HockeyMonth month = new HockeyMonth(game)
+			{
+				Visible = false,
+				Dock = DockStyle.Fill
+			};
+			tabPage.Controls.Add(month);
+			Button toggle = new Button
+			{
+				AutoSize = true
+			};
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.Dock = DockStyle.Bottom;
+			flowLayoutPanel.Height = 69;
+			flowLayoutPanel.AutoScroll = true;
+			flowLayoutPanel.Padding = new Padding(4);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			Fixture fixture = game.NextClubGame();
+			DateTimePicker picker = new DateTimePicker
+			{
+				Format = DateTimePickerFormat.Short,
+				Width = 113,
+				Value = ((fixture == null) ? game.Date.AddDays(1.0) : Fixture.Start.AddDays(fixture.Day))
+			};
+			Button skip = new Button
+			{
+				Text = "Симулировать до даты",
+				AutoSize = true
+			};
+			flowLayoutPanel2.Controls.Add(toggle);
+			flowLayoutPanel2.Controls.Add(picker);
+			flowLayoutPanel2.Controls.Add(skip);
+			flowLayoutPanel2.Controls.Add(new Label
+			{
+				AutoSize = true,
+				Margin = new Padding(6, 7, 0, 0),
+				Text = "Симуляция остановится до матчей выбранного дня."
+			});
+			tabPage.Controls.Add(flowLayoutPanel2);
+			LeagueStandings ranking = new LeagueStandings();
+			tabPage2.Controls.Add(ranking);
+			ListView series = func(tabPage3, new string[4] { "Стадия", "Хозяева", "Гости", "Серия" });
+			ComboBox clubFilter = Choice(new string[1] { "Все клубы" }.Concat(Hockey.Clubs).ToArray());
+			clubFilter.Dock = DockStyle.Top;
+			clubFilter.SelectedIndex = game.Club + 1;
+			tabPage.Controls.Add(clubFilter);
+			FlowLayoutPanel flowLayoutPanel3 = new FlowLayoutPanel();
+			flowLayoutPanel3.Dock = DockStyle.Bottom;
+			flowLayoutPanel3.Height = 54;
+			flowLayoutPanel3.Padding = new Padding(5);
+			flowLayoutPanel3.AutoScroll = true;
+			FlowLayoutPanel flowLayoutPanel4 = flowLayoutPanel3;
+			flowLayoutPanel4.Controls.Add(new Label
+			{
+				Text = "Вратарь на ближайшую игру",
+				AutoSize = true,
+				Margin = new Padding(2, 7, 5, 0)
+			});
+			Player[] keepers = game.Players.Where((Player p) => p.Team == game.Club && p.Position == "Вратарь").ToArray();
+			bool updatingGoalies = false;
+			ComboBox goalie = Choice(new string[1] { "Выбор тренера" }.Concat(keepers.Select((Player p) => p.Name)).ToArray());
+			goalie.Width = 175;
+			goalie.SelectedIndex = Array.FindIndex(keepers, (Player p) => p.Id == game.NextStartingGoalie) + 1;
+			flowLayoutPanel4.Controls.Add(goalie);
+			Button advance = new Button
+			{
+				Text = "Следующий день",
+				AutoSize = true
+			};
+			flowLayoutPanel4.Controls.Add(advance);
+			Label date = new Label
+			{
+				AutoSize = true,
+				Margin = new Padding(7, 7, 0, 0)
+			};
+			flowLayoutPanel4.Controls.Add(date);
+			Label cupNote = new Label
+			{
+				Dock = DockStyle.Top,
+				Height = 32,
+				Padding = new Padding(4)
+			};
+			tabPage3.Controls.Add(cupNote);
+			ComboBox seasonChoice = new ComboBox
+			{
+				Dock = DockStyle.Top,
+				DropDownStyle = ComboBoxStyle.DropDownList
+			};
+			int shownYear = game.SeasonYear;
+			int lastYear = 0;
+			bool fillingYears = false;
+			Action render = delegate
+			{
+				if (lastYear != game.SeasonYear)
+				{
+					fillingYears = true;
+					seasonChoice.Items.Clear();
+					foreach (int item in game.PastSeasons.Select((SeasonBook b) => b.Year).Concat(new int[1] { game.SeasonYear }).Reverse())
+					{
+						seasonChoice.Items.Add(Career.SeasonName(item));
+					}
+					shownYear = (lastYear = game.SeasonYear);
+					seasonChoice.SelectedIndex = 0;
+					fillingYears = false;
+				}
+				f.Text = "Сезон КХЛ " + Career.SeasonName(shownYear);
+				List<CupSeries> list = game.Bracket(shownYear);
+				IEnumerable<PeriodGame> enumerable = game.SeasonMatches(shownYear);
+				if (tabs.SelectedTab == stats)
+				{
+					leaders.ShowSeason(enumerable);
+				}
+				if (tabs.SelectedTab == honours)
+				{
+					bool flag = source.SelectedIndex == 1;
+					bool flag2 = list.Any((CupSeries p) => p.Stage == 5 && p.Champion() >= 0);
+					prizeNote.Text = (flag ? "Итоги КХЛ. Лидер по передачам — статистическая категория." : ((flag2 ? "Лауреаты сезона. " : "Текущие лидеры регулярного чемпионата. ") + "Вратарь: от 900 минут, сейвы сверх среднего."));
+					prizes.Items.Clear();
+					foreach (string[] item2 in flag ? SeasonHonours.History : SeasonHonours.Rows(enumerable))
+					{
+						prizes.Items.Add(new ListViewItem(item2));
+					}
+				}
+				if (tabs.SelectedTab == coaches)
+				{
+					impacts.Items.Clear();
+					foreach (string[] item3 in CoachImpact.Rows(enumerable))
+					{
+						impacts.Items.Add(new ListViewItem(item3));
+					}
+				}
+				updatingGoalies = true;
+				keepers = game.Players.Where((Player p) => p.Team == game.Club && p.Position == "Вратарь").ToArray();
+				goalie.Items.Clear();
+				goalie.Items.Add("Выбор тренера");
+				Player[] array = keepers;
+				foreach (Player player in array)
+				{
+					goalie.Items.Add(player.Name + ((player.ReturnDay > game.Day) ? " · травма" : ""));
+				}
+				goalie.SelectedIndex = Array.FindIndex(keepers, (Player p) => p.Id == game.NextStartingGoalie) + 1;
+				updatingGoalies = false;
+				advance.Text = (game.PendingFixtures ? "Играть сегодня" : "Следующий день");
+				date.Text = game.DateOf(game.Day);
+				int filter = clubFilter.SelectedIndex - 1;
+				DateTime dateTime = new DateTime(game.SeasonYear + 2, 7, 31);
+				Button button = skip;
+				bool enabled = (picker.Enabled = game.Date < dateTime);
+				button.Enabled = enabled;
+				if (skip.Enabled)
+				{
+					picker.MaxDate = dateTime;
+					picker.MinDate = game.Date.AddDays(1.0);
+				}
+				Dictionary<string, PeriodGame> dictionary = enumerable.Where((PeriodGame m) => m.Stage != 0).ToDictionary((PeriodGame m) => m.Day + "|" + m.Home + "|" + m.Visitors);
+				List<int[]> list2 = (from x in game.Schedule(shownYear)
+					select new int[4] { x.Day, x.Home, x.Away, 1 }).ToList();
+				list2.AddRange(from m in enumerable
+					where m.Stage >= 2
+					select new int[4] { m.Day, m.Home, m.Visitors, m.Stage });
+				list2.AddRange(from s in list
+					where s.Champion() < 0
+					select new int[4]
+					{
+						s.NextDay(),
+						s.Venue(),
+						(s.Venue() == s.Home) ? s.Away : s.Home,
+						s.Stage
+					});
+				month.RefreshMonth(shownYear, filter, list2, dictionary);
+				month.Visible = game.MonthCalendar;
+				schedule.Visible = !game.MonthCalendar;
+				toggle.Text = (game.MonthCalendar ? "Списком" : "По месяцам");
+				schedule.BeginUpdate();
+				schedule.Items.Clear();
+				ListViewItem listViewItem = null;
+				foreach (int[] item4 in from v in list2
+					where filter < 0 || v[1] == filter || v[2] == filter
+					orderby v[0]
+					select v)
+				{
+					PeriodGame value;
+					dictionary.TryGetValue(item4[0] + "|" + item4[1] + "|" + item4[2], out value);
+					string text = ((value == null) ? "—" : (value.Score[0] + ":" + value.Score[1] + (value.Forfeit ? " тех." : (value.Shootout ? " Б" : ((value.OvertimeSeconds > 0) ? " ОТ" : "")))));
+					ListViewItem listViewItem2 = new ListViewItem(new string[6]
+					{
+						game.DateOf(item4[0]),
+						Hockey.Clubs[item4[1]],
+						Hockey.Clubs[item4[2]],
+						text,
+						Career.StageName(item4[3]),
+						""
+					})
+					{
+						Tag = value,
+						Name = item4[0].ToString()
+					};
+					schedule.Items.Add(listViewItem2);
+					if (value != null)
+					{
+						int num2 = ((filter < 0) ? game.Club : filter);
+						if ((value.Home == num2 || value.Visitors == num2) && value.Score[0] != value.Score[1])
+						{
+							bool flag4 = value.Home == num2 == value.Score[0] > value.Score[1];
+							listViewItem2.ForeColor = (flag4 ? Color.DarkGreen : Color.DarkRed);
+							listViewItem2.BackColor = (flag4 ? Color.Honeydew : Color.MistyRose);
+							listViewItem2.SubItems[5].Text = (flag4 ? "Победа" : "Поражение");
+							listViewItem2.UseItemStyleForSubItems = false;
+							foreach (ListViewItem.ListViewSubItem subItem in listViewItem2.SubItems)
+							{
+								subItem.ForeColor = listViewItem2.ForeColor;
+								subItem.BackColor = listViewItem2.BackColor;
+							}
+						}
+					}
+					if (listViewItem == null && item4[0] >= game.Day)
+					{
+						listViewItem = listViewItem2;
+					}
+				}
+				schedule.EndUpdate();
+				if (listViewItem != null)
+				{
+					schedule.TopItem = listViewItem;
+				}
+				ranking.ShowRows(game.Standings(shownYear));
+				series.Items.Clear();
+				foreach (CupSeries item5 in list)
+				{
+					series.Items.Add(new ListViewItem(new string[4]
+					{
+						Career.StageName(item5.Stage),
+						Hockey.Clubs[item5.Home],
+						Hockey.Clubs[item5.Away],
+						item5.Wins(item5.Home) + ":" + item5.Wins(item5.Away)
+					}));
+				}
+				CupSeries cupSeries = list.FirstOrDefault((CupSeries p) => p.Stage == 5);
+				cupNote.Text = ((cupSeries != null && cupSeries.Champion() >= 0) ? ("Обладатель Кубка Гагарина — " + Hockey.Clubs[cupSeries.Champion()]) : ((list.Count > 0) ? "Серии до четырёх побед." : "После регулярного чемпионата выходят по восемь клубов от каждой конференции."));
+			};
+			toggle.Click += delegate
+			{
+				Change(delegate
+				{
+					game.MonthCalendar = !game.MonthCalendar;
+					return "";
+				});
+			};
+			month.PickDay = delegate(int d)
+			{
+				if (picker.Enabled && d > game.Day)
+				{
+					picker.Value = Fixture.Start.AddDays(d);
+				}
+			};
+			month.ShowGames = delegate(int d)
+			{
+				if (game.MonthCalendar)
+				{
+					toggle.PerformClick();
+					ListViewItem listViewItem = schedule.Items.Cast<ListViewItem>().FirstOrDefault((ListViewItem x) => x.Name == d.ToString());
+					if (listViewItem != null)
+					{
+						schedule.SelectedItems.Clear();
+						listViewItem.Selected = true;
+						listViewItem.EnsureVisible();
+						schedule.Focus();
+					}
+				}
+			};
+			schedule.SelectedIndexChanged += delegate
+			{
+				if (schedule.SelectedItems.Count != 0 && picker.Enabled)
+				{
+					int num = int.Parse(schedule.SelectedItems[0].Name);
+					if (num > game.Day)
+					{
+						picker.Value = Fixture.Start.AddDays(num);
+					}
+				}
+			};
+			skip.Click += delegate
+			{
+				RunCalendar(f, (picker.Value.Date - Fixture.Start).Days);
+			};
+			schedule.DoubleClick += delegate
+			{
+				ListViewItem listViewItem = schedule.SelectedItems.Cast<ListViewItem>().FirstOrDefault();
+				PeriodGame m = ((listViewItem == null) ? null : (listViewItem.Tag as PeriodGame));
+				if (m != null)
+				{
+					Form form = new Form
+					{
+						Text = game.DateOf(m.Day) + " · " + Hockey.Clubs[m.Home] + " — " + Hockey.Clubs[m.Visitors],
+						Size = new Size(780, 570),
+						Font = Font,
+						StartPosition = FormStartPosition.CenterParent
+					};
+					List<string> list = new List<string> { Career.StageName(m.Stage) + " · " + m.Score[0] + ":" + m.Score[1] + " · " + m.Outcome() };
+					if (!m.Forfeit)
+					{
+						list.Add("Голы и опасные моменты");
+						list.AddRange(m.Moments());
+						list.Add("");
+						list.Add(MatchForecast(m));
+						list.Add(MatchFigures(m));
+						list.AddRange(m.ShotDetails());
+					}
+					int[] array = new int[2] { 0, 1 };
+					foreach (int side in array)
+					{
+						list.Add("");
+						list.Add(Hockey.Clubs[m.TeamAt(side)]);
+						List<MatchPlayer> squad = m.Squad;
+						Func<MatchPlayer, bool> predicate = (MatchPlayer p) => p.Side == side && p.Played;
+						foreach (MatchPlayer item6 in from p in squad.Where(predicate)
+							orderby p.IceSeconds descending
+							select p)
+						{
+							list.Add("№" + item6.Jersey + " " + item6.Name + " · " + MatchPlayer.Clock(item6.IceSeconds) + (item6.Goalie ? (" · " + PositionStats.KeeperLine(new MatchPlayer[1] { item6 })) : (" · " + item6.Goals + " Г + " + item6.Assists + " П")));
+						}
+					}
+					if (m.DetailedActions)
+					{
+						list.Add("");
+						list.Add("Действия игроков");
+						list.AddRange(m.ActionSummary());
+					}
+					list.Add("");
+					list.AddRange(m.Events);
+					MatchReportBox matchReportBox = new MatchReportBox();
+					form.Controls.Add(matchReportBox);
+					matchReportBox.Display(string.Join("\r\n", list), false);
+					Button button = RinkButton(form, () => m);
+					button.Dock = DockStyle.Bottom;
+					button.Enabled = m.FrameCount > 0;
+					form.Controls.Add(button);
+					ShowDesk(form);
+				}
+			};
+			goalie.SelectedIndexChanged += delegate
+			{
+				if (!updatingGoalies)
+				{
+					game.NextStartingGoalie = ((goalie.SelectedIndex > 0) ? keepers[goalie.SelectedIndex - 1].Id : null);
+					Saves.Write(game, activeSave);
+					RefreshAll((Selected == null) ? null : Selected.Id);
+					RefreshDesks();
+				}
+			};
+			advance.Click += delegate
+			{
+				ManualDay(f);
+			};
+			source.SelectedIndexChanged += delegate
+			{
+				render();
+			};
+			tabs.SelectedIndexChanged += delegate
+			{
+				render();
+			};
+			clubFilter.SelectedIndexChanged += delegate
+			{
+				render();
+			};
+			seasonChoice.SelectedIndexChanged += delegate
+			{
+				if (!fillingYears && seasonChoice.SelectedIndex >= 0)
+				{
+					shownYear = game.SeasonYear - seasonChoice.SelectedIndex;
+					render();
+				}
+			};
+			f.Controls.Add(tabs);
+			f.Controls.Add(seasonChoice);
+			f.Controls.Add(flowLayoutPanel4);
+			f.Shown += delegate
+			{
+				render();
+			};
+			ShowDesk(f, render);
+		}
+
+		private void BuildTraining(TabControl tabs)
+		{
+			TabPage tabPage = new TabPage("Тренировки");
+			tabPage.BackColor = Color.White;
+			TabPage tabPage2 = tabPage;
+			tabs.TabPages.Add(tabPage2);
+			Title(LabelAt(tabPage2, "Тренировки", 16, 12, 270, 36), 16);
+			plan = Choice(new string[1] { "По решению тренера" }.Concat(Career.Loads).ToArray());
+			Place(tabPage2, plan, 290, 15, 230, 30);
+			Place(tabPage2, trainingInfo, 16, 56, 945, 70);
+			SetupTable(practiceList);
+			string[] array = new string[6] { "Хоккеист", "Усталость", "Игровая форма", "Ритм", "Допуск", "Акклиматизация" };
+			int[] array2 = new int[6] { 207, 103, 158, 78, 135, 190 };
+			for (int i = 0; i < array.Length; i++)
+			{
+				practiceList.Columns.Add(array[i], array2[i]);
+			}
+			Place(tabPage2, practiceList, 16, 132, 945, 369);
+			plan.SelectedIndexChanged += delegate
+			{
+				if (!showingPlan && game != null && plan.SelectedIndex >= 0)
+				{
+					Change(delegate
+					{
+						game.PracticePlan[game.Club] = plan.SelectedIndex - 1;
+						return "";
+					});
+				}
+			};
+		}
+
+		private void ShowPractice()
+		{
+			showingPlan = true;
+			try
+			{
+				plan.SelectedIndex = game.PracticePlan[game.Club] + 1;
+			}
+			finally
+			{
+				showingPlan = false;
+			}
+			int num = game.LoadFor(game.Club);
+			trainingInfo.Text = "План на " + game.DateOf(game.Day) + " · " + Career.Loads[num] + ". Участники матча освобождены от тренировки в день игры.\r\nИнтенсивная работа ускоряет развитие и набор формы, повышает усталость и риск травмы. Восстановление возвращает свежесть. Ритм выше 67 поддерживают матчи.";
+			practiceList.BeginUpdate();
+			practiceList.Items.Clear();
+			foreach (Player item in from p in game.Players
+				where p.Team == game.Club
+				orderby p.Name
+				select p)
+			{
+				practiceList.Items.Add(new ListViewItem(new string[6]
+				{
+					item.Name,
+					item.Fatigue.ToString("F0"),
+					Career.FormNames[item.FormTier()],
+					item.Rhythm.ToString("F0"),
+					(item.ReturnDay > game.Day) ? game.DateOf(item.ReturnDay) : "Готов",
+					item.JetLagText()
+				}));
+			}
+			practiceList.EndUpdate();
+		}
+
+		private void ShowPortrait(Player p)
+		{
+			string text = ((p == null) ? null : p.Id);
+			if ((string)portrait.Tag == text)
+			{
+				return;
+			}
+			Panel panel = rosterCard.Parent as Panel;
+			if (panel != null)
+			{
+				panel.AutoScrollPosition = Point.Empty;
+			}
+			Image image = portrait.Image;
+			portrait.Image = null;
+			if (image != null)
+			{
+				image.Dispose();
+			}
+			portrait.Tag = text;
+			if (text == null || Path.GetFileName(text) != text)
+			{
+				return;
+			}
+			string text2 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Portraits", text + ".jpg");
+			if (File.Exists(text2))
+			{
+				try
+				{
+					using (Image original = Image.FromFile(text2))
+					{
+						portrait.Image = new Bitmap(original);
+					}
+				}
+				catch (ArgumentException)
+				{
+				}
+				catch (IOException)
+				{
+				}
+				catch (OutOfMemoryException)
+				{
+				}
+			}
+			portrait.AccessibleName = p.Name;
+		}
+
+		private void EditNumber()
+		{
+			Player p = SelectedFrom(roster);
+			if (p == null)
+			{
+				return;
+			}
+			Form dlg = new Form
+			{
+				Text = "Номер · " + p.Name,
+				Font = Font,
+				ClientSize = new Size(400, 135),
+				StartPosition = FormStartPosition.CenterParent
+			};
+			NumericUpDown value = new NumericUpDown
+			{
+				Minimum = 1m,
+				Maximum = 99m,
+				Value = Math.Max(1, p.Jersey)
+			};
+			value.SetBounds(14, 12, 90, 30);
+			dlg.Controls.Add(value);
+			Label note = new Label
+			{
+				Text = "Номер в клубе от 1 до 99."
+			};
+			note.SetBounds(14, 60, 370, 60);
+			dlg.Controls.Add(note);
+			Button button = new Button();
+			button.Text = "Изменить номер";
+			button.AutoSize = true;
+			Button button2 = button;
+			button2.SetBounds(120, 10, 160, 32);
+			dlg.Controls.Add(button2);
+			dlg.AcceptButton = button2;
+			button2.Click += delegate
+			{
+				string text = Change(() => game.ChangeNumber(p, (int)value.Value));
+				if (p.Jersey == (int)value.Value)
+				{
+					dlg.Close();
+				}
+				else
+				{
+					note.Text = text;
+				}
+			};
+			ShowDesk(dlg, delegate
+			{
+				if (p.Team != game.Club)
+				{
+					dlg.Close();
+				}
+			});
+		}
+
+		private void ConsultHead()
+		{
+			Player[] candidates = (from p in game.Players
+				where !p.Retired && p.Team != game.Club
+				orderby p.Name
+				select p).ToArray();
+			if (candidates.Length == 0)
+			{
+				return;
+			}
+			Form dlg = new Form
+			{
+				Text = "Обсудить кандидата со штабом",
+				ClientSize = new Size(640, 230),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			ComboBox pick = Choice(candidates.Select((Player p) => p.Name + " · " + p.Position).ToArray());
+			pick.Dock = DockStyle.Top;
+			LinkLabel note = new LinkLabel();
+			PlaceLinkedText(dlg, note, 12, 42, 610, 140);
+			Button offer = new Button
+			{
+				Text = "К переговорам",
+				Dock = DockStyle.Bottom,
+				Height = 36,
+				DialogResult = DialogResult.OK
+			};
+			Action refresh = delegate
+			{
+				if (pick.SelectedIndex >= 0)
+				{
+					Player player = candidates[pick.SelectedIndex];
+					SetLinkedText(note, player.Name + "\r\n" + game.CoachOpinion(player));
+					offer.Enabled = player.Team != game.Club && !player.Retired;
+				}
+			};
+			pick.SelectedIndexChanged += delegate
+			{
+				refresh();
+			};
+			dlg.Controls.Add(offer);
+			dlg.Controls.Add(pick);
+			refresh();
+			offer.Click += delegate
+			{
+				ApproachPlayer(candidates[pick.SelectedIndex]);
+				dlg.Close();
+			};
+			ShowDesk(dlg, refresh);
+		}
+
+		private void OpenStaffMarket(int roleFilter = -1)
+		{
+			if (FocusDesk("Рынок тренерского штаба"))
+			{
+				if (roleFilter >= 0)
+				{
+					FlowLayoutPanel flowLayoutPanel = Desks.First((Form x) => x.Text == "Рынок тренерского штаба").Controls.OfType<FlowLayoutPanel>().First();
+					flowLayoutPanel.Controls.OfType<Button>().Single().PerformClick();
+					flowLayoutPanel.Controls.OfType<ComboBox>().First().SelectedIndex = roleFilter + 1;
+				}
+				return;
+			}
+			Form form = new Form
+			{
+				Text = "Рынок тренерского штаба",
+				ClientSize = new Size(965, 640),
+				MinimumSize = new Size(650, 520),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			SortableTable table = new SortableTable
+			{
+				Dock = DockStyle.Fill
+			};
+			SetupTable(table);
+			string[] array = new string[] { "Специалист", "Должность", "Оценка", "За год, млн ₽", "Статус", "Профиль" };
+			int[] array2 = new int[] { 172, 176, 80, 115, 218, 176 };
+			for (int num = 0; num < array.Length; num++)
+			{
+				table.Columns.Add(array[num], array2[num]);
+			}
+			table.Columns[5].DisplayIndex = 2;
+			TrackTable41(table, "coaches");
+			ComboBox filter = Choice(new string[7] { "Весь рынок", "Свободные главные", "ВХЛ", "НХЛ", "Другие зарубежные лиги", "Штаб КХЛ", "Бывшие игроки" });
+			filter.Dock = DockStyle.Top;
+			FlowLayoutPanel flowLayoutPanel2 = new FlowLayoutPanel();
+			flowLayoutPanel2.Dock = DockStyle.Top;
+			flowLayoutPanel2.AutoSize = true;
+			flowLayoutPanel2.Padding = new Padding(4);
+			FlowLayoutPanel flowLayoutPanel3 = flowLayoutPanel2;
+			TextBox search = new TextBox
+			{
+				Width = 140
+			};
+			ComboBox job = Choice(new string[1] { "Любая должность" }.Concat(StaffCandidate.Roles).ToArray());
+			job.Width = 182;
+			job.SelectedIndex = roleFilter + 1;
+			NumericUpDown skillLow = Number(0, 100);
+			NumericUpDown skillHigh = Number(0, 100);
+			skillHigh.Value = 100m;
+			NumericUpDown feeLow = Number(0, 1000);
+			NumericUpDown feeHigh = Number(0, 1000);
+			feeHigh.Value = 1000m;
+			NumericUpDown[] array3 = new NumericUpDown[4] { skillLow, skillHigh, feeLow, feeHigh };
+			foreach (NumericUpDown numericUpDown in array3)
+			{
+				numericUpDown.Width = 58;
+			}
+			Button button = new Button();
+			button.Text = "Сброс";
+			button.AutoSize = true;
+			Button button2 = button;
+			flowLayoutPanel3.Controls.AddRange(new Control[10]
+			{
+				Line("Имя"),
+				search,
+				job,
+				Line("Рейтинг от / до"),
+				skillLow,
+				skillHigh,
+				Line("млн ₽/год от / до"),
+				feeLow,
+				feeHigh,
+				button2
+			});
+			TextBox details = new TextBox
+			{
+				Dock = DockStyle.Bottom,
+				Height = 126,
+				Multiline = true,
+				ReadOnly = true,
+				ScrollBars = ScrollBars.Vertical,
+				BackColor = Color.White
+			};
+			Button dossier = new Button
+			{
+				Dock = DockStyle.Bottom,
+				Height = 32,
+				Text = "Досье тренера"
+			};
+			Button sign = new Button
+			{
+				Dock = DockStyle.Bottom,
+				Height = 38,
+				Text = "Заключить контракт на 365 дней"
+			};
+			Func<StaffCandidate> selected = () => (table.SelectedItems.Count != 0) ? (table.SelectedItems[0].Tag as StaffCandidate) : null;
+			Action show = delegate
+			{
+				StaffCandidate p = selected();
+				StaffContract staffContract = ((p == null) ? null : game.StaffDeals.FirstOrDefault((StaffContract d) => d.Name == p.Name));
+				CoachCard coachCard = ((p == null) ? null : CoachCard.Find(p.Name));
+				dossier.Enabled = p != null;
+				sign.Enabled = p != null && (staffContract == null || staffContract.Club != game.Club);
+				sign.Text = ((staffContract == null) ? "Заключить контракт на 365 дней" : "Переговоры с клубом");
+				details.Text = ((p == null) ? "Выберите специалиста." : (((p.Role != 0) ? ("Подготовка по направлению «" + StaffCandidate.Roles[p.Role] + "», " + game.Grade(p) + "/100.") : ((p.Profile == 0) ? "Атакующие сочетания и больше времени лидерам." : "Скорость, отбор и равномерная ротация.")) + "\r\nГодовой оклад " + p.Price + " млн ₽ списывается при подписании. Новый специалист занимает место действующего. Игровые кандидаты."));
+				if (p != null && p.Role == 5)
+				{
+					details.Text = "Финансовый советник • " + p.Skill + "/100. На рынке игроков оценит оклад и компенсацию. В «Экономика → Продажи» появится диапазон цен с обоснованием. Повышает точность оценки цены сделки и учитывает риски долгих контрактов. У клуба ИИ влияет на ставки и резерв бюджета. Стоимость за год списывается при подписании.";
+				}
+				if (coachCard != null)
+				{
+					details.Text = coachCard.Groups + "\r\nОсновной стиль — " + Hockey.Styles[coachCard.Preferred] + ". Оклад " + p.Price + " млн ₽ за год.";
+				}
+				if (p != null && p.Role == 0)
+				{
+					TextBox textBox = details;
+					object text = textBox.Text;
+					textBox.Text = string.Concat(text, "\r\n", string.Join(" · ", Hockey.Styles.Select((string style, int i) => style + " " + Math.Min(99, p.StyleRating(i) + game.ChangeOf(p.Name)))), "\r\nГибкость ", (coachCard != null) ? coachCard.Flex : (p.Skill - 5), " · общение ", p.Skill, ".");
+				}
+				if (p != null && staffContract == null && p.Origin != null)
+				{
+					details.Text = game.ExternalTerms(p) + "\r\n" + coachCard.CareerNote + "\r\n" + coachCard.Groups;
+					sign.Text = "Условия найма";
+				}
+				if (p != null)
+				{
+					TextBox textBox2 = details;
+					textBox2.Text = (p.Role == 5 ? "" : Career.SpecialtyNote41(p) + "\r\n") + textBox2.Text + "\r\n" + game.Evaluation(p);
+				}
+			};
+			Action refresh = delegate
+			{
+				table.Items.Clear();
+				foreach (StaffCandidate p in game.PeopleMarket)
+				{
+					if (p.Role == 5 || !p.Name.Contains(" · "))
+					{
+						StaffContract staffContract = game.StaffDeals.FirstOrDefault((StaffContract x) => x.Name == p.Name);
+						if (p.Role != 5 || p.Native != game.Club || staffContract != null)
+						{
+							int num4 = game.Grade(p);
+							int num5 = ((p.Origin != null && staffContract == null) ? game.RequestedStaffSalary(p) : ((staffContract != null && staffContract.Salary > 0) ? staffContract.Salary : p.Price));
+							if ((job.SelectedIndex <= 0 || p.Role == job.SelectedIndex - 1) && FoldName(p.Name).Contains(FoldName(search.Text.Trim())) && !((decimal)num4 < skillLow.Value) && !((decimal)num4 > skillHigh.Value) && !((decimal)num5 < feeLow.Value) && !((decimal)num5 > feeHigh.Value))
+							{
+								string text = game.MarketOrigin(p);
+								if ((filter.SelectedIndex != 1 || (staffContract == null && p.Role == 0 && (p.Origin == null || !(text != "Свободен")))) && (filter.SelectedIndex != 2 || (staffContract == null && !(text != "ВХЛ"))) && (filter.SelectedIndex != 3 || (staffContract == null && !(text != "НХЛ"))) && (filter.SelectedIndex != 4 || (staffContract == null && game.MovePremium(p) != 0 && !(text == "НХЛ"))) && (filter.SelectedIndex != 5 || staffContract != null) && (filter.SelectedIndex != 6 || p.FromId != null))
+								{
+									table.Items.Add(new ListViewItem(new string[6]
+									{
+										p.Name,
+										StaffCandidate.Roles[p.Role],
+										num4.ToString(),
+										((p.Origin != null && staffContract == null) ? game.RequestedStaffSalary(p) : ((staffContract != null && staffContract.Salary > 0) ? staffContract.Salary : p.Price)).ToString(),
+										(staffContract != null) ? (Hockey.Clubs[staffContract.Club] + " до " + game.DateOf(staffContract.Until)) : ((p.Origin == null || text == "Свободен") ? "Свободен" : (text + " · " + p.Employer)),
+										Career.Specialty41(p)
+									})
+									{
+										Tag = p
+									});
+								}
+							}
+						}
+					}
+				}
+				show();
+				if (table.Items.Count == 0)
+				{
+					details.Text = "Нет кандидатов по выбранным условиям.";
+				}
+			};
+			table.SelectedIndexChanged += delegate
+			{
+				show();
+			};
+			sign.Click += delegate
+			{
+				StaffCandidate p = selected();
+				if (p != null)
+				{
+					StaffContract staffContract = game.StaffDeals.FirstOrDefault((StaffContract d) => d.Name == p.Name);
+					if (staffContract != null)
+					{
+						NegotiateStaff(p, staffContract);
+					}
+					else if (p.Origin != null)
+					{
+						OfferOutside(p);
+					}
+					else
+					{
+						details.Text = Change(() => game.SignStaff(p));
+					}
+				}
+			};
+			dossier.Click += delegate
+			{
+				StaffCandidate staffCandidate = selected();
+				if (staffCandidate != null)
+				{
+					OpenEntity(form, staffCandidate);
+				}
+			};
+			filter.SelectedIndexChanged += delegate
+			{
+				refresh();
+			};
+			job.SelectedIndexChanged += delegate
+			{
+				refresh();
+			};
+			search.TextChanged += delegate
+			{
+				refresh();
+			};
+			NumericUpDown[] array4 = new NumericUpDown[4] { skillLow, skillHigh, feeLow, feeHigh };
+			foreach (NumericUpDown numericUpDown2 in array4)
+			{
+				numericUpDown2.ValueChanged += delegate
+				{
+					refresh();
+				};
+			}
+			button2.Click += delegate
+			{
+				ComboBox comboBox = job;
+				int selectedIndex = (filter.SelectedIndex = 0);
+				comboBox.SelectedIndex = selectedIndex;
+				search.Clear();
+				NumericUpDown numericUpDown3 = skillLow;
+				decimal value = (feeLow.Value = 0m);
+				numericUpDown3.Value = value;
+				skillHigh.Value = 100m;
+				feeHigh.Value = 1000m;
+			};
+			form.Controls.Add(table);
+			form.Controls.Add(flowLayoutPanel3);
+			form.Controls.Add(filter);
+			form.Controls.Add(details);
+			form.Controls.Add(dossier);
+			form.Controls.Add(sign);
+			refresh();
+			ShowDesk(form, refresh);
+		}
+
+		private void NegotiateStaff(StaffCandidate p, StaffContract deal)
+		{
+			string result = "";
+			Form dlg = new Form
+			{
+				Text = "Переговоры · " + p.Name,
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent,
+				ClientSize = new Size(500, 230)
+			};
+			int seller = deal.Club;
+			Label note = new Label
+			{
+				Text = Hockey.Clubs[seller] + " запрашивает " + game.AskFee(p, deal) + " млн ₽ за досрочный переход."
+			};
+			note.SetBounds(14, 12, 465, 52);
+			dlg.Controls.Add(note);
+			LabelAt(dlg, "Компенсация клубу, млн ₽", 14, 70, 275, 28);
+			LabelAt(dlg, "Оклад за год, млн ₽", 14, 110, 275, 28);
+			NumericUpDown fee = new NumericUpDown
+			{
+				Maximum = 1000m,
+				Value = game.AskFee(p, deal)
+			};
+			NumericUpDown pay = new NumericUpDown
+			{
+				Minimum = 1m,
+				Maximum = 1000m,
+				Value = p.Price
+			};
+			fee.SetBounds(300, 68, 110, 28);
+			pay.SetBounds(300, 110, 110, 28);
+			dlg.Controls.Add(fee);
+			dlg.Controls.Add(pay);
+			Button button = new Button();
+			button.Text = "Сделать предложение";
+			button.AutoSize = true;
+			Button button2 = button;
+			button2.SetBounds(14, 164, 215, 34);
+			dlg.Controls.Add(button2);
+			button2.Click += delegate
+			{
+				result = Change(() => game.TransferStaff(p, seller, (int)fee.Value, (int)pay.Value));
+				note.Text = result;
+				if (game.StaffDeals.Any((StaffContract d) => d.Club == game.Club && d.Name == p.Name))
+				{
+					dlg.Close();
+				}
+			};
+			ShowDesk(dlg);
+		}
+
+		private void LinkAwards()
+		{
+			if (medals == null)
+			{
+				medals = new MedalProfile(Path.Combine(Path.GetDirectoryName(savePath(0)), "profile.medals"));
+			}
+			Career tracked = game;
+			if (noticeOwner != game)
+			{
+				if (noticeOwner != null)
+				{
+					noticeOwner.NotifyAward = null;
+					noticeOwner.NewAward = null;
+				}
+				notifications.Clear();
+				if (notice != null)
+				{
+					notice.Close();
+				}
+				noticeOwner = game;
+				tracked.NewAward = EnqueueAward;
+			}
+			tracked.NotifyAward = delegate(int id)
+			{
+				try
+				{
+					if (!medals.Contains(tracked, id))
+					{
+						int[] array = (from i in Enumerable.Range(46, 5)
+							where !medals.Has(i)
+							select i).ToArray();
+						medals.Add(tracked, id);
+						int[] array2 = array;
+						foreach (int id2 in array2)
+						{
+							if (medals.Has(id2))
+							{
+								EnqueueAward(id2);
+							}
+						}
+					}
+				}
+				catch (IOException)
+				{
+					reply.Text = "Не удалось записать награду в профиль.";
+				}
+				catch (UnauthorizedAccessException)
+				{
+					reply.Text = "Нет доступа к профилю наград.";
+				}
+			};
+		}
+
+		private void ShowTrophies(Form owner)
+		{
+			Form dialog = new Form
+			{
+				Text = "Достижения • коллекция клуба",
+				ClientSize = new Size(896, 575),
+				MinimumSize = new Size(580, 400),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			ImageList art = new ImageList
+			{
+				ImageSize = new Size(62, 62),
+				ColorDepth = ColorDepth.Depth32Bit
+			};
+			dialog.Disposed += delegate
+			{
+				art.Dispose();
+			};
+			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
+			flowLayoutPanel.AutoSize = true;
+			flowLayoutPanel.Dock = DockStyle.Top;
+			flowLayoutPanel.Padding = new Padding(8);
+			FlowLayoutPanel flowLayoutPanel2 = flowLayoutPanel;
+			ComboBox mode = Choice(new string[4] { "Эта карьера", "Общий профиль", "Хоккейные мемы", "Игры и стримеры" });
+			mode.SelectedIndex = 0;
+			Button reset = new Button
+			{
+				Text = "Сбросить выбранное",
+				AutoSize = true
+			};
+			Label summaryLabel = Line("", 160);
+			flowLayoutPanel2.Controls.AddRange(new Control[3] { mode, reset, summaryLabel });
+			ListView items = new ListView
+			{
+				Dock = DockStyle.Fill,
+				View = View.Details,
+				FullRowSelect = true,
+				MultiSelect = false,
+				HideSelection = false,
+				SmallImageList = art,
+				ShowItemToolTips = true
+			};
+			items.Columns.Add("Награда", 345);
+			items.Columns.Add("Условие", 520);
+			items.SizeChanged += delegate
+			{
+				int num3 = items.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+				items.Columns[0].Width = Math.Max(225, Math.Min(345, num3 * 2 / 5));
+				items.Columns[1].Width = Math.Max(180, num3 - items.Columns[0].Width);
+			};
+			items.OwnerDraw = true;
+			items.DrawColumnHeader += delegate(object s, DrawListViewColumnHeaderEventArgs e)
+			{
+				e.DrawDefault = true;
+			};
+			items.DrawSubItem += delegate(object s, DrawListViewSubItemEventArgs e)
+			{
+				bool selected = e.Item.Selected;
+				Rectangle bounds = e.Bounds;
+				using (SolidBrush brush = new SolidBrush(selected ? SystemColors.Highlight : e.Item.BackColor))
+				{
+					e.Graphics.FillRectangle(brush, bounds);
+				}
+				if (e.ColumnIndex == 0)
+				{
+					art.Draw(e.Graphics, bounds.Left + 3, bounds.Top + (bounds.Height - art.ImageSize.Height) / 2, e.Item.ImageIndex);
+					bounds.X += art.ImageSize.Width + 4;
+					bounds.Width -= art.ImageSize.Width + 4;
+				}
+				bounds.Inflate(-6, -1);
+				TextRenderer.DrawText(e.Graphics, e.SubItem.Text, items.Font, bounds, selected ? SystemColors.HighlightText : e.Item.ForeColor, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+			};
+			Label detail = new Label
+			{
+				Dock = DockStyle.Bottom,
+				Padding = new Padding(8),
+				Height = 98,
+				BackColor = Color.AliceBlue,
+				Text = "Выберите награду, чтобы прочитать условие. Двойной щелчок откроет значок."
+			};
+			items.SelectedIndexChanged += delegate
+			{
+				if (items.SelectedItems.Count != 0)
+				{
+					ListViewItem listViewItem = items.SelectedItems[0];
+					detail.Text = string.Concat("№", listViewItem.Tag, " · ", listViewItem.Text, "\r\n", listViewItem.SubItems[1].Text);
+				}
+			};
+			dialog.Controls.Add(items);
+			dialog.Controls.Add(detail);
+			dialog.Controls.Add(flowLayoutPanel2);
+			int countAll = Career.Awards.Length;
+			Image[] sheet = MedalArt.Sheets();
+			dialog.Disposed += delegate
+			{
+				Image[] array = sheet;
+				foreach (Image image in array)
+				{
+					if (image != null)
+					{
+						image.Dispose();
+					}
+				}
+			};
+			items.DoubleClick += delegate
+			{
+				if (items.SelectedItems.Count != 0)
+				{
+					int num3 = (int)items.SelectedItems[0].Tag;
+					string[] array = Career.Awards[num3 - 1];
+					Bitmap picture = MedalArt.Icon(num3, array[3], true, sheet, 320);
+					Form form = new Form
+					{
+						Text = "№" + num3 + " · " + array[1],
+						ClientSize = new Size(400, 410),
+						BackColor = ink
+					};
+					form.Controls.Add(new PictureBox
+					{
+						Dock = DockStyle.Fill,
+						Image = picture,
+						SizeMode = PictureBoxSizeMode.Zoom
+					});
+					form.Controls.Add(new Label
+					{
+						Dock = DockStyle.Bottom,
+						ForeColor = Color.White,
+						TextAlign = ContentAlignment.MiddleCenter,
+						Height = 78,
+						Padding = new Padding(8, 0, 8, 0),
+						Text = array[2]
+					});
+					form.Disposed += delegate
+					{
+						picture.Dispose();
+					};
+					ShowDesk(form);
+				}
+			};
+			for (int num = 0; num < 2 * countAll; num++)
+			{
+				int num2 = num % countAll;
+				using (Bitmap value = MedalArt.Icon(num2 + 1, Career.Awards[num2][3], num >= countAll, sheet))
+				{
+					art.Images.Add(value);
+					IntPtr handle = art.Handle;
+				}
+			}
+			Action update = delegate
+			{
+				bool flag = mode.SelectedIndex == 1;
+				int num3 = 0;
+				items.BeginUpdate();
+				items.Items.Clear();
+				reset.Visible = mode.SelectedIndex < 2;
+				detail.Text = "Выберите награду, чтобы прочитать условие. Двойной щелчок откроет значок.";
+				for (int i = 1; i <= countAll; i++)
+				{
+					if (flag || i <= 45 || i > 50)
+					{
+						if (mode.SelectedIndex == 2)
+						{
+							switch (i)
+							{
+							case 30:
+							case 51:
+							case 52:
+							case 53:
+							case 54:
+							case 55:
+							case 56:
+							case 57:
+							case 58:
+							case 59:
+							case 60:
+							case 61:
+							case 62:
+							case 63:
+							case 64:
+							case 65:
+								break;
+							default:
+								continue;
+							}
+						}
+						if (mode.SelectedIndex != 3 || i >= 66)
+						{
+							string[] array = Career.Awards[i - 1];
+							bool flag2 = (flag ? medals.Has(i) : game.Badges.Earned.Contains(i));
+							if (flag2)
+							{
+								num3++;
+							}
+							ListViewItem value2 = new ListViewItem(new string[2]
+							{
+								array[1],
+								array[2]
+							}, i - 1 + (flag2 ? countAll : 0))
+							{
+								Tag = i,
+								ToolTipText = array[2],
+								BackColor = ((i > 45 && i <= 50) ? Color.LemonChiffon : (flag2 ? Color.Azure : Color.White)),
+								ForeColor = (flag2 ? ink : Color.SlateGray)
+							};
+							items.Items.Add(value2);
+						}
+					}
+				}
+				summaryLabel.Text = num3 + " из " + items.Items.Count + (flag ? " • 5 общих" : "");
+				items.EndUpdate();
+			};
+			mode.SelectedIndexChanged += delegate
+			{
+				update();
+			};
+			reset.Click += delegate
+			{
+				if (MessageBox.Show(dialog, "Сбросить достижения • " + mode.Text + "? Второй раздел сохранится.", "Сброс", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+				{
+					return;
+				}
+				try
+				{
+					if (mode.SelectedIndex == 1)
+					{
+						medals.Reset();
+					}
+					else
+					{
+						game.ResetAwards();
+						Saves.Write(game, activeSave);
+					}
+					update();
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show(dialog, ex.Message);
+				}
+			};
+			update();
+			ShowDesk(dialog, update);
+		}
+
+		private Task RunBusyDesk(Form window)
+		{
+			if (busyDesk != null)
+			{
+				throw new InvalidOperationException("Сначала завершите текущую игровую операцию.");
+			}
+			busyDesk = window;
+			foreach (Form item in Desks.Concat(new Form[1] { this }))
+			{
+				foreach (Control control in item.Controls)
+				{
+					if (control.Enabled)
+					{
+						pausedControls.Add(control);
+						control.Enabled = false;
+					}
+				}
+			}
+			TaskCompletionSource<bool> done = new TaskCompletionSource<bool>();
+			ShowDesk(window);
+			window.FormClosed += delegate
+			{
+				done.TrySetResult(true);
+			};
+			return done.Task;
+		}
+
+		private void FinishBusyDesk()
+		{
+			busyDesk = null;
+			foreach (Control pausedControl in pausedControls)
+			{
+				if (!pausedControl.IsDisposed)
+				{
+					pausedControl.Enabled = true;
+				}
+			}
+			pausedControls.Clear();
+			if (exitAfterDay && !base.IsDisposed)
+			{
+				BeginInvoke(new Action(base.Close));
+			}
+		}
+
+		internal void ShowDesk(Form window, Action refresh = null)
+		{
+			if (closingDesks)
+			{
+				window.Dispose();
+				return;
+			}
+			Rectangle workingArea = Screen.FromControl(this).WorkingArea;
+			int num = 28 * (Desks.Count % 6);
+			window.StartPosition = FormStartPosition.Manual;
+			window.Size = new Size(Math.Min(workingArea.Width, window.Width), Math.Min(workingArea.Height, window.Height));
+			window.Location = new Point(Math.Max(workingArea.Left, Math.Min(workingArea.Right - window.Width, base.Left + (base.Width - window.Width) / 2 + num)), Math.Max(workingArea.Top, Math.Min(workingArea.Bottom - window.Height, base.Top + (base.Height - window.Height) / 2 + num)));
+			Desks.Add(window);
+			if (refresh != null)
+			{
+				sync.Add(window, refresh);
+			}
+			window.FormClosed += delegate
+			{
+				Desks.Remove(window);
+				sync.Remove(window);
+			};
+			window.Show();
+		}
+
+		private void CloseDesks()
+		{
+			if (closingDesks)
+			{
+				return;
+			}
+			closingDesks = true;
+			try
+			{
+				Form[] array = Desks.ToArray();
+				foreach (Form form in array)
+				{
+					if (!form.IsDisposed)
+					{
+						form.Close();
+					}
+				}
+				Desks.Clear();
+				sync.Clear();
+			}
+			finally
+			{
+				closingDesks = false;
+			}
+		}
+
+		private void RefreshDesks()
+		{
+			KeyValuePair<Form, Action>[] array = sync.ToArray();
+			for (int i = 0; i < array.Length; i++)
+			{
+				KeyValuePair<Form, Action> keyValuePair = array[i];
+				if (!keyValuePair.Key.IsDisposed && keyValuePair.Key.Visible)
+				{
+					keyValuePair.Value();
+				}
+			}
+		}
+
+		private bool FocusDesk(string name)
+		{
+			Form form = Desks.FirstOrDefault((Form x) => x.Text == name);
+			if (form == null)
+			{
+				return false;
+			}
+			if (form.WindowState == FormWindowState.Minimized)
+			{
+				form.WindowState = FormWindowState.Normal;
+			}
+			form.Activate();
+			return true;
+		}
+
+		protected override void OnFormClosing(FormClosingEventArgs e)
+		{
+			base.OnFormClosing(e);
+			if (!e.Cancel && busyDesk != null)
+			{
+				e.Cancel = true;
+				exitAfterDay = true;
+				Form pending = busyDesk;
+				BeginInvoke((Action)delegate
+				{
+					if (!pending.IsDisposed)
+					{
+						pending.Close();
+					}
+				});
+			}
+			else if (!e.Cancel)
+			{
+				Form[] array = Desks.Where((Form d) => d.Text == "Настройки страницы").ToArray();
+				foreach (Form form in array)
+				{
+					form.Close();
+				}
+				CloseDesks();
+			}
+		}
+
+		private void MarkSeen(ClubMessage m)
+		{
+			if (busyDesk != null || m == null || m.Seen || pages.SelectedTab != inbox || !base.Visible || refreshing)
+			{
+				return;
+			}
+			m.Seen = true;
+			foreach (ListViewItem selectedItem in letters.SelectedItems)
+			{
+				if (selectedItem.Tag == m)
+				{
+					selectedItem.ForeColor = Color.Black;
+					selectedItem.SubItems[3].Text = (string.IsNullOrEmpty(m.Resolution) ? "Прочитано" : "Отвечено");
+				}
+			}
+			CountUnread();
+			try
+			{
+				Saves.Write(game, activeSave);
+			}
+			catch (Exception ex)
+			{
+				reply.Text = "Ошибка записи отметки • " + ex.Message;
+			}
+		}
+
+		private void CountUnread()
+		{
+			int num = game.Inbox.Count((ClubMessage m) => !m.Seen);
+			inbox.Text = ((num == 0) ? "Входящие клуба" : ("Входящие клуба (" + num + ")"));
+		}
+	}
+}

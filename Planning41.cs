@@ -1,0 +1,68 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+namespace HockeyOffice {
+ public partial class Career {
+    public int[] WagePlans41 = new int[22];
+    int AiLimit41(int team){
+        if(team==Club && !DelegateDepth || WagePlans41[team]<=0)return SalaryCap;
+        return Math.Min(SalaryCap,WagePlans41[team]);
+    }
+    void WagePlan41(int team){
+        // Use the last 10 completed months. Neutralise debt drawdowns,
+        // discretionary construction, cash transfers and non-recurring receipts.
+        var account=Accounts[team];
+        int start=August(SeasonYear);
+        long resources=0;int months=0;
+        foreach(var e in account.Journal){
+            if(e.Day<start||e.Day>=Day)continue;
+            resources+=e.Net+e.Investment+e.Salary+e.Insurance-e.DebtFlow-e.Other;
+            if(e.Salary>0) months++;
+        }
+        double skill=Measurements.Bound((FinanceSkill(team)-50)/45.0,.10,1);
+        double funds=(Money(team)-account.Debt)/1000000.0;
+        double sustainable=months>=8 ? resources/1000000.0*(12.0/months)/1.14 : Payroll(team);
+        double buffer=Measurements.Bound(.26*(funds-130),-125,68);
+        double target=(.72+.24*skill)*sustainable+(.28-.24*skill)*Payroll(team)+buffer;
+        // Room to register up to six reserve players during injury spells.
+        WagePlans41[team]=(int)Math.Round(Measurements.Bound(target,612,987));
+        if(team==Club&&DelegateDepth)
+            Receive("Финансовая служба","Ориентир летних продлений", "На основе поступлений и расходов за сезон штаб планирует ведомость до "+WagePlans41[team]+" млн ₽. Вы можете самостоятельно предлагать условия в пределах потолка лиги.",Day);
+    }
+    // Reserve room in every positional group instead of spending first on stars.
+    int ReservePayroll41(Player[] roster,int team,Player candidate){
+        int reserve=10;
+        foreach(string role in FarmRoles){
+            int remaining=RoleSlots(role)+1-roster.Count(q=>q.Team==team&&q.Position==role&&
+                (q.ContractEnd41>SeasonYear+1||q==candidate)&&!q.InSystem);
+            reserve+=3*Math.Max(0,remaining);
+        }
+        return reserve;
+    }
+    // At summer camp, compare ready juniors to the last player of their line.
+    // The user's roster is untouched unless summer help is enabled.
+    void CampProspects41(){
+        foreach(int team in Hockey.Teams.Where(t=>t!=Club||DelegateDepth)){
+            int calls=0;
+            foreach(string role in FarmRoles){
+                var current=Players.Where(p=>p.Team==team&&p.Position==role&&!p.Retired).OrderByDescending(p=>p.Overall).ToArray();
+                int need=RoleSlots(role);
+                if(current.Length>need+1 && current.Any(p=>p.AgeIn(SeasonYear)<=21))continue;
+                int threshold=current.Length<need?63:Math.Max(67,current[Math.Min(current.Length-1,need-1)].Overall-5);
+                var group=Farm.Where(p=>p.Team==team&&p.Position==role&&!p.Retired&&p.WaiverUntil==0&&p.ReturnDay<=Day&&p.AgeIn(SeasonYear)<=21&&p.JuniorRights&&CanRegister(team,p));
+                var pool=Youth41.Where(p=>p.Team==team&&p.Position==role&&p.AgeIn(SeasonYear)>=18&&p.ReturnDay<=Day&&CanRegister(team,p)
+                    &&Youth41.Count(q=>q.AffiliateId==p.AffiliateId&&q.Position==role)>need+(role=="Вратарь"?0:1));
+                var pick=group.Concat(pool).Where(p=>p.Overall>=threshold)
+                     .OrderByDescending(p=>p.Overall+.2*(p.Ceiling-p.Overall)+.055*CoachDevelopment(team,p)).FirstOrDefault();
+                if(pick==null||Payroll(team)+3>SalaryCap)continue;
+                if(Youth41.Contains(pick)){
+                    if(!GraduateVhl41(pick,team))continue;
+                    Youth41.Remove(pick);
+                }
+                Recall(pick);
+                if(!pick.InSystem&&++calls>=2)break;
+            }
+        }
+    }
+ }
+}
