@@ -141,7 +141,9 @@ namespace HockeyOffice
 			}
 			for (int num6 = 0; num6 < prior.Length; num6++)
 			{
-				player.Attributes[num6] = Math.Max(1, Math.Min(100, player.Attributes[num6] + array[num6] - prior[num6]));
+				int before=player.Attributes[num6];
+				player.Attributes[num6] = Math.Max(1, Math.Min(100, before + array[num6] - prior[num6]));
+				player.Adjust31(num6, player.Attributes[num6]-before);
 			}
 			player.Overall = People.Rating(player.Position, player.Attributes);
 			player.Ceiling = Math.Max(player.Ceiling, player.Overall);

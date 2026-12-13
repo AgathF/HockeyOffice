@@ -25,3 +25,7 @@ saves/
 credentials.json
 secrets.json
 node_modules/
+
+/artifacts/
+*.hcoop
+*.hcoop.*

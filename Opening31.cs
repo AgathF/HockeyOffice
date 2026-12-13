@@ -1,0 +1,85 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Xml.Serialization;
+
+namespace HockeyOffice
+{
+    // Optional, host-only *positions* from the two frozen offline pairs.
+    // Generic skills-start packages remain in preflight until a separate review.
+    public partial class Career
+    {
+        [XmlAttribute] public string OpeningHash31;
+        internal const string Dated31="F3793C8BD573C5B5004CD2B46FC3F064257CD1C4D1C5D53BB118882D7237677A";
+        internal const string Archive31="08D991AE70D79C978F15C042C45886E47B905C03289017959D5B4A801D12F70E";
+        internal static Career NewOffice31(int club,int? seed=null)
+        {
+            var c=New(club,seed);
+            var file=Environment.GetEnvironmentVariable("HOCKEY_OPENING31");
+            if(!string.IsNullOrWhiteSpace(file)) c.SeedOpening31(File.ReadAllBytes(file));
+            return c;
+        }
+        // Only called by the new-game factory. Never invoked by Saves.Read, a
+        // client projection, or the simulation's internal reference careers.
+        private void SeedOpening31(byte[] bytes)
+        {
+            string digest;
+            using(var h=SHA256.Create()) digest=BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","");
+            var mode=digest==Dated31 ? "strict" : digest==Archive31 ? "archive" : null;
+            if(mode==null || Day!=0 || OpeningHash31!=null)
+                throw new InvalidDataException("Срез позиций не прошёл проверку. Выберите исходный файл от 1 августа.");
+            string[] lines=Encoding.UTF8.GetString(bytes).Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries);
+            var byId=Everyone31().ToDictionary(p=>p.Id,StringComparer.Ordinal);
+            var staged=lines.Skip(1).Select(line=>line.Split('|')).ToDictionary(row=>row[0],row=>row[1],StringComparer.Ordinal);
+            // The legacy academy can omit an MHL row when a generated reserve
+            // has the same name and birth year. Never attach it to the namesake.
+            // Filter only absent youth keys in these exact, pinned snapshots.
+            foreach(var id in staged.Keys.Where(k=>k.StartsWith("mhl",StringComparison.Ordinal) && !byId.ContainsKey(k)).ToArray())
+                staged.Remove(id);
+            foreach(var pair in staged)
+            {
+                Player p;
+                var row=pair.Value;
+                if(!byId.TryGetValue(pair.Key,out p) || p.Profile31==null || row.Length!=8 ||
+                    !Skills31.ValidMap(row.Substring(0,6)) || row[p.Profile31.Goalie?6:7]!='?')
+                    throw new InvalidDataException("Расхождение начальных составов для "+pair.Key);
+            }
+            foreach(var pair in staged)
+            {
+                var v=byId[pair.Key].Profile31;
+                v.Map=pair.Value.Substring(0,6);
+                v.Shoots=pair.Value[6]=='?' ? null : pair.Value[6].ToString();
+                v.Catches=pair.Value[7]=='?' ? null : pair.Value[7].ToString();
+                v.PositionSource=mode;
+            }
+            OpeningHash31=digest;
+        }
+    }
+
+    // Only the authorised CardInfo reaches the renderer. The viewer cannot be
+    // reused after a manager switch, even for an identical player id.
+    internal sealed class ManagerPositions31 : IPositionView
+    {
+        readonly Career c;
+        readonly int club;
+        internal ManagerPositions31(Career c) { this.c=c;club=c.Club; }
+        internal CardInfo CardFor(Player p) { return p==null || c.Club!=club ? null : c.View31(p); }
+        public PositionFit[] For(string id)
+        {
+            if(c.Club!=club || string.IsNullOrEmpty(id)) return null;
+            var p=c.FindPro(id) ?? c.Youth41.Find(x=>x.Id==id);
+            return p==null ? null : From(c.View31(p));
+        }
+        internal static PositionFit[] From(CardInfo x)
+        {
+            return Skills31.Slots.Select(k=>{
+                string v;
+                if(x==null || !x.Positions.TryGetValue(k,out v) || v==null || v.Length!=1 || v[0]<'0' || v[0]>'3')
+                    return PositionFit.Unknown;
+                return (PositionFit)(v[0]-'0');
+            }).ToArray();
+        }
+    }
+}

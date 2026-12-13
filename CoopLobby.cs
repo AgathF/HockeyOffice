@@ -16,7 +16,7 @@ namespace HockeyOffice
         internal static string Team(int i) { return i<0 ? "Свободный агент" : Hockey.Clubs[i]; }
         internal static void Style(Form f,string title,int w,int h)
         {
-            f.Text=title+"  ·  HockeyOffice 0.41.4";
+            f.Text=title+"  ·  HockeyOffice 0.41.5";
             f.Font=new Font("Segoe UI",10f);
             f.ForeColor=Ink; f.BackColor=Paper;
             f.AutoScaleMode=AutoScaleMode.Dpi;

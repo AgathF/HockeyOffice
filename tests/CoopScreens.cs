@@ -75,7 +75,14 @@ internal static class CoopScreens
                 Snap(f,"office");
                 f.roster.Items[0].Selected=true;
                 Find(f,"Карточка").PerformClick();WaitFor(()=>!f.Busy && f.OwnedForms.Length==1);
-                Snap(f.OwnedForms[0],"card");f.OwnedForms[0].Close();
+                var card=f.OwnedForms[0];
+                Snap(card,"card");
+                card.Size=new Size(440,330);Snap(card,"card-small");
+                Find(card,"Характеристики и сравнение").PerformClick();
+                WaitFor(()=>!f.Busy && f.OwnedForms.OfType<SkillWindow31>().Any());
+                var skills=f.OwnedForms.OfType<SkillWindow31>().Single();
+                CoopChecks.Check(skills.Detail.Items.Count>=28 && skills.FocusChoice.Enabled,"skills screen");
+                Snap(skills,"skills"); skills.Close();card.Close();
                 f.ClientSize=new Size(800,555);Snap(f,"small");
                 Find(f,"Готов").PerformClick();WaitFor(()=>!f.Busy);
                 CoopChecks.Check(f.State.League.Seats[0].Ready,"ready click");
@@ -118,16 +125,21 @@ internal static class CoopScreens
                     Console.WriteLine("guest ready="+guest.State.League.Seats[1].Ready);
                     CoopChecks.Send(room,owner,CoopChecks.Act(room,owner,"ready"));Console.WriteLine("host day "+room.Model.Day);
                     WaitFor(()=>!guest.Busy && guest.State.League.Day==1);
+                    var iceRows=guest.State.Ice.Count;
                     Snap(guest,"guest");
+                    Find(guest,"Карточка").PerformClick();WaitFor(()=>!guest.Busy && guest.OwnedForms.Length==1);
                     first.Dispose();
                     var retry=Find(guest,"Переподключиться");
                     WaitFor(()=>retry.Visible);
-                    CoopChecks.Check(!guest.Tabs.Enabled,"input not frozen after disconnect");
+                    CoopChecks.Check(!guest.Tabs.Enabled && guest.OwnedForms.Length==0 && guest.State.Ice.Count==0 &&
+                        guest.RosterIce31.AccessibleDescription==PositionMap.NoPlayer,"disconnected view retained");
                     Snap(guest,"offline");
                     using(var resumed=new LanHost(room,null,0))
                     {
-                        CoopChecks.Step(room,owner,31);CoopChecks.Step(room,owner,8);
                         retry.PerformClick();
+                        WaitFor(()=>!guest.Busy && !retry.Visible && guest.State.League.Day==1);
+                        CoopChecks.Check(guest.State.Ice.Count==iceRows && guest.RosterIce31.AccessibleDescription!=PositionMap.NoPlayer,"same-version reconnect");
+                        CoopChecks.Step(room,owner,31);CoopChecks.Step(room,owner,8);
                         WaitFor(()=>!guest.Busy && !retry.Visible && guest.State.League.Day==40);
                         CoopChecks.Check(guest.Tabs.Enabled,"locked after reconnect");
                         guest.Tabs.SelectedIndex=4;Snap(guest,"rejoined");

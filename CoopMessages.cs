@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 1, Fields = 1, Visibility = 1;
+        internal const int Protocol = 2, Fields = 2, Visibility = 2;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
         {
@@ -38,10 +38,11 @@ namespace HockeyOffice
         public int Club, Day, Seller, Amount, Years, Role, Fee, Bonus, Option;
         public long Number;
         public bool Confirm;
+        // Keep receipt digest v1 across wire protocol upgrades for migrated rooms.
         // Hash a fixed tuple. Framework reflection may return JSON members in a different order after GC.
         internal string Digest()
         {
-            return Wire.Hash(Wire.Json().Serialize(new object[]{Wire.Protocol,Room,Id,Kind,Target,
+            return Wire.Hash(Wire.Json().Serialize(new object[]{1,Room,Id,Kind,Target,
                 Club,Day,Seller,Amount,Years,Role,Fee,Bonus,Option,Number,Confirm}));
         }
         internal static Order Make(Overview v, string kind, string target = null)
@@ -72,7 +73,7 @@ namespace HockeyOffice
     }
     internal sealed class CardInfo
     {
-        public string Id, Forecast, Fit, Contract, Scout, Talk, Request;
+        public string Id, Forecast, Fit, Contract, Scout, Talk, Request, Observed, Hand, Focus;
         public Dictionary<string, string> Skills = new Dictionary<string, string>();
         public Dictionary<string, string> Positions = new Dictionary<string, string>();
     }
@@ -115,6 +116,8 @@ namespace HockeyOffice
         public string Goalie, NextGame;
         public bool Help;
         public string[] Feed, Scouts;
+        // Kept outside LeagueView. A missing key is the same as six unknowns and an unknown side.
+        public Dictionary<string,string> Ice=new Dictionary<string,string>(StringComparer.Ordinal);
         public Letter[] Mail;
         public BidInfo[] Offers;
     }
@@ -193,6 +196,13 @@ namespace HockeyOffice
         {
             var v = new Overview { League=Public(c), Next=m.Receipts.Count+1, Club=m.Club };
             c.AsManager(m.Club, () => {
+                foreach(var p in c.Players.Where(x=>!x.Retired && !x.InSystem && !x.Relief &&
+                    (x.Team==m.Club || c.Reports.Any(r=>r.PlayerId==x.Id && r.Scan31!=null))))
+                {
+                    var card=c.View31(p);
+                    var visible=String.Concat(Skills31.Slots.Select(k=>card.Positions[k]))+card.Hand;
+                    if(visible!="???????") v.Ice.Add(p.Id,visible);
+                }
                 v.Payroll=c.Payroll(m.Club); v.Cap=c.SalaryCap; v.Floor=c.SalaryFloor;
                 v.Cash=c.Cash[m.Club]; v.Style=c.Style; v.Load=c.PracticePlan[m.Club];
                 v.Help=c.DelegateDepth; v.Price=c.Accounts[m.Club].PricePlan;
@@ -235,9 +245,7 @@ namespace HockeyOffice
                 result.Talk=c.Talks.LastOrDefault(t => t.PlayerId==id && t.Seller==p.Team)?.LastReply;
                 var report=c.Reports.LastOrDefault(r => r.PlayerId==id);
                 if (report != null) result.Scout=report.FinalTerms ?? report.PreliminaryTerms ?? "Задание выполняется";
-                var names=p.Position=="Вратарь" ? Hockey.GoalieSkills : Hockey.Skills;
-                for(int i=0; i<Math.Min(names.Length,p.Attributes.Length); i++) result.Skills.Add(names[i],c.Skill(p,i));
-                result.Positions.Add(p.Position,"Амплуа");
+                c.Fill31(p,result);
             });
             return result;
         }

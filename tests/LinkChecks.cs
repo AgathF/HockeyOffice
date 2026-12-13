@@ -29,7 +29,7 @@ internal static class LinkChecks
                 var q=new Query{Kind="sync",Version=joined.View.League.Version,After=joined.View.Total};
                 Check(peer.Call(q).View==null,"idle");
                 Console.WriteLine("idle "+peer.LastJson.Length+" chars");
-                Check(!peer.Call(new Query{Kind="sync",Protocol=2}).Result.Ok,"bad protocol");
+                Check(!peer.Call(new Query{Kind="sync",Protocol=1}).Result.Ok,"bad protocol");
                 string bad=invite.Substring(0,invite.Length-1)+(invite.Last()=='a'?"b":"a");
                 bool denied=false;
                 try { using(var other=new LanPeer(bad))other.Call(q); }

@@ -2694,6 +2694,7 @@ namespace HockeyOffice
 								int num7 = ((array.Contains(p.TrainingFocus) && random.NextDouble() < 0.55) ? p.TrainingFocus : array[random.Next(array.Length)]);
 								num7 = CoachedSkill41(staff41, p, num7, Date.Year);
 								p.Attributes[num7]++;
+								p.Adjust31(num7, 1, true);
 								p.Overall = People.Rating(p.Position, p.Attributes);
 							}
 						}
@@ -2792,6 +2793,7 @@ namespace HockeyOffice
 				PlayerModel.Prospect(player);
 				player.PreparePhysique();
 				player.Ceiling = player.Overall + random.Next(5, 20);
+				player.Initialize31(Day);
 				return player;
 			}).ToArray();
 		}
@@ -2819,6 +2821,7 @@ namespace HockeyOffice
 			player.LocationClub = Club;
 			player.PrepareDevelopment();
 			MovePlayer(player, Club);
+			player.Initialize31(Day);
 			Players.Add(player);
 			PrepareStyles();
 			player.StartingMarketRating = player.Overall;
@@ -3457,6 +3460,7 @@ namespace HockeyOffice
 			PlayerModel.Prospect(p);
 			p.PrepareDevelopment();
 			p.PreparePhysique();
+            if (ProfileSchema31==1) p.Initialize31(Day);
             (p.Team < 0 ? Independent41 : Farm).Add(p);
         }
 
@@ -4679,6 +4683,7 @@ namespace HockeyOffice
 			career.ReleaseAgents040();
 			career.InitFarm();
 			career.Migrate41(true);
+			career.StartProfiles31();
 			career.AccrueRoster();
 			career.TrackOffice();
 			career.CaptureSeason();
@@ -4902,6 +4907,7 @@ namespace HockeyOffice
 				Player player2 = FindPro(item2.PlayerId);
 				if (player2 != null)
 				{
+					Observe31(player2, item2);
 					item2.FinalTerms = FinancialEstimate(player2, item2.Span);
 					Receive(item2.Author, "Отчёт готов", player2.Name + ". Потенциал: " + Potential(player2) + "\r\n" + item2.FinalTerms, Day);
 				}
@@ -6226,6 +6232,7 @@ namespace HockeyOffice
 					if (num3 >= 0 && num3 <= Day && FindPro(value[0]) == null)
 					{
 						Player item = AgentData.Create(value);
+						if (ProfileSchema31==1) item.Initialize31(Day);
 						Players.Add(item);
 						num2++;
 					}
@@ -6507,7 +6514,7 @@ namespace HockeyOffice
 		{
 			foreach (Player item in Players.Where((Player x) => !x.Retired))
 			{
-				item.Attributes = NextSkills(item, SeasonYear, item.Attributes);
+				item.ApplySeason31(NextSkills(item, SeasonYear, item.Attributes));
 				item.Overall = People.Rating(item.Position, item.Attributes);
 				if (item.LastSeasonGames >= 15 && item.HockeySense < 96)
 				{
@@ -6543,6 +6550,7 @@ namespace HockeyOffice
 					p.Ceiling = Math.Max(1, p.Ceiling - num3);
 					injury.PotentialLoss = ceiling - p.Ceiling;
 					p.RecoveryLoss = Math.Min(10, p.RecoveryLoss + 1);
+					if (p.Attributes[0] > 1) p.Adjust31(0,-1);
 					p.Attributes[0] = Math.Max(1, p.Attributes[0] - 1);
 					p.Overall = People.Rating(p.Position, p.Attributes);
 				}
@@ -8313,6 +8321,7 @@ namespace HockeyOffice
 				if (p.Attributes[num4] < Math.Min(99, p.Ceiling + 3) && p.CanTrainSkill(SeasonYear, num4))
 				{
 					p.Attributes[num4]++;
+					p.Adjust31(num4, 1, true);
 					p.Overall = People.Rating(p.Position, p.Attributes);
 					break;
 				}
@@ -8327,7 +8336,7 @@ namespace HockeyOffice
 			{
 				player.LastSeasonGames = lookup[player.Id].Sum((VhlStat s) => s.Games);
 				if (FinishReserveYear41(player, Farm)) continue;
-				player.Attributes = NextSkills(player, SeasonYear, player.Attributes);
+				player.ApplySeason31(NextSkills(player, SeasonYear, player.Attributes));
 				player.Overall = People.Rating(player.Position, player.Attributes);
 				if (player.Team >= 0 && !player.JuniorRights && player.AgeIn(SeasonYear) >= 39)
 				{

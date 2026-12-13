@@ -21,6 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System"/>
+    <Reference Include="Microsoft.VisualBasic" Condition="'$(Study)' != ''"/>
     <Reference Include="System.Core"/>
     <Reference Include="System.Drawing"/>
     <Reference Include="System.Windows.Forms"/>

@@ -14,6 +14,7 @@ namespace HockeyOffice
         private const int MatchesTag = 0x31344D48; // HM41
         // New marker prevents old readers silently discarding historical results.
         private const int CompactTag = 0x32344D48; // HM42
+        private const int ProfileTag = 0x34344D48; // HM44 rejects lossy reads by 0.41.4
         private const int RollingTag = 0x33344D48; // HM43
         private const string ResultsName = "results.bin";
         private const int SheetTag = 0x31345348;   // HS41
@@ -277,7 +278,7 @@ namespace HockeyOffice
             using (var data = zip.Add(ResultsName, false))
             using (var w = new BinaryWriter(data))
             {
-                w.Write(RollingTag); w.Write(crc); w.Write(c.ClosedYears.Count);
+                w.Write(ProfileTag); w.Write(crc); w.Write(c.ClosedYears.Count);
                 foreach (var y in c.ClosedYears)
                 {
                     w.Write(y.Year); w.Write(y.Payload.Length);
@@ -316,7 +317,7 @@ namespace HockeyOffice
                 if (input.ReadInt32() != marker || input.ReadUInt32() != crc)
                     throw new InvalidDataException(Broken);
                 int n = input.ReadInt32(), last = 2025;
-                if (n < (marker == RollingTag ? 0 : 1) || n > c.SeasonYear - 2026 || n > 4096) throw new InvalidDataException(Broken);
+                if (n < ((marker == RollingTag || marker == ProfileTag) ? 0 : 1) || n > c.SeasonYear - 2026 || n > 4096) throw new InvalidDataException(Broken);
                 for (int i = 0; i < n; ++i)
                 {
                     int year = input.ReadInt32(), size = input.ReadInt32();
@@ -328,7 +329,7 @@ namespace HockeyOffice
                     c.ClosedYears.Add(CompactYear.Decode(year, bytes));
                     last = year;
                 }
-                if (marker == RollingTag)
+                if ((marker == RollingTag || marker == ProfileTag))
                 {
                     if (input.ReadInt32() != c.SeasonYear) throw new InvalidDataException(Broken);
                     int blocks = input.ReadInt32(), regular = 0;
@@ -356,6 +357,7 @@ namespace HockeyOffice
 
         private static void Write41(Career c, Stream file)
         {
+            c.ValidateProfiles31();
             c.PrepareResults();
             using (var zip = new SlotWriter(file, c))
             {
@@ -374,7 +376,7 @@ namespace HockeyOffice
                 // Each signed game is already compressed. Copying it as bytes avoids
                 // expanding it to base64 and compressing it again on every autosave.
                 uint sheetsCrc;
-                int marker = RollingTag;
+                int marker = ProfileTag;
                 using (var data = zip.Add(MatchesName, false))
                 using (var output = new BinaryWriter(data))
                 {
@@ -394,11 +396,22 @@ namespace HockeyOffice
             }
         }
 
+        private static void CheckLegacy31(Career c)
+        {
+            if(c.ProfileSchema31!=0 || System.Linq.Enumerable.Any(c.Everyone31(),p=>p.Profile31!=null))
+                throw new InvalidDataException("Профиль не соответствует версии старого слота.");
+        }
+
         private static Career Read41(Stream file)
         {
             if (!Packed(file))
             {
-                using (var xml = Reader(file)) return (Career)new XmlSerializer(typeof(Career)).Deserialize(xml);
+                using (var xml = Reader(file))
+                {
+                    var legacy=(Career)new XmlSerializer(typeof(Career)).Deserialize(xml);
+                    CheckLegacy31(legacy);
+                    return legacy;
+                }
             }
             using (var zip = new ZipArchive(file, ZipArchiveMode.Read, true))
             {
@@ -411,7 +424,10 @@ namespace HockeyOffice
                 using (var input = new BinaryReader(data))
                 {
                     marker = input.ReadInt32();
-                    if (marker != MatchesTag && marker != CompactTag && marker != RollingTag) throw new InvalidDataException(Broken);
+                    if (marker != MatchesTag && marker != CompactTag && marker != RollingTag && marker != ProfileTag)
+                        throw new InvalidDataException("Версия контейнера сохранения не поддерживается. Откройте его в исходной сборке.");
+                    if (marker == ProfileTag) c.ValidateProfiles31();
+                    else CheckLegacy31(c);
                     if (marker == MatchesTag && zip.GetEntry(ResultsName) != null)
                         throw new InvalidDataException(Broken);
                     int count = input.ReadInt32();
@@ -428,7 +444,7 @@ namespace HockeyOffice
                     }
                     if (left != 0 || data.ReadByte() != -1) throw new InvalidDataException(Broken);
                 }
-                if (marker == CompactTag || marker == RollingTag) ReadResults(c, zip, marker);
+                if (marker == CompactTag || (marker == RollingTag || marker == ProfileTag)) ReadResults(c, zip, marker);
                 else ReadIndexG1(c, zip);
                 return c;
             }

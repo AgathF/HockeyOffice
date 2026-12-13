@@ -114,6 +114,7 @@ namespace HockeyOffice
             if (p.Discipline <= 0) PlayerModel.Prospect(p);
             p.PrepareDevelopment();
             p.PreparePhysique();
+            if (ProfileSchema31==1) p.Initialize31(Day);
             (team < 0 ? Independent41 : Farm).Add(p);
             return true;
         }
@@ -246,7 +247,7 @@ namespace HockeyOffice
             {
                 p.LastSeasonGames = lookup[p.Id].Sum(s => s.Games);
                 if (FinishReserveYear41(p, Independent41)) continue;
-                p.Attributes = NextSkills(p, SeasonYear, p.Attributes);
+                p.ApplySeason31(NextSkills(p, SeasonYear, p.Attributes));
                 p.Overall = People.Rating(p.Position, p.Attributes);
             }
         }
@@ -277,7 +278,7 @@ namespace HockeyOffice
             if (retire) RetirePro(p);
             else
             {
-                p.Attributes = NextSkills(p, SeasonYear, p.Attributes);
+                p.ApplySeason31(NextSkills(p, SeasonYear, p.Attributes));
                 p.Overall = People.Rating(p.Position,p.Attributes);
                 Log(p.Name + " · вышел на рынок из ВХЛ.");
             }

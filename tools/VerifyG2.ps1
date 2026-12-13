@@ -33,11 +33,13 @@ try {
     }
     else {Invoke-HockeyStudy 'CoopChecks' 'local' @(); Invoke-HockeyStudy 'LinkChecks' 'link' @()}
     Invoke-HockeyStudy 'LanSeries' 'pipe' @('pipe',"$session\pipe.csv")
+    & "$PSScriptRoot\CheckG2Log.ps1" "$session\pipe.csv" -Transport pipe
     if($Season){Invoke-HockeyStudy 'CoopSeason' 'season' @()}
     if($Screen){Invoke-HockeyStudy 'CoopScreens' 'screens' @("$session\screens")}
     if($Tcp){
-        Invoke-HockeyStudy 'LinkChecks' 'tcp-auth' @('tcp')
         Invoke-HockeyStudy 'LanSeries' 'tcp' @('tcp',"$session\tcp.csv")
+        & "$PSScriptRoot\CheckG2Log.ps1" "$session\tcp.csv" -Transport tcp
+        Invoke-HockeyStudy 'LinkChecks' 'tcp-auth' @('tcp')
     }
     Write-Host "PASS selected G2 scenarios in $session. Keep scratch private."
 }finally{

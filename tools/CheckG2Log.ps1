@@ -1,12 +1,18 @@
 # Recheck an exported observation table without launching the game.
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Csv)
+param([Parameter(Mandatory)][string]$Csv,[ValidateSet('pipe','tcp')][string]$Transport)
 $ErrorActionPreference='Stop'
 $all=@(Import-Csv -LiteralPath $Csv -Delimiter ';' -Encoding UTF8)
-if(!$all.Count){throw 'Empty file'}
+if($all.Count -ne 234){throw 'Expected 234 observations'}
+$actual=if($Transport -eq 'tcp'){'127.0.0.1'}elseif($Transport){'pipe'}else{$all[0].transport}
+if($actual -cnotin @('127.0.0.1','pipe') -or @($all | Where-Object { $_.transport -cne $actual }).Count){throw 'Transport mismatch'}
 foreach($n in 2,4){
     $rows=@($all|Where-Object participants -eq "$n")
-    if(!$rows.Count){throw "Missing $n managers"}
+    $expected=if($n -eq 2){69}else{165}
+    if($rows.Count -ne $expected){throw "Missing rows for $n managers"}
+    $season=@($rows | Where-Object operation -ceq 'season')
+    if($season.Count -ne $n -or ($season.seat -join ',') -cne ((0..($n-1)) -join ',')){throw "Missing season per seat for $n"}
+    Write-Output "PASS $n distinct season samples"
     $seen=0
     $lastDay=0
     $lastVersion=0

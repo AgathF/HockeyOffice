@@ -1,4 +1,4 @@
-# HockeyOffice 0.41.4 G2 · сборка и проверки
+# HockeyOffice 0.41.5 G3.1 · сборка и проверки
 
 Рабочая основа — снимок исходников 0.41. Он был восстановлен из сборки 0.40, поэтому структура классов и локальные имена местами отличаются от исходного дерева 0.40. Итоги и путь для продолжения разработки находятся в [docs/GOAL-STATUS.md](docs/GOAL-STATUS.md).
 
@@ -22,7 +22,11 @@ dotnet build HockeyOffice.csproj -c Release -o artifacts/windows
 
 По умолчанию используется найденный Roslyn, затем SDK. Для нестандартной установки передайте параметр -CompilerPath с полным путём к Roslyn\csc.exe. Встроенный старый csc из папки .NET Framework не поддерживает нужную версию C#.
 
-После сборки запустите artifacts/windows/HockeyOffice.exe. Для переноса используйте полный архив artifacts/HockeyOffice-Windows-0.41.4.zip. В него попадают только игра и файлы из перечня GameFiles в проекте, включая шесть эффектов. Личные слоты, исполняемые файлы проверок, снимки тестов и дополнительные треки в поставку не входят.
+После сборки запустите artifacts/windows/HockeyOffice.exe. Для переноса используйте полный архив artifacts/HockeyOffice-Windows-0.41.5.zip. В него попадают только игра и файлы из перечня GameFiles в проекте, включая шесть эффектов. Личные слоты, исполняемые файлы проверок, снимки тестов и дополнительные треки в поставку не входят.
+
+## Профили 0.41.5
+
+[Порядок проверок, импорт и ограничения](docs/G31/checks.md) · [Ключи и веса](docs/G31/skills.md). В стандартную проверку включены ProfilesCheck31, ContractCheck31 и ViewerCheck31. Проверки с предыдущей версией выполняются на отдельных копиях.
 
 ## Проверки и стенд
 
@@ -119,7 +123,7 @@ Pop-Location
 .\tools\CheckG2Log.ps1 .\docs\G2\peers-final.csv
 ~~~
 
-Вариант с -Release повторяет проверку 12 групп, распаковывает новый Windows ZIP и вызывает точку входа с --coop в реальном цикле WinForms. Без этого ключа выполняются только проверки G2. В обоих вариантах запускается LanSeries с отдельными процессами через защищённые каналы Windows. Ключ -Tcp дополнительно запускает LinkChecks и LanSeries на 127.0.0.1. В изолированной среде подключение может блокироваться с ошибкой Windows 10013. На обычном ПК для проверки TCP можно запустить Test-G2-TCP.cmd из каталога проверки в распакованном архиве испытаний. Будут созданы tcp.csv и tcp.log рядом с программой. Ключ -Screen включает тесты окон, а -Season — календарный год четырёх менеджеров со сверкой полных протоколов.
+Вариант с -Release повторяет проверку 15 групп, распаковывает новый Windows ZIP и вызывает точку входа с --coop в реальном цикле WinForms. Без этого ключа выполняются только проверки G2. В обоих вариантах запускается LanSeries с отдельными процессами через защищённые каналы Windows. Ключ -Tcp дополнительно запускает LinkChecks и LanSeries на 127.0.0.1. В изолированной среде подключение может блокироваться с ошибкой Windows 10013. На обычном ПК для проверки TCP можно запустить Test-G2-TCP.cmd из каталога проверки в распакованном архиве испытаний. Будут созданы tcp.csv и tcp.log рядом с программой. Ключ -Screen включает тесты окон, а -Season — календарный год четырёх менеджеров со сверкой полных протоколов.
 
 ~~~powershell
 .\build.ps1 -Study Season41
@@ -140,7 +144,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 .\artifacts\CompatG2.exe artifacts\windows\HockeyOffice.exe artifacts\old-231.xml
 .\artifacts\CompatG2.exe artifacts\windows\HockeyOffice.exe artifacts\old-231.xml artifacts\new-232.xml
 .\artifacts\CompatG2.exe artifacts\reference\HockeyOffice.exe artifacts\new-232.xml
-.\tools\SmokeCompact.ps1 .\artifacts\HockeyOffice-Windows-0.41.4.zip .\artifacts\five\season.xml .\artifacts\old-231.xml .\artifacts\cleanG2
+.\tools\SmokeCompact.ps1 .\artifacts\HockeyOffice-Windows-0.41.5.zip .\artifacts\five\season.xml .\artifacts\old-231.xml .\artifacts\cleanG2
 ~~~
 
-Протокол и порядок событий описаны в docs/G2/protocol.md. Результаты, предыдущие попытки и ограничения указаны в docs/G2/HockeyOffice-G2-0.41.4.md.
+Протокол и порядок событий описаны в docs/G2/protocol.md. Результаты 0.41.5 приведены в docs/GOAL-STATUS.md. Исторический отчёт 0.41.4 сохранён в docs/G2/HockeyOffice-G2-0.41.4.md.

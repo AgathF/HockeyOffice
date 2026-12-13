@@ -42,7 +42,21 @@ namespace HockeyOffice
 				}
 				if (File.Exists(path))
 				{
-					File.Replace(text, path, c.Room == null ? Backup41(path, c) : path + ".bak");
+					if (string.Equals(c.PreviousSlot31, path, StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Compare a re-read before replacing the old slot. The rollback copy
+                        // survives further cooperative autosaves and rotation of .bak.
+                        var verified=Read(text);
+                        if (verified.Day!=c.Day || verified.Games.Count!=c.Games.Count ||
+                            verified.Everyone31().Count()!=c.Everyone31().Count() ||
+                            verified.Room?.Id!=c.Room?.Id || verified.OfficialSheets.Count!=c.OfficialSheets.Count)
+                            throw new InvalidDataException("Не удалось проверить перенос. Исходный слот сохранён.");
+                        var backup=path+".pre-0415.bak";
+                        if(File.Exists(backup)) backup+="."+Guid.NewGuid().ToString("N");
+                        File.Replace(text,path,backup);
+                        c.PreviousSlot31=null;
+                    }
+                    else File.Replace(text, path, c.Room == null ? Backup41(path, c) : path + ".bak");
 					if (string.Equals(c.BackupBeforeCompact, path, StringComparison.OrdinalIgnoreCase)) c.BackupBeforeCompact = null;
 				}
 				else
@@ -63,7 +77,13 @@ namespace HockeyOffice
 		{
 			using (FileStream stream = File.OpenRead(path))
 			{
-				Career career = Read41(stream);
+				Career career;
+                try { career=Read41(stream); }
+                catch(InvalidOperationException ex) { throw new InvalidDataException("Не удалось прочитать поля сохранения. Проверьте версию и резервную копию.",ex); }
+                if(career.Room!=null && career.Room.Format!=1)
+                    throw new InvalidDataException("Версия совместной партии не поддерживается.");
+                if(!Hockey.Teams.Contains(career.Club) || career.Day<0 || career.Players.Count==0)
+                    throw new InvalidDataException("Нет состава, клуба или даты сохранения.");
 				PilotRoster.Expand(career);
 				LeagueExpansion.Prepare(career);
 				career.ApplyPlayerModel();
@@ -107,7 +127,13 @@ namespace HockeyOffice
 				{
 					item3.StartedDay = career.Day;
 				}
-				return career;
+				if (career.ProfileSchema31==0)
+                {
+                    career.StartProfiles31();
+                    career.PreviousSlot31=Path.GetFullPath(path);
+                }
+                career.ValidateProfiles31();
+                return career;
 			}
 		}
 	}

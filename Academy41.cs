@@ -53,7 +53,9 @@ namespace HockeyOffice
               Wage=3,StartingMarketWage=3,Years=2,JuniorRights=true,TwoWay=true,FaceoffRating=skills[3],
               Familiarity=Enumerable.Repeat(35.0,4).ToArray(),InjuryRisk=Health.Risk(id),
               Source=row[1]+" · "+(generated?"Набор школы "+SeasonYear+" · игровой воспитанник":"МХЛ 2026/27 · права и потенциал смоделированы")};
-            PlayerModel.Prospect(p);p.PrepareDevelopment();p.PreparePhysique();Youth41.Add(p);
+            PlayerModel.Prospect(p);p.PrepareDevelopment();p.PreparePhysique();
+            if(ProfileSchema31==1) p.Initialize31(Day);
+            Youth41.Add(p);
         }
         void Replenish41(){
             string[] given="Марк Егор Илья Степан Пётр Михаил Ярослав Дмитрий Роман Вадим Никита Максим Александр Артур Антон Матвей Алексей Арсений Тимофей Павел Глеб Иван Фёдор Кирилл".Split(' ');
@@ -106,7 +108,7 @@ namespace HockeyOffice
                 for(int i=0;i<6;i++) {
                     int j=(focus+i)%6;
                     if (p.Attributes[j]>=Math.Min(99,p.Ceiling+4)) continue;
-                    p.Attributes[j]++;p.Overall=People.Rating(p.Position,p.Attributes);break;
+                    p.Attributes[j]++;p.Adjust31(j,1,true);p.Overall=People.Rating(p.Position,p.Attributes);break;
                 }
             }
         }

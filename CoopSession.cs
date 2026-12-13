@@ -37,6 +37,7 @@ namespace HockeyOffice
         public Overview View;
         public BroadcastData Broadcast;
         public CardInfo Card;
+        public CardInfo[] Comparison;
         public SeasonData Year;
         public string[] Online;
     }
@@ -83,7 +84,7 @@ namespace HockeyOffice
             {
                 if (File.Exists(s.file)) throw new IOException("Такая партия уже существует.");
                 if (!Hockey.Teams.Contains(people[0].Club)) throw new ArgumentException("Выберите клуб.");
-                s.game=Career.New(people[0].Club,seed);
+                s.game=Career.NewOffice31(people[0].Club,seed);
                 s.game.Room=new RoomData { Id=Wire.NewId(), Format=1, Capacity=capacity, Lan=lan,
                     ClubOrder=Wire.Hash(string.Join("|",Hockey.Clubs)) };
                 for(int i=0; i<people.Length; i++)
@@ -212,6 +213,12 @@ namespace HockeyOffice
                     {
                         case "act": r.Result=Execute(m,q.Command); break;
                         case "card": r.Card=Projection.Card(game,m,q.Target); break;
+                        case "compare":
+                            var selected=game.Players.Find(x=>x.Id==q.Target && !x.Retired && !x.InSystem && !x.Relief);
+                            if(selected==null) return Fail("Выберите игрока.");
+                            game.AsManager(m.Club,()=>r.Comparison=game.Players.Where(x=>!x.Retired && !x.InSystem &&
+                                !x.Relief && (x.Position=="Вратарь")== (selected.Position=="Вратарь")).Select(game.View31).ToArray());
+                            break;
                         case "season":
                             if(q.Year<2026 || q.Year>game.SeasonYear) return Fail("Нет такого сезона.");
                             r.Year=Projection.Year(game,q.Year); break;
@@ -351,6 +358,11 @@ namespace HockeyOffice
                         return Answer.No("Выберите доступного вратаря своего клуба.");
                     game.NextStartingGoalie=o.Target;
                     return Answer.Yes("Вратарь на следующий матч — "+(p?.Name ?? "выбор тренера")+".");
+                case "focus":
+                    if (p==null || p.Team!=m.Club || p.Profile31==null || k< -1 || k>=p.Profile31.Keys.Length)
+                        return Answer.No("Выберите навык игрока своего клуба.");
+                    p.Focus31(k<0 ? null : p.Profile31.Keys[k].Key);
+                    return Answer.Yes("Тренировки · "+p.Name+" · "+(k<0?"решение штаба":p.Profile31.Keys[k].Name));
                 case "style":
                     if (k<0 || k>=Hockey.Styles.Length) return Answer.No("Неизвестный стиль.");
                     return Answer.Yes(game.AskStyle(k));

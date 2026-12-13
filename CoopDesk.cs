@@ -70,6 +70,7 @@ namespace HockeyOffice
             body.Resize+=(a,b)=>{people.MaximumSize=money.MaximumSize=new Size(Math.Max(100,body.ClientSize.Width-10),0);};
             var market=Page("Состав и рынок");
             market.Controls.Add(roster);
+            AttachIce31(market);
             market.Controls.Add(Row(Button("Предложить контракт",Offer,true),Button("Выбрать вратаря",()=>PlayerAction("goalie")),
                 Button("Вратарь по решению штаба",()=>Act("goalie"))));
             market.Controls.Add(Row(Label("Оклад"),wage,Label("Лет"),years,role,Label("Бонус"),bonus,Label("Клубу"),fee,Label("млн ₽")));
@@ -107,7 +108,7 @@ namespace HockeyOffice
             poll.Tick+=(a,b)=>{if(!Busy && !offline) Fetch(new Query { Kind="sync" });};
             Shown+=(a,b)=>Fetch(new Query { Kind="sync" });
             FormClosing+=(a,b)=>{if(Busy && pending!=null)b.Cancel=true;};
-            FormClosed+=(a,b)=>poll.Dispose();
+            FormClosed+=(a,b)=>{ poll.Dispose(); ClearViews31(); };
         }
 
         TabPage Page(string title)
@@ -158,6 +159,7 @@ namespace HockeyOffice
                 .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
             Fill(roster,list.Select(p=>Item(p,p.Name,p.Position,Team(p.Team),p.Rating,p.Age,p.Team<0?"—":p.Wage.ToString(),
                 p.Id==State.Goalie?"Стартовый":p.Back>State.League.Day?"До "+Date(p.Back):"")),x=>((PlayerRow)x).Id);
+            Selected31();
         }
         void DrawGames()
         {
@@ -172,6 +174,12 @@ namespace HockeyOffice
             bool first=State==null;
             bool next=first||State.League.Day!=v.League.Day;
             bool change=next || State.Next!=v.Next || State.Total!=v.Total;
+            if(!first && (State.League.Room!=v.League.Room || State.Club!=v.Club))
+            {
+                ClearViews31();
+                throw new InvalidOperationException("Сменился участник. Заново войдите в свой кабинет.");
+            }
+            if(!first && (change || previousVersion!=v.League.Version)) ClearViews31();
             State=v;
             if(v.After==0)feed.Clear();
             if(feed.Count!=v.After)throw new InvalidOperationException("Ошибка порядка событий. Подключитесь заново.");
@@ -228,13 +236,18 @@ namespace HockeyOffice
                 offline=false;retry.Visible=false;pending=null;
                 online=r.Online??new string[0];
                 if(r.View!=null)Render(r.View);
+                if(recovered)Selected31();
                 Presence();
                 if(!r.Result.Ok || q.Kind=="act") Info((r.Result.Repeat?"Решение уже учтено. ":"")+r.Result.Text,!r.Result.Ok);
                 else if(recovered)Info("Связь восстановлена. Журнал и клуб обновлены.");
                 else if(q.Kind=="card")
                 {
                     Info("Карточка клуба · только доступные вам сведения.");
-                    if(r.Card!=null)ShowCard(r.Card);else Info("Игрок уже недоступен.",true);
+                    if(r.Card!=null && r.Card.Id==q.Target)ShowCard(r.Card);else Info("Игрок уже недоступен.",true);
+                }
+                else if(q.Kind=="compare")
+                {
+                    if(r.Comparison!=null) Compare31(q.Target,r.Comparison);
                 }
                 else if(q.Kind=="season")
                 {
@@ -251,6 +264,7 @@ namespace HockeyOffice
             catch(Exception e)
             {
                 if(IsDisposed)return;
+                ClearViews31();
                 offline=true;retry.Visible=true;
                 Info("Пауза. "+e.Message+(pending==null?"":" После подключения решение будет проверено повторно."),true);
             }
@@ -336,13 +350,7 @@ namespace HockeyOffice
         {
             var p=State.League.Players.FirstOrDefault(y=>y.Id==x.Id);
             if(p==null)return;
-            var f=new Form();
-            Style(f,"Карточка игрока",570,430);
-            var txt=TextArea();
-            txt.Text=Team(p.Team)+"    ·    "+p.Position+"    ·    "+p.Age+" лет\r\n"+x.Contract+
-                "\r\n\r\nОценка потенциала   "+x.Forecast+"\r\nСовместимость   "+x.Fit+"\r\n\r\n"+
-                string.Join("\r\n",x.Skills.Select(row=>row.Key+"    "+row.Value))+"\r\n\r\n"+x.Scout+"\r\n"+x.Request+"\r\n"+x.Talk;
-            f.Controls.Add(txt);f.Controls.Add(Banner(p.Name+"    /    "+p.Rating));f.Show(this);
+            Display31(p,x);
         }
     }
 

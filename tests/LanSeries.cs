@@ -44,6 +44,12 @@ internal static class LanSeries
             using(var h=new LanHost(s,args[2]=="pipe"?null:IPAddress.Parse(args[2]),int.Parse(args[3])))
             {
                 var a=s.Enter(0,owner.Pin);
+                if(s.Model.Day==0)
+                {
+                    var sample=s.Model.Players.First(x=>x.Team==1 && x.Position=="Нападающий" && !x.InSystem && !x.Retired && !x.Relief);
+                    sample.Profile31.Map="3120??";
+                    sample.Profile31.Shoots="R";
+                }
                 Say(Json(h.Invites));
                 for(;;)
                 {
@@ -118,7 +124,7 @@ internal static class LanSeries
             Raw=Send(Json(q));
             Check(!Raw.StartsWith("offline:"),Raw.StartsWith("offline:")?Raw:"unexpected disconnect");
             string[] forbidden={"Ceiling","BargainingSeed","AudienceSeed","Private","Credential","Certificate","AgentOffers",
-                "Locker","Invitations","Receipts","Reports","FinalTerms","Attributes","OpeningCommercial","PracticePlan","TrustOwner","Trackers","PositionFrames"};
+                "Locker","Invitations","Receipts","Reports","FinalTerms","Attributes","OpeningCommercial","PracticePlan","TrustOwner","Trackers","PositionFrames","Profile31","Scan31","PositionSource","PriorMask","Original","Evidence","OpeningHash31","Sources","Estimates"};
             foreach(string name in forbidden)Check(!Raw.Contains("\""+name+"\":"),"leaked "+name);
             return Wire.Json().Deserialize<Response>(Raw);
         }
@@ -198,6 +204,8 @@ internal static class LanSeries
         {
             nodes[0]=new Node("host",path+"|"+n+"|"+mode+"|0");
             var codes=Wire.Json().Deserialize<string[]>(nodes[0].Reply);
+            if(mode=="pipe")Check(codes.All(x=>x.Split('|')[1].StartsWith("pc:")),"expected pipe endpoint");
+            else Check(codes.All(x=>x.Split('|')[1].StartsWith("127.0.0.1:")),"expected TCP endpoint");
             Console.WriteLine("START "+mode+" TLS 1.2 host="+nodes[0].Id+" guests="+(n-1));
             Sync("open");
             for(int i=1;i<n;i++)
@@ -214,6 +222,21 @@ internal static class LanSeries
                 Sync("join-"+i);
             }
             Check(nodes.Select(p=>p.Id).Distinct().Count()==n,"distinct processes");
+            var subject=views[1].League.Players.First(p=>p.Team==1 && p.Position=="Нападающий");
+            var keeper=views[1].League.Players.First(p=>p.Team==1 && p.Position=="Вратарь");
+            var legit=nodes[1].Call(new Query { Kind="card",Target=subject.Id });
+            Check(legit.View.League.Schema==2 && legit.View.League.Policy==2 && legit.Protocol==2 &&
+                legit.Card.Skills.Count==34 && legit.Card.Hand=="R" && legit.Card.Positions["LD"]=="0" &&
+                legit.View.Ice[subject.Id]=="3120??R","private ice");
+            Check(nodes[1].Call(new Query {Kind="card",Target=keeper.Id}).Card.Skills.Count==24,"goalie class");
+            var deniedCard=nodes[0].Call(new Query { Kind="card",Target=subject.Id,Club=1 });
+            Check(deniedCard.Card.Positions.Count==6 && deniedCard.Card.Positions.Values.All(x=>x=="?") &&
+                deniedCard.Card.Hand=="?" && !deniedCard.View.Ice.ContainsKey(subject.Id),"forged viewer");
+            Check(nodes[1].Call(new Query{Kind="card",Target=Skills31.Hold}).Card==null,"no HOLD in query");
+            Check(!nodes[1].Call(new Query{Kind="card",Protocol=1,Target=subject.Id}).Result.Ok,"protocol downgrade");
+            var grid=nodes[0].Call(new Query{Kind="compare",Target=subject.Id,Club=1}).Comparison.Single(x=>x.Id==subject.Id);
+            Check(grid.Hand=="?" && grid.Positions.Values.All(x=>x=="?") && grid.Focus==null,"comparison projection");
+            Console.WriteLine("PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager");
             var forged=New(1,"load",null,3);forged.Club=2;
             Apply(1,forged,false);
             var force=New(1,"skip",null,4);force.Confirm=true;
@@ -316,6 +339,9 @@ internal static class LanSeries
             nodes[0]=new Node("host",path+"|"+n+"|"+mode+"|"+port);
             Check(codes.SequenceEqual(Wire.Json().Deserialize<string[]>(nodes[0].Reply)),"invitation continuity");
             Sync("restart");
+            Check(nodes[1].Call(new Query{ Kind="card",Target=subject.Id }).Card.Hand=="R" &&
+                nodes[0].Call(new Query{ Kind="card",Target=subject.Id }).Card.Hand=="?","rejoined projection");
+            Console.WriteLine("PASS rejoined ice and hand permissions");
             Check(Public(views[0])==digest && nodes[0].Send("inspect")==stats && views[0].League.Seats[1].Ready,"state after crash");
             Check(Apply(1,before).Result.Repeat,"persistent deduplication");
             for(int i=0;i<n;i++)if(i!=1)Apply(i,New(i,"ready"));

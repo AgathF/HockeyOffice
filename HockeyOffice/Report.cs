@@ -6,6 +6,8 @@ namespace HockeyOffice
 
 		public string PlayerId;
 
+		public ScoutSlice31 Scan31;
+
 		public string Author;
 
 		public int ReadyDay;

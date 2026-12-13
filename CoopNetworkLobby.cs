@@ -13,7 +13,7 @@ namespace HockeyOffice
     {
         readonly TextBox hostName=Field(),hostPin=Field(124,40,true),invite=Field(570,256,true);
         readonly ComboBox hostClub=Choice(Hockey.Clubs,176),capacity=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},158);
-        readonly NumericUpDown port=Number(1024,65535,41342);
+        readonly NumericUpDown port=Number(1024,65535,41531);
         ComboBox addresses;
         IPAddress[] options;
         Button connect;
@@ -38,7 +38,7 @@ namespace HockeyOffice
             connect=Button("Подключиться",Join,true);
             join.Controls.Add(Row(connect));
             join.Controls.Add(Row(invite));
-            join.Controls.Add(Label("Вставьте личное приглашение HO1. Для возврата в свой клуб используйте тот же код.").DockTop());
+            join.Controls.Add(Label("Вставьте личное приглашение HO2. Для возврата в свой клуб используйте тот же код.").DockTop());
             join.Controls.Add(Label("Приглашение от хоста",12,true).DockTop());
         }
         IPAddress SelectedAddress { get { return addresses.SelectedIndex==options.Length ? null : options[addresses.SelectedIndex]; } }

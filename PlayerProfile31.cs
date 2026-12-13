@@ -1,0 +1,195 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Xml.Serialization;
+
+namespace HockeyOffice
+{
+    internal sealed class Skill31
+    {
+        internal readonly string Key, Name, Group;
+        internal readonly int Index, Channel;
+        readonly string[] inputs;
+        internal Skill31(int index, string key, string name, string group, int channel, string legacy)
+        {
+            Index=index; Key=key; Name=name; Group=group; Channel=channel; inputs=legacy.Split(' ');
+        }
+
+        internal int Project(Player p, out bool prior)
+        {
+            prior=false;
+            int sum=0;
+            foreach(string input in inputs)
+            {
+                int n;
+                switch(input)
+                {
+                    case "leadership": n=p.Leadership; break;
+                    case "discipline": n=p.Discipline; break;
+                    case "teamwork": n=p.Teamwork; break;
+                    case "hockey_sense": n=p.HockeySense; break;
+                    case "natural_fitness": n=p.NaturalFitness; break;
+                    case "contact": n=p.Contact; break;
+                    case "faceoff": n=p.FaceoffRating; break;
+                    default: n=p.Attributes[input[1]-'0']; break;
+                }
+                if(n<=0) { n=input=="faceoff" ? 75 : Math.Max(1,p.Overall); prior=true; }
+                sum+=n;
+            }
+            return Math.Max(1,Math.Min(99,(sum+inputs.Length/2)/inputs.Length));
+        }
+    }
+
+    internal sealed class Role31
+    {
+        internal readonly string Key, Name;
+        internal readonly bool Goalie;
+        readonly KeyValuePair<int,int>[] weights;
+        internal Role31(string key,string name,string spec)
+        {
+            Key=key; Name=name; Goalie=key=="G" || key.StartsWith("G_",StringComparison.Ordinal);
+            var set=Skills31.For(Goalie);
+            weights=spec.Split(' ').Select(term=>{
+                var kv=term.Split('=');
+                return new KeyValuePair<int,int>(set.Single(d=>d.Key==kv[0]).Index,int.Parse(kv[1]));
+            }).ToArray();
+            if(weights.Sum(k=>k.Value)!=100 || weights.Select(k=>k.Key).Distinct().Count()!=weights.Length ||
+                weights.Any(k=>k.Value<=0)) throw new InvalidDataException("Ошибка весов роли "+key);
+        }
+        // Integer hundredths avoid rounding before two roles are compared.
+        internal int Score(byte[] points)
+        {
+            int sum=0;
+            foreach(var pair in weights) sum+=points[pair.Key]*pair.Value;
+            return sum;
+        }
+    }
+
+    internal static partial class Skills31
+    {
+        internal const string Hold="mhl1073868196";
+        internal static readonly string[] Slots={"LW","C","RW","LD","RD","G"};
+        internal static Skill31[] For(bool goalie) { return goalie ? Goalies : Skaters; }
+        static readonly string[] field={"skating","long_shot","passing","dribbling","positioning","strength"};
+        static readonly string[] net={"g_lateral","g_reaction","g_stick","g_rebound_control","g_positioning","g_five_hole"};
+        internal static string Main(bool goalie,int channel)
+        {
+            return channel<0 ? null : (goalie ? net : field)[channel];
+        }
+        internal static bool Hand(string s) { return string.IsNullOrEmpty(s) || s=="L" || s=="R"; }
+        internal static bool ValidMap(string s)
+        {
+            return s!=null && s.Length==6 && s.All(ch=>ch=='?' || (ch>='0' && ch<='3'));
+        }
+    }
+
+    // One provenance record covers the compact vector. PriorMask marks the
+    // individual missing inputs. No XML dictionary or repeated key per player.
+    public sealed class PlayerProfileV1
+    {
+        [XmlAttribute] public int Schema, Day;
+        [XmlAttribute] public string Model, Kind, Source, Confidence, Focus;
+        [XmlAttribute] public byte[] Points, Original;
+        [XmlAttribute] public long PriorMask;
+        [XmlAttribute] public string Map, Shoots, Catches, PositionSource;
+        internal bool Goalie { get { return Kind=="G"; } }
+        internal Skill31[] Keys { get { return Skills31.For(Goalie); } }
+        internal Skill31 Find(string key) { return Keys.Single(d=>d.Key==key); }
+        internal string Method(string key) { return (PriorMask & (1L<<Find(key).Index))!=0 ? "prior" : "estimated"; }
+        internal static PlayerProfileV1 From(Player p,int day)
+        {
+            if(p.Attributes==null || p.Attributes.Length!=6 || p.TrainingFocus < -1 || p.TrainingFocus>5)
+                throw new InvalidDataException("Неверные исходные навыки или цель тренировки у "+p.Id);
+            var v=new PlayerProfileV1 { Schema=1,Day=day,Kind=p.Position=="Вратарь"?"G":"S",
+                Model="projection-1",Source="career-0.41",Confidence="low",Map="??????",
+                Original=p.Attributes.Select(n=>(byte)Math.Min(100,Math.Max(0,n))).ToArray() };
+            v.Points=new byte[v.Keys.Length];
+            foreach(var d in v.Keys)
+            {
+                bool prior;
+                v.Points[d.Index]=(byte)d.Project(p,out prior);
+                if(prior) v.PriorMask|=1L<<d.Index;
+            }
+            v.Focus=Skills31.Main(v.Goalie,p.TrainingFocus);
+            return v;
+        }
+        internal void Check(Player p,int day)
+        {
+            if(Schema!=1 || Model!="projection-1" || Kind!=(p.Position=="Вратарь"?"G":"S") || Day<0 || Day>day ||
+                Source!="career-0.41" || Confidence!="low" || Points==null || Points.Length!=Keys.Length ||
+                Points.Any(n=>n<1 || n>99) || Original==null || Original.Length!=6 || PriorMask<0 ||
+                (PriorMask>>Keys.Length)!=0 || !Skills31.ValidMap(Map) || !Skills31.Hand(Shoots) || !Skills31.Hand(Catches) ||
+                !string.IsNullOrEmpty(Goalie ? Shoots : Catches) || (Goalie ? Map.Take(5).Any(ch=>ch>='1' && ch!='?') : Map[5]>='1' && Map[5]!='?') || (!string.IsNullOrEmpty(Focus) &&
+                    !Keys.Any(k=>k.Key==Focus && k.Channel==p.TrainingFocus)) ||
+                (String.IsNullOrEmpty(Focus) && p.TrainingFocus!=-1))
+                throw new InvalidDataException("Неизвестная версия или неверные поля профиля "+p.Id+". Откройте резервную копию.");
+        }
+    }
+
+    public partial class Player
+    {
+        public PlayerProfileV1 Profile31;
+        internal void Initialize31(int day)
+        {
+            if(Id!=Skills31.Hold && Profile31==null) Profile31=PlayerProfileV1.From(this,day);
+        }
+        internal void Focus31(string key)
+        {
+            if(Profile31==null) throw new InvalidOperationException("Профиль пока недоступен.");
+            TrainingFocus=key==null ? -1 : Profile31.Find(key).Channel;
+            Profile31.Focus=key;
+        }
+        internal void LegacyFocus31(int index)
+        {
+            TrainingFocus=index;
+            if(Profile31!=null) Profile31.Focus=Skills31.Main(Profile31.Goalie,index);
+        }
+        // The old engine still consumes exactly one change in its original
+        // channel. Only one named skill receives that change, never the group.
+        internal void Adjust31(int channel,int delta,bool practice=false)
+        {
+            var v=Profile31;
+            if(v==null || delta==0) return;
+            var key=practice && TrainingFocus==channel && v.Focus!=null ? v.Focus : Skills31.Main(v.Goalie,channel);
+            int i=v.Find(key).Index;
+            v.Points[i]=(byte)Math.Max(1,Math.Min(practice?Math.Min(99,Math.Max(v.Points[i],Ceiling+3)):99,v.Points[i]+delta));
+        }
+        internal void ApplySeason31(int[] next)
+        {
+            for(int i=0;i<6;i++) Adjust31(i,next[i]-Attributes[i]);
+            Attributes=next;
+        }
+    }
+
+    public partial class Career
+    {
+        [XmlAttribute] public int ProfileSchema31;
+        [XmlIgnore] internal string PreviousSlot31;
+        internal IEnumerable<Player> Everyone31()
+        {
+            return Players.Concat(Farm).Concat(Independent41).Concat(Youth41);
+        }
+        internal void StartProfiles31()
+        {
+            if(ProfileSchema31!=0) throw new InvalidDataException("Профили уже существуют.");
+            foreach(var p in Everyone31()) p.Initialize31(Day);
+            ProfileSchema31=1;
+            ReportProfiles31(true);
+        }
+        internal void ValidateProfiles31()
+        {
+            if(OpeningHash31!=null && OpeningHash31!=Dated31 && OpeningHash31!=Archive31)
+                throw new InvalidDataException("Неизвестный срез позиций.");
+            if(ProfileSchema31!=1) throw new InvalidDataException("Эта версия профилей не поддерживается. Нужна соответствующая сборка игры.");
+            ReportProfiles31(false);
+            var ids=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var p in Everyone31())
+            {
+                if(p==null || string.IsNullOrEmpty(p.Id) || !ids.Add(p.Id) || (p.Id==Skills31.Hold)!=(p.Profile31==null))
+                    throw new InvalidDataException("Повтор ID, отсутствует профиль или нарушен HOLD для "+p?.Id);
+                if(p.Profile31!=null) p.Profile31.Check(p,Day);
+            }
+        }
+    }
+}

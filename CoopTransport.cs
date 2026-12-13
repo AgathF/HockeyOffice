@@ -127,7 +127,7 @@ namespace HockeyOffice
                     location="pc:"+session.Model.Room.Id;
                     awaiting=NewPipe();
                 }
-                Invites=session.Codes().Select(code=>"HO1|"+location+"|"+Frames.Pin(cert)+"|"+code).ToArray();
+                Invites=session.Codes().Select(code=>"HO2|"+location+"|"+Frames.Pin(cert)+"|"+code).ToArray();
                 var thread=new Thread(Listen) { IsBackground=true,Name="HockeyOffice LAN" };
                 thread.Start();
             }
@@ -199,7 +199,7 @@ namespace HockeyOffice
                         if(connected.TryGetValue(auth.Slot,out old))old.Close();
                         connected[auth.Slot]=client;
                     }
-                    Frames.Send(ssl,"HO1",96);
+                    Frames.Send(ssl,"HO2",96);
                     if(client.CanTimeout)client.ReadTimeout=120000;
                     var json=Wire.Json();
                     while(!stopped)
@@ -265,10 +265,10 @@ namespace HockeyOffice
             var endpoint=fields.Length==4 ? fields[1].Split(':') : new string[0];
             Guid room;
             bool pc=endpoint.Length==2 && endpoint[0]=="pc" && Guid.TryParseExact(endpoint[1],"N",out room);
-            if(endpoint.Length!=2 || fields[0]!="HO1" || fields[2].Length!=43 || fields[3].Length!=32 ||
+            if(endpoint.Length!=2 || fields[0]!="HO2" || fields[2].Length!=43 || fields[3].Length!=32 ||
                (!pc && (!IPAddress.TryParse(endpoint[0],out address) || !Frames.Local(address) ||
                 !int.TryParse(endpoint[1],out port) || port<1 || port>65535)))
-                throw new ArgumentException("Нужно полное приглашение HO1 от хоста в вашей сети.");
+                throw new ArgumentException("Нужно полное приглашение HO2 от хоста в вашей сети.");
             if(pc)pipeName="HockeyOffice-G2-"+endpoint[1];
             pin=fields[2];token=fields[3];
         }
@@ -308,7 +308,7 @@ namespace HockeyOffice
             stream=new SslStream(channel,false,(s,c,chain,errors)=>c!=null && Frames.Pin(c)==pin);
             stream.AuthenticateAsClient("HockeyOffice-G2",null,SslProtocols.Tls12,false);
             Frames.Send(stream,token,96);
-            if(Frames.Receive(stream,96)!="HO1")throw new UnauthorizedAccessException("Приглашение не подходит.");
+            if(Frames.Receive(stream,96)!="HO2")throw new UnauthorizedAccessException("Приглашение не подходит.");
         }
         internal Response Call(Query q)
         {
