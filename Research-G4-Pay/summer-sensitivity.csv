@@ -1,0 +1,24 @@
+﻿team,player_id,name,age,former_base_mln,evidence_type,order,late
+ЦСКА,sim100071,Павел Карнаухов,29,65,hypothesis_old_one_way,1,False
+ЦСКА,sim100070,Денис Зернов,30,65,hypothesis_old_one_way,2,False
+ЦСКА,sim100059,Дерек Барак,31,60,hypothesis_old_one_way,3,False
+ЦСКА,sim100058,Роберт Хэмилтон,32,45,hypothesis_old_one_way,4,False
+ЦСКА,sim100065,Джереми Рой,29,50,hypothesis_old_one_way,5,False
+ЦСКА,sim100061,Александр Самонов,31,20,hypothesis_old_one_way,10,False
+ЦСКА,sim100066,Дмитрий Саморуков,27,50,hypothesis_old_one_way,11,False
+ЦСКА,sim100063,Никита Охотюк,26,35,hypothesis_old_one_way,12,False
+Северсталь,kaldis,Иоаннис Калдис,31,40,hypothesis_old_one_way,12,False
+ЦСКА,sim100069,Иван Дроздов,27,45,hypothesis_old_one_way,13,False
+Нефтехимик,sim100207,Андрей Ал. Белозёров,30,35,hypothesis_old_one_way,13,False
+ЦСКА,sim100067,Дмитрий Бучельников,23,30,hypothesis_old_one_way,14,False
+ЦСКА,sim100072,Николай Коваленко,27,60,hypothesis_old_one_way,15,False
+Барыс,sim100263,Джастин Бэйли,31,23,hypothesis_old_one_way,15,False
+ЦСКА,sim100068,Денис Гурьянов,29,30,hypothesis_old_one_way,16,False
+СКА,glotov,Василий Глотов,29,25,hypothesis_old_one_way,16,True
+ЦСКА,sim100448,Максим В. Мамин,31,31,hypothesis_old_one_way,17,True
+Сибирь,sim100233,Антон Косолапов,24,25,hypothesis_old_one_way,18,False
+ЦСКА,sim100057,Алекс Коттон,25,30,hypothesis_old_one_way,19,False
+Локомотив,khl20955,Александр Елесин,30,60,hypothesis_old_one_way,19,False
+ЦСКА,sim100447,Марат Хайруллин,30,75,hypothesis_old_one_way,23,False
+ЦСКА,sim100062,Никита Д. Нестеров,33,30,hypothesis_old_one_way,24,False
+ЦСКА,sim100074,Максим Соркин,26,45,hypothesis_old_one_way,27,False

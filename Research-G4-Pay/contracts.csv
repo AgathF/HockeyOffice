@@ -1,0 +1,415 @@
+﻿player_id,season,as_of,name,league,club_id,club,parent_club,currency,game_end,legacy_end,legacy_link,verified_end,verified_kind,source,published_on,checked_on,cutoff,confidence,end_mismatch
+aim,2026/27,2026-08-01,Данил Аймурзин,KHL,0,СКА,,RUB,2028,2028,https://severstalclub.ru/news/danil-aymurzin-perekhodit-v-ska-dd41dc3516/,,trade,https://severstalclub.ru/news/danil-aymurzin-perekhodit-v-ska-dd41dc3516/,2026-07-02,2026-12-13,dated,official,False
+ata,2026/27,2026-08-01,Василий Атанасов,KHL,0,СКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+sev,2026/27,2026-08-01,Егор Савиков,KHL,0,СКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+lis,2026/27,2026-08-01,Адам Лишка,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+sko,2026/27,2026-08-01,Александр Скоренов,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+greg,2026/27,2026-08-01,Томас Грегуар,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+sam,2026/27,2026-08-01,Александр Самойлов,KHL,1,Северсталь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,2028,,https://www.khl.ru/news/2026/08/19/564264.html,2026-08-19,2026-12-13,late,official,False
+ivanov,2026/27,2026-08-01,Сергей Иванов,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,2027,,https://www.khl.ru/news/2026/08/02/563944.html,2026-08-02,2026-12-13,late,official,False
+maklyukov,2026/27,2026-08-01,Алексей Маклюков,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+semin,2026/27,2026-08-01,Владислав Сёмин,KHL,0,СКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+zaitsev,2026/27,2026-08-01,Никита И. Зайцев,KHL,0,СКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+murphy,2026/27,2026-08-01,Тревор Мерфи,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+pedan,2026/27,2026-08-01,Андрей Педан,KHL,0,СКА,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+sapego,2026/27,2026-08-01,Сергей Сапего,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+weiss,2026/27,2026-08-01,Линус Вайссбак,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+glotov,2026/27,2026-08-01,Василий Глотов,KHL,0,СКА,,RUB,2031,2031,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,2031,,https://www.khl.ru/news/2026/08/03/563951.html,2026-08-03,2026-12-13,late,official,False
+chebykin,2026/27,2026-08-01,Николай Чебыкин,KHL,0,СКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+goldobin,2026/27,2026-08-01,Николай Голдобин,KHL,0,СКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+grimaldi,2026/27,2026-08-01,Рокко Гримальди,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+zykov,2026/27,2026-08-01,Валентин Зыков,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+korotky,2026/27,2026-08-01,Матвей Короткий,KHL,0,СКА,,RUB,2027,2027,https://mhl.khl.ru/players/41566/,,,,,2026-12-13,unknown,review,False
+plotnikov,2026/27,2026-08-01,Сергей Плотников,KHL,0,СКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+wilson,2026/27,2026-08-01,Скотт Уилсон,KHL,0,СКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,,,,2026-12-13,unknown,review,False
+gusev,2026/27,2026-08-01,Максим Гусев,KHL,1,Северсталь,,RUB,2028,2028,https://mhl.khl.ru/players/42395/,,,,,2026-12-13,unknown,review,False
+grudinin,2026/27,2026-08-01,Владимир Грудинин,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+zhukov,2026/27,2026-08-01,Артем Жуков,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+kaldis,2026/27,2026-08-01,Иоаннис Калдис,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+artamonov,2026/27,2026-08-01,Никита Артамонов,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+yan,2026/27,2026-08-01,Денис Ян,KHL,1,Северсталь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,,,,2026-12-13,unknown,review,False
+khl42766,2026/27,2026-08-01,Джованни Фьоре,KHL,2,Локомотив,,RUB,2028,2028,https://sport24.ru/hockey/article-903000-10-samykh-bolshikh-reklamnykh-kontraktov-v-kkhl-lyubimyy-igrok-syna-ovechkina-legenda-tsska-skandalnyy-slovak,2028,,https://www.khl.ru/news/2026/07/01/563538.html,2026-07-01,2026-12-13,dated,official,False
+khl25400,2026/27,2026-08-01,Даниил А. Исаев,KHL,2,Локомотив,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,2028,,https://www.khl.ru/news/2026/02/05/557574.html,2026-02-05,2026-12-13,dated,official,False
+khl23462,2026/27,2026-08-01,Алексей Мельничук,KHL,2,Локомотив,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl17609,2026/27,2026-08-01,Алексей Береглазов,KHL,2,Локомотив,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl20955,2026/27,2026-08-01,Александр Елесин,KHL,2,Локомотив,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl25404,2026/27,2026-08-01,Даниил Мисюль,KHL,2,Локомотив,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl17954,2026/27,2026-08-01,Рушан Рафиков,KHL,2,Локомотив,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl15416,2026/27,2026-08-01,Андрей Сергеев,KHL,2,Локомотив,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl40474,2026/27,2026-08-01,Марк Ульев,KHL,2,Локомотив,,RUB,2027,2027,https://mhl.khl.ru/players/40474/,,,,,2026-12-13,unknown,review,False
+khl30198,2026/27,2026-08-01,Максим Берёзкин,KHL,2,Локомотив,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl22681,2026/27,2026-08-01,Георгий Иванов,KHL,2,Локомотив,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl22607,2026/27,2026-08-01,Артур Каюмов,KHL,2,Локомотив,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl32396,2026/27,2026-08-01,Никита В. Кирьянов,KHL,2,Локомотив,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl41370,2026/27,2026-08-01,Артём В. Кузин,KHL,2,Локомотив,,RUB,2027,2027,https://mhl.khl.ru/players/41370/,,,,,2026-12-13,unknown,review,False
+khl496,2026/27,2026-08-01,Александр Радулов,KHL,2,Локомотив,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl42070,2026/27,2026-08-01,Егор Сурин,KHL,2,Локомотив,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl29948,2026/27,2026-08-01,Даниил Тесанов,KHL,2,Локомотив,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl15995,2026/27,2026-08-01,Максим Шалунов,KHL,2,Локомотив,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,,,,2026-12-13,unknown,review,False
+khl17664,2026/27,2026-08-01,Алексей Бывальцев,KHL,3,Ак Барс,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl19034,2026/27,2026-08-01,Тимур Билялов,KHL,3,Ак Барс,,RUB,2028,2028,https://sport24.ru/hockey/article-903000-10-samykh-bolshikh-reklamnykh-kontraktov-v-kkhl-lyubimyy-igrok-syna-ovechkina-legenda-tsska-skandalnyy-slovak,2028,,https://www.khl.ru/news/2026/07/27/563870.html,2026-07-27,2026-12-13,dated,official,False
+khl43020,2026/27,2026-08-01,Карим Вазиев,KHL,3,Ак Барс,,RUB,2027,2027,https://mhl.khl.ru/players/43020/,,,,,2026-12-13,unknown,review,False
+khl20521,2026/27,2026-08-01,Никита Лямкин,KHL,3,Ак Барс,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl15910,2026/27,2026-08-01,Алексей Марченко,KHL,3,Ак Барс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl43519,2026/27,2026-08-01,Митчелл Миллер,KHL,3,Ак Барс,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl41680,2026/27,2026-08-01,Степан Терехов,KHL,3,Ак Барс,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl16365,2026/27,2026-08-01,Альберт Яруллин,KHL,3,Ак Барс,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl34802,2026/27,2026-08-01,Владимир Алистров,KHL,3,Ак Барс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl24897,2026/27,2026-08-01,Артём Галимов,KHL,3,Ак Барс,,RUB,2027,2027,https://sport24.ru/hockey/article-903000-10-samykh-bolshikh-reklamnykh-kontraktov-v-kkhl-lyubimyy-igrok-syna-ovechkina-legenda-tsska-skandalnyy-slovak,2027,,https://www.khl.ru/news/2026/07/28/563884.html,2026-07-28,2026-12-13,dated,official,False
+khl25397,2026/27,2026-08-01,Григорий Денисенко,KHL,3,Ак Барс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,2027,,https://www.khl.ru/news/2026/07/24/563835.html,2026-07-24,2026-12-13,dated,official,False
+khl22244,2026/27,2026-08-01,Никита Дыняк,KHL,3,Ак Барс,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl40818,2026/27,2026-08-01,Радэль Замалтдинов,KHL,3,Ак Барс,,RUB,2027,2027,https://mhl.khl.ru/players/40818/,,,,,2026-12-13,unknown,review,False
+khl35605,2026/27,2026-08-01,Дмитрий Кателевский,KHL,3,Ак Барс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl25837,2026/27,2026-08-01,Алексей Пустозёров,KHL,3,Ак Барс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl17695,2026/27,2026-08-01,Кирилл Е. Семёнов,KHL,3,Ак Барс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+khl41952,2026/27,2026-08-01,Александр Хмелевский,KHL,3,Ак Барс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,,,,2026-12-13,unknown,review,False
+sim100001,2026/27,2026-08-01,Егор Заврагин,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100002,2026/27,2026-08-01,Нэйтан Тодд,KHL,12,Металлург,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100003,2026/27,2026-08-01,Александр С. Смолин,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100004,2026/27,2026-08-01,Артём Минулин,KHL,12,Металлург,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100005,2026/27,2026-08-01,Валерий Орехов,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100006,2026/27,2026-08-01,Данила Паливко,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100007,2026/27,2026-08-01,Александр Сиряцкий,KHL,12,Металлург,,RUB,2028,2028,https://www.khl.ru/news/2026/06/01/562951.html,,,,,2026-12-13,unknown,review,False
+sim100008,2026/27,2026-08-01,Макар Хабаров,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100009,2026/27,2026-08-01,Егор К. Яковлев,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100010,2026/27,2026-08-01,Даниил Вовченко,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100011,2026/27,2026-08-01,Люк Джонсон,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100013,2026/27,2026-08-01,Егор Коробкин,KHL,12,Металлург,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100014,2026/27,2026-08-01,Никита А. Коротков,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100015,2026/27,2026-08-01,Никита Михайлис,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100016,2026/27,2026-08-01,Дмитрий Силантьев,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100017,2026/27,2026-08-01,Владимир Э. Ткачёв,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100018,2026/27,2026-08-01,Сергей Толчинский,KHL,12,Металлург,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/metallurg-mg-hokkey-270/,,,,,2026-12-13,unknown,review,False
+sim100019,2026/27,2026-08-01,Михаил Фёдоров,KHL,12,Металлург,,RUB,2028,2028,https://www.khl.ru/news/2026/06/01/562951.html,,,,,2026-12-13,unknown,review,False
+sim100020,2026/27,2026-08-01,Иван Просветов,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100021,2026/27,2026-08-01,Кирилл Адамчук,KHL,4,Авангард,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100022,2026/27,2026-08-01,Егор Ю. Афанасьев,KHL,4,Авангард,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100023,2026/27,2026-08-01,Артём Ильенко,KHL,4,Авангард,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100024,2026/27,2026-08-01,Джошуа Ливо,KHL,4,Авангард,,RUB,2027,2027,https://www.championat.com/hockey/news-6499840-stala-izvestna-zarplata-dzhosha-livo-v-avangarde.html,2027,,https://www.khl.ru/news/2026/06/09/563102.html,2026-06-09,2026-12-13,dated,official,False
+sim100025,2026/27,2026-08-01,Никита Серебряков,KHL,4,Авангард,,RUB,2030,2030,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100026,2026/27,2026-08-01,Михаил Гуляев,KHL,4,Авангард,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100027,2026/27,2026-08-01,Марсель Ибрагимов,KHL,4,Авангард,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100028,2026/27,2026-08-01,Максим Лажуа,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100029,2026/27,2026-08-01,Семён Чистяков,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100030,2026/27,2026-08-01,Дамир Шарипзянов,KHL,4,Авангард,,RUB,2030,2030,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100031,2026/27,2026-08-01,Александр В. Волков,KHL,4,Авангард,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100032,2026/27,2026-08-01,Кирилл Долженков,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100033,2026/27,2026-08-01,Майкл Маклауд,KHL,4,Авангард,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100034,2026/27,2026-08-01,Константин Окулов,KHL,4,Авангард,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100035,2026/27,2026-08-01,Василий Пономарёв,KHL,4,Авангард,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100036,2026/27,2026-08-01,Эндрю Потуральски,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100037,2026/27,2026-08-01,Николай Прохоркин,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100038,2026/27,2026-08-01,Дмитрий Рашевский,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100039,2026/27,2026-08-01,Дмитрий С. Кузьмин,KHL,9,Динамо Минск,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100040,2026/27,2026-08-01,Кристофер Тирни,KHL,9,Динамо Минск,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100042,2026/27,2026-08-01,Зак Фукале,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100043,2026/27,2026-08-01,Джошуа Брук,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100044,2026/27,2026-08-01,Брэйди Лайл,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100045,2026/27,2026-08-01,Николас Мелош,KHL,9,Динамо Минск,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100046,2026/27,2026-08-01,Тай Смит,KHL,9,Динамо Минск,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100047,2026/27,2026-08-01,Ксавье Уэлле,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100050,2026/27,2026-08-01,Алекс Лимож,KHL,9,Динамо Минск,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100051,2026/27,2026-08-01,Даниил А. Липский,KHL,9,Динамо Минск,,RUB,2028,2028,https://mhl.khl.ru/players/41508/,,,,,2026-12-13,unknown,review,False
+sim100052,2026/27,2026-08-01,Никита Пышкайло,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100053,2026/27,2026-08-01,Николай Салыго,KHL,9,Динамо Минск,,RUB,2027,2027,https://mhl.khl.ru/players/42471/,,,,,2026-12-13,unknown,review,False
+sim100054,2026/27,2026-08-01,Даниил Сотишвили,KHL,9,Динамо Минск,,RUB,2028,2028,https://mhl.khl.ru/players/41276/,,,,,2026-12-13,unknown,review,False
+sim100055,2026/27,2026-08-01,Илья Усов,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100056,2026/27,2026-08-01,Сэм Энэс,KHL,9,Динамо Минск,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100057,2026/27,2026-08-01,Алекс Коттон,KHL,20,ЦСКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100058,2026/27,2026-08-01,Роберт Хэмилтон,KHL,20,ЦСКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100059,2026/27,2026-08-01,Дерек Барак,KHL,20,ЦСКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100060,2026/27,2026-08-01,Дмитрий Гамзин,KHL,20,ЦСКА,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100061,2026/27,2026-08-01,Александр Самонов,KHL,20,ЦСКА,,RUB,2028,2028,https://www.sports.ru/hockey/1117230953-czska-zaklyuchil.html,,,,,2026-12-13,unknown,review,False
+sim100062,2026/27,2026-08-01,Никита Д. Нестеров,KHL,20,ЦСКА,,RUB,2028,2028,https://www.sovsport.ru/hockey/news/stala-izvestna-zarplata-zashhitnika-cz-ska-nikity-nesterova-po-novomu-kontraktu,2028,,https://cska-hockey.ru/news/general/nikita_nesterov_prodolzhit_igrat_za_tsska/,2026-06-01,2026-12-13,dated,official,False
+sim100063,2026/27,2026-08-01,Никита Охотюк,KHL,20,ЦСКА,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100065,2026/27,2026-08-01,Джереми Рой,KHL,20,ЦСКА,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100066,2026/27,2026-08-01,Дмитрий Саморуков,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100067,2026/27,2026-08-01,Дмитрий Бучельников,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100068,2026/27,2026-08-01,Денис Гурьянов,KHL,20,ЦСКА,,RUB,2029,2029,https://sport24.ru/hockey/article-903000-10-samykh-bolshikh-reklamnykh-kontraktov-v-kkhl-lyubimyy-igrok-syna-ovechkina-legenda-tsska-skandalnyy-slovak,,renewal,https://cska-hockey.ru/news/Pressa/igor_esmantovich_prokommentiroval_podpisanie_kontrakta_s_guryanovym/,2026-05-15,2026-12-13,dated,official,False
+sim100069,2026/27,2026-08-01,Иван Дроздов,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100070,2026/27,2026-08-01,Денис Зернов,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100071,2026/27,2026-08-01,Павел Карнаухов,KHL,20,ЦСКА,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100072,2026/27,2026-08-01,Николай Коваленко,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100073,2026/27,2026-08-01,Прохор Полтапов,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100074,2026/27,2026-08-01,Максим Соркин,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100076,2026/27,2026-08-01,Лоренс Зинаддин,KHL,5,Автомобилист,,RUB,2027,2027,https://mhl.khl.ru/players/41378/,,,,,2026-12-13,unknown,review,False
+sim100077,2026/27,2026-08-01,Джордан Гросс,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100078,2026/27,2026-08-01,Кейл Клэг,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100079,2026/27,2026-08-01,Александр Барабанов,KHL,5,Автомобилист,,RUB,2028,2028,https://sport.business-gazeta.ru/article/320625,2028,,https://www.khl.ru/news/2026/07/16/563738.html,2026-07-16,2026-12-13,dated,official,False
+sim100080,2026/27,2026-08-01,Данил Гущин,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sports.ru/hockey/1117287755-zarplata-gushhina-po-dvuxletnemu-kontraktu-s-avtomobilistom-10-i-12-ml.html,,,,,2026-12-13,unknown,review,False
+sim100081,2026/27,2026-08-01,Александр Кадейкин,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100082,2026/27,2026-08-01,Антон Слепышев,KHL,5,Автомобилист,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100083,2026/27,2026-08-01,Евгений Аликин,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100084,2026/27,2026-08-01,Владимир Галкин,KHL,5,Автомобилист,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100085,2026/27,2026-08-01,Джесси Блэкер,KHL,5,Автомобилист,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100087,2026/27,2026-08-01,Кирилл Воробьёв,KHL,5,Автомобилист,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100088,2026/27,2026-08-01,Никита Трямкин,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100089,2026/27,2026-08-01,Дмитрий Юдин,KHL,5,Автомобилист,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100090,2026/27,2026-08-01,Анатолий Голышев,KHL,5,Автомобилист,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100091,2026/27,2026-08-01,Максим Денежкин,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100092,2026/27,2026-08-01,Артём Каштанов,KHL,5,Автомобилист,,RUB,2027,2027,https://mhl.khl.ru/players/40130/,,,,,2026-12-13,unknown,review,False
+sim100093,2026/27,2026-08-01,Даниэль Спронг,KHL,5,Автомобилист,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100094,2026/27,2026-08-01,Александр А. Шаров,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100095,2026/27,2026-08-01,Никита Шашков,KHL,5,Автомобилист,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100096,2026/27,2026-08-01,Александр Алексеев,KHL,14,Салават Юлаев,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100097,2026/27,2026-08-01,Вадим Шипачёв,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100098,2026/27,2026-08-01,Семён Вязовой,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100099,2026/27,2026-08-01,Илья Коновалов,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100100,2026/27,2026-08-01,Сергей Варлов,KHL,14,Салават Юлаев,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100101,2026/27,2026-08-01,Ильдан Газимов,KHL,14,Салават Юлаев,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100102,2026/27,2026-08-01,Никита Зоркин,KHL,14,Салават Юлаев,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100103,2026/27,2026-08-01,Александр С. Комаров,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100104,2026/27,2026-08-01,Евгений Кулик,KHL,14,Салават Юлаев,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100105,2026/27,2026-08-01,Григорий Панин,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100106,2026/27,2026-08-01,Дин Стюарт,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100107,2026/27,2026-08-01,Ярослав Цулыгин,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100108,2026/27,2026-08-01,Данил Алалыкин,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100109,2026/27,2026-08-01,Девин Броссо,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100110,2026/27,2026-08-01,Артём Горшков,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100111,2026/27,2026-08-01,Владислав Ефремов,KHL,14,Салават Юлаев,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100112,2026/27,2026-08-01,Александр Жаровский,KHL,14,Салават Юлаев,,RUB,2027,2027,https://mhl.khl.ru/players/43419/,,,,,2026-12-13,unknown,review,False
+sim100113,2026/27,2026-08-01,Прохор Корбит,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100114,2026/27,2026-08-01,Глеб Кузьмин,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100115,2026/27,2026-08-01,Шелдон Ремпал,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100116,2026/27,2026-08-01,Джек Родуолд,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100117,2026/27,2026-08-01,Егор Сучков,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100118,2026/27,2026-08-01,Александр Черный,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100119,2026/27,2026-08-01,Дмитрий Бреус,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100120,2026/27,2026-08-01,Никита Камалов,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100121,2026/27,2026-08-01,Майкл Веккьоне,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100122,2026/27,2026-08-01,Михаил С. Воробьёв,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100123,2026/27,2026-08-01,Павел Красковский,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100124,2026/27,2026-08-01,Матвей Поляков,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100125,2026/27,2026-08-01,Даниил Сероух,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100127,2026/27,2026-08-01,Даниил Журавлёв,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100128,2026/27,2026-08-01,Богдан Конюшков,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100129,2026/27,2026-08-01,Роберт Нарделла,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100130,2026/27,2026-08-01,Антон Сизов,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100131,2026/27,2026-08-01,Андрей Белевич,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100132,2026/27,2026-08-01,Егор Виноградов,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,2028,,https://www.khl.ru/news/2026/07/29/563899.html,2026-07-29,2026-12-13,dated,official,False
+sim100133,2026/27,2026-08-01,Амир Гараев,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100134,2026/27,2026-08-01,Игорь Гераськин,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100135,2026/27,2026-08-01,Сергей Гончарук,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100136,2026/27,2026-08-01,Кирилл Свищёв,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100137,2026/27,2026-08-01,Егор Соколов,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,2027,,https://www.khl.ru/news/2026/08/01/563933.html,2026-08-01,2026-12-13,late,official,False
+sim100138,2026/27,2026-08-01,Виктор С. Фёдоров,KHL,18,Торпедо,,RUB,2028,2028,https://mhl.khl.ru/players/44358/,,,,,2026-12-13,unknown,review,False
+sim100139,2026/27,2026-08-01,Владислав Фирстов,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100140,2026/27,2026-08-01,Никита Шавин,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100141,2026/27,2026-08-01,Александр Яремчук,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100142,2026/27,2026-08-01,Владислав Валенцов,KHL,19,Трактор,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100144,2026/27,2026-08-01,Сергей И. Мыльников,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100145,2026/27,2026-08-01,Григорий Дронов,KHL,19,Трактор,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100146,2026/27,2026-08-01,Андрей Прибыльский,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100147,2026/27,2026-08-01,Сергей Телегин,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100148,2026/27,2026-08-01,Ярослав Федосеев,KHL,19,Трактор,,RUB,2027,2027,https://mhl.khl.ru/players/42814/,,,,,2026-12-13,unknown,review,False
+sim100149,2026/27,2026-08-01,Михаил Григоренко,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100150,2026/27,2026-08-01,Максим Джиошвили,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100151,2026/27,2026-08-01,Виталий Кравцов,KHL,19,Трактор,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100153,2026/27,2026-08-01,Александр Рыков,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100154,2026/27,2026-08-01,Андрей Светлаков,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100155,2026/27,2026-08-01,Артём Блажиевский,KHL,10,Динамо Москва,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100156,2026/27,2026-08-01,Сергей Зборовский,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100157,2026/27,2026-08-01,Никита Коростелёв,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100158,2026/27,2026-08-01,Максим Летунов,KHL,10,Динамо Москва,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100159,2026/27,2026-08-01,Ник Меркли,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100160,2026/27,2026-08-01,Андрей Никонов,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.dynamo.ru/player/79-nikonov,,,,,2026-12-13,unknown,review,False
+sim100161,2026/27,2026-08-01,Никита Тертышный,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100162,2026/27,2026-08-01,Максим Моторыгин,KHL,10,Динамо Москва,,RUB,2027,2027,https://sport.business-gazeta.ru/article/320625,2027,,https://www.khl.ru/news/2026/07/29/563899.html,2026-07-29,2026-12-13,dated,official,False
+sim100163,2026/27,2026-08-01,Владислав Подъяпольский,KHL,10,Динамо Москва,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100164,2026/27,2026-08-01,Игорь Ожиганов,KHL,10,Динамо Москва,,RUB,2028,2028,https://dynamo.ru/index.php/news/231944-igor__ojiganov_prodlil_kontrakt_s__moskovskim___dinamo__,2028,,https://www.khl.ru/news/2026/08/06/563978.html,2026-08-06,2026-12-13,late,official,False
+sim100165,2026/27,2026-08-01,Даниил Пыленков,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100166,2026/27,2026-08-01,Артём М. Сергеев,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100167,2026/27,2026-08-01,Магомед Шараканов,KHL,10,Динамо Москва,,RUB,2027,2027,https://sport.business-gazeta.ru/article/320625,2027,two-way,https://www.khl.ru/news/2026/07/29/563899.html,2026-07-29,2026-12-13,dated,official,False
+sim100170,2026/27,2026-08-01,Егор Римашевский,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100171,2026/27,2026-08-01,Дилан Сикьюра,KHL,10,Динамо Москва,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100172,2026/27,2026-08-01,Джордан Уил,KHL,10,Динамо Москва,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100173,2026/27,2026-08-01,Артём Швец-Роговой,KHL,10,Динамо Москва,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,,,2026-12-13,unknown,review,False
+sim100174,2026/27,2026-08-01,Александр Брынцев,KHL,17,Спартак,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100175,2026/27,2026-08-01,Уилл Райлли,KHL,17,Спартак,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100176,2026/27,2026-08-01,Максим Комтуа,KHL,17,Спартак,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100178,2026/27,2026-08-01,Дмитрий Вишневский,KHL,17,Спартак,,RUB,2027,2027,https://spartak.ru/news/dmitrij-vishnevskij-eshhyo-na-odin-god-v-spartake/,2027,,https://spartak.ru/news/dmitrij-vishnevskij-eshhyo-na-odin-god-v-spartake/,2026-07-14,2026-12-13,dated,official,False
+sim100179,2026/27,2026-08-01,Джозеф Кин,KHL,17,Спартак,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100181,2026/27,2026-08-01,Андрей А. Миронов,KHL,17,Спартак,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100184,2026/27,2026-08-01,Кристиан Ярош,KHL,17,Спартак,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100185,2026/27,2026-08-01,Александр Вл. Беляев,KHL,17,Спартак,,RUB,2029,,,2027,two-way,https://spartak.ru/news/novyij-kontrakt-spartaka-s-aleksandrom-belyaevyim-do-2027-goda/,2024-12-17,2026-12-13,dated,official,True
+sim100186,2026/27,2026-08-01,Даниил Гутик,KHL,17,Спартак,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100187,2026/27,2026-08-01,Лукас Локхарт,KHL,17,Спартак,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100188,2026/27,2026-08-01,Сергей Лукьянцев,KHL,17,Спартак,,RUB,2028,2028,https://mhl.khl.ru/players/40628/,,,https://silasporta.ru/hockey/lukyantsev-zarabotaet-okolo-8-mln-rubley-za-sezon-v-spartake/,2026-09-09,2026-12-13,late,review,False
+sim100190,2026/27,2026-08-01,Александр Пашин,KHL,17,Спартак,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100191,2026/27,2026-08-01,Данил Пивчулин,KHL,17,Спартак,,RUB,2027,2027,https://mhl.khl.ru/players/40673/,,,,,2026-12-13,unknown,review,False
+sim100192,2026/27,2026-08-01,Павел Порядин,KHL,17,Спартак,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100193,2026/27,2026-08-01,Герман Рубцов,KHL,17,Спартак,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100194,2026/27,2026-08-01,Иван Мих. Рябов,KHL,17,Спартак,,RUB,2028,2028,https://mhl.khl.ru/players/40920/,,,,,2026-12-13,unknown,review,False
+sim100196,2026/27,2026-08-01,Тимоти Ловелл,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100197,2026/27,2026-08-01,Семён Ручкин,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100198,2026/27,2026-08-01,Артур Тянулин,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100199,2026/27,2026-08-01,Александр Петунин,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100200,2026/27,2026-08-01,Филипп Долганов,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100202,2026/27,2026-08-01,Ярослав Озолин,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100203,2026/27,2026-08-01,Илья Пастухов,KHL,13,Нефтехимик,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100204,2026/27,2026-08-01,Артём Сериков,KHL,13,Нефтехимик,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100205,2026/27,2026-08-01,Тимур Хайруллин,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100206,2026/27,2026-08-01,Никита Хлыстов,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100207,2026/27,2026-08-01,Андрей Ал. Белозёров,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100208,2026/27,2026-08-01,Дамир Жафяров,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100209,2026/27,2026-08-01,Матвей Заседа,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100210,2026/27,2026-08-01,Евгений Митякин,KHL,13,Нефтехимик,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100212,2026/27,2026-08-01,Иван Николишин,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100213,2026/27,2026-08-01,Никита О. Попугаев,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100217,2026/27,2026-08-01,Никита Хоружев,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100218,2026/27,2026-08-01,Даррен Диц,KHL,15,Сибирь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100219,2026/27,2026-08-01,Иван Мищенко,KHL,15,Сибирь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100220,2026/27,2026-08-01,Максим И. Осипов,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100222,2026/27,2026-08-01,Егор Коршков,KHL,15,Сибирь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100223,2026/27,2026-08-01,Сергей С. Попов,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100225,2026/27,2026-08-01,Михаил Бердин,KHL,15,Сибирь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100226,2026/27,2026-08-01,Антон Красоткин,KHL,15,Сибирь,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100227,2026/27,2026-08-01,Егор Аланов,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100231,2026/27,2026-08-01,Михаил Б. Абрамов,KHL,15,Сибирь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100232,2026/27,2026-08-01,Тэйлор Бек,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100233,2026/27,2026-08-01,Антон Косолапов,KHL,15,Сибирь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100234,2026/27,2026-08-01,Архип Неколенко,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100236,2026/27,2026-08-01,Илья Федотов,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100237,2026/27,2026-08-01,Алексей Яковлев,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100238,2026/27,2026-08-01,Алексей А. Василевский,KHL,7,Амур,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100241,2026/27,2026-08-01,Виталий Абрамов,KHL,7,Амур,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100242,2026/27,2026-08-01,Александр Дергачёв,KHL,7,Амур,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100243,2026/27,2026-08-01,Семён Кочурин,KHL,7,Амур,,RUB,2028,2028,https://mhl.khl.ru/players/43764/,,,,,2026-12-13,unknown,review,False
+sim100244,2026/27,2026-08-01,Ярослав Лихачёв,KHL,7,Амур,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100246,2026/27,2026-08-01,Кирилл Пилипенко,KHL,7,Амур,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100253,2026/27,2026-08-01,Алексей А. Соловьёв,KHL,7,Амур,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100254,2026/27,2026-08-01,Иван Шерстнёв,KHL,7,Амур,,RUB,2027,2027,https://mhl.khl.ru/players/43933/,,,,,2026-12-13,unknown,review,False
+sim100257,2026/27,2026-08-01,Кирилл Ураков,KHL,7,Амур,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100260,2026/27,2026-08-01,Хантер Шепард,KHL,8,Барыс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100261,2026/27,2026-08-01,Логан Дэй,KHL,8,Барыс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100262,2026/27,2026-08-01,Чейз Эванс Приски,KHL,8,Барыс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100263,2026/27,2026-08-01,Джастин Бэйли,KHL,8,Барыс,,RUB,2029,,,2027,,https://www.khl.ru/news/2026/07/22/563809.html,2026-07-22,2026-12-13,dated,official,True
+sim100264,2026/27,2026-08-01,Гарретт Пилон,KHL,8,Барыс,,RUB,2029,,,2027,,https://www.khl.ru/news/2026/07/01/563538.html,2026-07-01,2026-12-13,dated,official,True
+sim100265,2026/27,2026-08-01,Андрей А. Шутов,KHL,8,Барыс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100268,2026/27,2026-08-01,Иэн Маккошен,KHL,8,Барыс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100269,2026/27,2026-08-01,Джейк Масси,KHL,8,Барыс,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100270,2026/27,2026-08-01,Мэйсон Морелли,KHL,8,Барыс,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100277,2026/27,2026-08-01,Кирилл Савицкий,KHL,8,Барыс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100279,2026/27,2026-08-01,Тайс Томпсон,KHL,8,Барыс,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,,,,2026-12-13,unknown,review,False
+sim100281,2026/27,2026-08-01,Сергей Бойков,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100282,2026/27,2026-08-01,Бреннан Менелл,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100283,2026/27,2026-08-01,Михаил Науменков,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100284,2026/27,2026-08-01,Тёрнер Оттенбрайт,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100285,2026/27,2026-08-01,Ник Чичек,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100286,2026/27,2026-08-01,Михаил Котляревский,KHL,21,Шанхайские Драконы,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100287,2026/27,2026-08-01,Николас Петан,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100289,2026/27,2026-08-01,Степан Хрипунов,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100291,2026/27,2026-08-01,Артём А. Чернов,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100292,2026/27,2026-08-01,Райли Саттер,KHL,21,Шанхайские Драконы,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100294,2026/27,2026-08-01,Фёдор Крощинский,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,,,2026-12-13,unknown,review,False
+sim100296,2026/27,2026-08-01,Илья Д. Морозов,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,,,2026-12-13,unknown,review,False
+sim100299,2026/27,2026-08-01,Артём Пименов,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,,,2026-12-13,unknown,review,False
+sim100301,2026/27,2026-08-01,Иван Кульбаков,KHL,6,Адмирал,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,,,2026-12-13,unknown,review,False
+sim100306,2026/27,2026-08-01,Либор Шулак,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,,,2026-12-13,unknown,review,False
+sim100308,2026/27,2026-08-01,Александр Дарьин,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,,,2026-12-13,unknown,review,False
+sim100310,2026/27,2026-08-01,Иван Муранов,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,,,2026-12-13,unknown,review,False
+sim100313,2026/27,2026-08-01,Андрей Мишуров,KHL,11,Лада,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100314,2026/27,2026-08-01,Никита Подскребалин,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,2028,two-way,https://www.khl.ru/news/2026/06/22/563339.html,2026-06-22,2026-12-13,dated,official,True
+sim100315,2026/27,2026-08-01,Артём А. Волков,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100316,2026/27,2026-08-01,Дойл Сомерби,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100318,2026/27,2026-08-01,Иван Вяч. Зинченко,KHL,11,Лада,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100319,2026/27,2026-08-01,Бен Кинг,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100320,2026/27,2026-08-01,Павел Кудрявцев,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100323,2026/27,2026-08-01,Артём Карпов,KHL,11,Лада,,RUB,2027,2027,https://mhl.khl.ru/players/40465/,,,,,2026-12-13,unknown,review,False
+sim100324,2026/27,2026-08-01,Николай Макаров,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100325,2026/27,2026-08-01,Андрей Алтыбармакян,KHL,11,Лада,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100327,2026/27,2026-08-01,Дмитрий Кугрышев,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100328,2026/27,2026-08-01,Никита В. Михайлов,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100329,2026/27,2026-08-01,Иван А. Романов,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100330,2026/27,2026-08-01,Иван Савчик,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100335,2026/27,2026-08-01,Джесси Грэм,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100336,2026/27,2026-08-01,Артур Гиздатуллин,KHL,16,Сочи,,RUB,2027,2027,https://www.khl.ru/news/2026/06/01/562951.html,,,,,2026-12-13,unknown,review,False
+sim100339,2026/27,2026-08-01,Александр Хохлачёв,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100341,2026/27,2026-08-01,Кэмерон Ли,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100343,2026/27,2026-08-01,Матвей Гуськов,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100346,2026/27,2026-08-01,Тимур Хафизов,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100347,2026/27,2026-08-01,Игорь Мартынов,KHL,10,Динамо Москва,,RUB,2028,2028,https://www.dynamo.ru/index.php/player/70-martynov,,trade,https://www.khl.ru/news/2026/07/30/563916.html,2026-07-30,2026-12-13,dated,official,False
+sim100348,2026/27,2026-08-01,Седрик Пакетт,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100349,2026/27,2026-08-01,Дмитрий Н. Николаев,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100350,2026/27,2026-08-01,Хенрик Хаукеланн,KHL,19,Трактор,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100351,2026/27,2026-08-01,Иван Выдренков,KHL,19,Трактор,,RUB,2027,2027,https://mhl.khl.ru/players/40268/,,,,,2026-12-13,unknown,review,False
+sim100352,2026/27,2026-08-01,Владислав Р. Юсупов,KHL,19,Трактор,,RUB,2028,2028,https://hctraktor.org/belye-medvedi/media/news/90830-novyy-kontrakt-vladislava-yusupova/,,,,,2026-12-13,unknown,review,False
+sim100354,2026/27,2026-08-01,Михаил Горюнов-Рольгизер,KHL,19,Трактор,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100355,2026/27,2026-08-01,Нэйтан Легаре,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,,,2026-12-13,unknown,review,False
+sim100356,2026/27,2026-08-01,Никита Сошников,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,2027,,https://www.khl.ru/news/2026/09/03/565088.html,2026-09-03,2026-12-13,late,official,False
+sim100357,2026/27,2026-08-01,Борис Катчук,KHL,19,Трактор,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/traktor-273/,,,https://www.khl.ru/news/2026/08/13/564045.html,2026-08-13,2026-12-13,late,review,False
+sim100358,2026/27,2026-08-01,Алексей Рыкманов,KHL,19,Трактор,,RUB,2028,2028,https://hctraktor.org/media/news/90840-novyy-kontrakt-alekseya-rykmanova/,,,,,2026-12-13,unknown,review,False
+sim100361,2026/27,2026-08-01,Илья Карпухин,KHL,5,Автомобилист,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/avtomobilist-ekaterinburg-272/,,,,,2026-12-13,unknown,review,False
+sim100362,2026/27,2026-08-01,Адам Ружичка,KHL,5,Автомобилист,,RUB,2027,2027,https://sport24.ru/hockey/article-903000-10-samykh-bolshikh-reklamnykh-kontraktov-v-kkhl-lyubimyy-igrok-syna-ovechkina-legenda-tsska-skandalnyy-slovak,,,https://www.khl.ru/news/2026/08/12/564027.html,2026-08-12,2026-12-13,late,review,False
+sim100364,2026/27,2026-08-01,Илья Подсуха,KHL,10,Динамо Москва,,RUB,2028,2028,https://dynamo.ru/player/74-podsukha,,,,,2026-12-13,unknown,review,False
+sim100365,2026/27,2026-08-01,Лука Профака,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-moskva-hokkey-520/,,,https://www.khl.ru/news/2026/08/24/564339.html,2026-08-24,2026-12-13,late,review,False
+sim100366,2026/27,2026-08-01,Никита В. Новиков,KHL,10,Динамо Москва,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/news/zaschitnik-nikita-novikov-podpisal-godichnyy-kontrakt-s-moskovskim-dinamo-2448687/,,,https://www.sport-express.net/hockey/khl/news/zaschitnik-nikita-novikov-podpisal-godichnyy-kontrakt-s-moskovskim-dinamo-2448687/,2026-08-20,2026-12-13,late,review,False
+sim100367,2026/27,2026-08-01,Михаил Г. Меликов,KHL,10,Динамо Москва,,RUB,2027,2027,https://mhl.khl.ru/players/44033/,,,,,2026-12-13,unknown,review,False
+sim100369,2026/27,2026-08-01,Мэйсон Миллман,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100370,2026/27,2026-08-01,Владислав Леонтьев,KHL,11,Лада,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100371,2026/27,2026-08-01,Никита Сетдиков,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100372,2026/27,2026-08-01,Андрей Чивилёв,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100373,2026/27,2026-08-01,Михаил Беляев,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100374,2026/27,2026-08-01,Райли Савчук,KHL,11,Лада,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/lada-hokkey-2593/,,,,,2026-12-13,unknown,review,False
+sim100378,2026/27,2026-08-01,Иван Федотов,KHL,17,Спартак,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100379,2026/27,2026-08-01,Всеволод Матвеев,KHL,17,Спартак,,RUB,2029,2029,https://mhl.khl.ru/players/44107/,,,,,2026-12-13,unknown,review,False
+sim100381,2026/27,2026-08-01,Михаил Мальцев,KHL,17,Спартак,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100383,2026/27,2026-08-01,Денис Костин,KHL,18,Торпедо,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100384,2026/27,2026-08-01,Рональд Брики,KHL,18,Торпедо,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,,,,2026-12-13,unknown,review,False
+sim100387,2026/27,2026-08-01,Никита Щербаков,KHL,14,Салават Юлаев,,RUB,2027,2027,https://mhl.khl.ru/players/43628/,,,,,2026-12-13,unknown,review,False
+sim100388,2026/27,2026-08-01,Максим Н. Кузнецов,KHL,14,Салават Юлаев,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100390,2026/27,2026-08-01,Артем Набиев,KHL,14,Салават Юлаев,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,,,,2026-12-13,unknown,review,False
+sim100391,2026/27,2026-08-01,Максим Загребин,KHL,14,Салават Юлаев,,RUB,2027,2027,https://mhl.khl.ru/players/42569/,,,,,2026-12-13,unknown,review,False
+sim100394,2026/27,2026-08-01,Степан Никулин,KHL,15,Сибирь,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100395,2026/27,2026-08-01,Семен Кошелев,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,2027,,https://www.khl.ru/news/2026/08/18/564239.html,2026-08-18,2026-12-13,late,official,False
+sim100396,2026/27,2026-08-01,Евгений Кузнецов,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,2027,,https://www.khl.ru/news/2026/08/08/563998.html,2026-08-08,2026-12-13,late,official,False
+sim100397,2026/27,2026-08-01,Максим Сушко,KHL,15,Сибирь,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,,,,2026-12-13,unknown,review,False
+sim100400,2026/27,2026-08-01,Владислав Провольнев,KHL,12,Металлург,,RUB,2028,2028,https://t.me/s/metallurgmgn?before=35874,2028,,https://www.khl.ru/news/2026/06/07/563081.html,2026-06-07,2026-12-13,dated,official,False
+sim100402,2026/27,2026-08-01,Степан Старков,KHL,12,Металлург,,RUB,2027,,,,trade,https://www.khl.ru/news/2026/06/05/563050.html,2026-06-05,2026-12-13,dated,official,False
+sim100403,2026/27,2026-08-01,Руслан Исхаков,KHL,12,Металлург,,RUB,2028,2028,https://www.championat.com/hockey/news-6486832-metallurg-prodlil-kontrakt-s-forvardom-ruslanom-ishakovym.html,,,,,2026-12-13,unknown,review,False
+sim100404,2026/27,2026-08-01,Данил Сысоев,KHL,12,Металлург,,RUB,2027,2027,https://mhl.khl.ru/players/43681/,,,,,2026-12-13,unknown,review,False
+sim100405,2026/27,2026-08-01,Александр А. Трушков,KHL,7,Амур,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,,,2026-12-13,unknown,review,False
+sim100406,2026/27,2026-08-01,Вячеслав Войнов,KHL,7,Амур,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/amur-588/,,,https://www.khl.ru/news/2026/08/12/564027.html,2026-08-12,2026-12-13,late,review,False
+sim100407,2026/27,2026-08-01,Ярослав Деминский,KHL,7,Амур,,RUB,2028,2028,https://mhl.khl.ru/players/44863/,,,,,2026-12-13,unknown,review,False
+sim100410,2026/27,2026-08-01,Максим С. Федотов,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100411,2026/27,2026-08-01,Сергей Артемьев,KHL,13,Нефтехимик,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,,,,,2026-12-13,unknown,review,False
+sim100412,2026/27,2026-08-01,Рафаэль Бикмуллин,KHL,13,Нефтехимик,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/neftehimik-hokkey-30/,2027,one-way,https://www.khl.ru/news/2026/08/18/564239.html,2026-08-18,2026-12-13,late,official,False
+sim100414,2026/27,2026-08-01,Павел Хомченко,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100415,2026/27,2026-08-01,Амир Мифтахов,KHL,21,Шанхайские Драконы,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,https://www.khl.ru/news/2026/08/05/563970.html,2026-08-05,2026-12-13,late,review,False
+sim100416,2026/27,2026-08-01,Кейлен Эддисон,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,https://www.khl.ru/news/2026/08/12/564027.html,2026-08-12,2026-12-13,late,review,False
+sim100417,2026/27,2026-08-01,Павел Коледов,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,2027,,https://www.khl.ru/news/2026/08/20/564271.html,2026-08-20,2026-12-13,late,official,False
+sim100418,2026/27,2026-08-01,Владислав Ю. Барулин,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,2027,,https://www.khl.ru/news/2026/08/20/564271.html,2026-08-20,2026-12-13,late,official,False
+sim100419,2026/27,2026-08-01,Бретт Мюррей,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100420,2026/27,2026-08-01,Дмитрий Яшкин,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100421,2026/27,2026-08-01,Никита И. Александров,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/news/nikita-aleksandrov-pereshel-v-shanhay-dregons-2451628/,,,https://www.sport-express.net/hockey/khl/news/nikita-aleksandrov-pereshel-v-shanhay-dregons-2451628/,2026-09-01,2026-12-13,late,review,False
+sim100422,2026/27,2026-08-01,Егор С. Соловьёв,KHL,21,Шанхайские Драконы,,RUB,2028,2028,https://mhl.khl.ru/players/40830/,,,,,2026-12-13,unknown,review,False
+sim100424,2026/27,2026-08-01,Тахир Мингачёв,KHL,21,Шанхайские Драконы,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/kunlun-hokkey-12303/,,,,,2026-12-13,unknown,review,False
+sim100428,2026/27,2026-08-01,Василий Демченко,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100431,2026/27,2026-08-01,Джейк Бишофф,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,,,2026-12-13,unknown,review,False
+sim100432,2026/27,2026-08-01,Станислав Галиев,KHL,9,Динамо Минск,,RUB,2028,2028,https://sport.business-gazeta.ru/article/320625,2028,,https://www.khl.ru/news/2026/08/01/563933.html,2026-08-01,2026-12-13,late,official,False
+sim100436,2026/27,2026-08-01,Максим В. Мальцев,KHL,9,Динамо Минск,,RUB,2027,,,2027,two-way,https://www.khl.ru/news/2026/09/03/565088.html,2026-09-03,2026-12-13,late,official,False
+sim100437,2026/27,2026-08-01,Сергей Калинин,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,,https://www.khl.ru/news/2026/08/18/564239.html,2026-08-18,2026-12-13,late,review,False
+sim100438,2026/27,2026-08-01,Николя Обе-Кюбель,KHL,9,Динамо Минск,,RUB,2027,2027,https://www.khl.ru/news/2026/08/16/564127.html,2027,,https://www.khl.ru/news/2026/08/16/564127.html,2026-08-16,2026-12-13,late,official,False
+sim100439,2026/27,2026-08-01,Никита Бояркин,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,,,https://www.khl.ru/news/2026/08/11/564016.html,2026-08-11,2026-12-13,late,review,False
+sim100440,2026/27,2026-08-01,Энтони Камара,KHL,6,Адмирал,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/admiral-11093/,2027,,https://www.khl.ru/news/2026/08/06/563978.html,2026-08-06,2026-12-13,late,official,False
+sim100445,2026/27,2026-08-01,Егор Замула,KHL,20,ЦСКА,,RUB,2027,,,2029,,https://www.khl.ru/news/2026/07/01/563538.html,2026-07-01,2026-12-13,dated,official,True
+sim100447,2026/27,2026-08-01,Марат Хайруллин,KHL,20,ЦСКА,,RUB,2029,2029,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,,,,2026-12-13,unknown,review,False
+sim100448,2026/27,2026-08-01,Максим В. Мамин,KHL,20,ЦСКА,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,2027,,https://www.khl.ru/news/2026/08/03/563951.html,2026-08-03,2026-12-13,late,official,False
+sim100450,2026/27,2026-08-01,Вениамин Королев,KHL,17,Спартак,,RUB,2027,2027,https://mhl.khl.ru/players/38354/,,,,,2026-12-13,unknown,review,False
+sim100451,2026/27,2026-08-01,Александр Гальченюк,KHL,17,Спартак,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/spartak-hokkey-513/,,,,,2026-12-13,unknown,review,False
+sim100452,2026/27,2026-08-01,Евгений Якунин,KHL,17,Спартак,,RUB,2031,2031,https://mhl.khl.ru/players/45435/,,,,,2026-12-13,unknown,review,False
+sim100453,2026/27,2026-08-01,Кирилл Столяров,KHL,13,Нефтехимик,,RUB,2027,2027,https://mhl.khl.ru/players/43038/,,,,,2026-12-13,unknown,review,False
+sim100454,2026/27,2026-08-01,Иван Бочаров,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100455,2026/27,2026-08-01,Пётр Андреянов,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100458,2026/27,2026-08-01,Дмитрий Кагарлицкий,KHL,16,Сочи,,RUB,2028,2028,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100461,2026/27,2026-08-01,Кирилл Воронин,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100462,2026/27,2026-08-01,Гэйдж Квинни,KHL,16,Сочи,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/sochi-hokkey-11503/,,,,,2026-12-13,unknown,review,False
+sim100463,2026/27,2026-08-01,Джозеф Чеккони,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100466,2026/27,2026-08-01,Наиль Якупов,KHL,4,Авангард,,RUB,2027,2027,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,,,,2026-12-13,unknown,review,False
+sim100468,2026/27,2026-08-01,Глеб Бурлака,KHL,4,Авангард,,RUB,2027,2027,https://mhl.khl.ru/players/44722/,,,,,2026-12-13,unknown,review,False
+free-falk,2026/27,2026-08-01,Степан Фальковский,FA,,,,RUB,0,,,,,https://www.khl.ru/news/2026/08/10/564008.html,2026-08-10,2026-12-13,late,review,False
+free-panik,2026/27,2026-08-01,Рихард Паник,FA,,,,RUB,0,,,,,https://www.sport-express.net/hockey/khl/news/zarplata-panika-v-lokomotive-sostavit-40-millionov-2475951/,2026-11-17,2026-12-13,late,review,False
+vhl40381,2026/27,2026-08-01,Василий Филяев,VHL,98,Торос,Салават Юлаев,RUB,0,,,2028,,https://vhlru.ru/lenta/604446/,2026-07-06,2026-12-13,dated,official,True
+vhl34916,2026/27,2026-08-01,Матвей Петров,VHL,102,Химик,Спартак,RUB,0,,,2028,two-way,https://spartak.ru/news/dvustoronnij-kontrakt-spartaka-s-matveem-petrovyim-na-dva-goda/,2026-08-19,2026-12-13,late,official,True
+sim100464,2026/27,2026-08-01,Алексей Егоров,VHL,93,Омские Крылья,Авангард,RUB,0,2027,https://hawk.ru/news/55953/,,,,,2026-12-13,unknown,review,False
+sim100465,2026/27,2026-08-01,Лев Стариков,VHL,93,Омские Крылья,Авангард,RUB,0,2027,https://skk-blinova.ru/news/lev-starikov-budet-vystupat-za-omskie-krylya/,,,,,2026-12-13,unknown,review,False

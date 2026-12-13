@@ -1,0 +1,21 @@
+﻿player_id,name,season,as_of,day_in_game,present,game_demand_rub,data_type,salary_status,source,reviewed_on
+free-verba,Марк Верба,2026/27,2026-08-01,0,True,10000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-falk,Степан Фальковский,2026/27,2026-08-01,0,True,28000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-kruch,Алексей Кручинин,2026/27,2026-08-01,0,True,18000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-gernat,Мартин Гернат,2026/27,2026-08-01,0,True,44000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-panik,Рихард Паник,2026/27,2026-08-01,0,True,36000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-da,Стефан Да Коста,2026/27,2026-08-01,0,True,62000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-gusev,Никита Гусев,2026/27,2026-08-01,0,True,84000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-huska,Адам Гуска,2026/27,2026-08-01,68,False,22000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-claesson,Фредерик Классон,2026/27,2026-08-01,68,False,30000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-blandisi,Джозеф Бландизи,2026/27,2026-08-01,68,False,33000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-rendulic,Борна Рендулич,2026/27,2026-08-01,68,False,38000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-and,Энди Андреофф,2026/27,2026-08-01,68,False,45000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-bunting,Майкл Бантинг,2026/27,2026-08-01,32,False,95000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-henrique,Адам Хенрик,2026/27,2026-08-01,32,False,79000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-kling,Йон Клингберг,2026/27,2026-08-01,32,False,102000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-laine,Патрик Лайне,2026/27,2026-08-01,32,False,122000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-stanley,Логан Стэнли,2026/27,2026-08-01,32,False,91000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-talbot,Кэм Тэлбот,2026/27,2026-08-01,32,False,58000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-tarasenko,Владимир Тарасенко,2026/27,2026-08-01,32,False,112000000,game request only,unknown,AgentPool.csv,2026-12-13
+free-jvr,Джеймс ван Римсдайк,2026/27,2026-08-01,32,False,69000000,game request only,unknown,AgentPool.csv,2026-12-13

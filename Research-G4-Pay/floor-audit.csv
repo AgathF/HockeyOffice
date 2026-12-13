@@ -1,0 +1,11 @@
+﻿Year,FloorM,MinPayrollM,MaxPayrollM,BelowFloorClubDays,interim_threshold_mln,official_breaches,in_first_five
+2026,525,525,987,0,472.5,unknown,True
+2027,600,568,999,114,540.0,unknown,True
+2028,600,575,996,57,540.0,unknown,True
+2029,600,575,999,64,540.0,unknown,True
+2030,600,576,984,75,540.0,unknown,True
+2031,600,574,990,179,540.0,unknown,False
+2032,600,571,990,164,540.0,unknown,False
+2033,600,577,979,200,540.0,unknown,False
+2034,600,558,981,242,540.0,unknown,False
+2035,600,573,993,118,540.0,unknown,False

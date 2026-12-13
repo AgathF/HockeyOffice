@@ -1,0 +1,7 @@
+﻿buyer,same,pairs_checked,pass_structure,reduced,pct_reduced,median_if_reduced,max_reduction,premium_positive,premium_positive_reduced,unique_targets,bid_available
+Локомотив,False,6617,6260,851,13.59,9.0,72,926,343,528,261
+Локомотив,True,5596,5341,917,17.17,8.0,67,470,173,528,262
+Амур,False,8102,7875,2796,35.5,11.0,106,1120,681,527,397
+Амур,True,6127,5946,2600,43.73,11.0,95,556,361,526,397
+Спартак,False,8618,8375,2335,27.88,11.0,90,1245,682,524,280
+Спартак,True,7102,6884,1984,28.82,10.0,86,618,331,522,278

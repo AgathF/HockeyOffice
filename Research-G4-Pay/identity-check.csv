@@ -1,0 +1,6 @@
+﻿id1,id2,name1,name2,club1,club2,birth1,birth2,source1,source2,verdict,checked_on
+gusev,vhl41665,Максим Гусев,Максим М. Гусев,Северсталь,Динамо СПб,2006-10-19,2006-04-13,https://mhl.khl.ru/players/42395/games/,https://www.vhlru.ru/players/41665/,different,2026-12-13
+sim100094,vhl18993,Александр А. Шаров,Александр Шаров,Автомобилист,Челмет,1995-11-05,1995-06-23,https://mhl.khl.ru/players/19000/,https://www.vhlru.ru/players/18993/,different,2026-12-13
+vhl41696,vhl42697,Денис Сорокин,Денис В. Сорокин,Олимпия,Калуга,2005-05-07,2005-03-10,https://www.vhlru.ru/players/41696/,https://www.vhlru.ru/players/42697/,different,2026-12-13
+sim100041,mhl207893001,Евгений Д. Прохоров,Евгений Прохоров,Динамо Минск,Динамо-Шинник,,2006-11-27,,https://mhl.khl.ru/players/41933/,review_pair,2026-12-13
+sim100386,mhl640520038,Сергей А. Скворцов,Сергей Скворцов,Торпедо,Чайка,,2009-03-11,,https://mhl.khl.ru/players/45320/,review_pair,2026-12-13

@@ -1,0 +1,278 @@
+﻿player_id,season,press_name,position,age_press,age_game,club,base_or_club_share_rub,source_url,published_on,checked_on,confidence,decision
+khl41952,2026/27,Александр Хмелевский,н,27,27,Ак Барс,95000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl17695,2026/27,Кирилл Семенов,н,32,32,Ак Барс,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl20521,2026/27,Никита Лямкин,з,30,30,Ак Барс,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+,2026/27,Евгений Дадонов,н,37,,Ак Барс,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,unmatched,different_club_or_name
+khl25397,2026/27,Григорий Денисенко,н,26,26,Ак Барс,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+,2026/27,Денис Зернов,н,30,,Ак Барс,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,unmatched,different_club_or_name
+khl15910,2026/27,Алексей Марченко,з,34,34,Ак Барс,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl43519,2026/27,Митчелл Миллер,з,25,24,Ак Барс,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl17664,2026/27,Алексей Бывальцев,н,32,32,Ак Барс,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl24897,2026/27,Артем Галимов,н,27,27,Ак Барс,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl22244,2026/27,Никита Дыняк,н,29,29,Ак Барс,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl16365,2026/27,Альберт Яруллин,з,33,33,Ак Барс,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl19034,2026/27,Тимур Билялов,в,31,31,Ак Барс,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+,2026/27,Илья Сафонов,н,25,,Ак Барс,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,unmatched,different_club_or_name
+,2026/27,Егор Соколов,н,26,,Ак Барс,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,unmatched,different_club_or_name
+khl25837,2026/27,Алексей Пустозеров,н,26,26,Ак Барс,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+,2026/27,Степан Фальковский,з,30,,Ак Барс,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,unmatched,different_club_or_name
+khl35605,2026/27,Дмитрий Кателевский,н,23,23,Ак Барс,18000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+,2026/27,Андрей Стась,н,38,,Ак Барс,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,unmatched,different_club_or_name
+,2026/27,Кевин Хэйс,н,34,,Ак Барс,14000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,unmatched,different_club_or_name
+khl41680,2026/27,Степан Терехов,з,22,22,Ак Барс,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,match
+khl34802,2026/27,Владимир Алистров,н,25,25,Ак Барс,7000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ak-bars-32/,,2026-12-13,medium,review_share
+sim100033,2026/27,Майкл Маклауд,н,28,28,Авангард,95000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100034,2026/27,Константин Окулов,н,31,31,Авангард,85000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100030,2026/27,Дамир Шарипзянов,з,30,30,Авангард,85000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100031,2026/27,Александр Волков,н,29,29,Авангард,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100036,2026/27,Эндрю Потуральски,н,32,32,Авангард,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100038,2026/27,Дмитрий Рашевский,н,26,26,Авангард,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100029,2026/27,Семен Чистяков,з,25,25,Авангард,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100035,2026/27,Василий Пономарев,н,24,24,Авангард,55000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100028,2026/27,Максим Лажуа,з,29,29,Авангард,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100025,2026/27,Никита Серебряков,в,31,31,Авангард,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100021,2026/27,Кирилл Адамчук,з,32,32,Авангард,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100023,2026/27,Артем Ильенко,н,30,30,Авангард,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100037,2026/27,Николай Прохоркин,н,33,33,Авангард,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100466,2026/27,Наиль Якупов,н,33,33,Авангард,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100027,2026/27,Марсель Ибрагимов,з,29,29,Авангард,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100022,2026/27,Егор Афанасьев,н,25,25,Авангард,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100024,2026/27,Джош Ливо,н,33,33,Авангард,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100348,2026/27,Седрик Пакетт,н,33,33,Авангард,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100020,2026/27,Иван Просветов,в,27,27,Авангард,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100026,2026/27,Михаил Гуляев,з,21,21,Авангард,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100032,2026/27,Кирилл Долженков,н,22,22,Авангард,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100463,2026/27,Джозеф Чеккони,з,29,29,Авангард,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/avangard-omsk-275/,,2026-12-13,medium,match
+sim100262,2026/27,Чэйз Приски,з,30,30,Барыс,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+sim100269,2026/27,Джейк Мэсси,з,29,29,Барыс,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+sim100270,2026/27,Мэйсон Морелли,н,30,30,Барыс,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+,2026/27,Райан Пилон,з,30,,Барыс,37000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,unmatched,different_club_or_name
+sim100261,2026/27,Логан Дэй,з,32,32,Барыс,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+sim100279,2026/27,Тайс Томпсон,н,27,27,Барыс,33000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+sim100265,2026/27,Андрей Шутов,в,28,28,Барыс,33000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+sim100268,2026/27,Иан Маккошен,з,31,31,Барыс,28000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+,2026/27,Аркадий Шестаков,н,31,,Барыс,28000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,unmatched,different_club_or_name
+sim100260,2026/27,Хантер Шепард,в,31,31,Барыс,27000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+,2026/27,Дмитрий Николаев,в,26,,Барыс,23000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,unmatched,different_club_or_name
+sim100277,2026/27,Кирилл Савицкий,н,31,31,Барыс,18000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,medium,match
+,2026/27,Никита Бояркин,в,28,,Барыс,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/barys-274/,,2026-12-13,unmatched,different_club_or_name
+sim100447,2026/27,Марат Хайруллин,н,30,30,ЦСКА,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100071,2026/27,Павел Карнаухов,н,29,29,ЦСКА,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100059,2026/27,Дерек Барак,н,31,31,ЦСКА,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100072,2026/27,Николай Коваленко,н,27,27,ЦСКА,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100065,2026/27,Джереми Рой,з,29,29,ЦСКА,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100066,2026/27,Дмитрий Саморуков,з,27,27,ЦСКА,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100069,2026/27,Иван Дроздов,н,27,27,ЦСКА,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100074,2026/27,Максим Соркин,н,26,26,ЦСКА,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100058,2026/27,Роберт Хэмилтон,з,32,32,ЦСКА,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+,2026/27,Клим Костин,н,27,,ЦСКА,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,unmatched,different_club_or_name
+sim100063,2026/27,Никита Охотюк,з,26,26,ЦСКА,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100067,2026/27,Дмитрий Бучельников,н,23,23,ЦСКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100060,2026/27,Дмитрий Гамзин,в,23,23,ЦСКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100068,2026/27,Денис Гурьянов,н,29,29,ЦСКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100057,2026/27,Алекс Коттон,з,25,25,ЦСКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100062,2026/27,Никита Нестеров,з,33,33,ЦСКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100073,2026/27,Прохор Полтапов,н,23,23,ЦСКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+,2026/27,Райли Савчук,н,27,,ЦСКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,unmatched,different_club_or_name
+sim100448,2026/27,Максим Мамин,н,31,31,ЦСКА,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,review_share
+sim100061,2026/27,Александр Самонов,в,31,31,ЦСКА,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,match
+sim100070,2026/27,Денис Зернов,н,30,30,ЦСКА,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/cska-hokkey-313/,,2026-12-13,medium,review_share
+sim100050,2026/27,Алекс Лимож,н,29,29,Динамо Минск,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100042,2026/27,Закари Фукале,в,31,31,Динамо Минск,71000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100046,2026/27,Тай Смит,з,26,26,Динамо Минск,62000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100438,2026/27,Николя Обе-Кюбель,н,30,30,Динамо Минск,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+,2026/27,Владимир Алистров,н,25,,Динамо Минск,46000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,unmatched,different_club_or_name
+,2026/27,Ретт Гарднер,н,30,,Динамо Минск,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,unmatched,different_club_or_name
+sim100047,2026/27,Ксавье Уэлле,з,33,33,Динамо Минск,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100056,2026/27,Сэм Энас,н,33,33,Динамо Минск,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100045,2026/27,Николас Мелош,з,29,29,Динамо Минск,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100040,2026/27,Крис Тирни,н,32,32,Динамо Минск,36000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100431,2026/27,Джейк Бишофф,з,32,32,Динамо Минск,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100043,2026/27,Джош Брук,з,27,27,Динамо Минск,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+,2026/27,Стефан Да Коста,н,37,,Динамо Минск,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,unmatched,different_club_or_name
+sim100428,2026/27,Василий Демченко,в,32,32,Динамо Минск,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100044,2026/27,Брэйди Лайл,з,27,27,Динамо Минск,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100055,2026/27,Илья Усов,н,25,25,Динамо Минск,32000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100437,2026/27,Сергей Калинин,н,35,35,Динамо Минск,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100039,2026/27,Дмитрий Кузьмин,з,23,23,Динамо Минск,14000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+,2026/27,Кристиан Хенкель,з,31,,Динамо Минск,12000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,unmatched,different_club_or_name
+sim100432,2026/27,Станислав Галиев,н,34,34,Динамо Минск,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,match
+sim100052,2026/27,Никита Пышкайло,н,26,26,Динамо Минск,8000000,https://www.sport-express.net/hockey/khl/money/2026-2027/dinamo-mn-hokkey-285/,,2026-12-13,medium,review_share
+khl25400,2026/27,Даниил Исаев,в,26,26,Локомотив,80000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl15995,2026/27,Максим Шалунов,н,33,33,Локомотив,80000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl22681,2026/27,Георгий Иванов,н,28,28,Локомотив,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl22607,2026/27,Артур Каюмов,н,28,28,Локомотив,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl17609,2026/27,Алексей Береглазов,з,32,32,Локомотив,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl30198,2026/27,Максим Березкин,н,25,25,Локомотив,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl20955,2026/27,Александр Елесин,з,30,30,Локомотив,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl496,2026/27,Александр Радулов,н,40,40,Локомотив,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl42070,2026/27,Егор Сурин,н,20,20,Локомотив,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl15416,2026/27,Андрей Сергеев,з,35,35,Локомотив,57000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl17954,2026/27,Рушан Рафиков,з,31,31,Локомотив,56000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+,2026/27,Байрон Фрэз,н,35,,Локомотив,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,unmatched,different_club_or_name
+khl25404,2026/27,Даниил Мисюль,з,26,26,Локомотив,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+,2026/27,Рихард Паник,н,35,,Локомотив,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,unmatched,different_club_or_name
+,2026/27,Степан Фальковский,з,30,,Локомотив,27000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,unmatched,different_club_or_name
+khl23462,2026/27,Алексей Мельничук,в,28,28,Локомотив,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl29948,2026/27,Даниил Тесанов,н,25,25,Локомотив,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl42766,2026/27,Джованни Фьоре,н,30,30,Локомотив,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+khl32396,2026/27,Никита Кирьянов,н,24,24,Локомотив,4000000,https://www.sport-express.net/hockey/khl/money/2026-2027/lokomotiv-yar-33/,,2026-12-13,medium,match
+sim100115,2026/27,Шелдон Ремпал,н,31,31,Салават Юлаев,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100096,2026/27,Александр Алексеев,з,27,27,Салават Юлаев,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+,2026/27,Джозеф Бландизи,н,32,,Салават Юлаев,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,unmatched,different_club_or_name
+sim100116,2026/27,Джек Родуолд,н,32,32,Салават Юлаев,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100109,2026/27,Девин Броссо,н,31,31,Салават Юлаев,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+,2026/27,Мэттью Маджо,н,24,,Салават Юлаев,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,unmatched,different_club_or_name
+sim100111,2026/27,Владислав Ефремов,н,31,31,Салават Юлаев,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100098,2026/27,Семен Вязовой,в,23,23,Салават Юлаев,33000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100102,2026/27,Никита Зоркин,з,26,26,Салават Юлаев,32000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100106,2026/27,Дин Стюарт,з,28,28,Салават Юлаев,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100097,2026/27,Вадим Шипачев,н,39,39,Салават Юлаев,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100104,2026/27,Евгений Кулик,з,33,33,Салават Юлаев,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100108,2026/27,Данил Алалыкин,н,25,25,Салават Юлаев,24000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+,2026/27,Иван Бочаров,в,31,,Салават Юлаев,22000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,unmatched,different_club_or_name
+,2026/27,Артем Земченок,з,35,,Салават Юлаев,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,unmatched,different_club_or_name
+sim100388,2026/27,Максим Кузнецов,н,24,24,Салават Юлаев,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+,2026/27,Руслан Педан,з,32,,Салават Юлаев,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,unmatched,different_club_or_name
+sim100117,2026/27,Егор Сучков,н,25,25,Салават Юлаев,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100107,2026/27,Ярослав Цулыгин,з,22,22,Салават Юлаев,13000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100100,2026/27,Сергей Варлов,з,26,26,Салават Юлаев,12000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100114,2026/27,Глеб Кузьмин,н,29,29,Салават Юлаев,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100105,2026/27,Григорий Панин,з,41,41,Салават Юлаев,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100103,2026/27,Александр Комаров,з,24,24,Салават Юлаев,9000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100099,2026/27,Илья Коновалов,в,28,28,Салават Юлаев,8000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100101,2026/27,Ильдан Газимов,з,25,25,Салават Юлаев,7000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100113,2026/27,Прохор Корбит,н,24,24,Салават Юлаев,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100118,2026/27,Александр Черный,н,25,25,Салават Юлаев,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100110,2026/27,Артем Горшков,н,23,23,Салават Юлаев,3000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+sim100390,2026/27,Артем Набиев,н,21,21,Салават Юлаев,3000000,https://www.sport-express.net/hockey/khl/money/2026-2027/salavat-yulaev-11/,,2026-12-13,medium,match
+greg,2026/27,Томас Грегуар,з,28,28,Северсталь,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+kaldis,2026/27,Янни Калдис,з,31,31,Северсталь,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+lis,2026/27,Адам Лишка,н,27,27,Северсталь,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+sam,2026/27,Александр Самойлов,в,29,29,Северсталь,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+yan,2026/27,Денис Ян,н,29,29,Северсталь,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+grudinin,2026/27,Владимир Грудинин,з,23,22,Северсталь,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+sko,2026/27,Александр Скоренов,н,27,27,Северсталь,19000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+,2026/27,Марк Барберио,з,36,,Северсталь,16000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,unmatched,different_club_or_name
+artamonov,2026/27,Никита Артамонов,н,21,21,Северсталь,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+zhukov,2026/27,Артем Жуков,з,24,24,Северсталь,12000000,https://www.sport-express.net/hockey/khl/money/2026-2027/severstal-hokkey-758/,,2026-12-13,medium,match
+,2026/27,Эвандер Кейн,н,35,,Сибирь,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,unmatched,different_club_or_name
+sim100225,2026/27,Михаил Бердин,в,28,28,Сибирь,42000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100226,2026/27,Антон Красоткин,в,29,29,Сибирь,42000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100222,2026/27,Егор Коршков,н,30,30,Сибирь,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100218,2026/27,Даррен Диц,з,33,33,Сибирь,38000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100219,2026/27,Иван Мищенко,з,31,31,Сибирь,38000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100232,2026/27,Тэйлор Бек,н,35,35,Сибирь,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100234,2026/27,Архип Неколенко,н,30,30,Сибирь,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100231,2026/27,Михаил Абрамов,н,25,25,Сибирь,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+,2026/27,Алекс Гальченюк,н,32,,Сибирь,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,unmatched,different_club_or_name
+sim100220,2026/27,Максим Осипов,з,33,33,Сибирь,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100233,2026/27,Антон Косолапов,н,24,24,Сибирь,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100394,2026/27,Степан Никулин,н,25,25,Сибирь,21000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100227,2026/27,Егор Аланов,з,26,25,Сибирь,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100395,2026/27,Семен Кошелев,н,30,30,Сибирь,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+,2026/27,Александр Яремчук,н,27,,Сибирь,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,unmatched,different_club_or_name
+sim100223,2026/27,Сергей Попов,н,26,26,Сибирь,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+,2026/27,Даниил Чайка,з,24,,Сибирь,13000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,unmatched,different_club_or_name
+,2026/27,Энди Эндреофф,н,35,,Сибирь,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,unmatched,different_club_or_name
+sim100396,2026/27,Евгений Кузнецов,н,34,34,Сибирь,8000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100397,2026/27,Максим Сушко,н,27,27,Сибирь,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,match
+sim100237,2026/27,Алексей Яковлев,н,31,31,Сибирь,3000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,review_share
+sim100236,2026/27,Илья Федотов,н,23,23,Сибирь,2000000,https://www.sport-express.net/hockey/khl/money/2026-2027/sibir-hokkey-371/,,2026-12-13,medium,review_share
+grimaldi,2026/27,Рокко Гримальди,н,33,33,СКА,92000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+zaitsev,2026/27,Никита Зайцев,з,35,35,СКА,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+murphy,2026/27,Тревор Мерфи,з,31,31,СКА,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+plotnikov,2026/27,Сергей Плотников,н,36,36,СКА,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+wilson,2026/27,Скотт Уилсон,н,34,34,СКА,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+pedan,2026/27,Андрей Педан,з,33,33,СКА,55000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+ata,2026/27,Василий Атанасов,н,24,24,СКА,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+sapego,2026/27,Сергей Сапего,з,27,27,СКА,50000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+aim,2026/27,Данил Аймурзин,н,24,24,СКА,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+zykov,2026/27,Валентин Зыков,н,31,31,СКА,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+weiss,2026/27,Линус Вайссбах,н,28,28,СКА,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+goldobin,2026/27,Николай Голдобин,н,31,31,СКА,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+maklyukov,2026/27,Алексей Маклюков,з,33,33,СКА,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+chebykin,2026/27,Николай Чебыкин,н,29,29,СКА,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+semin,2026/27,Владислав Семин,з,28,28,СКА,37000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+,2026/27,Захар Бардаков,н,25,,СКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,unmatched,different_club_or_name
+,2026/27,Николай Кныжов,з,28,,СКА,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,unmatched,different_club_or_name
+glotov,2026/27,Василий Глотов,н,29,29,СКА,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+ivanov,2026/27,Сергей Иванов,в,22,22,СКА,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+,2026/27,Даниил Мироманов,з,29,,СКА,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,unmatched,different_club_or_name
+sev,2026/27,Егор Савиков,з,24,24,СКА,15000000,https://www.sport-express.net/hockey/khl/money/2026-2027/ska-spb-276/,,2026-12-13,medium,match
+sim100122,2026/27,Михаил Воробьев,н,29,29,Торпедо,55000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+,2026/27,Владимир Ткачев,н,33,,Торпедо,55000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,unmatched,different_club_or_name
+sim100121,2026/27,Майк Веккионе,н,33,33,Торпедо,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100383,2026/27,Денис Костин,в,31,31,Торпедо,45000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100128,2026/27,Богдан Конюшков,з,24,23,Торпедо,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100129,2026/27,Бобби Нарделла,з,30,30,Торпедо,40000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100135,2026/27,Сергей Гончарук,н,27,27,Торпедо,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100120,2026/27,Никита Камалов,з,31,31,Торпедо,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100123,2026/27,Павел Красковский,н,30,30,Торпедо,35000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100134,2026/27,Игорь Гераськин,н,28,28,Торпедо,33000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100132,2026/27,Егор Виноградов,н,23,23,Торпедо,30000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100130,2026/27,Антон Сизов,з,31,31,Торпедо,27000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100131,2026/27,Андрей Белевич,н,29,29,Торпедо,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+,2026/27,Ярослав Дыбленко,з,33,,Торпедо,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,unmatched,different_club_or_name
+sim100127,2026/27,Даниил Журавлев,з,26,26,Торпедо,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100125,2026/27,Даниил Сероух,н,29,29,Торпедо,25000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100384,2026/27,Рональд Брики,з,27,27,Торпедо,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100133,2026/27,Амир Гараев,н,25,25,Торпедо,20000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100124,2026/27,Матвей Поляков,н,22,22,Торпедо,17000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100139,2026/27,Владислав Фирстов,н,25,25,Торпедо,13000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,review_share
+,2026/27,Алексей Яковлев,н,31,,Торпедо,12000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,unmatched,different_club_or_name
+sim100119,2026/27,Дмитрий Бреус,з,22,22,Торпедо,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100140,2026/27,Никита Шавин,н,25,25,Торпедо,10000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100136,2026/27,Кирилл Свищев,н,21,21,Торпедо,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,match
+sim100137,2026/27,Егор Соколов,н,26,26,Торпедо,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,review_share
+sim100141,2026/27,Александр Яремчук,н,27,27,Торпедо,5000000,https://www.sport-express.net/hockey/khl/money/2026-2027/torpedo-nn-283/,,2026-12-13,medium,review_share
+sim100079,2026/27,Александр Барабанов,н,32,32,Автомобилист,100000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100033,2026/27,Майкл Маклауд,н,28,28,Авангард,95000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl41952,2026/27,Александр Хмелевский,н,27,27,Ак Барс,95000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+grimaldi,2026/27,Рокко Гримальди,н,33,33,СКА,92000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100093,2026/27,Даниэль Спронг,н,29,29,Автомобилист,90000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100017,2026/27,Владимир Ткачев,н,31,31,Металлург,90000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100034,2026/27,Константин Окулов,н,31,31,Авангард,85000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100030,2026/27,Дамир Шарипзянов,з,30,30,Авангард,85000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl25400,2026/27,Даниил Исаев,в,26,26,Локомотив,80000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100018,2026/27,Сергей Толчинский,н,31,31,Металлург,80000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl15995,2026/27,Максим Шалунов,н,33,33,Локомотив,80000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+zaitsev,2026/27,Никита Зайцев,з,35,35,СКА,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100151,2026/27,Виталий Кравцов,н,27,26,Трактор,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100050,2026/27,Алекс Лимож,н,29,29,Динамо Минск,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+murphy,2026/27,Тревор Мерфи,з,31,31,СКА,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100163,2026/27,Владислав Подъяпольский,в,31,31,Динамо Москва,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100165,2026/27,Даниил Пыленков,з,26,26,Динамо Москва,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl17695,2026/27,Кирилл Семенов,н,32,32,Ак Барс,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100002,2026/27,Нэйтан Тодд,н,31,31,Металлург,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100172,2026/27,Джордан Уил,н,34,34,Динамо Москва,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100447,2026/27,Марат Хайруллин,н,30,30,ЦСКА,75000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100042,2026/27,Закари Фукале,в,31,31,Динамо Минск,71000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100031,2026/27,Александр Волков,н,29,29,Авангард,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100149,2026/27,Михаил Григоренко,н,32,32,Трактор,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+,2026/27,Никита Гусев,н,34,,Сочи,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,unmatched,different_club_or_name
+sim100145,2026/27,Григорий Дронов,з,28,28,Трактор,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl22681,2026/27,Георгий Иванов,н,28,28,Локомотив,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100361,2026/27,Илья Карпухин,з,28,28,Автомобилист,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl22607,2026/27,Артур Каюмов,н,28,28,Локомотив,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100036,2026/27,Эндрю Потуральски,н,32,32,Авангард,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100115,2026/27,Шелдон Ремпал,н,31,31,Салават Юлаев,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100154,2026/27,Андрей Светлаков,н,30,30,Трактор,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100420,2026/27,Дмитрий Яшкин,н,33,33,Шанхайские Драконы,70000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100077,2026/27,Джордан Гросс,з,31,31,Автомобилист,66000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl17609,2026/27,Алексей Береглазов,з,32,32,Локомотив,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+,2026/27,Денис Зернов,н,30,,ЦСКА Ак Барс,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,unmatched,different_club_or_name
+sim100071,2026/27,Павел Карнаухов,н,29,29,ЦСКА,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100357,2026/27,Борис Катчук,н,28,28,Трактор,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100158,2026/27,Максим Летунов,н,30,30,Динамо Москва,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl20521,2026/27,Никита Лямкин,з,30,30,Ак Барс,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100246,2026/27,Кирилл Пилипенко,н,30,30,Амур,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100038,2026/27,Дмитрий Рашевский,н,26,26,Авангард,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100009,2026/27,Егор Яковлев,з,35,35,Металлург,65000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100171,2026/27,Дилан Сикьюра,н,31,31,Динамо Москва,64000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+,2026/27,Аркадий Шестаков,н,31,,Адмирал Барыс,64000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,unmatched,different_club_or_name
+sim100046,2026/27,Тай Смит,з,26,26,Динамо Минск,62000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100059,2026/27,Дерек Барак,н,31,31,ЦСКА,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl30198,2026/27,Максим Березкин,н,25,25,Локомотив,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+sim100011,2026/27,Люк Джонсон,н,32,32,Металлург,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match
+khl20955,2026/27,Александр Елесин,з,30,30,Локомотив,60000000,https://www.sport-express.net/hockey/khl/money/2026-2027/,,2026-12-13,medium,match

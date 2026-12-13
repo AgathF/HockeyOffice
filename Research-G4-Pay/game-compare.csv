@@ -1,0 +1,555 @@
+﻿player_id,season,as_of,name,league,club_id,club,parent_club,currency,game_wage_rub,game_ad_rub,game_cap_rub,game_year_end,game_two_way,game_bonus_rub,research_rub,delta_rub,research_status,timing,checked_on,origin,confidence
+aim,2026/27,2026-08-01,Данил Аймурзин,KHL,0,СКА,,RUB,75000000,30000000,45000000,2028,False,0,75000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+ata,2026/27,2026-08-01,Василий Атанасов,KHL,0,СКА,,RUB,50000000,0,50000000,2028,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sev,2026/27,2026-08-01,Егор Савиков,KHL,0,СКА,,RUB,15000000,0,15000000,2028,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+lis,2026/27,2026-08-01,Адам Лишка,KHL,1,Северсталь,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sko,2026/27,2026-08-01,Александр Скоренов,KHL,1,Северсталь,,RUB,19000000,0,19000000,2027,False,0,19000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+greg,2026/27,2026-08-01,Томас Грегуар,KHL,1,Северсталь,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sam,2026/27,2026-08-01,Александр Самойлов,KHL,1,Северсталь,,RUB,40000000,0,40000000,2028,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+ivanov,2026/27,2026-08-01,Сергей Иванов,KHL,0,СКА,,RUB,25000000,0,25000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+pleshkov,2026/27,2026-08-01,Артемий Плешков,KHL,0,СКА,,RUB,19000000,0,19000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+maklyukov,2026/27,2026-08-01,Алексей Маклюков,KHL,0,СКА,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+semin,2026/27,2026-08-01,Владислав Сёмин,KHL,0,СКА,,RUB,37000000,0,37000000,2028,False,0,37000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+zaitsev,2026/27,2026-08-01,Никита И. Зайцев,KHL,0,СКА,,RUB,75000000,0,75000000,2028,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+murphy,2026/27,2026-08-01,Тревор Мерфи,KHL,0,СКА,,RUB,75000000,0,75000000,2027,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+pedan,2026/27,2026-08-01,Андрей Педан,KHL,0,СКА,,RUB,55000000,0,55000000,2029,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sapego,2026/27,2026-08-01,Сергей Сапего,KHL,0,СКА,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+galenyuk,2026/27,2026-08-01,Данила Галенюк,KHL,0,СКА,,RUB,14000000,0,14000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+weiss,2026/27,2026-08-01,Линус Вайссбак,KHL,0,СКА,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+glotov,2026/27,2026-08-01,Василий Глотов,KHL,0,СКА,,RUB,25000000,0,25000000,2031,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+chebykin,2026/27,2026-08-01,Николай Чебыкин,KHL,0,СКА,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+goldobin,2026/27,2026-08-01,Николай Голдобин,KHL,0,СКА,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+grimaldi,2026/27,2026-08-01,Рокко Гримальди,KHL,0,СКА,,RUB,92000000,0,92000000,2027,False,0,92000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+dish,2026/27,2026-08-01,Никита Дишковский,KHL,0,СКА,,RUB,12000000,0,12000000,2027,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+zykov,2026/27,2026-08-01,Валентин Зыков,KHL,0,СКА,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+korotky,2026/27,2026-08-01,Матвей Короткий,KHL,0,СКА,,RUB,10000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+nedop,2026/27,2026-08-01,Никита Недопёкин,KHL,0,СКА,,RUB,7000000,0,7000000,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+plotnikov,2026/27,2026-08-01,Сергей Плотников,KHL,0,СКА,,RUB,60000000,0,60000000,2028,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+romanov,2026/27,2026-08-01,Владислав Ю. Романов,KHL,0,СКА,,RUB,12000000,0,12000000,2028,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+wilson,2026/27,2026-08-01,Скотт Уилсон,KHL,0,СКА,,RUB,60000000,0,60000000,2027,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+korolev,2026/27,2026-08-01,Тимофей Королёв,KHL,1,Северсталь,,RUB,11000000,0,11000000,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+skotnikov,2026/27,2026-08-01,Всеволод Скотников,KHL,1,Северсталь,,RUB,25000000,0,25000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+gusev,2026/27,2026-08-01,Максим Гусев,KHL,1,Северсталь,,RUB,16000000,0,0,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+burenov,2026/27,2026-08-01,Николай Буренов,KHL,1,Северсталь,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+grudinin,2026/27,2026-08-01,Владимир Грудинин,KHL,1,Северсталь,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+davydov,2026/27,2026-08-01,Тимофей Давыдов,KHL,1,Северсталь,,RUB,22000000,0,22000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+zhukov,2026/27,2026-08-01,Артем Жуков,KHL,1,Северсталь,,RUB,12000000,0,12000000,2027,False,0,12000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+kaldis,2026/27,2026-08-01,Иоаннис Калдис,KHL,1,Северсталь,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+artamonov,2026/27,2026-08-01,Никита Артамонов,KHL,1,Северсталь,,RUB,15000000,0,15000000,2027,True,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+graf,2026/27,2026-08-01,Егор Граф,KHL,1,Северсталь,,RUB,22000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+tankov,2026/27,2026-08-01,Кирилл Танков,KHL,1,Северсталь,,RUB,22000000,0,22000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+yan,2026/27,2026-08-01,Денис Ян,KHL,1,Северсталь,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+abrosimov,2026/27,2026-08-01,Руслан Абросимов,KHL,1,Северсталь,,RUB,32000000,0,32000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+veryaev,2026/27,2026-08-01,Данил Веряев,KHL,1,Северсталь,,RUB,28000000,0,28000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+dumbadze,2026/27,2026-08-01,Давид Думбадзе,KHL,1,Северсталь,,RUB,27000000,0,27000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+ivantsov,2026/27,2026-08-01,Илья Иванцов,KHL,1,Северсталь,,RUB,28000000,0,28000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+kazulaev,2026/27,2026-08-01,Даниил Казулаев,KHL,1,Северсталь,,RUB,11000000,0,11000000,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+kvochko,2026/27,2026-08-01,Илья Квочко,KHL,1,Северсталь,,RUB,21000000,0,21000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+okunev,2026/27,2026-08-01,Иван Окунев,KHL,1,Северсталь,,RUB,11000000,0,0,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+podshivalov,2026/27,2026-08-01,Иван Подшивалов,KHL,1,Северсталь,,RUB,30000000,0,30000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+pyanov,2026/27,2026-08-01,Эмиль Пьянов,KHL,1,Северсталь,,RUB,14000000,0,14000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl42766,2026/27,2026-08-01,Джованни Фьоре,KHL,2,Локомотив,,RUB,45000000,35000000,10000000,2028,False,0,45000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl25400,2026/27,2026-08-01,Даниил А. Исаев,KHL,2,Локомотив,,RUB,80000000,0,80000000,2028,False,0,80000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl23462,2026/27,2026-08-01,Алексей Мельничук,KHL,2,Локомотив,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl17609,2026/27,2026-08-01,Алексей Береглазов,KHL,2,Локомотив,,RUB,65000000,0,65000000,2027,False,0,65000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl20955,2026/27,2026-08-01,Александр Елесин,KHL,2,Локомотив,,RUB,60000000,0,60000000,2027,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl25404,2026/27,2026-08-01,Даниил Мисюль,KHL,2,Локомотив,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl17954,2026/27,2026-08-01,Рушан Рафиков,KHL,2,Локомотив,,RUB,56000000,0,56000000,2027,False,0,56000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl15416,2026/27,2026-08-01,Андрей Сергеев,KHL,2,Локомотив,,RUB,57000000,0,57000000,2028,False,0,57000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl40474,2026/27,2026-08-01,Марк Ульев,KHL,2,Локомотив,,RUB,14000000,0,14000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl17786,2026/27,2026-08-01,Никита В. Черепанов,KHL,2,Локомотив,,RUB,14000000,0,14000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl21886,2026/27,2026-08-01,Денис В. Алексеев,KHL,2,Локомотив,,RUB,14000000,0,14000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl30198,2026/27,2026-08-01,Максим Берёзкин,KHL,2,Локомотив,,RUB,60000000,0,60000000,2028,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl42531,2026/27,2026-08-01,Вадим Дудоров,KHL,2,Локомотив,,RUB,14000000,0,0,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl22681,2026/27,2026-08-01,Георгий Иванов,KHL,2,Локомотив,,RUB,70000000,0,70000000,2028,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl22607,2026/27,2026-08-01,Артур Каюмов,KHL,2,Локомотив,,RUB,70000000,0,70000000,2027,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl32396,2026/27,2026-08-01,Никита В. Кирьянов,KHL,2,Локомотив,,RUB,4000000,0,4000000,2029,False,0,4000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl41370,2026/27,2026-08-01,Артём В. Кузин,KHL,2,Локомотив,,RUB,14000000,0,14000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl29944,2026/27,2026-08-01,Илья Е. Николаев,KHL,2,Локомотив,,RUB,14000000,0,14000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl22050,2026/27,2026-08-01,Александр Полунин,KHL,2,Локомотив,,RUB,14000000,0,14000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl496,2026/27,2026-08-01,Александр Радулов,KHL,2,Локомотив,,RUB,60000000,0,60000000,2027,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl42070,2026/27,2026-08-01,Егор Сурин,KHL,2,Локомотив,,RUB,60000000,0,0,2027,False,0,60000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl29948,2026/27,2026-08-01,Даниил Тесанов,KHL,2,Локомотив,,RUB,10000000,0,10000000,2028,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl15995,2026/27,2026-08-01,Максим Шалунов,KHL,2,Локомотив,,RUB,80000000,0,80000000,2028,False,0,80000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl39453,2026/27,2026-08-01,Никита С. Евсеев,KHL,3,Ак Барс,,RUB,14000000,0,14000000,2029,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl17664,2026/27,2026-08-01,Алексей Бывальцев,KHL,3,Ак Барс,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl39096,2026/27,2026-08-01,Максим Арефьев,KHL,3,Ак Барс,,RUB,14000000,0,14000000,2029,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl19034,2026/27,2026-08-01,Тимур Билялов,KHL,3,Ак Барс,,RUB,60000000,25000000,35000000,2028,False,0,60000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl40252,2026/27,2026-08-01,Александр Столпеченков,KHL,3,Ак Барс,,RUB,14000000,0,14000000,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl43020,2026/27,2026-08-01,Карим Вазиев,KHL,3,Ак Барс,,RUB,14000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl20521,2026/27,2026-08-01,Никита Лямкин,KHL,3,Ак Барс,,RUB,65000000,0,65000000,2029,False,0,65000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl15910,2026/27,2026-08-01,Алексей Марченко,KHL,3,Ак Барс,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl43519,2026/27,2026-08-01,Митчелл Миллер,KHL,3,Ак Барс,,RUB,45000000,0,45000000,2029,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl41680,2026/27,2026-08-01,Степан Терехов,KHL,3,Ак Барс,,RUB,10000000,0,10000000,2028,True,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl16365,2026/27,2026-08-01,Альберт Яруллин,KHL,3,Ак Барс,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl34802,2026/27,2026-08-01,Владимир Алистров,KHL,3,Ак Барс,,RUB,53000000,0,53000000,2027,False,0,53000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl29092,2026/27,2026-08-01,Артур Бровкин,KHL,3,Ак Барс,,RUB,14000000,0,14000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl24897,2026/27,2026-08-01,Артём Галимов,KHL,3,Ак Барс,,RUB,65000000,25000000,40000000,2027,False,0,65000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl25397,2026/27,2026-08-01,Григорий Денисенко,KHL,3,Ак Барс,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl22244,2026/27,2026-08-01,Никита Дыняк,KHL,3,Ак Барс,,RUB,40000000,0,40000000,2029,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl40817,2026/27,2026-08-01,Тимофей Жулин,KHL,3,Ак Барс,,RUB,14000000,0,14000000,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl40818,2026/27,2026-08-01,Радэль Замалтдинов,KHL,3,Ак Барс,,RUB,14000000,0,14000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+khl35605,2026/27,2026-08-01,Дмитрий Кателевский,KHL,3,Ак Барс,,RUB,18000000,0,18000000,2027,True,0,18000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl25837,2026/27,2026-08-01,Алексей Пустозёров,KHL,3,Ак Барс,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl17695,2026/27,2026-08-01,Кирилл Е. Семёнов,KHL,3,Ак Барс,,RUB,75000000,0,75000000,2027,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+khl34580,2026/27,2026-08-01,Семён Терехов,KHL,3,Ак Барс,,RUB,14000000,0,14000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+khl41952,2026/27,2026-08-01,Александр Хмелевский,KHL,3,Ак Барс,,RUB,95000000,0,95000000,2027,False,0,95000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100001,2026/27,2026-08-01,Егор Заврагин,KHL,12,Металлург,,RUB,13000000,0,13000000,2027,True,0,13000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100002,2026/27,2026-08-01,Нэйтан Тодд,KHL,12,Металлург,,RUB,75000000,0,75000000,2028,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100003,2026/27,2026-08-01,Александр С. Смолин,KHL,12,Металлург,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100004,2026/27,2026-08-01,Артём Минулин,KHL,12,Металлург,,RUB,25000000,0,25000000,2029,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100005,2026/27,2026-08-01,Валерий Орехов,KHL,12,Металлург,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100006,2026/27,2026-08-01,Данила Паливко,KHL,12,Металлург,,RUB,10000000,0,10000000,2027,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100007,2026/27,2026-08-01,Александр Сиряцкий,KHL,12,Металлург,,RUB,23000000,0,0,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100008,2026/27,2026-08-01,Макар Хабаров,KHL,12,Металлург,,RUB,33000000,0,33000000,2027,False,0,33000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100009,2026/27,2026-08-01,Егор К. Яковлев,KHL,12,Металлург,,RUB,65000000,0,65000000,2027,False,0,65000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100010,2026/27,2026-08-01,Даниил Вовченко,KHL,12,Металлург,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100011,2026/27,2026-08-01,Люк Джонсон,KHL,12,Металлург,,RUB,60000000,0,60000000,2027,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100012,2026/27,2026-08-01,Андрей Е. Козлов,KHL,12,Металлург,,RUB,22000000,0,22000000,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100013,2026/27,2026-08-01,Егор Коробкин,KHL,12,Металлург,,RUB,20000000,0,20000000,2028,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100014,2026/27,2026-08-01,Никита А. Коротков,KHL,12,Металлург,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100015,2026/27,2026-08-01,Никита Михайлис,KHL,12,Металлург,,RUB,60000000,0,60000000,2027,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100016,2026/27,2026-08-01,Дмитрий Силантьев,KHL,12,Металлург,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100017,2026/27,2026-08-01,Владимир Э. Ткачёв,KHL,12,Металлург,,RUB,90000000,0,90000000,2027,False,0,90000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100018,2026/27,2026-08-01,Сергей Толчинский,KHL,12,Металлург,,RUB,80000000,0,80000000,2027,False,0,80000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100019,2026/27,2026-08-01,Михаил Фёдоров,KHL,12,Металлург,,RUB,23000000,0,0,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100020,2026/27,2026-08-01,Иван Просветов,KHL,4,Авангард,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100021,2026/27,2026-08-01,Кирилл Адамчук,KHL,4,Авангард,,RUB,40000000,0,40000000,2029,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100022,2026/27,2026-08-01,Егор Ю. Афанасьев,KHL,4,Авангард,,RUB,20000000,0,20000000,2028,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100023,2026/27,2026-08-01,Артём Ильенко,KHL,4,Авангард,,RUB,40000000,0,40000000,2029,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100024,2026/27,2026-08-01,Джошуа Ливо,KHL,4,Авангард,,RUB,70000000,50000000,20000000,2027,False,50000000,70000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,high
+sim100025,2026/27,2026-08-01,Никита Серебряков,KHL,4,Авангард,,RUB,50000000,0,50000000,2030,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100026,2026/27,2026-08-01,Михаил Гуляев,KHL,4,Авангард,,RUB,5000000,0,5000000,2028,True,0,5000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100027,2026/27,2026-08-01,Марсель Ибрагимов,KHL,4,Авангард,,RUB,30000000,0,30000000,2028,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100028,2026/27,2026-08-01,Максим Лажуа,KHL,4,Авангард,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100029,2026/27,2026-08-01,Семён Чистяков,KHL,4,Авангард,,RUB,60000000,0,60000000,2027,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100030,2026/27,2026-08-01,Дамир Шарипзянов,KHL,4,Авангард,,RUB,85000000,0,85000000,2030,False,0,85000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100031,2026/27,2026-08-01,Александр В. Волков,KHL,4,Авангард,,RUB,70000000,0,70000000,2028,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100032,2026/27,2026-08-01,Кирилл Долженков,KHL,4,Авангард,,RUB,5000000,0,5000000,2027,True,0,5000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100033,2026/27,2026-08-01,Майкл Маклауд,KHL,4,Авангард,,RUB,95000000,0,95000000,2028,False,0,95000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100034,2026/27,2026-08-01,Константин Окулов,KHL,4,Авангард,,RUB,85000000,0,85000000,2028,False,0,85000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100035,2026/27,2026-08-01,Василий Пономарёв,KHL,4,Авангард,,RUB,55000000,0,55000000,2028,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100036,2026/27,2026-08-01,Эндрю Потуральски,KHL,4,Авангард,,RUB,70000000,0,70000000,2027,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100037,2026/27,2026-08-01,Николай Прохоркин,KHL,4,Авангард,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100038,2026/27,2026-08-01,Дмитрий Рашевский,KHL,4,Авангард,,RUB,65000000,0,65000000,2027,False,0,65000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100039,2026/27,2026-08-01,Дмитрий С. Кузьмин,KHL,9,Динамо Минск,,RUB,14000000,0,14000000,2028,True,0,14000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100040,2026/27,2026-08-01,Кристофер Тирни,KHL,9,Динамо Минск,,RUB,36000000,0,36000000,2028,False,0,36000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100041,2026/27,2026-08-01,Евгений Д. Прохоров,KHL,9,Динамо Минск,,RUB,12000000,0,0,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100042,2026/27,2026-08-01,Зак Фукале,KHL,9,Динамо Минск,,RUB,71000000,0,71000000,2027,False,0,71000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100043,2026/27,2026-08-01,Джошуа Брук,KHL,9,Динамо Минск,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100044,2026/27,2026-08-01,Брэйди Лайл,KHL,9,Динамо Минск,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100045,2026/27,2026-08-01,Николас Мелош,KHL,9,Динамо Минск,,RUB,40000000,0,40000000,2029,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100046,2026/27,2026-08-01,Тай Смит,KHL,9,Динамо Минск,,RUB,62000000,0,62000000,2029,False,0,62000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100047,2026/27,2026-08-01,Ксавье Уэлле,KHL,9,Динамо Минск,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100048,2026/27,2026-08-01,Богдан Белкин,KHL,9,Динамо Минск,,RUB,23000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100049,2026/27,2026-08-01,Сергей С. Кузнецов,KHL,9,Динамо Минск,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100050,2026/27,2026-08-01,Алекс Лимож,KHL,9,Динамо Минск,,RUB,75000000,0,75000000,2029,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100051,2026/27,2026-08-01,Даниил А. Липский,KHL,9,Динамо Минск,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100052,2026/27,2026-08-01,Никита Пышкайло,KHL,9,Динамо Минск,,RUB,11000000,0,11000000,2027,False,0,11000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100053,2026/27,2026-08-01,Николай Салыго,KHL,9,Динамо Минск,,RUB,15000000,0,15000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100054,2026/27,2026-08-01,Даниил Сотишвили,KHL,9,Динамо Минск,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100055,2026/27,2026-08-01,Илья Усов,KHL,9,Динамо Минск,,RUB,32000000,0,32000000,2027,False,0,32000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100056,2026/27,2026-08-01,Сэм Энэс,KHL,9,Динамо Минск,,RUB,45000000,0,45000000,2028,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100057,2026/27,2026-08-01,Алекс Коттон,KHL,20,ЦСКА,,RUB,30000000,0,30000000,2028,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100058,2026/27,2026-08-01,Роберт Хэмилтон,KHL,20,ЦСКА,,RUB,45000000,0,45000000,2028,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100059,2026/27,2026-08-01,Дерек Барак,KHL,20,ЦСКА,,RUB,60000000,0,60000000,2028,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100060,2026/27,2026-08-01,Дмитрий Гамзин,KHL,20,ЦСКА,,RUB,30000000,0,30000000,2028,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100061,2026/27,2026-08-01,Александр Самонов,KHL,20,ЦСКА,,RUB,30000000,10000000,20000000,2028,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100062,2026/27,2026-08-01,Никита Д. Нестеров,KHL,20,ЦСКА,,RUB,50000000,20000000,30000000,2028,False,0,50000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100063,2026/27,2026-08-01,Никита Охотюк,KHL,20,ЦСКА,,RUB,35000000,0,35000000,2029,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100064,2026/27,2026-08-01,Иван Патрихаев,KHL,20,ЦСКА,,RUB,21000000,0,0,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100065,2026/27,2026-08-01,Джереми Рой,KHL,20,ЦСКА,,RUB,50000000,0,50000000,2029,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100066,2026/27,2026-08-01,Дмитрий Саморуков,KHL,20,ЦСКА,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100067,2026/27,2026-08-01,Дмитрий Бучельников,KHL,20,ЦСКА,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100068,2026/27,2026-08-01,Денис Гурьянов,KHL,20,ЦСКА,,RUB,50000000,20000000,30000000,2029,False,0,50000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100069,2026/27,2026-08-01,Иван Дроздов,KHL,20,ЦСКА,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100070,2026/27,2026-08-01,Денис Зернов,KHL,20,ЦСКА,,RUB,65000000,0,65000000,2027,False,0,65000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100071,2026/27,2026-08-01,Павел Карнаухов,KHL,20,ЦСКА,,RUB,65000000,0,65000000,2029,False,0,65000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100072,2026/27,2026-08-01,Николай Коваленко,KHL,20,ЦСКА,,RUB,60000000,0,60000000,2027,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100073,2026/27,2026-08-01,Прохор Полтапов,KHL,20,ЦСКА,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100074,2026/27,2026-08-01,Максим Соркин,KHL,20,ЦСКА,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100075,2026/27,2026-08-01,Алексей Чуркин,KHL,20,ЦСКА,,RUB,13000000,0,13000000,2027,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100076,2026/27,2026-08-01,Лоренс Зинаддин,KHL,5,Автомобилист,,RUB,11000000,0,11000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100077,2026/27,2026-08-01,Джордан Гросс,KHL,5,Автомобилист,,RUB,66000000,0,66000000,2028,False,0,66000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100078,2026/27,2026-08-01,Кейл Клэг,KHL,5,Автомобилист,,RUB,55000000,0,55000000,2028,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100079,2026/27,2026-08-01,Александр Барабанов,KHL,5,Автомобилист,,RUB,124000000,24000000,100000000,2028,False,0,124000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,high
+sim100080,2026/27,2026-08-01,Данил Гущин,KHL,5,Автомобилист,,RUB,25000000,15000000,10000000,2028,False,0,25000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100081,2026/27,2026-08-01,Александр Кадейкин,KHL,5,Автомобилист,,RUB,60000000,0,60000000,2028,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100082,2026/27,2026-08-01,Антон Слепышев,KHL,5,Автомобилист,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100083,2026/27,2026-08-01,Евгений Аликин,KHL,5,Автомобилист,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100084,2026/27,2026-08-01,Владимир Галкин,KHL,5,Автомобилист,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100085,2026/27,2026-08-01,Джесси Блэкер,KHL,5,Автомобилист,,RUB,46000000,0,46000000,2027,False,0,46000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100086,2026/27,2026-08-01,Ярослав Бусыгин,KHL,5,Автомобилист,,RUB,23000000,0,23000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100087,2026/27,2026-08-01,Кирилл Воробьёв,KHL,5,Автомобилист,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100088,2026/27,2026-08-01,Никита Трямкин,KHL,5,Автомобилист,,RUB,55000000,0,55000000,2028,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100089,2026/27,2026-08-01,Дмитрий Юдин,KHL,5,Автомобилист,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100090,2026/27,2026-08-01,Анатолий Голышев,KHL,5,Автомобилист,,RUB,40000000,0,40000000,2029,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100091,2026/27,2026-08-01,Максим Денежкин,KHL,5,Автомобилист,,RUB,18000000,0,18000000,2028,False,0,18000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100092,2026/27,2026-08-01,Артём Каштанов,KHL,5,Автомобилист,,RUB,23000000,0,23000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100093,2026/27,2026-08-01,Даниэль Спронг,KHL,5,Автомобилист,,RUB,90000000,0,90000000,2027,False,0,90000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100094,2026/27,2026-08-01,Александр А. Шаров,KHL,5,Автомобилист,,RUB,60000000,0,60000000,2028,False,0,60000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100095,2026/27,2026-08-01,Никита Шашков,KHL,5,Автомобилист,,RUB,23000000,0,23000000,2028,False,0,23000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100096,2026/27,2026-08-01,Александр Алексеев,KHL,14,Салават Юлаев,,RUB,50000000,0,50000000,2028,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100097,2026/27,2026-08-01,Вадим Шипачёв,KHL,14,Салават Юлаев,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100098,2026/27,2026-08-01,Семён Вязовой,KHL,14,Салават Юлаев,,RUB,33000000,0,33000000,2027,False,0,33000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100099,2026/27,2026-08-01,Илья Коновалов,KHL,14,Салават Юлаев,,RUB,8000000,0,8000000,2027,False,0,8000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100100,2026/27,2026-08-01,Сергей Варлов,KHL,14,Салават Юлаев,,RUB,12000000,0,12000000,2028,False,0,12000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100101,2026/27,2026-08-01,Ильдан Газимов,KHL,14,Салават Юлаев,,RUB,7000000,0,7000000,2028,False,0,7000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100102,2026/27,2026-08-01,Никита Зоркин,KHL,14,Салават Юлаев,,RUB,32000000,0,32000000,2028,False,0,32000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100103,2026/27,2026-08-01,Александр С. Комаров,KHL,14,Салават Юлаев,,RUB,9000000,0,9000000,2027,False,0,9000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100104,2026/27,2026-08-01,Евгений Кулик,KHL,14,Салават Юлаев,,RUB,25000000,0,25000000,2028,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100105,2026/27,2026-08-01,Григорий Панин,KHL,14,Салават Юлаев,,RUB,10000000,0,10000000,2027,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100106,2026/27,2026-08-01,Дин Стюарт,KHL,14,Салават Юлаев,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100107,2026/27,2026-08-01,Ярослав Цулыгин,KHL,14,Салават Юлаев,,RUB,13000000,0,13000000,2027,True,0,13000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100108,2026/27,2026-08-01,Данил Алалыкин,KHL,14,Салават Юлаев,,RUB,24000000,0,24000000,2027,False,0,24000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100109,2026/27,2026-08-01,Девин Броссо,KHL,14,Салават Юлаев,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100110,2026/27,2026-08-01,Артём Горшков,KHL,14,Салават Юлаев,,RUB,3000000,0,3000000,2027,True,0,3000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100111,2026/27,2026-08-01,Владислав Ефремов,KHL,14,Салават Юлаев,,RUB,35000000,0,35000000,2029,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100112,2026/27,2026-08-01,Александр Жаровский,KHL,14,Салават Юлаев,,RUB,23000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100113,2026/27,2026-08-01,Прохор Корбит,KHL,14,Салават Юлаев,,RUB,5000000,0,5000000,2027,False,0,5000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100114,2026/27,2026-08-01,Глеб Кузьмин,KHL,14,Салават Юлаев,,RUB,10000000,0,10000000,2027,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100115,2026/27,2026-08-01,Шелдон Ремпал,KHL,14,Салават Юлаев,,RUB,70000000,0,70000000,2027,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100116,2026/27,2026-08-01,Джек Родуолд,KHL,14,Салават Юлаев,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100117,2026/27,2026-08-01,Егор Сучков,KHL,14,Салават Юлаев,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100118,2026/27,2026-08-01,Александр Черный,KHL,14,Салават Юлаев,,RUB,5000000,0,5000000,2027,False,0,5000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100119,2026/27,2026-08-01,Дмитрий Бреус,KHL,18,Торпедо,,RUB,10000000,0,10000000,2028,True,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100120,2026/27,2026-08-01,Никита Камалов,KHL,18,Торпедо,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100121,2026/27,2026-08-01,Майкл Веккьоне,KHL,18,Торпедо,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100122,2026/27,2026-08-01,Михаил С. Воробьёв,KHL,18,Торпедо,,RUB,55000000,0,55000000,2028,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100123,2026/27,2026-08-01,Павел Красковский,KHL,18,Торпедо,,RUB,35000000,0,35000000,2028,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100124,2026/27,2026-08-01,Матвей Поляков,KHL,18,Торпедо,,RUB,17000000,0,17000000,2027,True,0,17000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100125,2026/27,2026-08-01,Даниил Сероух,KHL,18,Торпедо,,RUB,25000000,0,25000000,2028,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100126,2026/27,2026-08-01,Дмитрий Шугаев,KHL,18,Торпедо,,RUB,15000000,0,15000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100127,2026/27,2026-08-01,Даниил Журавлёв,KHL,18,Торпедо,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100128,2026/27,2026-08-01,Богдан Конюшков,KHL,18,Торпедо,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100129,2026/27,2026-08-01,Роберт Нарделла,KHL,18,Торпедо,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100130,2026/27,2026-08-01,Антон Сизов,KHL,18,Торпедо,,RUB,27000000,0,27000000,2027,False,0,27000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100131,2026/27,2026-08-01,Андрей Белевич,KHL,18,Торпедо,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100132,2026/27,2026-08-01,Егор Виноградов,KHL,18,Торпедо,,RUB,30000000,0,30000000,2028,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100133,2026/27,2026-08-01,Амир Гараев,KHL,18,Торпедо,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100134,2026/27,2026-08-01,Игорь Гераськин,KHL,18,Торпедо,,RUB,33000000,0,33000000,2027,False,0,33000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100135,2026/27,2026-08-01,Сергей Гончарук,KHL,18,Торпедо,,RUB,35000000,0,35000000,2028,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100136,2026/27,2026-08-01,Кирилл Свищёв,KHL,18,Торпедо,,RUB,5000000,0,5000000,2028,True,0,5000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100137,2026/27,2026-08-01,Егор Соколов,KHL,18,Торпедо,,RUB,35000000,0,35000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100138,2026/27,2026-08-01,Виктор С. Фёдоров,KHL,18,Торпедо,,RUB,23000000,0,0,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100139,2026/27,2026-08-01,Владислав Фирстов,KHL,18,Торпедо,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100140,2026/27,2026-08-01,Никита Шавин,KHL,18,Торпедо,,RUB,10000000,0,10000000,2027,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100141,2026/27,2026-08-01,Александр Яремчук,KHL,18,Торпедо,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100142,2026/27,2026-08-01,Владислав Валенцов,KHL,19,Трактор,,RUB,20000000,0,20000000,2028,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100143,2026/27,2026-08-01,Алексей Савельев,KHL,19,Трактор,,RUB,23000000,0,23000000,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100144,2026/27,2026-08-01,Сергей И. Мыльников,KHL,19,Трактор,,RUB,12000000,0,12000000,2027,False,0,12000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100145,2026/27,2026-08-01,Григорий Дронов,KHL,19,Трактор,,RUB,70000000,0,70000000,2028,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100146,2026/27,2026-08-01,Андрей Прибыльский,KHL,19,Трактор,,RUB,9000000,0,9000000,2027,False,0,9000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100147,2026/27,2026-08-01,Сергей Телегин,KHL,19,Трактор,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100148,2026/27,2026-08-01,Ярослав Федосеев,KHL,19,Трактор,,RUB,11000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100149,2026/27,2026-08-01,Михаил Григоренко,KHL,19,Трактор,,RUB,70000000,0,70000000,2027,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100150,2026/27,2026-08-01,Максим Джиошвили,KHL,19,Трактор,,RUB,55000000,0,55000000,2027,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100151,2026/27,2026-08-01,Виталий Кравцов,KHL,19,Трактор,,RUB,75000000,0,75000000,2028,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100152,2026/27,2026-08-01,Артемий Низамеев,KHL,19,Трактор,,RUB,23000000,0,23000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100153,2026/27,2026-08-01,Александр Рыков,KHL,19,Трактор,,RUB,8000000,0,8000000,2027,True,0,8000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100154,2026/27,2026-08-01,Андрей Светлаков,KHL,19,Трактор,,RUB,70000000,0,70000000,2027,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100155,2026/27,2026-08-01,Артём Блажиевский,KHL,10,Динамо Москва,,RUB,45000000,0,45000000,2028,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100156,2026/27,2026-08-01,Сергей Зборовский,KHL,10,Динамо Москва,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100157,2026/27,2026-08-01,Никита Коростелёв,KHL,10,Динамо Москва,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100158,2026/27,2026-08-01,Максим Летунов,KHL,10,Динамо Москва,,RUB,65000000,0,65000000,2028,False,0,65000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100159,2026/27,2026-08-01,Ник Меркли,KHL,10,Динамо Москва,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100160,2026/27,2026-08-01,Андрей Никонов,KHL,10,Динамо Москва,,RUB,15000000,5000000,10000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100161,2026/27,2026-08-01,Никита Тертышный,KHL,10,Динамо Москва,,RUB,16000000,0,16000000,2027,False,0,16000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100162,2026/27,2026-08-01,Максим Моторыгин,KHL,10,Динамо Москва,,RUB,30000000,5000000,25000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100163,2026/27,2026-08-01,Владислав Подъяпольский,KHL,10,Динамо Москва,,RUB,75000000,0,75000000,2028,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100164,2026/27,2026-08-01,Игорь Ожиганов,KHL,10,Динамо Москва,,RUB,55000000,5000000,50000000,2028,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100165,2026/27,2026-08-01,Даниил Пыленков,KHL,10,Динамо Москва,,RUB,75000000,0,75000000,2027,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100166,2026/27,2026-08-01,Артём М. Сергеев,KHL,10,Динамо Москва,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100167,2026/27,2026-08-01,Магомед Шараканов,KHL,10,Динамо Москва,,RUB,15000000,5000000,10000000,2027,True,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100168,2026/27,2026-08-01,Артём Бондарь,KHL,10,Динамо Москва,,RUB,23000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100169,2026/27,2026-08-01,Даниил Давыдов,KHL,10,Динамо Москва,,RUB,17000000,0,17000000,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100170,2026/27,2026-08-01,Егор Римашевский,KHL,10,Динамо Москва,,RUB,12000000,0,12000000,2027,True,0,12000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100171,2026/27,2026-08-01,Дилан Сикьюра,KHL,10,Динамо Москва,,RUB,64000000,0,64000000,2028,False,0,64000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100172,2026/27,2026-08-01,Джордан Уил,KHL,10,Динамо Москва,,RUB,75000000,0,75000000,2028,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100173,2026/27,2026-08-01,Артём Швец-Роговой,KHL,10,Динамо Москва,,RUB,42000000,0,42000000,2028,False,0,42000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100174,2026/27,2026-08-01,Александр Брынцев,KHL,17,Спартак,,RUB,18000000,0,18000000,2028,False,0,18000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100175,2026/27,2026-08-01,Уилл Райлли,KHL,17,Спартак,,RUB,23000000,0,23000000,2028,False,0,23000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100176,2026/27,2026-08-01,Максим Комтуа,KHL,17,Спартак,,RUB,45000000,0,45000000,2029,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100177,2026/27,2026-08-01,Артём Загидулин,KHL,17,Спартак,,RUB,18000000,0,18000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100178,2026/27,2026-08-01,Дмитрий Вишневский,KHL,17,Спартак,,RUB,15000000,10000000,5000000,2027,False,0,15000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100179,2026/27,2026-08-01,Джозеф Кин,KHL,17,Спартак,,RUB,30000000,0,30000000,2029,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100180,2026/27,2026-08-01,Артемий Князев,KHL,17,Спартак,,RUB,15000000,0,15000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100181,2026/27,2026-08-01,Андрей А. Миронов,KHL,17,Спартак,,RUB,40000000,0,40000000,2029,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100182,2026/27,2026-08-01,Даниил Р. Орлов,KHL,17,Спартак,,RUB,19000000,0,19000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100183,2026/27,2026-08-01,Даниил Соболев,KHL,17,Спартак,,RUB,17000000,0,17000000,2028,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100184,2026/27,2026-08-01,Кристиан Ярош,KHL,17,Спартак,,RUB,35000000,0,35000000,2028,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100185,2026/27,2026-08-01,Александр Вл. Беляев,KHL,17,Спартак,,RUB,23000000,0,23000000,2029,False,0,9000000,-14000000,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100186,2026/27,2026-08-01,Даниил Гутик,KHL,17,Спартак,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100187,2026/27,2026-08-01,Лукас Локхарт,KHL,17,Спартак,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100188,2026/27,2026-08-01,Сергей Лукьянцев,KHL,17,Спартак,,RUB,23000000,0,23000000,2028,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100189,2026/27,2026-08-01,Демид Мансуров,KHL,17,Спартак,,RUB,18000000,0,18000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100190,2026/27,2026-08-01,Александр Пашин,KHL,17,Спартак,,RUB,13000000,0,13000000,2027,False,0,13000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100191,2026/27,2026-08-01,Данил Пивчулин,KHL,17,Спартак,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100192,2026/27,2026-08-01,Павел Порядин,KHL,17,Спартак,,RUB,45000000,0,45000000,2028,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100193,2026/27,2026-08-01,Герман Рубцов,KHL,17,Спартак,,RUB,25000000,0,25000000,2029,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100194,2026/27,2026-08-01,Иван Мих. Рябов,KHL,17,Спартак,,RUB,23000000,0,23000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100195,2026/27,2026-08-01,Никита Холодилин,KHL,17,Спартак,,RUB,23000000,0,23000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100196,2026/27,2026-08-01,Тимоти Ловелл,KHL,13,Нефтехимик,,RUB,14000000,0,14000000,2027,False,0,14000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100197,2026/27,2026-08-01,Семён Ручкин,KHL,13,Нефтехимик,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100198,2026/27,2026-08-01,Артур Тянулин,KHL,13,Нефтехимик,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100199,2026/27,2026-08-01,Александр Петунин,KHL,13,Нефтехимик,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100200,2026/27,2026-08-01,Филипп Долганов,KHL,13,Нефтехимик,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100201,2026/27,2026-08-01,Семён Любалин,KHL,13,Нефтехимик,,RUB,11000000,0,11000000,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100202,2026/27,2026-08-01,Ярослав Озолин,KHL,13,Нефтехимик,,RUB,10000000,0,10000000,2027,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100203,2026/27,2026-08-01,Илья Пастухов,KHL,13,Нефтехимик,,RUB,23000000,0,23000000,2028,False,0,23000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100204,2026/27,2026-08-01,Артём Сериков,KHL,13,Нефтехимик,,RUB,28000000,0,28000000,2028,False,0,28000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100205,2026/27,2026-08-01,Тимур Хайруллин,KHL,13,Нефтехимик,,RUB,11000000,0,11000000,2027,False,0,11000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100206,2026/27,2026-08-01,Никита Хлыстов,KHL,13,Нефтехимик,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100207,2026/27,2026-08-01,Андрей Ал. Белозёров,KHL,13,Нефтехимик,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100208,2026/27,2026-08-01,Дамир Жафяров,KHL,13,Нефтехимик,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100209,2026/27,2026-08-01,Матвей Заседа,KHL,13,Нефтехимик,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100210,2026/27,2026-08-01,Евгений Митякин,KHL,13,Нефтехимик,,RUB,35000000,0,35000000,2028,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100211,2026/27,2026-08-01,Матвей Надворный,KHL,13,Нефтехимик,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100212,2026/27,2026-08-01,Иван Николишин,KHL,13,Нефтехимик,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100213,2026/27,2026-08-01,Никита О. Попугаев,KHL,13,Нефтехимик,,RUB,7000000,0,7000000,2027,False,0,7000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100214,2026/27,2026-08-01,Григорий Селезнёв,KHL,13,Нефтехимик,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100215,2026/27,2026-08-01,Севастьян Соколов,KHL,13,Нефтехимик,,RUB,23000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100216,2026/27,2026-08-01,Герман Точилкин,KHL,13,Нефтехимик,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100217,2026/27,2026-08-01,Никита Хоружев,KHL,13,Нефтехимик,,RUB,9000000,0,9000000,2027,True,0,9000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100218,2026/27,2026-08-01,Даррен Диц,KHL,15,Сибирь,,RUB,38000000,0,38000000,2028,False,0,38000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100219,2026/27,2026-08-01,Иван Мищенко,KHL,15,Сибирь,,RUB,38000000,0,38000000,2028,False,0,38000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100220,2026/27,2026-08-01,Максим И. Осипов,KHL,15,Сибирь,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100221,2026/27,2026-08-01,Никита Анд. Смирнов,KHL,15,Сибирь,,RUB,23000000,0,23000000,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100222,2026/27,2026-08-01,Егор Коршков,KHL,15,Сибирь,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100223,2026/27,2026-08-01,Сергей С. Попов,KHL,15,Сибирь,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100224,2026/27,2026-08-01,Павел Тютнев,KHL,15,Сибирь,,RUB,23000000,0,23000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100225,2026/27,2026-08-01,Михаил Бердин,KHL,15,Сибирь,,RUB,42000000,0,42000000,2028,False,0,42000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100226,2026/27,2026-08-01,Антон Красоткин,KHL,15,Сибирь,,RUB,42000000,0,42000000,2029,False,0,42000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100227,2026/27,2026-08-01,Егор Аланов,KHL,15,Сибирь,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100228,2026/27,2026-08-01,Никита Баклашёв,KHL,15,Сибирь,,RUB,11000000,0,11000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100229,2026/27,2026-08-01,Даниил Валитов,KHL,15,Сибирь,,RUB,18000000,0,18000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100230,2026/27,2026-08-01,Михаил Орлов,KHL,15,Сибирь,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100231,2026/27,2026-08-01,Михаил Б. Абрамов,KHL,15,Сибирь,,RUB,30000000,0,30000000,2028,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100232,2026/27,2026-08-01,Тэйлор Бек,KHL,15,Сибирь,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100233,2026/27,2026-08-01,Антон Косолапов,KHL,15,Сибирь,,RUB,25000000,0,25000000,2028,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100234,2026/27,2026-08-01,Архип Неколенко,KHL,15,Сибирь,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100235,2026/27,2026-08-01,Александр Першаков,KHL,15,Сибирь,,RUB,22000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100236,2026/27,2026-08-01,Илья Федотов,KHL,15,Сибирь,,RUB,10000000,0,10000000,2027,True,0,10000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100237,2026/27,2026-08-01,Алексей Яковлев,KHL,15,Сибирь,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100238,2026/27,2026-08-01,Алексей А. Василевский,KHL,7,Амур,,RUB,42000000,0,42000000,2028,False,0,42000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100239,2026/27,2026-08-01,Дмитрий Костенко,KHL,7,Амур,,RUB,16000000,0,16000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100240,2026/27,2026-08-01,Василий Мачулин,KHL,7,Амур,,RUB,19000000,0,19000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100241,2026/27,2026-08-01,Виталий Абрамов,KHL,7,Амур,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100242,2026/27,2026-08-01,Александр Дергачёв,KHL,7,Амур,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100243,2026/27,2026-08-01,Семён Кочурин,KHL,7,Амур,,RUB,11000000,0,0,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100244,2026/27,2026-08-01,Ярослав Лихачёв,KHL,7,Амур,,RUB,40000000,0,40000000,2029,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100245,2026/27,2026-08-01,Константин Лукин,KHL,7,Амур,,RUB,21000000,0,21000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100246,2026/27,2026-08-01,Кирилл Пилипенко,KHL,7,Амур,,RUB,65000000,0,65000000,2027,False,0,65000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100247,2026/27,2026-08-01,Фёдор Храпов,KHL,7,Амур,,RUB,23000000,0,23000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100248,2026/27,2026-08-01,Максим Дорожко,KHL,7,Амур,,RUB,19000000,0,19000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100249,2026/27,2026-08-01,Виктор Кобозев,KHL,7,Амур,,RUB,13000000,0,13000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100250,2026/27,2026-08-01,Рауль Акмальдинов,KHL,7,Амур,,RUB,22000000,0,22000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100251,2026/27,2026-08-01,Егор Воронков,KHL,7,Амур,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100252,2026/27,2026-08-01,Егор Рыков,KHL,7,Амур,,RUB,16000000,0,16000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100253,2026/27,2026-08-01,Алексей А. Соловьёв,KHL,7,Амур,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100254,2026/27,2026-08-01,Иван Шерстнёв,KHL,7,Амур,,RUB,11000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100255,2026/27,2026-08-01,Олег Ли,KHL,7,Амур,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100256,2026/27,2026-08-01,Кирилл Петьков,KHL,7,Амур,,RUB,23000000,0,23000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100257,2026/27,2026-08-01,Кирилл Ураков,KHL,7,Амур,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100258,2026/27,2026-08-01,Александр Филатьев,KHL,7,Амур,,RUB,17000000,0,17000000,2029,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100259,2026/27,2026-08-01,Артём Шварёв,KHL,7,Амур,,RUB,23000000,0,23000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100260,2026/27,2026-08-01,Хантер Шепард,KHL,8,Барыс,,RUB,27000000,0,27000000,2027,False,0,27000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100261,2026/27,2026-08-01,Логан Дэй,KHL,8,Барыс,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100262,2026/27,2026-08-01,Чейз Эванс Приски,KHL,8,Барыс,,RUB,50000000,0,50000000,2027,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100263,2026/27,2026-08-01,Джастин Бэйли,KHL,8,Барыс,,RUB,23000000,0,23000000,2029,False,0,32000000,9000000,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100264,2026/27,2026-08-01,Гарретт Пилон,KHL,8,Барыс,,RUB,23000000,0,23000000,2029,False,0,35000000,12000000,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100265,2026/27,2026-08-01,Андрей А. Шутов,KHL,8,Барыс,,RUB,33000000,0,33000000,2027,False,0,33000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100266,2026/27,2026-08-01,Адиль Бекетаев,KHL,8,Барыс,,RUB,17000000,0,17000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100267,2026/27,2026-08-01,Самат Данияр,KHL,8,Барыс,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100268,2026/27,2026-08-01,Иэн Маккошен,KHL,8,Барыс,,RUB,28000000,0,28000000,2027,False,0,28000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100269,2026/27,2026-08-01,Джейк Масси,KHL,8,Барыс,,RUB,45000000,0,45000000,2028,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100270,2026/27,2026-08-01,Мэйсон Морелли,KHL,8,Барыс,,RUB,40000000,0,40000000,2028,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100271,2026/27,2026-08-01,Бейбарыс Оразов,KHL,8,Барыс,,RUB,17000000,0,17000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100272,2026/27,2026-08-01,Алихан Асетов,KHL,8,Барыс,,RUB,21000000,0,21000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100273,2026/27,2026-08-01,Динмухамед Кайыржан,KHL,8,Барыс,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100274,2026/27,2026-08-01,Всеволод Логвин,KHL,8,Барыс,,RUB,21000000,0,21000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100275,2026/27,2026-08-01,Кирилл Ляпунов,KHL,8,Барыс,,RUB,19000000,0,19000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100276,2026/27,2026-08-01,Алихан Омирбеков,KHL,8,Барыс,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100277,2026/27,2026-08-01,Кирилл Савицкий,KHL,8,Барыс,,RUB,18000000,0,18000000,2027,False,0,18000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100278,2026/27,2026-08-01,Семён Симонов,KHL,8,Барыс,,RUB,23000000,0,23000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100279,2026/27,2026-08-01,Тайс Томпсон,KHL,8,Барыс,,RUB,33000000,0,33000000,2027,False,0,33000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100280,2026/27,2026-08-01,Ансар Шайхмедденов,KHL,8,Барыс,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100281,2026/27,2026-08-01,Сергей Бойков,KHL,21,Шанхайские Драконы,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100282,2026/27,2026-08-01,Бреннан Менелл,KHL,21,Шанхайские Драконы,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100283,2026/27,2026-08-01,Михаил Науменков,KHL,21,Шанхайские Драконы,,RUB,22000000,0,22000000,2027,False,0,22000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100284,2026/27,2026-08-01,Тёрнер Оттенбрайт,KHL,21,Шанхайские Драконы,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100285,2026/27,2026-08-01,Ник Чичек,KHL,21,Шанхайские Драконы,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100286,2026/27,2026-08-01,Михаил Котляревский,KHL,21,Шанхайские Драконы,,RUB,35000000,0,35000000,2028,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100287,2026/27,2026-08-01,Николас Петан,KHL,21,Шанхайские Драконы,,RUB,55000000,0,55000000,2027,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100288,2026/27,2026-08-01,Дживани Смит,KHL,21,Шанхайские Драконы,,RUB,18000000,0,18000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100289,2026/27,2026-08-01,Степан Хрипунов,KHL,21,Шанхайские Драконы,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100290,2026/27,2026-08-01,Дэвид Чен,KHL,21,Шанхайские Драконы,,RUB,23000000,0,23000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100291,2026/27,2026-08-01,Артём А. Чернов,KHL,21,Шанхайские Драконы,,RUB,10000000,0,10000000,2027,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100292,2026/27,2026-08-01,Райли Саттер,KHL,21,Шанхайские Драконы,,RUB,30000000,0,30000000,2028,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100293,2026/27,2026-08-01,Григорий Ващенко,KHL,6,Адмирал,,RUB,20000000,0,20000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100294,2026/27,2026-08-01,Фёдор Крощинский,KHL,6,Адмирал,,RUB,10000000,0,10000000,2027,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100295,2026/27,2026-08-01,Константин Лучевников,KHL,6,Адмирал,,RUB,21000000,0,21000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100296,2026/27,2026-08-01,Илья Д. Морозов,KHL,6,Адмирал,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100297,2026/27,2026-08-01,Данила Моисеев,KHL,6,Адмирал,,RUB,18000000,0,18000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100298,2026/27,2026-08-01,Дмитрий Мухтаров,KHL,6,Адмирал,,RUB,21000000,0,0,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100299,2026/27,2026-08-01,Артём Пименов,KHL,6,Адмирал,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100300,2026/27,2026-08-01,Владислав Цицюра,KHL,6,Адмирал,,RUB,21000000,0,21000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100301,2026/27,2026-08-01,Иван Кульбаков,KHL,6,Адмирал,,RUB,55000000,0,55000000,2029,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100302,2026/27,2026-08-01,Марио Грман,KHL,6,Адмирал,,RUB,15000000,0,15000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100303,2026/27,2026-08-01,Никита Ефремов,KHL,6,Адмирал,,RUB,22000000,0,22000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100304,2026/27,2026-08-01,Семён Ибрагимов,KHL,6,Адмирал,,RUB,19000000,0,19000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100305,2026/27,2026-08-01,Артём Кудашов,KHL,6,Адмирал,,RUB,19000000,0,19000000,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100306,2026/27,2026-08-01,Либор Шулак,KHL,6,Адмирал,,RUB,55000000,0,55000000,2027,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100307,2026/27,2026-08-01,Оскар Булавчук,KHL,6,Адмирал,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100308,2026/27,2026-08-01,Александр Дарьин,KHL,6,Адмирал,,RUB,13000000,0,13000000,2027,False,0,13000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100309,2026/27,2026-08-01,Дмитрий Завгородний,KHL,6,Адмирал,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100310,2026/27,2026-08-01,Иван Муранов,KHL,6,Адмирал,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100311,2026/27,2026-08-01,Даниэль Усманов,KHL,6,Адмирал,,RUB,22000000,0,22000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100312,2026/27,2026-08-01,Егор Чезганов,KHL,6,Адмирал,,RUB,22000000,0,22000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100313,2026/27,2026-08-01,Андрей Мишуров,KHL,11,Лада,,RUB,35000000,0,35000000,2028,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100314,2026/27,2026-08-01,Никита Подскребалин,KHL,11,Лада,,RUB,8000000,0,8000000,2027,False,0,8000000,0,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100315,2026/27,2026-08-01,Артём А. Волков,KHL,11,Лада,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100316,2026/27,2026-08-01,Дойл Сомерби,KHL,11,Лада,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100317,2026/27,2026-08-01,Арсен Таймазов,KHL,11,Лада,,RUB,23000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100318,2026/27,2026-08-01,Иван Вяч. Зинченко,KHL,11,Лада,,RUB,16000000,0,16000000,2028,False,0,16000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100319,2026/27,2026-08-01,Бен Кинг,KHL,11,Лада,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100320,2026/27,2026-08-01,Павел Кудрявцев,KHL,11,Лада,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100321,2026/27,2026-08-01,Ярослав Горбенко,KHL,11,Лада,,RUB,11000000,0,0,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100322,2026/27,2026-08-01,Максим Белоусов,KHL,11,Лада,,RUB,22000000,0,22000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100323,2026/27,2026-08-01,Артём Карпов,KHL,11,Лада,,RUB,17000000,0,17000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100324,2026/27,2026-08-01,Николай Макаров,KHL,11,Лада,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100325,2026/27,2026-08-01,Андрей Алтыбармакян,KHL,11,Лада,,RUB,35000000,0,35000000,2028,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100326,2026/27,2026-08-01,Евгений Грошев,KHL,11,Лада,,RUB,22000000,0,22000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100327,2026/27,2026-08-01,Дмитрий Кугрышев,KHL,11,Лада,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100328,2026/27,2026-08-01,Никита В. Михайлов,KHL,11,Лада,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100329,2026/27,2026-08-01,Иван А. Романов,KHL,11,Лада,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100330,2026/27,2026-08-01,Иван Савчик,KHL,11,Лада,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100331,2026/27,2026-08-01,Дамир Шаймарданов,KHL,16,Сочи,,RUB,17000000,0,17000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100332,2026/27,2026-08-01,Тимур Ахияров,KHL,16,Сочи,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100333,2026/27,2026-08-01,Виктор Балдаев,KHL,16,Сочи,,RUB,22000000,0,22000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100334,2026/27,2026-08-01,Ярослав Беляков,KHL,16,Сочи,,RUB,23000000,0,0,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100335,2026/27,2026-08-01,Джесси Грэм,KHL,16,Сочи,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100336,2026/27,2026-08-01,Артур Гиздатуллин,KHL,16,Сочи,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100337,2026/27,2026-08-01,Никита Гуслистов,KHL,16,Сочи,,RUB,21000000,0,21000000,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100338,2026/27,2026-08-01,Кирилл Слепец,KHL,16,Сочи,,RUB,20000000,0,20000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100339,2026/27,2026-08-01,Александр Хохлачёв,KHL,16,Сочи,,RUB,12000000,0,12000000,2027,False,0,12000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100340,2026/27,2026-08-01,Алексей Щетилин,KHL,16,Сочи,,RUB,13000000,0,13000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100341,2026/27,2026-08-01,Кэмерон Ли,KHL,16,Сочи,,RUB,28000000,0,28000000,2027,False,0,28000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100342,2026/27,2026-08-01,Денис Венгрыжановский,KHL,16,Сочи,,RUB,23000000,0,23000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100343,2026/27,2026-08-01,Матвей Гуськов,KHL,16,Сочи,,RUB,33000000,0,33000000,2027,False,0,33000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100344,2026/27,2026-08-01,Егор Петухов,KHL,16,Сочи,,RUB,23000000,0,23000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100345,2026/27,2026-08-01,Николай П. Поляков,KHL,16,Сочи,,RUB,20000000,0,20000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100346,2026/27,2026-08-01,Тимур Хафизов,KHL,16,Сочи,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100347,2026/27,2026-08-01,Игорь Мартынов,KHL,10,Динамо Москва,,RUB,30000000,5000000,25000000,2028,False,0,30000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100348,2026/27,2026-08-01,Седрик Пакетт,KHL,4,Авангард,,RUB,15000000,0,15000000,2027,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100349,2026/27,2026-08-01,Дмитрий Н. Николаев,KHL,19,Трактор,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100350,2026/27,2026-08-01,Хенрик Хаукеланн,KHL,19,Трактор,,RUB,55000000,0,55000000,2028,False,0,55000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100351,2026/27,2026-08-01,Иван Выдренков,KHL,19,Трактор,,RUB,23000000,0,23000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100352,2026/27,2026-08-01,Владислав Р. Юсупов,KHL,19,Трактор,,RUB,11000000,0,11000000,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100353,2026/27,2026-08-01,Владимир Жарков,KHL,19,Трактор,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100354,2026/27,2026-08-01,Михаил Горюнов-Рольгизер,KHL,19,Трактор,,RUB,10000000,0,10000000,2028,False,0,10000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100355,2026/27,2026-08-01,Нэйтан Легаре,KHL,19,Трактор,,RUB,28000000,0,28000000,2027,False,0,28000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100356,2026/27,2026-08-01,Никита Сошников,KHL,19,Трактор,,RUB,35000000,0,35000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100357,2026/27,2026-08-01,Борис Катчук,KHL,19,Трактор,,RUB,65000000,0,65000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100358,2026/27,2026-08-01,Алексей Рыкманов,KHL,19,Трактор,,RUB,11000000,0,11000000,2028,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100359,2026/27,2026-08-01,Роман С. Горбунов,KHL,19,Трактор,,RUB,11000000,0,11000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100360,2026/27,2026-08-01,Александр Шэн,KHL,19,Трактор,,RUB,23000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100361,2026/27,2026-08-01,Илья Карпухин,KHL,5,Автомобилист,,RUB,70000000,0,70000000,2029,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100362,2026/27,2026-08-01,Адам Ружичка,KHL,5,Автомобилист,,RUB,75000000,35000000,40000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100363,2026/27,2026-08-01,Максим Тарасов,KHL,5,Автомобилист,,RUB,21000000,0,0,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100364,2026/27,2026-08-01,Илья Подсуха,KHL,10,Динамо Москва,,RUB,11000000,0,0,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100365,2026/27,2026-08-01,Лука Профака,KHL,10,Динамо Москва,,RUB,25000000,0,25000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100366,2026/27,2026-08-01,Никита В. Новиков,KHL,10,Динамо Москва,,RUB,20000000,5000000,15000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100367,2026/27,2026-08-01,Михаил Г. Меликов,KHL,10,Динамо Москва,,RUB,22000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100368,2026/27,2026-08-01,Дмитрий Зуган,KHL,10,Динамо Москва,,RUB,18000000,0,18000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100369,2026/27,2026-08-01,Мэйсон Миллман,KHL,11,Лада,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100370,2026/27,2026-08-01,Владислав Леонтьев,KHL,11,Лада,,RUB,18000000,0,18000000,2028,False,0,18000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100371,2026/27,2026-08-01,Никита Сетдиков,KHL,11,Лада,,RUB,23000000,0,23000000,2027,False,0,23000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100372,2026/27,2026-08-01,Андрей Чивилёв,KHL,11,Лада,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100373,2026/27,2026-08-01,Михаил Беляев,KHL,11,Лада,,RUB,9000000,0,9000000,2027,False,0,9000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100374,2026/27,2026-08-01,Райли Савчук,KHL,11,Лада,,RUB,40000000,0,40000000,2027,False,0,40000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100375,2026/27,2026-08-01,Руслан Умеров,KHL,11,Лада,,RUB,20000000,0,0,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100376,2026/27,2026-08-01,Константин Рыжов,KHL,11,Лада,,RUB,11000000,0,11000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100377,2026/27,2026-08-01,Расим Шакиров,KHL,11,Лада,,RUB,23000000,0,23000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100378,2026/27,2026-08-01,Иван Федотов,KHL,17,Спартак,,RUB,20000000,0,20000000,2028,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100379,2026/27,2026-08-01,Всеволод Матвеев,KHL,17,Спартак,,RUB,11000000,0,0,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100380,2026/27,2026-08-01,Егор Филин,KHL,17,Спартак,,RUB,11000000,0,11000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100381,2026/27,2026-08-01,Михаил Мальцев,KHL,17,Спартак,,RUB,54000000,0,54000000,2027,False,0,54000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100382,2026/27,2026-08-01,Илья Котляров,KHL,17,Спартак,,RUB,23000000,0,0,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100383,2026/27,2026-08-01,Денис Костин,KHL,18,Торпедо,,RUB,45000000,0,45000000,2028,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100384,2026/27,2026-08-01,Рональд Брики,KHL,18,Торпедо,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100386,2026/27,2026-08-01,Сергей А. Скворцов,KHL,18,Торпедо,,RUB,11000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100387,2026/27,2026-08-01,Никита Щербаков,KHL,14,Салават Юлаев,,RUB,19000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100388,2026/27,2026-08-01,Максим Н. Кузнецов,KHL,14,Салават Юлаев,,RUB,15000000,0,15000000,2028,False,0,15000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100389,2026/27,2026-08-01,Денис Орлович-Грудков,KHL,14,Салават Юлаев,,RUB,11000000,0,11000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100390,2026/27,2026-08-01,Артем Набиев,KHL,14,Салават Юлаев,,RUB,3000000,0,3000000,2027,True,0,3000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100391,2026/27,2026-08-01,Максим Загребин,KHL,14,Салават Юлаев,,RUB,23000000,0,23000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100392,2026/27,2026-08-01,Денис Габдрахманов,KHL,15,Сибирь,,RUB,11000000,0,11000000,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100394,2026/27,2026-08-01,Степан Никулин,KHL,15,Сибирь,,RUB,21000000,0,21000000,2028,False,0,21000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100395,2026/27,2026-08-01,Семен Кошелев,KHL,15,Сибирь,,RUB,20000000,0,20000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100396,2026/27,2026-08-01,Евгений Кузнецов,KHL,15,Сибирь,,RUB,8000000,0,8000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100397,2026/27,2026-08-01,Максим Сушко,KHL,15,Сибирь,,RUB,5000000,0,5000000,2027,False,0,5000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100398,2026/27,2026-08-01,Александр Мирзабалаев,KHL,15,Сибирь,,RUB,22000000,0,22000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100399,2026/27,2026-08-01,Егор Ганабин,KHL,12,Металлург,,RUB,11000000,0,11000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100400,2026/27,2026-08-01,Владислав Провольнев,KHL,12,Металлург,,RUB,50000000,10000000,40000000,2028,False,0,50000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100401,2026/27,2026-08-01,Егор Зеленов,KHL,12,Металлург,,RUB,22000000,0,22000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100402,2026/27,2026-08-01,Степан Старков,KHL,12,Металлург,,RUB,11000000,0,11000000,2027,False,0,45000000,34000000,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100403,2026/27,2026-08-01,Руслан Исхаков,KHL,12,Металлург,,RUB,50000000,20000000,30000000,2028,False,0,50000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100404,2026/27,2026-08-01,Данил Сысоев,KHL,12,Металлург,,RUB,11000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100405,2026/27,2026-08-01,Александр А. Трушков,KHL,7,Амур,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100406,2026/27,2026-08-01,Вячеслав Войнов,KHL,7,Амур,,RUB,40000000,0,40000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100407,2026/27,2026-08-01,Ярослав Деминский,KHL,7,Амур,,RUB,11000000,0,0,2028,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100408,2026/27,2026-08-01,Иван Климович,KHL,7,Амур,,RUB,23000000,0,23000000,2028,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100409,2026/27,2026-08-01,Борис Борин,KHL,7,Амур,,RUB,11000000,0,0,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100410,2026/27,2026-08-01,Максим С. Федотов,KHL,13,Нефтехимик,,RUB,25000000,0,25000000,2027,False,0,25000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100411,2026/27,2026-08-01,Сергей Артемьев,KHL,13,Нефтехимик,,RUB,7000000,0,7000000,2028,True,0,7000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100412,2026/27,2026-08-01,Рафаэль Бикмуллин,KHL,13,Нефтехимик,,RUB,11000000,0,11000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100413,2026/27,2026-08-01,Виктор Андрейченко,KHL,13,Нефтехимик,,RUB,11000000,0,11000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100414,2026/27,2026-08-01,Павел Хомченко,KHL,21,Шанхайские Драконы,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100415,2026/27,2026-08-01,Амир Мифтахов,KHL,21,Шанхайские Драконы,,RUB,45000000,0,45000000,2028,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100416,2026/27,2026-08-01,Кейлен Эддисон,KHL,21,Шанхайские Драконы,,RUB,50000000,0,50000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100417,2026/27,2026-08-01,Павел Коледов,KHL,21,Шанхайские Драконы,,RUB,35000000,0,35000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100418,2026/27,2026-08-01,Владислав Ю. Барулин,KHL,21,Шанхайские Драконы,,RUB,15000000,0,15000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100419,2026/27,2026-08-01,Бретт Мюррей,KHL,21,Шанхайские Драконы,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100420,2026/27,2026-08-01,Дмитрий Яшкин,KHL,21,Шанхайские Драконы,,RUB,70000000,0,70000000,2027,False,0,70000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100421,2026/27,2026-08-01,Никита И. Александров,KHL,21,Шанхайские Драконы,,RUB,45000000,40000000,5000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100422,2026/27,2026-08-01,Егор С. Соловьёв,KHL,21,Шанхайские Драконы,,RUB,23000000,0,23000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100423,2026/27,2026-08-01,Владимир В. Кузнецов,KHL,21,Шанхайские Драконы,,RUB,14000000,0,14000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100424,2026/27,2026-08-01,Тахир Мингачёв,KHL,21,Шанхайские Драконы,,RUB,17000000,0,17000000,2027,False,0,17000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100425,2026/27,2026-08-01,Дамир Бритиков,KHL,8,Барыс,,RUB,21000000,0,0,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100427,2026/27,2026-08-01,Илья Люзенков,KHL,15,Сибирь,,RUB,11000000,0,0,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100428,2026/27,2026-08-01,Василий Демченко,KHL,9,Динамо Минск,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100429,2026/27,2026-08-01,Кирилл Лозовский,KHL,9,Динамо Минск,,RUB,19000000,0,0,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100431,2026/27,2026-08-01,Джейк Бишофф,KHL,9,Динамо Минск,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100432,2026/27,2026-08-01,Станислав Галиев,KHL,9,Динамо Минск,,RUB,20000000,10000000,10000000,2028,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100433,2026/27,2026-08-01,Мирослав Михалев,KHL,9,Динамо Минск,,RUB,11000000,0,11000000,2029,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100434,2026/27,2026-08-01,Арсений Чухраев,KHL,9,Динамо Минск,,RUB,18000000,0,18000000,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100436,2026/27,2026-08-01,Максим В. Мальцев,KHL,9,Динамо Минск,,RUB,13000000,0,13000000,2027,True,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100437,2026/27,2026-08-01,Сергей Калинин,KHL,9,Динамо Минск,,RUB,15000000,0,15000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100438,2026/27,2026-08-01,Николя Обе-Кюбель,KHL,9,Динамо Минск,,RUB,75000000,25000000,50000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100439,2026/27,2026-08-01,Никита Бояркин,KHL,6,Адмирал,,RUB,32000000,0,32000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100440,2026/27,2026-08-01,Энтони Камара,KHL,6,Адмирал,,RUB,30000000,0,30000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100441,2026/27,2026-08-01,Максим Мусоров,KHL,6,Адмирал,,RUB,11000000,0,11000000,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100442,2026/27,2026-08-01,Егор Корбит,KHL,6,Адмирал,,RUB,11000000,0,11000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100443,2026/27,2026-08-01,Данила Хулапов,KHL,6,Адмирал,,RUB,11000000,0,11000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100444,2026/27,2026-08-01,Михаил Грасс,KHL,6,Адмирал,,RUB,19000000,0,19000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100445,2026/27,2026-08-01,Егор Замула,KHL,20,ЦСКА,,RUB,23000000,0,23000000,2027,False,0,55000000,32000000,published,dated,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100447,2026/27,2026-08-01,Марат Хайруллин,KHL,20,ЦСКА,,RUB,75000000,0,75000000,2029,False,0,75000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100448,2026/27,2026-08-01,Максим В. Мамин,KHL,20,ЦСКА,,RUB,31000000,0,31000000,2027,False,0,,,unknown,after_cutoff,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100449,2026/27,2026-08-01,Назар Привалов,KHL,20,ЦСКА,,RUB,21000000,0,0,2029,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100450,2026/27,2026-08-01,Вениамин Королев,KHL,17,Спартак,,RUB,11000000,0,11000000,2027,True,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100451,2026/27,2026-08-01,Александр Гальченюк,KHL,17,Спартак,,RUB,45000000,0,45000000,2027,False,0,45000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100452,2026/27,2026-08-01,Евгений Якунин,KHL,17,Спартак,,RUB,11000000,0,0,2031,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100453,2026/27,2026-08-01,Кирилл Столяров,KHL,13,Нефтехимик,,RUB,11000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100454,2026/27,2026-08-01,Иван Бочаров,KHL,16,Сочи,,RUB,30000000,0,30000000,2027,False,0,30000000,0,published,dispute,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100455,2026/27,2026-08-01,Пётр Андреянов,KHL,16,Сочи,,RUB,8000000,0,0,2027,True,0,8000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100456,2026/27,2026-08-01,Колби Уильямс,KHL,16,Сочи,,RUB,11000000,0,11000000,2029,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100457,2026/27,2026-08-01,Георгий Солянников,KHL,16,Сочи,,RUB,21000000,0,21000000,2027,False,0,,,estimated,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100458,2026/27,2026-08-01,Дмитрий Кагарлицкий,KHL,16,Сочи,,RUB,20000000,0,20000000,2028,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100459,2026/27,2026-08-01,Иван Ежов,KHL,16,Сочи,,RUB,11000000,0,11000000,2028,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100460,2026/27,2026-08-01,Максим Коростелёв,KHL,16,Сочи,,RUB,21000000,0,21000000,2027,False,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown
+sim100461,2026/27,2026-08-01,Кирилл Воронин,KHL,16,Сочи,,RUB,20000000,0,20000000,2027,False,0,20000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100462,2026/27,2026-08-01,Гэйдж Квинни,KHL,16,Сочи,,RUB,26000000,0,26000000,2027,False,0,26000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,low
+sim100463,2026/27,2026-08-01,Джозеф Чеккони,KHL,4,Авангард,,RUB,5000000,0,5000000,2027,False,0,5000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100466,2026/27,2026-08-01,Наиль Якупов,KHL,4,Авангард,,RUB,35000000,0,35000000,2027,False,0,35000000,0,published,retrospective,2026-12-13,inputs/day0.tsv + salaries.csv,medium
+sim100468,2026/27,2026-08-01,Глеб Бурлака,KHL,4,Авангард,,RUB,7000000,0,0,2027,True,0,,,unknown,no_amount,2026-12-13,inputs/day0.tsv + salaries.csv,unknown

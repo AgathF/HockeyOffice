@@ -1,0 +1,95 @@
+﻿table,source_id,source_name,player_id,matched_name,reason,roster_url
+ForeignPlayers,sim100426,Ансар Шайхметденов,sim100280,Ансар Шайхмедденов,aliasOf,
+ForeignPlayers,sim100430,Ксавье Улле,sim100047,Ксавье Уэлле,aliasOf,
+ForeignPlayers,sim100393,Даррен Дитц,sim100218,Даррен Диц,aliasOf,
+ForeignPlayers,sim100385,Майк Веккионе,sim100121,Майкл Веккьоне,aliasOf,
+ForeignPlayers,sim100446,Джереми Руа,sim100065,Джереми Рой,aliasOf,
+VhlAudit,vhl41566,Короткий Матвей Валерьевич,korotky,Матвей Короткий,khlId,https://www.vhlru.ru/players/41566/
+VhlAudit,vhl40668,Недопёкин Никита Сергеевич,nedop,Никита Недопёкин,khlId,https://www.vhlru.ru/players/40668/
+VhlAudit,vhl39113,Романов Владислав Ю. Юрьевич,romanov,Владислав Ю. Романов,khlId,https://www.vhlru.ru/players/39113/
+VhlAudit,vhl39260,Жуков Артём В. Валерьевич,zhukov,Артем Жуков,khlId,https://www.vhlru.ru/players/39260/
+VhlAudit,vhl40474,Ульев Марк Евгеньевич,khl40474,Марк Ульев,khlId,https://www.vhlru.ru/players/40474/
+VhlAudit,vhl43020,Вазиев Карим Радикович,khl43020,Карим Вазиев,khlId,https://www.vhlru.ru/players/43020/
+VhlAudit,vhl40252,Столпеченков Александр Станиславович,khl40252,Александр Столпеченков,khlId,https://www.vhlru.ru/players/40252/
+VhlAudit,vhl34100,Егоров Алексей Сергеевич,sim100464,Алексей Егоров,khlId,https://www.vhlru.ru/players/34100/
+VhlAudit,vhl24261,Кожевников Кирилл Ярославович,sim100467,Кирилл Кожевников,khlId,https://www.vhlru.ru/players/24261/
+VhlAudit,vhl41378,Зинаддин Лоренс Раидович,sim100076,Лоренс Зинаддин,khlId,https://www.vhlru.ru/players/41378/
+VhlAudit,vhl26282,Дарьин Александр Витальевич,sim100308,Александр Дарьин,khlId,https://www.vhlru.ru/players/26282/
+VhlAudit,vhl27548,Мусоров Максим Анатольевич,sim100441,Максим Мусоров,khlId,https://www.vhlru.ru/players/27548/
+VhlAudit,vhl30989,Хулапов Данила Юрьевич,sim100443,Данила Хулапов,khlId,https://www.vhlru.ru/players/30989/
+VhlAudit,vhl33998,Зуган Дмитрий Николаевич,sim100368,Дмитрий Зуган,khlId,https://www.vhlru.ru/players/33998/
+VhlAudit,vhl44033,Меликов Михаил Г. Георгиевич,sim100367,Михаил Г. Меликов,khlId,https://www.vhlru.ru/players/44033/
+VhlAudit,vhl41595,Подсуха Илья Денисович,sim100364,Илья Подсуха,khlId,https://www.vhlru.ru/players/41595/
+VhlAudit,vhl39223,Шараканов Магомед Алиасхабович,sim100167,Магомед Шараканов,khlId,https://www.vhlru.ru/players/39223/
+VhlAudit,vhl22109,Рыжов Константин Юрьевич,sim100376,Константин Рыжов,khlId,https://www.vhlru.ru/players/22109/
+VhlAudit,vhl39732,Ганабин Егор Дмитриевич,sim100399,Егор Ганабин,khlId,https://www.vhlru.ru/players/39732/
+VhlAudit,vhl22611,Коновалов Илья Г. Геннадьевич,sim100099,Илья Коновалов,khlId,https://www.vhlru.ru/players/22611/
+VhlAudit,vhl22683,Попугаев Никита О. Олегович,sim100213,Никита О. Попугаев,khlId,https://www.vhlru.ru/players/22683/
+VhlAudit,vhl31091,Газимов Ильдан Ильгизович,sim100101,Ильдан Газимов,khlId,https://www.vhlru.ru/players/31091/
+VhlAudit,vhl35453,Корбит Прохор Евгеньевич,sim100113,Прохор Корбит,khlId,https://www.vhlru.ru/players/35453/
+VhlAudit,vhl41187,Набиев Артём Владиславович,sim100390,Артем Набиев,khlId,https://www.vhlru.ru/players/41187/
+VhlAudit,vhl19457,Орлович-Грудков Денис Александрович,sim100389,Денис Орлович-Грудков,khlId,https://www.vhlru.ru/players/19457/
+VhlAudit,vhl30405,Чёрный Александр Валерьевич,sim100118,Александр Черный,khlId,https://www.vhlru.ru/players/30405/
+VhlAudit,vhl42279,Габдрахманов Денис Ильнарович,sim100392,Денис Габдрахманов,khlId,https://www.vhlru.ru/players/42279/
+VhlAudit,vhl41344,Люзенков Илья Русланович,sim100427,Илья Люзенков,khlId,https://www.vhlru.ru/players/41344/
+VhlAudit,vhl17354,Воронин Кирилл Александрович,sim100461,Кирилл Воронин,khlId,https://www.vhlru.ru/players/17354/
+VhlAudit,vhl38354,Королёв Вениамин Сергеевич,sim100450,Вениамин Королев,khlId,https://www.vhlru.ru/players/38354/
+VhlAudit,vhl40887,Свищёв Кирилл Максимович,sim100136,Кирилл Свищёв,khlId,https://www.vhlru.ru/players/40887/
+VhlAudit,vhl40817,Жулин Тимофей Андреевич,khl40817,Тимофей Жулин,khlId,https://www.vhlru.ru/players/40817/
+VhlAudit,vhl40818,Замалтдинов Радэль Радикович,khl40818,Радэль Замалтдинов,khlId,https://www.vhlru.ru/players/40818/
+VhlAudit,vhl31847,Ежов Иван Александрович,sim100459,Иван Ежов,khlId,https://www.vhlru.ru/players/31847/
+YouthFull,mhl2498437233,Дмитрий Шутяев,vhl43779,Дмитрий Шутяев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283420/players/
+YouthFull,mhl1157677106,Кирилл Лозовский,sim100429,Кирилл Лозовский,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283422/players/
+YouthFull,mhl2281104488,Ерофей Хабаров,vhl45176,Ерофей Хабаров,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283424/players/
+YouthFull,mhl3185255097,Александр Русаков,vhl44350,Александр Русаков,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283424/players/
+YouthFull,mhl146092530,Ян Матвейко,vhl42672,Ян Матвейко,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283424/players/
+YouthFull,mhl273444801,Никита Михайлов,vhl43713,Никита Михайлов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283424/players/
+YouthFull,mhl3992748568,Назар Привалов,sim100449,Назар Привалов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283424/players/
+YouthFull,mhl291977544,Максим Склокин,vhl43147,Максим Склокин,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283424/players/
+YouthFull,mhl4206282006,Вадим Дудоров,khl42531,Вадим Дудоров,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283426/players/
+YouthFull,mhl3447014241,Курбан Лиъматов,vhl43165,Курбан Лиъматов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283428/players/
+YouthFull,mhl488566172,Сергей Савинов,vhl41596,Сергей Савинов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283428/players/
+YouthFull,mhl2876268876,Александр Окулов,vhl43338,Александр Окулов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283430/players/
+YouthFull,mhl1722583841,Захар Хвостов,vhl42731,Захар Хвостов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283430/players/
+YouthFull,mhl1515404991,Всеволод Матвеев,sim100379,Всеволод Матвеев,"key + year, review",https://www.championat.ru/hockey/_mhl/tournament/7270/teams/283432/players/
+YouthFull,mhl1712077980,Евгений Якунин,sim100452,Евгений Якунин,"key + year, review",https://www.championat.ru/hockey/_mhl/tournament/7270/teams/283432/players/
+YouthFull,mhl2231637801,Савелий Горохов,vhl43522,Савелий Горохов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283436/players/
+YouthFull,mhl659385114,Максим Гусев,gusev,Максим Гусев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283442/players/
+YouthFull,mhl993004970,Иван Окунев,okunev,Иван Окунев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283442/players/
+YouthFull,mhl2128362726,Ярослав Дёминский,sim100407,Ярослав Деминский,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283444/players/
+YouthFull,mhl2399916644,Михаил Дорошенко,vhl43661,Михаил Дорошенко,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283444/players/
+YouthFull,mhl1361276162,Борис Борин,sim100409,Борис Борин,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283444/players/
+YouthFull,mhl2608375997,Семён Кочурин,sim100243,Семён Кочурин,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283444/players/
+YouthFull,mhl1041711895,Иван Чугаинов,vhl45329,Иван Чугаинов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283444/players/
+YouthFull,mhl2160544671,Даниил Карлик,vhl44522,Даниил Карлик,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283434/players/
+YouthFull,mhl1559466865,Ярослав Овчинников,vhl43844,Ярослав Овчинников,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283450/players/
+YouthFull,mhl3220760503,Георгий Кайгородов,vhl43657,Георгий Кайгородов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283452/players/
+YouthFull,mhl1132231164,Дмитрий Исаев,vhl43424,Дмитрий Исаев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283452/players/
+YouthFull,mhl3089435955,Хетаг Гагиев,vhl42435,Хетаг Гагиев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283456/players/
+YouthFull,mhl2314878565,Илья Григорьев,vhl43205,Илья Григорьев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283460/players/
+YouthFull,mhl1045790248,Родион Казанцев,vhl43175,Родион Казанцев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283460/players/
+YouthFull,mhl1873456105,Владимир Корзин,vhl43704,Владимир Корзин,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283460/players/
+YouthFull,mhl2865172065,Никита Харионов,vhl44429,Никита Харионов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283460/players/
+YouthFull,mhl2266883360,Александр Першаков,sim100235,Александр Першаков,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283462/players/
+YouthFull,mhl3211198913,Василий Павлинский,vhl44950,Василий Павлинский,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283464/players/
+YouthFull,mhl1086378576,Данил Сысоев,sim100404,Данил Сысоев,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283464/players/
+YouthFull,mhl2353504584,Алан Шайхлисламов,vhl44028,Алан Шайхлисламов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283466/players/
+YouthFull,mhl2825834101,Иван Чесноков,vhl41967,Иван Чесноков,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283468/players/
+YouthFull,mhl466352696,Семён Черкасов,vhl44240,Семён Черкасов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283472/players/
+YouthFull,mhl3534182440,Семён Герасимов,vhl43909,Семён Герасимов,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283474/players/
+YouthFull,mhl3095164311,Михаил Фудымовский,vhl42308,Михаил Фудымовский,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283478/players/
+YouthFull,mhl548730418,Максим Шестаков,vhl43820,Максим Шестаков,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283478/players/
+YouthFull,mhl360940367,Кирилл Столяров,sim100453,Кирилл Столяров,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283480/players/
+YouthFull,mhl3432685635,Дамир Бритиков,sim100425,Дамир Бритиков,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283482/players/
+YouthFull,mhl3352969358,Кирилл Субботин,vhl42510,Кирилл Субботин,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283484/players/
+YouthFull,mhl1966266797,Данил Тычкин,vhl44079,Данил Тычкин,"key + year, review",https://www.championat.com/hockey/_mhl/tournament/7270/teams/283484/players/
+possible_duplicate,gusev,Максим Гусев,,,manual only vhl41665,
+possible_duplicate,sim100041,Евгений Д. Прохоров,,,manual only mhl207893001,
+possible_duplicate,sim100094,Александр А. Шаров,,,manual only vhl18993,
+possible_duplicate,sim100386,Сергей А. Скворцов,,,manual only mhl640520038,
+possible_duplicate,vhl41696,Денис Сорокин,,,manual only vhl42697,
+possible_duplicate,vhl41665,Максим М. Гусев,,,manual only gusev,
+possible_duplicate,vhl18993,Александр Шаров,,,manual only sim100094,
+possible_duplicate,vhl42697,Денис В. Сорокин,,,manual only vhl41696,
+possible_duplicate,mhl207893001,Евгений Прохоров,,,manual only sim100041,
+possible_duplicate,mhl640520038,Сергей Скворцов,,,manual only sim100386,
