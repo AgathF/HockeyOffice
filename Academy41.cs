@@ -94,24 +94,6 @@ namespace HockeyOffice
                 if(cash>=45) Invest41(team,cash>265 && FinanceSkill(team)>70?30:cash>110?15:6);
             }
         }
-        internal void JuniorGrowth41(Player p,int minutes){
-            if (minutes<=0 || p.Overall>=p.Ceiling || p.ReturnDay>Day) return;
-            double staff = p.Team>=0 ? CoachDevelopment(p.Team,p) : 73;
-            double relative=Measurements.Bound(1-(p.Overall-65)*.055,.33,1.20);
-            double credit=minutes*(p.Position=="Вратарь"?.43:1)*relative*SchoolBoost41(p.Team)
-               *Measurements.Bound(1+.021*(staff-74),.60,1.48)*(p.Fatigue>75?.85:1);
-            p.MinutesCredit+=credit;
-            while(p.MinutesCredit>=78 && p.Overall<p.Ceiling) {
-                p.MinutesCredit-=78;
-                int focus=(p.TrainingFocus>=0&&Day%3==0)?p.TrainingFocus:Health.Risk(p.Id+"growth"+Day)%6;
-                if(p.Team>=0)focus=CoachedSkill41(TeachingStaff41(p.Team),p,focus,SeasonYear);
-                for(int i=0;i<6;i++) {
-                    int j=(focus+i)%6;
-                    if (p.Attributes[j]>=Math.Min(99,p.Ceiling+4)) continue;
-                    p.Attributes[j]++;p.Adjust31(j,1,true);p.Overall=People.Rating(p.Position,p.Attributes);break;
-                }
-            }
-        }
         internal string Graduate41(Player p){
             if(p==null||!Youth41.Contains(p)||p.Team!=Club)return "Права на игрока не принадлежат вашей школе.";
             if(p.AgeIn(SeasonYear)<18)return "Переход в резерв доступен с 18 лет.";
@@ -123,6 +105,7 @@ namespace HockeyOffice
             Log(result); return result;
         }
         void AcademyYear41() {
+            foreach(var p in Youth41) AgeSeason33(p);
             int ours=0;
             foreach(var p in Youth41.Where(q=>q.AgeIn(SeasonYear)>20).OrderByDescending(q=>q.Overall).ToArray()){
                 if (GraduateVhl41(p,p.Team)) {

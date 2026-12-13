@@ -1,3 +1,32 @@
+# HockeyOffice 0.41.8 · сборка и проверка G3
+
+Windows x64, PowerShell 7, .NET Framework 4.8, Roslyn, C# 7.3. Используйте core.autocrlf=false. [Результаты](docs/GOAL-STATUS.md).
+
+Для полной сборки нужны два файла. Они уже в частном архиве исходников. При сборке из Git добавьте их локально. Не включайте их в коммит. Не меняйте окончания строк.
+
+| Файл относительно корня | SHA-256 |
+|---|---|
+| PublicPositions32.csv | 27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA |
+| artifacts\OpeningSides32.dat | D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443 |
+
+Для восстановления P1 используйте инструкцию ниже для 0.41.6. Если нет второго файла, VerifyOpeningV2 получает его из проверенного локального пакета в ходе подготовки. [Описание исследования](docs/OpeningV2/README.md) относится к исходному эксперименту. Без обоих входов стандартный выпуск с -Package запрещён. Разработка через -Study и пробные EXE допускают отсутствие таблиц. Перечень игровых CSV общий для Roslyn и проекта SDK. Справочники встраиваются в EXE, отдельно в Windows ZIP их нет.
+
+## Короткая приёмка 0.41.8
+
+~~~powershell
+$env:TEMP=$env:TMP=$env:HOCKEY_HOME=[IO.Directory]::CreateDirectory("$PWD\artifacts\run-"+[guid]::NewGuid().ToString("N")).FullName
+$env:HOCKEY_OPENING31=$null
+.\build.ps1 -Package
+.\build.ps1 -Study Integration418
+.\artifacts\tests\Study.exe "$env:TEMP\check"
+.\artifacts\tests\Study.exe "$env:TEMP\check" diagnose
+.\artifacts\tests\Study.exe "$env:TEMP\check" window
+~~~
+
+Проверка окон требует рабочего стола. Для проверки входа соберите tools/Smoke418.cs через csc.exe с System.Windows.Forms и System.Drawing. Сначала передайте программе путь к EXE 0.41.7 и новый путь для синтетического слота. Затем передайте распакованный EXE 0.41.8 и тот же слот. Старые инструкции и числовые эталоны относятся к указанным в них версиям.
+
+## Архив инструкций 0.41.7
+
 # HockeyOffice 0.41.7 · одиночный кандидат
 
 Windows x64, PowerShell 7, .NET Framework 4.8, Roslyn из Visual Studio Build Tools с C# 7.3. Используйте отдельную рабочую копию, для Git задайте core.autocrlf=false. [Результаты](docs/GOAL-STATUS.md) · [Что изменилось в игре](README.md) · [Автономные тесты](tools/Offline417.md).

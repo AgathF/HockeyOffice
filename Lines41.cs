@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
-using System.Windows.Forms;
 
 namespace HockeyOffice
 {
@@ -89,6 +86,11 @@ namespace HockeyOffice
 
         private MatchSelection PlannedSquad41(int team, MatchSelection selected)
         {
+            if (Room==null && !CompareOnly418)
+            {
+                ArrangeGroups418(team,selected.Forwards,3);
+                ArrangeGroups418(team,selected.Defenders,2);
+            }
             if (team != Club || (ForwardLine == null && DefencePair == null)) return selected;
             var attack = CurrentAgreement(false);
             var defence = CurrentAgreement(true);
@@ -97,6 +99,33 @@ namespace HockeyOffice
             ApplyCombination(selected, defenceFirst, defenceFirst ? defence : attack);
             ApplyCombination(selected, !defenceFirst, defenceFirst ? attack : defence);
             return selected;
+        }
+
+        // Choose lanes inside each legal line. No additional invitations, no quota changes.
+        private void ArrangeGroups418(int team,Player[] players,int width)
+        {
+            for(int start=0;start+width<=players.Length;start+=width)
+            {
+                var original=players.Skip(start).Take(width).ToArray();
+                var marks=new double[width,width];
+                for(int i=0;i<width;i++)
+                {
+                    var p=original[i];
+                    var fit=new EpisodeSkills32(p.Profile31,PublicPositions32.Hand(this,p),PublicPositions32.Recorded(this,p));
+                    for(int j=0;j<width;j++)
+                    {
+                        int slot=width==3?j:j+3;
+                        string job=Assignment(HeadProfile(team),p.Position,start+j);
+                        double wall=fit.Wall(0,slot==0 || slot==3?4:slot==1?14:24);
+                        marks[i,j]=JobSkill(p,job)+5*fit.Familiarity(slot)+
+                            (slot==1?.12*(fit.Value("faceoff")-78):wall*(job=="Завершение"?-.45:.45));
+                    }
+                }
+                int[][] orders=width==2?new[]{new[]{0,1},new[]{1,0}}:
+                    new[]{new[]{0,1,2},new[]{0,2,1},new[]{1,0,2},new[]{1,2,0},new[]{2,0,1},new[]{2,1,0}};
+                var best=orders.OrderByDescending(order=>order.Select((i,j)=>marks[i,j]).Sum()).First();
+                for(int i=0;i<width;i++) players[start+i]=original[best[i]];
+            }
         }
 
         private double GroupMark(Player[] unit, int index, int size)
@@ -174,6 +203,40 @@ namespace HockeyOffice
             string why = FitCombination(selected, defence, a, out next);
             return CombinationName(defence, a.Number) + " временно изменена. " + (why ?? "Проверьте доступность игроков.");
         }
+
+        // A plan stores club-relative lanes, never pixels. Arrange numbers the
+        // small-Y lane first for BOTH teams. Only visitors attack towards -X.
+        // Leave the order used to build the roster, special units and stats intact.
+        private void OrientAgreements32(PeriodGame match)
+        {
+            if (Room!=null || CompareOnly418) return;
+            foreach(bool defence in new[]{false,true})
+            {
+                int width=defence?2:3;
+                var group=match.Squad.Where(p=>p.Side==1 && !p.Goalie && p.Defender==defence).ToArray();
+                for(int i=0;i+width<=group.Length;i+=width)
+                {
+                    group[i].Order=i+width-1;
+                    group[i+width-1].Order=i;
+                }
+            }
+        }
+
+        internal string CheckDraft32(MatchSelection selected, bool defence, int number, string[] ids)
+        {
+            Player[] unused;
+            return FitCombination(selected, defence, new LineAgreement { Number = number, Ids = ids }, out unused);
+        }
+
+        // Reuse the coach's role weights on visible bands only. Twice the midpoint
+        // keeps the half-points. Quantize the weighted sum to avoid floating ties.
+        internal int VisibleJob32(Player p, string job)
+        {
+            if (p.Team != Club) throw new ArgumentException("Нужен игрок своего клуба.");
+            int span = SkillSpan(p);
+            int[] visible = p.Attributes.Select(v => Low(v, span) + High(v, span)).ToArray();
+            return (int)Math.Round(10 * JobSkill(visible, job));
+        }
     }
 
     internal partial class Office
@@ -182,139 +245,12 @@ namespace HockeyOffice
         {
             string title = defence ? "Предложить пару" : "Предложить тройку";
             if (FocusDesk(title)) return;
-            int width = defence ? 2 : 3, limit = defence ? 3 : 4;
-            string position = defence ? "Защитник" : "Нападающий";
-            var f = new Form { Text = title, Font = Font, ClientSize = new Size(714, 438), MinimumSize = new Size(595, 455),
-                StartPosition = FormStartPosition.CenterParent, BackColor = Color.White };
-            var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = width + 5, Padding = new Padding(12), AutoScroll = true };
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 137));
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 131));
-            for (int row = 0; row < width + 5; row++)
-                body.RowStyles.Add(row == width + 3 ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.Absolute, row == 0 ? 56 : row == width + 2 ? 52 : 42));
-            Func<string, Label> label = text => new Label { Text = text, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = ink };
-            Func<string, Button> button = name => {
-                var b = new Button { Dock = DockStyle.Fill, Text = name, FlatStyle = FlatStyle.Flat, BackColor = blue, ForeColor = Color.White };
-                b.EnabledChanged += (sender, args) => b.BackColor = b.Enabled ? blue : Color.FromArgb(230, 235, 239);
-                return b;
-            };
-            var heading = label("");
-            heading.BackColor = ink; heading.ForeColor = Color.White; heading.Padding = new Padding(10, 0, 3, 0);
-            body.Controls.Add(heading, 0, 0); body.SetColumnSpan(heading, 3);
-            body.Controls.Add(label("Место в заявке"), 0, 1);
-            var target = Choice(Enumerable.Range(1, limit).Select(n => Career.CombinationName(defence, n)).ToArray());
-            target.Dock = DockStyle.Fill; target.Margin = new Padding(3, 8, 3, 3);
-            body.Controls.Add(target, 1, 1);
-            var load = button("Как у тренера"); body.Controls.Add(load, 2, 1);
-            var picks = new ComboBox[width];
-            var roles = new Label[width];
-            var profiles = new Button[width];
-            var chosen = new string[width];
-            Player[] options = new Player[0];
-            bool updating = false;
-            for (int i = 0; i < width; i++)
-            {
-                int slot = i;
-                roles[i] = label("");
-                picks[i] = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill, DropDownWidth = 460,
-                    Margin = new Padding(3, 8, 3, 3), MaxDropDownItems = 12 };
-                profiles[i] = button("Карточка");
-                profiles[i].Click += (s, e) => {
-                    var p = options.FirstOrDefault(x => x.Id == chosen[slot]);
-                    if (p != null) OpenProfile(p, f);
-                };
-                body.Controls.Add(roles[i], 0, i + 2);
-                body.Controls.Add(picks[i], 1, i + 2);
-                body.Controls.Add(profiles[i], 2, i + 2);
-            }
-            var hint = label("Выберите партнёров по ролям. Повторный выбор игрока меняет их местами. У тренера остаётся право перестроить звенья по ходу матча.");
-            hint.BackColor = Color.AliceBlue; hint.Padding = new Padding(8, 0, 4, 0);
-            body.Controls.Add(hint, 0, width + 2); body.SetColumnSpan(hint, 3);
-            var note = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Color.White, ForeColor = ink, ScrollBars = ScrollBars.Vertical };
-            body.Controls.Add(note, 0, width + 3); body.SetColumnSpan(note, 3);
-            var send = button("Предложить тренеру на 7 дней");
-            var release = button("Снять план");
-            body.Controls.Add(send, 0, width + 4); body.SetColumnSpan(send, 2);
-            body.Controls.Add(release, 2, width + 4);
-            f.Controls.Add(body);
-
-            Func<Player[]> current = () => {
-                var squad = game.ClubSelection();
-                return defence ? squad.Defenders : squad.Forwards;
-            };
-            var selected = SelectedFrom(lines);
-            Player[] starters = current();
-            int idx = selected == null || selected.Position != position ? 0 : Array.IndexOf(starters, selected);
-            var plan = game.CurrentAgreement(defence);
-            target.SelectedIndex = plan != null && plan.Accepted ? plan.Number - 1 : idx >= 0 ? idx / width : 0;
-            Action fill = () => {
-                var slice = current().Skip(target.SelectedIndex * width).Take(width).ToArray();
-                for (int i = 0; i < width; i++) chosen[i] = i < slice.Length ? slice[i].Id : null;
-            };
-            fill();
-            if (idx < 0 && plan == null) chosen[width - 1] = selected.Id;
-
-            Action refresh = () => {
-                if (updating) return;
-                updating = true;
-                try
-                {
-                    int number = target.SelectedIndex + 1;
-                    var squad = game.ClubSelection();
-                    Player[] unit = defence ? squad.Defenders : squad.Forwards;
-                    options = game.DepthChart(position, squad).Where(p => p.Team == game.Club && !p.Retired && p.ReturnDay <= game.Day).ToArray();
-                    var names = options.Select(p => {
-                        int n = Array.IndexOf(unit, p);
-                        return p.Name + "   ·   " + p.Overall + "   ·   " +
-                            (n < 0 ? "Резерв" : Career.CombinationName(defence, n / width + 1)) + (game.IsForeign(p) ? "   ·   легионер" : "");
-                    }).ToArray();
-                    heading.Text = game.HeadName(game.Club) + "   /   " + Hockey.Styles[game.Style] + "\r\nСейчас   " +
-                        string.Join(", ", unit.Skip((number - 1) * width).Take(width).Select(p => p.Name));
-                    for (int i = 0; i < width; i++)
-                    {
-                        roles[i].Text = Career.Assignment(game.HeadProfile(game.Club), position, width * (number - 1) + i);
-                        var box = picks[i];
-                        box.BeginUpdate();
-                        box.Items.Clear(); box.Items.AddRange(names);
-                        box.SelectedIndex = Array.FindIndex(options, p => p.Id == chosen[i]);
-                        profiles[i].Enabled = box.SelectedIndex >= 0;
-                        box.EndUpdate();
-                    }
-                    var active = game.CurrentAgreement(defence);
-                    bool complete = picks.All(box => box.SelectedIndex >= 0);
-                    send.Enabled = complete && active == null;
-                    release.Enabled = active != null && active.Accepted;
-                    note.Text = active != null ? game.LineStatus(defence, squad) :
-                        !complete ? "Выберите всех доступных хоккеистов. После изменения состава проверьте свободные места." :
-                        "Тренер учитывает форму, сыгранность, задачи игроков и влияние перестановки на другие звенья. Нападение и защиту можно обсуждать отдельно раз в семь дней.";
-                }
-                finally { updating = false; }
-            };
-            target.SelectedIndexChanged += (s, e) => refresh();
-            load.Click += (s, e) => { fill(); refresh(); };
-            for (int i = 0; i < width; i++)
-            {
-                int slot = i;
-                picks[i].SelectedIndexChanged += (s, e) => {
-                    int selection = picks[slot].SelectedIndex;
-                    if (updating || selection < 0 || selection >= options.Length) return;
-                    string id = options[selection].Id;
-                    int prior = Array.IndexOf(chosen, id);
-                    if (prior >= 0) chosen[prior] = chosen[slot];
-                    chosen[slot] = id;
-                    refresh();
-                };
-            }
-            send.Click += (s, e) => {
-                string result = Change(() => game.ProposeLine(defence, target.SelectedIndex + 1, chosen));
-                note.Text = result;
-            };
-            release.Click += (s, e) => {
-                string result = Change(() => game.WithdrawLine(defence));
-                fill(); refresh(); note.Text = result;
-            };
-            refresh();
-            ShowDesk(f, refresh);
+            var editor = new LineEditor32(game, defence, title, normalFont ?? Font,
+                SelectedFrom(lines), action => Change(action), (p, owner) => OpenProfile(p, owner));
+            ShowDesk(editor, () => {
+                if (editor.Career == game && editor.Club == game.Club) editor.Reload();
+                else editor.Close();
+            });
         }
     }
 }

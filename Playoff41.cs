@@ -83,6 +83,7 @@ namespace HockeyOffice
         // Never derive chances by dividing penalty minutes or goals by two.
         internal void TrackShift41(MatchPlayer[][] ice, int t, int down, PenaltyVisit[][] serving)
         {
+            UnitTime418(down);
             if (t == 0 && UnitMovement)
                 PowerHome41 = PowerAway41 = 0;
             Array.Clear(active41, 0, active41.Length);
@@ -153,6 +154,7 @@ namespace HockeyOffice
 
         internal void UnitShot41(int side, bool goal)
         {
+            UnitShot418(side,goal);
             for (int i = 0; i < 4; i++)
             {
                 var u = active41[i];

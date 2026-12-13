@@ -419,31 +419,7 @@ namespace HockeyOffice
 
 		private void ViewBrigades()
 		{
-			if (!game.CanPlay(game.Club, Hockey.DefaultOpponent(game.Club)))
-			{
-				MessageBox.Show(this, "Для заявки нужны здоровые вратарь и минимум два полевых у каждого клуба.");
-				return;
-			}
-			PeriodGame match = game.CreateMatch(game.Club, new int[2]
-			{
-				game.Style,
-				game.SystemFor(Hockey.DefaultOpponent(game.Club))
-			}, new Player[2]
-			{
-				game.ClubSelection().Keepers.FirstOrDefault(),
-				null
-			}, true, 0);
-			Form form = new Form();
-			form.Text = "Бригады клуба";
-			form.ClientSize = new Size(795, 490);
-			form.Font = Font;
-			form.StartPosition = FormStartPosition.CenterParent;
-			Form form2 = form;
-			LinkLabel linkLabel = new LinkLabel();
-			PlaceLinkedText(form2, linkLabel, 8, 8, 775, 470);
-			linkLabel.Parent.Dock = DockStyle.Fill;
-			SetLinkedText(linkLabel, BenchReport.Text(match, 0));
-			ShowDesk(form2);
+			using(var editor=new BrigadeEditor418(game,normalFont??Font,action=>Change(action))) editor.ShowDialog(this);
 		}
 
 		private void OpenPsychologist()
@@ -850,7 +826,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41.7 · " + SlotName(game);
+			Text = "Клубный офис 0.41.8 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1199,7 +1175,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41.7 · " + SlotName(game);
+					Text = "Клубный офис 0.41.8 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1524,7 +1500,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41.7";
+			Text = "Клубный офис · КХЛ 0.41.8";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -2321,7 +2297,7 @@ namespace HockeyOffice
 				return;
 			}
 			Form form = new Form();
-			form.Text = p.Name + " · Прогноз развития по прежней модели";
+			form.Text = p.Name + " · Базовые навыки и прогноз";
 			form.Font = Font;
 			form.ClientSize = new Size(744, 535);
 			form.MinimumSize = new Size(540, 390);
@@ -2405,7 +2381,7 @@ namespace HockeyOffice
 			textBox.ScrollBars = ScrollBars.Vertical;
 			textBox.Dock = DockStyle.Bottom;
 			textBox.Height = 151;
-			textBox.Text = PlayerModel.Report(p);
+			textBox.Text = (p.Team == game.Club ? game.Notes33(p) + "\r\n" : "") + PlayerModel.Report(p);
 			textBox.BackColor = Color.White;
 			TextBox value = textBox;
 			form2.Controls.Add(sortableTable2);
@@ -8527,7 +8503,7 @@ namespace HockeyOffice
 				showingPlan = false;
 			}
 			int num = game.LoadFor(game.Club);
-			trainingInfo.Text = "План на " + game.DateOf(game.Day) + " · " + Career.Loads[num] + ". Участники матча освобождены от тренировки в день игры.\r\nИнтенсивная работа ускоряет развитие и набор формы, повышает усталость и риск травмы. Восстановление возвращает свежесть. Ритм выше 67 поддерживают матчи.";
+			trainingInfo.Text = "План на " + game.DateOf(game.Day) + " · " + Career.Loads[num] + ". Участники матча освобождены от тренировки в день игры.\r\nИнтенсивные занятия повышают форму и риск травмы. При перегрузке прогресс замедляется. Восстановление снижает усталость, но не даёт тренировочного прогресса.";
 			practiceList.BeginUpdate();
 			practiceList.Items.Clear();
 			foreach (Player item in from p in game.Players

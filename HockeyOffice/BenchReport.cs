@@ -20,7 +20,8 @@ namespace HockeyOffice
 			{
 				stringBuilder.AppendLine(string.Format("Голы ББ: {0}. Удаления соперника: {1}. Время ББ: {2}. Удаления своей команды: {3}.", match.PowerGoals[side], match.Penalties[1 - side], MatchPlayer.Clock(match.PowerSeconds[side]), match.Penalties[side]));
 			}
-			for (int num2 = 0; num2 < 2; num2++)
+			if(match.Units418!=null) stringBuilder.AppendLine(match.UnitReport418(side));
+			else for (int num2 = 0; num2 < 2; num2++)
 			{
 				bool flag = num2 == 0;
 				int num3 = ((flag && match.UnitMovement && match.Systems[side] != 2) ? 1 : 2);

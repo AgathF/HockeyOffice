@@ -102,7 +102,8 @@ namespace HockeyOffice
                 .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
         }
 
-        internal static Attempt321 Try321(Random rng,MatchPlayer p,MatchPlayer k,int t,int round,bool series,int errors,bool warned)
+        internal static Attempt321 Try321(Random rng,MatchPlayer p,MatchPlayer k,int t,int round,bool series,int errors,bool warned,
+            EpisodeModel32 model=null)
         {
             int lane=rng.Next(3)-1, target=rng.Next(3)-1;
             double technique=p.Duel321>0?p.Duel321:p.AttackSkill;
@@ -112,13 +113,16 @@ namespace HockeyOffice
             double decisive=series?keeping: k.Read321>0?k.Read321:keeping;
             double chance=Math.Max(.08,Math.Min(.72,.32+.005*(technique-decisive)+.002*(p.PuckControl-k.Positioning)
                 +.0015*(p.Release-k.KeeperRating)+.004*(shotX-52)-.00002*(delay-1300)));
+            if(model!=null) chance=model.Solo(p,k,series,target,chance,technique,decisive);
             bool early=!warned && rng.NextDouble()<Rules321.Premature;
             bool outEarly=rng.NextDouble()<Rules321.EarlyKeeper;
             string result=Rules321.Outcome321(rng.NextDouble(),chance,early,outEarly,errors);
             bool anticipates=rng.NextDouble()<Math.Max(.12,Math.Min(.85,.45+.009*(decisive-75)));
             string move=lane<0?"финт влево":lane>0?"финт вправо":"прямой выход";
+            bool glove=model==null ? (target<0)==(k.Grip321!="R") : ((p.Side==0?target:-target)>0)==(k.Grip321=="L");
             string reply=outEarly?"покинул площадь рано":anticipates?(target==0?"сводит щитки":
-                (target<0)==(k.Grip321!="R")?"ловушка":"блин"):"выкат навстречу";
+                model!=null && string.IsNullOrEmpty(k.Grip321)?"закрывает угол":
+                glove?"ловушка":"блин"):"выкат навстречу";
             return new Attempt321 { ShotChance=chance,Series=series,Time=t,Side=p.Side,Shooter=p.Id,Keeper=k.Id,
                 Round=round,Move=move,Reply=reply,Result=result,Delay=delay,ShotX=shotX,Lane=lane,Target=target,
                 Goal=result=="гол"||result=="присуждён гол",Voided=result=="ранний старт"||result=="ранний выход" };
@@ -178,7 +182,7 @@ namespace HockeyOffice
             bool warned=false;
             while(true)
             {
-                var a=Try321(rng,p,k,t,round,series,errors,warned);
+                var a=Try321(rng,p,k,t,round,series,errors,warned,Experiment32?Episodes32:null);
                 Post321(a,p,k);
                 if(a.Result=="ранний старт")warned=true;
                 else if(a.Result=="ранний выход")

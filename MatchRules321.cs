@@ -226,10 +226,16 @@ namespace HockeyOffice
             return (p.FaceoffRating>0 ? .7*p.FaceoffRating+.3*core : core)+hand*2.0-.08*p.Wear-.002*p.IceSeconds;
         }
 
-        private static MatchPlayer Centre321(MatchPlayer[] line,bool top,string excluded)
+        private double DrawStrength32(MatchPlayer p,bool top)
+        {
+            double old=DrawPower321(p,top);
+            return Experiment32 ? Episodes32.DrawPower(p,PuckY,old) : old;
+        }
+
+        private MatchPlayer Centre321(MatchPlayer[] line,bool top,string excluded)
         {
             return line.OrderBy(p=>p.Id==excluded).ThenBy(p=>p.Defender)
-                .ThenByDescending(p=>DrawPower321(p,top)).First();
+                .ThenByDescending(p=>DrawStrength32(p,top)).First();
         }
 
         private void Place321(MatchPlayer[][] units,MatchPlayer[] keepers,int time)
@@ -261,7 +267,7 @@ namespace HockeyOffice
             if(!DrawPending) return;
             bool top=PuckY<14;
             var c=units.Select((u,i)=>Centre321(u,top,rules.Warning==i?rules.Calls.Last().Actor:null)).ToArray();
-            double margin=DrawPower321(c[0],top)-DrawPower321(c[1],top);
+            double margin=DrawStrength32(c[0],top)-DrawStrength32(c[1],top);
             int winner=rng.NextDouble()<1/(1+Math.Exp(-margin/21))?0:1;
             var win=c[winner];
             bool loose=rng.NextDouble()<Limit(.36-.003*Math.Abs(margin),.15,.36);
@@ -270,11 +276,14 @@ namespace HockeyOffice
             {
                 var candidates=units.SelectMany(u=>u).Where(p=>p!=c[0] && p!=c[1]).ToArray();
                 if(candidates.Length>0) receiver=Pick(rng,candidates,p=>(int)Math.Max(1,Math.Exp(
-                    ((p.Battle321==0?p.Strength:p.Battle321)-70)*.036)*Math.Max(1,p.Support)*(p.Side==winner?1.4:1)));
+                    ((p.Battle321==0?p.Strength:p.Battle321)-70)*.036)*
+                    (Experiment32?Episodes32.Support(p,PuckY,true):Math.Max(1,p.Support))*(p.Side==winner?1.4:1)));
                 receiver.Recoveries++;
             }
             else if(rng.NextDouble()<.55)
-                receiver=units[winner].Where(p=>p!=win).OrderByDescending(p=>p.Support).FirstOrDefault()??win;
+                receiver=units[winner].Where(p=>p!=win).OrderByDescending(p=>
+                    Experiment32?Episodes32.Support(p,PuckY,false):p.Support).FirstOrDefault()??win;
+            Episodes32?.DrawResult(win,receiver);
             c[0].DrawsTried++;
             c[1].DrawsTried++;
             win.DrawsWon++;
@@ -325,6 +334,8 @@ namespace HockeyOffice
             bool draw=DrawPending;
             if(Running321 && !draw) Regroup321(units,previous,actor,start);
             int side=SpatialPossession(rng,units,box);
+            if(passResult!=0 && passFrom!=null)
+                Episodes32?.PassResult(passFrom.Side,fromX,fromY,aimX,aimY,passResult,bankWall!=0);
             if(Running321 && !draw)
             {
                 if(rules.Pending!=null && Owner==rules.Pending.Side)

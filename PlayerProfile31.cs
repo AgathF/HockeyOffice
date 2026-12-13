@@ -182,6 +182,7 @@ namespace HockeyOffice
             if(OpeningHash31!=null && OpeningHash31!=Dated31 && OpeningHash31!=Archive31 && !TrialV2)
                 throw new InvalidDataException("Неизвестный срез позиций.");
             if(ProfileSchema31!=1) throw new InvalidDataException("Эта версия профилей не поддерживается. Нужна соответствующая сборка игры.");
+            if(Special418!=null && !Valid418(Special418.Groups)) throw new InvalidDataException("Повреждены составы спецбригад.");
             ReportProfiles31(false);
             var ids=new HashSet<string>(StringComparer.Ordinal);
             foreach(var p in Everyone31())
@@ -189,6 +190,8 @@ namespace HockeyOffice
                 if(p==null || string.IsNullOrEmpty(p.Id) || !ids.Add(p.Id) || (p.Id==Skills31.Hold)!=(p.Profile31==null))
                     throw new InvalidDataException("Повтор ID, отсутствует профиль или нарушен HOLD для "+p?.Id);
                 if(p.Profile31!=null) p.Profile31.Check(p,Day);
+                p.Progress33?.Check(Day);
+                if(p.Intensity418< -1 || p.Intensity418>3) throw new InvalidDataException("Неверная интенсивность занятий.");
                 string source=p.Profile31?.PositionSource;
                 if(source!=null && source.StartsWith("G31-start-v2/",StringComparison.Ordinal) &&
                     (!TrialV2 || source!=(OpeningHash31==StrictV2?"G31-start-v2/strict":"G31-start-v2/archive")))
