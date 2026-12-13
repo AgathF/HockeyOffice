@@ -1,0 +1,53 @@
+{
+  "package": "G31-start-v2",
+  "schema": 2,
+  "model": "G31.1",
+  "base": "03234b108314305f33939426e162543550b3952f",
+  "game": "527a3e11ab5c6cac89521134e228dcde43b79f09",
+  "P1": "d8cad478f9bbdae72a86abb18d12224f955247ab",
+  "cutoff": "2026-08-01T00:00:00+03:00",
+  "checked_on": "2026-12-13",
+  "sqlite": "3.53.1",
+  "input_manifest": "5067374e76eff2295e9fc72fd8aa447b1154033cb130209b0c8e530fc40035de",
+  "v1_zip": "747a3c2eaaaf5604befd33952d699372c45cb1a360f91b76a615ce2668df4f7e",
+  "p1_reference": "27cc6fc799fd2846ee1e6963abf0dd12926c8fb2c4ae27de7e483730d0e233ba",
+  "strict": {
+    "positions": 2474,
+    "role_ids": 589,
+    "shoots": 233,
+    "catches": 45,
+    "skill_values": 8467,
+    "skill_ids": 1668,
+    "new_fields": 33,
+    "holds": 12
+  },
+  "archive": {
+    "positions": 2474,
+    "role_ids": 1217,
+    "shoots": 1613,
+    "catches": 52,
+    "skill_values": 9043,
+    "skill_ids": 1862,
+    "new_fields": 61,
+    "holds": 12
+  },
+  "KHL": {
+    "total": 554,
+    "p1_rated": 390,
+    "goalie_class": 12,
+    "staff_before": 152,
+    "strict_before": 245,
+    "strict_after": 277,
+    "archive_after": 439,
+    "staff_after": 103
+  },
+  "side_decisions": {
+    "deferred": 13,
+    "ordinary": 10,
+    "class_hold": 1,
+    "pair_hold": 8,
+    "conflict": 2
+  },
+  "raw_missing": 2,
+  "examined": 2496
+}
