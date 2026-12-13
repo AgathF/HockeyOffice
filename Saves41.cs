@@ -14,6 +14,7 @@ namespace HockeyOffice
         private const int MatchesTag = 0x31344D48; // HM41
         // New marker prevents old readers silently discarding historical results.
         private const int CompactTag = 0x32344D48; // HM42
+        private const int RollingTag = 0x33344D48; // HM43
         private const string ResultsName = "results.bin";
         private const int SheetTag = 0x31345348;   // HS41
         private const int SheetHeader = 12;
@@ -68,7 +69,7 @@ namespace HockeyOffice
                 if (Packed(stream))
                 {
                     if (!String.Equals(path, career.BackupBeforeCompact, StringComparison.OrdinalIgnoreCase)) return null;
-                    backup = path + ".pre-0412.bak";
+                    backup = path + ".pre-0413.bak";
                 }
             }
             if (!File.Exists(backup)) return backup;
@@ -276,25 +277,46 @@ namespace HockeyOffice
             using (var data = zip.Add(ResultsName, false))
             using (var w = new BinaryWriter(data))
             {
-                w.Write(CompactTag); w.Write(crc); w.Write(c.ClosedYears.Count);
+                w.Write(RollingTag); w.Write(crc); w.Write(c.ClosedYears.Count);
                 foreach (var y in c.ClosedYears)
                 {
                     w.Write(y.Year); w.Write(y.Payload.Length);
                     w.Write(IndexCrcG1(crc, y.Payload)); w.Write(y.Payload);
                 }
+                w.Write(c.SeasonYear);
+                w.Write(c.CurrentBlocks.Count);
+                foreach (var block in c.CurrentBlocks) WriteBlock(w, block, ref crc);
+                WriteBlock(w, c.CurrentImpact.Pack(), ref crc);
             }
         }
 
-        private static void ReadResults(Career c, ZipArchive zip)
+        // Chain checksums so transposing or dropping a block is detected.
+        private static void WriteBlock(BinaryWriter w, byte[] block, ref uint crc)
+        {
+            crc = IndexCrcG1(crc, block);
+            w.Write(block.Length); w.Write(crc); w.Write(block);
+        }
+
+        private static byte[] ReadBlock(BinaryReader input, ref uint crc)
+        {
+            int length = input.ReadInt32();
+            uint check = input.ReadUInt32();
+            if (length < 1 || length > MaxSheetSize) throw new InvalidDataException(Broken);
+            var data = input.ReadBytes(length);
+            if (data.Length != length || (crc = IndexCrcG1(crc, data)) != check) throw new InvalidDataException(Broken);
+            return data;
+        }
+
+        private static void ReadResults(Career c, ZipArchive zip, int marker)
         {
             var entry = Part(zip, ResultsName);
-            uint crc = SheetsCrcG1(c, CompactTag);
+            uint crc = SheetsCrcG1(c, marker);
             using (var input = new BinaryReader(entry.Open()))
             {
-                if (input.ReadInt32() != CompactTag || input.ReadUInt32() != crc)
+                if (input.ReadInt32() != marker || input.ReadUInt32() != crc)
                     throw new InvalidDataException(Broken);
                 int n = input.ReadInt32(), last = 2025;
-                if (n < 1 || n > c.SeasonYear - 2026 || n > 4096) throw new InvalidDataException(Broken);
+                if (n < (marker == RollingTag ? 0 : 1) || n > c.SeasonYear - 2026 || n > 4096) throw new InvalidDataException(Broken);
                 for (int i = 0; i < n; ++i)
                 {
                     int year = input.ReadInt32(), size = input.ReadInt32();
@@ -306,12 +328,35 @@ namespace HockeyOffice
                     c.ClosedYears.Add(CompactYear.Decode(year, bytes));
                     last = year;
                 }
+                if (marker == RollingTag)
+                {
+                    if (input.ReadInt32() != c.SeasonYear) throw new InvalidDataException(Broken);
+                    int blocks = input.ReadInt32(), regular = 0;
+                    if ((uint)blocks > 32768 / Career.BlockLength) throw new InvalidDataException(Broken);
+                    c.ImportedCurrent = new System.Collections.Generic.List<PeriodGame>();
+                    for (int i = 0; i < blocks; ++i)
+                    {
+                        var bytes = ReadBlock(input, ref crc);
+                        var games = CompactYear.Decode(c.SeasonYear, bytes, true).Matches;
+                        if (games.Length > Career.BlockLength || (i+1 < blocks && games.Length != Career.BlockLength))
+                            throw new InvalidDataException(Broken);
+                        foreach (var m in games)
+                        {
+                            if (m.Day > c.Day) throw new InvalidDataException(Broken);
+                            if (m.Stage == 1) regular++;
+                        }
+                        c.CurrentBlocks.Add(bytes);
+                        c.ImportedCurrent.AddRange(games);
+                    }
+                    c.CurrentImpact = CoachImpact.Accumulator.Unpack(ReadBlock(input, ref crc), regular);
+                }
                 if (input.BaseStream.ReadByte() != -1) throw new InvalidDataException(Broken);
             }
         }
 
         private static void Write41(Career c, Stream file)
         {
+            c.PrepareResults();
             using (var zip = new SlotWriter(file, c))
             {
                 using (var data = zip.Add(PreviewName, false))
@@ -329,7 +374,7 @@ namespace HockeyOffice
                 // Each signed game is already compressed. Copying it as bytes avoids
                 // expanding it to base64 and compressing it again on every autosave.
                 uint sheetsCrc;
-                int marker = c.ClosedYears.Count == 0 ? MatchesTag : CompactTag;
+                int marker = RollingTag;
                 using (var data = zip.Add(MatchesName, false))
                 using (var output = new BinaryWriter(data))
                 {
@@ -345,7 +390,7 @@ namespace HockeyOffice
                     var part = data as SlotWriter.PartStream;
                     sheetsCrc = part == null ? SheetsCrcG1(c, marker) : part.Checksum;
                 }
-                if (marker == CompactTag) WriteResults(c, zip, sheetsCrc);
+                WriteResults(c, zip, sheetsCrc);
             }
         }
 
@@ -366,7 +411,7 @@ namespace HockeyOffice
                 using (var input = new BinaryReader(data))
                 {
                     marker = input.ReadInt32();
-                    if (marker != MatchesTag && marker != CompactTag) throw new InvalidDataException(Broken);
+                    if (marker != MatchesTag && marker != CompactTag && marker != RollingTag) throw new InvalidDataException(Broken);
                     if (marker == MatchesTag && zip.GetEntry(ResultsName) != null)
                         throw new InvalidDataException(Broken);
                     int count = input.ReadInt32();
@@ -383,7 +428,7 @@ namespace HockeyOffice
                     }
                     if (left != 0 || data.ReadByte() != -1) throw new InvalidDataException(Broken);
                 }
-                if (marker == CompactTag) ReadResults(c, zip);
+                if (marker == CompactTag || marker == RollingTag) ReadResults(c, zip, marker);
                 else ReadIndexG1(c, zip);
                 return c;
             }

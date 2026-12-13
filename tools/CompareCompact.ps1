@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Before,[Parameter(Mandatory)][string]$After,[switch]$CheckTiming)
+param([Parameter(Mandatory)][string]$Before,[Parameter(Mandatory)][string]$After,[switch]$CheckTiming,[switch]$From0412)
 $ErrorActionPreference='Stop'
 function Read-CareerRows([string]$Dir,[string]$Table) {
     Import-Csv -Encoding UTF8 -LiteralPath "$Dir/$Table.csv" -Delimiter ';'
@@ -37,7 +37,8 @@ for ($i=0; $i -lt $afterSeasons.Count; ++$i) {
     $total += [int]$a.REGFixtures+[int]$a.POFixtures
     if($total -ne $a.ArchiveCount -or $total -ne $new.Matches -or $a.SaveBytes -ne $new.Bytes -or
        $new.Year -ne $a.Year -or !$new.CareerSHA256 -or [long]$new.Frames -le 0 -or
-       [long]$new.Frames -ge [long]$old.Frames -or [long]$new.Bytes -ge [long]$old.Bytes){throw "Mismatch $($a.Year)"}
+       (!$From0412 -and ([long]$new.Frames -ge [long]$old.Frames -or [long]$new.Bytes -ge [long]$old.Bytes)) -or
+       ($From0412 -and ($new.Frames -ne $old.Frames -or [long]$new.Bytes -gt [long]$old.Bytes+1024))){throw "Mismatch $($a.Year)"}
     foreach($field in 'REGForfeit','POForfeit','OverCapClubDays','DuplicatePlayerIDs','BalanceMismatch'){
         if ($a.$field -ne '0'){throw "$field nonzero"}
     }
@@ -48,7 +49,7 @@ for ($i=0; $i -lt $afterSeasons.Count; ++$i) {
         try {
             $r=[IO.BinaryReader]::new($zip.GetEntry('sheets.bin').Open())
             try {
-                if($r.ReadUInt32() -ne 0x32344D48){throw "wrong slot format $slot"}
+                if($r.ReadUInt32() -ne 0x33344D48){throw "wrong slot format $slot"}
                 $signed=$r.ReadInt32()
                 if($signed -gt 110 -or $signed -lt 5){throw "wrong rolling window $signed"}
             } finally { $r.Dispose() }

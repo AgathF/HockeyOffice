@@ -22,7 +22,7 @@ internal static class CompactChecks
 
     static void VerifySelection(Career c)
     {
-        var before = c.Games.Where(m => m.Day < Career.August(c.SeasonYear)).ToArray();
+        var before = c.Games.Where(m => m.Period == 3 || m.Forfeit).ToArray();
         var wanted = new HashSet<PeriodGame>();
         foreach (var t in Hockey.Teams)
             wanted.UnionWith(before.Reverse().Where(m => m.Home == t || m.Visitors == t).Take(5));
@@ -36,10 +36,10 @@ internal static class CompactChecks
                 Check(m.History != null, "lost statistics");
             }
         }
-        Check(!c.Games.Any(g => g.Day >= Career.August(c.SeasonYear) && g.SummaryOnly), "active game trimmed");
+        Check(!c.Games.Any(g => g.Period != 3 && !g.Forfeit && g.SummaryOnly), "unfinished game trimmed");
         var sheets = c.Games.Where(m => m.Stage != 0 && !m.SummaryOnly).Select(m => m.ArchivedSheet);
         Check(sheets.SequenceEqual(c.OfficialSheets), "orphan or missing sheet");
-        Console.WriteLine("OK {0} season {1} historical {2} retained {3} summaries {4} current",
+        Console.WriteLine("OK {0} season {1} completed {2} retained {3} summaries {4} live",
             c.SeasonYear, before.Length, wanted.Count, before.Length-wanted.Count, c.Games.Count-before.Length);
     }
 
@@ -106,6 +106,7 @@ internal static class CompactChecks
             c.OfficialSheets.Add(m.ArchivedSheet);
         }
         c.Games.Add(m);
+        c.TrackCompleted();
     }
 
     static void Synthetic(string dir)
@@ -135,7 +136,7 @@ internal static class CompactChecks
     static void Migrate(string input, string dir)
     {
         var path = Path.Combine(dir, "legacy.xml");
-        string backup = path + ".pre-0412.bak";
+        string backup = path + ".pre-0413.bak";
         File.Copy(input, path);
         var original=Hash(path);
         var timer=Stopwatch.StartNew();
@@ -151,7 +152,7 @@ internal static class CompactChecks
         Saves.Write(loaded,path);
         Check(Hash(backup)==original && Directory.GetFiles(dir,"*.bak*").Length==1,"backup replaced or duplicated");
         Roundtrip(loaded,dir);
-        Console.WriteLine("PASS original untouched, single byte-identical .pre-0412.bak on in-place conversion");
+        Console.WriteLine("PASS original untouched, single byte-identical .pre-0413.bak on in-place conversion");
     }
 
     public static void Main(string[] args)

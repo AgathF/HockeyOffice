@@ -849,7 +849,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41.2 · " + SlotName(game);
+			Text = "Клубный офис 0.41.3 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1197,7 +1197,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41.2 · " + SlotName(game);
+					Text = "Клубный офис 0.41.3 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1522,7 +1522,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41.2";
+			Text = "Клубный офис · КХЛ 0.41.3";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -8018,9 +8018,10 @@ namespace HockeyOffice
 		private void ShowMatchResult(PeriodGame m)
 		{
 			if (m == null) return;
-			if (m.SummaryOnly)
+			var available = CurrentSummary(m);
+			if (available != null)
 			{
-				ShowMatchSummary(m);
+				ShowMatchSummary(available);
 				return;
 			}
 			Form form = new Form
@@ -8166,7 +8167,24 @@ namespace HockeyOffice
 				Text = "Разница xG с другими тренерами в сходных сменах: сила пятёрок, зона, большинство, счёт и домашний лёд. Малые выборки приближены к нулю. Общий эффект тренера и команды."
 			});
 			ListView schedule = func(tabPage, new string[7] { "Дата", "Хозяева", "Гости", "Счёт", "Стадия", "Результат", "Архив" });
-			schedule.Columns[5].Width = 112;
+			// Make replay availability visible directly next to the score even
+            // when the user has narrowed the calendar or enlarged the font.
+            schedule.Columns[6].DisplayIndex = 4;
+            Action fitCalendar = () =>
+            {
+                bool narrow = schedule.ClientSize.Width < 920;
+                var widths = narrow ? new[] { 86, 144, 144, 62, 153, 85, 78 }
+                                    : new[] { 92, 165, 165, 70, 160, 112, 94 };
+                double scale = Math.Max(1, schedule.Font.Height / 18.0);
+                for (int i = 0; i < widths.Length; i++)
+                {
+                    int width = (int)Math.Ceiling(widths[i] * scale);
+                    if (schedule.Columns[i].Width != width) schedule.Columns[i].Width = width;
+                }
+            };
+            schedule.SizeChanged += delegate { fitCalendar(); };
+            schedule.FontChanged += delegate { fitCalendar(); };
+            fitCalendar();
 			HockeyMonth month = new HockeyMonth(game)
 			{
 				Visible = false,
@@ -8361,8 +8379,7 @@ namespace HockeyOffice
 				toggle.Text = (game.MonthCalendar ? "Списком" : "По месяцам");
 				bool pastSeason = shownYear < game.SeasonYear;
 				selectSummary(null);
-				summaryButton.Visible = pastSeason;
-				schedule.Columns[6].Width = pastSeason ? 105 : 0;
+				summaryButton.Visible = true;
 				picker.Visible = skip.Visible = !pastSeason;
 				calendarTip.Text = !pastSeason ? "Симуляция остановится до матчей выбранного дня."
 					: game.MonthCalendar ? "Дважды щёлкните по дате, чтобы посмотреть матчи дня."
@@ -8386,7 +8403,7 @@ namespace HockeyOffice
 						text,
 						Career.StageName(item4[3]),
 						"",
-						!pastSeason || value == null ? "" : value.SummaryOnly ? "Итоги" : value.FrameCount > 0 ? "Повтор" : "Протокол"
+						value == null ? "" : value.SummaryOnly ? "Итоги" : value.FrameCount > 0 ? "Повтор" : "Протокол"
 					})
 					{
 						Tag = value,
@@ -8445,7 +8462,7 @@ namespace HockeyOffice
 			};
 			month.PickDay = delegate(int d)
 			{
-				if (shownYear < game.SeasonYear)
+				if (shownYear < game.SeasonYear || d <= game.Day)
 				{
 					int team = clubFilter.SelectedIndex - 1;
 					var results = game.MatchesOn(d).Where(m => m.Stage > 0 &&
@@ -8453,6 +8470,7 @@ namespace HockeyOffice
 					selectSummary(results.Length == 1 ? results[0] : null);
 					return;
 				}
+				selectSummary(null);
 				if (picker.Enabled && d > game.Day)
 				{
 					picker.Value = Fixture.Start.AddDays(d);

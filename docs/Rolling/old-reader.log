@@ -1,0 +1,5 @@
+System.IO.InvalidDataException: Повреждён архив матчей в сохранении.
+   в HockeyOffice.Saves.Read41(Stream file)
+   в HockeyOffice.Saves.Read(String path)
+   в VerifyCompact.Rolling(String[] args)
+   в VerifyCompact.Main(String[] args)

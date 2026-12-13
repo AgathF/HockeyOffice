@@ -1,0 +1,49 @@
+before day=70 official=149 newHS41=0 retained=59
+Reload day 70, verified 59 complete sheets, frames and events. XML last-digit differences 2 <MatchPlayer
+after day=70 official=149 newHS41=0 retained=59
+before day=150 official=436 newHS41=0 retained=60
+Reload day 150, verified 60 complete sheets, frames and events. XML last-digit differences 3 <Strength <Wear <MatchPlayer
+after day=150 official=436 newHS41=0 retained=60
+before day=231 official=748 newHS41=0 retained=60
+Reload day 231, verified 60 complete sheets, frames and events. XML last-digit differences 2 <Strength <DefenceSkill
+after day=231 official=748 newHS41=0 retained=60
+before day=275 official=820 newHS41=0 retained=95
+Reload day 275, verified 95 complete sheets, frames and events. XML last-digit differences 6 <AttackSkill <PuckControl <Strength <MatchPlayer <Skating
+after day=275 official=820 newHS41=0 retained=95
+before day=364 official=825 newHS41=0 retained=99
+Reload day 364, verified 99 complete sheets, frames and events. XML last-digit differences 2 <DefenceSkill
+after day=364 official=825 newHS41=0 retained=99
+before day=365 official=825 newHS41=0 retained=99
+Reload day 365, verified 99 complete sheets, frames and events. XML last-digit differences 0 
+after day=365 official=825 newHS41=0 retained=99
+before day=407 official=862 newHS41=0 retained=69
+Reload day 407, verified 69 complete sheets, frames and events. XML last-digit differences 1 <Release
+after day=407 official=862 newHS41=0 retained=69
+before day=515 official=1261 newHS41=0 retained=60
+Reload day 515, verified 60 complete sheets, frames and events. XML last-digit differences 3 <KeeperRating <Skating <MatchPlayer
+after day=515 official=1261 newHS41=0 retained=60
+before day=70 official=149 newHS41=0 retained=59
+Reload day 70, verified 59 complete sheets, frames and events. XML last-digit differences 2 <MatchPlayer
+after day=70 official=149 newHS41=0 retained=59
+before day=150 official=436 newHS41=0 retained=60
+Reload day 150, verified 60 complete sheets, frames and events. XML last-digit differences 3 <Strength <Wear <MatchPlayer
+after day=150 official=436 newHS41=0 retained=60
+before day=231 official=748 newHS41=0 retained=60
+Reload day 231, verified 60 complete sheets, frames and events. XML last-digit differences 2 <Strength <DefenceSkill
+after day=231 official=748 newHS41=0 retained=60
+before day=275 official=820 newHS41=0 retained=95
+Reload day 275, verified 95 complete sheets, frames and events. XML last-digit differences 6 <AttackSkill <PuckControl <Strength <MatchPlayer <Skating
+after day=275 official=820 newHS41=0 retained=95
+before day=364 official=825 newHS41=0 retained=99
+Reload day 364, verified 99 complete sheets, frames and events. XML last-digit differences 2 <DefenceSkill
+after day=364 official=825 newHS41=0 retained=99
+before day=365 official=825 newHS41=0 retained=99
+Reload day 365, verified 99 complete sheets, frames and events. XML last-digit differences 0 
+after day=365 official=825 newHS41=0 retained=99
+before day=407 official=862 newHS41=0 retained=69
+Reload day 407, verified 69 complete sheets, frames and events. XML last-digit differences 1 <Release
+after day=407 official=862 newHS41=0 retained=69
+before day=515 official=1261 newHS41=0 retained=60
+Reload day 515, verified 60 complete sheets, frames and events. XML last-digit differences 3 <KeeperRating <Skating <MatchPlayer
+after day=515 official=1261 newHS41=0 retained=60
+PASS 0.41.2 vs 0.41.3 442 hashes. Reload: 210 exact XML/statistical hashes, 7 identical baseline floating-point roundtrip differences. Full retained file bytes, frames and events matched.

@@ -7,7 +7,7 @@ namespace HockeyOffice
 {
     internal partial class Office
     {
-        private const string SummaryNotice = "При смене сезона остаются повторы пяти последних матчей каждого клуба.";
+        private const string SummaryNotice = "Повторы доступны для пяти последних матчей каждого клуба. Счёт и статистика сохраняются.";
         private readonly ComboBox newsResults = new ComboBox {
             Name = "NewsMatchPicker", AccessibleName = "Матчи выбранного дня",
             DropDownStyle = ComboBoxStyle.DropDownList, Visible = false
@@ -40,12 +40,11 @@ namespace HockeyOffice
             finally { newsResults.EndUpdate(); }
         }
 
-        // Season rollover replaces the full match object in the calendar.
+        // Each new result may replace a full match object in the calendar.
         // A report or rink opened before that change still holds the old object.
         private PeriodGame CurrentSummary(PeriodGame m)
         {
             if (m.SummaryOnly) return m;
-            if (m.Day >= Career.August(game.SeasonYear)) return null;
             return game.MatchesOn(m.Day).FirstOrDefault(g => g.SummaryOnly && g.Stage == m.Stage &&
                 g.Home == m.Home && g.Away == m.Away && g.Seed == m.Seed);
         }

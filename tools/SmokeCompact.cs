@@ -315,7 +315,7 @@ internal static class SmokeCompact
         }
     }
 
-    static void League(Form office, bool past)
+    static void League(Form office, bool past, string suffix = "")
     {
         var clock = Start(past ? "past standings and calendar" : "current calendar");
         using (var form = Child(() => Call(office, "OpenLeague")))
@@ -356,8 +356,30 @@ internal static class SmokeCompact
             {
                 var current = grid.Items.Cast<ListViewItem>().FirstOrDefault(r => r.Tag != null && !Summary(r.Tag) && Number(r.Tag, "FrameCount") > 20);
                 Check(current != null, "provide a current-season save with a completed KHL match");
+                var older = grid.Items.Cast<ListViewItem>().First(r => r.Tag != null && Summary(r.Tag));
+                Check(older.SubItems[6].Text=="Итоги" && current.SubItems[6].Text=="Повтор","archive column");
                 Finish(clock);
-                OpenMatch(grid, current, false, "live");
+                foreach(var size in new[]{ new Size(800,650),new Size(1120,800) })
+                {
+                    form.Size = size;
+                    Application.DoEvents();
+                    Check(grid.Columns[6].DisplayIndex==4 && grid.Columns[6].Width>0,"archive not next to score");
+                    Capture(form,"live-calendar-"+size.Width+suffix);
+                    OpenMatch(grid,older,true,"live-summary-"+size.Width+suffix);
+                }
+                OpenMatch(grid, current, false, "live"+suffix);
+                tabs.SelectedIndex=4;
+                Application.DoEvents();
+                var coaches=Controls(tabs.SelectedTab).OfType<ListView>().Single();
+                Check(coaches.Items.Count >= 22 && coaches.Items.Cast<ListViewItem>().All(r=>r.SubItems.Count==3 &&
+                    r.SubItems[2].Text.Length>=4),"coach values missing");
+                var expected=(string[][])Get(Get(Get(office,"game"),"CurrentImpact"),"Rows");
+                Check(expected.Length==coaches.Items.Count,"coach count");
+                for(int i=0;i<expected.Length;i++)
+                for(int j=0;j<3;j++)
+                    Check(coaches.Items[i].SubItems[j].Text.Replace(',','.')==expected[i][j],"coach data");
+                Capture(form,"live-coaches"+suffix);
+                Console.WriteLine("OK current coach ratings: "+coaches.Items.Count);
             }
             form.Close();
         }
@@ -386,7 +408,11 @@ internal static class SmokeCompact
         }
         using (var live = Open("live"))
         {
+            var zoom=(ComboBox)Get(live,"zoom");
+            zoom.SelectedIndex=1;
             League(live, false);
+            zoom.SelectedIndex=2;
+            League(live, false, "-125");
             live.Close();
         }
     }

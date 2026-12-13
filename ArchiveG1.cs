@@ -18,7 +18,9 @@ namespace HockeyOffice
             if (ClosedCalendarG1 == null || index >= ClosedCalendarG1.Length)
             {
                 var old = ReadOfficial(sheet);
-                if (old.Day < August(SeasonYear)) old.ParkDetailsG1();
+                // HM42 / HM43 have already selected the replays that stay resident.
+                // Only legacy full archives need eviction during import.
+                if (ImportedCurrent == null && ClosedYears.Count == 0 && old.Day < August(SeasonYear)) old.ParkDetailsG1();
                 return old;
             }
 
@@ -67,7 +69,7 @@ namespace HockeyOffice
         {
             internal string Id, Name;
             internal bool Goalie, Defender, Spare;
-            internal int Pp, Sh;
+            internal int Pp, Sh, Takeaways, Recoveries, EvenSeconds, EvenGoalsAgainst;
             internal int Side, Goals, Assists, Shots, Minutes, Against, Saves, Ice, Power, Kill, Checks;
             internal bool WinningShootout;
 
@@ -75,7 +77,8 @@ namespace HockeyOffice
             {
                 return new MatchPlayer {
                     Id = Id, Name = Name, Side = Side, Played = !Spare, Goalie = Goalie, Defender = Defender,
-                    PPG41 = Pp, SHG41 = Sh, Goals = Goals, Assists = Assists,
+                    Takeaways = Takeaways, Recoveries = Recoveries, EvenSeconds = EvenSeconds,
+                    EvenGoalsAgainst = EvenGoalsAgainst, PPG41 = Pp, SHG41 = Sh, Goals = Goals, Assists = Assists,
                     Shots = Shots, Minutes = Minutes, Against = Against, Saves = Saves,
                     IceSeconds = Ice, PowerSeconds = Power, KillSeconds = Kill,
                     WinningShootout = WinningShootout, BodyChecks = Checks

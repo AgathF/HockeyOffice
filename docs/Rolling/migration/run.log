@@ -1,0 +1,13 @@
+before day=515 official=1261 newHS41=0 retained=60
+Reload day 515, verified 60 complete sheets, frames and events. XML last-digit differences 0 
+after day=515 official=1261 newHS41=0 retained=60
+before day=557 official=1412 newHS41=0 retained=57
+Reload day 557, verified 57 complete sheets, frames and events. XML last-digit differences 3 <LaneReading <Skating
+after day=557 official=1412 newHS41=0 retained=57
+before day=515 official=1261 newHS41=0 retained=60
+Reload day 515, verified 60 complete sheets, frames and events. XML last-digit differences 0 
+after day=515 official=1261 newHS41=0 retained=60
+before day=557 official=1412 newHS41=0 retained=57
+Reload day 557, verified 57 complete sheets, frames and events. XML last-digit differences 3 <LaneReading <Skating
+after day=557 official=1412 newHS41=0 retained=57
+PASS 0.41.2 vs 0.41.3 138 hashes. Reload: 67 exact XML/statistical hashes, 1 identical baseline floating-point roundtrip differences. Full retained file bytes, frames and events matched.

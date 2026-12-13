@@ -4,7 +4,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace HockeyOffice
 {
@@ -12,6 +11,7 @@ namespace HockeyOffice
     {
         internal bool SummaryOnly { get; set; }
         internal string[][] SavedCoachRows;
+        internal CoachImpact.Accumulator LiveImpact;
 
         // Only the statistical columns are available in past result rows. Keep
         // their original indices for pair/trio statistics, not full player objects.
@@ -29,8 +29,6 @@ namespace HockeyOffice
         internal List<CompactYear> ClosedYears = new List<CompactYear>();
         internal string BackupBeforeCompact;
 
-        // Season boundaries, not today's fixture count, control retention.
-        // Count each game for BOTH teams even when it was already kept for one.
         private static bool[] LastGames(IList<PeriodGame> games)
         {
             var left = Enumerable.Repeat(ReplayDepth, Hockey.Teams.Count()).ToArray();
@@ -47,89 +45,9 @@ namespace HockeyOffice
             return keep;
         }
 
-        // Old XML, HM41 and HCI2 slots are converted in memory only. Existing
-        // compact slots reattach the small retained set to their exact results.
-        private void RestoreSeasons()
-        {
-            if (ClosedYears.Count == 0) { CompactSeasons(); return; }
-            int first = August(SeasonYear);
-            var results = ClosedYears.SelectMany(y => y.Matches).ToList();
-            var keep = LastGames(results);
-            var signed = new Queue<PeriodGame>(Games.Where(m => !m.SummaryOnly && m.Day < first && m.Stage != 0));
-            var friendly = new Queue<PeriodGame>(Games.Where(m => !m.SummaryOnly && m.Day < first && m.Stage == 0));
-            for (int i = 0; i < results.Count; ++i)
-            {
-                if (!keep[i]) continue;
-                var m = results[i];
-                var queue = m.Stage == 0 ? friendly : signed;
-                if (queue.Count == 0) throw new InvalidDataException("В сохранении отсутствует выбранный повтор.");
-                var g = queue.Dequeue();
-                if (g.Day != m.Day || g.Stage != m.Stage || g.Home != m.Home || g.Away != m.Away ||
-                    g.Seed != m.Seed || g.Forfeit != m.Forfeit || !g.Score.SequenceEqual(m.Score))
-                    throw new InvalidDataException("Повтор не соответствует результату матча.");
-                g.SavedCoachRows = m.SavedCoachRows;
-                results[i] = g;
-            }
-            if (signed.Count != 0 || friendly.Count != 0)
-                throw new InvalidDataException("Лишний повтор в архиве.");
-            results.AddRange(Games.Where(m => m.Day >= first));
-            Games = results;
-            indexedCalendar = null;
-        }
-
-        internal void CompactSeasons()
-        {
-            int from = ClosedYears.Count == 0 ? 2026 : ClosedYears.Last().Year + 1;
-            if (from >= SeasonYear) return;
-            var batches = new List<Tuple<int, PeriodGame[]>>();
-            for (int year = from; year < SeasonYear; year++)
-            {
-                var games = SeasonMatches(year).ToArray();
-                if (games.Length > 0) batches.Add(Tuple.Create(year, games));
-            }
-            if (batches.Count == 0) return;
-            var prepared = new CompactYear[batches.Count];
-            // Only a one-time migration can have more than one batch. Never
-            // recompress previously finished seasons when advancing a day.
-            Action<int> convert = i => {
-                var b = batches[i];
-                prepared[i] = CompactYear.Create(b.Item1, b.Item2);
-            };
-            if (batches.Count == 1) convert(0);
-            else Parallel.For(0, batches.Count, new ParallelOptions { MaxDegreeOfParallelism = 3 }, convert);
-            var results = ClosedYears.Concat(prepared).SelectMany(y => y.Matches).ToList();
-            int cutoff = August(SeasonYear);
-            if (results.Count != Games.Count(g => g.Day < cutoff))
-                throw new InvalidDataException("Расхождение итогов сезона и календаря.");
-            var keep = LastGames(results);
-            for (int i = 0; i < results.Count; ++i)
-            {
-                var g = Games[i];
-                var m = results[i];
-                if (m.Day != g.Day || m.Home != g.Home || m.Away != g.Away || m.Stage != g.Stage || m.Seed != g.Seed)
-                    throw new InvalidDataException("Порядок матчей в архиве изменился.");
-                if (!keep[i]) continue;
-                if (g.SummaryOnly) throw new InvalidDataException("Потерян последний матч клуба.");
-                g.SavedCoachRows = m.SavedCoachRows;
-                // The old optional index may have parked the roster. Keep the
-                // actual sheet fully accessible for recent-form calculations.
-                if (g.DetailsParkedG1) { int unused = g.Squad.Count; }
-                results[i] = g;
-            }
-            results.AddRange(Games.Where(g => g.Day >= cutoff));
-            var active = results.Where(g => !g.SummaryOnly && g.Stage != 0).Select(g => g.ArchivedSheet).ToList();
-            if (active.Any(s => !Saves.IsSheet41(s))) throw new InvalidDataException("Повреждён протокол лиги.");
-            ClosedYears.AddRange(prepared);
-            OfficialSheets = active;
-            Games = results;
-            indexedCalendar = null;
-            ClosedCalendarG1 = null;
-            IndexSheetsG1 = null;
-            IndexDataG1 = null;
-        }
     }
 
-    // One immutable, independently compressed table per year. No event text,
+    // One table per closed year or per block of active results. No event text,
     // positional frames, shot locations, snapshots of skills or partner matrices.
     internal sealed class CompactYear
     {
@@ -140,9 +58,14 @@ namespace HockeyOffice
 
         internal static CompactYear Create(int year, PeriodGame[] games)
         {
-            if (games.Length > MaxGames || games.Any(g => g.SummaryOnly || (g.Period < 3 && !g.Forfeit)))
-                throw new InvalidDataException("Есть незавершённый матч прошлого сезона.");
-            var coaches = CoachImpact.Rows(games, true).ToArray();
+            return Decode(year, Encode(year, games, false));
+        }
+
+        internal static byte[] Encode(int year, PeriodGame[] games, bool active)
+        {
+            if (games.Length == 0 || games.Length > MaxGames || games.Any(g => g.Period < 3 && !g.Forfeit))
+                throw new InvalidDataException("Есть незавершённый матч в итогах сезона.");
+            var coaches = active ? new string[0][] : CoachImpact.Rows(games, true).ToArray();
             using (var buffer = new MemoryStream())
             {
                 using (var deflate = new DeflateStream(buffer, CompressionLevel.Fastest, true))
@@ -154,10 +77,9 @@ namespace HockeyOffice
                     w.Write(coaches.Length);
                     foreach (var row in coaches) foreach (var field in row) w.Write(field);
                     var names = new Dictionary<string, int>(StringComparer.Ordinal);
-                    foreach (var game in games) WriteGame(w, game, names);
+                    foreach (var game in games) WriteGame(w, game, names, active);
                 }
-                // Validate the representation before releasing an original sheet.
-                return Decode(year, buffer.ToArray());
+                return buffer.ToArray();
             }
         }
 
@@ -204,7 +126,7 @@ namespace HockeyOffice
             return pool[code];
         }
 
-        private static void WriteGame(BinaryWriter w, PeriodGame m, Dictionary<string, int> pool)
+        private static void WriteGame(BinaryWriter w, PeriodGame m, Dictionary<string, int> pool, bool active)
         {
             w.Write(m.Day); w.Write(m.Seed);
             Put(w, m.Home); Put(w, m.Away); Put(w, m.Stage); Put(w, m.Period);
@@ -226,6 +148,7 @@ namespace HockeyOffice
                 Put(w, u.A); Put(w, u.B); Put(w, u.C + 1); Put(w, u.Seconds);
                 Put(w, u.Shots); Put(w, u.Faced); Put(w, u.Scored); Put(w, u.Against);
             }
+            bool parked = m.DetailsParkedG1;
             var roster = m.Squad;
             Put(w, roster.Count);
             foreach (var p in roster)
@@ -237,16 +160,22 @@ namespace HockeyOffice
                 Put(w, p.Against); Put(w, p.Saves); Put(w, p.IceSeconds);
                 Put(w, p.PowerSeconds); Put(w, p.KillSeconds); Put(w, p.BodyChecks);
                 Put(w, p.PPG41); Put(w, p.SHG41);
+                if (active)
+                {
+                    // ReadNewMarketResults rebuilds Production41 on reload.
+                    Put(w, p.Takeaways); Put(w, p.Recoveries);
+                    Put(w, p.EvenSeconds); Put(w, p.EvenGoalsAgainst);
+                }
             }
-            if (m.Stage > 0) m.ParkDetailsG1();
+            if (parked) m.ParkDetailsG1();
         }
 
         private static InvalidDataException Broken()
         {
-            return new InvalidDataException("Повреждены итоги прошедшего сезона.");
+            return new InvalidDataException("Повреждены итоги матчей сезона.");
         }
 
-        private static PeriodGame ReadGame(BinaryReader r, List<string> pool)
+        private static PeriodGame ReadGame(BinaryReader r, List<string> pool, bool active)
         {
             var g = new PeriodGame {
                 SummaryOnly = true, Day = r.ReadInt32(), Seed = r.ReadInt32(),
@@ -290,13 +219,34 @@ namespace HockeyOffice
                     Defender = (role & 4) != 0, Spare = (role & 8) == 0, WinningShootout = (role & 16) != 0,
                     Goals = Get(r), Assists = Get(r), Shots = Get(r), Minutes = Get(r),
                     Against = Get(r), Saves = Get(r), Ice = Get(r), Power = Get(r),
-                    Kill = Get(r), Checks = Get(r), Pp = Get(r), Sh = Get(r)
+                    Kill = Get(r), Checks = Get(r), Pp = Get(r), Sh = Get(r),
+                    Takeaways = active ? Get(r) : 0, Recoveries = active ? Get(r) : 0,
+                    EvenSeconds = active ? Get(r) : 0, EvenGoalsAgainst = active ? Get(r) : 0
                 };
             }
             return g;
         }
 
-        internal static CompactYear Decode(int year, byte[] payload)
+        internal static PeriodGame Summarize(PeriodGame game)
+        {
+            // One projection for memory and disk. Keep the roster order used by Units41.
+            using (var buffer = new MemoryStream(8192))
+            using (var w = new BinaryWriter(buffer, Encoding.UTF8, true))
+            {
+                WriteGame(w, game, new Dictionary<string, int>(StringComparer.Ordinal), true);
+                w.Flush();
+                buffer.Position = 0;
+                using (var r = new BinaryReader(buffer))
+                {
+                    var summary = ReadGame(r, new List<string>(), true);
+                    summary.SavedCoachRows = game.SavedCoachRows;
+                    summary.LiveImpact = game.LiveImpact;
+                    return summary;
+                }
+            }
+        }
+
+        internal static CompactYear Decode(int year, byte[] payload, bool active = false)
         {
             using (var buffer = new MemoryStream(payload, false))
             using (var deflate = new DeflateStream(buffer, CompressionMode.Decompress))
@@ -313,10 +263,10 @@ namespace HockeyOffice
                 int day = Career.August(year), end = Career.August(year + 1);
                 for (int i = 0; i < count; ++i)
                 {
-                    var game = ReadGame(r, names);
+                    var game = ReadGame(r, names, active);
                     if (game.Day < day || game.Day >= end || (game.Period < 3 && !game.Forfeit)) throw Broken();
                     day = game.Day;
-                    game.SavedCoachRows = coaches;
+                    if (!active) game.SavedCoachRows = coaches;
                     games[i] = game;
                 }
                 if (r.BaseStream.ReadByte() != -1) throw Broken();

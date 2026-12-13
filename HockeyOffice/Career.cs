@@ -6405,6 +6405,7 @@ namespace HockeyOffice
 			if (match.Period == 3)
 			{
 				FinishPlayedMatch(match);
+				TrackCompleted();
 			}
 			return true;
 		}
@@ -7301,6 +7302,10 @@ namespace HockeyOffice
 				Games.AddRange(career.Games.Where((PeriodGame m) => m.Stage != 0));
 				OfficialSheets = career.OfficialSheets;
 				ClosedYears = career.ClosedYears;
+                CurrentImpact = career.CurrentImpact;
+                ImportedCurrent = career.SeasonMatches(career.SeasonYear).ToList();
+                career.PrepareResults();
+                CurrentBlocks.AddRange(career.CurrentBlocks);
 				Series = career.Series;
 				SeasonYear = career.SeasonYear;
 				PastSeasons = career.PastSeasons;
@@ -7488,6 +7493,7 @@ namespace HockeyOffice
 			}
 			g.ArchivedSheet = Saves.PackOfficial41(g);
             OfficialSheets.Add(g.ArchivedSheet);
+            TrackCompleted();
             g.ParkReplay();
             return g;
 		}

@@ -11,7 +11,7 @@ using HockeyOffice;
 
 // Same verifier and same gameplay calls in two separate processes. The fixture
 // and executable live outside the game save directory. No instrumentation in Advance.
-internal static class VerifyCompact
+internal static partial class VerifyCompact
 {
     const int Days = 42;
 
@@ -145,11 +145,15 @@ internal static class VerifyCompact
         }
     }
 
-    // Select the union independently of the archive writer. Only the closed
-    // seasons participate. A match can be kept for one club, or for both.
+    // Select the union independently. The 0.41.2 historical check uses only
+    // closed seasons. The rolling check covers the entire calendar.
     static int Retained(BinaryWriter w, Career c, int opening)
     {
+#if ROLLING_STUDY
+        var closed = c.Games.Where(m => m.Period == 3 || m.Forfeit).ToArray();
+#else
         var closed = c.Games.Where(m => m.Day < opening && m.Period == 3).ToArray();
+#endif
         var keep = new HashSet<PeriodGame>();
         foreach (var team in Hockey.Teams)
             keep.UnionWith(closed.Reverse().Where(m => m.Home == team || m.Visitors == team).Take(5));
@@ -186,6 +190,9 @@ internal static class VerifyCompact
         add(0, "badges", w => Xml(w, c.Badges.Earned));
         int retained = 0, played = 0;
         add(0, "lastFive", w => retained = Retained(w, c, opening));
+#if ROLLING_STUDY
+        MoreChecks(c, add);
+#else
         add(0, "newHS41", w => {
             foreach (var m in c.Games.Where(m => m.Stage > 0 && m.Day > opening))
             {
@@ -200,6 +207,7 @@ internal static class VerifyCompact
         if (c.Day > opening)
             Check(played > 0 && played == c.Schedule(c.SeasonYear).Count(f => f.Day > opening && f.Day <= c.Day),
                 "not all new regular fixtures were played");
+#endif
         foreach (int year in c.PastSeasons.Select(b => b.Year).Concat(new[] { c.SeasonYear }))
         {
             var matches = c.SeasonMatches(year).ToArray();
@@ -255,7 +263,11 @@ internal static class VerifyCompact
     static int Main(string[] args)
     {
         Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("ru-RU");
+#if ROLLING_STUDY
+        try { Rolling(args); return 0; }
+#else
         try { Run(args.Single()); return 0; }
+#endif
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
 }

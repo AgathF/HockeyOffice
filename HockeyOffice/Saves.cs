@@ -69,9 +69,9 @@ namespace HockeyOffice
 				career.PrepareStyles();
 				career.RepairNumbers();
 				career.PrepareStaffMarket();
-				bool original = career.ClosedYears.Count == 0;
+				bool original = career.ImportedCurrent == null;
 				career.RestoreCalendar();
-				if (original && career.ClosedYears.Count > 0) career.BackupBeforeCompact = Path.GetFullPath(path);
+				if (original && career.Games.Count > 0) career.BackupBeforeCompact = Path.GetFullPath(path);
 				career.PrepareAccounts();
 				if (career.Players.Any((Player p) => p.StartingMarketRating == 0))
 				{

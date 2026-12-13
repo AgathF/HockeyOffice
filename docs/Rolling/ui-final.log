@@ -1,0 +1,124 @@
+EXE HockeyOffice, Version=0.41.3.0, Culture=neutral, PublicKeyToken=null
+START Office new
+OK Office new 623 ms
+START manual day and autosave 0
+OK manual day and autosave 0 147 ms
+START Office past
+OK Office past 1312 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 0, summaries 829
+Season 2031, full 0, summaries 824
+Season 2032, full 0, summaries 832
+Season 2033, full 0, summaries 831
+Season 2034, full 0, summaries 833
+Season 2035, full 100, summaries 730
+Closed games 8297, calendar SHA-256 2088F76B1130F114F54DBC0AC7555B3C1CD404E3162285A749EE05822239D128
+START news and date selection
+Day 3653, blocks 7, links 203
+Day 3652, blocks 1, links 0
+Day 3653, blocks 7, links 203
+OK news and date selection 850 ms
+PNG news-100 1056x729
+PNG news-125 1296x839
+PNG news-summary 706x395
+START player history
+Player aim, previous season 73 games
+OK player history 171 ms
+PNG history 926x519
+START archived team statistics
+OK archived team statistics 244 ms
+PNG stats 1146x654
+START past standings and calendar
+START calendar summary-2026
+OK calendar summary-2026 38 ms
+PNG summary-2026 706x395
+START calendar summary-2031
+OK calendar summary-2031 61 ms
+PNG summary-2031 706x423
+PNG standings 980x770
+START calendar summary-2035
+OK calendar summary-2035 52 ms
+PNG summary-2035 706x367
+START calendar retained
+PNG retained-report 780x570
+PNG retained-frame-0 851x604
+PNG retained-frame-360 851x604
+PNG retained-frame-719 851x604
+retained replay 720 frames
+OK calendar retained 263 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 0, summaries 829
+Season 2031, full 0, summaries 824
+Season 2032, full 0, summaries 832
+Season 2033, full 0, summaries 831
+Season 2034, full 0, summaries 833
+Season 2035, full 100, summaries 730
+Closed games 8297, calendar SHA-256 2088F76B1130F114F54DBC0AC7555B3C1CD404E3162285A749EE05822239D128
+START manual day and autosave 3653
+OK manual day and autosave 3653 728 ms
+START Office live
+OK Office live 531 ms
+START current calendar
+OK current calendar 269 ms
+PNG live-calendar-800 800x650
+START calendar live-summary-800
+OK calendar live-summary-800 62 ms
+PNG live-summary-800 706x395
+PNG live-calendar-1120 1120x800
+START calendar live-summary-1120
+OK calendar live-summary-1120 43 ms
+PNG live-summary-1120 706x395
+START calendar live
+PNG live-report 780x570
+PNG live-frame-0 851x604
+PNG live-frame-360 851x604
+PNG live-frame-719 851x604
+live replay 720 frames
+OK calendar live 241 ms
+PNG live-coaches 1120x800
+OK current coach ratings: 23
+START current calendar
+OK current calendar 321 ms
+PNG live-calendar-800-125 800x650
+START calendar live-summary-800-125
+OK calendar live-summary-800-125 77 ms
+PNG live-summary-800-125 706x395
+PNG live-calendar-1120-125 1120x800
+START calendar live-summary-1120-125
+OK calendar live-summary-1120-125 40 ms
+PNG live-summary-1120-125 706x395
+START calendar live-125
+PNG live-125-report 780x570
+PNG live-125-frame-0 851x604
+PNG live-125-frame-360 851x604
+PNG live-125-frame-719 851x604
+live-125 replay 720 frames
+OK calendar live-125 252 ms
+PNG live-coaches-125 1120x800
+OK current coach ratings: 23
+PASS exercise
+EXE HockeyOffice, Version=0.41.3.0, Culture=neutral, PublicKeyToken=null
+START Office new
+OK Office new 555 ms
+START Office past
+OK Office past 1104 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 0, summaries 829
+Season 2031, full 0, summaries 824
+Season 2032, full 0, summaries 832
+Season 2033, full 0, summaries 831
+Season 2034, full 0, summaries 833
+Season 2035, full 100, summaries 730
+Closed games 8297, calendar SHA-256 2088F76B1130F114F54DBC0AC7555B3C1CD404E3162285A749EE05822239D128
+Reloaded day 3654
+PASS restart
+PASS clean ZIP, two independent Windows processes, original SHA-256 values unchanged.

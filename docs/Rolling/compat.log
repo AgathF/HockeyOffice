@@ -1,0 +1,43 @@
+Running ..\RollingTests\pair\0.41.2\day-515.xml
+First read + migration 1309 ms
+OK 2027 season 1261 completed 60 retained 1201 summaries 0 live
+Compact load 230 ms, 4427811 bytes
+OK 2027 season 1261 completed 60 retained 1201 summaries 0 live
+OK 2027 season 1261 completed 60 retained 1201 summaries 0 live
+PASS roundtrip, frame bytes, rejected corrupt results and replays, locked file unchanged
+PASS original untouched, single byte-identical .pre-0413.bak on in-place conversion
+Running ..\RollingTests\pair\0.41.2\day-231.xml
+First read + migration 1640 ms
+OK 2026 season 748 completed 60 retained 688 summaries 0 live
+Compact load 193 ms, 3771237 bytes
+OK 2026 season 748 completed 60 retained 688 summaries 0 live
+OK 2026 season 748 completed 60 retained 688 summaries 0 live
+PASS roundtrip, frame bytes, rejected corrupt results and replays, locked file unchanged
+PASS original untouched, single byte-identical .pre-0413.bak on in-place conversion
+Running ..\CompactTests\final10\season.xml
+First read + migration 1039 ms
+OK 2036 season 8297 completed 100 retained 8197 summaries 0 live
+Compact load 837 ms, 13442553 bytes
+OK 2036 season 8297 completed 100 retained 8197 summaries 0 live
+OK 2036 season 8297 completed 100 retained 8197 summaries 0 live
+PASS roundtrip, frame bytes, rejected corrupt results and replays, locked file unchanged
+PASS original untouched, single byte-identical .pre-0413.bak on in-place conversion
+Running ..\G1-lab\release5\season.xml
+First read + migration 4396 ms
+OK 2031 season 4147 completed 97 retained 4050 summaries 0 live
+Compact load 528 ms, 8804653 bytes
+OK 2031 season 4147 completed 97 retained 4050 summaries 0 live
+OK 2031 season 4147 completed 97 retained 4050 summaries 0 live
+PASS roundtrip, frame bytes, rejected corrupt results and replays, locked file unchanged
+PASS original untouched, single byte-identical .pre-0413.bak on in-place conversion
+Running ..\G1-compat\sample041.xml
+First read + migration 454 ms
+OK 2026 season 83 completed 61 retained 22 summaries 0 live
+Compact load 145 ms, 2990788 bytes
+OK 2026 season 83 completed 61 retained 22 summaries 0 live
+OK 2026 season 83 completed 61 retained 22 summaries 0 live
+PASS roundtrip, frame bytes, rejected corrupt results and replays, locked file unchanged
+PASS original untouched, single byte-identical .pre-0413.bak on in-place conversion
+OK 2026 season 83 completed 61 retained 22 summaries 0 live
+OK 2026 season 83 completed 61 retained 22 summaries 0 live
+PASS roundtrip, frame bytes, rejected corrupt results and replays, locked file unchanged

@@ -114,7 +114,7 @@ try {
         Invoke-HockeyBuild 'Run'
         Push-Location 'artifacts/tests'
         try {
-            & .\Study.exe Tests41 TestCoaches TestLines TestTables TestPlayoff TestYouth GuiVhl RegressionG1 CompactChecks
+            & .\Study.exe Tests41 TestCoaches TestLines TestTables TestPlayoff TestYouth GuiVhl RegressionG1 CompactChecks RollingChecks
             if ($LASTEXITCODE) { throw 'Regression tests failed' }
         } finally { Pop-Location }
     }
