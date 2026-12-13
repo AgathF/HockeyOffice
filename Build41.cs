@@ -3,4 +3,4 @@ using System.Reflection;
 [assembly: AssemblyProduct("Клубный офис КХЛ")]
 [assembly: AssemblyVersion("0.41.5.0")]
 [assembly: AssemblyFileVersion("0.41.5.0")]
-[assembly: AssemblyInformationalVersion("0.41.5 G3.1")]
+[assembly: AssemblyInformationalVersion("0.41.5 P1")]

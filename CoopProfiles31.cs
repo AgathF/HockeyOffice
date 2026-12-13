@@ -39,7 +39,7 @@ namespace HockeyOffice
             if(!State.Ice.TryGetValue(p.Id,out row) || row==null || row.Length!=7) row="???????";
             var card=new CardInfo { Hand=row[6].ToString() };
             for(int i=0;i<6;i++)card.Positions.Add(Skills31.Slots[i],row[i].ToString());
-            RosterIce31.SetProfile(ManagerPositions31.From(card));
+            RosterIce31.SetVisible(card,p.Position);
             hand31.Text=Visible31.Hand(card,p.Position=="Вратарь");
         }
         void ClearViews31()
@@ -69,7 +69,7 @@ namespace HockeyOffice
             f.MinimumSize=new Size(440,330);
             var text=TextArea();
             var view=new ProfilePositions(text);
-            view.Map.SetProfile(ManagerPositions31.From(x));
+            view.Map.SetVisible(x,p.Position);
             string heading=p.Name+"    /    "+p.Rating+"\r\n"+Team(p.Team)+"\r\n"+p.Position+"   ·   "+p.Age+
                 " лет\r\n"+Visible31.Hand(x,goalie);
             var roles=Skills31.Roles.Where(r=>r.Goalie==goalie && (goalie || new[]{"PP","PK","shutdown","finisher"}.Contains(r.Key)));

@@ -38,7 +38,10 @@ namespace HockeyOffice
         internal void Observe31(Player p,Report report,bool migrated=false)
         {
             if(p?.Profile31!=null && report.Scan31==null && report.ReadyDay<=Day && report.PlayerId==p.Id)
+            {
                 report.Scan31=ScoutSlice31.Make(p,Day,Club,Math.Max(2,report.Span),migrated);
+                report.Scan31.Map=PublicPositions32.Recorded(this,p);
+            }
         }
 
         internal void ReportProfiles31(bool migration)
@@ -85,13 +88,22 @@ namespace HockeyOffice
                 view.Map="??????"; view.Hand=null;
             }
             if(owner && v!=null) card.Focus=v.Focus??"";
-            card.Observed=view==null ? "Нет открытых оценок" :
+            card.Observed=view==null ? "Навыки не изучены" :
                 (owner ? "Штаб" : report==null ? "Публичная оценка" : report.Author+
                     (view.Migrated ? " · при переносе" : ""))+" · "+DateOf(view.Day);
             foreach(var d in Skills31.For(goalie))
                 card.Skills.Add(d.Key,view==null ? "?" : Range(view.Min[d.Index],view.Max[d.Index]));
-            for(int i=0;i<6;i++) card.Positions.Add(Skills31.Slots[i],view==null ? "?" : view.Map[i].ToString());
-            card.Hand=String.IsNullOrEmpty(view?.Hand) ? "?" : view.Hand;
+            // The hand is public and current. A report freezes only the private assessment.
+            string map=view?.Map??"??????";
+            if(owner && v!=null)
+            {
+                string recorded=PublicPositions32.Recorded(this,p);
+                map=PublicPositions32.Recommend(p,recorded);
+                string best=PublicPositions32.Best(map,!PublicPositions32.Rated(recorded) && !goalie);
+                if(best!="") card.Observed=best+"  ·  "+card.Observed;
+            }
+            for(int i=0;i<6;i++) card.Positions.Add(Skills31.Slots[i],map[i].ToString());
+            card.Hand=PublicPositions32.Hand(this,p);
         }
     }
 
@@ -120,7 +132,7 @@ namespace HockeyOffice
         internal static string Hand(CardInfo c,bool goalie)
         {
             return (goalie ? "Ловушка  " : "Хват  ")+(c.Hand=="L" ? (goalie?"левая":"левый") :
-                c.Hand=="R" ? (goalie?"правая":"правый") : "?");
+                c.Hand=="R" ? (goalie?"правая":"правый") : "нет данных");
         }
     }
 }

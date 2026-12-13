@@ -196,11 +196,16 @@ namespace HockeyOffice
         {
             var v = new Overview { League=Public(c), Next=m.Receipts.Count+1, Club=m.Club };
             c.AsManager(m.Club, () => {
-                foreach(var p in c.Players.Where(x=>!x.Retired && !x.InSystem && !x.Relief &&
-                    (x.Team==m.Club || c.Reports.Any(r=>r.PlayerId==x.Id && r.Scan31!=null))))
+                var scanned=new HashSet<string>(c.Reports.Where(r=>r.Scan31!=null).Select(r=>r.PlayerId));
+                foreach(var p in c.Players.Where(x=>!x.Retired && !x.InSystem && !x.Relief))
                 {
-                    var card=c.View31(p);
-                    var visible=String.Concat(Skills31.Slots.Select(k=>card.Positions[k]))+card.Hand;
+                    string visible;
+                    if(p.Team==m.Club || scanned.Contains(p.Id))
+                    {
+                        var card=c.View31(p);
+                        visible=String.Concat(Skills31.Slots.Select(k=>card.Positions[k]))+card.Hand;
+                    }
+                    else visible="??????"+PublicPositions32.Hand(c,p);
                     if(visible!="???????") v.Ice.Add(p.Id,visible);
                 }
                 v.Payroll=c.Payroll(m.Club); v.Cap=c.SalaryCap; v.Floor=c.SalaryFloor;

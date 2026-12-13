@@ -31,6 +31,23 @@ namespace HockeyOffice
         private readonly PositionFit[] values=new PositionFit[6];
         private int hover=-1;
         private bool hasPlayer;
+        private string line;
+
+        internal void SetVisible(CardInfo card,string position)
+        {
+            var fit=ManagerPositions31.From(card);
+            if(Array.TrueForAll(fit,v=>v==PositionFit.Unknown)) SetLine(position);
+            else SetProfile(fit);
+        }
+
+        // A broad position is public. Do not assign ratings to every possible wing.
+        internal void SetLine(string position)
+        {
+            ClearProfile();
+            if(position!="Вратарь" && position!="Нападающий" && position!="Защитник") return;
+            line=position;
+            AccessibleDescription=position+" · амплуа. Оценки по позициям пока нет.";
+        }
         // A compact host can supply a vertical legend under the ice.
         private bool stacked;
         internal bool Stacked
@@ -60,7 +77,7 @@ namespace HockeyOffice
         internal void ClearProfile()
         {
             ResetHover();
-            hasPlayer=false;
+            line=null;hasPlayer=false;
             for(int i=0;i<values.Length;i++) values[i]=PositionFit.Unknown;
             AccessibleDescription=NoPlayer;
             Invalidate();
@@ -72,7 +89,7 @@ namespace HockeyOffice
             for(int i=0;i<6;i++) if((int)profile[i]<-1 || (int)profile[i]>3)
                 throw new ArgumentOutOfRangeException("profile");
             ResetHover();
-            hasPlayer=true;
+            line=null;hasPlayer=true;
             Array.Copy(profile,values,6);
             string[] lines=new string[6];
             for(int i=0;i<6;i++) lines[i]=Description(i);
@@ -209,7 +226,7 @@ namespace HockeyOffice
                 y+=9;
             }
             if(level<=0)
-                Label(g,level==0?"–":"?",new RectangleF(x-11,y-11,22,21),fg,15,true,true);
+                Label(g,level==0?"–":"·",new RectangleF(x-11,y-11,22,21),fg,15,true,true);
             else using(var mark=new SolidBrush(fg))
                 for(int k=0;k<level;k++)g.FillEllipse(mark,x-(level-1)*3.2f+k*6.4f-2,y-2,4,4);
         }
@@ -254,6 +271,18 @@ namespace HockeyOffice
                 g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
                 g.TranslateTransform(start.X,start.Y);g.ScaleTransform(s,s);
                 Rink(g);
+                if(line!=null)
+                {
+                    int y=line=="Нападающий"?45:line=="Защитник"?115:157;
+                    using(var band=new SolidBrush(Color.FromArgb(22,96,145)))
+                        g.FillRectangle(band,25,y-15,200,30);
+                    Label(g,line,new RectangleF(25,y-15,200,30),Color.White,18,true,true);
+                    float left=wide?264:0, top=wide?53:H+5, width=wide?185:250;
+                    Label(g,"Амплуа известно",new RectangleF(left,top,width,27),Ink,18,true,true);
+                    Label(g,"Точные позиции",new RectangleF(left,top+29,width,22),Slate,16,false,true);
+                    Label(g,"не уточнены",new RectangleF(left,top+50,width,22),Slate,16,false,true);
+                    return;
+                }
                 if(!hasPlayer)
                 {
                     if(wide) Label(g,"Нет выбора",new RectangleF(266,75,180,44),Slate,18,true);
