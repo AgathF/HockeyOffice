@@ -268,7 +268,7 @@ internal static class Season41
             row.Add("DayMedianMs", (days[(days.Count - 1) / 2] + days[days.Count / 2]) / 2);
             row.Add("DayP95Ms", days[(int)Math.Ceiling(days.Count * .95) - 1]);
             row.Add("AugustMs", augustMs);
-            row.Add("ArchiveCount", c.OfficialSheets.Count);
+            row.Add("ArchiveCount", c.Games.Count(g => g.Stage > 0));
             row.Add("GC0", GC.CollectionCount(0) - gc0);
             row.Add("GC2", GC.CollectionCount(2) - gc2);
             using (var proc = Process.GetCurrentProcess()) {

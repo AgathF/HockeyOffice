@@ -29,8 +29,13 @@ namespace HockeyOffice
 			return value;
 		}
 
-		internal static IEnumerable<string[]> Rows(IEnumerable<PeriodGame> games)
+		internal static IEnumerable<string[]> Rows(IEnumerable<PeriodGame> games, bool invariant = false)
 		{
+			var previous = games.FirstOrDefault(g => g.SavedCoachRows != null);
+            var culture = invariant ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.CurrentCulture;
+            if (previous != null)
+                return previous.SavedCoachRows.Select(row => new[] { row[0], row[1],
+                    row[2].Replace(".", culture.NumberFormat.NumberDecimalSeparator) });
 			Dictionary<int, Sample> dictionary = new Dictionary<int, Sample>();
 			Dictionary<string, Dictionary<int, Sample>> dictionary2 = new Dictionary<string, Dictionary<int, Sample>>();
 			foreach (PeriodGame item in games.Where((PeriodGame g) => g.Stage == 1 && !g.Forfeit && g.Period == 3 && g.MatchCoaches != null && g.FrameCount >= 720))
@@ -134,8 +139,8 @@ namespace HockeyOffice
 				select new string[3]
 				{
 					r.Item1,
-					r.Item2.ToString("F0"),
-					r.Item3.ToString("+0.00;-0.00;0.00")
+					r.Item2.ToString("F0", culture),
+					r.Item3.ToString("+0.00;-0.00;0.00", culture)
 				};
 		}
 	}

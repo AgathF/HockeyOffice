@@ -41,7 +41,8 @@ namespace HockeyOffice
 				}
 				if (File.Exists(path))
 				{
-					File.Replace(text, path, Backup41(path));
+					File.Replace(text, path, Backup41(path, c));
+					if (string.Equals(c.BackupBeforeCompact, path, StringComparison.OrdinalIgnoreCase)) c.BackupBeforeCompact = null;
 				}
 				else
 				{
@@ -68,7 +69,9 @@ namespace HockeyOffice
 				career.PrepareStyles();
 				career.RepairNumbers();
 				career.PrepareStaffMarket();
+				bool original = career.ClosedYears.Count == 0;
 				career.RestoreCalendar();
+				if (original && career.ClosedYears.Count > 0) career.BackupBeforeCompact = Path.GetFullPath(path);
 				career.PrepareAccounts();
 				if (career.Players.Any((Player p) => p.StartingMarketRating == 0))
 				{

@@ -47,12 +47,14 @@ internal static class ReadG1
         using (var proc = Process.GetCurrentProcess()) bytes = proc.WorkingSet64;
         int year = c.SeasonYear - 1;
         var all = c.Games.Where(m => m.Stage > 0).ToArray();
-        if (all.Length < 3 || all.Length != c.OfficialSheets.Count || c.Day != Career.August(year + 1))
+        var full = all.Where(m => m.ArchivedSheet != null).ToArray();
+        if (full.Length < 3 || full.Length != c.OfficialSheets.Count || c.Day != Career.August(year + 1))
             throw new InvalidDataException("Checkpoint date or number of matches");
         long count = all.Sum(g => (long)g.FrameCount);
         var codec = new XmlSerializer(typeof(PeriodGame));
-        foreach (int i in new [] { 0, all.Length / 2, all.Length - 1 })
+        foreach (var retained in new [] { full[0], full[full.Length / 2], full[full.Length - 1] })
         {
+            int i = Array.IndexOf(all, retained);
             var g = all[i];
             bool parked = g.FramesParked;
             clock.Restart();
@@ -80,7 +82,7 @@ internal static class ReadG1
         using (var sheets = zip.GetEntry("sheets.bin").Open())
         {
             io.WriteLine("{0};{1};{2};{3};{4:F4};{5};{6};{7};{8}", year, all.Length, count, new FileInfo(path).Length,
-                seconds, bytes, zip.GetEntry("calendar-g1.bin")?.Length ?? 0L, Hash(sheets), CareerHash(zip));
+                seconds, bytes, zip.GetEntry("results.bin")?.Length ?? zip.GetEntry("calendar-g1.bin")?.Length ?? 0L, Hash(sheets), CareerHash(zip));
         }
     }
 

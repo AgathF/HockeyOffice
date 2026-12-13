@@ -849,7 +849,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41.1 · " + SlotName(game);
+			Text = "Клубный офис 0.41.2 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1197,7 +1197,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41.1 · " + SlotName(game);
+					Text = "Клубный офис 0.41.2 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1522,7 +1522,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41.1";
+			Text = "Клубный офис · КХЛ 0.41.2";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -1730,6 +1730,13 @@ namespace HockeyOffice
 			});
 			Title(LabelAt(tabPage4, "События дня", 16, 14, 400, 40), 16);
 			Place(tabPage4, newsDay, 16, 63, 175, 30);
+			Place(tabPage4, newsResults, 205, 63, 510, 30);
+			newsResultButton = ActionAt(tabPage4, "Итоги матча", 729, 60, 229, delegate
+			{
+				if (newsResults.SelectedIndex >= 0)
+					ShowMatchResult(newsMatches[newsResults.SelectedIndex]);
+			});
+			newsResultButton.Visible = false;
 			PlaceLinkedText(tabPage4, journal, 16, 108, 942, 390);
 			newsDay.SelectedIndexChanged += delegate
 			{
@@ -2708,6 +2715,7 @@ namespace HockeyOffice
 		{
 			if (game != null && newsDay.SelectedIndex >= 0)
 			{
+				ShowNewsResults(game.Day - newsDay.SelectedIndex);
 				string[] array = (from n in game.News
 					where n.Day == game.Day - newsDay.SelectedIndex
 					select "•  " + n.Text).Reverse().ToArray();
@@ -4218,7 +4226,9 @@ namespace HockeyOffice
 					}
 					else
 					{
-						info.Text = "Драки в официальных матчах КХЛ. Пять минут каждому при равных составах. Зачинщик может получить дополнительный штраф. Реакция партнёров зависит от ситуации. Подробности — в протоколе матча.";
+						info.Text = yr() < game.SeasonYear
+							? "За завершённый сезон сохранены счёт, число драк и реакция скамейки. Дважды щёлкните по строке, чтобы открыть итоги матча."
+							: "Драки в официальных матчах КХЛ. Пять минут каждому при равных составах. Зачинщик может получить дополнительный штраф. Реакция партнёров зависит от ситуации. Подробности — в протоколе матча.";
 					}
 				}
 			};
@@ -4422,20 +4432,23 @@ namespace HockeyOffice
                         }
                         else
                         {
-                            action("Дата|Матч|Драки|Участники|Реакция скамейки", new int[5] { 108, 244, 72, 355, 190 });
+                            bool past = yr() < game.SeasonYear;
+                            action(past ? "Дата|Матч|Драки|Счёт|Реакция скамейки" : "Дата|Матч|Драки|Участники|Реакция скамейки",
+                                past ? new int[] { 117, 355, 82, 115, 190 } : new int[] { 108, 244, 72, 355, 190 });
 							foreach (PeriodGame m in (from g in game.SeasonMatches(yr())
 								where g.Stage > 0 && g.Fights > 0 && (!only.Checked || g.Home == game.Club || g.Visitors == game.Club)
 								select g).Reverse())
 							{
-								IEnumerable<string> values = from v in m.BoxVisits
-									where v.Coincidental
-									select m.Squad.Single((MatchPlayer p) => p.Id == v.Player).Name;
+								string detail = past || m.SummaryOnly ? m.Score[0] + ":" + m.Score[1]
+									: string.Join(", ", from v in m.BoxVisits
+										where v.Coincidental
+										select m.Squad.Single(p => p.Id == v.Player).Name);
 								action2(m, new object[5]
 								{
 									game.DateOf(m.Day),
 									Hockey.Clubs[m.Home] + " — " + Hockey.Clubs[m.Visitors],
 									m.Fights,
-									string.Join(", ", values),
+									detail,
 									ProgressRow.Signed(m.FightSpirit[0]) + " / " + ProgressRow.Signed(m.FightSpirit[1])
 								});
 							}
@@ -4506,6 +4519,11 @@ namespace HockeyOffice
 					view = 4;
 					team.SelectedItem = Affiliate.NameOf(vhlLine.Id);
 					render();
+				}
+				else if (view == 6 && grid.SelectedItems.Count == 1)
+				{
+					var result = grid.SelectedItems[0].Tag as PeriodGame;
+					ShowMatchResult(result);
 				}
 				else if (view == 5 || pick() != null)
 				{
@@ -7360,7 +7378,7 @@ namespace HockeyOffice
 				DropDownStyle = ComboBoxStyle.DropDownList
 			};
 			List<PeriodGame> archiveGames = new PeriodGame[1] { match }.Concat(from g in game.Games
-				where !test && g != match
+				where !test && g != match && !g.SummaryOnly
 				orderby g.Day descending
 				select g).ToList();
 			foreach (PeriodGame item in archiveGames)
@@ -7872,6 +7890,11 @@ namespace HockeyOffice
 
 		private void OpenRink(IWin32Window owner, PeriodGame m)
 		{
+			if (m != null && m.SummaryOnly)
+			{
+				ShowMatchSummary(m);
+				return;
+			}
 			if (m == null || m.FrameCount == 0)
 			{
 				MessageBox.Show(owner, "Для повтора нужны записанные координаты. В новом матче сыграйте хотя бы пять секунд.");
@@ -7968,7 +7991,10 @@ namespace HockeyOffice
 			form2.Controls.Add(flowLayoutPanel2);
 			if (Desks.Contains(owner as Form))
 			{
-				ShowDesk(form2);
+				ShowDesk(form2, delegate
+				{
+					if (CurrentSummary(m) != null) form2.Close();
+				});
 			}
 			else
 			{
@@ -7987,6 +8013,71 @@ namespace HockeyOffice
 				OpenRink(owner, match());
 			};
 			return button2;
+		}
+
+		private void ShowMatchResult(PeriodGame m)
+		{
+			if (m == null) return;
+			if (m.SummaryOnly)
+			{
+				ShowMatchSummary(m);
+				return;
+			}
+			Form form = new Form
+			{
+				Text = game.DateOf(m.Day) + " · " + Hockey.Clubs[m.Home] + " — " + Hockey.Clubs[m.Visitors],
+				Size = new Size(780, 570),
+				Font = Font,
+				StartPosition = FormStartPosition.CenterParent
+			};
+			List<string> list = new List<string> { Career.StageName(m.Stage) + " · " + m.Score[0] + ":" + m.Score[1] + " · " + m.Outcome() };
+			if (!m.Forfeit)
+			{
+				list.Add("Голы и опасные моменты");
+				list.AddRange(m.Moments());
+				list.Add("");
+				list.Add(MatchForecast(m));
+				list.Add(MatchFigures(m));
+				list.AddRange(m.ShotDetails());
+			}
+			int[] array = new int[2] { 0, 1 };
+			foreach (int side in array)
+			{
+				list.Add("");
+				list.Add(Hockey.Clubs[m.TeamAt(side)]);
+				List<MatchPlayer> squad = m.Squad;
+				Func<MatchPlayer, bool> predicate = (MatchPlayer p) => p.Side == side && p.Played;
+				foreach (MatchPlayer item6 in from p in squad.Where(predicate)
+					orderby p.IceSeconds descending
+					select p)
+				{
+					list.Add("№" + item6.Jersey + " " + item6.Name + " · " + MatchPlayer.Clock(item6.IceSeconds) + (item6.Goalie ? (" · " + PositionStats.KeeperLine(new MatchPlayer[1] { item6 })) : (" · " + item6.Goals + " Г + " + item6.Assists + " П")));
+				}
+			}
+			if (m.DetailedActions)
+			{
+				list.Add("");
+				list.Add("Действия игроков");
+				list.AddRange(m.ActionSummary());
+			}
+			list.Add("");
+			list.AddRange(m.Events);
+			MatchReportBox matchReportBox = new MatchReportBox();
+			form.Controls.Add(matchReportBox);
+			matchReportBox.Display(string.Join("\r\n", list), false);
+			Button button = RinkButton(form, () => m);
+			button.Dock = DockStyle.Bottom;
+			button.Enabled = m.FrameCount > 0;
+			form.Controls.Add(button);
+			ShowDesk(form, delegate
+			{
+				var summary = CurrentSummary(m);
+				if (summary != null)
+				{
+					form.Close();
+					ShowMatchSummary(summary);
+				}
+			});
 		}
 
 		private void OpenLeague()
@@ -8074,7 +8165,7 @@ namespace HockeyOffice
 				Height = 48,
 				Text = "Разница xG с другими тренерами в сходных сменах: сила пятёрок, зона, большинство, счёт и домашний лёд. Малые выборки приближены к нулю. Общий эффект тренера и команды."
 			});
-			ListView schedule = func(tabPage, new string[6] { "Дата", "Хозяева", "Гости", "Счёт", "Стадия", "Результат" });
+			ListView schedule = func(tabPage, new string[7] { "Дата", "Хозяева", "Гости", "Счёт", "Стадия", "Результат", "Архив" });
 			schedule.Columns[5].Width = 112;
 			HockeyMonth month = new HockeyMonth(game)
 			{
@@ -8104,15 +8195,35 @@ namespace HockeyOffice
 				Text = "Симулировать до даты",
 				AutoSize = true
 			};
+			PeriodGame selectedSummary = null;
+			var summaryButton = new Button
+			{
+				Name = "CalendarMatchSummary",
+				Text = "Итоги матча",
+				AutoSize = true,
+				Visible = false,
+				Enabled = false
+			};
+			Action<PeriodGame> selectSummary = m =>
+			{
+				selectedSummary = m;
+				summaryButton.Enabled = selectedSummary != null;
+				summaryButton.Text = m != null && !m.SummaryOnly ? "Протокол матча" : "Итоги матча";
+			};
+			summaryButton.Click += delegate
+			{
+				ShowMatchResult(selectedSummary);
+			};
 			flowLayoutPanel2.Controls.Add(toggle);
+			flowLayoutPanel2.Controls.Add(summaryButton);
 			flowLayoutPanel2.Controls.Add(picker);
 			flowLayoutPanel2.Controls.Add(skip);
-			flowLayoutPanel2.Controls.Add(new Label
+			var calendarTip = new Label
 			{
 				AutoSize = true,
-				Margin = new Padding(6, 7, 0, 0),
-				Text = "Симуляция остановится до матчей выбранного дня."
-			});
+				Margin = new Padding(6, 7, 0, 0)
+			};
+			flowLayoutPanel2.Controls.Add(calendarTip);
 			tabPage.Controls.Add(flowLayoutPanel2);
 			LeagueStandings ranking = new LeagueStandings();
 			tabPage2.Controls.Add(ranking);
@@ -8248,6 +8359,14 @@ namespace HockeyOffice
 				month.Visible = game.MonthCalendar;
 				schedule.Visible = !game.MonthCalendar;
 				toggle.Text = (game.MonthCalendar ? "Списком" : "По месяцам");
+				bool pastSeason = shownYear < game.SeasonYear;
+				selectSummary(null);
+				summaryButton.Visible = pastSeason;
+				schedule.Columns[6].Width = pastSeason ? 105 : 0;
+				picker.Visible = skip.Visible = !pastSeason;
+				calendarTip.Text = !pastSeason ? "Симуляция остановится до матчей выбранного дня."
+					: game.MonthCalendar ? "Дважды щёлкните по дате, чтобы посмотреть матчи дня."
+					: SummaryNotice;
 				schedule.BeginUpdate();
 				schedule.Items.Clear();
 				ListViewItem listViewItem = null;
@@ -8259,14 +8378,15 @@ namespace HockeyOffice
 					PeriodGame value;
 					dictionary.TryGetValue(item4[0] + "|" + item4[1] + "|" + item4[2], out value);
 					string text = ((value == null) ? "—" : (value.Score[0] + ":" + value.Score[1] + (value.Forfeit ? " тех." : (value.Shootout ? " Б" : ((value.OvertimeSeconds > 0) ? " ОТ" : "")))));
-					ListViewItem listViewItem2 = new ListViewItem(new string[6]
+					ListViewItem listViewItem2 = new ListViewItem(new string[7]
 					{
 						game.DateOf(item4[0]),
 						Hockey.Clubs[item4[1]],
 						Hockey.Clubs[item4[2]],
 						text,
 						Career.StageName(item4[3]),
-						""
+						"",
+						!pastSeason || value == null ? "" : value.SummaryOnly ? "Итоги" : value.FrameCount > 0 ? "Повтор" : "Протокол"
 					})
 					{
 						Tag = value,
@@ -8325,6 +8445,14 @@ namespace HockeyOffice
 			};
 			month.PickDay = delegate(int d)
 			{
+				if (shownYear < game.SeasonYear)
+				{
+					int team = clubFilter.SelectedIndex - 1;
+					var results = game.MatchesOn(d).Where(m => m.Stage > 0 &&
+						(team < 0 || m.Home == team || m.Visitors == team)).Take(2).ToArray();
+					selectSummary(results.Length == 1 ? results[0] : null);
+					return;
+				}
 				if (picker.Enabled && d > game.Day)
 				{
 					picker.Value = Fixture.Start.AddDays(d);
@@ -8347,6 +8475,7 @@ namespace HockeyOffice
 			};
 			schedule.SelectedIndexChanged += delegate
 			{
+				selectSummary(schedule.SelectedItems.Count == 1 ? schedule.SelectedItems[0].Tag as PeriodGame : null);
 				if (schedule.SelectedItems.Count != 0 && picker.Enabled)
 				{
 					int num = int.Parse(schedule.SelectedItems[0].Name);
@@ -8362,58 +8491,7 @@ namespace HockeyOffice
 			};
 			schedule.DoubleClick += delegate
 			{
-				ListViewItem listViewItem = schedule.SelectedItems.Cast<ListViewItem>().FirstOrDefault();
-				PeriodGame m = ((listViewItem == null) ? null : (listViewItem.Tag as PeriodGame));
-				if (m != null)
-				{
-					Form form = new Form
-					{
-						Text = game.DateOf(m.Day) + " · " + Hockey.Clubs[m.Home] + " — " + Hockey.Clubs[m.Visitors],
-						Size = new Size(780, 570),
-						Font = Font,
-						StartPosition = FormStartPosition.CenterParent
-					};
-					List<string> list = new List<string> { Career.StageName(m.Stage) + " · " + m.Score[0] + ":" + m.Score[1] + " · " + m.Outcome() };
-					if (!m.Forfeit)
-					{
-						list.Add("Голы и опасные моменты");
-						list.AddRange(m.Moments());
-						list.Add("");
-						list.Add(MatchForecast(m));
-						list.Add(MatchFigures(m));
-						list.AddRange(m.ShotDetails());
-					}
-					int[] array = new int[2] { 0, 1 };
-					foreach (int side in array)
-					{
-						list.Add("");
-						list.Add(Hockey.Clubs[m.TeamAt(side)]);
-						List<MatchPlayer> squad = m.Squad;
-						Func<MatchPlayer, bool> predicate = (MatchPlayer p) => p.Side == side && p.Played;
-						foreach (MatchPlayer item6 in from p in squad.Where(predicate)
-							orderby p.IceSeconds descending
-							select p)
-						{
-							list.Add("№" + item6.Jersey + " " + item6.Name + " · " + MatchPlayer.Clock(item6.IceSeconds) + (item6.Goalie ? (" · " + PositionStats.KeeperLine(new MatchPlayer[1] { item6 })) : (" · " + item6.Goals + " Г + " + item6.Assists + " П")));
-						}
-					}
-					if (m.DetailedActions)
-					{
-						list.Add("");
-						list.Add("Действия игроков");
-						list.AddRange(m.ActionSummary());
-					}
-					list.Add("");
-					list.AddRange(m.Events);
-					MatchReportBox matchReportBox = new MatchReportBox();
-					form.Controls.Add(matchReportBox);
-					matchReportBox.Display(string.Join("\r\n", list), false);
-					Button button = RinkButton(form, () => m);
-					button.Dock = DockStyle.Bottom;
-					button.Enabled = m.FrameCount > 0;
-					form.Controls.Add(button);
-					ShowDesk(form);
-				}
+				if (schedule.SelectedItems.Count == 1) ShowMatchResult(schedule.SelectedItems[0].Tag as PeriodGame);
 			};
 			goalie.SelectedIndexChanged += delegate
 			{

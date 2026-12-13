@@ -1,0 +1,36 @@
+EXE HockeyOffice, Version=0.41.2.0, Culture=neutral, PublicKeyToken=null
+START Office new
+OK Office new 560 ms
+START manual day and autosave 0
+OK manual day and autosave 0 140 ms
+START Office past
+OK Office past 892 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 97, summaries 732
+Closed games 4147, calendar SHA-256 B7341C04F59E766A171C4735BADD3AB231C891B84A012BA2D0CC37375E50B313
+START news and date selection
+Day 1826, blocks 5, links 143
+Day 1825, blocks 1, links 0
+Day 1826, blocks 5, links 143
+OK news and date selection 462 ms
+PNG news-100 1056x729
+PNG news-125 1296x839
+PNG news-summary 706x395
+START player history
+History row 2030/31|СКА-ВМФ|ВХЛ|РЧ|58
+History row 2030/31|СКА-ВМФ|ВХЛ|ПО|24
+History row 2029/30|СКА-ВМФ|ВХЛ|РЧ|58
+History row 2029/30|СКА-ВМФ|ВХЛ|ПО|10
+History row 2028/29|СКА-ВМФ|ВХЛ|РЧ|58
+History row 2028/29|СКА-ВМФ|ВХЛ|ПО|19
+History row 2027/28|СКА-ВМФ|ВХЛ|РЧ|58
+History row 2027/28|СКА-ВМФ|ВХЛ|ПО|21
+History row 2026/27|СКА-ВМФ|ВХЛ|РЧ|58
+System.IO.InvalidDataException: player history: player games 0 vs 82
+   в SmokeCompact.Check(Boolean success, String issue)
+   в SmokeCompact.History(Form office, Object game)
+   в SmokeCompact.Exercise()
+   в SmokeCompact.Main(String[] args)

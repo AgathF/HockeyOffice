@@ -125,6 +125,14 @@ internal static class ArchiveCheckG1
         try
         {
             if (args.Length != 1) throw new ArgumentException("Expected a complete season slot.");
+            using (var zip = ZipFile.OpenRead(args[0]))
+            {
+                if (zip.GetEntry("results.bin") != null)
+                {
+                    CompactChecks.Main(args);
+                    return 0;
+                }
+            }
             Verify(args[0], dir);
             return 0;
         }

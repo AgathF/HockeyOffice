@@ -132,7 +132,7 @@ namespace HockeyOffice
 		private List<MatchPlayer> squad = new List<MatchPlayer>();
 		public List<MatchPlayer> Squad
 		{
-			get { if (detailsParkedG1) RestoreDetailsG1(); return squad; }
+			get { if (SummaryOnly) return SummaryRoster(); if (detailsParkedG1) RestoreDetailsG1(); return squad; }
 			set { if (detailsParkedG1) RestoreDetailsG1(); squad = value; }
 		}
 

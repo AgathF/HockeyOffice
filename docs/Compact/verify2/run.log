@@ -1,0 +1,13 @@
+Version 0.41.1. Original SHA256 91BAFD1B2A899169DBEAD5C6CD54B0AED4C192F7900BB3C56F0CF4E59539CEB4
+open day=1826 official=4147 newHS41=0 retained=97
+reload day=1826 official=4147 newHS41=0 retained=97
+day42 day=1868 official=4184 newHS41=37 retained=97
+reload42 day=1868 official=4184 newHS41=37 retained=97
+Verified 0.41.1. 301 hashes. SHA256 672EBD6202B7F0BE92E8AFE8B0AF9460F7522A423C433520AEB6935F90BA094E
+Version 0.41.2. Original SHA256 91BAFD1B2A899169DBEAD5C6CD54B0AED4C192F7900BB3C56F0CF4E59539CEB4
+open day=1826 official=4147 newHS41=0 retained=97
+reload day=1826 official=4147 newHS41=0 retained=97
+day42 day=1868 official=4184 newHS41=37 retained=97
+reload42 day=1868 official=4184 newHS41=37 retained=97
+Verified 0.41.2. 301 hashes. SHA256 672EBD6202B7F0BE92E8AFE8B0AF9460F7522A423C433520AEB6935F90BA094E
+PASS 0.41.1 vs 0.41.2. 301 matched hashes, including 42 daily selection checks.

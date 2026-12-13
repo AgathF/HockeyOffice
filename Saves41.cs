@@ -12,6 +12,9 @@ namespace HockeyOffice
     public static partial class Saves
     {
         private const int MatchesTag = 0x31344D48; // HM41
+        // New marker prevents old readers silently discarding historical results.
+        private const int CompactTag = 0x32344D48; // HM42
+        private const string ResultsName = "results.bin";
         private const int SheetTag = 0x31345348;   // HS41
         private const int SheetHeader = 12;
         private const int FrameSize = PeriodGame.FrameSize;
@@ -56,11 +59,20 @@ namespace HockeyOffice
             return yes;
         }
 
-        private static string Backup41(string path)
+        private static string Backup41(string path, Career career)
         {
             string backup = path + ".pre-041.bak";
-            if (File.Exists(backup)) return null;
-            using (var stream = File.OpenRead(path)) return stream.Length > 0 && !Packed(stream) ? backup : null;
+            using (var stream = File.OpenRead(path))
+            {
+                if (stream.Length == 0) return null;
+                if (Packed(stream))
+                {
+                    if (!String.Equals(path, career.BackupBeforeCompact, StringComparison.OrdinalIgnoreCase)) return null;
+                    backup = path + ".pre-0412.bak";
+                }
+            }
+            if (!File.Exists(backup)) return backup;
+            return backup + "." + Guid.NewGuid().ToString("N");
         }
 
         private static ZipArchiveEntry Part(ZipArchive zip, string name)
@@ -259,6 +271,45 @@ namespace HockeyOffice
             }
         }
 
+        private static void WriteResults(Career c, SlotWriter zip, uint crc)
+        {
+            using (var data = zip.Add(ResultsName, false))
+            using (var w = new BinaryWriter(data))
+            {
+                w.Write(CompactTag); w.Write(crc); w.Write(c.ClosedYears.Count);
+                foreach (var y in c.ClosedYears)
+                {
+                    w.Write(y.Year); w.Write(y.Payload.Length);
+                    w.Write(IndexCrcG1(crc, y.Payload)); w.Write(y.Payload);
+                }
+            }
+        }
+
+        private static void ReadResults(Career c, ZipArchive zip)
+        {
+            var entry = Part(zip, ResultsName);
+            uint crc = SheetsCrcG1(c, CompactTag);
+            using (var input = new BinaryReader(entry.Open()))
+            {
+                if (input.ReadInt32() != CompactTag || input.ReadUInt32() != crc)
+                    throw new InvalidDataException(Broken);
+                int n = input.ReadInt32(), last = 2025;
+                if (n < 1 || n > c.SeasonYear - 2026 || n > 4096) throw new InvalidDataException(Broken);
+                for (int i = 0; i < n; ++i)
+                {
+                    int year = input.ReadInt32(), size = input.ReadInt32();
+                    uint checksum = input.ReadUInt32();
+                    if (year <= last || year >= c.SeasonYear || size <= 0 || size > MaxSheetSize || size > entry.Length)
+                        throw new InvalidDataException(Broken);
+                    var bytes = input.ReadBytes(size);
+                    if (bytes.Length != size || IndexCrcG1(crc, bytes) != checksum) throw new InvalidDataException(Broken);
+                    c.ClosedYears.Add(CompactYear.Decode(year, bytes));
+                    last = year;
+                }
+                if (input.BaseStream.ReadByte() != -1) throw new InvalidDataException(Broken);
+            }
+        }
+
         private static void Write41(Career c, Stream file)
         {
             using (var zip = new SlotWriter(file, c))
@@ -278,10 +329,11 @@ namespace HockeyOffice
                 // Each signed game is already compressed. Copying it as bytes avoids
                 // expanding it to base64 and compressing it again on every autosave.
                 uint sheetsCrc;
+                int marker = c.ClosedYears.Count == 0 ? MatchesTag : CompactTag;
                 using (var data = zip.Add(MatchesName, false))
                 using (var output = new BinaryWriter(data))
                 {
-                    output.Write(MatchesTag);
+                    output.Write(marker);
                     output.Write(c.OfficialSheets.Count);
                     foreach (var sheet in c.OfficialSheets)
                     {
@@ -291,9 +343,9 @@ namespace HockeyOffice
                         output.Write(sheet);
                     }
                     var part = data as SlotWriter.PartStream;
-                    sheetsCrc = part == null ? SheetsCrcG1(c) : part.Checksum;
+                    sheetsCrc = part == null ? SheetsCrcG1(c, marker) : part.Checksum;
                 }
-                WriteIndexG1(c, zip, sheetsCrc);
+                if (marker == CompactTag) WriteResults(c, zip, sheetsCrc);
             }
         }
 
@@ -309,10 +361,14 @@ namespace HockeyOffice
                 using (var data = Part(zip, GameName).Open())
                 using (var xml = Reader(data)) c = (Career)Codec.Main.Deserialize(xml);
                 var matches = Part(zip, MatchesName);
+                int marker;
                 using (var data = matches.Open())
                 using (var input = new BinaryReader(data))
                 {
-                    if (input.ReadInt32() != MatchesTag) throw new InvalidDataException(Broken);
+                    marker = input.ReadInt32();
+                    if (marker != MatchesTag && marker != CompactTag) throw new InvalidDataException(Broken);
+                    if (marker == MatchesTag && zip.GetEntry(ResultsName) != null)
+                        throw new InvalidDataException(Broken);
                     int count = input.ReadInt32();
                     long left = matches.Length - 8;
                     if (count < 0 || count > left / 5) throw new InvalidDataException(Broken);
@@ -327,7 +383,8 @@ namespace HockeyOffice
                     }
                     if (left != 0 || data.ReadByte() != -1) throw new InvalidDataException(Broken);
                 }
-                ReadIndexG1(c, zip);
+                if (marker == CompactTag) ReadResults(c, zip);
+                else ReadIndexG1(c, zip);
                 return c;
             }
         }

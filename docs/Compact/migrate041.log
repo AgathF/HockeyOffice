@@ -1,0 +1,7 @@
+First read + migration 9561 ms
+OK 2031 season 4147 historical 97 retained 4050 summaries 0 current
+Compact load 515 ms, 8804631 bytes
+OK 2031 season 4147 historical 97 retained 4050 summaries 0 current
+OK 2031 season 4147 historical 97 retained 4050 summaries 0 current
+PASS roundtrip, frame bytes, rejected corrupt results and replays, locked file unchanged
+PASS original untouched, single byte-identical .pre-0412.bak on in-place conversion

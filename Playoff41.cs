@@ -242,13 +242,14 @@ namespace HockeyOffice
             for (int i = 0; i < games.Length; i++)
             {
                 var g = games[i];
+                var roster = g.Squad;
                 foreach (var u in g.Units41)
                 {
-                    if ((u.C < 0) != pairs || u.A < 0 || u.B < 0 || u.A >= g.Squad.Count ||
-                        u.B >= g.Squad.Count || u.C >= g.Squad.Count || g.TeamAt(g.Squad[u.A].Side) != team)
+                    if ((u.C < 0) != pairs || u.A < 0 || u.B < 0 || u.A >= roster.Count ||
+                        u.B >= roster.Count || u.C >= roster.Count || g.TeamAt(roster[u.A].Side) != team)
                         continue;
                     var slots = pairs ? new[] { u.A, u.B } : new[] { u.A, u.B, u.C };
-                    var skaters = slots.Select(n => g.Squad[n]).OrderBy(p => p.Id, StringComparer.Ordinal).ToArray();
+                    var skaters = slots.Select(n => roster[n]).OrderBy(p => p.Id, StringComparer.Ordinal).ToArray();
                     var ids = skaters.Select(p => p.Id).ToArray();
                     string key = string.Join("\u001F", ids);
                     LineTotals41 line;

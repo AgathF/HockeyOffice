@@ -382,7 +382,7 @@ namespace HockeyOffice
 		{
 			get
 			{
-				return Games.Where((PeriodGame m) => m.Stage == 0).ToArray();
+				return Games.Where((PeriodGame m) => m.Stage == 0 && !m.SummaryOnly).ToArray();
 			}
 			set
 			{
@@ -1377,12 +1377,6 @@ namespace HockeyOffice
 			{
 				EvaluateStaff();
 			}
-			PeriodGame[] array2 = array;
-			foreach (PeriodGame periodGame in array2)
-			{
-				periodGame.ParkReplay();
-				periodGame.ParkDetailsG1();
-			}
 			ArchiveForm41();
 			PastSeasons.Add(new SeasonBook
 			{
@@ -1409,6 +1403,8 @@ namespace HockeyOffice
 				}
 			}
 			CaptureSeason();
+			// Close matches only after awards, form and player development.
+			CompactSeasons();
 			Log("Началась предсезонка " + SeasonName(SeasonYear) + ". Календарь доступен в матч-центре.");
 		}
 
@@ -5488,6 +5484,7 @@ namespace HockeyOffice
 			}
 			foreach (PeriodGame game in Games)
 			{
+				if (game.SummaryOnly) continue;
 				foreach (MatchPlayer sk in game.Squad.Where((MatchPlayer s) => s.Jersey == 0))
 				{
 					int team = game.TeamAt(sk.Side);
@@ -7303,6 +7300,7 @@ namespace HockeyOffice
 				}
 				Games.AddRange(career.Games.Where((PeriodGame m) => m.Stage != 0));
 				OfficialSheets = career.OfficialSheets;
+				ClosedYears = career.ClosedYears;
 				Series = career.Series;
 				SeasonYear = career.SeasonYear;
 				PastSeasons = career.PastSeasons;
@@ -7310,6 +7308,7 @@ namespace HockeyOffice
 			}
 			HasCalendar = true;
 			Games = Games.OrderBy((PeriodGame m) => m.Day).ToList();
+			RestoreSeasons();
 			while (Day >= August(SeasonYear + 1))
 			{
 				OpenNewSeason(false);

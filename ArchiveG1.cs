@@ -65,27 +65,21 @@ namespace HockeyOffice
         // or display a full match. Maintain the same order as the signed roster.
         internal struct AppearanceG1
         {
-            internal string Id;
+            internal string Id, Name;
+            internal bool Goalie, Defender, Spare;
+            internal int Pp, Sh;
             internal int Side, Goals, Assists, Shots, Minutes, Against, Saves, Ice, Power, Kill, Checks;
             internal bool WinningShootout;
 
             internal MatchPlayer HistoryRow()
             {
                 return new MatchPlayer {
-                    Id = Id, Side = Side, Played = true, Goals = Goals, Assists = Assists,
+                    Id = Id, Name = Name, Side = Side, Played = !Spare, Goalie = Goalie, Defender = Defender,
+                    PPG41 = Pp, SHG41 = Sh, Goals = Goals, Assists = Assists,
                     Shots = Shots, Minutes = Minutes, Against = Against, Saves = Saves,
                     IceSeconds = Ice, PowerSeconds = Power, KillSeconds = Kill,
                     WinningShootout = WinningShootout, BodyChecks = Checks
                 };
-            }
-
-            internal void Write(BinaryWriter output)
-            {
-                output.Write(Id ?? "");
-                output.Write(Side); output.Write(Goals); output.Write(Assists);
-                output.Write(Shots); output.Write(Minutes); output.Write(Against);
-                output.Write(Saves); output.Write(Ice); output.Write(Power);
-                output.Write(Kill); output.Write(Checks); output.Write(WinningShootout);
             }
 
             internal static AppearanceG1 Read(BinaryReader input, Dictionary<string, string> players)
@@ -144,7 +138,7 @@ namespace HockeyOffice
                 yield break;
             }
             foreach (var sk in History.Players)
-                if (sk.Id == id) yield return sk.HistoryRow();
+                if (!sk.Spare && sk.Id == id) yield return sk.HistoryRow();
         }
     }
 }
@@ -153,8 +147,8 @@ namespace HockeyOffice
 {
     public partial class Career
     {
-        // This cache is not part of the career XML. A new August or a different
-        // backing sheet invalidates it. The game never edits a sealed HS41 array.
+        // Compatibility fields for a legacy 0.41.1 import. The compact writer
+        // never serializes them or retains the old sheet references after migration.
         internal byte[][] IndexSheetsG1;
         internal byte[] IndexDataG1;
     }
@@ -185,9 +179,9 @@ namespace HockeyOffice
 
         // Match the CRC of the uncompressed HM41 ZIP member, including lengths.
         // On normal saves this is already computed by the ZIP writer.
-        private static uint SheetsCrcG1(Career c)
+        private static uint SheetsCrcG1(Career c, int marker = MatchesTag)
         {
-            uint crc = SlotWriter.PartStream.Update(uint.MaxValue, BitConverter.GetBytes(MatchesTag), 0, 4);
+            uint crc = SlotWriter.PartStream.Update(uint.MaxValue, BitConverter.GetBytes(marker), 0, 4);
             crc = SlotWriter.PartStream.Update(crc, BitConverter.GetBytes(c.OfficialSheets.Count), 0, 4);
             foreach (var sheet in c.OfficialSheets)
             {
@@ -195,61 +189,6 @@ namespace HockeyOffice
                 crc = SlotWriter.PartStream.Update(crc, sheet, 0, sheet.Length);
             }
             return ~crc;
-        }
-
-        private static void WriteIndexG1(Career c, SlotWriter zip, uint sheetsCrc)
-        {
-            // Match by backing array, not by day. Friendlies are stored in the
-            // career XML and several official matches can share one date.
-            int first = Career.August(c.SeasonYear);
-            var closed = new List<PeriodGame>();
-            bool same = c.IndexDataG1 != null;
-            foreach (var m in c.Games)
-            {
-                if (m.Stage == 0) continue;
-                if (m.Day >= first) break;
-                int i = closed.Count;
-                if (i >= c.OfficialSheets.Count || m.Period != 3 || !IsSheet41(m.ArchivedSheet)
-                    || m.ArchivedSheet != c.OfficialSheets[i]) return;
-                same = same && i < c.IndexSheetsG1.Length && c.IndexSheetsG1[i] == m.ArchivedSheet;
-                closed.Add(m);
-            }
-
-            if (closed.Count == 0) return;
-            if (!same || c.IndexSheetsG1.Length != closed.Count)
-            {
-                using (var buffer = new MemoryStream())
-                {
-                    using (var deflate = new DeflateStream(buffer, CompressionLevel.Fastest, true))
-                    using (var body = new BufferedStream(deflate, 65536))
-                    {
-                        using (var rows = new BinaryWriter(body, Encoding.UTF8, true))
-                        {
-                            rows.Write(closed.Count);
-                            foreach (var game in closed)
-                            {
-                                game.CaptureStatsG1();
-                                var history = game.History;
-                                rows.Write(history.Shots[0]); rows.Write(history.Shots[1]);
-                                rows.Write(history.Players.Length);
-                                foreach (var player in history.Players) player.Write(rows);
-                            }
-                        }
-                        using (var xml = Writer(body)) SummaryCodecG1.Calendar.Serialize(xml, closed.ToArray());
-                    }
-                    c.IndexDataG1 = buffer.ToArray();
-                }
-                c.IndexSheetsG1 = c.OfficialSheets.GetRange(0, closed.Count).ToArray();
-            }
-
-            using (var data = zip.Add(IndexNameG1, false))
-            using (var output = new BinaryWriter(data))
-            {
-                output.Write(IndexTagG1);
-                output.Write(sheetsCrc);
-                output.Write(IndexCrcG1(sheetsCrc, c.IndexDataG1));
-                output.Write(c.IndexDataG1);
-            }
         }
 
         private static uint IndexCrcG1(uint archive, byte[] bytes)

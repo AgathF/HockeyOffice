@@ -1,0 +1,95 @@
+EXE HockeyOffice, Version=0.41.2.0, Culture=neutral, PublicKeyToken=null
+START Office new
+OK Office new 554 ms
+START manual day and autosave 0
+OK manual day and autosave 0 138 ms
+START Office past
+OK Office past 1194 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 0, summaries 829
+Season 2031, full 0, summaries 824
+Season 2032, full 0, summaries 832
+Season 2033, full 0, summaries 831
+Season 2034, full 0, summaries 833
+Season 2035, full 100, summaries 730
+Closed games 8297, calendar SHA-256 2088F76B1130F114F54DBC0AC7555B3C1CD404E3162285A749EE05822239D128
+START news and date selection
+Day 3653, blocks 7, links 203
+Day 3652, blocks 1, links 0
+Day 3653, blocks 7, links 203
+OK news and date selection 775 ms
+PNG news-100 1056x729
+PNG news-125 1296x839
+PNG news-summary 706x395
+START player history
+Player aim, previous season 73 games
+OK player history 247 ms
+PNG history 926x519
+START archived team statistics
+OK archived team statistics 172 ms
+PNG stats 1146x654
+START past standings and calendar
+START calendar summary-2026
+OK calendar summary-2026 60 ms
+PNG summary-2026 706x395
+START calendar summary-2031
+OK calendar summary-2031 50 ms
+PNG summary-2031 706x423
+PNG standings 980x770
+START calendar summary-2035
+OK calendar summary-2035 50 ms
+PNG summary-2035 706x367
+START calendar retained
+PNG retained-report 780x570
+PNG retained-frame-0 851x604
+PNG retained-frame-360 851x604
+PNG retained-frame-719 851x604
+retained replay 720 frames
+OK calendar retained 211 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 0, summaries 829
+Season 2031, full 0, summaries 824
+Season 2032, full 0, summaries 832
+Season 2033, full 0, summaries 831
+Season 2034, full 0, summaries 833
+Season 2035, full 100, summaries 730
+Closed games 8297, calendar SHA-256 2088F76B1130F114F54DBC0AC7555B3C1CD404E3162285A749EE05822239D128
+START manual day and autosave 3653
+OK manual day and autosave 3653 698 ms
+START Office live
+OK Office live 1179 ms
+START current calendar
+OK current calendar 258 ms
+START calendar live
+PNG live-report 780x570
+PNG live-frame-0 851x604
+PNG live-frame-367 851x604
+PNG live-frame-734 851x604
+live replay 735 frames
+OK calendar live 156 ms
+PASS exercise
+EXE HockeyOffice, Version=0.41.2.0, Culture=neutral, PublicKeyToken=null
+START Office new
+OK Office new 553 ms
+START Office past
+OK Office past 1044 ms
+Season 2026, full 0, summaries 825
+Season 2027, full 0, summaries 835
+Season 2028, full 0, summaries 824
+Season 2029, full 0, summaries 834
+Season 2030, full 0, summaries 829
+Season 2031, full 0, summaries 824
+Season 2032, full 0, summaries 832
+Season 2033, full 0, summaries 831
+Season 2034, full 0, summaries 833
+Season 2035, full 100, summaries 730
+Closed games 8297, calendar SHA-256 2088F76B1130F114F54DBC0AC7555B3C1CD404E3162285A749EE05822239D128
+Reloaded day 3654
+PASS restart
+PASS clean ZIP, two independent Windows processes, original SHA-256 values unchanged.
