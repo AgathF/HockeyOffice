@@ -35,8 +35,9 @@
     <Compile Include="*.cs;HockeyOffice/*.cs"/>
     <Compile Include="tests/*.cs" Condition="'$(Study)' != ''"/>
     <EmbeddedResource Include="*.csv" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="artifacts/OpeningSides32.dat" LogicalName="OpeningSides32.dat" Condition="Exists('artifacts/OpeningSides32.dat')" />
     <!-- The standalone compiler and ZIP builder use this same list. Keep patterns relative. -->
-    <GameFiles Include="*.csv;KHL_2026-08-01_research.json;README.md;G2-Guide.md;Start-Coop.cmd;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
+    <GameFiles Include="Play-Opening-v2.cmd;Opening-v2.txt;*.csv;KHL_2026-08-01_research.json;README.md;G2-Guide.md;Start-Coop.cmd;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
     <GameFiles Include="CoachReview.md" Condition="Exists('CoachReview.md')"/>
     <GameFiles Include="Sound/click.mp3;Sound/close.mp3;Sound/goal.mp3;Sound/shot.mp3;Sound/sign.mp3;Sound/whistle.mp3"/>
     <GameFiles Include="AwardArt/*.jpg;Portraits/*.jpg;changes/*.md;docs/Balance-0.39.md;docs/Balance-0.40.md;docs/Calibration41.md;docs/Economy-0.30.md;docs/History.md;docs/Office-0.32.md;docs/Season-0.31.md;docs/Validation-0.29.md;docs/Validation.md;docs/*.csv;docs/*.html;docs/*.txt"/>

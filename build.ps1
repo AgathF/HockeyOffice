@@ -36,6 +36,9 @@ function Invoke-HockeyBuild {
             $flags += "/reference:$dll"
         }
         foreach ($csv in Get-ChildItem -File -Path '*.csv') { $flags += "/resource:$($csv.FullName),$($csv.Name)" }
+        if (Test-Path -LiteralPath 'artifacts/OpeningSides32.dat') {
+            $flags += '/resource:artifacts/OpeningSides32.dat,OpeningSides32.dat'
+        }
         $flags += (Get-ChildItem -File -Path '*.cs','HockeyOffice/*.cs').FullName
         if ($Entry) { $flags += (Get-ChildItem -File -Path 'tests/*.cs').FullName }
         # The complete source list exceeds the Windows command line length.
@@ -66,7 +69,7 @@ function New-HockeyPackage {
     $dir = Join-Path $PSScriptRoot 'artifacts/windows'
     $product = (Get-Item (Join-Path $dir 'HockeyOffice.exe')).VersionInfo.ProductVersion
     if ($product -cne $version) { throw "ProductVersion must match VERSION" }
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-Opening-v2-Experimental.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
@@ -90,6 +93,9 @@ try {
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid VERSION.' }
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }
+    $sides = 'artifacts/OpeningSides32.dat'
+    if ($Package -and !(Test-Path -LiteralPath $sides)) { throw 'Opening v2 requires locally prepared grants (see docs/OpeningV2/README.md)' }
+    if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }
     $gameFiles = @(
         foreach ($item in $project.Project.ItemGroup.GameFiles) {
             foreach ($pattern in $item.Include.Split(';')) {

@@ -124,7 +124,7 @@ internal sealed class Import31
                 y>=1900 && y<=2026 && row[1].Substring(5)==((y+1)%100).ToString("00") && (row[3]!="season" || y<2026);
             Require(season,"сезон источника");
             bool date=row[3]=="day" && DateTime.TryParseExact(row[2],"yyyy-MM-dd",CultureInfo.InvariantCulture,
-                DateTimeStyles.None,out d) && d<=new DateTime(2026,8,1);
+                DateTimeStyles.None,out d) && d<new DateTime(2026,8,1);
             Require(date || mode=="archive" && row[3]=="season" && row[2]=="","дата или точность");
             Require(!String.IsNullOrWhiteSpace(row[4]) && !String.IsNullOrWhiteSpace(row[5]),"ссылка и основание обязательны");
         });

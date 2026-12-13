@@ -29,6 +29,23 @@ internal class SmokeG31
             src.Position=0;
             var rows=new StreamReader(src).ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)
                 .Select(s=>s.Split('|')).ToDictionary(r=>r[0]);
+            var grants=asm.GetManifestResourceStream("OpeningSides32.dat");
+            var direct=new System.Collections.Generic.Dictionary<string,string>();
+            if(grants!=null)
+            {
+                using(grants)
+                {
+                    Check(BitConverter.ToString(sha.ComputeHash(grants)).Replace("-","")==
+                        "D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443","grant hash");
+                    grants.Position=0;
+                    foreach(var line in new StreamReader(grants).ReadToEnd().Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var r=line.Split('|');
+                        if(r[2]=="0") direct.Add(r[0],r[3]);
+                    }
+                    Check(direct.Count==10,"direct count");
+                }
+            }
             int n=0,staff=0,grips=0,catches=0;
             var club=game.GetType().GetField("Club");
             var old=club.GetValue(game);
@@ -44,7 +61,7 @@ internal class SmokeG31
                     var profile=Field(player,"Profile31");
                     var saved=(string)Field(profile,"Map");
                     var hand=(string)Field(profile,keeper?"Catches":"Shoots");
-                    if(row[4]=="!")hand="?";
+                    if(row[4]=="!")hand=mode=="none" && direct.ContainsKey(row[0])?direct[row[0]]:"?";
                     else if(hand!="L" && hand!="R")
                         hand=mode=="none"?row[4]:row[mode=="strict"?2:3].Substring(6,1);
                     club.SetValue(game,team);
@@ -60,7 +77,7 @@ internal class SmokeG31
                         && Field(other,"Focus")==null && (string)Field(profile,"Map")==saved,"private projection");
                 }
             } finally {club.SetValue(game,old);}
-            Check(n==554 && (mode!="none" || (staff==152 && grips==11 && catches==1)),"control population");
+            Check(n==554 && (mode!="none" || (staff==152 && grips==(grants==null?11:3) && catches==1)),"control population");
             Console.WriteLine("PASS embedded P1 {0} cards={1} staff={2} missing={3}/{4}",mode,n,staff,grips,catches);
         }
     }
