@@ -837,6 +837,7 @@ namespace HockeyOffice
 		{
 			CloseDesks();
 			game = next;
+			BindPositionViewer();
 			activeSave = path;
 			refreshing = true;
 			club.SelectedIndex = game.Club;
@@ -1603,7 +1604,8 @@ namespace HockeyOffice
 			{
 				AutoScroll = true
 			};
-			Place(tabPage, panel2, 520, 60, 328, 303);
+			Place(tabPage, rosterMap, 520, 60, 328, 148);
+			Place(tabPage, panel2, 520, 216, 328, 147);
 			rosterCard.AutoSize = true;
 			rosterCard.MaximumSize = new Size(298, 0);
 			panel2.Controls.Add(rosterCard);
@@ -2092,8 +2094,9 @@ namespace HockeyOffice
 						Rectangle rectangle = UserBounds(designBound.Key, designBound.Value);
 						designBound.Key.SetBounds((int)Math.Round((double)rectangle.X * num5), (int)Math.Round((double)rectangle.Y * num6), (int)Math.Round((double)rectangle.Width * num5), (int)Math.Round((double)rectangle.Height * num6));
 					}
-					rosterCard.MaximumSize = new Size(Math.Max(60, rosterCard.Parent.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
 					ScaleTables41(Math.Max((double)num2, num5));
+					FitRosterPositions();
+					rosterCard.MaximumSize = new Size(Math.Max(60, rosterCard.Parent.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
 					foreach (ListViewItem item2 in lines.Items)
 					{
 						item2.SubItems[1].Font = LinkFont(lines.Font);
@@ -2431,6 +2434,7 @@ namespace HockeyOffice
 				ScrollBars = ScrollBars.Vertical,
 				BackColor = Color.White
 			};
+			var content = new ProfilePositions(body);
 			Button team = new Button
 			{
 				Dock = DockStyle.Top,
@@ -2448,7 +2452,8 @@ namespace HockeyOffice
 				team.Visible = player.Team >= 0;
 				team.Text = ((player.Team < 0) ? "" : ("Карточка клуба · " + Hockey.Clubs[player.Team]));
 				SeasonReview seasonReview = SeasonReview.For(player.Id);
-				body.Text = CardText(player) + "\r\n" + ((player.Team == game.Club) ? ("\r\n" + player.BodyReport() + "\r\n\r\n") : "") + PositionStats.Current(game, player) + "\r\n" + ((player.Position == "Вратарь") ? "" : ("Отбор (55% силовая борьба, 45% оборона) " + string.Join("–", game.FilterBand(player, "Отбор")) + "\r\n")) + game.StyleAdvice(player) + "\r\n" + PlayerModel.Report(player) + "\r\n" + ((seasonReview == null) ? "" : (seasonReview.Note() + "\r\n")) + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string s, int i) => s + "   · " + Hockey.StyleKeys(player.Position, i) + "   · совместимость " + game.VisibleFit(player, i) + "   · освоение " + game.FamiliarityText(player, i) + ((i == game.Style) ? "   · текущая система" : "")).ToArray()) + ((player.Team == game.Club) ? ("\r\n\r\n" + game.ObservationSummary(player) + "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.") : "") + "\r\n\r\nФинансовые условия\r\n" + ((player.Team == game.Club) ? (game.MarketSummary(player) + "\r\n\r\nДинамика сезона\r\n" + game.Progress(player).Detail(game)) : game.ReportTerms(player));
+				UpdatePositions(content.Map, player);
+				content.Present(PlayerHeading41(player), CardText(player) + "\r\n" + ((player.Team == game.Club) ? ("\r\n" + player.BodyReport() + "\r\n\r\n") : "") + PositionStats.Current(game, player) + "\r\n" + ((player.Position == "Вратарь") ? "" : ("Отбор (55% силовая борьба, 45% оборона) " + string.Join("–", game.FilterBand(player, "Отбор")) + "\r\n")) + game.StyleAdvice(player) + "\r\n" + PlayerModel.Report(player) + "\r\n" + ((seasonReview == null) ? "" : (seasonReview.Note() + "\r\n")) + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string s, int i) => s + "   · " + Hockey.StyleKeys(player.Position, i) + "   · совместимость " + game.VisibleFit(player, i) + "   · освоение " + game.FamiliarityText(player, i) + ((i == game.Style) ? "   · текущая система" : "")).ToArray()) + ((player.Team == game.Club) ? ("\r\n\r\n" + game.ObservationSummary(player) + "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.") : "") + "\r\n\r\nФинансовые условия\r\n" + ((player.Team == game.Club) ? (game.MarketSummary(player) + "\r\n\r\nДинамика сезона\r\n" + game.Progress(player).Detail(game)) : game.ReportTerms(player)));
 			};
 			action();
 			Button button = new Button();
@@ -2460,8 +2465,6 @@ namespace HockeyOffice
 			{
 				OpenPlayerHistory(player);
 			};
-			dialog.Controls.Add(body);
-			dialog.Controls.Add(button2);
 			Button button3 = new Button();
 			button3.Text = "Характеристики";
 			button3.Dock = DockStyle.Bottom;
@@ -2471,7 +2474,6 @@ namespace HockeyOffice
 			{
 				OpenAttributes(player);
 			};
-			dialog.Controls.Add(button4);
 			var top41=new TableLayoutPanel{Dock=DockStyle.Top,Height=40,RowCount=1,ColumnCount=2,Padding=Padding.Empty,Margin=Padding.Empty};
             top41.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,60));
             top41.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,40));
@@ -2482,13 +2484,15 @@ namespace HockeyOffice
                 int target=(price41.Text=="К профилю"||index<0)?0:index;
                 body.Select(target,0);body.ScrollToCaret();body.Focus();price41.Text=target>0?"К профилю":"Цена и контракт";
             };
-            top41.Controls.Add(team,0,0);top41.Controls.Add(price41,1,0);dialog.Controls.Add(top41);
+            top41.Controls.Add(team,0,0);top41.Controls.Add(price41,1,0);
+            var actions = new List<Button> { button2, button4 };
             if (player.Team==game.Club&&!player.Retired&&!player.JuniorRights&&!player.Relief){
                 var renewal=new Button{Text=player.NextWage41>0?"Условия продления":"Продлить контракт",Dock=DockStyle.Bottom,Height=35,BackColor=Color.FromArgb(16,77,125),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
                 renewal.Click+=(s,e)=>OpenRenewal41(player);
                 action+=()=>{renewal.Enabled=player.Team==game.Club&&!player.Retired;renewal.Text=player.NextWage41>0?"Условия продления":"Продлить контракт";};
-                dialog.Controls.Add(renewal);
+                actions.Add(renewal);
             }
+            SetupProfileWindow(dialog,content,top41,actions.ToArray());
 			body.Select(0, 0);
 			ShowDesk(dialog, action);
 		}
@@ -2727,6 +2731,7 @@ namespace HockeyOffice
 		{
 			Player player = SelectedFrom(roster);
 			ShowPortrait(player);
+			UpdatePositions(rosterMap, player);
 			rosterCard.Text = ((player == null) ? "Выберите хоккеиста." : ("№" + player.Jersey + " · " + CardText(player) + "\r\nУсталость " + player.Fatigue.ToString("F0") + "/100 · " + Career.FormNames[player.FormTier()] + "\r\n" + player.JetLagText() + "\r\nНастроение " + player.Morale.ToString("F1") + "/100\r\n" + PositionStats.Current(game, player) + "\r\n" + game.ObservationSummary(player) + (player.Signed ? ("\r\nДоверие владельцу " + player.TrustOwner + " · тренеру " + player.TrustCoach + "\r\n" + (player.RoleReview ?? "Проверка роли после трёх матчей.")) : "")));
 		}
 
@@ -2800,7 +2805,7 @@ namespace HockeyOffice
 			finances.Text = "Под потолком: " + (game.SalaryCap - game.Payroll(game.Club)) + " млн ₽\r\nНа счету: " + game.Cash[game.Club] + " млн ₽";
 			string text = ((lastClub == game.Club && SelectedFrom(roster) != null) ? SelectedFrom(roster).Id : null);
 			roster.BeginUpdate();
-			roster.Items.Clear();
+			ClearRosterRows();
 			foreach (Player p in from player2 in game.Players
 				where player2.Team == game.Club && (positionFilter.SelectedIndex == 0 || player2.Position == positionFilter.Text)
 				orderby player2.Overall descending, player2.Name

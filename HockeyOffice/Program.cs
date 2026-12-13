@@ -13,7 +13,9 @@ namespace HockeyOffice
 			try
 			{
 				ArenaAudio.Start();
-				Application.Run(new Office());
+				var office = new Office();
+				office.UsePositionSource(LocalPositionView.Open);
+				Application.Run(office);
 			}
 			catch (Exception ex)
 			{

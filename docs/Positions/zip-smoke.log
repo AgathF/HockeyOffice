@@ -1,0 +1,3 @@
+PASS clean ZIP: examples / PositionExamples, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+PASS clean ZIP: first / HockeyOffice, Version=0.41.3.0, Culture=neutral, PublicKeyToken=null
+PASS clean ZIP: restart / HockeyOffice, Version=0.41.3.0, Culture=neutral, PublicKeyToken=null

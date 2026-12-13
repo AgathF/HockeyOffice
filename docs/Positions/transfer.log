@@ -1,0 +1,48 @@
+ HockeyOffice/LocalPositionView.cs | 135 ++++++++++
+ HockeyOffice/Office.cs            |  23 +-
+ HockeyOffice/OfficePositions.cs   | 237 +++++++++++++++++
+ HockeyOffice/PositionMap.cs       | 279 ++++++++++++++++++++
+ tests/PositionExamples.cs         |  64 +++++
+ tests/PositionsCheck.cs           | 543 ++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 1272 insertions(+), 9 deletions(-)
+PASS 01-controls.patch, exact SHA-256 after git apply
+PASS 02-office.patch, exact SHA-256 after git apply
+Roslyn: C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe | References: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319
+HockeyOffice.exe 0.41.3 G1.2  -> F:\KHL\UI-Positions\artifacts\Positions-patch-9758e02425064f959227ec55e1611ab8\check\artifacts\windows
+PASS UI-only build, no local data source
+PASS 03-local-reader.patch, exact SHA-256 after git apply
+PASS 04-tests.patch, exact SHA-256 after git apply
+PASS original entry point, saves, match, player, career preserved
+Roslyn: C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe | References: C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319
+Study.exe 0.41.3 G1.2 HockeyOffice.PositionChecks -> F:\KHL\UI-Positions\artifacts\Positions-patch-9758e02425064f959227ec55e1611ab8\check\artifacts\tests
+PASS CSV / isolation / case / duplicates / dates / season / privacy
+PNG 00-examples 936x809
+96 dpi, {X=0,Y=0,Width=2560,Height=1440}, baseline slot=True
+PNG 01-roster-no-csv 1056x729
+PNG 02-profile-no-csv 790x550
+PNG 03-market-search 790x550
+PNG 04-club 790x550
+PASS unmodified roster / history / attributes / contract / renewal / market search / club / scouting
+PNG 05-empty 1056x729
+PNG 06-forward-100 1056x729
+PNG 07-defence-100 1056x729
+PNG roster-100 1056x729
+PNG profile-100 790x550
+PNG small-profile-100 440x330
+PNG small-roster-100 640x440
+PNG roster-125 1316x901
+PNG profile-125 987x687
+PNG small-profile-125 440x330
+PNG small-roster-125 640x440
+PNG roster-150 1576x1074
+PNG profile-150 1185x825
+PNG small-profile-150 440x330
+PNG small-roster-150 640x440
+PASS mouse / keyboard / sorting / symbols / tooltips / 100-125-150 / narrow windows
+PNG 08-partial-report 790x550
+PASS detached CSV -> both live forms / newer assessment / ownership change
+PASS partial / refreshed same ID / live zoom / repeated profile / manager revocation
+PASS club switch / snapshot resume / day advance
+PASS restart and role privacy
+PASS 1064 assertions. Isolated slots.
+PASS all four patches applied on clean 0.41.3
