@@ -1,0 +1,53 @@
+evidence_id,case_id,player_ids,precision,observed_on,source_season,date_basis,reported_value,observation,url,confidence,checked_on
+C001,B,sim100168,day,2025-09-29,2025/26,issue_game,L,"Программка московского «Динамо» № 3 · с. 22, № 47, хват левый. Дата первого матча выпуска. Общий шаблон.",https://dynamo-history.ru/biblioteka/programs/2025-2026/03_dynamo_09_29.pdf#page=22,medium,2026-12-13
+C002,B,sim100168,day,2025-11-24,2025/26,issue_game,L,"Программка московского «Динамо» № 9 · с. 22, № 47, хват левый. Дата первого матча выпуска. Общий шаблон.",https://dynamo-history.ru/biblioteka/programs/2025-2026/09_dynamo_11_24.pdf#page=22,medium,2026-12-13
+C003,B,sim100168,day,2026-04-03,,publication,,"МХЛ · решающий буллит. Зацепка для просмотра, хват из описания не определяется.",https://mhl.khl.ru/news/20025/1172403/,medium,2026-12-13
+C004,B,sim100168,day,2026-04-07,2025/26,event,,"МХЛ · № 47, 12 выигранных вбрасываний из 18. Только подтверждение участия.",https://mhl.khl.ru/players/41593/games/,medium,2026-12-13
+C005,B,sim100168,season,,2025/26,archive,R,G3 · архив Elite Prospects · Artyom Bondar · 2006 · 180 см · KHL · RW/C · Shoots.,https://www.eliteprospects.com/team/6815/dynamo-moskva/2025-2026,medium,2026-12-13
+C006,B,sim100168,season,,2025/26,archive,R,G3 · архив Elite Prospects · Artyom Bondar · 2006 · 180 см · VHL · RW/C · Shoots.,https://www.eliteprospects.com/team/22268/dynamo-st-petersburg/2025-2026,medium,2026-12-13
+C007,B,sim100168,season,,2025/26,archive,R,G3 · архив Elite Prospects · Artyom Bondar · 2006 · 180 см · MHL · RW/C · Shoots.,https://www.eliteprospects.com/team/4909/mhk-dynamo-moskva/2025-2026,medium,2026-12-13
+C008,B,sim100168,later,,,checked_only,R,Клуб «Динамо» · правый хват.,https://dynamo.ru/player/47-bondar,medium,2026-12-13
+C009,B,sim100168,later,,,checked_only,L,МХЛ · левый хват.,https://mhl.khl.ru/players/41593/,medium,2026-12-13
+C010,M,mhl1073868196,day,2025-09-14,2025/26,event,,"Федерация Москвы · Матвеев № 4, шайба на 05:39. Идентификация, позиция в эпизоде не указана.",https://fhmoscow.com/game/7160,high,2026-12-13
+C011,M,mhl1073868196,season,,2025/26,archive,D,"Федерация Москвы · три матча, 1+2, защитник, 04.01.2009, 183/74. Страница пополняется.",https://fhmoscow.com/player/11524,medium,2026-12-13
+C012,M,mhl1073868196,later_day,2026-10-30,2026/27,event,D,Стартовый протокол МХЛ · Матвеев № 4 в группе защитников «Локо-76».,https://mhl.khl.ru/pdf/1440/903290/game-903290-start-ru.pdf#page=1,high,2026-12-13
+C013,M,mhl1073868196,later,,,checked_only,D,ФХР · защитник. Запись о школе с 26.05.2025 не датирует публикацию амплуа.,https://pfo.fhr.ru/players/matveev-stepan-maksimovich-2009-01-04-3884444/,high,2026-12-13
+C014,M,mhl1073868196,later,,,checked_only,D,"МХЛ · 45453, № 4, 04.01.2009, защитник.",https://mhl.khl.ru/players/45453/,high,2026-12-13
+C015,M,mhl1073868196,later,,,checked_only,G,Заявка на «Чемпионате» и исходная запись YouthFull.csv помещают игрока во вратари.,https://www.championat.com/hockey/_mhl/tournament/7270/teams/283458/players/,low,2026-12-13
+C016,P1,sim100041 | mhl207893001,day,2025-12-08,,publication,,"Интервью МХЛ связывает Прохорова, 27.11.2006, «Динамо-Шинник» и минское «Динамо». Подписание в октябре, срок не установлен.",https://mhl.khl.ru/news/20080/1169586/,high,2026-12-13
+C017,P1,sim100041 | mhl207893001,later,,,checked_only,,Идентификатор 41933 и карточка игрока в старшей лиге.,https://www.khl.ru/players/41933/,high,2026-12-13
+C018,P1,sim100041 | mhl207893001,later,,,checked_only,,Карточка МХЛ · код 41933. Сроки и параметры проверены на дату просмотра.,https://mhl.khl.ru/players/41933/,high,2026-12-13
+C019,P2,sim100254 | mhl826442907,day,2025-07-01,,publication,,«Амур» перечисляет Шерстнёва среди игроков с действующими контрактами.,https://www.hcamur.ru/news/item/Nachalo-PolozhenO/,high,2026-12-13
+C020,P2,sim100254 | mhl826442907,day,2025-09-06,,publication,,В сообщении «Амура» защитник направлен к «Амурским Тиграм».,https://www.hcamur.ru/news/item/pervaya-seriya/,high,2026-12-13
+C021,P2,sim100254 | mhl826442907,day,2026-01-29,2025/26,issue_game,,Программа «Амура» · защитник № 75. Дата привязана к матчу выпуска.,https://www.hcamur.ru/media/programs/file/2026_01_29_1299_avt_bar_tor.pdf#page=12,medium,2026-12-13
+C022,P2,sim100254 | mhl826442907,later,,,checked_only,,"Карточка клуба · № 75, 23.12.2006, идентификатор 43933.",https://hcamur.ru/players/mhl/ivan-sherstnyov-43933/,high,2026-12-13
+C023,P2,sim100254 | mhl826442907,later,,,checked_only,,Идентификатор 43933 и карточка игрока в старшей лиге.,https://www.khl.ru/players/43933/,high,2026-12-13
+C024,P2,sim100254 | mhl826442907,later,,,checked_only,,Карточка МХЛ · код 43933. Сроки и параметры проверены на дату просмотра.,https://mhl.khl.ru/players/43933/,high,2026-12-13
+C025,P3,sim100386 | mhl640520038,day,2025-11-07,,publication,,Интервью Сергея Скворцова в МХЛ.,https://mhl.khl.ru/news/20080/1168756/,high,2026-12-13
+C026,P3,sim100386 | mhl640520038,day,2026-04-03,2025/26,event,,"Матчевая заявка «Чайки» · № 9, 11.03.2009.",https://mhl.khl.ru/pdf/1373/901784/game-901784-start-ru.pdf#page=1,high,2026-12-13
+C027,P3,sim100386 | mhl640520038,day,2026-05-25,,publication,,«Чайка» сообщает о первом трёхлетнем профессиональном контракте Скворцова с «Торпедо».,https://www.hc-chaika.ru/news/club/pervyi-professionalnyi-kontrakt-sergeia-skvorcova/,high,2026-12-13
+C028,P3,sim100386 | mhl640520038,later,,,checked_only,,Идентификатор 45320 и карточка игрока в старшей лиге.,https://www.khl.ru/players/45320/,high,2026-12-13
+C029,P3,sim100386 | mhl640520038,later,,,checked_only,,Карточка МХЛ · код 45320. Сроки и параметры проверены на дату просмотра.,https://mhl.khl.ru/players/45320/,high,2026-12-13
+C030,P4,vhl44424 | mhl2509742595,day,2024-12-16,2024/25,event,RD,"«Омские Ястребы» · № 48, 31.08.2008, первая пара справа с № 33. Только для mhl2509742595.",https://doc.r-hockey.ru/protocols/2024_2025/24748/4027458.pdf#page=2,medium,2026-12-13
+C031,P4,vhl44424 | mhl2509742595,day,2026-04-12,2025/26,event,,"Протокол ВХЛ · «Омские Крылья», Павел Денисов № 29. Фланг не установлен.",https://online.vhlru.ru/online/901867.html,high,2026-12-13
+C032,P4,vhl44424 | mhl2509742595,day,2026-07-09,,publication,,"Обзор омской системы · 31.08.2008, обе команды и 15 матчей за фарм.",https://www.om1.ru/amp/news/avangard/426012-svetloe_budushhee_avangarda_podborka_naibolee_perspektivnykh_igrokov_akademii_kotorye_mogut_stat_novymi_chinakhovymi/,medium,2026-12-13
+C033,P4,vhl44424 | mhl2509742595,later,,,checked_only,,Идентификатор 44424 и карточка игрока в старшей лиге.,https://www.vhlru.ru/players/44424/,high,2026-12-13
+C034,P4,vhl44424 | mhl2509742595,later,,,checked_only,,Карточка МХЛ · код 44424. Сроки и параметры проверены на дату просмотра.,https://mhl.khl.ru/players/44424/,high,2026-12-13
+C035,P4,vhl44424 | mhl2509742595,later,,,checked_only,,"Отсечён однофамилец vhl34775, Павел Денисов, 17.05.2001.",https://www.vhlru.ru/players/34775/,high,2026-12-13
+C036,S,vhl15802,later,,,checked_only,28.12.1989,Карточка ВХЛ · рождение 28.12.1989.,https://www.vhlru.ru/players/15802/,high,2026-12-13
+C037,S,vhl15802,later,,,checked_only,L,"Elite Prospects · рождение 29.12.1989, ловушка L. В старт не переносится.",https://www.eliteprospects.com/player/47548/vladimir-sokhatsky,low,2026-12-13
+C038,U,vhl24830,day,2017-04-12,2016/17,as_of,L,IIHF · Team Roster · RUS U18 · GK № 1 · S/C (Shoots/Catches),https://stats.iihf.com/Hydra/506/IHM5060RUS_33_1_0_RUS.pdf#page=1,high,2026-12-13
+C039,U,vhl24830,season,,2020/21,mixed_edition,L,Устименко · в пакете к лагерю 2021 есть раздел сезона 2020/21 и несогласованная шапка 2018. Для датировки использован другой источник.,https://media.phillyhockeynow.com/wp-content/uploads/2021/08/2021-Flyers-Development-Camp-Roster.pdf#page=2,low,2026-12-13
+C040,Y0,sim100128,day,2022-11-26,2022/23,event,RD,D057 · Торпедо · № 6 · 20.12.2002,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872052.pdf,medium,2026-12-13
+C041,Y0,sim100128,day,2022-12-30,2022/23,event,RD,D058 · Торпедо · № 6 · 20.12.2002,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872167.pdf,medium,2026-12-13
+C042,Y0,sim100128,day,2023-02-07,2022/23,event,RD,D059 · Торпедо · № 6 · 20.12.2002,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872335.pdf,medium,2026-12-13
+C043,Y0,sim100128,day,2023-02-11,2022/23,event,RD,D060 · Торпедо · № 6 · 20.12.2002,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872353.pdf,medium,2026-12-13
+C044,Y0,sim100128,day,2023-12-07,2023/24,event,RD,D061 · Торпедо · № 6 · 20.12.2002,https://doc.r-hockey.ru/protocols/2023_2024/22533/3944446.pdf,medium,2026-12-13
+C045,Y1,sim100182,day,2022-10-18,2022/23,event,RD,D080 · Спартак · № 62 · 21.12.2003,https://doc.r-hockey.ru/protocols/2022_2023/20683/3871886.pdf,medium,2026-12-13
+C046,Y1,sim100182,day,2023-02-11,2022/23,event,RD,D081 · Спартак · № 62 · 21.12.2003,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872353.pdf,medium,2026-12-13
+C047,Y1,sim100182,day,2023-11-18,2023/24,event,LD,D082 · Спартак · № 62 · 21.12.2003,https://doc.r-hockey.ru/protocols/2023_2024/22533/3944360.pdf,medium,2026-12-13
+C048,Y2,sim100204,day,2022-10-05,2022/23,event,LD,D089 · Спартак · № 24 · 28.12.2000,https://doc.r-hockey.ru/protocols/2022_2023/20683/3871826.pdf,medium,2026-12-13
+C049,Y2,sim100204,day,2023-02-11,2022/23,event,LD,D090 · Спартак · № 24 · 28.12.2000,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872353.pdf,medium,2026-12-13
+C050,Y3,sim100227,day,2022-12-08,2022/23,event,RD,D098 · Сибирь · № 21 · 16.12.2000,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872101.pdf,medium,2026-12-13
+C051,Y3,sim100227,day,2023-01-30,2022/23,event,RD,D099 · Сибирь · № 21 · 16.12.2000,https://doc.r-hockey.ru/protocols/2022_2023/20683/3872298.pdf,medium,2026-12-13
+C052,Y3,sim100227,day,2024-08-25,2024/25,event,LD,D100 · Сибирь · № 21 · 16.12.2000,https://doc.r-hockey.ru/protocols/2024_2025/24956/4017916.pdf,medium,2026-12-13
