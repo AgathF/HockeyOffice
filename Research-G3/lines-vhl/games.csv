@@ -1,0 +1,414 @@
+game,date,home,away,listed,verified_box,linked_skaters,url
+1,2026-09-02,Югра,Металлург Нк,40,40,33,https://online.vhlru.ru/online/903996.html
+2,2026-09-03,Норильск,Сокол,39,39,34,https://online.vhlru.ru/online/903997.html
+3,2026-09-03,Торос,Молот,38,38,33,https://online.vhlru.ru/online/903998.html
+4,2026-09-03,Кристалл,Дизель,40,40,30,https://online.vhlru.ru/online/903999.html
+5,2026-09-03,Олимпия,СКА-ВМФ,38,38,32,https://online.vhlru.ru/online/904000.html
+6,2026-09-03,Буран,ЦСК ВВС,35,35,30,https://online.vhlru.ru/online/904001.html
+7,2026-09-03,Звезда,Химик,40,40,33,https://online.vhlru.ru/online/904002.html
+8,2026-09-04,Южный Урал,Горняк-УГМК,39,39,33,https://online.vhlru.ru/online/904003.html
+9,2026-09-04,Югра,Рязань-ВДВ,39,39,25,https://online.vhlru.ru/online/904004.html
+10,2026-09-05,Норильск,Металлург Нк,39,39,36,https://online.vhlru.ru/online/904005.html
+11,2026-09-05,Тамбов,ЦСК ВВС,39,39,32,https://online.vhlru.ru/online/904006.html
+12,2026-09-05,Олимпия,Динамо СПб,39,39,29,https://online.vhlru.ru/online/904007.html
+13,2026-09-05,Ижсталь,СКА-ВМФ,40,40,32,https://online.vhlru.ru/online/904008.html
+14,2026-09-05,Буран,Нефтяник,39,39,33,https://online.vhlru.ru/online/904009.html
+15,2026-09-06,Магнитка,Горняк-УГМК,40,40,31,https://online.vhlru.ru/online/904010.html
+16,2026-09-06,Рубин,Рязань-ВДВ,40,40,30,https://online.vhlru.ru/online/904011.html
+17,2026-09-06,Югра,АКМ,39,39,27,https://online.vhlru.ru/online/904012.html
+18,2026-09-06,Южный Урал,Челмет,39,39,29,https://online.vhlru.ru/online/904013.html
+19,2026-09-07,Норильск,Динамо-Алтай,38,38,32,https://online.vhlru.ru/online/904014.html
+20,2026-09-07,Торос,СКА-ВМФ,40,40,35,https://online.vhlru.ru/online/904015.html
+21,2026-09-07,Ижсталь,Динамо СПб,39,39,30,https://online.vhlru.ru/online/904016.html
+22,2026-09-07,Олимпия,Звезда,39,39,30,https://online.vhlru.ru/online/904017.html
+23,2026-09-07,Тамбов,Нефтяник,39,39,34,https://online.vhlru.ru/online/904018.html
+24,2026-09-07,Буран,Барс,39,39,33,https://online.vhlru.ru/online/904019.html
+25,2026-09-07,Дизель,ЦСК ВВС,40,40,28,https://online.vhlru.ru/online/904020.html
+26,2026-09-08,Сокол,Металлург Нк,39,39,33,https://online.vhlru.ru/online/904021.html
+27,2026-09-08,Зауралье,Рязань-ВДВ,38,38,23,https://online.vhlru.ru/online/904022.html
+28,2026-09-08,Магнитка,Челмет,40,40,25,https://online.vhlru.ru/online/904023.html
+29,2026-09-08,Рубин,АКМ,40,40,33,https://online.vhlru.ru/online/904024.html
+30,2026-09-08,Югра,Калуга,39,39,29,https://online.vhlru.ru/online/904025.html
+31,2026-09-09,Молот,СКА-ВМФ,39,39,36,https://online.vhlru.ru/online/904026.html
+32,2026-09-09,Торос,Динамо СПб,39,39,31,https://online.vhlru.ru/online/904027.html
+33,2026-09-09,Ижсталь,Звезда,40,40,31,https://online.vhlru.ru/online/904028.html
+34,2026-09-09,Кристалл,ЦСК ВВС,40,40,36,https://online.vhlru.ru/online/904029.html
+35,2026-09-09,Олимпия,Химик,39,39,28,https://online.vhlru.ru/online/904030.html
+36,2026-09-09,Тамбов,Барс,39,39,33,https://online.vhlru.ru/online/904031.html
+37,2026-09-09,Дизель,Нефтяник,40,40,29,https://online.vhlru.ru/online/904032.html
+38,2026-09-10,Сокол,Динамо-Алтай,38,38,29,https://online.vhlru.ru/online/904033.html
+39,2026-09-10,Омские Крылья,Рязань-ВДВ,40,40,29,https://online.vhlru.ru/online/904034.html
+40,2026-09-10,Горняк-УГМК,Челмет,40,40,30,https://online.vhlru.ru/online/904035.html
+41,2026-09-10,Зауралье,АКМ,38,38,27,https://online.vhlru.ru/online/904036.html
+42,2026-09-10,Рубин,Калуга,40,40,35,https://online.vhlru.ru/online/904037.html
+43,2026-09-11,Молот,Динамо СПб,38,38,31,https://online.vhlru.ru/online/904038.html
+45,2026-09-11,Ижсталь,Химик,40,40,30,https://online.vhlru.ru/online/904040.html
+46,2026-09-11,Кристалл,Нефтяник,40,40,36,https://online.vhlru.ru/online/904041.html
+47,2026-09-11,Дизель,Барс,40,40,31,https://online.vhlru.ru/online/904042.html
+51,2026-09-13,Кристалл,Барс,40,40,37,https://online.vhlru.ru/online/904046.html
+52,2026-09-13,Молот,Звезда,39,39,33,https://online.vhlru.ru/online/904047.html
+54,2026-09-14,Норильск,Югра,39,39,31,https://online.vhlru.ru/online/904049.html
+55,2026-09-14,Омские Крылья,Калуга,40,40,34,https://online.vhlru.ru/online/904050.html
+56,2026-09-14,ЦСК ВВС,Олимпия,39,39,32,https://online.vhlru.ru/online/904051.html
+57,2026-09-14,СКА-ВМФ,Южный Урал,38,38,35,https://online.vhlru.ru/online/904052.html
+60,2026-09-16,Норильск,Рубин,39,39,35,https://online.vhlru.ru/online/904055.html
+61,2026-09-16,ЦСК ВВС,Ижсталь,40,40,34,https://online.vhlru.ru/online/904056.html
+62,2026-09-16,Нефтяник,Олимпия,39,39,30,https://online.vhlru.ru/online/904057.html
+63,2026-09-16,Динамо СПб,Южный Урал,38,38,32,https://online.vhlru.ru/online/904058.html
+64,2026-09-16,СКА-ВМФ,Магнитка,39,39,32,https://online.vhlru.ru/online/904059.html
+65,2026-09-17,Сокол,Югра,40,40,27,https://online.vhlru.ru/online/904060.html
+66,2026-09-17,АКМ,Буран,39,39,31,https://online.vhlru.ru/online/904061.html
+67,2026-09-17,Рязань-ВДВ,Тамбов,39,39,27,https://online.vhlru.ru/online/904062.html
+74,2026-09-19,Калуга,Буран,39,39,33,https://online.vhlru.ru/online/904069.html
+75,2026-09-19,Металлург Нк,Югра,40,40,31,https://online.vhlru.ru/online/904070.html
+76,2026-09-19,Сокол,Рубин,40,40,35,https://online.vhlru.ru/online/904071.html
+77,2026-09-19,ЦСК ВВС,Торос,40,40,36,https://online.vhlru.ru/online/904072.html
+78,2026-09-19,АКМ,Тамбов,39,39,30,https://online.vhlru.ru/online/904073.html
+79,2026-09-20,Норильск,Омские Крылья,39,39,34,https://online.vhlru.ru/online/904074.html
+81,2026-09-20,Динамо СПб,Челмет,40,40,26,https://online.vhlru.ru/online/904076.html
+82,2026-09-20,Звезда,Магнитка,39,39,31,https://online.vhlru.ru/online/904077.html
+83,2026-09-20,СКА-ВМФ,Горняк-УГМК,39,39,34,https://online.vhlru.ru/online/904078.html
+84,2026-09-20,Химик,Южный Урал,39,39,33,https://online.vhlru.ru/online/904079.html
+85,2026-09-21,Калуга,Тамбов,39,39,33,https://online.vhlru.ru/online/904080.html
+87,2026-09-21,Сокол,Зауралье,38,38,27,https://online.vhlru.ru/online/904082.html
+88,2026-09-21,Металлург Нк,Рубин,40,40,35,https://online.vhlru.ru/online/904083.html
+89,2026-09-21,ЦСК ВВС,Молот,39,39,35,https://online.vhlru.ru/online/904084.html
+90,2026-09-21,Нефтяник,Торос,39,39,34,https://online.vhlru.ru/online/904085.html
+91,2026-09-21,Рязань-ВДВ,Дизель,40,40,23,https://online.vhlru.ru/online/904086.html
+92,2026-09-22,Химик,Магнитка,40,40,29,https://online.vhlru.ru/online/904087.html
+93,2026-09-22,Динамо СПб,Горняк-УГМК,40,40,31,https://online.vhlru.ru/online/904088.html
+95,2026-09-23,Динамо-Алтай,Рубин,39,39,33,https://online.vhlru.ru/online/904090.html
+96,2026-09-23,Сокол,Омские Крылья,40,40,33,https://online.vhlru.ru/online/904091.html
+97,2026-09-23,Металлург Нк,Зауралье,39,39,31,https://online.vhlru.ru/online/904092.html
+98,2026-09-23,Барс,Торос,40,40,35,https://online.vhlru.ru/online/904093.html
+99,2026-09-23,Нефтяник,Молот,39,39,32,https://online.vhlru.ru/online/904094.html
+100,2026-09-23,АКМ,Дизель,40,40,26,https://online.vhlru.ru/online/904095.html
+101,2026-09-23,Рязань-ВДВ,Кристалл,39,39,33,https://online.vhlru.ru/online/904096.html
+102,2026-09-24,Химик,Челмет,40,40,25,https://online.vhlru.ru/online/904097.html
+103,2026-09-24,Звезда,Горняк-УГМК,39,39,33,https://online.vhlru.ru/online/904098.html
+104,2026-09-25,Калуга,Дизель,40,40,31,https://online.vhlru.ru/online/904099.html
+105,2026-09-25,Динамо-Алтай,Зауралье,38,38,27,https://online.vhlru.ru/online/904100.html
+106,2026-09-25,Металлург Нк,Омские Крылья,40,40,36,https://online.vhlru.ru/online/904101.html
+107,2026-09-25,Барс,Молот,39,39,34,https://online.vhlru.ru/online/904102.html
+108,2026-09-25,АКМ,Кристалл,40,40,34,https://online.vhlru.ru/online/904103.html
+109,2026-09-25,Буран,Норильск,38,38,33,https://online.vhlru.ru/online/904104.html
+110,2026-09-26,Южный Урал,ЦСК ВВС,39,39,38,https://online.vhlru.ru/online/904105.html
+111,2026-09-26,Химик,Горняк-УГМК,40,40,33,https://online.vhlru.ru/online/904106.html
+112,2026-09-27,Калуга,Кристалл,40,40,38,https://online.vhlru.ru/online/904107.html
+113,2026-09-27,Динамо-Алтай,Омские Крылья,39,39,31,https://online.vhlru.ru/online/904108.html
+114,2026-09-27,Тамбов,Норильск,38,38,33,https://online.vhlru.ru/online/904109.html
+115,2026-09-27,Олимпия,Рязань-ВДВ,38,38,25,https://online.vhlru.ru/online/904110.html
+116,2026-09-27,Рубин,Югра,38,38,32,https://online.vhlru.ru/online/904111.html
+117,2026-09-27,Буран,Сокол,38,38,32,https://online.vhlru.ru/online/904112.html
+118,2026-09-28,Южный Урал,Нефтяник,39,39,34,https://online.vhlru.ru/online/904113.html
+119,2026-09-28,Магнитка,ЦСК ВВС,40,40,34,https://online.vhlru.ru/online/904114.html
+120,2026-09-29,Зауралье,Югра,38,38,28,https://online.vhlru.ru/online/904115.html
+121,2026-09-29,Ижсталь,Рязань-ВДВ,39,39,30,https://online.vhlru.ru/online/904116.html
+122,2026-09-29,Олимпия,АКМ,39,39,26,https://online.vhlru.ru/online/904117.html
+123,2026-09-29,Тамбов,Сокол,38,38,29,https://online.vhlru.ru/online/904118.html
+124,2026-09-29,Буран,Металлург Нк,39,39,34,https://online.vhlru.ru/online/904119.html
+126,2026-09-30,Южный Урал,Барс,39,39,37,https://online.vhlru.ru/online/904121.html
+127,2026-09-30,Магнитка,Нефтяник,40,40,31,https://online.vhlru.ru/online/904122.html
+128,2026-09-30,Челмет,ЦСК ВВС,40,40,28,https://online.vhlru.ru/online/904123.html
+129,2026-09-30,Химик,Динамо СПб,39,39,29,https://online.vhlru.ru/online/904124.html
+130,2026-09-30,Звезда,СКА-ВМФ,39,39,33,https://online.vhlru.ru/online/904125.html
+131,2026-10-01,Омские Крылья,Югра,39,39,32,https://online.vhlru.ru/online/904126.html
+132,2026-10-01,Зауралье,Рубин,39,39,31,https://online.vhlru.ru/online/904127.html
+133,2026-10-01,Торос,Рязань-ВДВ,39,39,31,https://online.vhlru.ru/online/904128.html
+134,2026-10-01,Ижсталь,АКМ,40,40,32,https://online.vhlru.ru/online/904129.html
+135,2026-10-01,Кристалл,Норильск,39,39,37,https://online.vhlru.ru/online/904130.html
+136,2026-10-01,Олимпия,Калуга,39,39,31,https://online.vhlru.ru/online/904131.html
+137,2026-10-01,Тамбов,Металлург Нк,39,39,32,https://online.vhlru.ru/online/904132.html
+138,2026-10-01,Буран,Динамо-Алтай,38,38,31,https://online.vhlru.ru/online/904133.html
+139,2026-10-01,Дизель,Сокол,39,39,30,https://online.vhlru.ru/online/904134.html
+140,2026-10-02,Горняк-УГМК,ЦСК ВВС,40,40,36,https://online.vhlru.ru/online/904135.html
+141,2026-10-02,Магнитка,Барс,40,40,34,https://online.vhlru.ru/online/904136.html
+142,2026-10-02,Челмет,Нефтяник,40,40,24,https://online.vhlru.ru/online/904137.html
+143,2026-10-02,Химик,СКА-ВМФ,40,40,34,https://online.vhlru.ru/online/904138.html
+145,2026-10-03,Кристалл,Сокол,39,39,36,https://online.vhlru.ru/online/904140.html
+146,2026-10-03,Тамбов,Динамо-Алтай,38,38,29,https://online.vhlru.ru/online/904141.html
+147,2026-10-03,Омские Крылья,Рубин,40,40,34,https://online.vhlru.ru/online/904142.html
+148,2026-10-03,Молот,Рязань-ВДВ,38,38,32,https://online.vhlru.ru/online/904143.html
+149,2026-10-03,Торос,АКМ,40,40,32,https://online.vhlru.ru/online/904144.html
+150,2026-10-03,Ижсталь,Калуга,40,40,36,https://online.vhlru.ru/online/904145.html
+151,2026-10-03,Дизель,Металлург Нк,39,39,32,https://online.vhlru.ru/online/904146.html
+159,2026-10-06,Норильск,Олимпия,38,38,32,https://online.vhlru.ru/online/904154.html
+160,2026-10-06,Горняк-УГМК,Барс,40,40,36,https://online.vhlru.ru/online/904155.html
+161,2026-10-06,ЦСК ВВС,Химик,40,40,34,https://online.vhlru.ru/online/904156.html
+162,2026-10-07,Омские Крылья,Буран,39,39,34,https://online.vhlru.ru/online/904157.html
+163,2026-10-07,Молот,Калуга,39,39,34,https://online.vhlru.ru/online/904158.html
+164,2026-10-07,Кристалл,Динамо-Алтай,39,39,34,https://online.vhlru.ru/online/904159.html
+165,2026-10-08,Норильск,Ижсталь,39,39,35,https://online.vhlru.ru/online/904160.html
+166,2026-10-08,ЦСК ВВС,Звезда,39,39,34,https://online.vhlru.ru/online/904161.html
+167,2026-10-08,Нефтяник,Химик,40,40,30,https://online.vhlru.ru/online/904162.html
+168,2026-10-08,Рязань-ВДВ,Южный Урал,38,38,33,https://online.vhlru.ru/online/904163.html
+169,2026-10-09,Сокол,Олимпия,38,38,32,https://online.vhlru.ru/online/904164.html
+170,2026-10-09,Омские Крылья,Тамбов,39,39,31,https://online.vhlru.ru/online/904165.html
+171,2026-10-09,Зауралье,Буран,38,38,33,https://online.vhlru.ru/online/904166.html
+172,2026-10-10,Норильск,Торос,39,39,36,https://online.vhlru.ru/online/904167.html
+173,2026-10-10,ЦСК ВВС,Динамо СПб,39,39,35,https://online.vhlru.ru/online/904168.html
+174,2026-10-10,АКМ,Южный Урал,38,38,31,https://online.vhlru.ru/online/904169.html
+175,2026-10-10,Барс,Химик,40,40,32,https://online.vhlru.ru/online/904170.html
+176,2026-10-10,Нефтяник,Звезда,39,39,30,https://online.vhlru.ru/online/904171.html
+177,2026-10-10,Рязань-ВДВ,Магнитка,39,39,29,https://online.vhlru.ru/online/904172.html
+178,2026-10-11,Металлург Нк,Олимпия,39,39,36,https://online.vhlru.ru/online/904173.html
+179,2026-10-11,Сокол,Ижсталь,39,39,34,https://online.vhlru.ru/online/904174.html
+180,2026-10-11,Омские Крылья,Дизель,40,40,31,https://online.vhlru.ru/online/904175.html
+181,2026-10-11,Зауралье,Тамбов,38,38,28,https://online.vhlru.ru/online/904176.html
+182,2026-10-11,Рубин,Буран,39,39,35,https://online.vhlru.ru/online/904177.html
+183,2026-10-12,Калуга,Южный Урал,36,36,34,https://online.vhlru.ru/online/904178.html
+184,2026-10-12,Норильск,Молот,38,38,35,https://online.vhlru.ru/online/904179.html
+185,2026-10-12,ЦСК ВВС,СКА-ВМФ,39,39,36,https://online.vhlru.ru/online/904180.html
+186,2026-10-12,Барс,Звезда,39,39,33,https://online.vhlru.ru/online/904181.html
+187,2026-10-12,Нефтяник,Динамо СПб,39,39,28,https://online.vhlru.ru/online/904182.html
+188,2026-10-12,АКМ,Магнитка,40,40,30,https://online.vhlru.ru/online/904183.html
+189,2026-10-12,Рязань-ВДВ,Челмет,39,39,21,https://online.vhlru.ru/online/904184.html
+190,2026-10-13,Динамо-Алтай,Олимпия,39,39,31,https://online.vhlru.ru/online/904185.html
+191,2026-10-13,Сокол,Торос,39,39,33,https://online.vhlru.ru/online/904186.html
+192,2026-10-13,Металлург Нк,Ижсталь,40,40,36,https://online.vhlru.ru/online/904187.html
+193,2026-10-13,Омские Крылья,Кристалл,40,40,35,https://online.vhlru.ru/online/904188.html
+194,2026-10-13,Зауралье,Дизель,39,39,27,https://online.vhlru.ru/online/904189.html
+195,2026-10-13,Рубин,Тамбов,39,39,30,https://online.vhlru.ru/online/904190.html
+196,2026-10-13,Югра,Буран,38,38,35,https://online.vhlru.ru/online/904191.html
+197,2026-10-14,Калуга,Магнитка,40,40,33,https://online.vhlru.ru/online/904192.html
+199,2026-10-14,Нефтяник,СКА-ВМФ,39,39,33,https://online.vhlru.ru/online/904194.html
+200,2026-10-14,АКМ,Челмет,40,40,23,https://online.vhlru.ru/online/904195.html
+201,2026-10-14,Рязань-ВДВ,Горняк-УГМК,39,39,31,https://online.vhlru.ru/online/904196.html
+202,2026-10-15,Динамо-Алтай,Ижсталь,40,40,35,https://online.vhlru.ru/online/904197.html
+203,2026-10-15,Сокол,Молот,38,38,33,https://online.vhlru.ru/online/904198.html
+204,2026-10-15,Металлург Нк,Торос,39,39,33,https://online.vhlru.ru/online/904199.html
+205,2026-10-15,Зауралье,Кристалл,39,39,34,https://online.vhlru.ru/online/904200.html
+206,2026-10-15,Рубин,Дизель,40,40,32,https://online.vhlru.ru/online/904201.html
+207,2026-10-15,Югра,Тамбов,38,38,31,https://online.vhlru.ru/online/904202.html
+208,2026-10-16,Калуга,Челмет,39,39,28,https://online.vhlru.ru/online/904203.html
+209,2026-10-16,Барс,СКА-ВМФ,39,39,36,https://online.vhlru.ru/online/904204.html
+210,2026-10-16,АКМ,Горняк-УГМК,40,40,34,https://online.vhlru.ru/online/904205.html
+211,2026-10-17,Металлург Нк,Молот,38,38,34,https://online.vhlru.ru/online/904206.html
+212,2026-10-17,Динамо-Алтай,Торос,39,39,33,https://online.vhlru.ru/online/904207.html
+213,2026-10-17,Рубин,Кристалл,39,39,36,https://online.vhlru.ru/online/904208.html
+214,2026-10-17,Югра,Дизель,39,39,31,https://online.vhlru.ru/online/904209.html
+218,2026-10-19,Динамо-Алтай,Молот,37,37,31,https://online.vhlru.ru/online/904213.html
+219,2026-10-19,Южный Урал,Норильск,38,38,38,https://online.vhlru.ru/online/904214.html
+220,2026-10-19,Югра,Кристалл,38,38,36,https://online.vhlru.ru/online/904215.html
+225,2026-10-21,Южный Урал,Сокол,38,38,38,https://online.vhlru.ru/online/904220.html
+226,2026-10-21,Магнитка,Норильск,39,39,34,https://online.vhlru.ru/online/904221.html
+228,2026-10-21,Дизель,Буран,39,39,31,https://online.vhlru.ru/online/904223.html
+229,2026-10-22,Торос,Омские Крылья,40,40,33,https://online.vhlru.ru/online/904224.html
+230,2026-10-22,Ижсталь,Зауралье,39,39,33,https://online.vhlru.ru/online/904225.html
+231,2026-10-22,Химик,Калуга,40,40,33,https://online.vhlru.ru/online/904226.html
+232,2026-10-22,Олимпия,Рубин,39,39,35,https://online.vhlru.ru/online/904227.html
+233,2026-10-22,Динамо СПб,Рязань-ВДВ,39,39,28,https://online.vhlru.ru/online/904228.html
+234,2026-10-22,Звезда,АКМ,39,39,30,https://online.vhlru.ru/online/904229.html
+235,2026-10-23,Южный Урал,Металлург Нк,39,39,37,https://online.vhlru.ru/online/904230.html
+236,2026-10-23,Магнитка,Сокол,39,39,32,https://online.vhlru.ru/online/904231.html
+237,2026-10-23,Челмет,Норильск,39,39,29,https://online.vhlru.ru/online/904232.html
+238,2026-10-23,Кристалл,Буран,38,38,36,https://online.vhlru.ru/online/904233.html
+239,2026-10-23,Барс,ЦСК ВВС,40,40,38,https://online.vhlru.ru/online/904234.html
+240,2026-10-23,Дизель,Тамбов,39,39,29,https://online.vhlru.ru/online/904235.html
+241,2026-10-24,Олимпия,Югра,38,38,32,https://online.vhlru.ru/online/904236.html
+242,2026-10-24,Молот,Омские Крылья,38,38,34,https://online.vhlru.ru/online/904237.html
+243,2026-10-24,Торос,Зауралье,39,39,32,https://online.vhlru.ru/online/904238.html
+244,2026-10-24,Ижсталь,Рубин,40,40,37,https://online.vhlru.ru/online/904239.html
+246,2026-10-24,Звезда,Калуга,39,39,33,https://online.vhlru.ru/online/904241.html
+247,2026-10-24,СКА-ВМФ,Рязань-ВДВ,39,39,33,https://online.vhlru.ru/online/904242.html
+248,2026-10-25,Горняк-УГМК,Норильск,39,39,35,https://online.vhlru.ru/online/904243.html
+249,2026-10-25,Кристалл,Тамбов,38,38,34,https://online.vhlru.ru/online/904244.html
+250,2026-10-25,Магнитка,Металлург Нк,40,40,33,https://online.vhlru.ru/online/904245.html
+252,2026-10-25,Южный Урал,Динамо-Алтай,38,38,35,https://online.vhlru.ru/online/904247.html
+253,2026-10-25,Барс,Нефтяник,40,40,34,https://online.vhlru.ru/online/904248.html
+254,2026-10-26,Молот,Зауралье,38,38,34,https://online.vhlru.ru/online/904249.html
+255,2026-10-26,Торос,Рубин,39,39,35,https://online.vhlru.ru/online/904250.html
+256,2026-10-26,Ижсталь,Югра,39,39,36,https://online.vhlru.ru/online/904251.html
+257,2026-10-26,Динамо СПб,Калуга,39,39,31,https://online.vhlru.ru/online/904252.html
+259,2026-10-27,Горняк-УГМК,Сокол,39,39,37,https://online.vhlru.ru/online/904254.html
+260,2026-10-27,Магнитка,Динамо-Алтай,39,39,34,https://online.vhlru.ru/online/904255.html
+261,2026-10-27,Челмет,Металлург Нк,40,40,29,https://online.vhlru.ru/online/904256.html
+262,2026-10-28,Молот,Рубин,39,39,36,https://online.vhlru.ru/online/904257.html
+263,2026-10-28,Торос,Югра,38,38,34,https://online.vhlru.ru/online/904258.html
+264,2026-10-28,Буран,Олимпия,38,38,34,https://online.vhlru.ru/online/904259.html
+265,2026-10-28,СКА-ВМФ,Калуга,39,39,36,https://online.vhlru.ru/online/904260.html
+266,2026-10-29,Горняк-УГМК,Металлург Нк,40,40,36,https://online.vhlru.ru/online/904261.html
+267,2026-10-29,Челмет,Динамо-Алтай,38,38,29,https://online.vhlru.ru/online/904262.html
+268,2026-10-30,Норильск,Химик,39,39,33,https://online.vhlru.ru/online/904263.html
+269,2026-10-30,Омские Крылья,Южный Урал,39,39,37,https://online.vhlru.ru/online/904264.html
+270,2026-10-30,Молот,Югра,38,38,34,https://online.vhlru.ru/online/904265.html
+271,2026-10-30,Тамбов,Олимпия,38,38,31,https://online.vhlru.ru/online/904266.html
+272,2026-10-31,Горняк-УГМК,Динамо-Алтай,38,38,35,https://online.vhlru.ru/online/904267.html
+273,2026-10-31,Рязань-ВДВ,Барс,39,39,35,https://online.vhlru.ru/online/904268.html
+274,2026-11-01,Норильск,Звезда,39,39,36,https://online.vhlru.ru/online/904269.html
+275,2026-11-01,Зауралье,Южный Урал,38,38,37,https://online.vhlru.ru/online/904270.html
+276,2026-11-01,Буран,Ижсталь,39,39,37,https://online.vhlru.ru/online/904271.html
+277,2026-11-01,Дизель,Олимпия,39,39,29,https://online.vhlru.ru/online/904272.html
+278,2026-11-02,Сокол,Химик,39,39,34,https://online.vhlru.ru/online/904273.html
+279,2026-11-02,Омские Крылья,Магнитка,40,40,33,https://online.vhlru.ru/online/904274.html
+280,2026-11-02,АКМ,Барс,39,39,32,https://online.vhlru.ru/online/904275.html
+281,2026-11-03,Норильск,Динамо СПб,39,39,30,https://online.vhlru.ru/online/904276.html
+282,2026-11-03,Рубин,Южный Урал,39,39,39,https://online.vhlru.ru/online/904277.html
+283,2026-11-03,Кристалл,Олимпия,38,38,35,https://online.vhlru.ru/online/904278.html
+284,2026-11-03,Тамбов,Ижсталь,39,39,34,https://online.vhlru.ru/online/904279.html
+285,2026-11-03,Рязань-ВДВ,Нефтяник,39,39,32,https://online.vhlru.ru/online/904280.html
+286,2026-11-04,Калуга,Барс,40,40,36,https://online.vhlru.ru/online/904281.html
+287,2026-11-04,Сокол,Звезда,38,38,35,https://online.vhlru.ru/online/904282.html
+288,2026-11-04,Металлург Нк,Химик,40,40,36,https://online.vhlru.ru/online/904283.html
+289,2026-11-04,Омские Крылья,Челмет,40,40,28,https://online.vhlru.ru/online/904284.html
+291,2026-11-04,Буран,Торос,38,38,33,https://online.vhlru.ru/online/904286.html
+292,2026-11-05,Норильск,СКА-ВМФ,39,39,37,https://online.vhlru.ru/online/904287.html
+293,2026-11-05,Югра,Южный Урал,38,38,37,https://online.vhlru.ru/online/904288.html
+294,2026-11-05,АКМ,Нефтяник,40,40,30,https://online.vhlru.ru/online/904289.html
+295,2026-11-05,Дизель,Ижсталь,40,40,33,https://online.vhlru.ru/online/904290.html
+296,2026-11-05,Рязань-ВДВ,ЦСК ВВС,39,39,35,https://online.vhlru.ru/online/904291.html
+297,2026-11-06,Динамо-Алтай,Химик,39,39,35,https://online.vhlru.ru/online/904292.html
+298,2026-11-06,Сокол,Динамо СПб,39,39,31,https://online.vhlru.ru/online/904293.html
+299,2026-11-06,Металлург Нк,Звезда,38,38,36,https://online.vhlru.ru/online/904294.html
+300,2026-11-06,Омские Крылья,Горняк-УГМК,39,39,36,https://online.vhlru.ru/online/904295.html
+301,2026-11-06,Зауралье,Челмет,39,39,28,https://online.vhlru.ru/online/904296.html
+302,2026-11-06,Рубин,Магнитка,40,40,36,https://online.vhlru.ru/online/904297.html
+303,2026-11-06,Тамбов,Торос,38,38,32,https://online.vhlru.ru/online/904298.html
+304,2026-11-06,Буран,Молот,38,38,36,https://online.vhlru.ru/online/904299.html
+306,2026-11-07,Кристалл,Ижсталь,39,39,38,https://online.vhlru.ru/online/904301.html
+307,2026-11-07,АКМ,ЦСК ВВС,40,40,34,https://online.vhlru.ru/online/904302.html
+308,2026-11-08,Металлург Нк,Динамо СПб,40,40,32,https://online.vhlru.ru/online/904303.html
+309,2026-11-08,Динамо-Алтай,Звезда,37,37,36,https://online.vhlru.ru/online/904304.html
+310,2026-11-08,Сокол,СКА-ВМФ,40,40,39,https://online.vhlru.ru/online/904305.html
+311,2026-11-08,Тамбов,Молот,38,38,34,https://online.vhlru.ru/online/904306.html
+312,2026-11-08,Зауралье,Горняк-УГМК,38,38,34,https://online.vhlru.ru/online/904307.html
+313,2026-11-08,Рубин,Челмет,39,39,31,https://online.vhlru.ru/online/904308.html
+314,2026-11-08,Югра,Магнитка,39,39,34,https://online.vhlru.ru/online/904309.html
+315,2026-11-08,Дизель,Торос,39,39,32,https://online.vhlru.ru/online/904310.html
+316,2026-11-09,Калуга,ЦСК ВВС,39,39,37,https://online.vhlru.ru/online/904311.html
+318,2026-11-10,Металлург Нк,СКА-ВМФ,40,40,39,https://online.vhlru.ru/online/904313.html
+319,2026-11-10,Рубин,Горняк-УГМК,39,39,36,https://online.vhlru.ru/online/904314.html
+320,2026-11-10,Югра,Челмет,39,39,31,https://online.vhlru.ru/online/904315.html
+321,2026-11-10,Кристалл,Торос,38,38,35,https://online.vhlru.ru/online/904316.html
+322,2026-11-10,Дизель,Молот,39,39,32,https://online.vhlru.ru/online/904317.html
+323,2026-11-11,Южный Урал,Буран,38,38,37,https://online.vhlru.ru/online/904318.html
+324,2026-11-11,Барс,Норильск,39,39,35,https://online.vhlru.ru/online/904319.html
+325,2026-11-11,Химик,Омские Крылья,40,40,35,https://online.vhlru.ru/online/904320.html
+326,2026-11-12,Динамо-Алтай,СКА-ВМФ,39,33,31,https://online.vhlru.ru/online/904321.html
+327,2026-11-12,Югра,Горняк-УГМК,39,39,35,https://online.vhlru.ru/online/904322.html
+328,2026-11-12,Кристалл,Молот,38,38,36,https://online.vhlru.ru/online/904323.html
+329,2026-11-13,Южный Урал,Тамбов,38,38,37,https://online.vhlru.ru/online/904324.html
+330,2026-11-13,Магнитка,Буран,39,39,34,https://online.vhlru.ru/online/904325.html
+331,2026-11-13,ЦСК ВВС,Норильск,39,39,37,https://online.vhlru.ru/online/904326.html
+332,2026-11-13,Нефтяник,Сокол,38,38,36,https://online.vhlru.ru/online/904327.html
+333,2026-11-13,Химик,Зауралье,39,39,35,https://online.vhlru.ru/online/904328.html
+334,2026-11-13,АКМ,Рязань-ВДВ,39,39,34,https://online.vhlru.ru/online/904329.html
+335,2026-11-13,Звезда,Омские Крылья,39,39,36,https://online.vhlru.ru/online/904330.html
+336,2026-11-14,Торос,Олимпия,39,39,34,https://online.vhlru.ru/online/904331.html
+337,2026-11-15,Калуга,Рязань-ВДВ,39,39,36,https://online.vhlru.ru/online/904332.html
+338,2026-11-15,Магнитка,Тамбов,39,39,36,https://online.vhlru.ru/online/904333.html
+339,2026-11-15,Челмет,Буран,39,39,30,https://online.vhlru.ru/online/904334.html
+340,2026-11-15,Южный Урал,Дизель,39,39,35,https://online.vhlru.ru/online/904335.html
+341,2026-11-15,ЦСК ВВС,Сокол,39,39,39,https://online.vhlru.ru/online/904336.html
+343,2026-11-15,Динамо СПб,Омские Крылья,40,40,31,https://online.vhlru.ru/online/904338.html
+344,2026-11-15,Звезда,Зауралье,39,39,35,https://online.vhlru.ru/online/904339.html
+345,2026-11-15,Нефтяник,Норильск,38,38,35,https://online.vhlru.ru/online/904340.html
+346,2026-11-15,Химик,Рубин,40,40,39,https://online.vhlru.ru/online/904341.html
+347,2026-11-16,Молот,Олимпия,38,38,35,https://online.vhlru.ru/online/904342.html
+348,2026-11-16,Торос,Ижсталь,40,40,36,https://online.vhlru.ru/online/904343.html
+349,2026-11-17,Калуга,АКМ,39,39,35,https://online.vhlru.ru/online/904344.html
+350,2026-11-17,Горняк-УГМК,Буран,39,39,36,https://online.vhlru.ru/online/904345.html
+351,2026-11-17,Южный Урал,Кристалл,38,38,38,https://online.vhlru.ru/online/904346.html
+352,2026-11-17,Магнитка,Дизель,40,40,33,https://online.vhlru.ru/online/904347.html
+353,2026-11-17,Челмет,Тамбов,36,36,29,https://online.vhlru.ru/online/904348.html
+354,2026-11-17,ЦСК ВВС,Металлург Нк,40,40,38,https://online.vhlru.ru/online/904349.html
+355,2026-11-17,Барс,Сокол,39,39,37,https://online.vhlru.ru/online/904350.html
+356,2026-11-17,Химик,Югра,39,39,38,https://online.vhlru.ru/online/904351.html
+357,2026-11-17,Динамо СПб,Зауралье,39,39,34,https://online.vhlru.ru/online/904352.html
+358,2026-11-17,Звезда,Рубин,40,40,38,https://online.vhlru.ru/online/904353.html
+359,2026-11-17,СКА-ВМФ,Омские Крылья,40,40,38,https://online.vhlru.ru/online/904354.html
+360,2026-11-18,Молот,Ижсталь,39,39,37,https://online.vhlru.ru/online/904355.html
+361,2026-11-19,Горняк-УГМК,Тамбов,37,37,35,https://online.vhlru.ru/online/904356.html
+362,2026-11-19,Магнитка,Кристалл,39,39,34,https://online.vhlru.ru/online/904357.html
+363,2026-11-19,Челмет,Дизель,40,40,27,https://online.vhlru.ru/online/904358.html
+364,2026-11-19,Барс,Динамо-Алтай,39,39,35,https://online.vhlru.ru/online/904359.html
+366,2026-11-19,Динамо СПб,Рубин,40,40,36,https://online.vhlru.ru/online/904361.html
+367,2026-11-19,Звезда,Югра,37,37,36,https://online.vhlru.ru/online/904362.html
+369,2026-11-20,Олимпия,Ижсталь,39,39,37,https://online.vhlru.ru/online/904364.html
+370,2026-11-21,Горняк-УГМК,Дизель,40,40,35,https://online.vhlru.ru/online/904365.html
+371,2026-11-21,Норильск,Калуга,39,39,36,https://online.vhlru.ru/online/904366.html
+372,2026-11-21,Челмет,Кристалл,39,39,29,https://online.vhlru.ru/online/904367.html
+373,2026-11-21,Динамо СПб,Югра,40,40,36,https://online.vhlru.ru/online/904368.html
+374,2026-11-21,Нефтяник,Динамо-Алтай,38,38,35,https://online.vhlru.ru/online/904369.html
+376,2026-11-22,Буран,Химик,39,39,38,https://online.vhlru.ru/online/904371.html
+377,2026-11-23,Норильск,АКМ,38,38,35,https://online.vhlru.ru/online/904372.html
+378,2026-11-23,Горняк-УГМК,Кристалл,39,39,36,https://online.vhlru.ru/online/904373.html
+379,2026-11-23,Молот,Южный Урал,38,38,35,https://online.vhlru.ru/online/904374.html
+380,2026-11-23,ЦСК ВВС,Динамо-Алтай,39,39,38,https://online.vhlru.ru/online/904375.html
+381,2026-11-23,СКА-ВМФ,Югра,40,40,40,https://online.vhlru.ru/online/904376.html
+382,2026-11-24,Сокол,Калуга,39,39,37,https://online.vhlru.ru/online/904377.html
+383,2026-11-24,Омские Крылья,Барс,39,39,39,https://online.vhlru.ru/online/904378.html
+384,2026-11-24,Тамбов,Химик,38,38,37,https://online.vhlru.ru/online/904379.html
+385,2026-11-24,Буран,Звезда,37,37,36,https://online.vhlru.ru/online/904380.html
+386,2026-11-25,Молот,Магнитка,39,39,33,https://online.vhlru.ru/online/904381.html
+387,2026-11-25,Торос,Южный Урал,39,39,35,https://online.vhlru.ru/online/904382.html
+388,2026-11-26,Сокол,АКМ,38,38,36,https://online.vhlru.ru/online/904383.html
+389,2026-11-26,Металлург Нк,Калуга,40,40,36,https://online.vhlru.ru/online/904384.html
+390,2026-11-26,Омские Крылья,Нефтяник,38,38,36,https://online.vhlru.ru/online/904385.html
+391,2026-11-26,Зауралье,Барс,38,38,37,https://online.vhlru.ru/online/904386.html
+392,2026-11-26,Тамбов,Звезда,37,37,35,https://online.vhlru.ru/online/904387.html
+393,2026-11-26,Буран,Динамо СПб,39,39,36,https://online.vhlru.ru/online/904388.html
+394,2026-11-26,Дизель,Химик,40,40,35,https://online.vhlru.ru/online/904389.html
+395,2026-11-27,Норильск,Рязань-ВДВ,38,38,35,https://online.vhlru.ru/online/904390.html
+396,2026-11-27,Молот,Челмет,39,39,29,https://online.vhlru.ru/online/904391.html
+397,2026-11-27,Торос,Магнитка,39,39,33,https://online.vhlru.ru/online/904392.html
+398,2026-11-27,Ижсталь,Южный Урал,39,39,39,https://online.vhlru.ru/online/904393.html
+399,2026-11-28,Металлург Нк,АКМ,39,39,36,https://online.vhlru.ru/online/904394.html
+400,2026-11-28,Кристалл,Химик,39,39,37,https://online.vhlru.ru/online/904395.html
+401,2026-11-28,Динамо-Алтай,Калуга,39,39,36,https://online.vhlru.ru/online/904396.html
+402,2026-11-28,Тамбов,Динамо СПб,39,39,37,https://online.vhlru.ru/online/904397.html
+403,2026-11-28,Омские Крылья,ЦСК ВВС,40,40,38,https://online.vhlru.ru/online/904398.html
+404,2026-11-28,Зауралье,Нефтяник,38,38,35,https://online.vhlru.ru/online/904399.html
+405,2026-11-28,Рубин,Барс,39,39,39,https://online.vhlru.ru/online/904400.html
+406,2026-11-28,Буран,СКА-ВМФ,39,39,39,https://online.vhlru.ru/online/904401.html
+407,2026-11-28,Дизель,Звезда,39,39,35,https://online.vhlru.ru/online/904402.html
+408,2026-11-29,Олимпия,Южный Урал,38,38,36,https://online.vhlru.ru/online/904403.html
+409,2026-11-29,Молот,Горняк-УГМК,39,39,35,https://online.vhlru.ru/online/904404.html
+410,2026-11-29,Торос,Челмет,38,38,27,https://online.vhlru.ru/online/904405.html
+411,2026-11-29,Ижсталь,Магнитка,40,40,37,https://online.vhlru.ru/online/904406.html
+412,2026-11-30,Динамо-Алтай,АКМ,38,38,36,https://online.vhlru.ru/online/904407.html
+413,2026-11-30,Сокол,Рязань-ВДВ,38,38,37,https://online.vhlru.ru/online/904408.html
+414,2026-11-30,Зауралье,ЦСК ВВС,39,39,38,https://online.vhlru.ru/online/904409.html
+415,2026-11-30,Рубин,Нефтяник,40,40,37,https://online.vhlru.ru/online/904410.html
+416,2026-11-30,Югра,Барс,39,39,38,https://online.vhlru.ru/online/904411.html
+417,2026-11-30,Кристалл,Звезда,36,36,34,https://online.vhlru.ru/online/904412.html
+418,2026-11-30,Тамбов,СКА-ВМФ,39,39,38,https://online.vhlru.ru/online/904413.html
+419,2026-11-30,Дизель,Динамо СПб,40,40,37,https://online.vhlru.ru/online/904414.html
+420,2026-12-01,Торос,Горняк-УГМК,39,39,35,https://online.vhlru.ru/online/904415.html
+421,2026-12-01,Ижсталь,Челмет,40,40,33,https://online.vhlru.ru/online/904416.html
+422,2026-12-01,Олимпия,Магнитка,39,39,34,https://online.vhlru.ru/online/904417.html
+423,2026-12-02,Металлург Нк,Рязань-ВДВ,39,39,38,https://online.vhlru.ru/online/904418.html
+424,2026-12-02,Рубин,ЦСК ВВС,40,40,40,https://online.vhlru.ru/online/904419.html
+425,2026-12-02,Югра,Нефтяник,40,40,37,https://online.vhlru.ru/online/904420.html
+426,2026-12-02,Кристалл,Динамо СПб,38,38,35,https://online.vhlru.ru/online/904421.html
+427,2026-12-02,Дизель,СКА-ВМФ,40,40,39,https://online.vhlru.ru/online/904422.html
+428,2026-12-03,Ижсталь,Горняк-УГМК,40,40,40,https://online.vhlru.ru/online/904423.html
+429,2026-12-03,Олимпия,Челмет,39,39,29,https://online.vhlru.ru/online/904424.html
+430,2026-12-04,Динамо-Алтай,Рязань-ВДВ,38,38,36,https://online.vhlru.ru/online/904425.html
+432,2026-12-04,Кристалл,СКА-ВМФ,39,39,38,https://online.vhlru.ru/online/904427.html
+433,2026-12-05,Калуга,Омские Крылья,40,40,37,https://online.vhlru.ru/online/904428.html
+434,2026-12-05,Олимпия,Горняк-УГМК,39,39,37,https://online.vhlru.ru/online/904429.html
+435,2026-12-05,Химик,Молот,39,39,35,https://online.vhlru.ru/online/904430.html
+436,2026-12-06,Тамбов,Буран,38,38,37,https://online.vhlru.ru/online/904431.html
+437,2026-12-06,Южный Урал,Магнитка,38,38,36,https://online.vhlru.ru/online/904432.html
+438,2026-12-07,Калуга,Зауралье,39,39,36,https://online.vhlru.ru/online/904433.html
+439,2026-12-07,Химик,Торос,39,39,33,https://online.vhlru.ru/online/904434.html
+440,2026-12-07,АКМ,Омские Крылья,40,40,36,https://online.vhlru.ru/online/904435.html
+441,2026-12-07,Звезда,Молот,38,38,36,https://online.vhlru.ru/online/904436.html
+442,2026-12-08,Динамо-Алтай,Сокол,38,38,36,https://online.vhlru.ru/online/904437.html
+443,2026-12-08,Челмет,Магнитка,40,40,30,https://online.vhlru.ru/online/904438.html
+444,2026-12-08,ЦСК ВВС,Кристалл,39,39,38,https://online.vhlru.ru/online/904439.html
+445,2026-12-09,Калуга,Рубин,40,40,39,https://online.vhlru.ru/online/904440.html
+446,2026-12-09,Химик,Ижсталь,40,40,37,https://online.vhlru.ru/online/904441.html
+447,2026-12-09,АКМ,Зауралье,39,39,34,https://online.vhlru.ru/online/904442.html
+448,2026-12-09,Динамо СПб,Молот,39,39,33,https://online.vhlru.ru/online/904443.html
+449,2026-12-09,Звезда,Торос,39,39,34,https://online.vhlru.ru/online/904444.html
+450,2026-12-09,Рязань-ВДВ,Омские Крылья,39,39,35,https://online.vhlru.ru/online/904445.html
+451,2026-12-10,Динамо-Алтай,Норильск,38,38,38,https://online.vhlru.ru/online/904446.html
+452,2026-12-10,Металлург Нк,Сокол,39,39,38,https://online.vhlru.ru/online/904447.html
+453,2026-12-10,Горняк-УГМК,Магнитка,40,40,36,https://online.vhlru.ru/online/904448.html
+454,2026-12-10,ЦСК ВВС,Дизель,40,40,39,https://online.vhlru.ru/online/904449.html
+455,2026-12-10,Нефтяник,Кристалл,38,38,35,https://online.vhlru.ru/online/904450.html
+457,2026-12-11,Челмет,Южный Урал,39,39,32,https://online.vhlru.ru/online/904452.html
+461,2026-12-11,Звезда,Ижсталь,40,40,40,https://online.vhlru.ru/online/904456.html
+464,2026-12-12,Металлург Нк,Норильск,39,39,37,https://online.vhlru.ru/online/904459.html

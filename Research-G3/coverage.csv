@@ -1,0 +1,5 @@
+league,n,skaters,goalies,shoots,catches,source_profile,additional_exact,fit_any,forward,defense,LW,C,RW,LD,RD,G,line_sample,usual_line,conflicts
+KHL,554,498,56,497,56,541,172,407,321,177,151,169,167,18,21,56,471,287,1
+VHL,878,780,98,780,98,863,127,495,484,296,153,212,162,0,0,98,736,414,0
+MHL,1044,932,112,932,111,943,82,425,577,355,75,212,111,0,0,111,865,477,0
+FA,20,18,2,18,2,13,10,15,13,5,11,5,7,0,0,2,0,0,0

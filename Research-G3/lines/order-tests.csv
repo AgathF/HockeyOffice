@@ -1,0 +1,4 @@
+test,clubs,signed_stat,p_two_sided,bonferroni
+center_middle,22,-55,0.23445,0.70335
+draw_taker_middle,22,-13,0.78231,1.00000
+wings_oriented,22,79,0.02079,0.06238

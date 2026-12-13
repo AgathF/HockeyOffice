@@ -1,0 +1,59 @@
+key,legacy_features,metric,exposure,k,slope,unit
+dribbling,a3 a3 a0,,,,,points_1_99
+skating,a0,,,,,points_1_99
+reception,a3 a3 a2,,,,,points_1_99
+passing,a2,assists,min,720,7,points_1_99
+long_shot,a1,,,,,points_1_99
+finishing,a1 a1 a3,,,,,points_1_99
+net_front,a3 a5 a1,,,,,points_1_99
+faceoff,faceoff,drawsWon,draws,80,115,points_1_99
+stick_check,a4 a4 a3,,,,,points_1_99
+shot_block,a4 a4 a5,blocks,min,360,2.4,points_1_99
+shootout,a1 a3,,,,,points_1_99
+aggression,contact,hits,min,360,3,points_1_99
+hockey_sense,hockey_sense,,,,,points_1_99
+positioning,a4,,,,,points_1_99
+off_puck,a0 a2 a1,,,,,points_1_99
+creativity,a2 a3,,,,,points_1_99
+anticipation,a4 a2,,,,,points_1_99
+teamwork,teamwork,,,,,points_1_99
+concentration,a4 a3,,,,,points_1_99
+leadership,leadership,,,,,points_1_99
+decisiveness,a2 a0 a3,,,,,points_1_99
+composure,a1 a2 a4,,,,,points_1_99
+discipline,discipline,minor,min,520,-20,points_1_99
+speed,a0,,,,,points_1_99
+acceleration,a0 a0 a5,,,,,points_1_99
+agility,a0 a0 a3,,,,,points_1_99
+balance,a0 a5,,,,,points_1_99
+strength,a5,,,,,points_1_99
+endurance,a0 a5,,,,,points_1_99
+recovery,a0 a5 a4,,,,,points_1_99
+dexterity,a3 a3 a0,,,,,points_1_99
+coordination,a3 a0 a2,,,,,points_1_99
+puck_battle,a5 a5 a3,,,,,points_1_99
+natural_fitness,natural_fitness,,,,,points_1_99
+g_glove,a1,,,,,points_1_99
+g_blocker,a1,,,,,points_1_99
+g_pads,a1 a0,,,,,points_1_99
+g_stick,a2,,,,,points_1_99
+g_five_hole,a5,,,,,points_1_99
+g_rebound_control,a3,,,,,points_1_99
+g_puck_freeze,a3 a3 a1,,,,,points_1_99
+g_angle,a4,,,,,points_1_99
+g_post,a4 a5,,,,,points_1_99
+g_breakaway,a5 a4 a1,,,,,points_1_99
+g_behind_net,a2 a0,,,,,points_1_99
+g_shootout,a5 a1,,,,,points_1_99
+g_shot_read,a4 a1,,,,,points_1_99
+g_pass_read,a4 a0,,,,,points_1_99
+g_positioning,a4,,,,,points_1_99
+g_concentration,a4 a3,,,,,points_1_99
+g_composure,a4 a5 a3,,,,,points_1_99
+g_communication,teamwork,,,,,points_1_99
+g_reaction,a1,,,,,points_1_99
+g_lateral,a0,,,,,points_1_99
+g_flexibility,a0 a5,,,,,points_1_99
+g_balance,a0 a4,,,,,points_1_99
+g_endurance,a0 a5,,,,,points_1_99
+g_recovery,a0 a3,,,,,points_1_99

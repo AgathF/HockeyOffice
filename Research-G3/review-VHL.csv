@@ -1,0 +1,20 @@
+id,name,club,birth,no,cm,pos,star,ep,options
+sim100465,Лев Стариков,93,2000,95,200,D,L,,"Yegor Starkov/D/2001/79/6/5'11"" | Daniil Stepanov/D/2001/97/29/6'0"""
+vhl22248,Егор Попов,94,1997,11,185,D,,,"Oleg Popov/D/1997/79/15/5'11"" | Andrei Bannikov/D/1997/94/77/6'1"""
+vhl24650,Владислав Червоненко,77,1999,18,175,F,,,"Vadim Shaveko/F/2002/77/80/187 | Ivan Chekhovich/LW/RW/1999/89/43/5'10"""
+vhl25357,Ильдар Абдеев,92,1998,98,176,D,,,Dmitry Zaitsev/D/1998/92/86/183 | Gleb Semyonov/D/1998/92/63/195
+vhl26267,Егор Манин,81,2000,17,182,F,,,"Ivan Manin/F/2001/81/88/186 | Maxim Makhrin/C/2000/80/14/6'4"""
+vhl38378,Антон Казачёк,93,2003,76,196,D,,,Yevgeni Kashnikov/D/2002/93/25/196 | Timur Karimov/D/2002/106//183
+vhl40573,Максим Пузяков,78,2003,31,177,G,,,Bulat Mukhamov/G/2004/78/1/184 | Mikhail Konovalov/G/2006/78/70/185
+vhl41277,Иван Блашков,91,2005,,191,G,,,Gleb Nosov/G/2000/91/37/185 | Kirill Subbotin/G/2007/91/70/188
+vhl42464,Степан Горбунов,104,2006,11,196,F,,,"Platon Gorokhov/RW/LW/2006/94/9/6'3"" | Yegor Golovnyov/C/2006/104/90/6'0"""
+vhl42731,Захар Хвостов,82,2006,23,181,D,,,"Roman Bausov/D/2007/82/25/6'5"" | Maxim Gusev/D/2006/82/79/6'3"""
+vhl43108,Александр Дешкунов,101,2005,29,185,F,,,"Yegor Smirnov/RW/C/2005/101/47/177 | Ivan Detkov/RW/LW/2004/79/97/5'10"""
+vhl43706,Данил Фиськов,79,2006,60,182,F,,,"Daniil Moruzhov/C/2006/79/42/5'10"" | Ivan Detkov/RW/LW/2004/79/97/5'10"""
+vhl44079,Данил Тычкин,91,2008,27,180,G,,,Kirill Subbotin/G/2007/91/70/188 | Gleb Nosov/G/2000/91/37/185
+vhl44950,Василий Павлинский,88,2008,85,181,G,,,Yegor Kramzin/G/2005/88/20/182 | Maxim Mayorov/G/2004/88/1/201
+vhl45176,Ерофей Хабаров,85,2009,30,184,G,,,"Kirill Dubrovin/G/2007/85/57/6'0"" | Vladimir Tabatchikov/G/2003/85/34/6'1"""
+vhl45828,Ильдар Бурнашев,101,2007,94,189,G,,,Viktor Golovlyov/G/2002/101/60/187 | Timofei Korolyov/G/2003/101/90/184
+vhl45959,Савелий Дворников,104,2009,51,184,G,,,"Sergei Mylnikov/G/1999/104/20/6'0"" | Denis Utenkov/G/2005/104/30/6'1"""
+vhl46661,Дамир Куст,79,2009,80,184,G,,,"Daniil Tetyushkin/G/2006/79/20/6'0"" | Kirill Ustimenko/G/1999/79/72/6'3"""
+vhl46990,Артём Нарбеков,99,2006,31,181,F,,,"Artyom Nabiyev/RW/2005/98/79/6'0"" | Pavel Voronkov/F/1998/99/43/182"

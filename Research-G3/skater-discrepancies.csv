@@ -1,0 +1,450 @@
+player_id,season,as_of,status,rates_source_id,rates_club,rates_gp,rates_goals,rates_assists,previous_club,previous_gp,previous_goals,previous_assists,previous_url
+abrosimov,2025/26,2026-12-13,scoring_only,13003,Северсталь,62,24,24,Северсталь,62,24,23,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+aim,2025/26,2026-12-13,games_only,13538,Северсталь,63,14,29,Северсталь,64,14,29,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+artamonov,2025/26,2026-12-13,games_only,15831,Все команды,53,3,7,Торпедо / Нефтехимик,55,3,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+ata,2025/26,2026-12-13,games_only,13985,Торпедо,61,21,15,Торпедо,62,21,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+burenov,2025/26,2026-12-13,games_only,12316,Северсталь,52,2,7,Северсталь,53,2,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+chebykin,2025/26,2026-12-13,games_only,9083,Северсталь,48,8,20,Северсталь,49,8,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+davydov,2025/26,2026-12-13,games_only,13948,Северсталь,56,2,16,Северсталь,57,2,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+dish,2025/26,2026-12-13,games_only,13567,СКА,65,11,12,СКА,66,11,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+dumbadze,2025/26,2026-12-13,agree,9143,Северсталь,66,13,11,Северсталь,66,13,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+galenyuk,2025/26,2026-12-13,games_only,10923,СКА,55,1,4,СКА,56,1,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+glotov,2025/26,2026-12-13,agree,8800,Трактор,64,13,25,Трактор,64,13,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+goldobin,2025/26,2026-12-13,games_only,5830,СКА,57,16,31,СКА,58,16,31,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+greg,2025/26,2026-12-13,games_only,16880,Северсталь,59,3,16,Северсталь,60,3,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+grimaldi,2025/26,2026-12-13,games_only,7134,СКА,65,16,20,СКА,66,16,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+grudinin,2025/26,2026-12-13,games_only,14637,Северсталь,52,5,6,Северсталь,53,5,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+ivanov,2025/26,2026-12-13,missing_rates,,,,,,СКА,56,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+ivantsov,2025/26,2026-12-13,games_only,13601,Северсталь,51,6,17,Северсталь,52,6,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+kaldis,2025/26,2026-12-13,games_only,16161,Северсталь,65,11,30,Северсталь,66,11,30,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+kazulaev,2025/26,2026-12-13,games_only,17545,Северсталь,12,2,2,Северсталь,13,2,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl15416,2025/26,2026-12-13,agree,3739,Локомотив,38,2,12,Локомотив,38,2,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl15910,2025/26,2026-12-13,games_only,3015,Ак Барс,62,0,17,Ак Барс,63,0,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl15995,2025/26,2026-12-13,agree,4430,Локомотив,67,30,12,Локомотив,67,30,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl16365,2025/26,2026-12-13,agree,4445,Ак Барс,15,0,4,Ак Барс,15,0,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl17609,2025/26,2026-12-13,agree,5991,Локомотив,68,2,15,Локомотив,68,2,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl17664,2025/26,2026-12-13,agree,6714,Автомобилист,65,3,14,Автомобилист,65,3,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl17695,2025/26,2026-12-13,missing_previous,6664,Ак Барс,67,18,37,,,,,
+khl17786,2025/26,2026-12-13,missing_previous,6271,Локомотив,62,3,8,,,,,
+khl17954,2025/26,2026-12-13,scoring_only,6172,Локомотив,66,6,15,Локомотив,66,6,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl19034,2025/26,2026-12-13,missing_rates,,,,,,Ак Барс,61,0,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl20521,2025/26,2026-12-13,games_only,7284,Ак Барс,57,7,30,Ак Барс,58,7,30,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl20955,2025/26,2026-12-13,agree,8993,Локомотив,68,4,13,Локомотив,68,4,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl21886,2025/26,2026-12-13,missing_previous,8986,Локомотив,41,2,8,,,,,
+khl22050,2025/26,2026-12-13,agree,8910,Локомотив,58,7,10,Локомотив,58,7,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl22244,2025/26,2026-12-13,agree,9978,Ак Барс,51,6,10,Ак Барс,51,6,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl22607,2025/26,2026-12-13,agree,9255,Локомотив,58,14,29,Локомотив,58,14,29,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl22681,2025/26,2026-12-13,agree,9798,Локомотив,68,13,14,Локомотив,68,13,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl24897,2025/26,2026-12-13,games_only,10647,Ак Барс,60,11,22,Ак Барс,61,11,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl25397,2025/26,2026-12-13,games_only,10808,Ак Барс,63,14,14,Ак Барс,64,14,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl25404,2025/26,2026-12-13,agree,11717,Локомотив,60,4,8,Локомотив,60,4,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl25837,2025/26,2026-12-13,games_only,11535,Ак Барс,37,8,12,Ак Барс,38,8,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl29092,2025/26,2026-12-13,games_only,11600,Ак Барс,42,1,8,Ак Барс,43,1,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl29944,2025/26,2026-12-13,missing_previous,11932,Локомотив,35,3,2,,,,,
+khl29948,2025/26,2026-12-13,missing_previous,12928,Локомотив,3,0,0,,,,,
+khl30198,2025/26,2026-12-13,agree,12762,Локомотив,64,7,25,Локомотив,64,7,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl32396,2025/26,2026-12-13,missing_previous,13491,Локомотив,60,9,13,,,,,
+khl34580,2025/26,2026-12-13,games_only,14322,Ак Барс,17,4,2,Ак Барс,18,4,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl34802,2025/26,2026-12-13,agree,14368,Ак Барс,43,8,11,Ак Барс,43,8,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl35605,2025/26,2026-12-13,games_only,13968,Ак Барс,60,7,7,Ак Барс,61,7,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl39453,2025/26,2026-12-13,missing_previous,14828,Амур,60,4,12,,,,,
+khl40474,2025/26,2026-12-13,games_only,16371,Локомотив,39,0,5,Локомотив,47,0,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl40817,2025/26,2026-12-13,games_only,16701,Ак Барс,4,0,1,Ак Барс,12,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl40818,2025/26,2026-12-13,games_only,15801,Ак Барс,18,3,0,Ак Барс,35,3,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl41370,2025/26,2026-12-13,missing_previous,17274,Локомотив,35,0,2,,,,,
+khl41680,2025/26,2026-12-13,games_only,16734,Ак Барс,32,1,2,Ак Барс,33,1,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl41952,2025/26,2026-12-13,missing_previous,12912,Все команды,65,19,27,,,,,
+khl42070,2025/26,2026-12-13,scoring_only,16216,Локомотив,57,16,21,Локомотив,57,15,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl42531,2025/26,2026-12-13,agree,17356,Локомотив,11,0,1,Локомотив,11,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl42766,2025/26,2026-12-13,agree,11737,Авангард,62,11,15,Авангард,62,11,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl43519,2025/26,2026-12-13,games_only,16267,Ак Барс,66,20,27,Ак Барс,67,20,27,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+khl496,2025/26,2026-12-13,scoring_only,1121,Локомотив,64,20,31,Локомотив,64,21,31,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+korotky,2025/26,2026-12-13,games_only,16720,СКА,42,14,13,СКА,43,14,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+kvochko,2025/26,2026-12-13,agree,14644,Северсталь,40,6,11,Северсталь,40,6,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+lis,2025/26,2026-12-13,games_and_scoring,11382,Северсталь,44,19,16,Северсталь,45,19,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+maklyukov,2025/26,2026-12-13,agree,4765,Металлург Мг,62,4,13,Металлург Мг,62,4,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+murphy,2025/26,2026-12-13,agree,12366,СКА,31,4,17,СКА,31,4,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+nedop,2025/26,2026-12-13,games_only,17314,СКА,49,3,4,СКА,50,3,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+okunev,2025/26,2026-12-13,games_only,17443,Северсталь,8,0,1,Северсталь,11,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+pedan,2025/26,2026-12-13,games_only,10044,СКА,48,5,10,СКА,49,5,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+pleshkov,2025/26,2026-12-13,missing_rates,,,,,,СКА,49,0,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+plotnikov,2025/26,2026-12-13,games_and_scoring,2279,СКА,60,18,29,СКА,61,18,30,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+podshivalov,2025/26,2026-12-13,games_and_scoring,13830,Северсталь,67,7,12,Северсталь,68,8,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+pyanov,2025/26,2026-12-13,missing_previous,16389,Северсталь,6,0,0,,,,,
+romanov,2025/26,2026-12-13,missing_previous,17298,СКА,17,1,3,,,,,
+sam,2025/26,2026-12-13,missing_rates,,,,,,Северсталь,51,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sapego,2025/26,2026-12-13,games_only,14802,СКА,66,3,15,СКА,67,3,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+semin,2025/26,2026-12-13,agree,9121,Лада,66,2,7,Лада,66,2,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sev,2025/26,2026-12-13,agree,14785,СКА,47,5,17,СКА,47,5,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100002,2025/26,2026-12-13,games_only,16237,Все команды,60,22,31,Спартак / Ак Барс,61,22,31,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100004,2025/26,2026-12-13,agree,11857,Металлург Мг,58,4,15,Металлург Мг,58,4,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100005,2025/26,2026-12-13,games_only,10621,Металлург Мг,59,9,22,Металлург Мг,60,9,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100006,2025/26,2026-12-13,agree,14794,Металлург Мг,54,3,7,Металлург Мг,54,3,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100007,2025/26,2026-12-13,agree,16374,Металлург Мг,37,2,3,Металлург Мг,37,2,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100008,2025/26,2026-12-13,agree,10844,Металлург Мг,60,4,16,Металлург Мг,60,4,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100009,2025/26,2026-12-13,missing_previous,4443,Металлург Мг,59,10,24,,,,,
+sim100010,2025/26,2026-12-13,agree,6414,Металлург Мг,58,11,21,Металлург Мг,58,11,21,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100011,2025/26,2026-12-13,agree,11711,Металлург Мг,39,10,7,Металлург Мг,39,10,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100012,2025/26,2026-12-13,missing_previous,16401,Металлург Мг,47,7,9,,,,,
+sim100013,2025/26,2026-12-13,games_only,9274,Металлург Мг,53,7,8,Металлург Мг,54,7,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100014,2025/26,2026-12-13,missing_previous,8559,Металлург Мг,61,8,7,,,,,
+sim100015,2025/26,2026-12-13,agree,6684,Металлург Мг,64,18,23,Металлург Мг,64,18,23,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100016,2025/26,2026-12-13,agree,11699,Металлург Мг,53,20,25,Металлург Мг,53,20,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100017,2025/26,2026-12-13,missing_previous,6665,Металлург Мг,66,13,58,,,,,
+sim100018,2025/26,2026-12-13,agree,5758,Металлург Мг,60,16,22,Металлург Мг,60,16,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100019,2025/26,2026-12-13,games_only,16937,Металлург Мг,52,7,6,Металлург Мг,53,7,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100021,2025/26,2026-12-13,games_only,6576,Динамо М,66,3,11,Динамо М,68,3,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100023,2025/26,2026-12-13,games_only,8050,Динамо М,64,7,7,Динамо М,66,7,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100024,2025/26,2026-12-13,missing_previous,7968,Трактор,62,26,39,,,,,
+sim100025,2025/26,2026-12-13,missing_rates,,,,,,Авангард,66,0,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100026,2025/26,2026-12-13,agree,15535,Авангард,54,1,2,Авангард,54,1,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100027,2025/26,2026-12-13,agree,11785,Авангард,55,2,8,Авангард,55,2,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100028,2025/26,2026-12-13,agree,12858,Авангард,68,11,30,Авангард,68,11,30,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100029,2025/26,2026-12-13,scoring_only,11885,Авангард,60,7,18,Авангард,60,7,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100030,2025/26,2026-12-13,agree,6672,Авангард,66,23,44,Авангард,66,23,44,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100031,2025/26,2026-12-13,missing_previous,8312,Авангард,45,10,12,,,,,
+sim100032,2025/26,2026-12-13,agree,15664,Все команды,47,6,6,ЦСКА / Авангард,47,6,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100033,2025/26,2026-12-13,agree,11028,Авангард,55,22,26,Авангард,55,22,26,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100034,2025/26,2026-12-13,agree,6129,Авангард,68,24,50,Авангард,68,24,50,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100035,2025/26,2026-12-13,agree,12669,Авангард,55,14,11,Авангард,55,14,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100036,2025/26,2026-12-13,agree,11305,Авангард,67,27,39,Авангард,67,27,39,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100037,2025/26,2026-12-13,agree,4553,Авангард,63,18,19,Авангард,63,18,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100038,2025/26,2026-12-13,scoring_only,12574,Авангард,67,11,22,Авангард,67,11,21,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100043,2025/26,2026-12-13,missing_previous,13120,Динамо Мн,42,1,8,,,,,
+sim100044,2025/26,2026-12-13,missing_previous,13018,Динамо Мн,48,2,10,,,,,
+sim100045,2025/26,2026-12-13,missing_previous,14608,Динамо Мн,64,3,12,,,,,
+sim100046,2025/26,2026-12-13,agree,12804,Динамо Мн,68,5,41,Динамо Мн,68,5,41,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100047,2025/26,2026-12-13,agree,7078,Динамо Мн,46,6,18,Динамо Мн,46,6,18,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100048,2025/26,2026-12-13,missing_previous,17291,Динамо Мн,32,0,0,,,,,
+sim100049,2025/26,2026-12-13,missing_previous,14864,Динамо Мн,56,18,9,,,,,
+sim100050,2025/26,2026-12-13,agree,17266,Динамо Мн,68,24,49,Динамо Мн,68,24,49,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100051,2025/26,2026-12-13,missing_previous,16150,Динамо Мн,68,10,15,,,,,
+sim100052,2025/26,2026-12-13,agree,14865,Динамо Мн,44,6,5,Динамо Мн,44,6,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100053,2025/26,2026-12-13,games_only,16682,Динамо Мн,18,1,3,Динамо Мн,19,1,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100054,2025/26,2026-12-13,agree,15497,Динамо Мн,52,8,10,Динамо Мн,52,8,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100055,2025/26,2026-12-13,agree,14388,Динамо Мн,60,14,8,Динамо Мн,60,14,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100056,2025/26,2026-12-13,missing_previous,16162,Динамо Мн,67,32,57,,,,,
+sim100057,2025/26,2026-12-13,scoring_only,17261,Лада,63,4,21,Лада,63,5,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100058,2025/26,2026-12-13,missing_previous,15709,Динамо Мн,63,5,20,,,,,
+sim100059,2025/26,2026-12-13,agree,16156,Металлург Мг,62,21,19,Металлург Мг,62,21,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100062,2025/26,2026-12-13,missing_previous,3728,ЦСКА,64,3,15,,,,,
+sim100063,2025/26,2026-12-13,agree,10730,ЦСКА,67,2,12,ЦСКА,67,2,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100064,2025/26,2026-12-13,agree,16746,ЦСКА,66,3,10,ЦСКА,66,3,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100065,2025/26,2026-12-13,agree,15633,ЦСКА,60,4,11,ЦСКА,60,4,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100066,2025/26,2026-12-13,games_only,9959,ЦСКА,47,3,7,ЦСКА,48,3,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100067,2025/26,2026-12-13,agree,14640,ЦСКА,44,14,11,ЦСКА,44,14,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100068,2025/26,2026-12-13,games_only,7795,ЦСКА,55,15,7,ЦСКА,56,15,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100069,2025/26,2026-12-13,agree,11357,ЦСКА,62,7,13,ЦСКА,62,7,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100070,2025/26,2026-12-13,agree,9256,ЦСКА,67,8,16,ЦСКА,67,8,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100071,2025/26,2026-12-13,agree,7554,ЦСКА,67,13,13,ЦСКА,67,13,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100072,2025/26,2026-12-13,agree,10321,ЦСКА,66,12,19,ЦСКА,66,12,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100073,2025/26,2026-12-13,agree,13668,ЦСКА,68,16,24,ЦСКА,68,16,24,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100074,2025/26,2026-12-13,agree,11680,ЦСКА,53,9,19,ЦСКА,53,9,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100075,2025/26,2026-12-13,games_only,16745,ЦСКА,39,1,3,ЦСКА,41,1,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100077,2025/26,2026-12-13,agree,12801,Трактор,64,8,27,Трактор,64,8,27,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100079,2025/26,2026-12-13,games_only,4707,Ак Барс,63,21,30,Ак Барс,64,21,30,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100081,2025/26,2026-12-13,scoring_only,4530,Трактор,68,13,20,Трактор,68,13,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100082,2025/26,2026-12-13,games_only,5707,Динамо М,61,9,18,Динамо М,62,9,18,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100083,2025/26,2026-12-13,missing_rates,,,,,,Автомобилист,63,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100084,2025/26,2026-12-13,missing_rates,,,,,,Автомобилист,61,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100085,2025/26,2026-12-13,agree,9267,Автомобилист,61,9,26,Автомобилист,61,9,26,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100086,2025/26,2026-12-13,agree,13915,Автомобилист,64,9,15,Автомобилист,64,9,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100087,2025/26,2026-12-13,agree,7867,Автомобилист,66,0,9,Автомобилист,66,0,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100088,2025/26,2026-12-13,agree,5870,Автомобилист,39,5,8,Автомобилист,39,5,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100089,2025/26,2026-12-13,agree,6598,Автомобилист,40,1,9,Автомобилист,40,1,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100090,2025/26,2026-12-13,agree,6389,Автомобилист,41,9,8,Автомобилист,41,9,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100091,2025/26,2026-12-13,agree,11768,Автомобилист,55,17,12,Автомобилист,55,17,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100092,2025/26,2026-12-13,agree,16204,Автомобилист,43,5,7,Автомобилист,43,5,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100093,2025/26,2026-12-13,agree,9946,Все команды,52,30,34,ЦСКА / Автомобилист,52,30,34,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100094,2025/26,2026-12-13,missing_previous,6462,Автомобилист,62,15,21,,,,,
+sim100095,2025/26,2026-12-13,agree,9808,Автомобилист,65,7,10,Автомобилист,65,7,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100097,2025/26,2026-12-13,agree,2762,Динамо Мн,64,15,27,Динамо Мн,64,15,27,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100098,2025/26,2026-12-13,missing_rates,,,,,,Салават Юлаев,66,0,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100100,2025/26,2026-12-13,agree,11793,Салават Юлаев,58,1,4,Салават Юлаев,58,1,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100101,2025/26,2026-12-13,agree,13867,Салават Юлаев,28,2,0,Салават Юлаев,28,2,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100102,2025/26,2026-12-13,agree,11611,Салават Юлаев,54,5,4,Салават Юлаев,54,5,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100103,2025/26,2026-12-13,missing_previous,14827,Салават Юлаев,48,0,3,,,,,
+sim100104,2025/26,2026-12-13,agree,5541,Салават Юлаев,58,2,11,Салават Юлаев,58,2,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100105,2025/26,2026-12-13,agree,1980,Салават Юлаев,67,4,6,Салават Юлаев,67,4,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100106,2025/26,2026-12-13,scoring_only,16688,Салават Юлаев,54,1,21,Салават Юлаев,54,1,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100107,2025/26,2026-12-13,agree,15625,Салават Юлаев,65,4,10,Салават Юлаев,65,4,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100108,2025/26,2026-12-13,agree,13504,Салават Юлаев,44,6,14,Салават Юлаев,44,6,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100109,2025/26,2026-12-13,agree,15651,Все команды,63,21,16,Динамо М / Салават Юлаев,63,21,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100110,2025/26,2026-12-13,agree,16726,Салават Юлаев,63,7,13,Салават Юлаев,63,7,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100111,2025/26,2026-12-13,agree,6521,Салават Юлаев,62,13,8,Салават Юлаев,62,13,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100112,2025/26,2026-12-13,agree,17162,Салават Юлаев,59,16,26,Салават Юлаев,59,16,26,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100113,2025/26,2026-12-13,agree,13577,Салават Юлаев,17,1,3,Салават Юлаев,17,1,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100114,2025/26,2026-12-13,scoring_only,8894,Салават Юлаев,7,0,0,Салават Юлаев,7,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100115,2025/26,2026-12-13,scoring_only,12964,Салават Юлаев,38,15,31,Салават Юлаев,38,15,30,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100116,2025/26,2026-12-13,agree,11823,Салават Юлаев,67,21,23,Салават Юлаев,67,21,23,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100117,2025/26,2026-12-13,agree,12654,Салават Юлаев,66,15,18,Салават Юлаев,66,15,18,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100118,2025/26,2026-12-13,agree,12303,Салават Юлаев,5,1,0,Салават Юлаев,5,1,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100119,2025/26,2026-12-13,games_only,16130,Барыс,61,1,9,Барыс,62,1,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100120,2025/26,2026-12-13,games_only,6774,Северсталь,66,5,19,Северсталь,67,5,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100121,2025/26,2026-12-13,missing_previous,11303,Барыс,65,19,27,,,,,
+sim100122,2025/26,2026-12-13,missing_previous,8486,СКА,47,7,26,,,,,
+sim100123,2025/26,2026-12-13,games_only,6465,Локомотив,63,4,8,Локомотив,64,4,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100124,2025/26,2026-12-13,games_and_scoring,16927,СКА,62,16,13,СКА,63,16,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100125,2025/26,2026-12-13,games_only,10735,Сочи,55,12,21,ХК Сочи,56,12,21,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100127,2025/26,2026-12-13,games_and_scoring,10782,Торпедо,66,3,10,Торпедо,67,2,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100128,2025/26,2026-12-13,scoring_only,14826,Торпедо,67,7,30,Торпедо,67,7,31,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100129,2025/26,2026-12-13,missing_previous,14349,Торпедо,66,1,38,,,,,
+sim100130,2025/26,2026-12-13,games_only,6417,Торпедо,67,4,8,Торпедо,68,4,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100131,2025/26,2026-12-13,scoring_only,10095,Торпедо,58,5,9,Торпедо,58,5,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100132,2025/26,2026-12-13,scoring_only,15066,Торпедо,67,23,31,Торпедо,67,24,31,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100133,2025/26,2026-12-13,games_only,11645,Все команды,29,6,6,ХК Сочи / Торпедо,30,6,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100134,2025/26,2026-12-13,games_and_scoring,8926,Все команды,63,6,11,Адмирал / Торпедо,64,6,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100135,2025/26,2026-12-13,games_only,11150,Торпедо,65,17,16,Торпедо,66,17,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100136,2025/26,2026-12-13,games_only,16180,Торпедо,21,3,2,Торпедо,26,3,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100137,2025/26,2026-12-13,games_only,10817,Торпедо,64,15,25,Торпедо,65,15,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100138,2025/26,2026-12-13,missing_previous,17313,Торпедо,12,1,3,,,,,
+sim100139,2025/26,2026-12-13,games_only,14382,Торпедо,54,13,13,Торпедо,55,13,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100140,2025/26,2026-12-13,scoring_only,13079,Торпедо,38,8,5,Торпедо,38,7,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100141,2025/26,2026-12-13,games_and_scoring,10701,Все команды,42,5,7,ХК Сочи / Торпедо,45,5,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100142,2025/26,2026-12-13,agree,7842,Шанхай Дрэгонс,56,1,5,Шанхайские Драконы,56,1,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100145,2025/26,2026-12-13,scoring_only,9752,Трактор,57,14,26,Трактор,57,14,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100146,2025/26,2026-12-13,games_only,11910,Трактор,51,1,5,Трактор,52,1,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100147,2025/26,2026-12-13,agree,12945,Трактор,61,2,9,Трактор,61,2,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100148,2025/26,2026-12-13,agree,17329,Трактор,9,1,0,Трактор,9,1,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100149,2025/26,2026-12-13,agree,4514,Трактор,62,24,35,Трактор,62,24,35,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100150,2025/26,2026-12-13,agree,9714,Все команды,66,10,15,Динамо М / Трактор,66,10,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100151,2025/26,2026-12-13,agree,10517,Трактор,42,14,23,Трактор,42,14,23,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100152,2025/26,2026-12-13,agree,17334,Трактор,14,2,3,Трактор,14,2,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100153,2025/26,2026-12-13,games_and_scoring,15676,Трактор,56,8,7,Трактор,58,8,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100154,2025/26,2026-12-13,agree,6458,Трактор,59,20,19,Трактор,59,20,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100155,2025/26,2026-12-13,agree,5749,Авангард,61,5,11,Авангард,61,5,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100156,2025/26,2026-12-13,agree,10108,Автомобилист,29,1,5,Автомобилист,29,1,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100157,2025/26,2026-12-13,games_only,10976,Спартак,59,21,14,Спартак,60,21,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100158,2025/26,2026-12-13,games_only,12911,Торпедо,59,12,16,Торпедо,61,12,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100159,2025/26,2026-12-13,scoring_only,12009,Шанхай Дрэгонс,68,24,21,Шанхайские Драконы,68,23,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100160,2025/26,2026-12-13,games_only,13062,Трактор,56,5,3,Трактор,63,5,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100161,2025/26,2026-12-13,agree,9699,Адмирал,55,9,13,Адмирал,55,9,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100162,2025/26,2026-12-13,missing_rates,,,,,,Динамо М,64,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100163,2025/26,2026-12-13,missing_rates,,,,,,Динамо М,49,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100164,2025/26,2026-12-13,games_only,4322,Динамо М,61,7,23,Динамо М,63,7,23,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100165,2025/26,2026-12-13,games_and_scoring,11801,Динамо М,62,9,45,Динамо М,64,9,44,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100166,2025/26,2026-12-13,missing_previous,6979,Динамо М,64,3,14,,,,,
+sim100167,2025/26,2026-12-13,games_only,16265,Динамо М,58,2,7,Динамо М,60,2,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100168,2025/26,2026-12-13,games_only,16869,Динамо М,8,0,1,Динамо М,14,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100169,2025/26,2026-12-13,missing_previous,15662,Динамо М,1,0,0,,,,,
+sim100170,2025/26,2026-12-13,games_only,16195,Динамо М,60,10,2,Динамо М,62,10,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100171,2025/26,2026-12-13,games_and_scoring,11843,Динамо М,65,27,21,Динамо М,67,27,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100172,2025/26,2026-12-13,games_only,9950,Динамо М,65,14,41,Динамо М,67,14,41,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100173,2025/26,2026-12-13,games_and_scoring,6499,Динамо М,62,11,6,Динамо М,64,11,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100174,2025/26,2026-12-13,agree,6658,Шанхай Дрэгонс,49,2,5,Шанхайские Драконы,49,2,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100175,2025/26,2026-12-13,agree,17287,Шанхай Дрэгонс,64,4,14,Шанхайские Драконы,64,4,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100176,2025/26,2026-12-13,missing_previous,11902,Динамо М,54,19,15,,,,,
+sim100177,2025/26,2026-12-13,missing_rates,,,,,,Спартак,64,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100178,2025/26,2026-12-13,games_only,2507,Спартак,38,3,13,Спартак,39,3,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100179,2025/26,2026-12-13,missing_previous,13094,Спартак,59,9,30,,,,,
+sim100180,2025/26,2026-12-13,games_only,11791,Все команды,32,1,4,Ак Барс / Спартак,33,1,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100181,2025/26,2026-12-13,missing_previous,5745,Спартак,65,6,15,,,,,
+sim100182,2025/26,2026-12-13,missing_previous,15675,Спартак,65,10,18,,,,,
+sim100183,2025/26,2026-12-13,agree,13742,Спартак,39,1,2,Спартак,39,1,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100184,2025/26,2026-12-13,games_only,8612,Спартак,40,1,11,Спартак,41,1,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100185,2025/26,2026-12-13,missing_previous,10643,Спартак,55,10,16,,,,,
+sim100186,2025/26,2026-12-13,games_and_scoring,11923,Все команды,64,20,27,Адмирал / Спартак,65,20,26,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100187,2025/26,2026-12-13,missing_previous,11438,Спартак,56,10,9,,,,,
+sim100188,2025/26,2026-12-13,agree,16935,Спартак,25,1,0,Спартак,25,1,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100189,2025/26,2026-12-13,games_only,11658,Спартак,28,4,5,Спартак,29,4,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100190,2025/26,2026-12-13,agree,12693,Спартак,42,4,13,Спартак,42,4,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100191,2025/26,2026-12-13,games_only,16176,Спартак,57,12,17,Спартак,58,12,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100192,2025/26,2026-12-13,games_only,7585,Спартак,50,15,22,Спартак,51,15,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100193,2025/26,2026-12-13,games_only,9026,Спартак,49,14,16,Спартак,50,14,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100194,2025/26,2026-12-13,missing_previous,16770,Спартак,32,3,3,,,,,
+sim100195,2025/26,2026-12-13,games_only,14853,Спартак,27,1,4,Спартак,28,1,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100197,2025/26,2026-12-13,agree,8016,Адмирал,59,1,14,Адмирал,59,1,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100198,2025/26,2026-12-13,agree,9251,Все команды,59,8,31,ХК Сочи / Лада,59,8,31,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100199,2025/26,2026-12-13,agree,9081,Металлург Мг,61,12,19,Металлург Мг,61,12,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100200,2025/26,2026-12-13,missing_rates,,,,,,Нефтехимик,62,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100203,2025/26,2026-12-13,agree,12729,Нефтехимик,61,1,7,Нефтехимик,61,1,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100204,2025/26,2026-12-13,agree,12211,Нефтехимик,67,5,17,Нефтехимик,67,5,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100205,2025/26,2026-12-13,agree,11705,Нефтехимик,49,4,4,Нефтехимик,49,4,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100206,2025/26,2026-12-13,agree,6641,Нефтехимик,51,1,9,Нефтехимик,51,1,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100207,2025/26,2026-12-13,missing_previous,10733,Нефтехимик,62,27,21,,,,,
+sim100208,2025/26,2026-12-13,agree,5765,Нефтехимик,55,12,22,Нефтехимик,55,12,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100209,2025/26,2026-12-13,agree,9646,Все команды,45,8,8,Амур / Нефтехимик,45,8,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100210,2025/26,2026-12-13,agree,7788,Нефтехимик,68,18,20,Нефтехимик,68,18,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100211,2025/26,2026-12-13,agree,13993,Нефтехимик,57,10,4,Нефтехимик,57,10,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100212,2025/26,2026-12-13,agree,6659,Все команды,48,2,12,Барыс / Нефтехимик,48,2,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100213,2025/26,2026-12-13,missing_previous,9181,Нефтехимик,24,4,3,,,,,
+sim100214,2025/26,2026-12-13,agree,13802,Нефтехимик,52,8,8,Нефтехимик,52,8,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100215,2025/26,2026-12-13,games_and_scoring,17275,Нефтехимик,18,2,1,Нефтехимик,23,2,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100216,2025/26,2026-12-13,agree,14829,Нефтехимик,56,15,14,Нефтехимик,56,15,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100217,2025/26,2026-12-13,agree,16214,Нефтехимик,58,12,12,Нефтехимик,58,12,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100218,2025/26,2026-12-13,agree,10352,Динамо Мн,56,5,18,Динамо Мн,56,5,18,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100219,2025/26,2026-12-13,games_and_scoring,9150,Амур,64,6,20,Амур,65,6,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100220,2025/26,2026-12-13,missing_previous,6009,Автомобилист,45,3,9,,,,,
+sim100221,2025/26,2026-12-13,missing_previous,13795,Все команды,14,1,0,,,,,
+sim100222,2025/26,2026-12-13,agree,7642,Трактор,68,16,21,Трактор,68,16,21,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100223,2025/26,2026-12-13,missing_previous,15543,Сочи,65,11,16,,,,,
+sim100224,2025/26,2026-12-13,missing_previous,13446,Металлург Мг,6,0,0,,,,,
+sim100225,2025/26,2026-12-13,missing_rates,,,,,,Ак Барс / Сибирь,59,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100227,2025/26,2026-12-13,agree,14090,Сибирь,60,4,31,Сибирь,60,4,31,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100228,2025/26,2026-12-13,games_only,16748,Сибирь,32,0,2,Динамо М / Сибирь,33,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100229,2025/26,2026-12-13,games_only,11196,Сибирь,16,2,3,Сибирь,17,2,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100230,2025/26,2026-12-13,agree,9825,Все команды,54,2,5,ХК Сочи / Сибирь,54,2,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100231,2025/26,2026-12-13,missing_previous,14381,Все команды,44,13,10,,,,,
+sim100232,2025/26,2026-12-13,missing_previous,7333,Сибирь,33,8,19,,,,,
+sim100233,2025/26,2026-12-13,agree,12981,Все команды,39,17,21,Торпедо / Сибирь,39,17,21,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100234,2025/26,2026-12-13,agree,6473,Сибирь,63,7,19,Сибирь,63,7,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100235,2025/26,2026-12-13,games_only,16744,Сибирь,32,2,1,Сибирь,44,2,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100236,2025/26,2026-12-13,agree,14308,Все команды,39,3,6,Салават Юлаев / Сибирь,39,3,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100237,2025/26,2026-12-13,agree,6134,Сибирь,63,7,5,Сибирь,63,7,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100238,2025/26,2026-12-13,missing_previous,4156,Салават Юлаев,50,3,4,,,,,
+sim100240,2025/26,2026-12-13,games_only,13716,Сочи,56,2,12,ХК Сочи,57,2,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100241,2025/26,2026-12-13,agree,9004,ЦСКА,63,11,14,ЦСКА,63,11,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100242,2025/26,2026-12-13,scoring_only,7555,Нефтехимик,44,3,14,Нефтехимик,44,3,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100244,2025/26,2026-12-13,games_and_scoring,13367,Все команды,60,22,17,Локомотив / Амур,61,22,18,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100246,2025/26,2026-12-13,agree,6526,Все команды,34,7,2,Северсталь / Авангард,34,7,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100250,2025/26,2026-12-13,agree,13707,Амур,26,1,2,Амур,26,1,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100251,2025/26,2026-12-13,games_only,8543,Амур,61,1,9,Амур,62,1,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100252,2025/26,2026-12-13,games_only,8054,Все команды,28,1,10,Лада / Трактор / Амур,29,1,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100253,2025/26,2026-12-13,missing_previous,14362,Амур,47,0,7,,,,,
+sim100254,2025/26,2026-12-13,missing_previous,17278,Амур,12,0,0,,,,,
+sim100255,2025/26,2026-12-13,games_only,4449,Амур,67,15,19,Амур,68,15,19,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100256,2025/26,2026-12-13,games_only,8872,Амур,62,11,9,Амур,63,11,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100257,2025/26,2026-12-13,games_only,9033,Амур,58,5,6,Амур,59,5,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100258,2025/26,2026-12-13,games_only,16173,Амур,35,4,8,Амур,36,4,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100259,2025/26,2026-12-13,agree,13797,Амур,57,6,11,Амур,57,6,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100261,2025/26,2026-12-13,agree,16863,Трактор,66,3,13,Трактор,66,3,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100262,2025/26,2026-12-13,missing_previous,14374,Сибирь,50,4,20,,,,,
+sim100266,2025/26,2026-12-13,games_only,10638,Барыс,64,1,3,Барыс,65,1,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100267,2025/26,2026-12-13,games_only,11532,Барыс,67,1,11,Барыс,68,1,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100268,2025/26,2026-12-13,games_only,8229,Барыс,63,3,5,Барыс,66,3,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100269,2025/26,2026-12-13,games_and_scoring,12867,Барыс,66,8,17,Барыс,67,8,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100270,2025/26,2026-12-13,agree,16397,Барыс,63,12,24,Барыс,63,12,24,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100271,2025/26,2026-12-13,games_only,16704,Барыс,19,0,1,Барыс,25,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100272,2025/26,2026-12-13,games_only,8125,Барыс,49,6,7,Барыс,50,6,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100273,2025/26,2026-12-13,games_only,14834,Барыс,66,8,14,Барыс,67,8,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100274,2025/26,2026-12-13,games_only,16207,Барыс,58,9,11,Барыс,59,9,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100275,2025/26,2026-12-13,games_only,16842,Барыс,20,1,1,Барыс,22,1,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100276,2025/26,2026-12-13,games_only,13627,Барыс,67,5,12,Барыс,68,5,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100277,2025/26,2026-12-13,games_only,6911,Барыс,55,6,12,Барыс,56,6,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100278,2025/26,2026-12-13,games_only,16714,Барыс,62,12,8,Барыс,63,12,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100279,2025/26,2026-12-13,games_only,14630,Барыс,56,15,10,Барыс,57,15,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100280,2025/26,2026-12-13,games_only,13270,Барыс,53,8,6,Барыс,54,8,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100281,2025/26,2026-12-13,games_only,10107,Торпедо,50,0,4,Торпедо,52,0,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100282,2025/26,2026-12-13,games_only,12859,СКА,55,8,9,СКА,56,8,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100283,2025/26,2026-12-13,games_only,4316,Торпедо,47,1,1,Торпедо,48,1,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100286,2025/26,2026-12-13,agree,10328,Авангард,64,7,8,Авангард,64,7,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100289,2025/26,2026-12-13,agree,6534,Автомобилист,52,6,10,Автомобилист,52,6,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100291,2025/26,2026-12-13,missing_previous,8001,Динамо М,27,1,1,,,,,
+sim100292,2025/26,2026-12-13,agree,13005,Шанхай Дрэгонс,52,7,14,Шанхайские Драконы,52,7,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100293,2025/26,2026-12-13,agree,6509,Северсталь,40,1,5,Северсталь,40,1,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100294,2025/26,2026-12-13,games_only,12600,Все команды,44,1,6,Трактор / Нефтехимик,46,1,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100295,2025/26,2026-12-13,agree,10746,Ак Барс,34,0,5,Ак Барс,34,0,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100299,2025/26,2026-12-13,agree,8895,Салават Юлаев,39,2,7,Салават Юлаев,39,2,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100300,2025/26,2026-12-13,games_only,10011,Северсталь,25,3,7,Северсталь,26,3,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100302,2025/26,2026-12-13,agree,8605,Адмирал,35,1,4,Адмирал,35,1,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100303,2025/26,2026-12-13,agree,11526,Все команды,36,3,3,Спартак / Адмирал,36,3,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100304,2025/26,2026-12-13,missing_previous,15706,Все команды,21,0,0,,,,,
+sim100305,2025/26,2026-12-13,games_only,16170,Все команды,62,1,4,Нефтехимик / Адмирал,67,1,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100306,2025/26,2026-12-13,agree,5914,Адмирал,68,14,29,Адмирал,68,14,29,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100307,2025/26,2026-12-13,games_only,17320,Все команды,31,5,1,Сибирь / Адмирал,34,5,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100308,2025/26,2026-12-13,agree,12920,Адмирал,23,2,5,Адмирал,23,2,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100309,2025/26,2026-12-13,scoring_only,11221,Адмирал,67,16,16,Адмирал,67,16,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100310,2025/26,2026-12-13,agree,10726,Адмирал,49,2,3,Адмирал,49,2,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100311,2025/26,2026-12-13,agree,13653,Все команды,43,3,9,Спартак / Адмирал,43,3,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100312,2025/26,2026-12-13,scoring_only,14790,Все команды,32,6,9,Шанхайские Драконы / Адмирал,32,6,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100315,2025/26,2026-12-13,missing_previous,8906,Сочи,65,3,8,,,,,
+sim100316,2025/26,2026-12-13,agree,15644,Шанхай Дрэгонс,61,2,10,Шанхайские Драконы,61,2,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100317,2025/26,2026-12-13,games_only,17437,Все команды,17,2,0,Ак Барс / Лада,18,2,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100318,2025/26,2026-12-13,missing_previous,13558,Динамо М,15,1,1,,,,,
+sim100320,2025/26,2026-12-13,games_only,9713,Динамо М,22,2,0,Динамо М,24,2,0,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100322,2025/26,2026-12-13,games_and_scoring,17296,Лада,53,2,4,Лада,59,3,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100323,2025/26,2026-12-13,missing_previous,17276,Лада,2,0,0,,,,,
+sim100324,2025/26,2026-12-13,agree,13672,Все команды,27,0,7,ЦСКА / Лада,27,0,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100325,2025/26,2026-12-13,scoring_only,9771,Лада,62,19,15,Лада,62,18,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100326,2025/26,2026-12-13,agree,10570,Лада,39,4,3,Лада,39,4,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100327,2025/26,2026-12-13,scoring_only,1976,Лада,61,9,24,Лада,61,8,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100328,2025/26,2026-12-13,missing_previous,9845,Лада,54,12,14,,,,,
+sim100329,2025/26,2026-12-13,missing_previous,9855,Лада,58,8,7,,,,,
+sim100330,2025/26,2026-12-13,agree,12656,Лада,48,7,2,Лада,48,7,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100332,2025/26,2026-12-13,agree,10668,Сибирь,50,5,5,Сибирь,50,5,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100333,2025/26,2026-12-13,games_only,6428,Амур,55,0,10,Амур,56,0,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100334,2025/26,2026-12-13,missing_previous,16741,Сибирь,3,0,0,,,,,
+sim100336,2025/26,2026-12-13,games_only,8833,Амур,34,1,7,Амур,35,1,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100338,2025/26,2026-12-13,games_only,9853,Амур,59,11,12,Амур,60,11,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100339,2025/26,2026-12-13,agree,3112,Все команды,36,9,6,Лада / Салават Юлаев,36,9,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100341,2025/26,2026-12-13,agree,15637,Все команды,52,2,20,Амур / ХК Сочи,52,2,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100342,2025/26,2026-12-13,agree,12776,Сочи,40,9,2,ХК Сочи,40,9,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100343,2025/26,2026-12-13,games_only,11925,Сочи,49,10,22,ХК Сочи,50,10,22,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100344,2025/26,2026-12-13,games_only,7637,Все команды,57,8,5,Адмирал / ХК Сочи,58,8,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100345,2025/26,2026-12-13,missing_previous,11649,Сочи,56,4,5,,,,,
+sim100346,2025/26,2026-12-13,games_only,9899,Сочи,66,11,12,ХК Сочи,67,11,12,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100347,2025/26,2026-12-13,agree,11360,Авангард,64,4,10,Авангард,64,4,10,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100348,2025/26,2026-12-13,agree,8584,Динамо М,21,6,4,Динамо М,21,6,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100351,2025/26,2026-12-13,games_only,16212,СКА,20,1,1,СКА,21,1,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100352,2025/26,2026-12-13,missing_previous,17330,Трактор,21,1,2,,,,,
+sim100353,2025/26,2026-12-13,agree,1974,Трактор,59,2,4,Трактор,59,2,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100354,2025/26,2026-12-13,agree,13933,Трактор,58,7,6,Трактор,58,7,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100356,2025/26,2026-12-13,agree,4543,Все команды,51,7,17,Сибирь / Адмирал,51,7,17,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100358,2025/26,2026-12-13,agree,15815,Трактор,27,1,2,Трактор,27,1,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100359,2025/26,2026-12-13,missing_previous,8545,Автомобилист,65,16,20,,,,,
+sim100361,2025/26,2026-12-13,games_and_scoring,9689,Ак Барс,67,9,14,Ак Барс,68,9,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100362,2025/26,2026-12-13,agree,11045,Спартак,51,16,24,Спартак,51,16,24,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100363,2025/26,2026-12-13,games_only,17270,Автомобилист,26,2,2,Автомобилист,39,2,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100365,2025/26,2026-12-13,agree,16690,Нефтехимик,53,8,8,Нефтехимик,53,8,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100370,2025/26,2026-12-13,agree,11604,Все команды,20,0,2,Адмирал / Шанхайские Драконы,20,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100371,2025/26,2026-12-13,agree,6531,Лада,44,6,13,Лада,44,6,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100372,2025/26,2026-12-13,scoring_only,11778,Лада,67,14,24,Лада,67,14,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100374,2025/26,2026-12-13,scoring_only,17263,Лада,68,23,22,Лада,68,24,21,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100379,2025/26,2026-12-13,missing_previous,17303,Спартак,4,0,0,,,,,
+sim100380,2025/26,2026-12-13,games_only,10881,Спартак,28,5,14,Спартак,29,5,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100381,2025/26,2026-12-13,games_and_scoring,9926,Спартак,65,18,26,Спартак,66,18,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100385,2025/26,2026-12-13,missing_rates,,,,,,Барыс,65,19,27,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100387,2025/26,2026-12-13,missing_previous,17281,Салават Юлаев,7,0,0,,,,,
+sim100388,2025/26,2026-12-13,missing_previous,14123,Салават Юлаев,62,9,16,,,,,
+sim100390,2025/26,2026-12-13,games_only,16697,Салават Юлаев,15,0,1,Салават Юлаев,16,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100394,2025/26,2026-12-13,agree,13002,Локомотив,29,0,4,Локомотив,29,0,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100395,2025/26,2026-12-13,scoring_only,7736,Все команды,64,12,21,Адмирал / Сибирь,64,13,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100396,2025/26,2026-12-13,agree,3848,Все команды,34,7,20,Металлург Мг / Салават Юлаев,34,7,20,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100397,2025/26,2026-12-13,agree,12132,Все команды,38,2,5,Нефтехимик / Сибирь,38,2,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100399,2025/26,2026-12-13,missing_previous,15076,Лада,3,0,0,,,,,
+sim100400,2025/26,2026-12-13,agree,8064,ЦСКА,43,1,6,ЦСКА,43,1,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100401,2025/26,2026-12-13,games_only,13581,СКА,43,2,2,СКА,44,2,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100402,2025/26,2026-12-13,agree,11644,Адмирал,63,15,25,Адмирал,63,15,25,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100403,2025/26,2026-12-13,agree,11472,Металлург Мг,65,17,21,Металлург Мг,65,17,21,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100404,2025/26,2026-12-13,missing_previous,17550,Металлург Мг,1,0,0,,,,,
+sim100406,2025/26,2026-12-13,games_only,1916,Авангард,54,6,5,Авангард,55,6,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100408,2025/26,2026-12-13,agree,15703,Сибирь,53,4,5,Сибирь,53,4,5,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100410,2025/26,2026-12-13,missing_previous,14309,Нефтехимик,52,4,20,,,,,
+sim100411,2025/26,2026-12-13,games_only,16709,Динамо М,45,2,4,Динамо М,47,2,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100412,2025/26,2026-12-13,agree,9283,Сочи,43,6,8,ХК Сочи,43,6,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100414,2025/26,2026-12-13,missing_rates,,,,,,ХК Сочи,58,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100417,2025/26,2026-12-13,agree,5470,Все команды,52,3,4,Адмирал / СКА,52,3,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100418,2025/26,2026-12-13,missing_previous,11648,Нефтехимик,40,7,10,,,,,
+sim100420,2025/26,2026-12-13,games_only,6954,Ак Барс,58,18,14,Ак Барс,59,18,14,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100422,2025/26,2026-12-13,missing_previous,16270,ЦСКА,2,0,0,,,,,
+sim100423,2025/26,2026-12-13,missing_previous,8790,Шанхай Дрэгонс,44,8,6,,,,,
+sim100424,2025/26,2026-12-13,games_only,12958,ЦСКА,58,5,6,ЦСКА,59,5,6,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100427,2025/26,2026-12-13,games_only,16762,Сибирь,34,1,3,Сибирь,41,1,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100428,2025/26,2026-12-13,missing_rates,,,,,,Динамо Мн,62,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100431,2025/26,2026-12-13,agree,12800,Шанхай Дрэгонс,52,2,7,Шанхайские Драконы,52,2,7,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100432,2025/26,2026-12-13,agree,9534,Динамо Мн,54,20,13,Динамо Мн,54,20,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100433,2025/26,2026-12-13,missing_previous,14679,Динамо Мн,2,0,0,,,,,
+sim100436,2025/26,2026-12-13,missing_previous,17292,Адмирал,10,0,0,,,,,
+sim100437,2025/26,2026-12-13,agree,3889,ЦСКА,28,3,1,ЦСКА,28,3,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100439,2025/26,2026-12-13,missing_rates,,,,,,Барыс,31,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100444,2025/26,2026-12-13,missing_previous,16166,Металлург Мг,2,0,0,,,,,
+sim100447,2025/26,2026-12-13,games_only,7639,СКА,66,19,30,СКА,67,19,30,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100448,2025/26,2026-12-13,missing_previous,6015,Динамо М,54,6,12,,,,,
+sim100450,2025/26,2026-12-13,agree,14880,Спартак,26,0,4,Спартак,26,0,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100451,2025/26,2026-12-13,missing_previous,7127,Амур,51,13,16,,,,,
+sim100454,2025/26,2026-12-13,missing_rates,,,,,,Лада,61,0,2,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100456,2025/26,2026-12-13,agree,13917,Все команды,50,2,8,ЦСКА / Лада,50,2,8,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100457,2025/26,2026-12-13,agree,8045,Адмирал,64,0,16,Адмирал,64,0,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100458,2025/26,2026-12-13,games_only,2579,Сочи,36,6,11,ХК Сочи,37,6,11,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100461,2025/26,2026-12-13,agree,5555,Все команды,54,5,3,Торпедо / Динамо Мн,54,5,3,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100462,2025/26,2026-12-13,missing_previous,13790,Шанхай Дрэгонс,67,11,21,,,,,
+sim100463,2025/26,2026-12-13,agree,11069,Авангард,56,1,15,Авангард,56,1,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sim100466,2025/26,2026-12-13,agree,4444,Авангард,47,11,9,Авангард,47,11,9,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+sko,2025/26,2026-12-13,games_only,14793,Северсталь,67,20,23,Северсталь,68,20,23,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+tankov,2025/26,2026-12-13,games_only,12794,Северсталь,41,9,4,Северсталь,42,9,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+veryaev,2025/26,2026-12-13,games_and_scoring,8832,Северсталь,48,6,14,Северсталь,49,5,15,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+wilson,2025/26,2026-12-13,games_only,9273,Все команды,62,12,16,Сибирь / СКА,63,12,16,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+yan,2025/26,2026-12-13,agree,12890,Салават Юлаев,38,8,4,Салават Юлаев,38,8,4,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+zaitsev,2025/26,2026-12-13,missing_previous,3689,СКА,18,0,0,,,,,
+zhukov,2025/26,2026-12-13,games_only,16171,Все команды,33,0,1,Сибирь / Северсталь,35,0,1,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/
+zykov,2025/26,2026-12-13,agree,5753,СКА,50,13,13,СКА,50,13,13,https://www.championat.com/hockey/_superleague/tournament/6608/statistic/player/goalpass/

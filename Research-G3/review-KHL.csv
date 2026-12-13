@@ -1,0 +1,48 @@
+id,name,club,birth,no,cm,pos,star,ep,options
+dish,Никита Дишковский,0,2003,55,179,F,L,Nikita Dishkovsky,Nikita Dishkovsky/RW/2002/0/55/179 | Nikita Nedopyokin/C/2005/0/47/180
+grudinin,Владимир Грудинин,1,2004,2,178,D,L,Vladimir Grudinin,"Vladimir Grudinin/D/2003/1/2/178 | Artyom Grushnikov/D/2003/20/23/6'1"""
+gusev,Максим Гусев,1,2006,19,186,D,,,Mikhail Gulyayev/D/2005/4/84/179 | Makar Fomin/D/2006/1/77/180
+khl40252,Александр Столпеченков,3,2004,40,183,G,,,Maxim Arefyev/G/2003/3/20/194 | Timur Bilyalov/G/1995/3/82/182
+khl40474,Марк Ульев,2,2005,49,170,D,,,Andrei Sergeyev/D/1991/2/99/178 | Daniil Misyul/D/2000/2/93/191
+khl40817,Тимофей Жулин,3,2005,9,181,F,,,Ravil Yakupov/RW/C/2003/3/29/181 | Denis Zernov/C/1996/3/16/177
+khl40818,Радэль Замалтдинов,3,2005,8,175,F,,,Maxim Zagrebin/C/2005/14/37/175 | Malik Saberzyanov/C/W/2006/3/98/177
+khl43020,Карим Вазиев,3,2006,79,183,D,,,Andrei Dulnev/D/2007/3/89/189 | Nikita Yevseyev/D/2004/3/44/186
+khl43519,Митчелл Миллер,3,2002,58,178,D,R,Mitchell Miller,"Mitchell Miller/D/2001/3/58/181 | Mason Millman/D/2001/11/12/6'2"""
+korolev,Тимофей Королёв,1,2003,35,184,G,L,,"Viktor Kobozev/G/2004/7/60/6'0"" | Vsevolod Skotnikov/G/2001/1/30/184"
+korotky,Матвей Короткий,0,2006,71,184,F,,Matvei Korotky,"Matvei Korotky/C/2005/0/71/184 | Andrei Kozlov/C/2005/12/39/5'9"""
+sim100076,Лоренс Зинаддин,5,2004,50,186,G,,,Yevgeni Alikin/G/1994/5/18/180 | Vladimir Galkin/G/2000/5/1/181
+sim100091,Максим Денежкин,5,2001,24,177,F,L,Maxim Denezhkin,Maxim Denezhkin/C/2000/5/24/177 | Danil Gushchin/LW/RW/2002/5/66/173
+sim100092,Артём Каштанов,5,2005,76,195,F,L,Artyom Kashtanov,Artyom Kashtanov/C/RW/2004/5/76/195 | Maxim Tarasov/C/2006/5/77/184
+sim100099,Илья Коновалов,14,1998,70,183,G,,,Nikita Bogdanov/G/1995/14/33/181 | Ivan Bocharov/G/1995/14/60/186
+sim100113,Прохор Корбит,14,2002,0,191,F,,,Denis Komkov/C/2001/3/50/180 | Matthew Maggio/RW/C/2002/14/81/180
+sim100118,Александр Черный,14,2001,0,180,F,,,"Yegor Chernikov/C/RW/2002/6/92/6'3"" | Alexander Zharovsky/RW/C/2007/14/97/187"
+sim100128,Богдан Конюшков,18,2003,6,182,D,R,Bogdan Konyushkov,"Bogdan Konyushkov/D/2002/18/6/6'0"" | Dmitri Kostenko/D/2002/7/8/6'2"""
+sim100146,Андрей Прибыльский,19,2001,82,179,D,R,Andrei Pribylsky,Andrei Pribylsky/D/2000/19/82/179 | Sergei Telegin/D/2000/19/72/181
+sim100151,Виталий Кравцов,19,2000,74,189,F,L,Vitali Kravtsov,Vitali Kravtsov/RW/LW/1999/19/74/189 | Andrei Chivilyov/C/2000/19/28/185
+sim100162,Максим Моторыгин,10,2003,99,185,G,L,Maxim Motorygin,Maxim Motorygin/G/2002/10/99/184 | Vladislav Podyapolsky/G/1995/10/59/182
+sim100168,Артём Бондарь,10,2006,47,180,F,L,Artyom Bondar,Artyom Bondar/RW/C/2006/10/47/180 | Dmitri Zugan/C/2002/10/77/178
+sim100182,Даниил Р. Орлов,17,2004,62,185,D,L,Daniil Orlov,Daniil Orlov/D/2003/17/62/185 | Daniil Sobolev/D/2003/17/33/184
+sim100188,Сергей Лукьянцев,17,2005,76,185,F,L,Sergei Lukyantsev,Sergei Lukyantsev/RW/C/2004/17/76/185 | German Rubtsov/C/1998/17/95/184
+sim100201,Семён Любалин,13,2005,39,184,G,R,,Yaroslav Ozolin/G/2000/13/31/186 | Matvei Botov/G/2001/13/37/182
+sim100204,Артём Сериков,13,2001,24,186,D,L,Artyom Serikov,Artyom Serikov/D/2000/13/24/186 | Maxim Fedotov/D/2002/13/65/179
+sim100210,Евгений Митякин,13,1998,52,193,F,L,Yevgeni Mityakin,Yevgeni Mityakin/C/1997/13/52/193 | Rafael Bikmullin/C/RW/1997/13/10/178
+sim100227,Егор Аланов,15,2001,21,184,D,L,Yegor Alanov,Yegor Alanov/D/2000/15/21/184 | Daniil Valitov/D/2000/15/91/181
+sim100232,Тэйлор Бек,15,1991,85,188,F,,,Evander Kane/LW/RW/1991/15/9/188 | Sergei Popov/RW/C/2000/15/34/181
+sim100254,Иван Шерстнёв,7,2007,75,186,D,L,Ivan Sherstnyov,"Ivan Sherstnyov/D/2006/7/75/6'1"" | Nikita Shcherbakov/D/2007/14/89/195"
+sim100257,Кирилл Ураков,7,1998,21,185,F,L,Kirill Urakov,"Kirill Urakov/C/RW/1997/7/21/6'1"" | Kirill Petkov/RW/LW/1998/7/98/5'11"""
+sim100260,Хантер Шепард,8,1995,32,185,G,,,Andrei Shutov/G/1998/8/43/189 | Dmitri Nikolayev/G/2000/8/72/187
+sim100326,Евгений Грошев,11,2000,63,177,F,L,Yevgeni Groshev,"Yevgeni Groshev/C/RW/1999/11/63/5'10"" | Nikita Rozhkov/RW/C/2000/11/93/5'9"""
+sim100357,Борис Катчук,19,1998,13,188,F,,Boris Katchouk,Boris Katchouk/LW/C/1998/19/13/188 | Artur Kayumov/LW/RW/1998/2/16/182
+sim100364,Илья Подсуха,10,2006,74,180,G,,,Maxim Motorygin/G/2002/10/99/184 | Vladislav Podyapolsky/G/1995/10/59/182
+sim100379,Всеволод Матвеев,17,2007,93,187,D,,,Nikolai Dronov/D/2008/17/49/185 | Daniil Orlov/D/2003/17/62/185
+sim100396,Евгений Кузнецов,15,1992,92,188,F,,,Evander Kane/LW/RW/1991/15/9/188 | Ilya Lyuzenkov/C/2006/15/86/184
+sim100404,Данил Сысоев,12,2007,34,183,F,,,"Mikhail Fyodorov/RW/LW/2006/12/84/5'11"" | Kirill Kadyshev/RW/C/2002/12/92/5'10"""
+sim100433,Мирослав Михалев,9,2003,86,180,F,,,Maxim Maltsev/C/2004/9/76/182 | Stanislav Galiyev/LW/1992/9/97/186
+sim100442,Егор Корбит,6,2000,95,187,F,L,,"Klim Kostin/RW/LW/1999/20/10/6'4"" | Denis Komkov/C/2001/3/50/180"
+sim100443,Данила Хулапов,6,2001,21,183,F,,,"Daniel Usmanov/C/2002/6/47/5'11"" | Maxim Musorov/LW/2001/6/24/5'11"""
+sim100450,Вениамин Королев,17,2003,89,194,D,,,Daniil Sobolev/D/2003/17/33/184 | Daniil Orlov/D/2003/17/62/185
+sim100452,Евгений Якунин,17,2009,18,187,F,,,Danil Pivchulin/LW/2003/17/16/184 | Daniil Gutik/LW/2001/17/78/191
+sim100453,Кирилл Столяров,13,2007,72,178,F,,,Amir Gizyatov/RW/LW/2007/13/62/175 | Damir Zhafyarov/RW/LW/1994/13/88/176
+sim100456,Колби Уильямс,16,1995,22,183,D,R,,Jesse Graham/D/1994/16/64/183 | Viktor Baldayev/D/1995/16/74/191
+sim100459,Иван Ежов,16,2000,42,190,F,,,Matvei Guskov/C/LW/2001/16/77/188 | Yegor Petukhov/RW/1994/16/15/178
+sim100462,Гэйдж Квинни,16,1995,72,183,F,,,Kirill Voronin/RW/LW/1994/16/41/177 | Yuri Rummo/C/2007/16/81/195

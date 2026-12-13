@@ -1,0 +1,43 @@
+player_id,season,as_of,scope,status,rates_source_id,rates_club,rates_gp,rates_shots,rates_saves,rates_seconds,history_clubs,history_gp,history_shots,history_saves,history_seconds,history_urls,history_to_rates_seconds
+ivanov,2025/26,2026-12-13,regular,time_only,14397,СКА,29,971,901,100977,СКА,29,971,901,100918,https://hawk.ru/match-center/18156/player/39444/,0.999
+khl19034,2025/26,2026-12-13,regular,counts_mismatch,7671,Ак Барс,47,1249,1148,157558,Ак Барс,47,1251,1150,154908,https://hawk.ru/match-center/17708/player/19034/,0.983
+khl23462,2025/26,2026-12-13,regular,time_only,9934,Локомотив,15,291,266,48419,Локомотив,15,291,266,48370,https://hawk.ru/match-center/14994/player/23462/,0.999
+khl25400,2025/26,2026-12-13,regular,counts_mismatch,11533,Локомотив,56,1414,1310,197984,Локомотив,56,1415,1311,198250,https://hawk.ru/match-center/17794/player/25400/,1.001
+khl39096,2025/26,2026-12-13,regular,counts_mismatch,16203,Ак Барс,16,420,388,54967,Ак Барс,16,435,404,54172,https://hawk.ru/match-center/17990/player/39096/,0.986
+pleshkov,2025/26,2026-12-13,regular,counts_mismatch,13576,СКА,32,923,866,103476,СКА,32,954,896,104059,https://hawk.ru/match-center/18164/player/34163/,1.006
+sam,2025/26,2026-12-13,regular,counts_mismatch,8617,Северсталь,45,1062,968,152603,Северсталь,45,1091,997,152739,https://hawk.ru/match-center/18161/player/22139/,1.001
+sim100001,2025/26,2026-12-13,regular,time_only,16192,СКА,12,372,342,41059,СКА,12,372,342,41046,https://hawk.ru/match-center/18074/player/40885/,1.000
+sim100003,2025/26,2026-12-13,regular,time_only,16375,Металлург Мг,35,882,807,116139,Металлург,35,882,807,115975,https://hawk.ru/match-center/17739/player/39515/,0.999
+sim100025,2025/26,2026-12-13,regular,time_only,6090,Авангард,54,1656,1542,192008,Авангард,54,1656,1542,192159,https://hawk.ru/match-center/17472/player/17854/,1.001
+sim100042,2025/26,2026-12-13,regular,counts_mismatch,7780,Динамо Мн,43,1071,974,148807,Динамо Минск,43,1072,974,148869,https://hawk.ru/match-center/17833/player/42970/,1.000
+sim100060,2025/26,2026-12-13,regular,time_only,15627,ЦСКА,40,925,868,137158,ЦСКА,40,925,868,137258,https://hawk.ru/match-center/18153/player/35221/,1.001
+sim100061,2025/26,2026-12-13,regular,counts_mismatch,6772,Все команды,32,733,658,52100,ЦСКА,19,414,376,61267,https://hawk.ru/match-center/17774/player/19676/,1.176
+sim100083,2025/26,2026-12-13,regular,counts_mismatch,6657,Автомобилист,35,966,896,116264,Автомобилист,35,967,896,116145,https://hawk.ru/match-center/16152/player/18488/,0.999
+sim100084,2025/26,2026-12-13,regular,time_only,11883,Автомобилист,37,1072,1001,120732,Автомобилист,37,1072,1001,120382,https://hawk.ru/match-center/18075/player/27076/,0.997
+sim100098,2025/26,2026-12-13,regular,time_only,15683,Салават Юлаев,53,1585,1476,184001,Салават Юлаев,53,1585,1476,183915,https://hawk.ru/match-center/17736/player/35352/,1.000
+sim100099,2025/26,2026-12-13,regular,missing_history,9756,Салават Юлаев,6,146,129,19043,,,,,,,
+sim100126,2025/26,2026-12-13,regular,time_only,10722,Все команды,19,419,378,25069.5,Адмирал | Торпедо,19,419,378,50108,https://hawk.ru/match-center/17668/player/25147/,1.999
+sim100144,2025/26,2026-12-13,regular,missing_history,13488,Трактор,31,829,754,101532,,,,,,,
+sim100162,2025/26,2026-12-13,regular,counts_mismatch,13661,Динамо М,30,821,752,102974,Динамо Москва,30,822,754,102827,https://hawk.ru/match-center/18094/player/32630/,0.999
+sim100163,2025/26,2026-12-13,regular,counts_mismatch,6884,Динамо М,40,1047,956,141146,Динамо Москва,40,1096,1005,141939,https://hawk.ru/match-center/17845/player/20532/,1.006
+sim100177,2025/26,2026-12-13,regular,counts_mismatch,6636,Спартак,36,961,870,112665,Спартак,36,995,899,112812,https://hawk.ru/match-center/18023/player/19184/,1.001
+sim100200,2025/26,2026-12-13,regular,counts_mismatch,11634,Нефтехимик,50,1675,1554,172066,Нефтехимик,50,1676,1555,171923,https://hawk.ru/match-center/17952/player/23431/,0.999
+sim100201,2025/26,2026-12-13,regular,missing_history,17323,Нефтехимик,1,3,2,1910,,,,,,,
+sim100202,2025/26,2026-12-13,regular,counts_mismatch,11687,Нефтехимик,27,649,591,71576,Нефтехимик,27,646,590,72584,https://hawk.ru/match-center/17984/player/27072/,1.014
+sim100225,2025/26,2026-12-13,regular,counts_mismatch,8778,Все команды,29,745,686,45833.5,Ак Барс,13,249,223,36624,https://hawk.ru/match-center/16807/player/22513/,0.799
+sim100226,2025/26,2026-12-13,regular,time_only,8097,Сибирь,45,1337,1228,152153,Сибирь,45,1337,1228,152083,https://hawk.ru/match-center/17973/player/21516/,1.000
+sim100248,2025/26,2026-12-13,regular,counts_mismatch,9709,Амур,59,1834,1689,211383,Амур,59,1867,1722,211281,https://hawk.ru/match-center/15419/player/23467/,1.000
+sim100249,2025/26,2026-12-13,regular,agree,16775,Амур,5,27,22,3608,Амур,5,27,22,3608,https://hawk.ru/match-center/18077/player/40354/,1.000
+sim100265,2025/26,2026-12-13,regular,time_only,14617,Барыс,34,848,769,97545,Барыс,34,848,769,97397,https://hawk.ru/match-center/18102/player/24925/,0.998
+sim100301,2025/26,2026-12-13,regular,counts_mismatch,10084,Все команды,35,1014,918,59089,Торпедо | Адмирал,35,1013,918,117930,https://hawk.ru/match-center/17254/player/24300/,1.996
+sim100313,2025/26,2026-12-13,regular,time_only,12686,Авангард,15,379,344,52966,Авангард,15,379,344,53236,https://hawk.ru/match-center/17740/player/31778/,1.005
+sim100331,2025/26,2026-12-13,regular,agree,14383,Амур,12,313,284,30770,Амур,12,313,284,30770,https://hawk.ru/match-center/18098/player/39461/,1.000
+sim100340,2025/26,2026-12-13,regular,time_only,12677,Сочи,16,395,354,38504,Сочи,16,395,354,38452,https://hawk.ru/match-center/18162/player/31535/,0.999
+sim100349,2025/26,2026-12-13,regular,counts_mismatch,10588,Все команды,22,586,542,34024,Трактор | Спартак,22,588,542,67924,https://hawk.ru/match-center/17897/player/25222/,1.996
+sim100383,2025/26,2026-12-13,regular,counts_mismatch,6663,Торпедо,44,1236,1140,152862,Торпедо,44,1259,1163,152697,https://hawk.ru/match-center/4078/player/19222/,0.999
+sim100405,2025/26,2026-12-13,regular,counts_mismatch,7355,Лада,30,898,812,95024,Лада,30,899,812,95275,https://hawk.ru/match-center/18036/player/20693/,1.003
+sim100414,2025/26,2026-12-13,regular,counts_mismatch,6228,Сочи,50,1562,1426,164816,Сочи,50,1597,1461,164844,https://hawk.ru/match-center/14978/player/17592/,1.000
+sim100428,2025/26,2026-12-13,regular,time_only,5545,Динамо Мн,29,722,658,96877,Динамо Минск,29,722,658,96790,https://hawk.ru/match-center/14129/player/16184/,0.999
+sim100439,2025/26,2026-12-13,regular,counts_mismatch,11786,Барыс,15,389,349,53492,Барыс,15,401,361,53375,https://hawk.ru/match-center/16235/player/28244/,0.998
+sim100454,2025/26,2026-12-13,regular,time_only,6518,Лада,43,1371,1245,141443,Лада,43,1371,1245,141405,https://hawk.ru/match-center/11016/player/19029/,1.000
+skotnikov,2025/26,2026-12-13,regular,time_only,11805,Северсталь,16,327,296,43922,Северсталь,16,327,296,43645,https://hawk.ru/match-center/18066/player/28416/,0.994
