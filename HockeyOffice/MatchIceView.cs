@@ -20,6 +20,11 @@ namespace HockeyOffice
 			AutoSize = true
 		};
 
+		private readonly CheckBox smooth = new CheckBox
+		{
+			Text = "Плавно", AutoSize = true, Checked = true
+		};
+
 		private readonly Career career;
 
 		private PeriodGame current;
@@ -33,7 +38,8 @@ namespace HockeyOffice
 			AutoScroll = true;
 			career = game;
 			show.Checked = !game.HideTacticalBoard;
-			base.Controls.AddRange(new Control[3] { cards, board, show });
+			base.Controls.AddRange(new Control[] { cards, board, show, smooth });
+			smooth.CheckedChanged += delegate { board.Smooth = smooth.Checked; };
 			CheckBox checkBox = show;
 			EventHandler value = delegate
 			{
@@ -70,8 +76,11 @@ namespace HockeyOffice
 				bool flag2 = flag && show.Checked;
 				bool flag3 = !career.HideIceCards || !flag2;
 				board.Visible = flag2;
+				smooth.Enabled = flag2;
 				cards.Visible = flag3;
 				int num = Math.Max(26, show.PreferredSize.Height + 4);
+				bool wrap = show.PreferredSize.Width + smooth.PreferredSize.Width + 16 > ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
+				if (wrap) num += smooth.PreferredSize.Height + 3;
 				int num2 = Math.Max(0, base.ClientSize.Height - num);
 				int num3 = Math.Max(20, Math.Min(80, career.CardsPercent));
 				int verticalScrollBarWidth = SystemInformation.VerticalScrollBarWidth;
@@ -92,6 +101,7 @@ namespace HockeyOffice
 				int num7 = num + autoScrollPosition.Y;
 				int width = ((size.Height > 0) ? num4 : Math.Max(1, base.Width));
 				show.Location = autoScrollPosition;
+				smooth.Location = wrap ? new Point(show.Left, show.Bottom + 3) : new Point(show.Right + 16, show.Top);
 				cards.SetBounds(autoScrollPosition.X, num7 + (career.BoardFirst ? num6 : 0), width, num5);
 				board.SetBounds(autoScrollPosition.X, num7 + ((!career.BoardFirst) ? num5 : 0), width, num6);
 			}
@@ -101,14 +111,13 @@ namespace HockeyOffice
 			}
 		}
 
-		internal void ShowShift(PeriodGame game)
+		internal void ShowShift(PeriodGame game, IceClock clock = null)
 		{
 			current = game;
 			cards.ShowShift(game);
-			board.Game = game;
-			board.Frame = ((game != null) ? Math.Max(0, game.Playback321 - 1) : 0);
-			board.Invalidate();
 			Arrange();
+			board.ShowFrame(game, game == null ? 0 : Math.Max(0, game.Playback321 - 1),
+				clock == null ? 0 : clock.Interval, clock == null ? 0 : clock.Elapsed);
 		}
 	}
 }
