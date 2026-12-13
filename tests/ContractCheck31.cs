@@ -38,6 +38,9 @@ internal static class ContractCheck31
         };
         var original=Wire.Hash(Wire.Json().Serialize(c.FindPro(skater).Profile31));
         test("strict",positions,estimates,sources,true);
+        test("strict",positions,estimates,sources.Replace("2026-07-14","2026-07-31"),true);
+        test("strict",positions,estimates,sources.Replace("2026-07-14","2026-08-01"),false);
+        test("archive",positions,estimates,sources.Replace("2026-07-14","2026-08-01"),false);
         string archived=sources.Replace("2026-07-14,day",",season");
         test("archive",positions,estimates,archived,true);
         test("strict",positions,estimates,archived,false);

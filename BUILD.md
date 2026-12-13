@@ -1,3 +1,64 @@
+# HockeyOffice 0.41.7 · одиночный кандидат
+
+Windows x64, PowerShell 7, .NET Framework 4.8, Roslyn из Visual Studio Build Tools с C# 7.3. Используйте отдельную рабочую копию, для Git задайте core.autocrlf=false. [Результаты](docs/GOAL-STATUS.md) · [Что изменилось в игре](README.md) · [Автономные тесты](tools/Offline417.md).
+
+## Локальные входы
+
+Для полной сборки нужны два файла. Они уже в частном архиве исходников. При сборке из Git добавьте их локально. Не включайте их в коммит. Не меняйте окончания строк.
+
+| Файл относительно корня | SHA-256 |
+|---|---|
+| PublicPositions32.csv | 27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA |
+| artifacts\OpeningSides32.dat | D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443 |
+
+Для восстановления P1 используйте инструкцию ниже для 0.41.6. Если нет второго файла, VerifyOpeningV2 получает его из проверенного локального пакета в ходе подготовки. [Описание исследования](docs/OpeningV2/README.md) относится к исходному эксперименту. Без обоих входов стандартный выпуск с -Package запрещён. Разработка через -Study и пробные EXE допускают отсутствие таблиц. Перечень игровых CSV общий для Roslyn и проекта SDK. Справочники встраиваются в EXE, отдельно в Windows ZIP их нет.
+
+## Повторение приёмки
+
+Выполняйте последовательно из корня. Каждый запуск получает отдельные файлы. Сценарии с игровым окном требуют интерактивного рабочего стола. Не используйте личные слоты. Команда -Test включает совместную игру, для этой офлайн-проверки она не подходит.
+
+~~~powershell
+$local = New-Item -ItemType Directory ("artifacts/run-" + [guid]::NewGuid().ToString("N")) -Force
+$env:TEMP = $env:TMP = $env:HOCKEY_HOME = $local.FullName
+$env:HOCKEY_OPENING31 = $null
+.\build.ps1 -Package
+.\tools\VerifyResources417.ps1
+.\tools\VerifyG321.ps1
+.\build.ps1 -Study Run
+Push-Location artifacts\tests
+try {
+    .\Study.exe Tests41 TestCoaches TestLines TestTables TestPlayoff TestYouth GuiVhl RegressionG1 CompactChecks RollingChecks ProfilesCheck31 ContractCheck31
+    if ($LASTEXITCODE) { throw 'Regression' }
+} finally { Pop-Location }
+~~~
+
+Для полной сверки нужны Python 3.12 со стандартным SQLite, репозиторий с 77569e10, исходный ZIP 0.41.6, старые срезы и закрытый G31-start-v2.zip. В примере пути заданы для локальной рабочей папки. Укажите доступный Python. VerifyOpeningV2 выполняет VerifyG321 без ключей на обеих версиях и заново упаковывает игру. Используйте полученный ZIP для следующих шагов. Вариант -Legacy принимает синтетический XML от 0.41.3.
+
+~~~powershell
+$base = 'F:\KHL\Work-0416'
+$old = "$base\artifacts\opening"
+.\tools\VerifyOpeningV2.ps1 -GameRepo $base -DataZip F:\KHL\Data-G31-v2\artifacts\G31-start-v2.zip -Legacy $old -Python python
+$run = Get-ChildItem artifacts\ov2-* -Directory | Sort-Object CreationTime -Descending | Select-Object -First 1
+.\tools\VerifyMotion.ps1 -Reference "$base\artifacts\HockeyOffice-Windows-0.41.6.zip" -Candidate artifacts\HockeyOffice-Windows-0.41.7.zip -Legacy "$base\artifacts\compat\old413.xml"
+.\tools\Pack417.ps1 -OpeningRun $run.FullName -Legacy $old -OldExe "$base\artifacts\compat\Old.exe"
+Expand-Archive artifacts\HockeyOffice-Tests-0.41.7.zip "$local\kit"
+& "$local\kit\Test-417.cmd"
+if ($LASTEXITCODE) { throw 'Kit failed' }
+# Сводки за две регулярки, старый повтор, кнопка следующего дня и перезапуск
+.\build.ps1 -Study Season41
+.\artifacts\tests\Study.exe 2 42191 "$local\two" 0 true true
+.\tools\SmokeCompact.ps1 -Zip artifacts\HockeyOffice-Windows-0.41.7.zip -Slot "$local\two\season.xml" -CurrentSlot "$base\artifacts\compat\old413.xml" -Output "$local\ui"
+# Только в Git-копии, после фиксации версии
+.\tools\Source417.ps1
+~~~
+
+Сценарий Pack417 создаёт локальный архив с готовыми программами, нужными входами и контрольными суммами. Изолированные процессы создают слоты версий 0.41.3 и 0.41.6 заново. Проверка сезона в Season417.cs ссылается на EXE соответствующей версии, повторяет 365 дней и сравнивает журнал переходов, статистику, тренеров и архив. Source417 создаёт частный архив из дерева Git с двумя дополнительными файлами. Он пересобирает игру после распаковки и сравнивает каждый файл Windows ZIP. Метки времени самих ZIP могут различаться.
+
+Не публикуйте содержимое artifacts. Файлы реализации, инструкции и агрегаты хранятся в Git. Старые сетевые команды ниже относятся к прежним версиям и не входят в приёмку 0.41.7.
+
+<details>
+<summary>Архив сборки 0.41.6 и более ранних версий</summary>
+
 # HockeyOffice 0.41.6 · сборка кандидата
 
 Используйте Windows x64, .NET Framework 4.8, Roslyn и PowerShell. Команды выполняются по очереди из корня новой рабочей копии. Для Git задайте core.autocrlf=false. Не запускайте проверки на пользовательских слотах. Перед каждой серией укажите временные TEMP, TMP и HOCKEY_HOME. Полный порядок и результаты приведены в [журнале](docs/GOAL-STATUS.md).
@@ -172,3 +233,5 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 ~~~
 
 Протокол и порядок событий описаны в docs/G2/protocol.md. Результаты 0.41.6 приведены в docs/GOAL-STATUS.md. Исторический отчёт 0.41.4 сохранён в docs/G2/HockeyOffice-G2-0.41.4.md.
+
+</details>

@@ -1,0 +1,13 @@
+league,day,field,total,known_before,known_after
+KHL,0,shoots,498,487,495
+KHL,0,catches,56,55,55
+VHL,0,shoots,780,777,778
+VHL,0,catches,98,97,98
+MHL,0,shoots,932,929,929
+MHL,0,catches,112,110,110
+FA,0,shoots,7,7,7
+FA,0,catches,0,0,0
+FA-new,32,shoots,7,0,7
+FA-new,32,catches,1,0,1
+FA-new,68,shoots,4,0,4
+FA-new,68,catches,1,0,1

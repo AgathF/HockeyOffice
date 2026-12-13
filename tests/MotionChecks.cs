@@ -489,7 +489,7 @@ namespace HockeyOffice
                 }
                 Performance(g,first);
                 if(args.Length>1 && args[1]!="-")Legacy(args[1]);
-                if(args.Contains("--gif"))MotionClip.Save(g,first,Path.Combine(output,"Motion-0.41.6.gif"));
+                if(args.Contains("--gif"))MotionClip.Save(g,first,Path.Combine(output,"Motion-0.41.7.gif"));
                 Console.WriteLine("PASS Motion checks="+count);
             }
             catch(Exception e) { Console.WriteLine(e); Environment.ExitCode=1; }
@@ -508,6 +508,8 @@ namespace HockeyOffice
                 var board=Descend(f).OfType<RinkBoard>().Single();
                 var speed=Descend(f).OfType<ComboBox>().Single(x=>x.Items.Contains("×100"));
                 var play=Descend(f).OfType<Button>().Single(x=>x.Text.StartsWith(official?"Смотреть период":"Сыграть период"));
+                var toggle=Descend(f).OfType<CheckBox>().Single(x=>x.Text=="Плавно");
+                if(!toggle.Checked || !board.Smooth)throw new Exception("live smooth default");
                 speed.SelectedIndex=2;
                 play.PerformClick();
                 var watchTime=Stopwatch.StartNew();
@@ -522,6 +524,20 @@ namespace HockeyOffice
                 speed.SelectedIndex=0;
                 Application.DoEvents();
                 if(!board.InMotion)throw new Exception("lost motion at speed change");
+                foreach(int rate in new[]{0,1,2,3})
+                {
+                    speed.SelectedIndex=rate;
+                    int start=board.Frame;
+                    watchTime.Restart();
+                    while(board.Frame<=start && watchTime.ElapsedMilliseconds<3000)
+                    {
+                        Application.DoEvents();
+                        Thread.Sleep(2);
+                    }
+                    if(board.Frame<=start)throw new Exception("no advance at "+speed.Text);
+                }
+                speed.SelectedIndex=0;
+                Console.WriteLine("PASS live "+(official?"official":"trial")+" default smooth, x5/x10/x25/x100");
                 using(var bitmap=new Bitmap(f.Width,f.Height))
                 {
                     f.DrawToBitmap(bitmap,new Rectangle(Point.Empty,f.Size));

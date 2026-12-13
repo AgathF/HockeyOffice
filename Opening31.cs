@@ -14,6 +14,12 @@ namespace HockeyOffice
         [XmlAttribute] public string OpeningHash31;
         internal const string Dated31="F3793C8BD573C5B5004CD2B46FC3F064257CD1C4D1C5D53BB118882D7237677A";
         internal const string Archive31="08D991AE70D79C978F15C042C45886E47B905C03289017959D5B4A801D12F70E";
+        // The v2 writer is compiled only in the isolated study. A saved trial
+        // is self-contained and cannot fall back to P1 or to a different cut.
+        internal const string StrictV2="397E6F74D3D5D7DC559AA3539079C00D4DAD2BDDDDB40CAC7CA5F17643605213";
+        internal const string ArchiveV2="8467C295C1F8EF327FD37BE32D8F2CB8C7B7E943A9C78A82BF229CCF3413451B";
+        internal bool TrialV2 { get { return OpeningHash31==StrictV2 || OpeningHash31==ArchiveV2; } }
+
         internal static Career NewOffice31(int club,int? seed=null)
         {
             var c=New(club,seed);
@@ -65,7 +71,14 @@ namespace HockeyOffice
         readonly Career c;
         readonly int club;
         internal ManagerPositions31(Career c) { this.c=c;club=c.Club; }
-        internal CardInfo CardFor(Player p) { return p==null || c.Club!=club ? null : c.View31(p); }
+        internal CardInfo CardFor(Player p,out string sideNote)
+        {
+            sideNote=null;
+            if(p==null || c.Club!=club) return null;
+            var card=new CardInfo {Id=p.Id};
+            sideNote=c.Fill31(p,card);
+            return card;
+        }
         public PositionFit[] For(string id)
         {
             if(c.Club!=club || string.IsNullOrEmpty(id)) return null;

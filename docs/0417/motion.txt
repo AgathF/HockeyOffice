@@ -1,0 +1,9 @@
+СКА - Северсталь, 6:1, first=414, 34:35 - 35:15
+Paths: moves=6210, fading IDs=1425, cuts=94, possession=603, banks=5, interceptions=50
+M3: stop, loose, draw, проброс, гол, retry, вне игры, horn, penalty, award penalties=2 series cards=22
+PASS live official default smooth, x5/x10/x25/x100
+PASS live trial default smooth, x5/x10/x25/x100
+PASS Office official, trial, rate, pause, replay and compact summary
+Offscreen Draw 680x476 n=300 median=1.32ms p95=1.62ms max=3.08ms
+Legacy game day 231 -> 232, no new calls
+PASS Motion checks=152740

@@ -35,7 +35,10 @@ function Invoke-HockeyBuild {
             if (!(Test-Path -LiteralPath $dll)) { $dll = Join-Path $framework "WPF\$name.dll" }
             $flags += "/reference:$dll"
         }
-        foreach ($csv in Get-ChildItem -File -Path '*.csv') { $flags += "/resource:$($csv.FullName),$($csv.Name)" }
+        foreach ($csv in Get-Item -LiteralPath $tables) { $flags += "/resource:$($csv.FullName),$($csv.Name)" }
+        if (Test-Path -LiteralPath 'artifacts/OpeningSides32.dat') {
+            $flags += '/resource:artifacts/OpeningSides32.dat,OpeningSides32.dat'
+        }
         $flags += (Get-ChildItem -File -Path '*.cs','HockeyOffice/*.cs').FullName
         if ($Entry) { $flags += (Get-ChildItem -File -Path 'tests/*.cs').FullName }
         # The complete source list exceeds the Windows command line length.
@@ -66,6 +69,15 @@ function New-HockeyPackage {
     $dir = Join-Path $PSScriptRoot 'artifacts/windows'
     $product = (Get-Item (Join-Path $dir 'HockeyOffice.exe')).VersionInfo.ProductVersion
     if ($product -cne $version) { throw "ProductVersion must match VERSION" }
+    $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes("$dir\HockeyOffice.exe"))
+    foreach ($resource in 'PublicPositions32.csv','OpeningSides32.dat') {
+        $stream = $assembly.GetManifestResourceStream($resource)
+        if (!$stream) { throw "Missing embedded $resource" }
+        $inputFile = if ($resource -eq 'PublicPositions32.csv') { $resource } else { $sides }
+        try {
+            if ((Get-FileHash -InputStream $stream).Hash -ne (Get-FileHash $inputFile).Hash) { throw "Embedded digest $resource" }
+        } finally { $stream.Dispose() }
+    }
     $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
@@ -90,7 +102,15 @@ try {
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid VERSION.' }
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }
+    $sides = 'artifacts/OpeningSides32.dat'
+    if ($Package -and !(Test-Path -LiteralPath $sides)) { throw 'Opening v2 requires locally prepared grants (see docs/OpeningV2/README.md)' }
+    if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }
+    if ($version -cne $project.Project.PropertyGroup[0].Version) { throw 'VERSION must match HockeyOffice.csproj' }
+    $public = $project.Project.ItemGroup.GameData.Include.Split(';')
+    $tables = @($public)
+    if (Test-Path -LiteralPath 'PublicPositions32.csv') { $tables += 'PublicPositions32.csv' }
     $gameFiles = @(
+        $public
         foreach ($item in $project.Project.ItemGroup.GameFiles) {
             foreach ($pattern in $item.Include.Split(';')) {
                 if ($item.Condition -and !(Test-Path -Path $pattern)) { continue }

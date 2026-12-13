@@ -71,7 +71,9 @@ namespace HockeyOffice
         }
         // The same allow-list serves WinForms and the wire. Unknown slots do
         // not expose whether a category is absent at the host or just private.
-        internal void Fill31(Player p,CardInfo card)
+        // The extra confidence note belongs to the local player detail only.
+        // Leave the original scouting text and the shared card schema unchanged.
+        internal string Fill31(Player p,CardInfo card)
         {
             var v=p.Profile31;
             bool owner=p.Team==Club;
@@ -103,7 +105,9 @@ namespace HockeyOffice
                 if(best!="") card.Observed=best+"  ·  "+card.Observed;
             }
             for(int i=0;i<6;i++) card.Positions.Add(Skills31.Slots[i],map[i].ToString());
-            card.Hand=PublicPositions32.Hand(this,p);
+            string note;
+            card.Hand=PublicPositions32.Hand(this,p,out note);
+            return note;
         }
     }
 

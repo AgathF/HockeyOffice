@@ -146,9 +146,10 @@ namespace HockeyOffice
         string Side31(Player p)
         {
             var viewer=currentPositions as ManagerPositions31;
-            var view=viewer?.CardFor(p);
+            string sideNote=null;
+            var view=viewer?.CardFor(p,out sideNote);
             if(view==null) return Visible31.Hand(new CardInfo(),p.Position=="Вратарь");
-            return Visible31.Hand(view,p.Position=="Вратарь")+"   ·   "+view.Observed;
+            return Visible31.Hand(view,p.Position=="Вратарь")+(sideNote==null?"":" ("+sideNote+")")+"   ·   "+view.Observed;
         }
         internal static PlayerRow Summary31(Player p)
         {

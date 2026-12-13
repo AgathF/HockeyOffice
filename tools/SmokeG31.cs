@@ -29,6 +29,21 @@ internal class SmokeG31
             src.Position=0;
             var rows=new StreamReader(src).ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)
                 .Select(s=>s.Split('|')).ToDictionary(r=>r[0]);
+            var grants=asm.GetManifestResourceStream("OpeningSides32.dat");
+            var direct=new System.Collections.Generic.Dictionary<string,string>();
+            Check(grants!=null,"missing OpeningSides32.dat");
+            using(grants)
+            {
+                Check(BitConverter.ToString(sha.ComputeHash(grants)).Replace("-","")==
+                    "D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443","grant hash");
+                grants.Position=0;
+                foreach(var line in new StreamReader(grants).ReadToEnd().Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var r=line.Split('|');
+                    if(r[2]=="0") direct.Add(r[0],r[3]);
+                }
+                Check(direct.Count==10,"direct count");
+            }
             int n=0,staff=0,grips=0,catches=0;
             var club=game.GetType().GetField("Club");
             var old=club.GetValue(game);
@@ -44,7 +59,7 @@ internal class SmokeG31
                     var profile=Field(player,"Profile31");
                     var saved=(string)Field(profile,"Map");
                     var hand=(string)Field(profile,keeper?"Catches":"Shoots");
-                    if(row[4]=="!")hand="?";
+                    if(row[4]=="!")hand=mode=="none" && direct.ContainsKey(row[0])?direct[row[0]]:"?";
                     else if(hand!="L" && hand!="R")
                         hand=mode=="none"?row[4]:row[mode=="strict"?2:3].Substring(6,1);
                     club.SetValue(game,team);
@@ -60,7 +75,7 @@ internal class SmokeG31
                         && Field(other,"Focus")==null && (string)Field(profile,"Map")==saved,"private projection");
                 }
             } finally {club.SetValue(game,old);}
-            Check(n==554 && (mode!="none" || (staff==152 && grips==11 && catches==1)),"control population");
+            Check(n==554 && (mode!="none" || (staff==152 && grips==3 && catches==1)),"control population");
             Console.WriteLine("PASS embedded P1 {0} cards={1} staff={2} missing={3}/{4}",mode,n,staff,grips,catches);
         }
     }
@@ -77,10 +92,12 @@ internal class SmokeG31
         var home=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
         Environment.SetEnvironmentVariable("HOCKEY_HOME",home);
         int expected=mode=="archive"?373:mode=="strict"?97:0;
-        var located=Path.Combine(Path.GetDirectoryName(path),"Host",mode,"opening.ho31");
+        var located=Path.Combine(args.Length>3?args[3]:Path.Combine(Path.GetDirectoryName(path),"Host"),mode,"opening.ho31");
         Environment.SetEnvironmentVariable("HOCKEY_OPENING31",expected>0?located:null);
         var asm=Assembly.LoadFrom(path);
-        Check(asm.GetName().Version.ToString()=="0.41.6.0","build");
+        Check(asm.GetName().Version.ToString()=="0.41.7.0","build");
+        foreach(var name in new[]{"IceMotion","MotionReplay","RinkBoard","MatchIceView"})
+            Check(asm.GetType("HockeyOffice."+name)!=null,"missing "+name);
         Check(!asm.GetManifestResourceNames().Any(x=>x=="skills-start.csv"||x=="sources.csv"||x=="position-fit.csv"||x.EndsWith(".ho31")),"embedded research");
         string slot=null;
         using(var timer=new Timer {Interval=160})
@@ -119,6 +136,6 @@ internal class SmokeG31
         object read=asm.GetType("HockeyOffice.Saves").GetMethod("Read").Invoke(null,new object[]{slot});
         Check(Count(read)==expected,"reopen without external data");
         CheckPublic(asm,read,mode);
-        Console.WriteLine("PASS 0.41.6 "+mode+" entry point, roster, profile, save and independent reload. KHL roles "+expected);
+        Console.WriteLine("PASS 0.41.7 "+mode+" entry point, roster, profile, save and independent reload. KHL roles "+expected);
     }
 }

@@ -33,3 +33,6 @@ node_modules/
 *.hreturn
 /IP-Check-Private/
 /IP-Check-Logs/
+OpeningSides32.dat
+*.ho31
+/G31-start-v2/

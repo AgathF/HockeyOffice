@@ -14,6 +14,12 @@ namespace HockeyOffice
     // compiled only for the test runner. No footage or auxiliary images needed.
     internal static class MotionClip
     {
+        // Bind to the actual game's internal renderer when this probe is compiled
+        // next to a Windows EXE as well as when compiled into Study.
+        private delegate void PaintIce(Graphics g,Rectangle bounds,PeriodGame match,int frame,int mode,float fraction);
+        static readonly PaintIce Paint=(PaintIce)Delegate.CreateDelegate(typeof(PaintIce),
+            typeof(PeriodGame).Assembly.GetType("HockeyOffice.RinkBoard",true)
+                .GetMethod("Draw",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static));
         const int W=1240,H=406;
         static readonly Color Ink=Color.FromArgb(17,41,61), Mint=Color.FromArgb(73,219,189);
         private static void Caption(Graphics g, string s, int x, int y, int px, Color color, bool bold=false)
@@ -37,14 +43,14 @@ namespace HockeyOffice
                 for(int side=0;side<2;side++)
                 {
                     board.Clear(Color.White);
-                    RinkBoard.Draw(board,new Rectangle(0,0,1360,952),m,frame,0,side==0?1:t);
+                    Paint(board,new Rectangle(0,0,1360,952),m,frame,0,side==0?1:t);
                     g.FillRectangle(Brushes.White,16+side*616,56,592,280);
                     g.DrawImage(surface,new Rectangle(16+side*616,56,592,273),new Rectangle(42,122,1276,588),GraphicsUnit.Pixel);
                 }
             }
             Caption(g,Hockey.Clubs[m.Home],20,351,19,Color.FromArgb(122,202,238),true);
             Caption(g,Hockey.Clubs[m.Visitors],139,351,19,Color.FromArgb(255,154,144),true);
-            Caption(g,"HockeyOffice   /   0.41.6   •   Motion",924,353,16,Color.FromArgb(187,212,226));
+            Caption(g,"HockeyOffice   /   0.41.7   •   Motion",924,353,16,Color.FromArgb(187,212,226));
             int left=370;
             g.FillRectangle(Brushes.SlateGray,left,365,506,3);
             using(var brush=new SolidBrush(Mint))

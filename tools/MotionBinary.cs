@@ -65,6 +65,7 @@ internal static class MotionBinary
             Console.Error.WriteLine(args[0]+" transitions="+moves);
             f.Close();
         }
+        if(args.Length>1 && args[0]=="on") MotionClip.Save(game,414,args[1]);
         byte[] bytes=game.PositionFrames;
         Console.WriteLine("score="+string.Join(":",game.Score)+" frames="+bytes.Length/48+" bytes="+bytes.Length+" events="+game.Events.Count);
         Console.WriteLine("frames="+Hash(bytes));
