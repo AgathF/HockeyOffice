@@ -145,6 +145,7 @@ namespace HockeyOffice
         public PublicSkater[] Squad;
         public PublicShot[] Shots;
         public PublicPenalty[] Box;
+        public PublicMatch321 Decisions;
         public string Tracks;
         public bool Units, Pressure;
         public int[] Systems;
@@ -152,7 +153,9 @@ namespace HockeyOffice
         // Only used by RinkBoard as a local replay. Never simulate from these data.
         internal PeriodGame ForBoard()
         {
-            return new PeriodGame { Home = Game.Home, Away = Game.Away,
+            return new PeriodGame { Home = Game.Home, Away = Game.Away, Stage=Game.Stage, Period=3,
+                Score=new[]{Game.Goals,Game.Against}, Rules=Decisions?.ForBoard(),
+                DecidingShooter=Decisions?.Winner(), Shootout=Decisions?.Winner()!=null,
                 Systems = Systems, UnitMovement = Units, ReadPressure = Pressure, PositionFrames = Convert.FromBase64String(Tracks),
                 Squad = Squad.Select(p => new MatchPlayer { Id=p.Id, Name=p.Name, Jersey=p.Jersey, Side=p.Side, Goalie=p.Goalie }).ToList(),
                 ShotLog = Shots.Select(s => new LocatedShot { Side=s.Side, Second=s.Second, Shooter=s.Shooter,
@@ -262,6 +265,7 @@ namespace HockeyOffice
             {
                 b.Systems=(int[])g.Systems.Clone(); b.Units=g.UnitMovement; b.Pressure=g.ReadPressure;
                 b.Tracks=Convert.ToBase64String(g.PositionFrames);
+                b.Decisions=PublicMatch321.From(g);
                 b.Shots=g.ShotLog.Select(s=>new PublicShot { Side=s.Side, Second=s.Second, Shooter=s.Shooter,
                     X=s.X, Y=s.Y, Goal=s.Goal, Chance=s.Chance, Frozen=s.Frozen }).ToArray();
                 b.Box=g.BoxVisits.Select(s=>new PublicPenalty { Player=s.Player, Side=s.Side,

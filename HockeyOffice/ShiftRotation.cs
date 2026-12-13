@@ -32,6 +32,8 @@ namespace HockeyOffice
 
 		private int lastShift = -1;
 
+		private int nextReturn = int.MaxValue;
+
 		private int lastStrength;
 
 		private int lastLead;
@@ -134,10 +136,15 @@ namespace HockeyOffice
 			{
 				missing = ((strength < 0) ? 1 : 0);
 			}
-			if (fourForwards == lastFourForwards && secondBox == lastSecondBox && missing == lastMissing && num == lastShift && num2 == lastLead && strength == lastStrength && box == lastBox && !current.Any((MatchPlayer p) => p.Dismissed || p.FightUntil > time))
+			if (time < nextReturn && fourForwards == lastFourForwards && secondBox == lastSecondBox && missing == lastMissing && num == lastShift && num2 == lastLead && strength == lastStrength && box == lastBox && !current.Any((MatchPlayer p) => p.Dismissed || p.FightUntil > time))
 			{
 				return current;
 			}
+			// An expiring penalty changes the pool even inside one 45-second shift.
+			nextReturn = int.MaxValue;
+			foreach (var group in groups)
+				foreach (var skater in group)
+					if (skater.FightUntil > time) nextReturn = Math.Min(nextReturn, skater.FightUntil);
 			lastFourForwards = fourForwards;
 			lastSecondBox = secondBox;
 			lastMissing = missing;

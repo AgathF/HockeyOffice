@@ -6520,13 +6520,14 @@ namespace HockeyOffice
 					Action render = delegate
 					{
 						bool flag = match.Period >= 3;
-						heading.Text = Hockey.Clubs[match.Home] + "   " + match.Score[0] + " : " + match.Score[1] + "   " + Hockey.Clubs[match.Visitors] + "     ·     " + (flag ? match.Outcome() : MatchPlayer.Clock(match.ClockSeconds)) + "\r\n" + forecast;
+						heading.Text = Hockey.Clubs[match.Home] + "   " + match.Score[0] + " : " + match.Score[1] + "   " + Hockey.Clubs[match.Visitors] + "     ·     " + (flag ? match.Outcome() : MatchPlayer.Clock(match.OfficialMs321/1000)) + "\r\n" + forecast;
 						stats.Text = MatchFigures(match);
+						if (match.Shootout) timer.Interval = Math.Max(950, MatchIntervals[speed.SelectedIndex]*3);
 						ice.ShowShift(match);
 						body.Display((shotView.SelectedIndex == 3) ? string.Join("\r\n", match.ActionSummary()) : ((shotView.SelectedIndex == 1) ? string.Join("\r\n", match.Moments()) : ((shotView.SelectedIndex == 2) ? string.Join("\r\n", match.ShotDetails()) : ((match.ClockSeconds == 0) ? MatchLineup(match) : string.Join("\r\n", match.Events)))), !flag && match.ClockSeconds > 0);
 						choose.Enabled = match.ClockSeconds == 0 && !timer.Enabled;
 						period.Enabled = !flag;
-						period.Text = (timer.Enabled ? "Пауза" : (match.PlayingOvertime ? "Смотреть овертайм" : "Смотреть период"));
+						period.Text = (timer.Enabled ? "Пауза" : (match.PlayingOvertime ? (match.Shootout?"Смотреть серию":"Смотреть овертайм") : "Смотреть период"));
 						quick.Text = (flag ? "В клуб" : "Быстрый результат");
 					};
 					actions.Controls.Add(RinkButton(f, delegate
@@ -7418,13 +7419,14 @@ namespace HockeyOffice
 			Action render = delegate
 			{
 				PeriodGame periodGame = archiveGames[archive.SelectedIndex];
-				top.Text = string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n", Hockey.Clubs[periodGame.Home], periodGame.Score[0], periodGame.Score[1], Hockey.Clubs[periodGame.Visitors], MatchPlayer.Clock(periodGame.ClockSeconds), (periodGame.Period == 3) ? periodGame.Outcome() : ((periodGame.ClockSeconds % 1200 == 0 && !timer.Enabled) ? "Перерыв / до начала периода" : (periodGame.PlayingOvertime ? "Овертайм" : ("Период " + (periodGame.Period + 1)))), periodGame.Squad.Where((MatchPlayer p) => p.Side == 0).Sum((MatchPlayer p) => p.Shots), periodGame.Squad.Where((MatchPlayer p) => p.Side == 1).Sum((MatchPlayer p) => p.Shots), periodGame.Penalties[0], periodGame.Penalties[1], periodGame.PowerGoals[0], periodGame.PowerGoals[1], periodGame.ShortGoals[0], periodGame.ShortGoals[1]) + periodGame.LiveNumbers();
+				top.Text = string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n", Hockey.Clubs[periodGame.Home], periodGame.Score[0], periodGame.Score[1], Hockey.Clubs[periodGame.Visitors], MatchPlayer.Clock(periodGame.OfficialMs321/1000), (periodGame.Period == 3) ? periodGame.Outcome() : ((periodGame.ClockSeconds % 1200 == 0 && !timer.Enabled) ? "Перерыв / до начала периода" : (periodGame.PlayingOvertime ? (periodGame.Shootout?"Серия буллитов":"Овертайм") : ("Период " + (periodGame.Period + 1)))), periodGame.Squad.Where((MatchPlayer p) => p.Side == 0).Sum((MatchPlayer p) => p.Shots), periodGame.Squad.Where((MatchPlayer p) => p.Side == 1).Sum((MatchPlayer p) => p.Shots), periodGame.Penalties[0], periodGame.Penalties[1], periodGame.PowerGoals[0], periodGame.PowerGoals[1], periodGame.ShortGoals[0], periodGame.ShortGoals[1]) + periodGame.LiveNumbers();
+				if (periodGame.Shootout) timer.Interval = Math.Max(950, MatchIntervals[speed.SelectedIndex]*3);
 				rink.ShowShift(periodGame);
 				string value = ((view.SelectedIndex == 5) ? string.Join("\r\n", periodGame.ActionSummary()) : ((view.SelectedIndex == 4) ? string.Join("\r\n", periodGame.Moments()) : ((view.SelectedIndex == 3) ? string.Join("\r\n", periodGame.ShotDetails()) : ((view.SelectedIndex > 0) ? BenchReport.Text(periodGame, view.SelectedIndex - 1) : ((periodGame.Events.Count == 0) ? ("Стартовые вратари: " + string.Join(" и ", from p in periodGame.Squad
 					where p.Goalie && p.Played
 					select p.Name) + "\r\nВыберите скорость и запустите первый период.") : string.Join("\r\n", periodGame.Events))))));
 				events.Display(value, view.SelectedIndex == 0);
-				next.Text = (timer.Enabled ? "Пауза" : ((periodGame.Period == 3) ? "Матч завершён" : (periodGame.PlayingOvertime ? "Продолжить овертайм" : ((periodGame.ClockSeconds % 1200 == 0) ? ("Сыграть период " + (periodGame.Period + 1)) : "Продолжить период"))));
+				next.Text = (timer.Enabled ? "Пауза" : ((periodGame.Period == 3) ? "Матч завершён" : (periodGame.PlayingOvertime ? (periodGame.Shootout?"Продолжить серию":"Продолжить овертайм") : ((periodGame.ClockSeconds % 1200 == 0) ? ("Сыграть период " + (periodGame.Period + 1)) : "Продолжить период"))));
 				Button button = next;
 				bool enabled = (finish.Enabled = periodGame == match && periodGame.Period < 3);
 				button.Enabled = enabled;
@@ -7479,7 +7481,7 @@ namespace HockeyOffice
 					{
 						broadcast.After(match);
 					}
-					if (clockSeconds / 60 != match.ClockSeconds / 60 || clockSeconds == 0 || !timer.Enabled)
+					if (clockSeconds / 60 != match.ClockSeconds / 60 || clockSeconds == 0 || match.Shootout || !timer.Enabled)
 					{
 						save();
 					}
@@ -7953,11 +7955,11 @@ namespace HockeyOffice
 			{
 				Dock = DockStyle.Bottom,
 				Minimum = 0,
-				Maximum = m.FrameCount - 1,
+				Maximum = m.Playback321 - 1,
 				LargeChange = 12,
 				TickStyle = TickStyle.None
 			};
-			timeline.Value = (board.Frame = ((m.Period != 3) ? (m.FrameCount - 1) : 0));
+			timeline.Value = (board.Frame = ((m.Period != 3) ? (m.Playback321 - 1) : 0));
 			view.SelectedIndexChanged += delegate
 			{
 				board.Mode = view.SelectedIndex;
@@ -7966,6 +7968,7 @@ namespace HockeyOffice
 			timeline.ValueChanged += delegate
 			{
 				board.Frame = timeline.Value;
+				timer.Interval = timeline.Value >= m.FrameCount ? 2200 : 300;
 				board.Invalidate();
 			};
 			timer.Tick += delegate
@@ -7999,6 +8002,12 @@ namespace HockeyOffice
 			};
 			flowLayoutPanel2.Controls.Add(view);
 			flowLayoutPanel2.Controls.Add(play);
+			if (m.Playback321 > m.FrameCount)
+			{
+				var shootout = new Button { Text = "Буллиты", AutoSize = true };
+				shootout.Click += delegate { timeline.Value = m.FrameCount; };
+				flowLayoutPanel2.Controls.Add(shootout);
+			}
 			form2.Controls.Add(board);
 			form2.Controls.Add(timeline);
 			form2.Controls.Add(flowLayoutPanel2);

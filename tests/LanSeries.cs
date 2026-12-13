@@ -124,7 +124,7 @@ internal static class LanSeries
             Raw=Send(Json(q));
             Check(!Raw.StartsWith("offline:"),Raw.StartsWith("offline:")?Raw:"unexpected disconnect");
             string[] forbidden={"Ceiling","BargainingSeed","AudienceSeed","Private","Credential","Certificate","AgentOffers",
-                "Locker","Invitations","Receipts","Reports","FinalTerms","Attributes","OpeningCommercial","PracticePlan","TrustOwner","Trackers","PositionFrames","Profile31","Scan31","PositionSource","PriorMask","Original","Evidence","OpeningHash31","Sources","Estimates"};
+                "Locker","Invitations","Receipts","Reports","FinalTerms","Attributes","OpeningCommercial","PracticePlan","TrustOwner","Trackers","PositionFrames","Profile31","Scan31","PositionSource","PriorMask","Original","ShotChance","Duel321","Read321","Battle321","Grip321","FaceoffRating","KeeperRating","Pending","Evidence","OpeningHash31","Sources","Estimates"};
             foreach(string name in forbidden)Check(!Raw.Contains("\""+name+"\":"),"leaked "+name);
             return Wire.Json().Deserialize<Response>(Raw);
         }
@@ -152,6 +152,7 @@ internal static class LanSeries
         var a=x as object[];
         return a==null?x:a.Select(Normalize).ToArray();
     }
+    static string Canonical321(object data) {return Json(Normalize(Wire.Json().DeserializeObject(Json(data))));}
     internal static string Public(Overview v)
     {
         return Wire.Hash(Json(Normalize(Wire.Json().DeserializeObject(Json(v.League)))));
@@ -316,11 +317,40 @@ internal static class LanSeries
             Check(replay.Tracks==copy.Tracks && replay.Tracks!=other.Tracks && replay.ForBoard().FrameCount>=720,
                 "replay delivery");
             Check(views[1].Goalie==null && replay.Squad.Any(x=>x.Id==member.Id && x.Ice>0),"goalie selection");
+            Check(copy.Decisions!=null && copy.Decisions.Version==1 && copy.Decisions.Log.Length>0,"decisions v1");
+            foreach(var node in nodes)
+            {
+                var response=node.Call(new Query {Kind="game",Target=second.Key}).Broadcast;
+                Check(Canonical321(response.Decisions)==Canonical321(copy.Decisions) && response.Tracks==copy.Tracks,"public calls differ");
+            }
             Sync("two-replays");
             Console.WriteLine("PASS private scout reports, independent matches "+first.Key+" / "+second.Key+", same tracks, goalie");
             Apply(0,Skip(31));
             var summary=nodes[1].Call(new Query {Kind="game",Target=second.Key}).Broadcast;
             Check(!summary.Game.Replay && summary.Tracks==null && summary.Squad.Length==replay.Squad.Length,"summary after eviction");
+            Check(summary.Decisions==null,"decisions after eviction");
+            foreach(var node in nodes)
+            {
+                var old=node.Call(new Query{Kind="game",Target=second.Key}).Broadcast;
+                Check(Canonical321(summary.Game)==Canonical321(old.Game) && Canonical321(summary.Squad)==Canonical321(old.Squad) && old.Decisions==null,"public summary");
+            }
+            int seriesCount=0;
+            foreach(var row in views[0].League.Games.Where(x=>x.Replay && Math.Abs(x.Goals-x.Against)==1))
+            {
+                var shot=nodes[0].Call(new Query{Kind="game",Target=row.Key}).Broadcast;
+                if(shot.Decisions?.Winner()==null)continue;
+                foreach(var node in nodes.Skip(1))
+                {
+                    var game=node.Call(new Query{Kind="game",Target=row.Key}).Broadcast;
+                    Check(Canonical321(game.Decisions)==Canonical321(shot.Decisions) && game.ForBoard().DecidingShooter==shot.Decisions.Winner() &&
+                        Canonical321(game.Game)==Canonical321(shot.Game) && Canonical321(game.Squad)==Canonical321(shot.Squad),"series not identical");
+                }
+                seriesCount++;
+                Console.WriteLine("PASS G321 all "+n+" clients, public shootout "+row.Key+" hash "+Wire.Hash(Canonical321(shot.Decisions)));
+                break;
+            }
+            Check(seriesCount>0,"missing deciding shootout");
+            Console.WriteLine("PASS G321 events, replay and summary "+n+" participants, series="+seriesCount);
             Sync("summary");
             var totals=nodes[1].Call(new Query { Kind="season",Year=2026 }).Year;
             Check(totals.Calendar.Length==views[1].League.Games.Length && totals.Coaches.Length>=22 && totals.Players.Length>100,"guest season");

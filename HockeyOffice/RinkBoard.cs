@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace HockeyOffice
 {
-	internal sealed class RinkBoard : Control
+	internal sealed partial class RinkBoard : Control
 	{
 		internal static readonly string[] Views = new string[3] { "Трансляция", "Тактическая доска", "История передач" };
 
@@ -77,7 +77,14 @@ namespace HockeyOffice
 			{
 				g.FillRectangle(brush, 0, 0, 680, 476);
 			}
-			int second = 5 * (frame + 1);
+			int second = 5 * Math.Min(frame + 1, m.FrameCount);
+			bool series = frame >= m.FrameCount;
+			var duel = m.Rules==null ? null : series ? m.Rules.Attempts.Where(a=>a.Series).ElementAtOrDefault(frame-m.FrameCount)
+				: m.Rules.Attempts.LastOrDefault(a=>!a.Series && a.Time==second);
+			var call = m.At321(frame);
+			bool reverse = m.Rules!=null && ((second-1)/1200)%2==1;
+			bool final = frame==m.Playback321-1 && m.Period==3;
+			string notice = call==null?null:call.Text;
 			LocatedShot shot = m.ShotLog.LastOrDefault((LocatedShot locatedShot) => locatedShot.Second == second);
 			Label(g, Views[mode], 21f, 16f, 6f, Ink, FontStyle.Bold);
 			int num2 = 0;
@@ -100,11 +107,12 @@ namespace HockeyOffice
 					}
 				}
 			}
+			if (final && series) {num2=m.Score[0]; num3=m.Score[1];}
 			Label(g, num2 + " : " + num3, 21f, 310f, 6f, Ink, FontStyle.Bold);
-			Label(g, MatchPlayer.Clock((frame + 1) * 5), 21f, 597f, 6f, Ink, FontStyle.Bold);
-			Label(g, Hockey.Clubs[m.Home] + "  →", 15f, 17f, 36f, HomeColor, FontStyle.Bold);
-			Label(g, "←  " + Hockey.Clubs[m.Visitors], 15f, 350f, 36f, AwayColor, FontStyle.Bold);
-			Func<double, double, PointF> func = (double x, double y) => new PointF(36f + (float)x * 10.1f, 70f + (float)y * 10.1f);
+			Label(g, MatchPlayer.Clock(call!=null && call.Kind=="stop"?call.Time/1000:second), 21f, 597f, 6f, Ink, FontStyle.Bold);
+			Label(g, Hockey.Clubs[m.Home] + (reverse?"  ←":"  →"), 15f, 17f, 36f, HomeColor, FontStyle.Bold);
+			Label(g, (reverse?"→  ":"←  ") + Hockey.Clubs[m.Visitors], 15f, 350f, 36f, AwayColor, FontStyle.Bold);
+			Func<double, double, PointF> func = (double x, double y) => new PointF(36f + (float)(reverse?60-x:x) * 10.1f, 70f + (float)y * 10.1f);
 			using (Pen pen = new Pen(Color.FromArgb(162, 186, 198), 1.5f))
 			{
 				using (Pen pen2 = new Pen(Color.FromArgb(156, 194, 215), 3f))
@@ -148,6 +156,24 @@ namespace HockeyOffice
 							PointF pointF2 = func(num8, 14.0);
 							g.DrawRectangle(pen3, pointF2.X - 3f, pointF2.Y - 10f, 6f, 20f);
 						}
+					}
+				}
+			}
+			if (duel!=null)
+			{
+				DrawDuel321(g,m,duel,func,final);
+				g.Restore(gstate);
+				return;
+			}
+			if (m.Rules!=null)
+			{
+				for(int d=0; d<9; d++)
+				{
+					var pt=func(Rules321.X(d),Rules321.Y(d));
+					g.FillEllipse(Brushes.IndianRed,pt.X-3,pt.Y-3,6,6);
+					if (call!=null && call.Dot==d)
+					{
+						using(var ring=new Pen(Color.DarkOrange,3f)) g.DrawEllipse(ring,pt.X-12,pt.Y-12,24,24);
 					}
 				}
 			}
@@ -258,8 +284,8 @@ namespace HockeyOffice
 				g.Restore(gstate);
 				int num18 = bounds.Top + (int)Math.Ceiling(355f * num);
 				List<string> list = new List<string>();
-				list.Add((shot == null) ? m.PassCaption(frame) : (m.Squad.First((MatchPlayer p) => p.Id == shot.Shooter).Name + " · " + (shot.Goal ? "ГОЛ" : "Бросок") + " · " + shot.Chance.ToString("P0")));
-				list.Add(m.DeploymentCaption(frame));
+				list.Add(notice ?? ((shot == null) ? m.PassCaption(frame) : (m.Squad.First((MatchPlayer p) => p.Id == shot.Shooter).Name + " · " + (shot.Goal ? "ГОЛ" : "Бросок") + " · " + shot.Chance.ToString("P0"))));
+				list.Add(call!=null && call.Home>0?"Составы   "+call.Home+" × "+call.Away:m.DeploymentCaption(frame));
 				List<string> list2 = list;
 				int s;
 				for (s = 0; s < 2; s++)
@@ -278,10 +304,10 @@ namespace HockeyOffice
 					return;
 				}
 			}
-			Label(g, (shot == null) ? m.PassCaption(frame) : (m.Squad.First((MatchPlayer p) => p.Id == shot.Shooter).Name + " · " + (shot.Goal ? "ГОЛ" : (shot.Frozen ? "Вратарь зафиксировал шайбу" : "Сейв")) + " · шанс гола " + shot.Chance.ToString("P0")), 15f, 17f, 354f, Ink, FontStyle.Regular);
+			Label(g, notice ?? ((shot == null) ? m.PassCaption(frame) : (m.Squad.First((MatchPlayer p) => p.Id == shot.Shooter).Name + " · " + (shot.Goal ? "ГОЛ" : (shot.Frozen ? "Вратарь зафиксировал шайбу" : "Сейв")) + " · шанс гола " + shot.Chance.ToString("P0"))), 15f, 17f, 354f, Ink, FontStyle.Regular);
 			if (m.UnitMovement)
 			{
-				Label(g, m.DeploymentCaption(frame), 13f, 18f, 376f, Ink, FontStyle.Regular);
+				Label(g, call!=null && call.Home>0?"Составы   "+call.Home+" × "+call.Away+"    ·    "+Rules321.Dot(call.Dot):m.DeploymentCaption(frame), 13f, 18f, 376f, Ink, FontStyle.Regular);
 			}
 			if (mode == 0)
 			{

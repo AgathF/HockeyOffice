@@ -6,7 +6,10 @@ namespace HockeyOffice
         [System.ComponentModel.DefaultValue((byte)0)]
         public byte Seen41;
 
-        public string Player;
+        [System.Xml.Serialization.XmlAttribute, System.ComponentModel.DefaultValue(0)]
+		public int Assessed321;
+
+		public string Player;
 
 		public string Reason;
 
