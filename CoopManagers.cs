@@ -17,6 +17,7 @@ namespace HockeyOffice
         public List<TransferTag> Transfers = new List<TransferTag>();
         public List<TransferRequest> Requests = new List<TransferRequest>();
         public List<string> Invitations = new List<string>();
+        public List<IpSeat> Direct;
         public string Certificate;
         public string Key;
     }

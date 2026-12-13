@@ -75,8 +75,9 @@ namespace HockeyOffice
             using(var k = new Rfc2898DeriveBytes(pin,Encoding.UTF8.GetBytes(salt),100000,HashAlgorithmName.SHA256))
                 return Convert.ToBase64String(k.GetBytes(32));
         }
-        internal static Session Create(string path, int capacity, bool lan, Registration[] people, int? seed=null)
+        internal static Session Create(string path, int capacity, bool lan, Registration[] people, int? seed=null, bool direct=false)
         {
+            if (direct && !lan) throw new ArgumentException("Для IP требуется сетевой режим.");
             if (capacity<2 || capacity>4 || people.Length!=(lan ? 1 : capacity))
                 throw new ArgumentException("Нужно от двух до четырёх менеджеров.");
             var s=new Session(path);
@@ -94,7 +95,12 @@ namespace HockeyOffice
                 }
                 if (lan)
                 {
-                    for(int i=1;i<capacity;i++) s.Data.Invitations.Add(Wire.Token());
+                    if(direct)
+                    {
+                        s.Data.Format=IpRoomFormat;
+                        s.Data.Direct=Enumerable.Range(1,capacity-1).Select(i=>new IpSeat()).ToList();
+                    }
+                    else for(int i=1;i<capacity;i++) s.Data.Invitations.Add(Wire.Token());
                     s.Data.Key=Wire.Token();
                 }
                 s.Persist();
@@ -112,7 +118,7 @@ namespace HockeyOffice
         {
             game=Saves.Read(file);
             var d=Data;
-            if (d==null || d.Format!=1 || d.Capacity<2 || d.Capacity>4 ||
+            if (d==null || !ValidRoom(d) || d.Capacity<2 || d.Capacity>4 ||
                 d.Members.Count<1 || d.Members.Count>d.Capacity || (!d.Lan && d.Members.Count!=d.Capacity) ||
                 d.Members[0].Slot!=0 || game.Club!=d.Members[0].Club ||
                 d.ClubOrder!=Wire.Hash(string.Join("|",Hockey.Clubs)) ||
@@ -120,7 +126,7 @@ namespace HockeyOffice
                     (m.Slot>0 && m.Private==null) || string.IsNullOrEmpty(m.Credential)) ||
                 d.Members.Select(m=>m.Club).Distinct().Count()!=d.Members.Count ||
                 d.Members.Select(m=>m.Slot).Distinct().Count()!=d.Members.Count ||
-                (d.Lan && d.Invitations.Count!=d.Capacity-1))
+                (d.Lan && !Direct && d.Invitations.Count!=d.Capacity-1))
                 throw new InvalidDataException("Партия другого формата или нарушены права на клубы.");
         }
         void Register(int slot, Registration p, string token)
@@ -158,7 +164,7 @@ namespace HockeyOffice
         {
             lock(gate)
             {
-                if (!Data.Lan || token==null || token.Length!=32) return null;
+                if (Direct || !Data.Lan || token==null || token.Length!=32) return null;
                 int index=Data.Invitations.IndexOf(token);
                 if (index<0) return null;
                 var m=Data.Members.Find(x=>x.Slot==index+1);
@@ -168,7 +174,12 @@ namespace HockeyOffice
         }
         internal void Left(Authority a)
         {
-            lock(gate) if(a!=null) seen.Remove(a.Slot);
+            lock(gate)
+            {
+                if(a==null || (Direct && !Current(a)))return;
+                if(Direct) online.Remove(a.Slot);
+                seen.Remove(a.Slot);
+            }
         }
 
         void Persist()
@@ -194,15 +205,16 @@ namespace HockeyOffice
             {
                 if(lease==null || fault) throw new IOException("Партия остановлена.");
                 if(q==null || q.Protocol!=Wire.Protocol) return Fail("Нужна такая же версия протокола.");
-                if(a==null || a.Room!=Data.Id) return Fail("Нет доступа к партии.");
+                if(a==null || a.Room!=Data.Id || (Direct && !Current(a))) return Fail("Нет доступа к партии.");
                 var m=Data.Members.Find(x=>x.Slot==a.Slot);
+                if(Direct && m!=null && q.Kind=="join")return Fail("Место уже закреплено за клубом.");
                 try
                 {
                     if (m==null)
                     {
                         if (q.Kind!="join") return new Response { Lobby=Projection.Seats(Data), Result=Answer.Yes("Выберите клуб.") };
                         if (!Lan || a.Slot<=0 || a.Slot>=Capacity) return Fail("Нет свободного места.");
-                        try { Register(a.Slot,new Registration { Name=q.Name,Club=q.Club },Data.Invitations[a.Slot-1]); }
+                        try { Register(a.Slot,new Registration { Name=q.Name,Club=q.Club },Direct ? Data.Direct[a.Slot-1].ReturnHash : Data.Invitations[a.Slot-1]); }
                         catch(ArgumentException e) { return new Response { Result=Answer.No(e.Message),Lobby=Projection.Seats(Data) }; }
                         Persist();
                         m=Data.Members.Last();

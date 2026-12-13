@@ -24,6 +24,7 @@
     <Reference Include="Microsoft.VisualBasic" Condition="'$(Study)' != ''"/>
     <Reference Include="System.Core"/>
     <Reference Include="System.Drawing"/>
+    <Reference Include="System.Security"/>
     <Reference Include="System.Windows.Forms"/>
     <Reference Include="System.Web.Extensions"/>
     <Reference Include="System.Xml"/>

@@ -80,7 +80,7 @@ namespace HockeyOffice
 				Career career;
                 try { career=Read41(stream); }
                 catch(InvalidOperationException ex) { throw new InvalidDataException("Не удалось прочитать поля сохранения. Проверьте версию и резервную копию.",ex); }
-                if(career.Room!=null && career.Room.Format!=1)
+                if(career.Room!=null && !Session.ValidRoom(career.Room))
                     throw new InvalidDataException("Версия совместной партии не поддерживается.");
                 if(!Hockey.Teams.Contains(career.Club) || career.Day<0 || career.Players.Count==0)
                     throw new InvalidDataException("Нет состава, клуба или даты сохранения.");
