@@ -2250,7 +2250,11 @@ namespace HockeyOffice
 
 		private static double JobSkill(Player p, string job)
 		{
-			int[] attributes = p.Attributes;
+			return JobSkill(p.Attributes, job);
+		}
+
+		private static double JobSkill(int[] attributes, string job)
+		{
 			switch (job)
 			{
 			case "Завершение":
@@ -6351,6 +6355,7 @@ namespace HockeyOffice
 					});
 				}
 			}
+			OrientAgreements32(periodGame2);
 			periodGame2.ReadPressure = true;
 			periodGame2.PressureMovement = true;
 			periodGame2.UnitMovement = true;

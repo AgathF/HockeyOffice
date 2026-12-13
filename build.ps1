@@ -69,7 +69,7 @@ function New-HockeyPackage {
     $dir = Join-Path $PSScriptRoot 'artifacts/windows'
     $product = (Get-Item (Join-Path $dir 'HockeyOffice.exe')).VersionInfo.ProductVersion
     if ($product -cne $version) { throw "ProductVersion must match VERSION" }
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-Opening-v2-Experimental.zip"
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-Lines.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')

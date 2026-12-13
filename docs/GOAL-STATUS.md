@@ -1,3 +1,13 @@
+# HockeyOffice 0.41.6 · G3.2 · Звенья
+
+**Первый этап принят локально для одиночной игры.** [Отчёт и воспроизведение](Lines32/README.md) · [Контроль 22 клубов](Lines32/control.csv) · [Инструкция](../Lines-Guide.txt). Рабочая копия `F:\KHL\Work-G32-Lines`, [ветка experiment/v0.41.6-lines](https://github.com/AgathF/HockeyOffice/tree/experiment/v0.41.6-lines) от [71c437480faeb21edea4bda0ef4df4c53524fd0f](https://github.com/AgathF/HockeyOffice/commit/71c437480faeb21edea4bda0ef4df4c53524fd0f). SHA-256 EXE `6020C209294F89FB8B66AF4BCEAFAF7B1AA3077E76CB880A8A865E72F575971E`.
+
+- LineEditor32, LineAdvice32, Lines41 и Career. Выбор мест и сравнение по видимым данным. Для гостей порядок крайних мест согласованной группы отражается в Order. Сохранены решение тренера, срок, формат слота, глобальный подбор и спецбригады. На точку может выйти другой игрок. Доска при смене ворот отражает только X.
+- Пройден tools/VerifyLines32.ps1 с параметрами OpeningRepo и Legacy. Совпали 22 заявки и 22 протокола с исходной веткой. Проверены 968 наборов закреплений, 28 выходов по согласованному плану, травмы, переходы, приоритеты, квоты и сохранения. Восемь отдельных групп тестов, 21 сочетание номера и масштаба, 6 узких окон, три режима обычной сборки и три неполных EXE. VerifyG321 без параметров прошёл 240 троек и 3 144 проверки. Автономный комплект прошёл из новой распаковки.
+- В artifacts находятся локальные архивы HockeyOffice-Windows-0.41.6-Lines.zip, HockeyOffice-Source-0.41.6-Lines.zip, HockeyOffice-Tests-0.41.6-Lines.zip и HockeyOffice-Evidence-0.41.6-Lines.zip. Запуск через Play-Lines.cmd. Приватные файлы в Git не входят. Сетевых проверок не было. Следующий шаг после приёмки общей версии — отдельно проверить перенос редактора, согласованных смен и обоих ресурсов.
+
+---
+
 # HockeyOffice 0.41.6 · Opening v2 · эксперимент
 
 **Одиночная игра и обе изолированные пробы прошли проверку.** [Отчёт, ограничения и воспроизведение](OpeningV2/README.md) · [Стороны по лигам](OpeningV2/ordinary.csv) · [Агенты](OpeningV2/agents.csv) · [История и откат](OpeningV2/history.csv) · [Навыки](OpeningV2/skills.csv) · [Матч](OpeningV2/match.csv).
