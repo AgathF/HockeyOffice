@@ -859,7 +859,7 @@ namespace HockeyOffice
 						Events.Add("Овертайм " + (1 + (t - 3600) / 1200) + " · до первой шайбы");
 					}
 					Random random = Interval(t);
-					OvertimeSeconds += 5;
+					// Time is charged only after the restart is legal.
 					if (t >= PenaltyEnd)
 					{
 						InBox = null;
@@ -868,6 +868,7 @@ namespace HockeyOffice
 					PenaltyVisit[][] serving = null;
 					if (UnitMovement)
 					{
+						if (Running321 && t==3600 && !flag2) OffsetOT321(t);
 						serving = new PenaltyVisit[2][]
 						{
 							Serving(0, t),
@@ -903,6 +904,9 @@ namespace HockeyOffice
 						}
 						num2 = ((serving[0].Length == serving[1].Length) ? (-1) : ((serving[0].Length <= serving[1].Length) ? 1 : 0));
 					}
+					if (Score[0]!=Score[1]) break;
+					OvertimeSeconds += 5;
+					if (Running321) StrengthOT321(t,serving[0].Length,serving[1].Length,DrawPending);
 					MatchPlayer[][] array3 = new MatchPlayer[2][];
 					int side2;
 					for (side2 = 0; side2 < 2; side2++)
@@ -914,7 +918,7 @@ namespace HockeyOffice
 						MatchPlayer[] players2 = array4.Where((MatchPlayer p) => p.Defender).ToArray();
 						if (serving != null)
 						{
-							num4 = (flag2 ? (5 - serving[side2].Length) : (3 + Math.Max(0, serving[1 - side2].Length - serving[side2].Length)));
+							num4 = Running321 ? (side2==0?rules.HomeOT:rules.AwayOT) : (flag2 ? (5 - serving[side2].Length) : (3 + Math.Max(0, serving[1 - side2].Length - serving[side2].Length)));
 						}
 						int num5 = ((!flag2 || (UnitMovement && num2 == 1 - side2 && Systems[side2] != 2)) ? 1 : 2);
 						IEnumerable<MatchPlayer> first = Rotate(players, num3 * (num4 - num5)).Take(num4 - num5).Concat(Rotate(players2, num3).Take(num5));
@@ -941,12 +945,7 @@ namespace HockeyOffice
 						}
 					}
 					TrackShift41(array3, t, num2, serving);
-					HomeIceIds = (from p in array3[0].Concat(new MatchPlayer[1] { keepers[0] })
-						select p.Id).ToArray();
-					AwayIceIds = (from p in array3[1].Concat(new MatchPlayer[1] { keepers[1] })
-						select p.Id).ToArray();
-					HomeIce = array3[0].Select((MatchPlayer p) => p.Name).Concat(new string[1] { keepers[0].Name + " (вр.)" }).ToArray();
-					AwayIce = array3[1].Select((MatchPlayer p) => p.Name).Concat(new string[1] { keepers[1].Name + " (вр.)" }).ToArray();
+					UpdateUnits(array3, keepers);
 					if (Spatial)
 					{
 						Arrange(array3, keepers, t, random, num2);
@@ -1013,8 +1012,12 @@ namespace HockeyOffice
 				}
 				if (Score[0] == Score[1])
 				{
-					Horn321(3900);
-					ResolveShootout(skaters, keepers);
+					if (!Shootout) Horn321(3900);
+					if (rules==null) rules=new State321();
+					while (!ResolveShootout())
+					{
+						if (seconds!=int.MaxValue) { Period=2; return; }
+					}
 				}
 			}
 			int num7 = ((Score[0] <= Score[1]) ? 1 : 0);
@@ -1032,74 +1035,6 @@ namespace HockeyOffice
 			}
 			int count = offset % players.Length;
 			return players.Skip(count).Concat(players.Take(count)).ToArray();
-		}
-
-		private void ResolveShootout(MatchPlayer[][] skaters, MatchPlayer[] goalies)
-		{
-			Shootout = true;
-			Events.Add("Буллиты · по три попытки, затем до разницы после пары");
-			Random random = Interval(3900);
-			int num = random.Next(2);
-			List<MatchPlayer>[] array = new List<MatchPlayer>[2]
-			{
-				new List<MatchPlayer>(),
-				new List<MatchPlayer>()
-			};
-			int[] array2 = new int[2];
-			int[] array3 = array2;
-			int[] array4 = new int[2];
-			int[] array5 = array4;
-			MatchPlayer[][] array6 = skaters.Select((MatchPlayer[] group, int side) => (from p in @group
-				where !p.Dismissed && p.FightUntil <= 3900
-				where (!UnitMovement) ? (p.Id != InBox || PenaltyEnd <= 3900) : (!Serving(side, 3900).Any((PenaltyVisit v) => v.Player == p.Id))
-				orderby p.AttackSkill descending, p.Id
-				select p).ToArray()).ToArray();
-			int num2 = 0;
-			while (true)
-			{
-				for (int num3 = 0; num3 < 2; num3++)
-				{
-					int num4 = (num + num3 + ((num2 >= 3) ? 1 : 0)) % 2;
-					MatchPlayer matchPlayer = array6[num4][(num2 < 3) ? (num2 % array6[num4].Length) : 0];
-					array5[num4]++;
-					double num5 = Math.Max(0.12, Math.Min(0.65, 0.32 + (matchPlayer.AttackSkill - goalies[1 - num4].KeeperRating) * 0.008));
-					bool flag = random.NextDouble() < num5;
-					if (flag)
-					{
-						array3[num4]++;
-						array[num4].Add(matchPlayer);
-					}
-					Events.Add("Б" + (num2 + 1) + " · " + Club(num4) + " · " + matchPlayer.Name + " — " + (flag ? "гол" : "мимо или сейв") + " (" + array3[0] + ":" + array3[1] + ")");
-					if (num2 < 3 && (array3[0] > array3[1] + 3 - array5[1] || array3[1] > array3[0] + 3 - array5[0]))
-					{
-						break;
-					}
-				}
-				bool num6;
-				if (num2 < 2)
-				{
-					if (array3[0] > array3[1] + 3 - array5[1])
-					{
-						break;
-					}
-					num6 = array3[1] > array3[0] + 3 - array5[0];
-				}
-				else
-				{
-					num6 = array3[0] != array3[1];
-				}
-				if (num6)
-				{
-					break;
-				}
-				num2++;
-			}
-			int num7 = ((array3[0] <= array3[1]) ? 1 : 0);
-			MatchPlayer matchPlayer2 = array[num7][array3[1 - num7]];
-			matchPlayer2.WinningShootout = true;
-			DecidingShooter = matchPlayer2.Id;
-			Score[num7]++;
-			Events.Add("Решающий буллит · " + matchPlayer2.Name);
 		}
 
 		internal static bool GoalEvent(string line)
@@ -1212,6 +1147,10 @@ namespace HockeyOffice
 			if ((num9 != 21 && (num9 != 5 || p.Temper < 65)) || !Fight(time, rng, p, matchPlayer))
 			{
 				int num10 = ((num9 == 15 || num9 == 16 || num9 == 19 || num9 == 20 || num9 == 22 || num9 == 26 || num9 >= 30 || ((num9 == 5 || num9 == 9 || num9 == 11 || num9 == 12) && rng.NextDouble() < 0.14 + (double)p.Roughness * 0.005)) ? 5 : ((num9 == 6 && rng.Next(4) == 0) ? 4 : 2));
+				if (Running321 && flag && num10==2 && num9<=2 && !EmptyNet[side] && Carrier!=null &&
+					Forward(1-side,PuckX)>42 && Math.Abs(PuckY-14)<9 &&
+					!eligible.Any(d=>d.Id!=p.Id && Forward(1-side,d.X)>Forward(1-side,PuckX)+.5) &&
+					rng.NextDouble()<Rules321.BreakawayFoul && Breakaway321(time,1-side,p.Id,rng)) return;
 				if (Running321 && rules!=null && num10==2 && !matchPlayer.Dismissed)
 				{
 					var minor = new PenaltyVisit { Player=p.Id, Side=side, Opponent=matchPlayer.Id, Reason=Fouls[num9] };

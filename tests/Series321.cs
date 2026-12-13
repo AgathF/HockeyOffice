@@ -40,7 +40,7 @@ internal static class Series321
                 file.WriteLine(string.Join(";",g.Seed,g.Stage,g.Home,g.Away,p.Sum(x=>x.Goals),p.Sum(x=>x.Shots),
                     p.Sum(x=>x.Saves),p.Sum(x=>x.Minutes),p.Sum(x=>x.DrawsWon),stops.Count,
                     stops.Count(e=>e.Contains("вне игры")),stops.Count(e=>e.Contains("проброс")),g.OvertimeSeconds>0?1:0,
-                    g.Shootout?1:0,tries.Count,tries.Count(e=>e.Contains("— гол")),g.Events.Count(e=>e.Contains("Штрафной бросок · ")),
+                    g.Shootout?1:0,tries.Count,tries.Count(e=>e.Contains("— гол") || e.Contains("— присуждён гол")),g.Events.Count(e=>e.Contains("Штрафной бросок · ")&&!e.Contains("Повтор · ")),
                     g.ClockSeconds,g.FrameCount,sw.Elapsed.TotalMilliseconds.ToString("F3",CultureInfo.InvariantCulture),Saves.PackOfficial41(g).Length));
                 if(i<6 && args.Length>2)
                     File.AppendAllText(args[2],g.Home+";"+g.Visitors+";"+string.Join(",",p.Select(x=>x.Id))+Environment.NewLine);

@@ -106,7 +106,7 @@ namespace HockeyOffice
 			current = game;
 			cards.ShowShift(game);
 			board.Game = game;
-			board.Frame = ((game != null) ? Math.Max(0, game.FrameCount - 1) : 0);
+			board.Frame = ((game != null) ? Math.Max(0, game.Playback321 - 1) : 0);
 			board.Invalidate();
 			Arrange();
 		}

@@ -105,6 +105,25 @@ namespace HockeyOffice
             return false;
         }
 
+        // Keep the public decision, the text and the scoreboard on one clock.
+        // Related assessments may already have been filed by Stop321 in this tick.
+        private void Stamp321(int first,int ms)
+        {
+            // A clearance can precede a second crossing within the same 5-second segment.
+            // Cap the earlier observation at the interpolated deadline of the new one.
+            while(first>0 && rules.Calls[first-1].Time>ms &&
+                (rules.Calls[first-1].Kind=="clear" || rules.Calls[first-1].Kind=="wave")) first--;
+            for(int i=first;i<rules.Calls.Count;i++)
+            {
+                var decision=rules.Calls[i];
+                decision.Time=ms;
+                int at=Events.Count-rules.Calls.Count+i;
+                if(at>=0 && Events[at].EndsWith(decision.Text,StringComparison.Ordinal))
+                    Events[at]=MatchPlayer.Clock(ms/1000).PadLeft(5,'0')+"   "+decision.Text;
+            }
+            if(DrawPending)rules.SignalTime=ms;
+        }
+
         private bool Lines321(int t,int side,string actor,double start,double sy,MatchPlayer[][] units,int box,Random rng)
         {
             if(rules.Delayed>=0)
@@ -120,6 +139,8 @@ namespace HockeyOffice
             }
             if(side<0 || actor==null || !units[side].Any(p=>p.Id==actor)) return false;
             double a=Forward(side,start), b=Forward(side,PuckX);
+            int first=rules.Calls.Count;
+            string wave=null;
             if(a<30 && b>Rules321.GoalLine)
             {
                 double rx=Forward(side,58), ry=PuckY;
@@ -137,12 +158,14 @@ namespace HockeyOffice
                 {
                     Stop321(t+5,"проброс",End321(side),side,actor,side);
                     var call=rules.Calls.Last();
-                    call.Time=t*1000+(int)Math.Round(Rules321.TickMs*Rules321.Cross(a,b,Rules321.GoalLine+Rules321.PuckRadius));
-                    rules.SignalTime=call.Time;
+                    double fraction=Rules321.Cross(a,b,Rules321.GoalLine+Rules321.PuckRadius);
+                    Stamp321(first,t*1000+Math.Max(1,(int)Math.Round(Rules321.TickMs*fraction)));
+                    call.X=(int)Math.Round(Forward(side,Rules321.GoalLine+Rules321.PuckRadius)*100);
+                    call.Y=(int)Math.Round((sy+(ry-sy)*fraction)*100);
                     return true;
                 }
-                Note321("wave",t+5,"Проброс отменён · "+(side==box?"меньшинство":goalie?"вратарь вышел":
-                    playable?"можно сыграть":"касание или гонка"),side,actor);
+                wave="Проброс отменён · "+(side==box?"меньшинство":goalie?"вратарь вышел":
+                    playable?"можно сыграть":"касание или гонка");
             }
             double entry=Rules321.Cross(a,b,Rules321.Edge+Rules321.PuckRadius);
             if(double.IsNaN(entry))return false;
@@ -163,12 +186,13 @@ namespace HockeyOffice
                     Note321("flag",t+5,"Отложенное положение вне игры",side,p.Id,actor,null,rules.Origin);
                 }
                 var e=rules.Calls.Last();
-                e.Time=t*1000+(int)Math.Round(entry*Rules321.TickMs);
-                if(DrawPending) rules.SignalTime=e.Time;
+                Stamp321(first,t*1000+Math.Max(1,(int)Math.Round(entry*Rules321.TickMs)));
                 e.X=(int)Math.Round(Forward(side,Rules321.Edge+Rules321.PuckRadius)*100);
                 e.Y=(int)Math.Round((sy+(e.Y*.01-sy)*entry)*100);
-                return DrawPending;
+                if(DrawPending)return true;
+                break;
             }
+            if(wave!=null)Note321("wave",t+5,wave,side,actor);
             return false;
         }
 
@@ -182,12 +206,14 @@ namespace HockeyOffice
             shooter.Shots--;
             int side=shooter.Side;
             int dot=crossing>=horn?-1:Rules321.Neutral(side,PuckY);
+            int first=rules.Calls.Count;
             Stop321(time,"гол отменён · "+reason,dot,side,shooter.Id);
+            Stamp321(first,Math.Min(crossing,horn));
             var e=rules.Calls.Last();
             e.Time=Math.Min(crossing,horn);
             rules.SignalTime=e.Time;
             e.Text+=" · "+MatchPlayer.Clock(e.Time/1000)+","+(e.Time%1000).ToString("000");
-            Events[Events.Count-1]=e.Text.Insert(0,MatchPlayer.Clock(e.Time/1000)+"   ");
+            Events[Events.Count-1]=e.Text.Insert(0,MatchPlayer.Clock(e.Time/1000).PadLeft(5,'0')+"   ");
             return false;
         }
 

@@ -6322,6 +6322,8 @@ namespace HockeyOffice
 						Defender = (item.Position == "Защитник"),
 						Order = ((item.Position == "Защитник") ? num4++ : num3++),
 						FaceoffRating = !flag && item.Profile31!=null ? item.Profile31.Points[7] : item.FaceoffRating,
+						Duel321 = item.Profile31==null ? 0 : item.Profile31.Points[flag?11:10],
+						Read321 = flag && item.Profile31!=null ? item.Profile31.Points[9] : 0,
 						Grip321 = flag ? item.Profile31?.Catches : item.Profile31?.Shoots,
 						Battle321 = !flag && item.Profile31!=null ? item.Profile31.Points[32] : 0,
 						Release = num5 * (double)item.Attributes[1],

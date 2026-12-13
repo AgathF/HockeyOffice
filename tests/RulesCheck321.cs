@@ -88,7 +88,7 @@ internal static partial class RulesCheck321
     static void Modes(Career c)
     {
         int n=0;
-        for(int i=0;i<24;i++)
+        for(int i=0;i<240;i++)
         {
             var a=Series321.Match(c,i);
             var b=Series321.Match(c,i);
@@ -112,9 +112,19 @@ internal static partial class RulesCheck321
             var p=a.Squad;
             int wins=p.Sum(x=>x.DrawsWon);
             Check(p.Sum(x=>x.DrawsTried)==wins*2 && wins==a.Rules.Calls.Count(e=>e.Kind=="draw"||e.Kind=="loose"),"team draws");
+            var log=a.Rules.Calls;
+            Check(log.Zip(log.Skip(1),(x,y)=>x.Time<=y.Time).All(equal=>equal),"event order "+a.Seed+" "+
+                string.Join(",",log.Zip(log.Skip(1),(x,y)=>x.Time<=y.Time?"":x.Kind+x.Time+">"+y.Kind+y.Time).Where(v=>v!="")));
+            Check(log.Where(e=>e.Kind=="stop" || e.Kind=="flag").All(e=>a.Events.Contains(MatchPlayer.Clock(e.Time/1000).PadLeft(5,'0')+"   "+e.Text)),
+                "consistent whistle time "+a.Seed);
             Check(a.FrameCount*5==a.ClockSeconds && a.LooseSeconds+a.ControlSeconds.Sum()==a.ClockSeconds,"clock");
             Check(a.Score.Sum()==p.Sum(x=>x.Goals)+(a.Shootout?1:0) && p.Sum(x=>x.Shots)==p.Sum(x=>x.Saves+x.Goals),"totals");
             if(a.Stage>=2) Check(!a.Shootout,"playoff");
+            Check(a.Squad.Sum(x=>x.Minutes)>=a.BoxVisits.Sum(v=>v.Minutes) &&
+                a.Squad.Sum(x=>x.Against)+a.EmptyNetGoals.Sum()==a.Squad.Sum(x=>x.Goals),"penalties/goalies "+a.Seed);
+            Check(a.Rules.Attempts.Count(x=>x.Series && x.Deciding)==(a.Shootout?1:0) &&
+                a.Rules.Attempts.All(x=>x.Shooter!=null && x.Keeper!=null && x.Delay>0 && x.Target>=-1 && x.Target<=1),
+                "duel trajectory and attribution "+a.Seed);
             var loaded=Saves.ReadOfficial41(Saves.PackOfficial41(a));
             Check(Digest(a)==Digest(loaded),"HS41 restore");
             n++;
@@ -129,6 +139,7 @@ internal static partial class RulesCheck321
         Stops(c);
         Draws(c);
         Lines(c); Icing(c); Penalties(c); Review(c);
+        Attempt(c); Overtime(c); Series(c); Public321(c);
         Modes(c);
         Console.WriteLine("PASS rules checks="+checks);
     }

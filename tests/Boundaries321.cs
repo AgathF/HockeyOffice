@@ -67,6 +67,13 @@ internal static partial class RulesCheck321
         Check(!g.Serving(0,60).Any() && g.Serving(1,60).Length==2,"offset pair");
         g.Coincide321(300,foul(0,1),foul(1,1));
         Check(g.Serving(0,300).Length==1 && g.Serving(1,300).Length==1,"4x4");
+        // Simultaneous claims for one stoppage must not produce an icing lock plus a second restart.
+        var simultaneous=Series321.Match(c,0);
+        simultaneous.Rules=new State321();
+        simultaneous.Signal321(new PenaltyVisit {Side=1,Player=Units(simultaneous)[1][1].Id,Reason="зацеп"},20);
+        simultaneous.Stop321(25,"проброс",1,0,Units(simultaneous)[0][0].Id,0);
+        Check(simultaneous.Rules.Locked<0 && simultaneous.Rules.Dot>=7 && simultaneous.Rules.Calls.Count(e=>e.Kind=="stop")==1
+            && simultaneous.Rules.Calls.Last().Away==4 && !simultaneous.Stop321(25,"гол",0),"penalty priority over icing");
         var live=Series321.Match(c,3);
         live.Step(5,true);
         int other=1-live.Owner;
