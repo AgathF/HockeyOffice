@@ -14,14 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 373da3b7de7ef74f9593995e949b9fb92950e858
+          fetch-depth: 5
           persist-credentials: false
       - name: Test G2 and G2.1 using only 127.0.0.1
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           $commit=git rev-parse HEAD
-          if ($commit -ne '373da3b7de7ef74f9593995e949b9fb92950e858') { throw 'Unexpected revision' }
+          $base='373da3b7de7ef74f9593995e949b9fb92950e858'
+          git diff --exit-code --quiet $base HEAD -- . ':(exclude)tests/LanSeries.cs' ':(exclude).github/workflows/g21-loopback.yml' ':(exclude)docs/**'
+          if ($LASTEXITCODE) {throw 'Expected unchanged G21-IP3 application'}
           Write-Host "Testing $commit"
           $dir=Join-Path $env:RUNNER_TEMP ('g21-'+[guid]::NewGuid().ToString('N').Substring(0,8))
           [void][IO.Directory]::CreateDirectory($dir)

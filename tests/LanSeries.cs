@@ -30,7 +30,11 @@ internal static class LanSeries
     static string Decode(string s) { return Encoding.UTF8.GetString(Convert.FromBase64String(s)); }
     static void Say(string s) { Console.WriteLine(Encode(s));Console.Out.Flush(); }
     static void Check(bool yes,string message) { if(!yes)throw new InvalidOperationException(message); }
-    static string Receive() { var line=Console.ReadLine();return line==null?"quit":Decode(line); }
+    // The parent's redirected stdin writer can prefix the very first Base64
+    // line with a UTF-8 BOM. Detect it at the stream boundary, before decoding.
+    static readonly Lazy<StreamReader> Input=new Lazy<StreamReader>(()=>
+        new StreamReader(Console.OpenStandardInput(),new UTF8Encoding(false,true),true));
+    static string Receive() { var line=Input.Value.ReadLine();return line==null?"quit":Decode(line); }
     static string Json(object o) {return Wire.Json().Serialize(o);}
     static void Child(string role)
     {
