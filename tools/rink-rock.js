@@ -154,6 +154,8 @@ function play(title,tempo,sequence,lead,hard,b){
   l[i]=28600*Math.tanh(left[i]*1.26);r[i]=28600*Math.tanh(right[i]*1.26);
   sq+=l[i]*l[i]+r[i]*r[i];
  }
+ // Preserve the random stream for the rink tracks, but never overwrite the menu masters.
+ if(title.startsWith('lobby'))return;
  let e=new lamejs.Mp3Encoder(2,S,112),arr=[];
  for(let i=0;i<N;i+=1152)arr.push(Buffer.from(e.encodeBuffer(l.subarray(i,i+1152),r.subarray(i,i+1152))));
  arr.push(Buffer.from(e.flush()));fs.writeFileSync('Sound/'+title+'.mp3',Buffer.concat(arr));

@@ -58,6 +58,8 @@ function track(name,bpm,roots,mel,hard,alt){
  save(name,out)
 }
 function save(name,out){
+ // Preserve the random stream for the rink tracks, but never overwrite the menu masters.
+ if(name.startsWith('lobby'))return;
  let e=new lamejs.Mp3Encoder(1,S,80),arr=[];for(let i=0;i<out.length;i+=1152)arr.push(Buffer.from(e.encodeBuffer(out.subarray(i,i+1152))));
  arr.push(Buffer.from(e.flush()));fs.writeFileSync('Sound/'+name+'.mp3',Buffer.concat(arr))
 }
