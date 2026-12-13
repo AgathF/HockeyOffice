@@ -25,3 +25,11 @@ saves/
 credentials.json
 secrets.json
 node_modules/
+
+# G31 host-only research inputs and local builds
+/private/
+/artifacts/
+/scratch/
+/snapshot/
+/checked/
+/build-*/

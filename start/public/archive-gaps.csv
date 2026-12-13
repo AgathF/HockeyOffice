@@ -1,0 +1,233 @@
+league,class,key,name,eligible,with_value,missing_eligible,blocked
+KHL,S,dribbling,Дриблинг,496,0,496,2
+KHL,S,skating,Катание,496,0,496,2
+KHL,S,reception,Обработка,496,0,496,2
+KHL,S,passing,Пас,496,479,17,2
+KHL,S,long_shot,Дальний бросок,496,0,496,2
+KHL,S,finishing,Завершение атаки,496,0,496,2
+KHL,S,net_front,Игра на пятаке,496,0,496,2
+KHL,S,faceoff,Вбрасывание,496,174,322,2
+KHL,S,stick_check,Отбор,496,393,103,2
+KHL,S,shot_block,Блок,496,461,35,2
+KHL,S,shootout,Буллиты,496,31,465,2
+KHL,S,aggression,Агрессивность,496,461,35,2
+KHL,S,hockey_sense,Игровое мышление,496,0,496,2
+KHL,S,positioning,Выбор позиции,496,0,496,2
+KHL,S,off_puck,Игра без шайбы,496,0,496,2
+KHL,S,creativity,Импровизация,496,0,496,2
+KHL,S,anticipation,Интуиция,496,37,459,2
+KHL,S,teamwork,Командная игра,496,0,496,2
+KHL,S,concentration,Концентрация,496,0,496,2
+KHL,S,leadership,Лидерство,496,0,496,2
+KHL,S,decisiveness,Решительность,496,0,496,2
+KHL,S,composure,Самообладание,496,0,496,2
+KHL,S,discipline,Дисциплина,496,444,52,2
+KHL,S,speed,Скорость,496,0,496,2
+KHL,S,acceleration,Ускорение,496,0,496,2
+KHL,S,agility,Манёвренность,496,0,496,2
+KHL,S,balance,Баланс,496,0,496,2
+KHL,S,strength,Сила,496,0,496,2
+KHL,S,endurance,Выносливость,496,0,496,2
+KHL,S,recovery,Восстановление,496,0,496,2
+KHL,S,dexterity,Ловкость,496,0,496,2
+KHL,S,coordination,Координация,496,0,496,2
+KHL,S,puck_battle,Борьба,496,0,496,2
+KHL,S,natural_fitness,Природные данные,496,0,496,2
+KHL,G,g_glove,Ловушка,55,0,55,1
+KHL,G,g_blocker,Блин,55,0,55,1
+KHL,G,g_pads,Щитки,55,0,55,1
+KHL,G,g_stick,Игра клюшкой,55,0,55,1
+KHL,G,g_five_hole,Закрытие пространства между щитками,55,0,55,1
+KHL,G,g_rebound_control,Контроль отскоков,55,0,55,1
+KHL,G,g_puck_freeze,Фиксация шайбы,55,0,55,1
+KHL,G,g_angle,Перекрытие угла,55,0,55,1
+KHL,G,g_post,Игра у штанги,55,0,55,1
+KHL,G,g_breakaway,Выходы один на один,55,0,55,1
+KHL,G,g_behind_net,Игра за воротами,55,0,55,1
+KHL,G,g_shootout,Буллиты,55,21,34,1
+KHL,G,g_shot_read,Чтение броска,55,0,55,1
+KHL,G,g_pass_read,Чтение передачи,55,0,55,1
+KHL,G,g_positioning,Выбор позиции,55,0,55,1
+KHL,G,g_concentration,Концентрация,55,0,55,1
+KHL,G,g_composure,Самообладание,55,0,55,1
+KHL,G,g_communication,Взаимодействие с защитой,55,0,55,1
+KHL,G,g_reaction,Реакция,55,0,55,1
+KHL,G,g_lateral,Боковое перемещение,55,0,55,1
+KHL,G,g_flexibility,Гибкость,55,0,55,1
+KHL,G,g_balance,Баланс,55,0,55,1
+KHL,G,g_endurance,Выносливость,55,0,55,1
+KHL,G,g_recovery,Восстановление,55,0,55,1
+VHL,S,dribbling,Дриблинг,779,0,779,1
+VHL,S,skating,Катание,779,0,779,1
+VHL,S,reception,Обработка,779,0,779,1
+VHL,S,passing,Пас,779,722,57,1
+VHL,S,long_shot,Дальний бросок,779,0,779,1
+VHL,S,finishing,Завершение атаки,779,0,779,1
+VHL,S,net_front,Игра на пятаке,779,0,779,1
+VHL,S,faceoff,Вбрасывание,779,235,544,1
+VHL,S,stick_check,Отбор,779,135,644,1
+VHL,S,shot_block,Блок,779,714,65,1
+VHL,S,shootout,Буллиты,779,42,737,1
+VHL,S,aggression,Агрессивность,779,714,65,1
+VHL,S,hockey_sense,Игровое мышление,779,0,779,1
+VHL,S,positioning,Выбор позиции,779,0,779,1
+VHL,S,off_puck,Игра без шайбы,779,0,779,1
+VHL,S,creativity,Импровизация,779,0,779,1
+VHL,S,anticipation,Интуиция,779,119,660,1
+VHL,S,teamwork,Командная игра,779,0,779,1
+VHL,S,concentration,Концентрация,779,0,779,1
+VHL,S,leadership,Лидерство,779,0,779,1
+VHL,S,decisiveness,Решительность,779,0,779,1
+VHL,S,composure,Самообладание,779,0,779,1
+VHL,S,discipline,Дисциплина,779,655,124,1
+VHL,S,speed,Скорость,779,0,779,1
+VHL,S,acceleration,Ускорение,779,0,779,1
+VHL,S,agility,Манёвренность,779,0,779,1
+VHL,S,balance,Баланс,779,0,779,1
+VHL,S,strength,Сила,779,0,779,1
+VHL,S,endurance,Выносливость,779,0,779,1
+VHL,S,recovery,Восстановление,779,0,779,1
+VHL,S,dexterity,Ловкость,779,0,779,1
+VHL,S,coordination,Координация,779,0,779,1
+VHL,S,puck_battle,Борьба,779,0,779,1
+VHL,S,natural_fitness,Природные данные,779,0,779,1
+VHL,G,g_glove,Ловушка,98,0,98,0
+VHL,G,g_blocker,Блин,98,0,98,0
+VHL,G,g_pads,Щитки,98,0,98,0
+VHL,G,g_stick,Игра клюшкой,98,0,98,0
+VHL,G,g_five_hole,Закрытие пространства между щитками,98,0,98,0
+VHL,G,g_rebound_control,Контроль отскоков,98,0,98,0
+VHL,G,g_puck_freeze,Фиксация шайбы,98,0,98,0
+VHL,G,g_angle,Перекрытие угла,98,0,98,0
+VHL,G,g_post,Игра у штанги,98,0,98,0
+VHL,G,g_breakaway,Выходы один на один,98,0,98,0
+VHL,G,g_behind_net,Игра за воротами,98,0,98,0
+VHL,G,g_shootout,Буллиты,98,19,79,0
+VHL,G,g_shot_read,Чтение броска,98,0,98,0
+VHL,G,g_pass_read,Чтение передачи,98,0,98,0
+VHL,G,g_positioning,Выбор позиции,98,0,98,0
+VHL,G,g_concentration,Концентрация,98,0,98,0
+VHL,G,g_composure,Самообладание,98,0,98,0
+VHL,G,g_communication,Взаимодействие с защитой,98,0,98,0
+VHL,G,g_reaction,Реакция,98,0,98,0
+VHL,G,g_lateral,Боковое перемещение,98,0,98,0
+VHL,G,g_flexibility,Гибкость,98,0,98,0
+VHL,G,g_balance,Баланс,98,0,98,0
+VHL,G,g_endurance,Выносливость,98,0,98,0
+VHL,G,g_recovery,Восстановление,98,0,98,0
+MHL,S,dribbling,Дриблинг,929,0,929,3
+MHL,S,skating,Катание,929,0,929,3
+MHL,S,reception,Обработка,929,0,929,3
+MHL,S,passing,Пас,929,597,332,3
+MHL,S,long_shot,Дальний бросок,929,0,929,3
+MHL,S,finishing,Завершение атаки,929,0,929,3
+MHL,S,net_front,Игра на пятаке,929,0,929,3
+MHL,S,faceoff,Вбрасывание,929,168,761,3
+MHL,S,stick_check,Отбор,929,486,443,3
+MHL,S,shot_block,Блок,929,492,437,3
+MHL,S,shootout,Буллиты,929,9,920,3
+MHL,S,aggression,Агрессивность,929,492,437,3
+MHL,S,hockey_sense,Игровое мышление,929,0,929,3
+MHL,S,positioning,Выбор позиции,929,0,929,3
+MHL,S,off_puck,Игра без шайбы,929,0,929,3
+MHL,S,creativity,Импровизация,929,0,929,3
+MHL,S,anticipation,Интуиция,929,485,444,3
+MHL,S,teamwork,Командная игра,929,0,929,3
+MHL,S,concentration,Концентрация,929,0,929,3
+MHL,S,leadership,Лидерство,929,0,929,3
+MHL,S,decisiveness,Решительность,929,0,929,3
+MHL,S,composure,Самообладание,929,0,929,3
+MHL,S,discipline,Дисциплина,929,405,524,3
+MHL,S,speed,Скорость,929,0,929,3
+MHL,S,acceleration,Ускорение,929,0,929,3
+MHL,S,agility,Манёвренность,929,0,929,3
+MHL,S,balance,Баланс,929,0,929,3
+MHL,S,strength,Сила,929,0,929,3
+MHL,S,endurance,Выносливость,929,0,929,3
+MHL,S,recovery,Восстановление,929,0,929,3
+MHL,S,dexterity,Ловкость,929,0,929,3
+MHL,S,coordination,Координация,929,0,929,3
+MHL,S,puck_battle,Борьба,929,0,929,3
+MHL,S,natural_fitness,Природные данные,929,0,929,3
+MHL,G,g_glove,Ловушка,110,0,110,2
+MHL,G,g_blocker,Блин,110,0,110,2
+MHL,G,g_pads,Щитки,110,0,110,2
+MHL,G,g_stick,Игра клюшкой,110,0,110,2
+MHL,G,g_five_hole,Закрытие пространства между щитками,110,0,110,2
+MHL,G,g_rebound_control,Контроль отскоков,110,0,110,2
+MHL,G,g_puck_freeze,Фиксация шайбы,110,0,110,2
+MHL,G,g_angle,Перекрытие угла,110,0,110,2
+MHL,G,g_post,Игра у штанги,110,0,110,2
+MHL,G,g_breakaway,Выходы один на один,110,0,110,2
+MHL,G,g_behind_net,Игра за воротами,110,0,110,2
+MHL,G,g_shootout,Буллиты,110,15,95,2
+MHL,G,g_shot_read,Чтение броска,110,0,110,2
+MHL,G,g_pass_read,Чтение передачи,110,0,110,2
+MHL,G,g_positioning,Выбор позиции,110,0,110,2
+MHL,G,g_concentration,Концентрация,110,0,110,2
+MHL,G,g_composure,Самообладание,110,0,110,2
+MHL,G,g_communication,Взаимодействие с защитой,110,0,110,2
+MHL,G,g_reaction,Реакция,110,0,110,2
+MHL,G,g_lateral,Боковое перемещение,110,0,110,2
+MHL,G,g_flexibility,Гибкость,110,0,110,2
+MHL,G,g_balance,Баланс,110,0,110,2
+MHL,G,g_endurance,Выносливость,110,0,110,2
+MHL,G,g_recovery,Восстановление,110,0,110,2
+FA,S,dribbling,Дриблинг,7,0,7,11
+FA,S,skating,Катание,7,0,7,11
+FA,S,reception,Обработка,7,0,7,11
+FA,S,passing,Пас,7,7,0,11
+FA,S,long_shot,Дальний бросок,7,0,7,11
+FA,S,finishing,Завершение атаки,7,0,7,11
+FA,S,net_front,Игра на пятаке,7,0,7,11
+FA,S,faceoff,Вбрасывание,7,3,4,11
+FA,S,stick_check,Отбор,7,6,1,11
+FA,S,shot_block,Блок,7,7,0,11
+FA,S,shootout,Буллиты,7,1,6,11
+FA,S,aggression,Агрессивность,7,7,0,11
+FA,S,hockey_sense,Игровое мышление,7,0,7,11
+FA,S,positioning,Выбор позиции,7,0,7,11
+FA,S,off_puck,Игра без шайбы,7,0,7,11
+FA,S,creativity,Импровизация,7,0,7,11
+FA,S,anticipation,Интуиция,7,0,7,11
+FA,S,teamwork,Командная игра,7,0,7,11
+FA,S,concentration,Концентрация,7,0,7,11
+FA,S,leadership,Лидерство,7,0,7,11
+FA,S,decisiveness,Решительность,7,0,7,11
+FA,S,composure,Самообладание,7,0,7,11
+FA,S,discipline,Дисциплина,7,7,0,11
+FA,S,speed,Скорость,7,0,7,11
+FA,S,acceleration,Ускорение,7,0,7,11
+FA,S,agility,Манёвренность,7,0,7,11
+FA,S,balance,Баланс,7,0,7,11
+FA,S,strength,Сила,7,0,7,11
+FA,S,endurance,Выносливость,7,0,7,11
+FA,S,recovery,Восстановление,7,0,7,11
+FA,S,dexterity,Ловкость,7,0,7,11
+FA,S,coordination,Координация,7,0,7,11
+FA,S,puck_battle,Борьба,7,0,7,11
+FA,S,natural_fitness,Природные данные,7,0,7,11
+FA,G,g_glove,Ловушка,0,0,0,2
+FA,G,g_blocker,Блин,0,0,0,2
+FA,G,g_pads,Щитки,0,0,0,2
+FA,G,g_stick,Игра клюшкой,0,0,0,2
+FA,G,g_five_hole,Закрытие пространства между щитками,0,0,0,2
+FA,G,g_rebound_control,Контроль отскоков,0,0,0,2
+FA,G,g_puck_freeze,Фиксация шайбы,0,0,0,2
+FA,G,g_angle,Перекрытие угла,0,0,0,2
+FA,G,g_post,Игра у штанги,0,0,0,2
+FA,G,g_breakaway,Выходы один на один,0,0,0,2
+FA,G,g_behind_net,Игра за воротами,0,0,0,2
+FA,G,g_shootout,Буллиты,0,0,0,2
+FA,G,g_shot_read,Чтение броска,0,0,0,2
+FA,G,g_pass_read,Чтение передачи,0,0,0,2
+FA,G,g_positioning,Выбор позиции,0,0,0,2
+FA,G,g_concentration,Концентрация,0,0,0,2
+FA,G,g_composure,Самообладание,0,0,0,2
+FA,G,g_communication,Взаимодействие с защитой,0,0,0,2
+FA,G,g_reaction,Реакция,0,0,0,2
+FA,G,g_lateral,Боковое перемещение,0,0,0,2
+FA,G,g_flexibility,Гибкость,0,0,0,2
+FA,G,g_balance,Баланс,0,0,0,2
+FA,G,g_endurance,Выносливость,0,0,0,2
+FA,G,g_recovery,Восстановление,0,0,0,2

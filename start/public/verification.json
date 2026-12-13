@@ -1,0 +1,65 @@
+{
+  "verified": [
+    {
+      "mode": "strict",
+      "roles": 557,
+      "khl_roles": 245,
+      "shoots": 234,
+      "catches": 45,
+      "skills": 8467,
+      "with_skills": 1668,
+      "fields": 858,
+      "sources": 11910,
+      "before": {
+        "roles": 145,
+        "khl_roles": 97,
+        "shoots": 0,
+        "catches": 45
+      }
+    },
+    {
+      "mode": "archive",
+      "roles": 1168,
+      "khl_roles": 390,
+      "shoots": 1622,
+      "catches": 52,
+      "skills": 9043,
+      "with_skills": 1862,
+      "fields": 3186,
+      "sources": 13957,
+      "before": {
+        "roles": 1076,
+        "khl_roles": 373,
+        "shoots": 1595,
+        "catches": 52
+      }
+    }
+  ],
+  "sqlite": {
+    "integrity_check": "ok",
+    "foreign_key_errors": 0,
+    "games": 507,
+    "observations": 24698,
+    "skills": 17510,
+    "personal_links": 102013,
+    "cohort_links": 245089,
+    "trial": [
+      {
+        "mode": "strict",
+        "eligible": 2474,
+        "shoots": 234,
+        "catches": 45,
+        "excluded_fields": 0,
+        "skills": 8467
+      },
+      {
+        "mode": "archive",
+        "eligible": 2474,
+        "shoots": 1614,
+        "catches": 52,
+        "excluded_fields": 8,
+        "skills": 9043
+      }
+    ]
+  }
+}

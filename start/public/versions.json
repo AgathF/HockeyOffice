@@ -1,0 +1,10 @@
+{
+  "package": "G31-start-v1",
+  "schema": 1,
+  "model": "G31.1",
+  "base": "30688a93b6e98b97177d12df86463b0df811d38b",
+  "game": "0.41.4",
+  "gameBase": "99f476aed20aa9a4bee7fbff5c0e63c13358d65e",
+  "cutoff": "2026-08-01T00:00:00+03:00",
+  "checked_on": "2026-12-13"
+}

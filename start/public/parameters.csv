@@ -1,0 +1,16 @@
+key,num,den,sign,basis,unit,min,k,scale,centre,limit,origin,available_through
+faceoff,wins,draws,1,Победы на точке без поправки на соперника и зону,draws,8,100,100,75,15,design_G31.1_no_fit,2026-07-31
+passing,assists,volume,1,Голевые передачи зависят от реализации партнёра,seconds,1800,18000,12,75,15,design_G31.1_no_fit,2026-07-31
+passing,assists,volume,1,Голевые передачи зависят от реализации партнёра,games,3,20,12,75,15,design_G31.1_no_fit,2026-07-31
+shot_block,blocks,volume,1,Блоки зависят от владения соперника,seconds,1800,18000,12,75,15,design_G31.1_no_fit,2026-07-31
+shot_block,blocks,volume,1,Блоки зависят от владения соперника,games,3,20,12,75,15,design_G31.1_no_fit,2026-07-31
+aggression,hits,volume,1,Частота силовых приёмов зависит от роли,seconds,1800,18000,12,75,15,design_G31.1_no_fit,2026-07-31
+aggression,hits,volume,1,Частота силовых приёмов зависит от роли,games,3,20,12,75,15,design_G31.1_no_fit,2026-07-31
+discipline,penalized,volume,-1,"Матчи с личным штрафом, без оценки вынужденности",seconds,1800,18000,12,75,15,design_G31.1_no_fit,2026-07-31
+discipline,penalized,volume,-1,"Матчи с личным штрафом, без оценки вынужденности",games,3,20,12,75,15,design_G31.1_no_fit,2026-07-31
+stick_check,takeaways,volume,1,Отборы без разметки конкретного действия клюшкой,seconds,1800,18000,12,75,15,design_G31.1_no_fit,2026-07-31
+stick_check,takeaways,volume,1,Отборы без разметки конкретного действия клюшкой,games,3,20,12,75,15,design_G31.1_no_fit,2026-07-31
+anticipation,intercepts,volume,1,Перехваты зависят от доступных линий паса,seconds,1800,18000,12,75,15,design_G31.1_no_fit,2026-07-31
+anticipation,intercepts,volume,1,Перехваты зависят от доступных линий паса,games,3,20,12,75,15,design_G31.1_no_fit,2026-07-31
+shootout,successful,attempts,1,"Реализация серии, промах входит в знаменатель",attempts,2,18,40,75,15,design_G31.1_no_fit,2026-07-31
+g_shootout,successful,attempts,1,Доля отражённых в створ в послематчевых сериях. Промахи и штрафные броски исключены,attempts,2,18,40,75,15,design_G31.1_no_fit,2026-07-31
