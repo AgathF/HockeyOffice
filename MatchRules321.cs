@@ -73,6 +73,8 @@ namespace HockeyOffice
             get { if(detailsParkedG1) RestoreDetailsG1(); return rules; }
             set { rules=value; }
         }
+        internal int OfficialMs321 { get { return DrawPending && rules!=null && rules.At==ClockSeconds ?
+            rules.SignalTime : ClockSeconds*1000; } }
         internal bool Running321 { get { return DetailedActions && LiveModel && Spatial && UnitMovement; } }
 
         internal Call321 Note321(string kind,int time,string text,int side=-1,string actor=null,
@@ -89,10 +91,24 @@ namespace HockeyOffice
         internal bool Stop321(int time,string why,int dot,int side=-1,string id=null,int locked=-1)
         {
             if(DrawPending) return false;
+            if(rules.Pending!=null)
+            {
+                var v=rules.Pending;
+                bool goal=why=="гол";
+                Settle321(time,goal);
+                if(!goal)
+                {
+                    dot=End321(v.Side);
+                    why+=" · отложенный штраф";
+                    locked=-1;
+                }
+            }
+            rules.Delayed=-1;
             rules.Reason=why;
             rules.Locked=locked;
             rules.Dot=dot;
             rules.At=time;
+            rules.SignalTime=time*1000;
             var call=Note321("stop",time,"Свисток · "+why+" → "+Rules321.Dot(dot)+
                 (locked>=0?" · без смены у "+Club(locked):""),side,id,null,null,dot);
             Strength321(call,time);
@@ -121,6 +137,8 @@ namespace HockeyOffice
         private void Horn321(int time)
         {
             if(!Running321) return;
+            if(rules.Pending!=null) Settle321(time,false);
+            rules.Delayed=-1;
             DrawPending=false;
             rules.Locked=-1;
             rules.Warning=-1;
@@ -153,11 +171,14 @@ namespace HockeyOffice
 
         private void Contact321(int t, Random rng,MatchPlayer[] eligible,int side,MatchPlayer[] opponents)
         {
+            if(rules!=null && rules.Pending!=null)return;
             int count=BoxVisits.Count;
             CheckContact(t,rng,eligible,side,opponents);
             if(!Running321 || count==BoxVisits.Count) return;
             var v=BoxVisits.Skip(count).FirstOrDefault(x=>!x.Coincidental);
-            if(v==null) Stop321(t,"обоюдное удаление",Rules321.Nearest(PuckX,PuckY),side,BoxVisits[count].Player);
+            if(BoxVisits.Count==count+2 && BoxVisits[count].Minutes==2 && BoxVisits[count+1].Minutes==2)
+                Stop321(t,"обоюдное удаление",Rules321.Nearest(PuckX,PuckY),side,BoxVisits[count].Player);
+            else if(v==null) Stop321(t,"обоюдное удаление",Rules321.Nearest(PuckX,PuckY),side,BoxVisits[count].Player);
             else Stop321(t,"удаление · "+v.Reason,End321(v.Side),v.Side,v.Player);
         }
 
@@ -273,7 +294,14 @@ namespace HockeyOffice
             if(side<0 || DrawPending) return false;
             double dice=rng.NextDouble();
             if((dice-=Rules321.OutRate)<0)
+            {
+                if(Forward(side,PuckX)<60-Rules321.Edge && actor!=null && rng.NextDouble()<.12)
+                {
+                    Assess321(new PenaltyVisit{Side=side,Player=actor,Reason="прямой выброс через стекло"},time);
+                    return Stop321(time,"шайба за бортом · малый штраф",End321(side),side,actor);
+                }
                 return Stop321(time,"шайба за бортом",Rules321.Nearest(PuckX,PuckY),side,actor);
+            }
             if((dice-=Rules321.NetRate)<0)
             {
                 int d=PuckX>30?1:0;
@@ -293,10 +321,21 @@ namespace HockeyOffice
         {
             int previous=Owner;
             string actor=Carrier;
-            double start=PuckX;
+            double start=PuckX, sy=PuckY;
             bool draw=DrawPending;
+            if(Running321 && !draw) Regroup321(units,previous,actor,start);
             int side=SpatialPossession(rng,units,box);
-            if(Running321 && !draw && Incidental321(rng,t+5,previous,actor,start)) return -1;
+            if(Running321 && !draw)
+            {
+                if(rules.Pending!=null && Owner==rules.Pending.Side)
+                {
+                    Stop321(t+5,"контроль нарушителя",End321(Owner),Owner,Carrier);
+                    return -1;
+                }
+                if(Lines321(t,previous,actor,start,sy,units,box,rng) || Incidental321(rng,t+5,previous,actor,start))return -1;
+                if(rules.Pending!=null && (t+5)%1200==0 && t+5<3600 && Owner<0)
+                    Settle321(t+5,false);
+            }
             return side;
         }
     }

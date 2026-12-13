@@ -64,7 +64,7 @@ function New-HockeyPackage {
     # Never package everything in the output directory. It can contain old saves or music.
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $dir = Join-Path $PSScriptRoot 'artifacts/windows'
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-G321-M1.zip"
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-G321-M2.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')

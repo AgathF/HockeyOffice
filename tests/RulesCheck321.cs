@@ -102,6 +102,11 @@ internal static partial class RulesCheck321
                 if(!resumed && d.DrawPending){ d=Copy(d); resumed=true; }
                 if(++guard>6000)throw new Exception("hang");
             }
+            if(Digest(a)!=Digest(d))
+            {
+                int first=a.PositionFrames.Zip(d.PositionFrames,(x,y)=>x==y).TakeWhile(x=>x).Count()/48;
+                Console.WriteLine("First frame "+first+" at "+(first+1)*5+" boxes "+string.Join(";",a.BoxVisits.Select(v=>v.Player+":"+v.Start+"-"+v.Released))+"\n"+string.Join("\n",a.Events.Take(20)));
+            }
             Check(resumed && Digest(a)==Digest(b) && Digest(b)==Digest(d),"fast/period/live seed "+a.Seed+
                 " "+a.Events.Zip(d.Events,(x,y)=>x==y?"":x+" != "+y).FirstOrDefault(s=>s!=""));
             var p=a.Squad;
@@ -123,6 +128,7 @@ internal static partial class RulesCheck321
         var c=Career.New(0,42191);
         Stops(c);
         Draws(c);
+        Lines(c); Icing(c); Penalties(c); Review(c);
         Modes(c);
         Console.WriteLine("PASS rules checks="+checks);
     }
