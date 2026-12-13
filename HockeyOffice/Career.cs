@@ -391,6 +391,7 @@ namespace HockeyOffice
 				return;
 			}
 			Badges.Earned.Add(id);
+			DatedBadges5.Add(new Badge5{Year=SeasonYear,Team=Club,Number=id,Owner=Badges.Key});
 			Log("Достижение • " + Awards[id - 1][1]);
 			if (NewAward != null)
 			{
@@ -3535,6 +3536,7 @@ namespace HockeyOffice
 					player.Source = "Выпускник школы · игровая генерация " + SeasonYear + ".";
 					Player p = player;
 					AddReserve(p, ReserveClub(team));
+					if (!initial) Route5(p,"выпуск школы",team,team,"Школа · "+History5.Club(team),History5.Farm(p.AffiliateId,team),null,History5.V,Managed(team)?"штаб":"ИИ");
 				}
 			}
 		}
@@ -3694,6 +3696,7 @@ namespace HockeyOffice
 			p.WaiverRanks = null;
 			if (num2 < 0)
 			{
+				Route5(p,"фарм",old,old,"Список отказов",History5.Farm(p.AffiliateId,old),History5.K,History5.V,"Лига");
 				FarmNote(old, p.Name + " прошёл список отказов и направлен в " + Affiliate.NameOf(p.AffiliateId) + ".");
 				return;
 			}
@@ -3799,6 +3802,7 @@ namespace HockeyOffice
 					{
 						NextStartingGoalie = null;
 					}
+					Route5(p,"возврат после подмены",p.Team,p.Team,History5.Club(p.Team),History5.Farm(p.AffiliateId,p.Team),History5.K,History5.V,Managed(p.Team)?"штаб":"ИИ");
 					FarmNote(p.Team, p.Name + " завершил экстренную подмену.");
 				}
 			}
@@ -3806,6 +3810,7 @@ namespace HockeyOffice
 			foreach (Player p2 in array2)
 			{
 				StartWaiver(p2);
+				Route5(p2,"список отказов",p2.Team,p2.Team,History5.Farm(p2.AffiliateId,p2.Team),"Список отказов",History5.V,History5.K,"Лига");
 			}
 			Player[] array3 = Farm.Where((Player x) => x.WaiverUntil > 0 && x.WaiverUntil <= Day).ToArray();
 			foreach (Player p3 in array3)
@@ -4611,6 +4616,7 @@ namespace HockeyOffice
 			career.ReleaseAgents040();
 			career.InitFarm();
 			career.Migrate41(true);
+			career.HistoryStart5=0;
 			career.StartProfiles31();
 			career.AccrueRoster();
 			career.CheckFinanceDay41();
@@ -4784,6 +4790,7 @@ namespace HockeyOffice
 			RecoverMorale();
 			PracticeDay();
 			Day++;
+			Remind5();
 			ReviewDeals41();
 			if (Day >= August(SeasonYear + 1))
 			{
@@ -7287,8 +7294,7 @@ namespace HockeyOffice
                 series.Winners.Add(m.Score[0]>m.Score[1]?home:away);
                 if(series.Stage==5 && series.Champion()>=0){
                     SettleExtras41(true,series.Champion());
-                    Log("Кубок Гагарина выиграл клуб "+Hockey.Clubs[series.Champion()]+".");
-                    foreach(string[] item in SeasonHonours.Rows(SeasonMatches(SeasonYear)))Log(item[0]+" · "+item[1]+" · "+item[2]);
+                    Close5();
                 }
             }
             int stage = Series.Max((CupSeries s) => s.Stage);
@@ -7365,6 +7371,7 @@ namespace HockeyOffice
 			}
 			SettleGate(g);
 			PlayedForAwards(g);
+			RecordGame5(g);
 			if (home == Club || away == Club)
 			{
 				NextStartingGoalie = null;
@@ -7655,6 +7662,8 @@ namespace HockeyOffice
 		{
 			var retirement=p.Team>=0 && !p.JuniorRights ? Begin41("завершение карьеры",p,-1,automatic:true) : null;
 			if(retirement!=null)Leave41(p);
+			else if(!Transactions41.Any(x=>x.Day==Day && x.Player==p.Id && x.Kind=="завершение карьеры"))
+				Route5(p,"завершение карьеры",p.Team,-1,p.InSystem?History5.Farm(p.AffiliateId,p.Team):"Свободный агент","Завершил карьеру",p.InSystem?History5.V:null,null,"Игрок");
 			EndPlayerCommitments(p);
 			p.Retired = true;
 			p.Team = -1;
@@ -7698,11 +7707,13 @@ namespace HockeyOffice
 				p.Wage = 3;
 				p.Years = 2;
 				Farm.Add(p);
+				Route5(p,"возврат в резерв",-1,former,"Свободный агент",History5.Farm(p.AffiliateId,former),null,History5.V,Managed(former)?"штаб":"ИИ");
 				Log(p.Name + " вернулся в резерв по окончании договора.");
 			}
 			else if (p.Id.StartsWith("academy-") || p.Id.StartsWith("intake-") || p.Id.StartsWith("rookie-") || p.Id == "free1" || p.Id == "free2" || p.Id == "free3")
 			{
 				p.Retired = true;
+				Route5(p,"завершение карьеры",-1,-1,"Свободный агент","Завершил карьеру",null,null,"Игрок");
 				Log(p.Name + " покинул систему клуба по окончании договора.");
 			}
 		}
@@ -8162,6 +8173,7 @@ namespace HockeyOffice
 					vhlStat.Minutes += num3;
 					if (flag2)
 					{
+						GoalieLog5.Record(ref vhlStat.Decisions5,array3[i2]>array3[1-i2],array3[1-i2]);
 						vhlStat.Against += array3[1 - i2];
 						vhlStat.Shots += Math.Max(array3[1 - i2], rnd.Next(22, 39));
 					}
