@@ -729,6 +729,7 @@ namespace HockeyOffice
 
 		private void ResolveDraw(Random rng, MatchPlayer[][] units)
 		{
+			if (Running321) { LegalDraw321(rng, units); return; }
 			MatchPlayer[] array = units.Select((MatchPlayer[] group) => (from p in @group
 				orderby p.Defender ? 1 : 0, Length(p.X - PuckX, p.Y - PuckY)
 				select p).First()).ToArray();
@@ -794,7 +795,8 @@ namespace HockeyOffice
 			if (rng.NextDouble() < FreezeChance(goalie, distance))
 			{
 				locatedShot.Frozen = true;
-				FaceoffAt(Forward(side, 50.0), (locatedShot.Y < 14.0) ? 7 : 21);
+				if (Running321) Stop321(time, "фиксация вратарём", End321(1-side), 1-side, goalie.Id);
+				else FaceoffAt(Forward(side, 50.0), (locatedShot.Y < 14.0) ? 7 : 21);
 				return;
 			}
 			bool flag = rng.NextDouble() < Limit(0.48 + 0.012 * (goalie.PuckControl - 78.0), 0.18, 0.85);
@@ -853,6 +855,7 @@ namespace HockeyOffice
 					}
 					if (flag2 && t > 3600 && (t - 3600) % 1200 == 0)
 					{
+						Horn321(t);
 						Events.Add("Овертайм " + (1 + (t - 3600) / 1200) + " · до первой шайбы");
 					}
 					Random random = Interval(t);
@@ -870,7 +873,9 @@ namespace HockeyOffice
 							Serving(0, t),
 							Serving(1, t)
 						};
-						if (random.NextDouble() < 0.014)
+						Begin321(t, serving);
+						PrepareDraw321(t, random, serving, skaters);
+						if (!DrawPending && random.NextDouble() < 0.014)
 						{
 							int side = random.Next(2);
 							PenaltyVisit[] held = serving[side];
@@ -890,7 +895,8 @@ namespace HockeyOffice
 								MatchPlayer[] opponents = skaters[1 - side].Where((MatchPlayer p) => !p.Dismissed && p.FightUntil <= t && !serving[1 - side].Any((PenaltyVisit v) => v.Player == p.Id) && rivalIds != null && rivalIds.Contains(p.Id)).ToArray();
 								if (t > 3600)
 								{
-									CheckContact(t, random, array, side, opponents);
+									Contact321(t, random, array, side, opponents);
+									serving[1-side] = Serving(1-side, t);
 								}
 								serving[side] = Serving(side, t);
 							}
@@ -914,6 +920,7 @@ namespace HockeyOffice
 						IEnumerable<MatchPlayer> first = Rotate(players, num3 * (num4 - num5)).Take(num4 - num5).Concat(Rotate(players2, num3).Take(num5));
 						array3[side2] = first.Concat(array4).Distinct().Take(num4)
 							.ToArray();
+						array3[side2] = Preserve321(side2, array3[side2], array4, t);
 						foreach (MatchPlayer item in array3[side2].Concat(new MatchPlayer[1] { keepers[side2] }))
 						{
 							item.Played = true;
@@ -943,7 +950,7 @@ namespace HockeyOffice
 					{
 						Arrange(array3, keepers, t, random, num2);
 					}
-					int num6 = (Spatial ? SpatialPossession(random, array3, num2) : MovePuck(random, array3, num2));
+					int num6 = (Spatial ? Play321(random, array3, num2, t) : MovePuck(random, array3, num2));
 					if (num6 < 0 || random.NextDouble() >= 0.15 * ((num2 == 1 - num6) ? 1.5 * PpVolume41 : 1.0) * (Spatial ? ShotOpportunity(num6) : 1.0))
 					{
 						RecordPositions(array3, keepers);
@@ -999,6 +1006,7 @@ namespace HockeyOffice
 				}
 				if (Score[0] == Score[1])
 				{
+					Horn321(3900);
 					ResolveShootout(skaters, keepers);
 				}
 			}
@@ -1401,7 +1409,9 @@ namespace HockeyOffice
 						Serving(0, num4),
 						Serving(1, num4)
 					};
-					if (random.NextDouble() < 0.022)
+					Begin321(num4, array6);
+					PrepareDraw321(num4, random, array6, array);
+					if (!DrawPending && random.NextDouble() < 0.022)
 					{
 						int num5 = random.Next(2);
 						PenaltyVisit[] array7 = array6[num5];
@@ -1411,7 +1421,8 @@ namespace HockeyOffice
 							int num6 = 1 - num5;
 							PenaltyVisit[] array8 = array6[num6];
 							MatchPlayer[] opponents = array4[num6].OnIce(num4, Score[num6] - Score[num5], Math.Sign(array7.Length - array8.Length), Occupant(array8, 0), Occupant(array8, 1), array8.Length, Systems[num6] != 2);
-							CheckContact(num4, random, eligible, num5, opponents);
+							Contact321(num4, random, eligible, num5, opponents);
+							array6[num6] = Serving(num6, num4);
 							array6[num5] = Serving(num5, num4);
 						}
 					}
@@ -1449,6 +1460,7 @@ namespace HockeyOffice
 					{
 						int num10 = ((num8 >= 0) ? ((num8 != num9) ? 1 : (-1)) : 0);
 						array5[num9] = ((array6 == null) ? array4[num9].OnIce(num4, Score[num9] - Score[1 - num9], num10, InBox) : array4[num9].OnIce(num4, Score[num9] - Score[1 - num9], num10, Occupant(array6[num9], 0), Occupant(array6[num9], 1), array6[num9].Length, Systems[num9] != 2));
+						array5[num9] = Preserve321(num9, array5[num9], array[num9], num4);
 						if (num10 > 0)
 						{
 							PowerSeconds[num9] += 5;
@@ -1493,7 +1505,7 @@ namespace HockeyOffice
 					{
 						Arrange(array5, array3, num4, random, num8);
 					}
-					num12 = (Spatial ? SpatialPossession(random, array5, num8) : MovePuck(random, array5, num8));
+					num12 = (Spatial ? Play321(random, array5, num8, num4) : MovePuck(random, array5, num8));
 					UpdateUnits(array5, array3);
 					if (array5[0].Length == 5 && array5[1].Length == 5)
 					{
@@ -1674,6 +1686,7 @@ namespace HockeyOffice
 			{
 				return true;
 			}
+			Horn321(num3);
 			Period++;
 			Events.Add(string.Format("За период {0}:{1}   ·   после {2} мин {3}:{4}", Score[0] - PeriodStart[0], Score[1] - PeriodStart[1], Period * 20, Score[0], Score[1]));
 			if (Period < 3 && LiveModel)
@@ -1832,7 +1845,7 @@ namespace HockeyOffice
 			{
 				array[i] = CompletedPasses[i] + " / " + PassAttempts[i] + ((PassAttempts[i] == 0) ? "" : (" (" + (100.0 * (double)CompletedPasses[i] / (double)PassAttempts[i]).ToString("F0") + "%)"));
 			}
-			return "Владение шайбой " + text + "  ·  без контроля " + MatchPlayer.Clock(LooseSeconds) + "\r\nПередачи (точные / попытки)   " + array[0] + "     —     " + array[1];
+			return (Rules==null?"":"Вбрасывания "+Squad.Where(p=>p.Side==0).Sum(p=>p.DrawsWon)+" : "+Squad.Where(p=>p.Side==1).Sum(p=>p.DrawsWon)+" · ") + "Владение шайбой " + text + "  ·  без контроля " + MatchPlayer.Clock(LooseSeconds) + "\r\nПередачи (точные / попытки)   " + array[0] + "     —     " + array[1];
 		}
 
 		internal bool ResolveShot(Random rng, int time, int side, MatchPlayer shooter, MatchPlayer keeper, double baseChance, out string location, MatchPlayer[] opponents = null)
@@ -2068,7 +2081,8 @@ namespace HockeyOffice
 			passFrom = (passTo = (passCut = null));
 			passResult = 0;
 			bankWall = 0;
-			if (time % 1200 == 0 && (time <= 3600 || Stage >= 2))
+			if (Running321 && DrawPending) { Place321(units, keepers, time); return; }
+			if (!Running321 && time % 1200 == 0 && (time <= 3600 || Stage >= 2))
 			{
 				if (DetailedActions)
 				{
@@ -2407,7 +2421,8 @@ namespace HockeyOffice
 			{
 				if (DetailedActions)
 				{
-					FaceoffAt(30.0, 14.0);
+					if (Running321) Stop321(time, "гол", time>=3600?-1:0, side, Carrier);
+					else FaceoffAt(30.0, 14.0);
 				}
 				else
 				{

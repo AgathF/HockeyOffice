@@ -64,7 +64,7 @@ function New-HockeyPackage {
     # Never package everything in the output directory. It can contain old saves or music.
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $dir = Join-Path $PSScriptRoot 'artifacts/windows'
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-G321-M1.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
@@ -114,7 +114,7 @@ try {
         Invoke-HockeyBuild 'Run'
         Push-Location 'artifacts/tests'
         try {
-            & .\Study.exe Tests41 TestCoaches TestLines TestTables TestPlayoff TestYouth GuiVhl RegressionG1 CompactChecks RollingChecks CoopChecks LinkChecks ProfilesCheck31 ContractCheck31 ViewerCheck31
+            & .\Study.exe Tests41 TestCoaches TestLines TestTables TestPlayoff TestYouth GuiVhl RegressionG1 CompactChecks RollingChecks CoopChecks LinkChecks ProfilesCheck31 ContractCheck31 ViewerCheck31 RulesCheck321
             if ($LASTEXITCODE) { throw 'Regression tests failed' }
         } finally { Pop-Location }
     }

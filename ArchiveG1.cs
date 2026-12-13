@@ -45,6 +45,7 @@ namespace HockeyOffice
             CaptureStatsG1();
             squad = null;
             events = null;
+            rules = null;
             boxVisits = null;
             shotLog = null;
             detailsParkedG1 = true;
@@ -58,6 +59,7 @@ namespace HockeyOffice
                 throw new InvalidDataException("Сводка и протокол матча не совпадают.");
             squad = game.squad;
             events = game.events;
+            rules = game.rules;
             boxVisits = game.boxVisits;
             shotLog = game.shotLog;
             detailsParkedG1 = false;
@@ -173,7 +175,7 @@ namespace HockeyOffice
                 var omit = new XmlAttributeOverrides();
                 foreach (string name in new[] {
                     nameof(PeriodGame.PositionFrames), nameof(PeriodGame.Squad),
-                    nameof(PeriodGame.ShotLog), nameof(PeriodGame.BoxVisits), nameof(PeriodGame.Events)
+                    nameof(PeriodGame.ShotLog), nameof(PeriodGame.BoxVisits), nameof(PeriodGame.Events), nameof(PeriodGame.Rules)
                 })
                     omit.Add(typeof(PeriodGame), name, new XmlAttributes { XmlIgnore = true });
                 return new XmlSerializer(typeof(PeriodGame[]), omit);
