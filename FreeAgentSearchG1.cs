@@ -52,7 +52,7 @@ namespace HockeyOffice
                     depth.Add(p.Position, position);
                 }
                 if (position.Full) continue;
-                int requested = RequestedWage(p, 2, 1);
+                int requested = Demand41(p,buyer,2,1,false);
                 if (requested > room) continue; // ComputerWage adds a nonnegative premium.
                 double value = RecruitmentValue(p, buyer, position.Count, requested);
                 if (value <= position.Threshold) continue;

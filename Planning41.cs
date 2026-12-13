@@ -25,7 +25,9 @@ namespace HockeyOffice {
         double buffer=Measurements.Bound(.26*(funds-130),-125,68);
         double target=(.72+.24*skill)*sustainable+(.28-.24*skill)*Payroll(team)+buffer;
         // Room to register up to six reserve players during injury spells.
-        WagePlans41[team]=(int)Math.Round(Measurements.Bound(target,612,987));
+        double stress=Math.Max(0,-Forecast41(team).Low/1000000.0);
+        target-=Math.Min(120,stress*.45);
+        WagePlans41[team]=(int)Math.Round(Measurements.Bound(target,SalaryFloor+12,SalaryCap-22));
         if(team==Club&&DelegateDepth)
             Receive("Финансовая служба","Ориентир летних продлений", "На основе поступлений и расходов за сезон штаб планирует ведомость до "+WagePlans41[team]+" млн ₽. Вы можете самостоятельно предлагать условия в пределах потолка лиги.",Day);
     }
@@ -53,13 +55,13 @@ namespace HockeyOffice {
                 var pool=Youth41.Where(p=>p.Team==team&&p.Position==role&&p.AgeIn(SeasonYear)>=18&&p.ReturnDay<=Day&&CanRegister(team,p)
                     &&Youth41.Count(q=>q.AffiliateId==p.AffiliateId&&q.Position==role)>need+(role=="Вратарь"?0:1));
                 var pick=group.Concat(pool).Where(p=>p.Overall>=threshold)
-                     .OrderByDescending(p=>p.Overall+.2*(p.Ceiling-p.Overall)+.055*CoachDevelopment(team,p)).FirstOrDefault();
+                     .OrderByDescending(p=>p.Overall+.2*Observe41(p,team).ExpectedGain+.055*CoachDevelopment(team,p)).FirstOrDefault();
                 if(pick==null||Payroll(team)+3>SalaryCap)continue;
                 if(Youth41.Contains(pick)){
                     if(!GraduateVhl41(pick,team))continue;
                     Youth41.Remove(pick);
                 }
-                Recall(pick);
+                Recall(pick,automatic:true);
                 if(!pick.InSystem&&++calls>=2)break;
             }
         }

@@ -1,3 +1,26 @@
+# HockeyOffice 0.41.7 · Экономика G4.1
+
+**14.12.2026 · эксперимент собран, точечная офлайн-проверка пройдена.** Каталог `F:\KHL\Work-G41` · [ветка](https://github.com/AgathF/HockeyOffice/tree/experiment/v0.41.7-economy) · [база](https://github.com/AgathF/HockeyOffice/commit/a8c199804389703d44362df610a699a13803f7e2). Работа ведётся отдельно от 0.41.8.
+
+[Отчёт, ограничения и карта модулей](G41/Report.md) · [50 проверок](G41/results.txt) · [потоки СКА](G41/ska-month.csv) · [пол](G41/floor-audit.csv). Запуск через `artifacts\windows\Start-G41.cmd`. В `artifacts` находятся файлы HockeyOffice-Windows-0.41.7-G41.zip, HockeyOffice-Source-0.41.7-G41.zip и SHA256-0.41.7-G41.txt. Windows ZIP имеет SHA-256 `57DBC63F27004276D900E6D191E51244E5AFB7ACAFDBFAEB7E3115B8183B621D`. EXE имеет SHA-256 `52EA01ADA6B1EA64A853D76052B84FCDF172A9A14A791BF7AB1981209B8FD35E`.
+
+Сборка под Windows x64, PowerShell 7, .NET Framework 4.8, Roslyn из VS 2019. Как и в 0.41.7, для полной упаковки нужны локальные PublicPositions32.csv и artifacts/OpeningSides32.dat из разрешённой поставки. Они есть в персональном ZIP исходников. В публичный Git их не включать. Данные G4.1 уже встроены из RatesG41.csv. Для обновления из согласованного снимка предусмотрен tools/ImportG41.ps1 с параметром -Research.
+
+```powershell
+$local = New-Item -ItemType Directory -Force artifacts/isolated
+$env:HOCKEY_HOME = $env:TEMP = $env:TMP = $local.FullName
+$env:HOCKEY_OPENING31 = $null
+./build.ps1 -Study HockeyOffice.CheckEconomy41 -Package
+./artifacts/tests/Study.exe $local.FullName
+./tools/AuditG41.ps1
+```
+
+Запуск после чистой распаковки проверен, появился изолированный слот. Пройдены пример Ливо, разные профили, агент с двумя заявками, встречные условия и продление, обмен и касса, возраст, даты заявки, потолок и пол, сохранение, бюджет. Границы и премии проверялись на специально подготовленных состояниях. Сезоны, сетевые испытания и общий регресс не запускались.
+
+Дополнительно скомпилирован tools/CheckLegacyG41.cs отдельным csc.exe .NET Framework со ссылкой на Microsoft.CSharp.dll. Запускать полученный Legacy.exe сначала с аргументами `путь_к_базовому_EXE пустая_папка old`, затем с `путь_к_G41_EXE та_же_папка new`. Новый тестовый слот 0.41.7 сохранил выплаты, начисления и числа записей журналов при двух загрузках. Исходный файл сохранился побайтно. Длительные старые карьеры не проверялись.
+
+Следующий шаг — отдельно совместить эту ветку с принятой 0.41.8 по карте в отчёте и проверить связь IEconomicFactors41 с G3.3. Ниже сохранён отчёт об исходной версии.
+
 # HockeyOffice 0.41.7 · одиночный кандидат
 
 **Офлайн-приёмка пройдена 13 декабря 2026 года.** [archive/v0.41.7](https://github.com/AgathF/HockeyOffice/tree/archive/v0.41.7) · [Запуск](../README.md) · [Сборка](../BUILD.md) · [Автономные тесты](../tools/Offline417.md).

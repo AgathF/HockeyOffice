@@ -47,7 +47,9 @@ namespace HockeyOffice
                     double benchmark=(d?.088:.126)*usage*(playoffs?.94:1);
                     double defence=(.016*Takes+.004*Recovers)/Games + Math.Min(.044,Short/(Games*3500.0))
                          -.034*AgainstEven/Games;
-                    signal=scoring-benchmark+(d?1.12:.45)*defence
+                    // Value clean defensive minutes even when no points were recorded.
+                    double suppression=d ? .042*Measurements.Bound((Even/1200.0-AgainstEven)/Games,-1,1) : 0;
+                    signal=(d?.76:1)*(scoring-benchmark)+(d?1.24:.45)*defence+suppression
                         +.009*(Shots/(double)Games-(d?1.25:1.75))+.052*(usage-1);
                 }
                 return Measurements.Bound(signal*sample*(playoffs?.76*Weight/Games:1),playoffs?-.09:-.18,playoffs?.22:.42);
@@ -70,24 +72,10 @@ namespace HockeyOffice
         }
         internal Effects41 MarketFactors41(Player p){
             ReadNewMarketResults();
-            int grade=p.StartingMarketRating>0?p.StartingMarketRating:p.Overall;
-            double anchor=Math.Max(1,p.StartingMarketWage>0?p.StartingMarketWage:p.Wage);
+            var f=Observe41(p,-1);
             int kind=p.Position=="Вратарь"?0:p.Position=="Защитник"?1:2;
-            int age=p.AgeIn(SeasonYear);
-            double market=WageCurve41.Estimate(p.Overall,age,kind);
-            double past=WageCurve41.Estimate(grade,Math.Max(18,age-Math.Max(0,SeasonYear-2026)),kind);
-            double delta=p.Overall-grade;
-            // Keep the relationship monotone beyond the sparsely populated ends of the training sample.
-            double linked=anchor*Math.Pow(1.055,Math.Max(-20,Math.Min(18,delta)))*Math.Pow(market/Math.Max(1,past),.35);
-            bool measured=LeagueAssessment.Pay.ContainsKey(p.Id);
-            double retention=measured?.77:.43;
-            if (anchor<=5 && p.Overall<70)retention=.88;
-            retention*=Math.Pow(.69,Math.Max(0,SeasonYear-2026));
-            double baseValue=linked*retention+market*(1-retention);
-            if(p.Team>=0&&!p.JuniorRights&&!p.Signed&&p.ContractEnd41>SeasonYear&&measured)
-                baseValue=Math.Max(baseValue,.94*p.Wage);
-            if(p.Signed && p.Wage>0) baseValue=Math.Max(baseValue,Math.Min(1.24*market,p.Wage*.87));
-            var e=new Effects41{Base=baseValue,Model=market};
+            double market=WageCurve41.Estimate(f.Rating,f.Age,kind)*KhlRules41.Ceiling(FinanceYear41)/950.0;
+            var e=new Effects41{Base=market*(1+ProfileEffect41(p)),Model=market};
             var start=p.Opening;
             if(start!=null&&start.Year==SeasonYear&&start.Skills!=null&&start.Skills.Length==6&&p.Attributes!=null){
                 // Only residual development not already represented by rounded OVR.
@@ -117,7 +105,8 @@ namespace HockeyOffice
                 if(y==SeasonYear+1) e.Trophies+=po==null?0:.095*Math.Min(1,po.Games/12.0);
                 else e.Trophies+=.052*Math.Pow(.55,Math.Max(0,SeasonYear-y));
             }
-            e.Trophies=Math.Min(.16,e.Trophies);
+            if(p.LastHonour41>0)e.Trophies+=.06*Math.Pow(.55,Math.Max(0,SeasonYear-p.LastHonour41));
+            e.Trophies=Math.Min(.20,e.Trophies);
             return e;
         }
         static readonly Dictionary<string,double> priors41 = new Dictionary<string,double>();
@@ -149,10 +138,13 @@ namespace HockeyOffice
             if(regular41.TryGetValue(p.Id,out r))line= "Регулярка · "+r.Games+" игр · "+(p.Position=="Вратарь"
                 ? (100.0*r.Saves/Math.Max(1,r.Saves+r.Against)).ToString("F1")+"% ОБ · "+r.Shutouts+" на ноль"
                 : r.Goals+" + "+r.Assists+" = "+r.Points+" · отборы "+r.Takes+" · меньшинство "+r.Short/60+" мин")+"\r\n";
-            return "Рыночный ориентир · "+e.Value+" млн ₽ за сезон"+(p.Team<0?"":"   /   переход ≈ "+ClubFee(p)+" млн ₽")+"\r\n"+
-              "Сопоставимые игроки ≈ "+e.Model.ToString("F1")+" млн ₽ · база с учётом договора и роста "+e.Base.ToString("F1")+" млн ₽\r\n"+
+            var v=PriceG41(p,Club);
+            return "Ценность для клуба ≈ "+v.Club.ToString("F1")+" млн ₽ · остаток договора "+v.Surplus.ToString("+0.#;-0.#;0")+" млн ₽\r\n"+
+                "Запрос на 2 года ≈ "+Demand41(p,Club,2,1,p.Team==Club)+" млн ₽/год · погрешность оценки сделки ±"+v.Range.ToString("P0")+"\r\n"+
+                "Рыночный ориентир · "+e.Value+" млн ₽ за сезон"+(p.Team<0?"":"   /   переход ≈ "+ClubFee(p)+" млн ₽")+"\r\n"+
+              "Сопоставимые игроки ≈ "+e.Model.ToString("F1")+" млн ₽ · профиль и спрос "+e.Base.ToString("F1")+" млн ₽\r\n"+
               line+"Навыки сверх рейтинга "+Pct41(e.Skills)+"  ·  прошлый сезон "+Pct41(e.Last)+"  ·  регулярка "+Pct41(e.Reg)+
-              "\r\nПлей-офф "+Pct41(e.CupGames)+"  ·  место и раунд "+Pct41(e.Finish)+"  ·  Кубки "+Pct41(e.Trophies)+
+              "\r\nПлей-офф "+Pct41(e.CupGames)+"  ·  место и раунд "+Pct41(e.Finish)+"  ·  награды и Кубки "+Pct41(e.Trophies)+
               (e.Trophies>0?" ("+string.Join(", ",CupYears(p).OrderBy(y=>y))+")":"")+"\r\nЭто оценка для переговоров. Действующий оклад сохраняется.";
         }
     }

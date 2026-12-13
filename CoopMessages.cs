@@ -189,7 +189,7 @@ namespace HockeyOffice
                 Seats=Seats(c.Room),
                 Players=c.Players.Where(p => !p.Retired && !p.InSystem && !p.Relief).Select(p => new PlayerRow {
                     Id=p.Id, Name=p.Name, Team=p.Team, Position=p.Position, Age=p.AgeIn(c.SeasonYear),
-                    Wage=p.Team < 0 ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
+                    Wage=p.Team < 0 || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
                 Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
                     .Select(Summary).Reverse().ToArray(),
                 Table=c.Standings().Select(t => new RankRow { Club=t.Club, Played=t.Played,
@@ -212,6 +212,8 @@ namespace HockeyOffice
                     else visible="??????"+PublicPositions32.Hand(c,p);
                     if(visible!="???????") v.Ice.Add(p.Id,visible);
                 }
+                var ownPay=c.Players.Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
+                foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))row.Wage=ownPay[row.Id];
                 v.Payroll=c.Payroll(m.Club); v.Cap=c.SalaryCap; v.Floor=c.SalaryFloor;
                 v.Cash=c.Cash[m.Club]; v.Style=c.Style; v.Load=c.PracticePlan[m.Club];
                 v.Help=c.DelegateDepth; v.Price=c.Accounts[m.Club].PricePlan;

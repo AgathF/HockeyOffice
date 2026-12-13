@@ -172,12 +172,11 @@ namespace HockeyOffice
                 fee < 0 || fee > 10000 || bonus < 0 || bonus > 30 || (seller < 0 && fee != 0))
                 return "Проверьте параметры. Для свободного агента компенсация равна нулю.";
             if (!CanRegister(buyer, p)) return "Нарушен лимит на вратарей-легионеров.";
-            if (Payroll(buyer) + wage + bonus > SalaryCap) return "Превышен потолок зарплат.";
+            var reason=BidIssue41(p,buyer,wage,years,bonus,fee);
+            if(reason!=null)return reason;
             if (fee + bonus > Math.Max(0, Cash[buyer])) return "Компенсация и бонус превышают бюджет.";
             if (seller >= 0)
             {
-                int reduction = -CapCharge(p) + ExtraCap41(seller, null, p) - ExtraCap41(seller);
-                if (!CanReducePayroll(seller, reduction)) return "После продажи нарушается пол зарплат.";
                 if (p.Position == "Вратарь" && Players.Count(x => x.Team == seller && !x.Retired && x.Position == p.Position) <= 1)
                     return "Нельзя продать последнего вратаря.";
             }
@@ -187,7 +186,7 @@ namespace HockeyOffice
         internal string PlayerConsent(TransferRequest r, Player p)
         {
             var terms = Quote(p, r.Buyer, false, r.Term, r.Role, 0);
-            return r.Salary + r.Bonus / r.Term < terms.Accept
+            return r.Salary<MinimumOffer41(p,r.Buyer,r.Term,r.Role) || r.Salary + r.Bonus / r.Term < terms.Accept
                 ? "Агент просит " + terms.Ask + " млн ₽ за сезон. Измените условия." : null;
         }
 
@@ -203,8 +202,8 @@ namespace HockeyOffice
 
         internal void CompleteRequest(TransferRequest r, Player p)
         {
-            Cash[r.Buyer] -= r.Fee;
-            Cash[r.Seller] += r.Fee;
+            var request=Begin41("переход",p,r.Buyer,r.Fee,r.Bonus);
+            PayFee41(request);
             p.MarketAdjustmentAtSigning = MarketAdjustment(p);
             EndPlayerCommitments(p);
             MovePlayer(p, r.Buyer, r.Id);
@@ -214,6 +213,7 @@ namespace HockeyOffice
             p.ClubEntryDay = p.ReviewFrom = Day;
             p.AppearanceDays.Clear();
             PaySigning(p, r.Bonus);
+            Finish41(request,p);
             foreach (var m in Room.Members)
             {
                 var history = m.Club == Club ? Talks : m.Private.Talks;

@@ -157,7 +157,7 @@ namespace HockeyOffice
             var list=State.League.Players.Where(p=> k==0 ? p.Team==State.Club : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club : true)
                 .Where(p=> (p.Name+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
                 .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
-            Fill(roster,list.Select(p=>Item(p,p.Name,p.Position,Team(p.Team),p.Rating,p.Age,p.Team<0?"—":p.Wage.ToString(),
+            Fill(roster,list.Select(p=>Item(p,p.Name,p.Position,Team(p.Team),p.Rating,p.Age,p.Team<0?"—":p.Wage==0?"н/д":p.Wage.ToString(),
                 p.Id==State.Goalie?"Стартовый":p.Back>State.League.Day?"До "+Date(p.Back):"")),x=>((PlayerRow)x).Id);
             Selected31();
         }
