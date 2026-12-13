@@ -29,7 +29,7 @@ jobs:
           $items=@(git ls-tree -r $commit | Where-Object { $_ -cmatch "\t(?!docs/)(.+\.(cs|csproj|ps1|cmd|csv|manifest)|VERSION)$" })
           if($LASTEXITCODE -or $items.Count -lt 100){throw "Missing sources"}
           $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($items -join "`n"))))
-          if($hash -cne '9521C4C7D245B47A10BB975292CE7CDEC570F682D238ACA93205D23D0A11C5CC'){throw 'Unexpected application, tests or resources'}
+          if($hash -cne 'E741A4BF8F05564DD63E6BDA1D1F64A4AC220CACC3C5B4CDF558B0F5E5B2FD2F'){throw 'Unexpected application, tests or resources'}
           Write-Host "Testing $commit, source manifest $hash"
           $dir=Join-Path $env:RUNNER_TEMP ('ho416-'+[guid]::NewGuid().ToString('N').Substring(0,8))
           [void][IO.Directory]::CreateDirectory($dir)

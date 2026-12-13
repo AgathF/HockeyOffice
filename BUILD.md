@@ -1,21 +1,28 @@
-# HockeyOffice 0.41.5 G21-IP3 · сборка и проверки
+# HockeyOffice 0.41.6 · сборка кандидата
 
-Это эксперимент от 0.41.5. Ветка experiment/v0.41.5-g21-ip. Числовые FileVersion и VERSION сохранены. Метка этапа в ProductVersion определяет имя архива. Проверьте, что при получении исходников Git не заменил LF во встроенных CSV. Для воспроизведения подходят git archive и чистый клон с core.autocrlf=false.
+Используйте Windows x64, .NET Framework 4.8, Roslyn и PowerShell. Команды выполняются по очереди из корня новой рабочей копии. Для Git задайте core.autocrlf=false. Не запускайте проверки на пользовательских слотах. Перед каждой серией укажите временные TEMP, TMP и HOCKEY_HOME. Полный порядок и результаты приведены в [журнале](docs/GOAL-STATUS.md).
 
-## Проверка G2.1
+## Справочник P1
 
-Выполняйте последовательно из корня своей копии, без пользовательских слотов. Скрипты проверки создают изолированные профили. Для отдельного стандартного вызова build.ps1 задайте свои TEMP, TMP и HOCKEY_HOME. Флаг -Release в VerifyG2 сам запускает build.ps1 -Test -Package.
+В частном ZIP исходников PublicPositions32.csv находится в корне. В Git этого файла нет. Для сборки из Git поместите в корень копию из P1 с SHA-256 27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA. Для восстановления из локальных входов v1 можно выполнить `python tools\PublicPositions32.py ..\Data-G31\build-final1\evidence.sqlite ..\Research-G3\position-fit.csv`. Справочник встраивается в EXE. Выпуск с -Package требует этот файл и проверяет его хеш. Для самостоятельных сетевых тестов из Git разрешена сборка -Study без справочника. LanSeries использует фиксированную карту для проверки видимости.
 
 ~~~powershell
-.\tools\VerifyG2.ps1 -Release -Season -Screen
-.\tools\SmokeIp.ps1 -Zip .\artifacts\HockeyOffice-Windows-0.41.5-G21-IP3.zip
+$local = New-Item -ItemType Directory ("artifacts/run-" + [guid]::NewGuid().ToString("N"))
+$env:TEMP = $env:TMP = $env:HOCKEY_HOME = $local.FullName
+$env:HOCKEY_OPENING31 = $null
+.\build.ps1 -Test -Package
+.\tools\VerifyG321.ps1
+.\tools\VerifyG321.ps1 -Full
+.\tools\SmokeIp.ps1 -Zip .\artifacts\HockeyOffice-Windows-0.41.6.zip
+.\tools\PackFriends416.ps1
 .\tools\PackG21Tests.ps1
-$dir = Join-Path $PWD ('artifacts\verify-'+[guid]::NewGuid().ToString('N'))
-Expand-Archive .\artifacts\HockeyOffice-Tests-0.41.5-G21-IP3.zip $dir
-& "$dir\Test-G21.ps1" -Transport both
+Expand-Archive .\artifacts\HockeyOffice-Tests-0.41.6.zip "$local\kit"
+& "$local\kit\Test-G21.ps1" -Transport both
 ~~~
 
-Если политика Windows запрещает подключение к сокету, повторите независимый набор с -Transport pipe. Для реального localhost в разрешённой среде используйте -Transport tcp. Папки private и scratch не распространяйте. Сценарий LanSeries принимает только pipe, tcp и 127.0.0.1. Третий параметр ip выбирает новый вход. Нужен отдельный CSV для каждого сочетания. [Протокол и ограничения](docs/G21/protocol.md) · [Инструкция для двух ПК](G21-Guide.md).
+Для раздельных запусков используйте pipe или tcp. Полный VerifyG321 включает сборку -Test -Package, распаковку, WinForms, G2, сезон и экраны. Для PositionChecks и Clubs31 нужны команды из журнала. Для дополнительной сборки Host понадобятся два проверенных opening.ho31 из комплекта хоста 0.41.5. Разместите их под artifacts/opening/strict и artifacts/opening/archive и выполните `.\tools\PackageHost31.ps1`. При использовании нового комплекта Host те же срезы лежат в его папке Host. Данные v2 не используются.
+
+[Сетевая приёмка на двух ПК](Two-PC.md) · [Правила матча](docs/G321/rules.md) · [Подключение по IP](G21-Guide.md)
 
 Рабочая основа — снимок исходников 0.41. Он был восстановлен из сборки 0.40, поэтому структура классов и локальные имена местами отличаются от исходного дерева 0.40. Итоги и путь для продолжения разработки находятся в [docs/GOAL-STATUS.md](docs/GOAL-STATUS.md).
 
@@ -39,7 +46,7 @@ dotnet build HockeyOffice.csproj -c Release -o artifacts/windows
 
 По умолчанию используется найденный Roslyn, затем SDK. Для нестандартной установки передайте параметр -CompilerPath с полным путём к Roslyn\csc.exe. Встроенный старый csc из папки .NET Framework не поддерживает нужную версию C#.
 
-После сборки запустите artifacts/windows/HockeyOffice.exe. Для переноса используйте полный архив artifacts/HockeyOffice-Windows-0.41.5-G21-IP3.zip. В него попадают только игра и файлы из перечня GameFiles в проекте, включая шесть эффектов. Личные слоты, исполняемые файлы проверок, снимки тестов и дополнительные треки в поставку не входят.
+После сборки запустите artifacts/windows/HockeyOffice.exe. Для переноса используйте полный архив artifacts/HockeyOffice-Windows-0.41.6.zip. В него попадают игра и файлы из перечня GameFiles без дублирующего PublicPositions32.csv в проекте, включая шесть эффектов. Личные слоты, исполняемые файлы проверок, снимки тестов и дополнительные треки в поставку не входят.
 
 ## Профили 0.41.5
 
@@ -47,7 +54,7 @@ dotnet build HockeyOffice.csproj -c Release -o artifacts/windows
 
 ## Проверки и стенд
 
-Параметр -Test собирает и выполняет семь штатных групп 0.41 и пять групп G1, G1.1, G1.2, CoopChecks и LinkChecks в интерактивной сессии Windows. Временные слоты создаются отдельно. Снимки окон Tests41 остаются в artifacts/tests. Ошибка компиляции или теста останавливает выполнение до упаковки.
+Параметр -Test собирает и выполняет семь штатных групп 0.41 и пять групп G1, G1.1, G1.2, CoopChecks, LinkChecks, три группы G3.1 и RulesCheck321 в интерактивной сессии Windows. Временные слоты создаются отдельно. Снимки окон Tests41 остаются в artifacts/tests. Ошибка компиляции или теста останавливает выполнение до упаковки.
 
 Параметр -Study выбирает класс с методом Main, собирает консольную программу artifacts/tests/Study.exe и оставляет её для запуска с нужными аргументами. Каждая новая сборка стенда заменяет предыдущую. Дождитесь окончания процесса перед следующей сборкой в той же папке. Для классов в пространстве имён укажите полное имя, например HockeyOffice.Tests41.
 
@@ -140,7 +147,7 @@ Pop-Location
 .\tools\CheckG2Log.ps1 .\docs\G2\peers-final.csv
 ~~~
 
-Вариант с -Release повторяет проверку 15 групп, распаковывает новый Windows ZIP и вызывает точку входа с --coop в реальном цикле WinForms. Без этого ключа выполняются только проверки G2. В обоих вариантах запускается LanSeries с отдельными процессами через защищённые каналы Windows. Ключ -Tcp дополнительно запускает LinkChecks и LanSeries на 127.0.0.1. В изолированной среде подключение может блокироваться с ошибкой Windows 10013. На обычном ПК для проверки TCP можно запустить Test-G2-TCP.cmd из каталога проверки в распакованном архиве испытаний. Будут созданы tcp.csv и tcp.log рядом с программой. Ключ -Screen включает тесты окон, а -Season — календарный год четырёх менеджеров со сверкой полных протоколов.
+Вариант с -Release повторяет проверку 16 групп, распаковывает новый Windows ZIP и вызывает точку входа с --coop в реальном цикле WinForms. Без этого ключа выполняются только проверки G2. В обоих вариантах запускается LanSeries с отдельными процессами через защищённые каналы Windows. Ключ -Tcp дополнительно запускает LinkChecks и LanSeries на 127.0.0.1. В изолированной среде подключение может блокироваться с ошибкой Windows 10013. На обычном ПК для проверки TCP можно запустить Test-G2-TCP.cmd из каталога проверки в распакованном архиве испытаний. Будут созданы tcp.csv и tcp.log рядом с программой. Ключ -Screen включает тесты окон, а -Season — календарный год четырёх менеджеров со сверкой полных протоколов.
 
 ~~~powershell
 .\build.ps1 -Study Season41
@@ -161,7 +168,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 .\artifacts\CompatG2.exe artifacts\windows\HockeyOffice.exe artifacts\old-231.xml
 .\artifacts\CompatG2.exe artifacts\windows\HockeyOffice.exe artifacts\old-231.xml artifacts\new-232.xml
 .\artifacts\CompatG2.exe artifacts\reference\HockeyOffice.exe artifacts\new-232.xml
-.\tools\SmokeCompact.ps1 .\artifacts\HockeyOffice-Windows-0.41.5-G21-IP3.zip .\artifacts\five\season.xml .\artifacts\old-231.xml .\artifacts\cleanG2
+.\tools\SmokeCompact.ps1 .\artifacts\HockeyOffice-Windows-0.41.6.zip .\artifacts\five\season.xml .\artifacts\old-231.xml .\artifacts\cleanG2
 ~~~
 
-Протокол и порядок событий описаны в docs/G2/protocol.md. Результаты 0.41.5 приведены в docs/GOAL-STATUS.md. Исторический отчёт 0.41.4 сохранён в docs/G2/HockeyOffice-G2-0.41.4.md.
+Протокол и порядок событий описаны в docs/G2/protocol.md. Результаты 0.41.6 приведены в docs/GOAL-STATUS.md. Исторический отчёт 0.41.4 сохранён в docs/G2/HockeyOffice-G2-0.41.4.md.

@@ -1,0 +1,29 @@
+Testing 558ed812fdd1ef4dbb5b9b3c931876b687e5edb8, source manifest 9521C4C7D245B47A10BB975292CE7CDEC570F682D238ACA93205D23D0A11C5CC
+PASS TLS host identity, token, club, version, reconnect
+PASS child input with and without BOM
+PASS G321 all 2 clients, public shootout 65-3-2-1 hash R/axkp3HgRk/ulGoXLrA6AVSC8UMjI1A6TslLDbxjJ0=
+PASS G321 all 4 clients, public shootout 66-0-1-1 hash fry7PizgfrTMt+MKiGGOX+p3jLV3LIUfltPSzZFuaFo=
+PASS 2 distinct season samples
+PASS 127.0.0.1, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS 127.0.0.1, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+PASS child input with and without BOM
+PASS G321 all 2 clients, public shootout 65-3-2-1 hash R/axkp3HgRk/ulGoXLrA6AVSC8UMjI1A6TslLDbxjJ0=
+PASS G321 all 4 clients, public shootout 66-0-1-1 hash fry7PizgfrTMt+MKiGGOX+p3jLV3LIUfltPSzZFuaFo=
+PASS G21 bilateral sale, guest drop before consent + lost ACK, replay, one transfer and one charge, public state agrees
+PASS G21 three managers, new guest process via protected profile only, all ready twice, one day, public equality
+PASS 2 distinct season samples
+PASS 127.0.0.1, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS 127.0.0.1, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+PASS 2 distinct season samples
+PASS 127.0.0.1, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS 127.0.0.1, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+g2-tcp.csv SHA256 5411BEB00099A6D7A3172C726B01E891ECAB6CF49029FF8863698755887EA5F8
+PASS 2 distinct season samples
+PASS 127.0.0.1, 2 managers, 37 host snapshots, 69 observations, 3 PIDs including replacement host, day 67
+PASS 4 distinct season samples
+PASS 127.0.0.1, 4 managers, 45 host snapshots, 165 observations, 5 PIDs including replacement host, day 67
+g21-tcp.csv SHA256 EFFC2C996688CED88B5A0C767C91059E7B4B64FF53487D33DEF89AB051852F2D
+PASS 0.41.6 558ed812fdd1ef4dbb5b9b3c931876b687e5edb8 link-tcp=0 g2-tcp=0 g21-tcp=0

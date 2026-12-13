@@ -1,0 +1,10 @@
+test;exit_code
+entry;0
+guards;0
+screens;0
+link-pipe;0
+g2-pipe;0
+g21-pipe;0
+link-tcp;-532462766
+g2-tcp;1
+g21-tcp;1
