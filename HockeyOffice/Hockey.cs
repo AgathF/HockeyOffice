@@ -59,7 +59,7 @@ namespace HockeyOffice
 			return 1;
 		}
 
-		private static int[] Priorities(string position, int style)
+		internal static int[] Priorities(string position, int style)
 		{
 			return Weights[style + ((position == "Вратарь") ? 8 : ((position == "Защитник") ? 4 : 0))];
 		}

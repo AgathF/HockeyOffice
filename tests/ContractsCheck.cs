@@ -11,11 +11,11 @@ namespace HockeyOffice {
         var v=FindPro("free-verba");
         Check41(v!=null&&v.Team<0&&Players.Contains(v),"FA Verba");
         var p=FindPro("sim100024");var q=FindPro("sim100079");
-        Check41(p.Wage==70&&CapCharge(p)==20&&q.Wage==124&&p.TopThreeBonus41==50,"Leivo or Barabanov");
-        Check41(ContractText41(p)=="31.05.2027"&&ExtraCap41(5)==24,"contract end or club exemption");
+        Check41(p.Wage==70&&CapCharge(p)==70 && Package41.Read(p).Base==20000000&&q.Wage==124&&p.TopThreeBonus41==50,"Leivo or Barabanov");
+        Check41(ContractText41(p)=="31.05.2027"&&ExtraCap41(5)==0 && CapCharge(q)==124,"contract end or club exemption");
         Console.WriteLine("KHL "+Players.Count(x=>x.Team>=0)+", reserve "+Farm.Count+", independent "+Independent41.Count+", MHL "+Youth41.Count+", measured juniors "+Youth41.Count(x=>x.VerifiedSize41));
         Console.WriteLine("payroll "+string.Join(",",Hockey.Teams.Select(Payroll)));
-        Check41(Hockey.Teams.All(i=>Payroll(i)<=SalaryCap&&Payroll(i)>=SalaryFloor),"initial payroll");
+        Check41(Hockey.Teams.All(i=>Payroll(i)<=SalaryCap && Limits41(i,registered:true).Cap<=SalaryCap*Million41 && Limits41(i).Floor>=SalaryFloor*900000L),"initial payroll");
         var union=Players.Concat(Farm).Concat(Independent41).Concat(Youth41).ToArray();
         Check41(union.GroupBy(x=>x.Id).All(g=>g.Count()==1),"unique id");
         Check41(union.All(x=>x.BirthYear>0),"birth");

@@ -7,7 +7,7 @@ using System.Text;
 
 namespace HockeyOffice
 {
-    // Presentation only. Never seeds the simulation, a save or a scouting assignment.
+    // Visible to the owner's staff. Never copy a position into an opposing scouting report.
     internal static class PublicPositions32
     {
         const string Digest="27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA";

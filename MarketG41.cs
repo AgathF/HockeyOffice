@@ -1,0 +1,141 @@
+using System;
+using System.Linq;
+
+namespace HockeyOffice
+{
+    internal struct EconomicFactors41
+    {
+        internal int Age, Rating, Games, Seconds, Vhl, Mhl, Power, Kill, LoggedK;
+        internal string Map;
+        internal int[] Cups;
+        internal double Acute, Practice, Special, Fit;
+        internal double Load, Form, ExpectedGain, Confidence, RoleScore, Stability;
+    }
+    internal interface IEconomicFactors41
+    {
+        EconomicFactors41 Observe(Career c, Player p, int observer, int games, int seconds);
+    }
+    internal struct Price41
+    {
+        internal double Fair, Surplus, Transfer, Club, Upside, Risk, Range;
+    }
+    public partial class Career
+    {
+        internal IEconomicFactors41 FactorsG41=new SportingFactors419();
+        internal EconomicFactors41 Observe41(Player p,int observer)
+        {
+            ReadNewMarketResults();
+            Production41 r,po;
+            regular41.TryGetValue(p.Id,out r); playoffs41.TryGetValue(p.Id,out po);
+            var f=FactorsG41.Observe(this,p,observer,(r?.Games??0)+(po?.Games??0),(r?.Ice??0)+(po?.Ice??0));
+            // Official sheets only. Neither friendlies nor the practice ledger are extra shifts.
+            f.Power=(r?.Power??0)+(po?.Power??0); f.Kill=(r?.Short??0)+(po?.Short??0);
+            f.Special=Math.Min(1,(f.Power+f.Kill)/3600.0);
+            return f;
+        }
+        static double ProfileResidual419(EconomicFactors41 f)
+        {
+            return Measurements.Bound(.007*(f.RoleScore-f.Rating),-.045,.045)+.045*(f.Stability-.5);
+        }
+        double ProfileEffect41(Player p,EconomicFactors41 f)
+        {
+            double injury=Math.Min(.115, Injuries.Where(x=>x.PlayerId==p.Id && x.Day>=Day-480)
+                .Sum(x=>Math.Max(0,Math.Min(Day,x.ReturnDay)-x.Day))*.0014);
+            double demand=Math.Min(.085,AgentOffers.Count(o=>o.PlayerId==p.Id)*.017);
+            return demand-injury;
+        }
+
+        // Valuation sees the same bands as scouting. Registration and settlement always use the ledger.
+        internal double ExpectedCost419(Player p,int observer,int year)
+        {
+            double due=year==FinanceYear41 ? Package41.Read(p,payer:observer).Club/1e6 : WageAt41(p,year);
+            if(due<=0 || p.Team==observer || (p.TermsG41!=null && p.TermsG41.Evidence!="model"))return due;
+            int width=observer==Club ? Math.Max(4,Best(p)?.Span??20) : 20;
+            return Low((int)Math.Ceiling(due),width)+(width-1)*.5;
+        }
+
+        // Guaranteed money, present contribution and control of future seasons are separate.
+        // PriceG41 does not include roster scarcity. That belongs to a concrete transaction.
+        internal Price41 PriceG41(Player p,int buyer,bool binding=false)
+        {
+            var market=MarketFactors41(p);
+            var f=Observe41(p,buyer);
+            double fair=market.Value*(1+ProfileResidual419(f)-market.Skills);
+            int y=FinanceYear41;
+            int left=p.Team<0 || p.JuniorRights || p.Relief ? 0 : Math.Max(0,p.ContractEnd41+p.NextTerm41-y);
+            double surplus=0, remaining=Remaining419();
+            for(int i=0;i<left;i++)
+            {
+                double development=Math.Min(.30,.021*f.ExpectedGain*i);
+                double decline=Math.Min(.55,.032*Math.Max(0,f.Age+i-(p.Position=="Вратарь"?32:30))*i);
+                // Before consent the registrar checks the exact obligation being transferred.
+                // No salary is added back into the observer snapshot or the public forecast.
+                double cost=binding ? (i==0 ? Package41.Read(p,payer:buyer).Club/1e6 : WageAt41(p,y+i)) : ExpectedCost419(p,buyer,y+i);
+                double projected=fair*(1+development-decline)*KhlRules41.Ceiling(y+i)/KhlRules41.Ceiling(y);
+                surplus+=(projected-cost)*(i==0 ? remaining : 1)*Math.Pow(.86,i);
+            }
+            var plan=Plan419(buyer);
+            double horizon=left==0 ? 0 : Math.Min(1,remaining+.62*(left-1));
+            double growth=f.ExpectedGain*(1.15+.34*Math.Min(4,left))*horizon;
+            double risk=Math.Min(.30,Math.Max(0,p.ReturnDay-Day)/220.0)+Math.Max(0,f.Age-32)*.016;
+            int kind=p.Position=="Вратарь"?0:p.Position=="Защитник"?1:2;
+            // A productive junior can replace an established player even on a low first salary.
+            double equivalent=WageCurve41.Estimate(f.Rating,26,kind)*KhlRules41.Ceiling(y)/950.0;
+            double contribution=fair+Measurements.Bound((26-f.Age)/6.0,0,1)*.52*Math.Max(0,equivalent-fair);
+            double play=(.63+.06*Math.Min(3,left)-risk)*contribution*horizon;
+            double value=play+.47*surplus+growth;
+            double fit=Measurements.Bound((f.Fit-f.Rating)*.47,-5,5)*horizon;
+            double uncertainty=(1-f.Confidence)*.28+.07+Math.Max(0,82-FinanceSkill(buyer))*.002;
+            double noise=Measurements.Bound(ScoutDeviation(p,buyer)*.015,-uncertainty,uncertainty);
+            double strategy=plan.Youth*growth*.38 + plan.Win*play*.12 + plan.Budget*surplus*.12;
+            return new Price41 {Fair=fair, Surplus=surplus, Transfer=value, Range=uncertainty, Risk=risk,
+                Upside=growth, Club=value+fit+strategy+play*noise};
+        }
+
+        internal int ReplacementG41(Player lost,Player incoming)
+        {
+            return (int)Math.Ceiling(Math.Max(0,Depth419(lost.Team,lost,incoming).Cost-1e-6));
+        }
+        internal int SwapNeed41(Player lost,Player incoming)
+        {
+            return (int)Math.Ceiling(Assess419(lost.Team,lost,incoming).Required);
+        }
+        internal int Demand41(Player p,int buyer,int years,int role,bool renewal)
+        {
+            var f=Observe41(p,buyer);
+            double fair=MarketWage(p);
+            // Pay for years of control, not a scout’s confidential ceiling.
+            double projection=Measurements.Bound((25-f.Age)/6.0,0,1)*Math.Min(.26,.035*(years-1)+.08*f.Practice);
+            fair*=1+projection;
+            int rank=Players.Count(x=>x.Team==buyer && x!=p && x.Position==p.Position && x.Overall>=p.Overall);
+            double chance=Measurements.Bound((12-ProfileFor(buyer).Target)/12.0,-.6,1);
+            double blocked=Measurements.Bound((rank+1.0)/RoleSlots(p.Position)-.5,-.4,1);
+            int goal=Priority(p);
+            double term=(years-2)*(f.Age<25 ? .04 : f.Age>=31 ? -.032 : -.01);
+            double roleFit=(p.Overall>=83 ? 2 : p.Overall>=75 ? 1 : 0)-role;
+            double trust=renewal ? Measurements.Bound(.0018*(50-p.TrustOwner)+.0012*(50-p.TrustCoach)+.0008*(50-p.Morale),-.105,.17) : 0;
+            double career=blocked*(goal==1 ? .14 : .052)-chance*(goal==2 || f.Age>=32 ? .075 : .018);
+            double rate=1+term+roleFit*.035+career+trust+(goal==0 ? .044 : 0);
+            if(p.Team>=0)fair=Math.Max(fair,p.Wage*(renewal ? (f.Age>=34 ? .72 : .89) : 1));
+            if(!renewal && p.Team>=0)rate+=.075;
+            return Math.Max(1,(int)Math.Ceiling(fair*rate));
+        }
+        internal int MinimumOffer41(Player p,int buyer,int years,int role)
+        {
+            double fraction=Measurements.Bound(.82+(p.Overall-72)*.007+
+                .018*AgentOffers.Count(o=>o.PlayerId==p.Id && o.Club!=buyer),.80,.985);
+            int yearsLeft=Math.Max(1,p.ContractEnd41-FinanceYear41);
+            double retained=p.Team<0 ? 0 : Enumerable.Range(0,yearsLeft).Sum(i=>(double)WageAt41(p,FinanceYear41+i));
+            int protectedWage=p.Team<0 ? 1 : Math.Max(p.Wage,(int)Math.Ceiling(retained/years));
+            return Math.Max(protectedWage,
+                (int)Math.Ceiling(Math.Max(MarketWage(p)*fraction,Demand41(p,buyer,years,role,false)*.87)));
+        }
+        internal string ScoutMoney41(Player p,int span)
+        {
+            int width=Math.Max(6,span);
+            string start=p.Team<0 ? "Свободный агент · без оклада" : "Гарантия "+VisibleWage41(p)+" млн ₽ до "+ContractText41(p)+" · "+PayEvidence41(p);
+            return start+"\r\nРынок "+MoneyRange(MarketWage(p),width)+" · запрос на 2 года "+MoneyRange(Demand41(p,Club,2,1,p.Team==Club),width)
+                +(p.Team<0 ? "" : "\r\nПереход ≈ "+MoneyRange(ClubFee(p),width+4));
+        }
+    }
+}

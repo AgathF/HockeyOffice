@@ -70,10 +70,10 @@ function New-HockeyPackage {
     $product = (Get-Item (Join-Path $dir 'HockeyOffice.exe')).VersionInfo.ProductVersion
     if ($product -cne $version) { throw "ProductVersion must match VERSION" }
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes("$dir\HockeyOffice.exe"))
-    foreach ($resource in 'PublicPositions32.csv','OpeningSides32.dat') {
+    foreach ($resource in 'PublicPositions32.csv','OpeningSides32.dat','RatesG41.csv') {
         $stream = $assembly.GetManifestResourceStream($resource)
         if (!$stream) { throw "Missing embedded $resource" }
-        $inputFile = if ($resource -eq 'PublicPositions32.csv') { $resource } else { $sides }
+        $inputFile = if ($resource -eq 'OpeningSides32.dat') { $sides } else { $resource }
         try {
             if ((Get-FileHash -InputStream $stream).Hash -ne (Get-FileHash $inputFile).Hash) { throw "Embedded digest $resource" }
         } finally { $stream.Dispose() }

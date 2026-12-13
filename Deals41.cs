@@ -11,7 +11,6 @@ namespace HockeyOffice {
     static class MoneyData41 {
         internal static readonly Dictionary<string,int> Age=LeagueData.ReadRows("Age41.csv").ToDictionary(r=>r[0],r=>int.Parse(r[1]));
         internal static readonly Dictionary<string,string[]> End=LeagueData.ReadRows("Contracts41.csv").ToDictionary(r=>r[0]);
-        internal static readonly Dictionary<string,string[]> Pay=LeagueData.ReadRows("SalaryYears41.csv").ToDictionary(r=>r[0]+":"+r[1]);
     }
     void FixAge41(Player p){
         int age;
@@ -21,33 +20,10 @@ namespace HockeyOffice {
         return Players.Concat(Farm).Where(x=>x.Team==t&&!x.Retired&&!x.JuniorRights&&!x.Relief);
     }
     internal int ExtraCap41(int t,Player add=null,Player drop=null){
-        int commercial=0;
-        foreach(var p in Players) if(p.Team==t&&p!=drop&&!p.Signed&&!p.Relief&&!p.JuniorRights)commercial+=p.OpeningCommercial;
-        foreach(var p in Farm)if(p.Team==t&&p!=drop&&!p.Signed&&!p.JuniorRights)commercial+=p.OpeningCommercial;
-        if(add!=null&&!add.Signed)commercial+=add.OpeningCommercial;
-        return Math.Max(0,commercial-50);
+        return (int)(Math.Max(0,Limits41(t,add,drop).EligibleAd-50000000)/Million41);
     }
     int TradeCharge41(int t,Player add,Player drop=null){
-        return CapCharge(add)-(drop==null?0:CapCharge(drop))+ExtraCap41(t,add,drop)-ExtraCap41(t);
-    }
-    void BalanceOpening41(bool old) {
-        foreach(int team in Hockey.Teams) {
-            var a=ContractsOf41(team).ToArray();
-            int raw=a.Sum(p=>CapCharge(p))+ExtraCap41(team)+SigningCharge(team);
-            int excess=raw-SalaryCap;
-            if(excess>0){
-                var modeled=a.Where(p=>!p.Signed&&!LeagueAssessment.Pay.ContainsKey(p.Id)&&p.Wage>1&&CapCharge(p)>0).OrderByDescending(p=>p.Wage).ToArray();
-                int remaining=modeled.Sum(p=>p.Wage-1);
-                foreach(var p in modeled){
-                    if(excess<=0)break;
-                    int room=p.Wage-1;
-                    int cut=Math.Min(room,(int)Math.Ceiling(excess*(double)room/Math.Max(1,remaining)));
-                    p.Wage-=cut;p.StartingMarketWage=p.Wage;
-                    excess-=cut;remaining-=room;raw-=cut;
-                }
-            }
-            OtherPayroll[team]=Math.Max(old?0:Math.Max(0,SalaryFloor-raw),Math.Min(OtherPayroll[team],Math.Max(0,SalaryCap-raw)));
-        }
+        return (int)Math.Ceiling(Limits41(t,add,drop).Cap/1e6)-Payroll(t);
     }
     internal void Migrate41(bool fresh=false){
         if(Revision41>=41)return;
@@ -65,9 +41,7 @@ namespace HockeyOffice {
                 p.OpeningCommercial=0;p.OpeningExempt=false;
             }else if(SeasonYear==2026&&MoneyData41.End.TryGetValue(p.Id,out row)){
                 p.ContractEnd41=int.Parse(row[1]);p.EstimatedEnd41=row[2].Contains("/money/");
-                if(!fresh&&p.ClubEntryDay<=0) {
-                    LeagueAssessment.OpeningPay(p);p.StartingMarketWage=p.Wage;
-                }
+                // Existing slots already contain their package. Never replay a public rate.
                 if(p.Id=="sim100024")p.TopThreeBonus41=50;
             }else{
                 p.ContractEnd41=SeasonYear+1+(Health.Risk(p.Id+"term")%((p.AgeIn(SeasonYear)>=33)?2:3));
@@ -87,7 +61,7 @@ namespace HockeyOffice {
                 Farm.Add(r);
             }
         }
-        if(SeasonYear==2026)BalanceOpening41(!fresh);
+        if(fresh && SeasonYear==2026)OpeningEconomy41();
         SeedAcademies41();
         if(Date.Month==6||Date.Month==7)ReviewDeals41();
     }
@@ -99,47 +73,33 @@ namespace HockeyOffice {
         if(end<=0)end=Math.Max(SeasonYear,p.ContractStartSeason)+Math.Max(1,p.Years);
         return (p.EstimatedEnd41||p.ContractEnd41==0?"≈":"")+"31.05."+end;
     }
-    internal string DealText41(Player p) {
-        if(p.JuniorRights||p.Relief)return "Права клуба · условия основной команды при вызове.";
-        string pay=p.OpeningCommercial>0&&!p.Signed?(p.Wage-p.OpeningCommercial)+" оклад + "+p.OpeningCommercial+" реклама = "+p.Wage:p.Wage.ToString();
-        string text="Доход за сезон · "+pay+" млн ₽"+(p.Signed?" · "+p.Role:LeagueAssessment.Pay.ContainsKey(p.Id)?" · оценка прессы":" · игровая оценка");
-        if(p.TopThreeBonus41>0)text+="\r\nЕщё "+p.TopThreeBonus41+" млн ₽ за топ-3 бомбардиров регулярки"+(p.PaidBonus41>0?" · выплачено":"");
-        if(!p.Signed&&p.OpeningCommercial>0)text+="\r\nПод потолком до учёта лимита клуба · "+CapCharge(p)+" млн ₽. Реклама сверх 50 млн ₽ на клуб учитывается в ведомости.";
-        if(p.EstimatedEnd41)text+="\r\n≈ Срок оценён по годам выплат или игровой модели.";
-        if(p.NextWage41>0)text+="\r\nПродлён с 01.06."+p.ContractEnd41+" по 31.05."+(p.ContractEnd41+p.NextTerm41)+" · "+p.NextWage41+" млн ₽ · "+Hockey.Roles[p.NextRole41];
-        return text;
-    }
+    internal string DealText41(Player p) { return PackageText41(p); }
     void StartContract41(Player p) {
         p.ContractEnd41=p.ContractStartSeason+Math.Max(1,p.Years);
         p.EstimatedEnd41=false;
         p.TopThreeBonus41=p.NextWage41=p.NextTerm41=p.NextRole41=p.OpeningCommercial=p.Cooldown41=0;
-        p.OpeningExempt=false;
+        p.OpeningExempt=false; p.PaidBonus41=0; p.TermsG41=new PayTerms41();
+        p.TwoWay=NewTwoWay41(p,p.Wage);
     }
     internal int RenewalAsk41(Player p,int years,int role) {
-        double conflict=Measurements.Bound(.002*(50-p.TrustOwner)+.0015*(50-p.TrustCoach)+.001*(50-p.Morale),-.07,.19);
-        double term=p.AgeIn(SeasonYear)<25?.037*(years-1):p.AgeIn(SeasonYear)>31?-.026*(years-1):0;
-        int expected=p.Overall>=83?2:p.Overall>=75?1:0;
-        double rate=(1+conflict+term+.046*Math.Max(-1,expected-role));
-        return Math.Max(2,(int)Math.Ceiling(Math.Max(MarketWage(p),p.Wage*(p.AgeIn(SeasonYear)>=34?.72:.90))*rate));
+        return Demand41(p,p.Team,years,role,true);
     }
     static int WageYear41(Player p,int end,out int ad){
         ad=0;
         if(p.ContractEnd41<end)return end<=p.ContractEnd41+p.NextTerm41?p.NextWage41:0;
-        string[] data;
-        if(!p.Signed&&MoneyData41.Pay.TryGetValue(p.Id+":"+end,out data)){
-            ad=string.IsNullOrEmpty(data[3])?0:(int)Math.Round(LeagueData.Number(data[3]));
-            return Math.Max(1,(int)Math.Round(LeagueData.Number(data[2])))+ad;
+        var data=RatesG41.Rate(p,end);
+        if(!p.Signed && p.TermsG41!=null && p.TermsG41.Evidence!="model" && data!=null){
+            ad=RatesG41.Millions(data,4);
+            return RatesG41.Millions(data,3);
         }
-        ad=p.Signed?0:p.OpeningCommercial;return p.Wage;
+        ad=p.OpeningCommercial;
+        return p.Wage;
     }
     internal int FutureRoom41(Player p,int years){
         int min=1000;
-        for(int yr=p.ContractEnd41+1;yr<=p.ContractEnd41+years;yr++){
-            int total=OtherPayroll[p.Team],ad=0;
-            foreach(var q in ContractsOf41(p.Team).Where(q=>q!=p)){
-                int part;total+=WageYear41(q,yr,out part);ad+=part;
-            }
-            min=Math.Min(min,1000-total+Math.Min(50,ad));
+        for(int yr=p.ContractEnd41;yr<p.ContractEnd41+years;yr++){
+            if(p.AgeIn(yr)<=20) continue;
+            min=Math.Min(min,KhlRules41.Ceiling(yr)-(int)Math.Ceiling(FutureCap41(p.Team,yr,drop:p)/1e6));
         }
         return min;
     }
@@ -155,15 +115,19 @@ namespace HockeyOffice {
                 return "Агент счёл сумму слишком низкой. Доверие снизилось. Вернуться можно "+DateOf(p.Cooldown41)+".";}
             return "Встречное требование · "+ask+" млн ₽ за сезон. Можно изменить срок или роль.";
         }
+        var decision=Begin41("продление",p,p.Team);
         p.NextWage41=wage;p.NextTerm41=years;p.NextRole41=role;
+        Finish41(decision,p);
         string result=p.Name+" · продление до 31.05."+(p.ContractEnd41+years)+", "+wage+" млн ₽/сезон. Вступит в силу 01.06."+p.ContractEnd41+".";
         Receive("Службы клуба","Продление контракта",result,Day);Log(result);return result;
     }
     void TopBonus41(){
         if(ReviewedBonus41==SeasonYear||Day<Schedule(SeasonYear).Last().Day)return;
         ReviewedBonus41=SeasonYear;
+        SettleExtras41(false);
         ReadNewMarketResults();
-        var top=regular41.OrderByDescending(x=>x.Value.Points).ThenByDescending(x=>x.Value.Goals).ThenBy(x=>x.Value.Games).ThenBy(x=>x.Key,StringComparer.Ordinal).Take(3);
+        MarketAwards41();
+        var top=regular41.Where(x=>x.Value.Points>0).OrderByDescending(x=>x.Value.Points).ThenByDescending(x=>x.Value.Goals).ThenBy(x=>x.Value.Games).ThenBy(x=>x.Key,StringComparer.Ordinal).Take(3);
         foreach(var r in top){
             var p=FindPro(r.Key);
             if(p==null||p.Team<0||p.TopThreeBonus41<=0||p.PaidBonus41>0)continue;
@@ -184,7 +148,7 @@ namespace HockeyOffice {
         foreach(int team in Hockey.Teams){
             WagePlan41(team);
             var roster=ContractsOf41(team).ToArray();
-            int available=AiLimit41(team)-OtherPayroll[team]-SigningCharge(team),ads=0;
+            int available=AiLimit41(team)-OtherPayroll[team]-SigningCharge(team);
             foreach(var q in roster.Where(q=>q.ContractEnd41>SeasonYear+1||q.NextWage41>0)){
                 if(q.ContractEnd41<=SeasonYear+1){
                     q.Wage=q.NextWage41;q.Years=q.NextTerm41;q.Role=Hockey.Roles[q.NextRole41];
@@ -193,30 +157,40 @@ namespace HockeyOffice {
                 }else {
                     int ad;q.Wage=WageYear41(q,SeasonYear+2,out ad);
                     q.OpeningCommercial=ad;q.OpeningExempt=false;q.Years=q.ContractEnd41-SeasonYear-1;
+                    var row=RatesG41.Rate(q,SeasonYear+2);
+                    if(!q.Signed && row!=null && q.TermsG41!=null && q.TermsG41.Evidence!="model") q.TermsG41=RatesG41.Terms(row);
+                    q.PaidBonus41=0;q.TopThreeBonus41=0;
                 }
-                available-=q.Wage;ads+=q.OpeningCommercial;
+                available-=(int)Math.Ceiling(Charge41(q,FinanceYear41,q.InSystem,true)/1e6);
             }
-            available+=Math.Min(50,ads);
-            foreach(var q in roster.Where(q=>q.ContractEnd41<=SeasonYear+1).OrderByDescending(q=>q.Overall+.09*(q.Ceiling-q.Overall))){
+
+            var plan=Plan419(team);
+            foreach(var q in roster.Where(q=>q.ContractEnd41<=SeasonYear+1).OrderByDescending(q=>Rank419(q,team)+
+                .16*ReplacementG41(q,null)).ThenBy(q=>q.Id,StringComparer.Ordinal)){
                 int need=q.Position=="Вратарь"?3:q.Position=="Защитник"?8:14;
                 int kept=roster.Count(x=>x.Position==q.Position&&x.Team==team&&x.ContractEnd41>SeasonYear+1&&!x.InSystem);
                 int role=q.Overall>=83?2:q.Overall>=75?1:0;
-                int term=(Managed(team)||q.AgeIn(SeasonYear)>=33)?1:2;
+                int term=(Managed(team)||q.AgeIn(FinanceYear41)>=33)?1:
+                    plan.Youth>.44 && q.AgeIn(FinanceYear41)<=23 && Observe41(q,team).ExpectedGain>1.5?3:2;
                 int cost=RenewalAsk41(q,term,role);
-                bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Ceiling>=82&&kept<need+2);
-                if(keep && cost+ReservePayroll41(roster,team,q)<=available && cost<=FutureRoom41(q,term) && q.Morale>=15 && q.Cooldown41<=Day){
+                bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Overall+Observe41(q,team).ExpectedGain>=81&&kept<need+2);
+                int charge=q.AgeIn(FinanceYear41)<=20?0:cost;
+                if(keep && charge+ReservePayroll41(roster,team,q)<=available && cost<=FutureRoom41(q,term) && q.Morale>=15 && q.Cooldown41<=Day){
+                    var renewal=Begin41("продление",q,team,automatic:true);
                     q.Wage=cost;q.Years=term;q.Role=Hockey.Roles[role];q.Signed=true;
                     q.ContractStartSeason=SeasonYear+1;q.ReviewFrom=August(SeasonYear+1);q.RoleReview=null;
-                    StartContract41(q);available-=cost;
+                    StartContract41(q);Finish41(renewal,q);available-=charge;
                     if(team==Club)Log("Штаб продлил договор · "+q.Name+" · "+cost+" млн ₽.");
                     continue;
                 }
+                var expiration=Begin41("истечение",q,-1,automatic:true);
                 EndPlayerCommitments(q);
                 if(Farm.Remove(q)){Players.Add(q);q.AffiliateId=0;}
                 q.Team=-1;q.Signed=q.OpeningExempt=false;
                 q.Years=q.ContractEnd41=q.TopThreeBonus41=q.OpeningCommercial=q.WaiverUntil=q.ShortUntil=0;
                 q.Claims.Clear();q.ReviewFrom=q.ClubEntryDay=-1;q.Role=null;q.AppearanceDays.Clear();
                 q.Wage=MarketWage(q);
+                Finish41(expiration,q);q.TermsG41=null;
                 ContinueGenerated(q,team);
                 if(team==Club||q.Overall>=84)Log(q.Name+" · контракт истёк. "+(q.Team<0?"Игрок покинул клуб.":"Вернулся в резерв."));
             }

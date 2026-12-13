@@ -1,0 +1,54 @@
+OK 1 Leivo 20 + 50 = 70, UI and AI
+OK 2 64 dated amounts
+OK 3 inclusive sum, no second ad
+OK 4 age and alternate VHL rate
+OK 5 payer is independent of cap
+OK 6 qualified marketing only
+OK 7 sponsor and exemption stay with old club
+OK 8 one shared marketing limit
+Opening (registered): 0=893 1=617 2=826 3=855 4=877 5=814 6=654 7=644 8=695 9=813 10=824 11=590 12=830 13=599 14=780 15=753 16=607 17=802 18=783 19=779 20=847 21=657
+OK 9 initial registration
+OK 10 registration -1/0/+1
+OK 11 January 24/25/26
+OK 12 June rollover
+OK 13 exchange deadline
+OK 14 signed U20, two-way before registration
+OK 15 VHL replaces, never stacks
+OK 16 guaranteed supplements vs conditional maxima
+OK 17 private wage band
+OK 18 no second payroll or forced raise
+Projected transfers 102,858551138021 / -159,239556679158
+OK 19 prospect surplus / veteran liability
+OK 20 defensive work and saves without points or wins
+OK 21 short form isolated
+OK 22 growth reprices next contract only
+OK 23 renewal counter
+OK 24 one future renewal Адам Лишка · продление до 31.05.2029, 59 млн ₽/сезон. Вступит в силу 01.06.2027.
+OK 25 lowball rejected
+OK 26 two-day competition
+OK 27 two eligible bidders, shared deadline
+OK 28 decision postponed
+OK 29 FA signed once, fee paid
+OK 30 forecast matches actual payroll
+OK 31 no immediate resale
+OK 32 eligible trade
+OK 33 one exchange Обмен согласован.
+OK 34 both caps, cash and prior accrual
+OK 35 bilateral settlement and actor
+Exchange RUB 23000000 | cash 177000000 -> 154000000 | cap 695000000 -> 688394736 | seller 850000000 -> 857325657
+OK 36 money matches journal
+OK 37 save and load
+OK 38 no second signing bonus after load
+OK 39 floor prevents release
+OK 40 registration including retained salary
+OK 41 severance and accrued obligation
+OK 42 cap diagnostic
+OK 43 registration rejected at cap
+OK 44 personal and team awards paid once each
+OK 45 Leivo 70 + 50 once
+OK 46 top-3 persisted
+OK 47 fourth receives nothing
+OK 48 June renewal once
+OK 49 no carryover of included ad
+OK 50 Windows budget view
+PASS G4.1 50

@@ -1,4 +1,4 @@
-# HockeyOffice 0.41.8 · сборка и проверка G3
+# HockeyOffice 0.41.9 · сборка и проверка G4
 
 Windows x64, PowerShell 7, .NET Framework 4.8, Roslyn, C# 7.3. Используйте core.autocrlf=false. [Результаты](docs/GOAL-STATUS.md).
 
@@ -11,7 +11,26 @@ Windows x64, PowerShell 7, .NET Framework 4.8, Roslyn, C# 7.3. Использу�
 
 Для восстановления P1 используйте инструкцию ниже для 0.41.6. Если нет второго файла, VerifyOpeningV2 получает его из проверенного локального пакета в ходе подготовки. [Описание исследования](docs/OpeningV2/README.md) относится к исходному эксперименту. Без обоих входов стандартный выпуск с -Package запрещён. Разработка через -Study и пробные EXE допускают отсутствие таблиц. Перечень игровых CSV общий для Roslyn и проекта SDK. Справочники встраиваются в EXE, отдельно в Windows ZIP их нет.
 
-## Короткая приёмка 0.41.8
+## Проверки 0.41.9
+
+Сборка сверяет хеши трёх ресурсов в EXE, включая RatesG41.csv. Для локальной приёмки достаточно команд ниже. Общий прогон с -Test включает отдельные сетевые сценарии и в эту проверку не входит.
+
+~~~powershell
+$env:TEMP=$env:TMP=$env:HOCKEY_HOME=[IO.Directory]::CreateDirectory("$PWD\artifacts\run-"+[guid]::NewGuid().ToString("N")).FullName
+$env:HOCKEY_OPENING31=$null
+.\build.ps1 -Package
+.\build.ps1 -Study HockeyOffice.CheckEconomy41
+.\artifacts\tests\Study.exe $env:TEMP
+.\build.ps1 -Study HockeyOffice.Integration419
+.\artifacts\tests\Study.exe "$env:TEMP\main"
+.\artifacts\tests\Study.exe "$env:TEMP\window" window
+.\build.ps1 -Study HockeyOffice.Compare419
+.\artifacts\tests\Study.exe check
+~~~
+
+Для переноса тестового слота скомпилируйте tools/Smoke419.cs отдельным csc.exe из Roslyn с параметрами /r:System.Windows.Forms.dll /r:System.Drawing.dll /out:Smoke419.exe. В той же изолированной среде запустите Smoke419.exe два раза. Первым аргументом задайте путь к HockeyOffice.exe из 0.41.8, затем из распакованной 0.41.9. Второй аргумент один и тот же, например "$env:TEMP\slot418.xml". Укажите новый файл. Отдельная папка создаётся автоматически. Личные слоты не нужны.
+
+## Архив проверок 0.41.8
 
 ~~~powershell
 $env:TEMP=$env:TMP=$env:HOCKEY_HOME=[IO.Directory]::CreateDirectory("$PWD\artifacts\run-"+[guid]::NewGuid().ToString("N")).FullName

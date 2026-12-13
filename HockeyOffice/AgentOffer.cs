@@ -17,5 +17,6 @@ namespace HockeyOffice
 		public int Due;
 
 		public int Signing;
+		public bool Automatic41;
 	}
 }

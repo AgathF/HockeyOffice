@@ -16,7 +16,7 @@ namespace HockeyOffice
         private sealed class PositionDepth
         {
             public int Count, Healthy;
-            public double Threshold;
+            public double Threshold, Cover;
             public bool Full;
         }
 
@@ -43,6 +43,7 @@ namespace HockeyOffice
                     position = new PositionDepth {
                         Count = roster.Length,
                         Healthy = roster.Count(x => x.ReturnDay <= Day),
+                        Cover = roster.Where(x=>x.ReturnDay<=Day).Select(x=>CallPriority419(x,buyer)).DefaultIfEmpty().Average(),
                         Full = roster.Length >= slots + 4,
                         Threshold = double.NegativeInfinity
                     };
@@ -52,12 +53,18 @@ namespace HockeyOffice
                     depth.Add(p.Position, position);
                 }
                 if (position.Full) continue;
-                int requested = RequestedWage(p, 2, 1);
+                int requested = Demand41(p,buyer,2,1,false);
                 if (requested > room) continue; // ComputerWage adds a nonnegative premium.
                 double value = RecruitmentValue(p, buyer, position.Count, requested);
+                var plan=Plan419(buyer);
+                double minutes=-Depth419(buyer,null,p).Cost;
+                value+=Math.Min(4,minutes*.19)+Math.Min(1.5,position.Cover);
+                // Compare a spare prospect with an immediate opening, including recovery time.
+                if(position.Healthy>=RoleSlots(p.Position) && minutes<.25 &&
+                    (p.AgeIn(FinanceYear41)>23 || plan.Youth<.4))continue;
                 if (value <= position.Threshold) continue;
                 int wage = ComputerWage(p, buyer, position.Healthy, payroll, requested);
-                if (wage <= room)
+                if (wage <= room && Issue41(buyer,p,null,wage,2,automated:true)==null)
                     yield return new FreeAgentDecision { Player = p, Value = value, Wage = wage };
             }
         }

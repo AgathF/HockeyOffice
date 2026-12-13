@@ -122,6 +122,7 @@ namespace HockeyOffice
 				career.ReleaseAgents040(true);
 				career.InitFarm();
 				career.Migrate41();
+				career.RestoreFinance41();
 				career.RestoreProgress();
 				foreach (Report item3 in career.Reports.Where((Report r) => r.ReadyDay > career.Day && r.StartedDay < 0))
 				{

@@ -1,0 +1,183 @@
+HockeyOffice 0.41.9 | offline | seed 42191 | 0 = SKA, 1 = Severstal, 20 = CSKA
+
+--- Integrated G3 + G4.1 before changes (Compare419) ---
+team=20 cap=847 floor=847 low=-92.2 cash=260
+ F min=1 fatigue=8.84 rhythm=70.78
+ F min=15 fatigue=25.96 rhythm=74.65
+ F min=30 fatigue=49.26 rhythm=75.39
+ G min=1 fatigue=7.65 rhythm=70.21
+ G min=60 fatigue=32.38 rhythm=74.65
+team=0 cap=893 floor=893 low=-32.6 cash=325
+ F min=1 fatigue=8.79 rhythm=70.78
+ F min=15 fatigue=25.96 rhythm=74.65
+ F min=30 fatigue=49.33 rhythm=75.39
+ G min=1 fatigue=8.05 rhythm=70.21
+ G min=60 fatigue=33.44 rhythm=74.65
+team=1 cap=617 floor=651 low=-118.18 cash=165
+ F min=1 fatigue=8.64 rhythm=70.78
+ F min=15 fatigue=25.64 rhythm=74.65
+ F min=30 fatigue=48.77 rhythm=75.39
+ G min=1 fatigue=8.08 rhythm=70.21
+ G min=60 fatigue=34.00 rhythm=74.65
+eff 79.99 / 80.01 = 1.037453 / 1.037547
+Ufa-CSKA seller=14 buyer=20 request=24 cash=5 status=Второй клуб не сможет зарегистрировать обмен или оплатить обязательства.
+Unscouted same public info, change private values: 15.86 / 21.51
+team=0 losing one of two 88 D: replacement 65 / 88 = 0 / 0
+team=1 losing one of two 88 D: replacement 65 / 88 = 0 / 0
+team=20 losing one of two 88 D: replacement 65 / 88 = 0 / 0
+
+--- Compare419 check + local recovery probe ---
+team=20 cap=847 floor=847 low=-92.2 cash=260
+ 3x15 + 8 days load=0, fatigue day 4=29.37, final fatigue=0.00, rhythm=68.60
+ 3x15 + 8 days load=1, fatigue day 4=35.49, final fatigue=2.00, rhythm=68.81
+ F min=1 fatigue=8.84 rhythm=70.78
+ F min=15 fatigue=25.96 rhythm=74.65
+ F min=30 fatigue=49.26 rhythm=75.39
+ G min=1 fatigue=7.65 rhythm=70.21
+ G min=60 fatigue=32.38 rhythm=74.65
+team=0 cap=893 floor=893 low=-32.6 cash=325
+ 3x15 + 8 days load=0, fatigue day 4=29.23, final fatigue=0.00, rhythm=68.60
+ 3x15 + 8 days load=1, fatigue day 4=35.38, final fatigue=2.00, rhythm=68.81
+ F min=1 fatigue=8.79 rhythm=70.78
+ F min=15 fatigue=25.96 rhythm=74.65
+ F min=30 fatigue=49.33 rhythm=75.39
+ G min=1 fatigue=8.05 rhythm=70.21
+ G min=60 fatigue=33.44 rhythm=74.65
+team=1 cap=617 floor=651 low=-118.18 cash=165
+ 3x15 + 8 days load=0, fatigue day 4=27.90, final fatigue=0.00, rhythm=68.60
+ 3x15 + 8 days load=1, fatigue day 4=34.13, final fatigue=2.00, rhythm=68.81
+ F min=1 fatigue=8.64 rhythm=70.78
+ F min=15 fatigue=25.64 rhythm=74.65
+ F min=30 fatigue=48.77 rhythm=75.39
+ G min=1 fatigue=8.08 rhythm=70.21
+ G min=60 fatigue=34.00 rhythm=74.65
+eff 79.99 / 80.01 = 1.037453 / 1.037547
+Ufa-CSKA seller=14 buyer=20 request=36 cash=5 status=Второй клуб · по прогнозу возможен кассовый разрыв.
+Unscouted same public info, change private values: 33.99 / 33.99
+team=0 losing one of two 88 D: replacement 65 / 88 = 37 / 0
+team=1 losing one of two 88 D: replacement 65 / 88 = 28 / 0
+team=20 losing one of two 88 D: replacement 65 / 88 = 36 / 0
+
+--- CheckEconomy41 ---
+OK 1 Leivo 20 + 50 = 70, UI and AI
+OK 2 64 dated amounts
+OK 3 inclusive sum, no second ad
+OK 4 age and alternate VHL rate
+OK 5 payer is independent of cap
+OK 6 qualified marketing only
+OK 7 sponsor and exemption stay with old club
+OK 8 one shared marketing limit
+Opening (registered): 0=893 1=617 2=826 3=855 4=877 5=814 6=654 7=644 8=695 9=813 10=824 11=590 12=830 13=599 14=780 15=753 16=607 17=802 18=783 19=779 20=847 21=657
+OK 9 initial registration
+OK 10 registration -1/0/+1
+OK 11 January 24/25/26
+OK 12 June rollover
+OK 13 exchange deadline
+OK 14 signed U20, two-way before registration
+OK 15 VHL replaces, never stacks
+OK 16 guaranteed supplements vs conditional maxima
+OK 17 private wage band
+OK 18 no second payroll or forced raise
+Projected transfers 81,0722761516442 / -154,351221335753
+OK 19 prospect surplus / veteran liability
+OK 20 defensive work and saves without points or wins
+OK 21 short form isolated
+OK 22 growth reprices next contract only
+OK 23 renewal counter
+OK 24 one future renewal Адам Лишка · продление до 31.05.2029, 58 млн ₽/сезон. Вступит в силу 01.06.2027.
+OK 25 lowball rejected
+Агент готов обсуждать контракт. Выбор 03.08.2026 · предварительно — Северсталь
+Ваше: 136 млн, 2 г., Ведущая роль • бонус 3 млн.
+OK 26 two-day competition
+OK 27 two eligible bidders, shared deadline
+OK 28 decision postponed
+OK 29 FA signed once, fee paid
+OK 30 forecast matches actual payroll
+OK 31 no immediate resale
+OK 32 eligible trade
+Касса 158 млн ₽   ·   прогноз минимума ≈-280 млн ₽
+Годовые расходы на игроков изменятся на ≈0 млн ₽
+Место под потолком сейчас ≈260   ·   после заявки ≈200 млн ₽
+На 2027/28 занято ≈500 из 1000 млн ₽
+Риск дефицита по месячному плану.
+OK 33 one exchange Обмен согласован.
+OK 34 both caps, cash and prior accrual
+OK 35 bilateral settlement and actor
+Exchange RUB 19000000 | cash 177000000 -> 158000000 | cap 695000000 -> 688394736 | seller 850000000 -> 857325657
+OK 36 money matches journal
+OK 37 save and load
+OK 38 no second signing bonus after load
+OK 39 immediate reverse refused after reload
+Forward fee 19 / reverse minimum -15 after 28 days
+OK 40 repriced reverse has no automatic profit
+OK 41 floor prevents release
+OK 42 registration including retained salary
+OK 43 severance and accrued obligation
+OK 44 cap diagnostic
+OK 45 registration rejected at cap
+OK 46 personal and team awards paid once each
+OK 47 Leivo 70 + 50 once
+OK 48 top-3 persisted
+OK 49 fourth receives nothing
+OK 50 June renewal once
+OK 51 no carryover of included ad
+OK 52 Windows budget view
+PASS G4.1 52
+
+--- Integration419 ---
+OK 1 friendly counts once for development and never as an official game
+OK 2 no second exposure, development or load
+OK 3 no second payroll
+OK 4 11 days with training and AI market dates
+OK 5 cash and distinct decisions after advances
+days=11 decisions=5 bids=0 AI=5 completed AI swaps=0
+OK 6 reload keeps wages, training and event IDs
+OK 7 one player line per team, accrued to rouble
+OK 8 one official match with G3 units
+OK 9 official KHL seconds and PP/PK exactly once
+OK 10 missing legacy practice is neutral
+OK 11 VHL / MHL experience with no additional KHL minutes
+OK 12 reload of official sheets does not double stats or transfers
+OK 13 same hidden wage range, actual ledger still exact
+OK 14 approval checks the real contract before commitment
+OK 15 Ufa keeps prospect, no public rejected offer
+Ufa-CSKA 35 / 29 | Второй клуб · по прогнозу возможен кассовый разрыв.
+OK 16 temporary form cannot reduce rights price
+growth 17 -> 34, renewal 27 -> 35, guarantee 29
+OK 17 growth changes market and renewal only
+OK 18 performance and achievement affect new terms
+OK 19 more years of favourable control
+OK 20 long overpriced veteran contract is a liability
+same OVR 90 wing / centre 22 / 1
+OK 21 role-specific replacement among forwards
+OK 22 observer isolation, no private arrays in projected snapshot
+OK 23 three bench players cannot replace a star by summing their ratings
+OK 24 reject duplicate in group quote
+OK 25 a multi-role player takes one slot
+OK 26 buyer protects reservation and cash
+OK 27 two-sided decision limits
+OK 28 negotiations cannot undercut reservation
+OK 29 club goals differ
+AI cross-role, bilateral change 41.79 / 22.51 | eligible
+OK 30 both clubs gain by filling different holes
+OK 31 AI accepts mutually beneficial exchange once
+OK 32 no instant AI loop
+PASS 0.41.9 checks 32
+
+--- Integration419 window ---
+OK 1 swap forecast 100
+OK 2 swap forecast 125
+OK 3 renew forecast 100
+OK 4 renew forecast 125
+OK 5 counter forecast 100
+OK 6 counter forecast 125
+OK 7 windows do not execute transactions
+PASS 0.41.9 checks 7
+
+--- 0.41.8 synthetic slot ---
+PASS 0.41.8 synthetic first period and reference 857EBD87BA822D4A5AEE39C4FCA49B7EA5D5A4217EDCB9B6EA1B6B7EBF17D97C
+
+--- Smoke419 on unpacked Windows ZIP ---
+PASS 0.41.9 Windows entry, office, roster, game with 8 units, frames and reload
+PASS identical replay 857EBD87BA822D4A5AEE39C4FCA49B7EA5D5A4217EDCB9B6EA1B6B7EBF17D97C
+PASS old slot P2-P3 and write/read separate copy

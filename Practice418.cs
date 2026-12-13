@@ -15,7 +15,8 @@ namespace HockeyOffice
     internal sealed class SportingSnapshot418
     {
         internal int Overall, Age, SecondsK, SecondsV, SecondsM, Power, Kill, Games;
-        internal double Rhythm, Fatigue;
+        internal double Rhythm, Fatigue, Acute;
+        internal string Positions;
         internal string VisiblePotential;
         internal int[] Cups, Base;
         internal Dictionary<string,int> Permanent;
@@ -24,18 +25,27 @@ namespace HockeyOffice
 
     public partial class Career
     {
-        internal SportingSnapshot418 Sporting418(Player p)
+        internal SportingSnapshot418 Sporting418(Player p) { return Sporting418(p,null); }
+
+        // The economic projection drops the simulation-only arrays at the source.
+        internal SportingSnapshot418 Sporting418(Player p,int? observer)
         {
             var log=p.Progress33?.Year==SeasonYear?p.Progress33:null;
             var v=p.Profile31;
-            return new SportingSnapshot418 {
+            var result=new SportingSnapshot418 {
                 Overall=p.Overall, Age=p.AgeIn(SeasonYear), Rhythm=p.Rhythm, Fatigue=p.Fatigue,
                 SecondsK=log?.SecondsK??0, SecondsV=log?.SecondsV??0, SecondsM=log?.SecondsM??0,
                 Power=log?.Power418??0, Kill=log?.Kill418??0, Games=log?.Appearances??0,
-                VisiblePotential=Potential(p), Cups=CupYears(p).ToArray(), Base=(int[])p.Attributes.Clone(),
-                Permanent=v?.Keys.ToDictionary(d=>d.Key,d=>(int)v.Points[d.Index])??new Dictionary<string,int>(),
-                Observed=View31(p).Skills.ToDictionary(x=>x.Key,x=>x.Value)
+                Acute=log?.Acute??0, Cups=CupYears(p)
             };
+            if(observer.HasValue) Project419(result,p,observer.Value);
+            else {
+                result.VisiblePotential=Potential(p);
+                result.Base=(int[])p.Attributes.Clone();
+                result.Permanent=v?.Keys.ToDictionary(d=>d.Key,d=>(int)v.Points[d.Index])??new Dictionary<string,int>();
+                result.Observed=View31(p).Skills.ToDictionary(x=>x.Key,x=>x.Value);
+            }
+            return result;
         }
 
         internal static readonly string[] Loads418={"По плану команды","Восстановление","Лёгкая","Обычная","Интенсивная"};

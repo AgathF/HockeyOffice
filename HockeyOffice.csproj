@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.41.8</Version>
+    <Version>0.41.9</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>
@@ -36,12 +36,12 @@
     <Compile Include="*.cs;HockeyOffice/*.cs"/>
     <Compile Include="tests/*.cs" Condition="'$(Study)' != ''"/>
     <!-- Only the shipping tables may enter the executable or game directory. -->
-    <GameData Include="Age41.csv;AgentPool.csv;ArchivePlayers.csv;ArenaMap.csv;Arenas.csv;BaseProfiles.csv;Calendar.csv;ClubOffices.csv;ClubProfiles.csv;CoachEvidence.csv;Contracts41.csv;CupWinners.csv;ForeignPlayers.csv;GoalieHistory.csv;HockeyBenchmarks.csv;Honours.csv;LeagueClubs.csv;LeaguePay.csv;LeaguePlayers.csv;LeagueScores_2026-12-06.csv;LeagueSkillInputs.csv;MarketLines.csv;MarketValidation.csv;MatchSheets.csv;Matches_2026-27.csv;OutsideCoaches.csv;Partners.csv;PlayerContext.csv;PlayerEvidence.csv;PlayerHistory.csv;PlayerMeasurements.csv;PlayerRates.csv;PortraitSources.csv;PreviousRegular.csv;SalaryYears41.csv;ScoringLeaders.csv;SeasonReview.csv;TeamCalibration.csv;VhlAudit.csv;VhlCalendar.csv;VhlClubs.csv;VhlReserve.csv;YouthCalendar.csv;YouthClubs.csv;YouthFull.csv"/>
+    <GameData Include="Age41.csv;AgentPool.csv;ArchivePlayers.csv;ArenaMap.csv;Arenas.csv;BaseProfiles.csv;Calendar.csv;ClubOffices.csv;ClubProfiles.csv;CoachEvidence.csv;Contracts41.csv;RatesG41.csv;CupWinners.csv;ForeignPlayers.csv;GoalieHistory.csv;HockeyBenchmarks.csv;Honours.csv;LeagueClubs.csv;LeaguePay.csv;LeaguePlayers.csv;LeagueScores_2026-12-06.csv;LeagueSkillInputs.csv;MarketLines.csv;MarketValidation.csv;MatchSheets.csv;Matches_2026-27.csv;OutsideCoaches.csv;Partners.csv;PlayerContext.csv;PlayerEvidence.csv;PlayerHistory.csv;PlayerMeasurements.csv;PlayerRates.csv;PortraitSources.csv;PreviousRegular.csv;SalaryYears41.csv;ScoringLeaders.csv;SeasonReview.csv;TeamCalibration.csv;VhlAudit.csv;VhlCalendar.csv;VhlClubs.csv;VhlReserve.csv;YouthCalendar.csv;YouthClubs.csv;YouthFull.csv"/>
     <EmbeddedResource Include="@(GameData)" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="PublicPositions32.csv" LogicalName="PublicPositions32.csv" Condition="Exists('PublicPositions32.csv')" />
     <EmbeddedResource Include="artifacts/OpeningSides32.dat" LogicalName="OpeningSides32.dat" Condition="Exists('artifacts/OpeningSides32.dat')" />
     <!-- The standalone compiler and ZIP builder use this same list. Keep patterns relative. -->
-    <GameFiles Include="KHL_2026-08-01_research.json;README.md;Lines-Guide.txt;G3-Guide.txt;G2-Guide.md;Start-Coop.cmd;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
+    <GameFiles Include="KHL_2026-08-01_research.json;README.md;Lines-Guide.txt;G3-Guide.txt;Start-G41.cmd;G2-Guide.md;Start-Coop.cmd;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
     <GameFiles Include="CoachReview.md" Condition="Exists('CoachReview.md')"/>
     <GameFiles Include="Sound/click.mp3;Sound/close.mp3;Sound/goal.mp3;Sound/shot.mp3;Sound/sign.mp3;Sound/whistle.mp3"/>
     <GameFiles Include="AwardArt/*.jpg;Portraits/*.jpg;changes/*.md;docs/Balance-0.39.md;docs/Balance-0.40.md;docs/Calibration41.md;docs/Economy-0.30.md;docs/History.md;docs/Office-0.32.md;docs/Season-0.31.md;docs/Validation-0.29.md;docs/Validation.md;docs/Balance-0.39.csv;docs/Balance-0.40.csv;docs/Calibration41.csv;docs/Checks-0.41.txt;docs/HockeyOffice-Report-0.41.html;docs/LeaguePay41.csv;docs/Preliminary-0.41.csv;docs/VhlMigration.csv;docs/YouthSources41.csv;docs/clubs.csv;docs/pay-research.csv;docs/playoff-data.csv;docs/seasons.csv"/>
