@@ -64,7 +64,9 @@ function New-HockeyPackage {
     # Never package everything in the output directory. It can contain old saves or music.
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $dir = Join-Path $PSScriptRoot 'artifacts/windows'
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
+    $product = (Get-Item (Join-Path $dir 'HockeyOffice.exe')).VersionInfo.ProductVersion
+    if ($product -notmatch '^([0-9.]+) (G21-IP[1-3])$' -or $Matches[1] -ne $version) { throw 'Unexpected G21 build label' }
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version-$($Matches[2]).zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
