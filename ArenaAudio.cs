@@ -69,7 +69,7 @@ namespace HockeyOffice
         }
         internal static void Configure(Form parent){
             bool original=match;
-            {var f=new Form{Text="Звук и голы",ClientSize=new Size(525,518),Font=parent.Font,StartPosition=FormStartPosition.CenterParent};
+            {var f=new Form{Text="Звук и голы",ClientSize=new Size(625,518),Font=parent.Font,StartPosition=FormStartPosition.CenterParent};
                 var master=new CheckBox{Left=18,Top=15,AutoSize=true,Text="Включить звук",Checked=settings[0]>0};
                 var goals=new CheckBox{Left=18,Top=48,AutoSize=true,Text="Выездное уведомление и пауза после гола",Checked=Popups};
                 master.CheckedChanged+=(s,e)=>{settings[0]=master.Checked?1:0;ChangeScene(match);
@@ -84,13 +84,13 @@ namespace HockeyOffice
                     level.ValueChanged+=(s,e)=>{settings[j+4]=level.Value;if(j<2)ChangeScene(j==1);};
                     f.Controls.Add(level);
                     if(j<2){
-                        var track=new ComboBox{Left=314,Top=top,Width=116,DropDownStyle=ComboBoxStyle.DropDownList};
-                        track.Items.AddRange(j==0?new[]{"A • 82 BPM","B • 98 BPM","C • 88 BPM"}:new[]{"A • 134 BPM","B • 154 BPM","C • 122 BPM"});
+                        var track=new ComboBox{Left=314,Top=top,Width=216,DropDownStyle=ComboBoxStyle.DropDownList};
+                        track.Items.AddRange(j==0?new[]{"03A • Белые ночи","08A • Ночной выезд","09A • Семь шагов"}:new[]{"A • 134 BPM","B • 154 BPM","C • 122 BPM"});
                         track.SelectedIndex=settings[2+j]-1;
                         track.SelectedIndexChanged+=(s,e)=>{settings[2+j]=track.SelectedIndex+1;ChangeScene(j==1);};
                         f.Controls.Add(track);
                     }
-                    var play=new Button{Left=437,Top=top,Text="Тест",Width=66,Height=30};
+                    var play=new Button{Left=537,Top=top,Text="Тест",Width=66,Height=30};
                     play.Click+=(s,e)=>{if(j<2)ChangeScene(j==1);else Effect(Names[j+2]);};
                     f.Controls.Add(play);
                 }
