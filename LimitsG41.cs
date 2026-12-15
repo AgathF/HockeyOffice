@@ -40,6 +40,25 @@ namespace HockeyOffice
         [XmlAttribute] public int Team, Year, End, Day;
         [XmlAttribute] public long OldCap, Retained, Qualified, Severance, EligibleSeverance;
         [XmlAttribute] public bool Summer, Certified;
+        [XmlAttribute] public long Deferred42, Paid42;
+        [XmlAttribute] public bool FloorEligible42;
+        [XmlElement("AnnualCap")] public long[] Original42;
+
+        internal long Instalment(DateTime date)
+        {
+            if (Deferred42 <= Paid42 || date.Day != 1) return 0;
+            int months = 12 * (End-Year-1);
+            int k = (date.Year-Year-1)*12 + date.Month-5;
+            if (k < 1 || k > months) return 0;
+            long previous = Deferred42*(k-1)/months;
+            return Math.Max(0, Deferred42*k/months-Math.Max(previous,Paid42));
+        }
+
+        internal long SeasonCharge(int year)
+        {
+            if (year <= Year || year >= End || Deferred42 == 0) return 0;
+            return Career.Portion41(Deferred42, year-Year-1, End-Year-1);
+        }
     }
     internal struct Limit41
     {
@@ -134,7 +153,8 @@ namespace HockeyOffice
             if(p.AgeIn(y)<=20 || (newWage==0 && (p.JuniorRights || p.Relief || p.Retired))) return 0;
             if(!registered && (newWage>0 ? NewTwoWay41(p,newWage) : p.TwoWay)) return 0;
             var pkg=Package41.Read(p,false,newWage);
-            if(newWage>0)return pkg.Cap;
+            int recipient=payer<0 ? p.Team : payer;
+            if(newWage>0)return Reentry42(recipient,p,y,pkg.Cap);
             if((payer<0 || payer==p.Team) && p.TermsG41?.InjuryCertificate==true && p.ReturnDay>Day && Fixture.Start.AddDays(p.ReturnDay)>=KhlRules41.End(y))
                 return Line41(p.Team,p)?.EarnedCap ?? 0;
             if(farm && registered && p.ShortUntil<=Day)
@@ -143,7 +163,7 @@ namespace HockeyOffice
                 if(DailyRate41(p,y,pkg))return (line?.Base ?? 0)+pkg.Cap-pkg.Base;
                 if(line==null || line.Base==0)return 0;
             }
-            return pkg.Cap;
+            return Reentry42(recipient,p,y,pkg.Cap);
         }
         bool NewTwoWay41(Player p,int wage)
         {
@@ -188,23 +208,22 @@ namespace HockeyOffice
 
         internal long FutureCap41(int team,int year,Player add=null,Player drop=null,int wage=0,int years=0)
         {
-            long tally=OtherPayroll[team]*Million41;
+            long tally=OtherPayroll[team]*Million41 + Departures41.Where(d=>d.Team==team).Sum(d=>d.SeasonCharge(year));
             foreach(var q in ContractsOf41(team))
             {
                 if(q==drop || q==add || q.AgeIn(year)<=20) continue;
-                tally+=WageAt41(q,year)*Million41;
-                if(q.ContractEnd41>year)tally+=Package41.Read(q).BonusReserve;
+                tally+=Committed42(team,q,year);
             }
             if(add!=null && add.AgeIn(year)>20)
-                tally+=wage>0 ? (year<FinanceYear41+years ? wage*Million41 : 0) :
-                    WageAt41(add,year)*Million41+(add.ContractEnd41>year ? Package41.Read(add).BonusReserve : 0);
+                tally+=wage>0 ? (year<FinanceYear41+years ? Reentry42(team,add,year,wage*Million41) : 0) :
+                    Committed42(team,add,year);
             return tally;
         }
 
         // Single projection for registration, UI and execution. Drop and add may
         // denote the same player when moving between the first and second teams.
         internal Limit41 Limits41(int team,Player add=null,Player drop=null,int wage=0,int bonus=0,
-            bool? registered=null,bool sendDown=false,bool rehab=false)
+            bool? registered=null,bool sendDown=false,bool rehab=false,Player[] leaving=null,Player[] joining=null)
         {
             bool active=registered ?? Registered41(team);
             int y=FinanceYear41;
@@ -216,7 +235,29 @@ namespace HockeyOffice
                         e.Description=="Командная премия за победу" ? e.Bonus : 0;
             v.Cap+=v.Bonus;
             foreach(var d in Departures41)
-                if(d.Team==team && d.Year==y){v.Cap+=d.Retained+d.Severance;v.EligibleAd+=d.Qualified;}
+                if(d.Team==team)
+                {
+                    if(d.Year==y)
+                    {
+                        v.Cap+=d.Retained+d.Severance;
+                        v.EligibleAd+=d.Qualified;
+                        v.Floor+=d.EligibleSeverance;
+                    }
+                    else
+                    {
+                        v.Cap+=d.SeasonCharge(y);
+                        v.Floor+=PaidSeason42(d,y);
+                    }
+                }
+            if (leaving!=null)
+                foreach (var p in leaving)
+                {
+                    var departure = DepartureFor41(p);
+                    v.Cap += departure.Retained;
+                    v.EligibleAd += departure.Qualified;
+                }
+            if (joining!=null)
+                foreach (var p in joining) AddLine41(ref v,p,false,active,team,0);
             if(drop!=null && drop!=add && !drop.JuniorRights)
             {
                 var d=DepartureFor41(drop);
@@ -224,7 +265,7 @@ namespace HockeyOffice
             }
             foreach(var q in ContractsOf41(team))
             {
-                if(q==drop || q==add)continue;
+                if(q==drop || q==add || leaving!=null && leaving.Contains(q))continue;
                 AddLine41(ref v,q,q.InSystem,active,team,0);
             }
             if(add!=null)
@@ -241,10 +282,6 @@ namespace HockeyOffice
         {
             var pkg=Package41.Read(p,farm,wage,team);
             long cap=Charge41(p,FinanceYear41,farm,active,wage,team);
-            if(Date>=new DateTime(2026,8,4) && cap>0)
-                foreach(var d in Departures41)
-                    if(d.Team==team && d.Player==p.Id && d.End>FinanceYear41)
-                        cap=Math.Max(cap,d.OldCap-(d.Year==FinanceYear41 ? d.Retained : 0));
             v.Cap+=cap;
             v.EligibleAd+=Math.Min(cap,pkg.Qualified);
             v.Payroll+=pkg.Club;
@@ -261,7 +298,8 @@ namespace HockeyOffice
                 }
             return SeasonPay41.Where(l=>l.Team==team && l.Year==FinanceYear41 &&
                 (l.Seconded || (played.ContainsKey(l.Player) && played[l.Player]>=3))).Sum(l=>l.Base)
-                + Departures41.Where(d=>d.Team==team && d.Year==FinanceYear41).Sum(d=>d.EligibleSeverance);
+                + Departures41.Where(d=>d.Team==team && d.Year==FinanceYear41).Sum(d=>d.EligibleSeverance)
+                + Departures41.Where(d=>d.Team==team).Sum(d=>PaidSeason42(d,FinanceYear41));
         }
         internal int LegacyPayroll41(int team)
         {

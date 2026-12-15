@@ -151,7 +151,7 @@ namespace HockeyOffice
 
         // Evaluate a single feasible alternative. Salaries, availability and time to sign
         // reduce the benefit. The hypothetical player is never registered or paid here.
-        double Alternative419(int t,Player lost,Player incoming,Player[] after,double baseline,double cost,double scale,out string option)
+        double Alternative419(int t,Player lost,Player incoming,Player[] after,double baseline,double cost,double scale,out string option, Player[] leaving=null, Player[] joining=null)
         {
             option=null;
             if(cost<2 || !WindowG41(Date))return cost;
@@ -159,7 +159,8 @@ namespace HockeyOffice
                 .Concat(Players.Where(q=>q.Team<0 && WindowG41(Date.AddDays(2)) && !Cooling41(q)))
                 .Where(q=>q!=incoming && q!=lost && q.Position==lost.Position && !q.Retired && q.ReturnDay<=Day && q.Overall>62 &&
                     CanRegister(t,q,lost)).OrderByDescending(q=>q.Overall).ThenBy(q=>q.Id,StringComparer.Ordinal).Take(4);
-            var proposed=Limits41(t,incoming,lost,registered:true);
+            var proposed=leaving==null ? Limits41(t,incoming,lost,registered:true) :
+                Limits41(t,registered:true,leaving:leaving,joining:joining);
             foreach(var q in options)
             {
                 double recovered=scale*(Unit419(t,lost.Position,after.Concat(new[]{q}).ToArray())-baseline);
@@ -175,7 +176,7 @@ namespace HockeyOffice
                 if(proposed.Cap+extra+WinReserve41(t)>AiLimit41(t)*Million41)continue;
                 int nextYear=FinanceYear41+1;
                 if(offer>0 && term>1 && q.AgeIn(nextYear)>20 &&
-                    FutureCap41(t,nextYear,incoming,lost)+offer*Million41>KhlRules41.Ceiling(nextYear)*Million41)continue;
+                    (leaving==null ? FutureCap41(t,nextYear,incoming,lost) : FuturePackage42(t,nextYear,leaving,joining))+offer*Million41>KhlRules41.Ceiling(nextYear)*Million41)continue;
                 double spent=Math.Max(0,recall.Payroll-now.Payroll)/1e6*Remaining419()*1.14;
                 double likelihood=free ? .54/(1+.24*AgentOffers.Count(o=>o.PlayerId==q.Id)) : .89;
                 double saving=likelihood*(Math.Min(recovered,cost)-spent);

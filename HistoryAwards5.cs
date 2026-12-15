@@ -10,6 +10,7 @@ namespace HockeyOffice
         [XmlAttribute] public string Code,Title,Name,Id,Result;
         [XmlAttribute] public int Team,Stage;
         [XmlAttribute] public bool Additional;
+        [XmlAttribute] public int Games, Seconds;
         internal bool Medal {get{return Code=="cup-player" || Code=="cup-coach";}}
         internal bool Player {get{return Id!=null && Code!="coach" && Code!="cup-coach";}}
         internal string Source {get{return Additional?"Игра":"КХЛ · модель";}}
@@ -56,7 +57,7 @@ namespace HockeyOffice
             var top=stats.Table.FirstOrDefault(x=>x.Played>0);
             if(top!=null)list.Add(new Prize5{Code="continent",Title="Кубок Континента",Name=stats.Clubs[top.Club],Team=top.Club,Result=top.Points+" очк.",Stage=1});
             foreach(var r in stats.Rows.Where(r=>r.Stage==2 && r.League==History5.K && r.Team==champion && r.Games>0))
-                list.Add(new Prize5{Code="cup-player",Title="Кубок Гагарина",Team=champion,Id=r.Id,Name=r.Name,Stage=2,Result=r.Games+" игр в плей-офф"});
+                list.Add(new Prize5{Code="cup-player",Title="Кубок Гагарина",Team=champion,Id=r.Id,Name=r.Name,Games=r.Games,Seconds=r.Seconds,Stage=2,Result=r.Games+" игр в плей-офф"});
             var cupCoach=stats.Coaches.Where(x=>x.Team==champion && x.FinalWins>0).OrderByDescending(x=>x.FinalWins).ThenByDescending(x=>x.CupWins).FirstOrDefault();
             if(cupCoach!=null)list.Add(new Prize5{Code="cup-coach",Title="Кубок Гагарина",Team=champion,Id=cupCoach.Name,Name=cupCoach.Name,Stage=2});
             var coach=stats.Coaches.Where(x=>x.Games>=30).OrderByDescending(x=>x.Merit).ThenBy(x=>x.Name,StringComparer.Ordinal).FirstOrDefault();
@@ -82,7 +83,7 @@ namespace HockeyOffice
                 void Give(string code,string title,Line5 r,bool extra=false,string result=null)
                 {
                     if(r==null)return;
-                    list.Add(new Prize5{Code=code,Title=title,Id=r.Id,Name=r.Name,Result=result??r.Result+" · "+r.Games+" игр",
+                    list.Add(new Prize5{Code=code,Title=title,Id=r.Id,Name=r.Name,Games=r.Games,Seconds=r.Seconds,Result=result??r.Result+" · "+r.Games+" игр",
                         Team=r.Team,Stage=stage,Additional=extra});
                 }
                 Line5 Leader(Func<Line5,int> value,bool defendersOnly=false)

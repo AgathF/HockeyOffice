@@ -1152,9 +1152,9 @@ namespace HockeyOffice
 			return (1150000 + (long)(km * 940.0)) * ProfileFor(i).Air * (new long[3] { 100L, 79L, 124L })[option] / 10000;
 		}
 
-		internal long CampCost(int i, int kind)
+		internal long CampCost(int i, int kind, int rosterChange=0)
 		{
-			int num = Players.Count((Player p) => p.Team == i) + 15;
+			int num = Players.Count((Player p) => p.Team == i) + 15 + rosterChange;
 			return (long)num * 14L * (new int[3] { 6100, 15600, 26700 })[kind] + (new int[3] { 0, 2, 4 })[kind] * Fare(i, 1450.0, Accounts[i].Transport);
 		}
 
@@ -1457,6 +1457,7 @@ namespace HockeyOffice
 					continue;
 				}
 				clubAccount.LastDay = Day;
+				if (Date.Day == 1) PayDeferred42(i);
 				if (num == 0)
 				{
 					ReviewSupport(i);
@@ -1473,7 +1474,7 @@ namespace HockeyOffice
 				if (num == 2 && !Managed(i) && clubAccount.Work < 0)
 				{
 					int rights = ProfileFor(i).Rights;
-					long num2 = Money(i) - (long)Reserve(i) * 1000000L;
+					long num2 = Math.Min(Forecast41(i).Free, Money(i) - (long)Reserve(i) * 1000000L);
 					if (rights != 0)
 					{
 						ClubEntry[] array = clubAccount.Journal.Where((ClubEntry e) => e.Capacity > 0).Reverse().Take(15)
@@ -1520,17 +1521,7 @@ namespace HockeyOffice
 					{
 						clubAccount.Transport = 1;
 					}
-					if (Money(i) < 0 && clubAccount.Debt == 0 && Money(i) > -90000000 && (double)MonthlyGuaranteed(i) >= (double)MonthlyFixed(i) * 0.78)
-					{
-						clubAccount.Debt = 120000000L;
-						clubAccount.DebtMonths = 24;
-						Post(i, new ClubEntry
-						{
-							Day = Day,
-							DebtFlow = clubAccount.Debt,
-							Description = "Кредит на 24 месяца"
-						});
-					}
+
 				}
 				if (clubAccount.Agreement < 0 && (!Managed(i) || num >= 24))
 				{
@@ -1709,7 +1700,7 @@ namespace HockeyOffice
 				}
 				if (num5 == 24 && clubAccount.PassYear != SeasonYear)
 				{
-					array[2] += (long)((double)Capacity(i) * 0.2 * 34.0 * (double)Arena.All[i].Ticket * 0.85 * scale);
+					array[2] += (long)(PassSales(i,clubAccount.Discount)*scale);
 				}
 				Fixture fixture = source.FirstOrDefault((Fixture f) => f.Day >= d);
 				int num6 = OvernightVenue(i, num3, fixture, d - 1);
@@ -1724,6 +1715,7 @@ namespace HockeyOffice
 				}
 				num2 += (double)AnnualWages(i) / KhlRules41.Days(KhlRules41.Year(Fixture.Start.AddDays(d)));
 				DateTime dateTime = Fixture.Start.AddDays(d);
+                if (dateTime.Day==1) array[4] -= Due42(i,dateTime);
 				if (dateTime.AddDays(1.0).Month != dateTime.Month)
 				{
 					array[1] += AnnualSupport(i) / 12 + PartnerBase(i, Math.Max(0, clubAccount.Agreement)) / 12;
@@ -5191,7 +5183,7 @@ namespace HockeyOffice
 				fee = 0;
 			}
 			int num = wage + bonus / years;
-			if(Cooling41(p))return "Клубы не обсуждают повторный переход в первые 28 дней.";
+			if(p.Team>=0 && Cooling41(p))return "Клубы не обсуждают повторный переход в первые 28 дней.";
 			string issue41=BidIssue41(p,Club,wage,years,bonus,fee);
 			if (issue41!=null)
 			{
@@ -5653,11 +5645,12 @@ namespace HockeyOffice
 				item.Resolution = "Срок предложения истёк";
 			}
 			if (Room == null || Club == Room.Members[0].Club) ComputerTransfers();
+			if (Room == null && Day % 28 == 6 && WindowG41(Date)) ReviewRelease42();
 			if (Day % 14 != 10 || !WindowG41(Date))
 			{
 				return;
 			}
-			int num = 0;
+			int num = Room == null && OfferPackage42() ? 1 : 0;
 			foreach (int buyer in from t in Hockey.Teams
 				where !Managed(t)
 				orderby (t + Hockey.Clubs.Length - 1 - Day / 14 % Hockey.Clubs.Length) % Hockey.Clubs.Length
@@ -5693,6 +5686,7 @@ namespace HockeyOffice
 
 		private string CompleteSwap(ClubMessage m)
 		{
+            if (m.Package42 != null) return AcceptPackage42(m);
 			Player player = Players.Find((Player p) => p.Id == m.OfferedId);
 			Player player2 = Players.Find((Player p) => p.Id == m.PlayerId);
 			if (Day > m.Day + 5 || !CanSwap(player, player2) || m.Sender != Hockey.Clubs[player.Team] || SwapIssue41(player,player2,0)!=null || TradeCase419(player,player2).Minimum>0)
@@ -6516,7 +6510,7 @@ namespace HockeyOffice
 				num = p.LastSeasonPerformance;
 			}
 			int num3 = ((value != null) ? value.Games : 0);
-			return num * (1.0 - 0.5 * Math.Min(1.0, (double)num3 / 60.0)) + ((value == null) ? 0.0 : value.Performance(p)) + CupYears(p).Sum((int year) => (year < 2026) ? ((year != 2025) ? 1.0 : 1.5) : 2.0);
+			return num * (1.0 - 0.5 * Math.Min(1.0, (double)num3 / 60.0)) + ((value == null) ? 0.0 : value.Performance(p)) + 24 * MarketFactors41(p).Trophies;
 		}
 
 		internal void ApplyPlayerModel(bool fresh = false)

@@ -15,7 +15,15 @@ namespace HockeyOffice
     }
     internal struct Outlook41
     {
-        internal long Low, End, Debt;
+        internal long Low, End, Debt, Payroll, Charges, Conditional, LoanService, Severance, Bids;
+        internal DateTime? FirstShort;
+        internal long Free => Math.Max(0, Low - Conditional - Bids);
+        internal void Flow(DateTime date, long change)
+        {
+            End += change;
+            if (End < 0 && !FirstShort.HasValue) FirstShort = date;
+            if (End < Low) { Low = End; LowDate = date; }
+        }
         internal DateTime LowDate;
     }
     public partial class Career
@@ -23,39 +31,80 @@ namespace HockeyOffice
         public List<Decision41> Transactions41=new List<Decision41>();
         // Cash low point through the end of the current financial season.
         // Assume no playoffs and no new borrowing. Accrued salaries survive a trade.
-        internal Outlook41 Forecast41(int team,long delta=0,int upFront=0)
+        internal Outlook41 Forecast41(int team, long delta=0, int upFront=0,
+            Player[] outgoing=null, Player[] incoming=null, long settlement=0, string replacingBid=null)
         {
-            var a=Accounts[team];
-            var plan=new Outlook41 { LowDate=Date,Debt=a.Debt,End=Money(team)-upFront*Million41 };
-            plan.Low=plan.End;
-            int y=FinanceYear41, days=KhlRules41.Days(y);
-            var end=KhlRules41.End(y);
-            long salary=AnnualWages(team)+delta;
-            long fixedNet=MonthlyGuaranteed(team)-(AnnualStaff(team)+AnnualOperations(team))/12-MonthlyUpkeep(team);
-            long due=a.Accrued;
-            var gates=a.Journal.Where(e=>e.Capacity>0).Reverse().Take(8).ToArray();
-            long gate=gates.Length==0 ? (long)(Arena.All[team].Ticket*Capacity(team)*.67)-MatchRent(team)
-                : (long)gates.Average(e=>e.Net);
-            var schedule=Schedule(y);
-            var d=Date.AddDays(1);
-            while(d<end)
+            var a = Accounts[team];
+            var plan = new Outlook41 { LowDate=Date, Debt=a.Debt, End=Money(team)-upFront*Million41-settlement };
+            plan.Low = plan.End;
+            plan.Flow(Date, 0);
+            int year = FinanceYear41;
+            int days = KhlRules41.Days(year);
+            DateTime end = KhlRules41.End(year);
+            long salary = AnnualWages(team) + delta;
+            long fixedCosts = AnnualStaff(team)/12 + AnnualOperations(team)/12 + MonthlyUpkeep(team);
+            long income = MonthlyGuaranteed(team);
+            long due = a.Accrued;
+            int elapsed = (Date-KhlRules41.Start(year)).Days+1;
+            // Each active contract accrues separately. Allocate the fractional
+            // rouble remainder to May so the forecast closes to the ledger.
+            long accruedRates = OtherPayroll[team]*Million41*elapsed/days;
+            var gates = a.Journal.Where(e => e.Capacity > 0).Reverse().Take(8).ToArray();
+            int seats = a.PassYear == year ? a.PassCount : PassDemand(team,a.Discount);
+            long gate = gates.Length == 0
+                ? (long)(a.Ticket * Math.Max(0, Capacity(team)-seats) * .78) - MatchRent(team)
+                : (long)gates.Average(e => e.Net);
+            var schedule = Schedule(year);
+            int index = 0;
+            while (index < schedule.Length && schedule[index].Day <= Day) index++;
+            var players = ContractsOf41(team);
+            if (outgoing != null) players = players.Except(outgoing);
+            if (incoming != null) players = players.Concat(incoming);
+            foreach (var p in players)
             {
-                DateTime until=new DateTime(d.Year,d.Month,1).AddMonths(1);
-                int from=(d-Fixture.Start).Days,to=(until-Fixture.Start).Days;
-                int home=0,away=0;
-                foreach(var f in schedule)
-                    if(f.Day>=from && f.Day<to){if(f.Home==team)home++;else if(f.Away==team)away++;}
-                if(d.Month==8)
+                accruedRates += Package41.Read(p,p.InSystem,payer:team).Club*elapsed/days;
+                var terms = p.TermsG41;
+                if (terms != null && terms.TeamPaidYear != year && Closed5(year) == null)
+                    plan.Conditional += terms.TeamMax * Million41;
+                if (ReviewedBonus41 == year) continue;
+                if (terms != null && terms.IndividualPaidYear != year)
+                    plan.Conditional += terms.IndividualMax * Million41;
+                plan.Conditional += Math.Max(0,p.TopThreeBonus41-p.PaidBonus41)*Million41;
+            }
+            foreach (var bid in AgentOffers.Where(o => o.Club == team && o.Due >= Day && o.PlayerId != replacingBid))
+                plan.Bids += bid.Signing*Million41 + bid.Wage*Million41*114/100 *
+                    Math.Max(0,(end-Fixture.Start).Days-bid.Due-1)/days;
+            for (var date = Date.AddDays(1); date < end; date = date.AddDays(1))
+            {
+                if (date.Month == 8 && date.Day == 8 && a.CampYear != year)
+                    plan.Flow(date,-CampCost(team,a.CampMode,(incoming?.Length ?? 0)-(outgoing?.Length ?? 0)));
+                if (date.Month == 8 && date.Day == 25 && a.PassYear != year)
+                    plan.Flow(date,PassSales(team,a.Discount));
+                int day = (date-Fixture.Start).Days;
+                while (index < schedule.Length && schedule[index].Day == day)
                 {
-                    if(a.CampYear!=y && d.Day<=8)plan.End-=CampCost(team,a.CampMode);
-                    if(a.PassYear!=y && d.Day<=25)plan.End+=(long)(Capacity(team)*.17*34*Arena.All[team].Ticket);
+                    var game = schedule[index++];
+                    if (game.Home == team) plan.Flow(date,gate-175000);
+                    if (game.Away == team) plan.Flow(date,-3100000-175000);
                 }
-                due+=salary*(until-d).Days/days;
-                long principal=Math.Min(5000000L,plan.Debt);
-                plan.End+=fixedNet+home*gate-away*3100000L-due*114/100-principal-plan.Debt/100-Math.Max(0,-plan.End)*18/1000;
-                plan.Debt-=principal;
-                if(plan.End<plan.Low){plan.Low=plan.End;plan.LowDate=until.AddDays(-1);}
-                due=0;d=until;
+                due += Portion41(salary,(date-KhlRules41.Start(year)).Days,days);
+                if (date.AddDays(1)==end && (outgoing!=null || incoming!=null || delta==0))
+                    due += salary*elapsed/days-accruedRates;
+                if (date.Day == 1)
+                {
+                    long part = Due42(team,date);
+                    plan.Severance += part;
+                    plan.Flow(date,-part);
+                }
+                if (date.AddDays(1).Month == date.Month) continue;
+                long principal = Math.Min(5000000L,plan.Debt);
+                long service = principal + plan.Debt/100 + Math.Max(0,-(plan.End+income-fixedCosts))*18/1000;
+                plan.LoanService += service;
+                plan.Payroll += due;
+                plan.Charges += due*14/100;
+                plan.Flow(date,income-fixedCosts-service-due-due*14/100);
+                plan.Debt -= principal;
+                due = 0;
             }
             return plan;
         }
@@ -64,6 +113,7 @@ namespace HockeyOffice
         {
             int y=FinanceYear41;
             var now=Limits41(t);var plan=Forecast41(t);
+            long later=Departures41.Where(d=>d.Team==t).Sum(d=>d.Deferred42-d.Paid42);
             var min=Minimum41(t);
             long next=FutureCap41(t,y+1);
             long reg=Limits41(t,registered:true).Cap;
@@ -76,8 +126,15 @@ namespace HockeyOffice
                 +"\r\nПрогноз на 31.05."+ (y+1)+" с учётом долга "+Amount41(plan.End)+" млн ₽ · минимум "+Amount41(plan.Low)+" на "+plan.LowDate.ToString("dd.MM")
                 +"\r\nСледующий сезон · под потолком уже "+Amount41(next)+" из "+KhlRules41.Ceiling(y+1)+" млн ₽"
                 +(min>now.Floor ? "\r\nДо промежуточного минимума не хватает "+Amount41(min-now.Floor)+" млн ₽." : "")
-                +(plan.Low<0 ? "\r\nРиск кассового разрыва. Отложите необязательные сделки." : "")
-                +"\r\nОценка без плей-офф и новых кредитов. Учитываются календарь, касса, поездки, платежи и проценты.";
+                +"\r\nДо 31 мая, млн ₽ · гарантии с рекламой "+Amount41(plan.Payroll)+" · страхование "+Amount41(plan.Charges)
+                +" · долг и проценты "+Amount41(plan.LoanService)+" · пособия "+Amount41(plan.Severance)
+                +(later>plan.Severance ? "\r\nПособия следующих сезонов "+Amount41(later-plan.Severance)+" млн ₽" : "")
+                +"\r\nУсловные премии до "+Amount41(plan.Conditional)+" · заявки агентам "+Amount41(plan.Bids)
+                +" · свободно по прогнозу "+Amount41(plan.Free)+" млн ₽"
+                +"\r\nФиндиректор · "+(plan.FirstShort.HasValue ? "первый риск дефицита "+plan.FirstShort.Value.ToString("dd.MM.yyyy")
+                    +". Сократите будущие выплаты или привлеките "+Amount41(-plan.Low)+" млн ₽ до этой даты."
+                    : plan.Free==0 ? "отложите траты до решения агентов и расчёта премий." : "сохраните резерв на премии и заявки.")
+                +"\r\nРасчёт до конца финансового сезона без плей-офф и новых займов. Премии за победы оценены при 50% побед.";
         }
 
         // Art. 39. The clock is daily, so the end of 25 January is inclusive.
@@ -129,10 +186,11 @@ namespace HockeyOffice
                 if(checkPlan && (automated || !Managed(t)))
                 {
                     long delta=after.Payroll-AnnualWages(t);
-                    var plan=Forecast41(t,delta,fee+signing);
-                    if(plan.Low<0 && (delta>0 || fee+signing>0) && plan.Low<Forecast41(t).Low &&
+                    var plan=Forecast41(t,delta,fee+signing,replacingBid:add.Id);
+                    long bids=plan.Bids;
+                    if(plan.Low-bids<0 && (delta>0 || fee+signing>0) && plan.Low<Forecast41(t).Low &&
                         Limits41(t).Floor>=SalaryFloor*Million41 && Players.Count(x=>x.Team==t && x.Position==add.Position)>=RoleSlots(add.Position))
-                        return "Штаб прогнозирует дефицит "+Amount41(-plan.Low)+" млн ₽.";
+                        return "Штаб прогнозирует дефицит "+Amount41(bids-plan.Low)+" млн ₽.";
                 }
             }
             return null;
@@ -184,7 +242,7 @@ namespace HockeyOffice
         {
             return p!=null && Transactions41.Any(x=>Day-x.Day<28 &&
                 (x.Kind=="переход" || x.Kind=="обмен" || x.Kind=="свободный агент" || x.Kind=="отказы") &&
-                (x.Player==p.Id || x.Other==p.Id));
+                (x.Player==p.Id || x.Other==p.Id || x.Public5?.Extra?.Any(a=>a.Player==p.Id)==true));
         }
         internal string SwapIssue41(Player a,Player b,int fee,bool checkPlan=true)
         {

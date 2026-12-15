@@ -96,12 +96,7 @@ namespace HockeyOffice
                 e.CupGames=po.Performance(p,true);
                 e.Finish+=.012*Math.Max(0,po.BestStage-2)*Math.Min(1,po.Games/10.0);
             }
-            foreach(int y in f.Cups) {
-                if(y==SeasonYear+1) e.Trophies+=po==null?0:.095*Math.Min(1,po.Games/12.0);
-                else e.Trophies+=.052*Math.Pow(.55,Math.Max(0,SeasonYear-y));
-            }
-            if(p.LastHonour41>0)e.Trophies+=.06*Math.Pow(.55,Math.Max(0,SeasonYear-p.LastHonour41));
-            e.Trophies=Math.Min(.20,e.Trophies);
+            e.Trophies=HonourImpact42(p,f.Cups,po?.Games ?? 0);
             return e;
         }
         static readonly Dictionary<string,double> priors41 = new Dictionary<string,double>();

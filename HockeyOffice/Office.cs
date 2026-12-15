@@ -472,7 +472,7 @@ namespace HockeyOffice
 			long num2 = game.Money(team) - (long)game.Reserve(team) * 1000000L;
 			int num3 = game.Payroll(team);
 			Heading(flowLayoutPanel, "01    Сколько можно потратить");
-			Label label = Line("На счету   " + Rubles(game.Money(team)) + "      Резерв   " + game.Reserve(team) + " млн ₽      " + ((num2 >= 0) ? "Свободно   " : "Не хватает до резерва   ") + Rubles(Math.Abs(num2)), num);
+			Label label = Line("На счету   " + Rubles(game.Money(team)) + "      Резерв   " + game.Reserve(team) + " млн ₽      " + ((num2 >= 0) ? "Сверх текущего резерва   " : "Не хватает до резерва   ") + Rubles(Math.Abs(num2)), num);
 			label.ForeColor = ((num2 < 0) ? Color.Firebrick : Color.DarkGreen);
 			flowLayoutPanel.Controls.Add(label);
 			flowLayoutPanel.Controls.Add(Line("За месяц   •   стабильные поступления " + Rubles(game.MonthlyGuaranteed(team)) + "   /   обязательные расходы ≈ " + Rubles(game.MonthlyFixed(team)) + "\r\nРезерв покрывает часть расходов и разницу между ними и гарантиями. Касса матчей, перелёты, стройки и новые сделки в расчёт не входят.", num));
@@ -734,7 +734,7 @@ namespace HockeyOffice
 				listView.Items.Add(listViewItem);
 			}
 			flowLayoutPanel.Controls.Add(listView);
-			flowLayoutPanel.Controls.Add(Line("План по последним шести играм или нормативу арены. Абонементы по нормативу. Сценарии −20% и +15%. Новые цены в плане не учитываются. Горизонт ограничен 31 июля."));
+			flowLayoutPanel.Controls.Add(Line("План по последним шести играм или нормативу арены. Абонементы по спросу и выбранной скидке. Сценарии −20% и +15%. Новые цены в плане не учитываются. Горизонт ограничен 31 июля."));
 			Heading(flowLayoutPanel, "Зарплаты игроков");
 			ListView listView2 = FinanceList(new string[4] { "Хоккеист", "Гарантия", "За счёт клуба", "В потолке¹" }, new int[4] { 264, 151, 186, 153 });
 			listView2.Dock = DockStyle.None;
@@ -746,15 +746,19 @@ namespace HockeyOffice
 				select x)
 			{
 				var pkg=Package41.Read(item,item.InSystem);
-				listView2.Items.Add(new ListViewItem(new string[4]
+				var payRow=new ListViewItem(new string[4]
 				{
 					item.Name,
 					Career.Amount41(pkg.Guarantee) + " млн ₽",
 					Career.Amount41(pkg.Club) + " млн ₽",
 					Career.Amount41(game.Charge41(item,game.FinanceYear41,item.InSystem,game.Registered41(i))) + " млн ₽"
-				}));
+				}) { Tag=item };
+                listView2.Items.Add(payRow);
 			}
-			var limits=game.Limits41(i);
+			listView2.ItemActivate+=(sender,args)=>{
+                if (listView2.SelectedItems.Count>0) OpenProfile(listView2.SelectedItems[0].Tag as Player);
+            };
+            var limits=game.Limits41(i);
 			listView2.Items.Add(new ListViewItem(new[]{ "Льгота за мероприятия", "—","—","−"+Career.Amount41(Math.Min(50000000,limits.EligibleAd))+" млн ₽" }));
 			flowLayoutPanel.Controls.Add(listView2);
 			flowLayoutPanel.Controls.Add(Line("¹ До общей льготы. Премии за победы и подписание в зачёте "+Career.Amount41(limits.Bonus)+" млн ₽. Накладные расходы клуба 14%. Расчётный лимит льготы за мероприятия 50 млн ₽ на клуб. Без подтверждения льгота не применяется."));
@@ -828,7 +832,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41.9 + G5 · Preview · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC1 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1177,7 +1181,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41.9 + G5 · Preview · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC1 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1499,7 +1503,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41.9 + G5 · Preview";
+			Text = "Клубный офис · КХЛ 0.42 RC1";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -1757,7 +1761,8 @@ namespace HockeyOffice
 				ClubMessage msg = SelectedLetter;
 				if ((msg == null || !response.Visible || !(response.Text == "Отстранить главного тренера") || MessageBox.Show(this, "Расторгнуть контракт с " + msg.CoachAtIssue + "? До нового назначения командой будет управлять и. о.", "Смена тренера", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes) && msg != null)
 				{
-					Change(() => game.Respond(msg, (msg.Subject == "Предложение обмена") ? "Принять обмен" : (response.Visible ? response.Text : AnswerFor(msg))));
+					if (msg.Package42!=null) OpenPackage42(msg);
+                    else Change(() => game.Respond(msg, (msg.Subject == "Предложение обмена") ? "Принять обмен" : (response.Visible ? response.Text : AnswerFor(msg))));
 				}
 			});
 			decline = ActionAt(inbox, "Отказаться", 794, 344, 155, delegate
@@ -2425,6 +2430,13 @@ namespace HockeyOffice
                 renewal.Click+=(s,e)=>OpenRenewal41(player);
                 action+=()=>{renewal.Enabled=player.Team==game.Club&&!player.Retired;renewal.Text=player.NextWage41>0?"Условия продления":"Продлить контракт";};
                 actions.Add(renewal);
+                if (game.Room==null && !player.InSystem)
+                {
+                    var release=new Button {Text="Расторгнуть",ForeColor=Color.Firebrick};
+                    release.Click+=(s,e)=>OpenRelease42(player);
+                    action+=()=>release.Enabled=player.Team==game.Club && !player.Retired && !player.InSystem;
+                    actions.Add(release);
+                }
             }
             SetupProfileWindow(dialog,content,top41,actions.ToArray());
 			body.Select(0, 0);
@@ -2634,8 +2646,8 @@ namespace HockeyOffice
 				answer.Enabled = selectedLetter != null && string.IsNullOrEmpty(selectedLetter.Resolution);
 				bool flag = selectedLetter != null && answer.Enabled && selectedLetter.Subject == "Предложение обмена";
 				Button button = decline;
-				bool visible = (counter.Visible = flag);
-				button.Visible = visible;
+				counter.Visible = flag && selectedLetter.Package42 == null;
+				button.Visible = flag;
 				bool flag3 = selectedLetter != null && answer.Enabled && (selectedLetter.Subject == "Обещанная роль" || selectedLetter.Subject == "Разговор о работе с тренером");
 				response.Visible = flag3;
 				if (flag3)
@@ -2644,7 +2656,7 @@ namespace HockeyOffice
 					response.Items.AddRange((selectedLetter.Subject == "Разговор о работе с тренером") ? new string[3] { "Согласовать пробу на три матча", "Поддержать решение штаба", "Отстранить главного тренера" } : new string[2] { "Обсудить с тренером", "Поддержать выбор тренера" });
 					response.SelectedIndex = 0;
 				}
-				answer.Text = (flag ? "Принять обмен" : (flag3 ? "Ответить" : ((selectedLetter == null) ? "Принять к сведению" : AnswerFor(selectedLetter))));
+				answer.Text = (flag ? (selectedLetter.Package42==null ? "Принять обмен" : "Обсудить пакет") : (flag3 ? "Ответить" : ((selectedLetter == null) ? "Принять к сведению" : AnswerFor(selectedLetter))));
 				SetLinkedText(letterBody, (selectedLetter == null) ? "Нет выбранного обращения." : (selectedLetter.Sender + "\r\n" + selectedLetter.Subject + "\r\n\r\n" + selectedLetter.Body + (string.IsNullOrEmpty(selectedLetter.Resolution) ? "" : ("\r\n\r\nВаш ответ: " + selectedLetter.Resolution))), selectedLetter != null, selectedLetter);
 			}
 		}
@@ -3826,7 +3838,8 @@ namespace HockeyOffice
 			action("Спонсоры и реклама", source.Sum((ClubEntry x) => x.Partners));
 			action("Лига", source.Sum((ClubEntry x) => x.League));
 			action("Арендаторы и концерты", source.Sum((ClubEntry x) => x.Events));
-			action("Аренда и доля оператора", -source.Sum((ClubEntry x) => x.Rent + x.Settlement));
+			action("Аренда и доля оператора", -source.Sum((ClubEntry x) => x.Rent + (x.Capacity>0 ? x.Settlement : 0)));
+            action("Пособия и взносы", -source.Where(x=>x.Capacity==0).Sum(x=>x.Settlement));
 			action("Аппарат клуба", -source.Sum((ClubEntry x) => x.StaffCost));
 			action("База и обеспечение", -source.Sum((ClubEntry x) => x.Operations));
 			action("Страхование и сервис", -source.Sum((ClubEntry x) => x.Insurance));
@@ -3853,7 +3866,7 @@ namespace HockeyOffice
 					((double)item.Net / 1000000.0).ToString("+0.00;-0.00;0")
 				});
 				listViewItem.ForeColor = ((item.Net < 0) ? Color.Maroon : Color.DarkGreen);
-				listViewItem.ToolTipText = "Аренда и комиссия " + Rubles(item.Rent + item.Settlement) + " · билеты " + Rubles(item.Tickets) + " · еда " + Rubles(item.Food) + " · напитки " + Rubles(item.Drinks) + " · партнёры " + Rubles(item.Partners) + " · мерч " + Rubles(item.Merch) + " · парковка " + Rubles(item.Parking);
+				listViewItem.ToolTipText = item.Capacity==0 ? item.Description+" · "+Rubles(item.Net) : "Аренда и комиссия " + Rubles(item.Rent + item.Settlement) + " · билеты " + Rubles(item.Tickets) + " · еда " + Rubles(item.Food) + " · напитки " + Rubles(item.Drinks) + " · партнёры " + Rubles(item.Partners) + " · мерч " + Rubles(item.Merch) + " · парковка " + Rubles(item.Parking);
 				listView.Items.Add(listViewItem);
 			}
 			listView.ShowItemToolTips = true;
@@ -5771,7 +5784,7 @@ namespace HockeyOffice
 
 		private void SetLinkedText(LinkLabel label, string value, bool linkEntities = true, ClubMessage message = null)
 		{
-			Player[] array = ((message == null) ? new Player[0] : (from id in new string[2] { message.PlayerId, message.OfferedId }.Where((string id) => !string.IsNullOrEmpty(id)).Distinct()
+			Player[] array = ((message == null) ? new Player[0] : (from id in (message.Package42?.Ids ?? new string[2] { message.PlayerId, message.OfferedId }).Where((string id) => !string.IsNullOrEmpty(id)).Distinct()
 				select game.Players.Find((Player x) => x.Id == id) into p
 				where p != null
 				select p).ToArray());

@@ -7,7 +7,7 @@ namespace HockeyOffice
 {
     internal partial class Office
     {
-        private void OpenSwap(Player target)
+        private void OpenSingleSwap419(Player target)
         {
             if(target==null || target.Team<0 || target.Team==game.Club)
             {

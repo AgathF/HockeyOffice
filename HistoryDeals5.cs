@@ -11,6 +11,7 @@ namespace HockeyOffice
     {
         [XmlAttribute] public string From, To, FromLeague, ToLeague, Name, ReturnName, Manager, Currency = "RUB";
         [XmlAttribute] public int Year;
+        [XmlAttribute] public string Conditions;
         [XmlAttribute] public int FromClub=-1,ToClub=-1;
         [XmlElement("Asset")] public List<Asset5> Extra;
     }
@@ -98,7 +99,7 @@ namespace HockeyOffice
                 From=h?.From??(up?"Резерв · клуб неизвестен":d.Seller>=0?Club(d.Seller):kind=="свободный агент"?"Свободный агент":Missing),
                 To=h?.To??(down?"Резерв · клуб неизвестен":d.Buyer>=0?Club(d.Buyer):"Вне клуба"),
                 FromLeague=h!=null?h.FromLeague:up?V:d.Seller>=0?K:null,ToLeague=h!=null?h.ToLeague:down?V:d.Buyer>=0?K:null,
-                Assets=parts.ToArray(),Terms=(d.End>0 && d.Buyer>=0 && (kind=="свободный агент" || kind=="продление" || kind=="новичок")?"Договор до 31.05."+d.End:"")};
+                Assets=parts.ToArray(),Terms=h?.Conditions ?? (d.End>0 && d.Buyer>=0 && (kind=="свободный агент" || kind=="продление" || kind=="новичок")?"Договор до 31.05."+d.End:"")};
         }
         internal static IEnumerable<Move5> Moves(Career c,int year=0)
         {
@@ -172,10 +173,16 @@ namespace HockeyOffice
         }
         // External early releases are distinct from expiry. The actual contract
         // engine must settle and clear the contract before calling this adapter.
-        internal bool ConfirmRelease5(string receipt,Player p,int former,string role)
+        internal bool ConfirmRelease5(string receipt,Player p,int former,string role,Decision41 settlement=null)
         {
             if(string.IsNullOrWhiteSpace(receipt) || p==null || p.Team>=0 || p.Signed || p.Retired ||
                 former<0 || former>=Hockey.Clubs.Length || Transactions41.Any(x=>x.Id==receipt))return false;
+            if(settlement!=null)
+            {
+                if(settlement.Id!=receipt || settlement.Seller!=former || settlement.Player!=p.Id)return false;
+                Finish41(settlement,p);
+                return true;
+            }
             Transactions41.Add(new Decision41 {Id=receipt,Day=Day,Kind="расторжение",Player=p.Id,Seller=former,Buyer=-1,Actor=role,
                 Public5=new PublicDeal5{Year=SeasonYear,FromClub=former,From=History5.Club(former),To="Свободный агент",Name=p.Name,
                     FromLeague=History5.K,Manager=Actor5(-1,former,role)}});

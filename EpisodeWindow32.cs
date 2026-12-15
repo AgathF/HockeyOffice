@@ -18,7 +18,7 @@ namespace HockeyOffice
         readonly Career career;
         public EpisodeWindow32()
         {
-            Text="HockeyOffice  ·  0.41.9   /   G3.2   ·   Сравнение моделей";
+            Text="HockeyOffice  ·  0.42 RC1   /   G3.2   ·   Сравнение моделей";
             Font=new Font("Segoe UI",10f);
             BackColor=Color.White;
             ForeColor=Ink;

@@ -18,6 +18,8 @@ namespace HockeyOffice
 
 		public string OfferedId;
 
+        public PackageBid42 Package42;
+
 		public string CoachAtIssue;
 	}
 }
