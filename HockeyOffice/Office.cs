@@ -223,9 +223,9 @@ namespace HockeyOffice
 
 		private Career shownCareer;
 
-		private readonly string[] views = new string[9] { "Карта арен", "Продажи", "Инвестиции", "Финансы", "Переезды", "Стратегия", "Прогноз", "Болельщики и штаб", "Бюджет" };
+		private readonly string[] views = new string[10] { "Карта арен", "Продажи", "Инвестиции", "Финансы", "Переезды", "Стратегия", "Прогноз", "Болельщики и штаб", "Бюджет", "Коммерция" };
 
-		private readonly Button[] sections = new Button[9];
+		private readonly Button[] sections = new Button[10];
 
 		private readonly ComboBox marketPosition = Choice(new string[4] { "Все амплуа", "Защитник", "Нападающий", "Вратарь" });
 
@@ -618,6 +618,13 @@ namespace HockeyOffice
 				flowLayoutPanel.Controls.Add(Line(b.Review, width));
 			}
 			Heading(flowLayoutPanel, "02    Генеральный партнёр");
+			if (game.Room == null)
+			{
+				CommerceLink6(flowLayoutPanel, "Предложения и продление", 3);
+				flowLayoutPanel.Controls.Add(Line("Все гарантии клуба · " + Rubles(game.PartnerMonth6(i)) + " в месяц.", width));
+			}
+			else
+			{
 			string[] array = Career.Sponsors[i];
 			flowLayoutPanel.Controls.Add(Line("Партнёр из открытых источников • " + array[1] + ". " + ((array[3] == "0") ? "Сумма неизвестна." : ("Исторический ориентир для отдельной сделки • " + array[2] + ", оценка " + array[3] + " млн ₽.")) + " Ниже игровые предложения. На ставку влияют лояльность и звёзды.", width));
 			if (b.Agreement >= 0)
@@ -654,6 +661,7 @@ namespace HockeyOffice
 			if (b.Agreement < 0)
 			{
 				Choice(flowLayoutPanel, Career.PartnerOptions, 0, "Подписать", true, (int kind) => game.ContractPartner(i, kind));
+			}
 			}
 			Heading(flowLayoutPanel, "03    Ликвидность");
 			flowLayoutPanel.Controls.Add(Line("Долг   " + Rubles(b.Debt) + " • " + b.DebtMonths + " мес. до погашения. Дней в минусе   " + b.RedDays + ". Овердрафт 1,8% в месяц. Кредит на 24 месяца под 1% в месяц, основной долг по 5 млн ₽.", width));
@@ -832,7 +840,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC1 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC1 · G6.1 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1181,7 +1189,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC1 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC1 · G6.1 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1503,7 +1511,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.42 RC1";
+			Text = "Клубный офис · КХЛ 0.42 RC1 · G6.1";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -3412,6 +3420,7 @@ namespace HockeyOffice
 				{
 					RenderBudget(clubAccount);
 				}
+				if (section == 9) RenderCommerce6();
 			}
 			finally
 			{
@@ -3545,8 +3554,12 @@ namespace HockeyOffice
 			};
 			sponsor.Items.AddRange(Career.SponsorNames);
 			sponsor.SelectedIndex = b.Sponsor;
-			flowLayoutPanel.Controls.Add(Line("Реклама на домашнем матче"));
-			flowLayoutPanel.Controls.Add(sponsor);
+			if (game.Room != null)
+			{
+				flowLayoutPanel.Controls.Add(Line("Реклама на домашнем матче"));
+				flowLayoutPanel.Controls.Add(sponsor);
+			}
+			else CommerceLink6(flowLayoutPanel, "Коммерция • магазин и склад", 2);
 			Button button3 = new Button();
 			button3.AutoSize = true;
 			button3.Text = "Применить цены и условия";
@@ -3560,7 +3573,8 @@ namespace HockeyOffice
 					b.Drink = (int)fields[2].Value;
 					b.Shirt = (int)fields[3].Value;
 					b.ParkingFee = (int)fields[4].Value;
-					b.Sponsor = sponsor.SelectedIndex;
+					if (game.Room != null) b.Sponsor = sponsor.SelectedIndex;
+					else game.Shop6(game.Club).Items.First(x=>x.Kind==0).Price=b.Shirt;
 					return "Условия продаж сохранены.";
 				});
 			};
@@ -3577,7 +3591,7 @@ namespace HockeyOffice
 			};
 			sectorPrices();
 			flowLayoutPanel.Controls.Add(fares);
-			flowLayoutPanel.Controls.Add(Line("Кнопка сохраняет базовые цены и договор. Режим расчёта билетов выбирайте в «Бюджете». Скидка на абонемент сохраняется отдельно.", 395));
+			flowLayoutPanel.Controls.Add(Line("Кнопка сохраняет базовые цены. Режим расчёта билетов выбирайте в «Бюджете». Скидка на абонемент сохраняется отдельно.", 395));
 			flowLayoutPanel.Controls.Add(Line((b.Parking == 0) ? "Парковки у клуба пока нет. Сначала постройте её в разделе «Инвестиции»." : ("Парковочных мест • " + b.Parking), 385));
 			fields[4].Enabled = b.Parking > 0;
 			flowLayoutPanel.Controls.Add(Line("Сектора • эконом 65%, стандарт 100%, премиум 210% базовой цены.", 350));
@@ -3694,7 +3708,7 @@ namespace HockeyOffice
 			{
 				flowLayoutPanel2.Controls.Add(Line("История появится после первого матча.", width));
 			}
-			flowLayoutPanel2.Controls.Add(Line("Партнёр платит 1,05 млн ₽ за игру, 140 ₽ за зрителя или 1,95 млн ₽ за победу и 0,25 млн ₽ за поражение.", width));
+			if (game.Room == null) CommerceLink6(flowLayoutPanel2, "Прогноз матча и питания", 1);
 			economyBody.Controls.Add(flowLayoutPanel);
 			economyBody.Controls.Add(flowLayoutPanel2);
 		}

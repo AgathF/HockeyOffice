@@ -74,6 +74,7 @@ namespace HockeyOffice
         internal sealed class GateDemand
         {
             internal double Home, Away, Form;
+            internal int? Reserved6;
         }
 
         private GateDemand DemandFor(int team, int opponent, int day)

@@ -1,0 +1,39 @@
+name: G6 Windows preview
+on:
+  push:
+    branches: ['experiment/g6-commercial-economy']
+    paths:
+      - '**.cs'
+      - 'build.ps1'
+      - 'tools/Test-G6.ps1'
+      - '.github/workflows/g6-commercial.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compile once without private data
+        shell: pwsh
+        run: |
+          ./build.ps1 -Toolchain Roslyn
+          if (!(Test-Path 'artifacts/windows/HockeyOffice.exe')) { throw 'No executable' }
+          Get-FileHash 'artifacts/windows/HockeyOffice.exe'
+      - name: Check ledger, sales and capture commercial panels
+        shell: powershell
+        run: |
+          ./tools/Test-G6.ps1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: HockeyOffice-Windows-0.42.0-rc1-g6.1-public
+          path: artifacts/windows/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: HockeyOffice-G6-Screens
+          path: artifacts/g6-check/G6-*.png
+          if-no-files-found: error
