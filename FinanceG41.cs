@@ -8,6 +8,7 @@ namespace HockeyOffice
     public sealed class Decision41
     {
         [XmlAttribute] public string Id, Kind, Actor, Player, Other;
+        public PublicDeal5 Public5;
         [XmlAttribute] public int Day, Buyer, Seller, Fee, Signing, Previous, Wage, End, OtherWage;
         [XmlAttribute] public long Before, After, CashBefore, CashAfter, ForecastBefore, ForecastAfter, SellerBefore, SellerAfter;
         [XmlAttribute] public long SellerCashBefore, SellerCashAfter, PayrollBefore, PayrollAfter, FutureBefore, FutureAfter;
@@ -214,12 +215,13 @@ namespace HockeyOffice
             var before=Limits41(t);
             return new Decision41 {Id=FinanceYear41+"-"+(Transactions41.Count+1),Kind=kind,Day=Day,Buyer=buyer,Seller=p.Team,
                 Actor=automatic ? (Managed(t) ? "штаб" : "ИИ") : Managed(t) || p.Team>=0 && Managed(p.Team) ? "менеджер" : "ИИ",
-                Player=p.Id,Other=other?.Id,Fee=fee,Signing=signing,Previous=p.Team<0 ? 0 : p.Wage,OtherWage=other?.Wage ?? 0,
+                Public5=StartPublic5(p,other,kind),Player=p.Id,Other=other?.Id,Fee=fee,Signing=signing,Previous=p.Team<0 ? 0 : p.Wage,OtherWage=other?.Wage ?? 0,
                 Before=before.Cap,SellerBefore=p.Team>=0 ? Limits41(p.Team).Cap : 0,CashBefore=Money(t),ForecastBefore=Forecast41(t).Low,
                 SellerCashBefore=p.Team>=0 ? Money(p.Team) : 0,PayrollBefore=before.Payroll,FutureBefore=FutureCap41(t,FinanceYear41+1)};
         }
         void Finish41(Decision41 d,Player p)
         {
+            if(Transactions41.Any(x=>x.Id==d.Id))return;
             int t=d.Buyer>=0 ? d.Buyer : d.Seller;
             d.After=Limits41(t).Cap;d.SellerAfter=d.Seller>=0 ? Limits41(d.Seller).Cap : 0;
             d.CashAfter=Money(t);d.ForecastAfter=Forecast41(t).Low;
@@ -227,6 +229,7 @@ namespace HockeyOffice
             d.PayrollAfter=AnnualWages(t);d.FutureAfter=FutureCap41(t,FinanceYear41+1);
             d.Wage=p.Team<0 ? 0 : d.Kind=="продление" && p.NextWage41>0 ? p.NextWage41 : p.Wage;
             d.End=p.ContractEnd41+p.NextTerm41;
+            ConfirmPublic5(d,p);
             Transactions41.Add(d);
         }
         void PayFee41(Decision41 d)

@@ -828,7 +828,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.41.9 · " + SlotName(game);
+			Text = "Клубный офис 0.41.9 + G5 · Preview · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1177,7 +1177,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.41.9 · " + SlotName(game);
+					Text = "Клубный офис 0.41.9 + G5 · Preview · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1499,7 +1499,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.41.9";
+			Text = "Клубный офис · КХЛ 0.41.9 + G5 · Preview";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -1775,6 +1775,11 @@ namespace HockeyOffice
 			});
 			counter.Visible = false;
 			Place(inbox, response, 580, 302, 370, 30);
+			letters.DoubleClick+=(s,e)=>{
+				var msg=SelectedLetter;
+				if(msg?.Subject?.StartsWith("Новые лимиты ·")==true)Budget5();
+				if(msg?.Subject?.StartsWith("Итоги сезона ·")==true)HistoryWindow5(1,year:History5.Year(msg.Day));
+			};
 			Title(LabelAt(tactics, "Решение главного тренера", 16, 12, 650, 40), 16);
 			SetupTable(lines);
 			lines.Columns.Add("Место", 120);
@@ -2386,13 +2391,13 @@ namespace HockeyOffice
 			};
 			action();
 			Button button = new Button();
-			button.Text = "История и статистика";
+			button.Text = "Карьера, награды и переходы";
 			button.Dock = DockStyle.Bottom;
 			button.Height = 36;
 			Button button2 = button;
 			button2.Click += delegate
 			{
-				OpenPlayerHistory(player);
+				HistoryWindow5(2,id:player.Id);
 			};
 			Button button3 = new Button();
 			button3.Text = "Характеристики";
@@ -5081,6 +5086,7 @@ namespace HockeyOffice
 			{
 				OpenLeague();
 			});
+			ActionAt(matchTab, "История и статистика", 310, 435, 282, delegate { HistoryWindow5(); });
 			ActionAt(matchTab, "Новый тестовый матч", 613, 435, 350, delegate
 			{
 				OpenMatch(true);
@@ -6024,6 +6030,9 @@ namespace HockeyOffice
 				OpenProfile(SelectedFrom(rosterList), f);
 			};
 			f.Controls.Add(button2);
+			var clubHistory=new Button {Text="История клуба",Dock=DockStyle.Bottom,Height=34};
+			clubHistory.Click+=(s,e)=>HistoryWindow5(3,clubId);
+			f.Controls.Add(clubHistory);
 			Label header = new Label
 			{
 				Dock = DockStyle.Top,
@@ -7202,6 +7211,9 @@ namespace HockeyOffice
 			form2.Controls.Add(table);
 			form2.Controls.Add(label2);
 			form2.Controls.Add(note);
+			var timeline=new Button{Text="Карьера, награды и переходы",Dock=DockStyle.Bottom,Height=34};
+			timeline.Click+=(s,e)=>HistoryWindow5(2,id:p.Id);
+			form2.Controls.Add(timeline);
 			if (p.Team == game.Club)
 			{
 				ComboBox focus = new ComboBox
@@ -8185,7 +8197,9 @@ namespace HockeyOffice
 					bool flag2 = list.Any((CupSeries p) => p.Stage == 5 && p.Champion() >= 0);
 					prizeNote.Text = (flag ? "Итоги КХЛ. Лидер по передачам — статистическая категория." : ((flag2 ? "Лауреаты сезона. " : "Текущие лидеры регулярного чемпионата. ") + "Вратарь: от 900 минут, сейвы сверх среднего."));
 					prizes.Items.Clear();
-					foreach (string[] item2 in flag ? SeasonHonours.History : SeasonHonours.Rows(enumerable))
+					if(!flag && game.Closed5(shownYear)!=null)prizeNote.Text="Аналоги призов КХЛ определяет игровая модель. Дополнительные номинации отмечены словом «игра».";
+					if(!flag && flag2 && game.Closed5(shownYear)==null)prizeNote.Text="Старый архив · лидеры по доступным данным. Награды G5 не назначались.";
+					foreach (string[] item2 in flag ? SeasonHonours.History : game.Honours5(shownYear,enumerable))
 					{
 						prizes.Items.Add(new ListViewItem(item2));
 					}

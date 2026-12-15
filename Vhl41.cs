@@ -18,6 +18,8 @@ namespace HockeyOffice
         [XmlAttribute] public string Id, Name;
         [XmlAttribute] public int Year, From, Parent, To, Birth, Grade, Games, Position;
         [XmlAttribute] public bool Graduate;
+        [XmlAttribute] public int Day5=-1;
+        [XmlAttribute] public string From5,To5;
     }
 
     public partial class Career
@@ -116,6 +118,8 @@ namespace HockeyOffice
             p.PreparePhysique();
             if (ProfileSchema31==1) p.Initialize31(Day);
             (team < 0 ? Independent41 : Farm).Add(p);
+            Route5(p,"выпуск МХЛ",team,team,History5.School(p.JuniorClub41),History5.Farm(affiliate,team),History5.M,History5.V,
+                p.VhlClass41<0?"менеджер":team>=0 && Managed(team)?"штаб":"ИИ");
             return true;
         }
 
@@ -266,6 +270,8 @@ namespace HockeyOffice
                 rng.NextDouble() < Math.Min(.5, .08 + .04 * (p.Overall - 74)) &&
                 source.Count(x => x.AffiliateId == p.AffiliateId && x.Position == p.Position) > RoleSlots(p.Position);
             if (!retire && !market) return false;
+            Route5(p,retire?"завершение карьеры":"выход на рынок",p.Team,-1,History5.Farm(p.AffiliateId,p.Team),
+                retire?"Завершил карьеру":"Свободный агент",History5.V,null);
             source.Remove(p);
             p.AffiliateId = 0;
             p.JuniorRights = false;
@@ -348,6 +354,7 @@ namespace HockeyOffice
                     if (destination > 0) moved++;
                 }
                 VhlMoves41.Add(new VhlMove41 { Id=p.Id, Name=p.Name, From=p.AffiliateId, Parent=p.Team,
+                    Day5=Day,From5=History5.Farm(p.AffiliateId,p.Team),To5=destination>0?Affiliate.NameOf(destination):"Вне лиг",
                     Year=SeasonYear, To=destination, Birth=p.BirthYear, Position=pos, Grade=p.Overall,
                     Games=p.LastSeasonGames, Graduate=p.VhlClass41==SeasonYear });
                 (p.Team < 0 ? Independent41 : Farm).Remove(p);

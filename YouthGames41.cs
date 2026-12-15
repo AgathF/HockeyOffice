@@ -22,6 +22,7 @@ namespace HockeyOffice
         [XmlAttribute] public string Id, Name;
         [XmlAttribute] public int Year, Team, Stage, Games, Goals, Assists, Minutes, Shots, Against;
         [XmlAttribute] public string Position;
+        public GoalieLog5 Decisions5;
     }
 
     public partial class Career
@@ -152,6 +153,7 @@ namespace HockeyOffice
                 stat.Minutes += shift.Minutes;
                 if(shift.Goalie)
                 {
+                    GoalieLog5.Record(ref stat.Decisions5,JuniorGames41.Last().Winner==team,allowed);
                     stat.Against += allowed;
                     stat.Shots += allowed + rnd.Next(20,35) + overtime/2;
                 }

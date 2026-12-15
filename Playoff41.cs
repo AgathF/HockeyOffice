@@ -301,6 +301,9 @@ namespace HockeyOffice
                 box.Width = box.Items.Cast<string>().Max(s => TextRenderer.MeasureText(s, Font).Width) + 35;
                 bar.Controls.Add(box);
             }
+            var history=new Button{Text="История и статистика",AutoSize=true};
+            history.Click+=(s,e)=>HistoryWindow5(0,year:game.SeasonYear-Math.Max(0,season.SelectedIndex));
+            bar.Controls.Add(history);
             var help = new Label { ForeColor = ink, Dock = DockStyle.Top, Padding = new Padding(4, 4, 4, 8) };
             var links = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };

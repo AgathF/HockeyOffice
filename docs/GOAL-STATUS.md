@@ -1,3 +1,10 @@
+# HockeyOffice 0.41.9 + G5 Preview
+
+Распакуйте архив целиком и запустите Start-Preview.cmd. Тестовые сохранения находятся в %LOCALAPPDATA%\HockeyOffice-419-G5-Preview. Прямой запуск EXE использует обычный профиль. Используйте копии слотов.
+
+База 0.41.9 с историей G5. В заголовке окна указана Preview. Номер EXE остаётся 0.41.9. Сборка не завершает 0.42 RC1. Регистрация событий пакетных обменов и расторжений есть, отдельных переговоров по ним нет. Пройдено 45 проверок CheckHistory5. Полная приёмка и сеть не проверялись.
+
+Далее приведены материалы исходной версии.
 # HockeyOffice 0.41.9 · G4.1 и основная часть G4.2
 
 **14 декабря 2026 года.** Одиночная карьера собрана в [archive/v0.41.9](https://github.com/AgathF/HockeyOffice/tree/archive/v0.41.9). Два родителя — [0.41.8](https://github.com/AgathF/HockeyOffice/commit/801c08b1dc1fc6bde8e29acd802adaf4fe728327) и [экономика](https://github.com/AgathF/HockeyOffice/commit/6d290298ef4a0bd3ec7a9b23c3d9bc1f707ef6e7), база [0.41.7](https://github.com/AgathF/HockeyOffice/commit/a8c199804389703d44362df610a699a13803f7e2). Ветки G3 повторно не накладывались. G5 остаётся отдельной веткой.

@@ -981,6 +981,7 @@ namespace HockeyOffice
 						if (rules!=null && rules.Pending!=null) Settle321(t+5,true);
 						UnitShot41(num6, true);
 						matchPlayer.Goals++;
+						Goal5(num6,array3,num2==1-num6);
 						matchPlayer2.Against++;
 						Score[num6]++;
 						string text = CreditPasses(Spatial ? skaters[num6] : array3[num6], matchPlayer);
@@ -1592,6 +1593,7 @@ namespace HockeyOffice
 					}
 					Score[num14]++;
 					shooter.Goals++;
+					if(array4!=null)Goal5(num14,array5,flag2);
 					if (EmptyNet[num15])
 					{
 						EmptyNetGoals[num14]++;

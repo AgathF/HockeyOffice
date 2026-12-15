@@ -37,6 +37,8 @@ namespace HockeyOffice
 		[XmlAttribute]
 		public int Against;
 
+		public GoalieLog5 Decisions5;
+
 		[XmlAttribute]
 		public int Stage;
 
