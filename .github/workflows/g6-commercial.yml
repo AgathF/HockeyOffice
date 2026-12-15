@@ -23,15 +23,15 @@ jobs:
           ./build.ps1 -Toolchain Roslyn
           if (!(Test-Path 'artifacts/windows/HockeyOffice.exe')) { throw 'No executable' }
           Get-FileHash 'artifacts/windows/HockeyOffice.exe'
-      - name: Check ledger, sales and capture commercial panels
-        shell: powershell
-        run: |
-          ./tools/Test-G6.ps1
       - uses: actions/upload-artifact@v6
         with:
           name: HockeyOffice-Windows-0.42.0-rc1-g6.1-public
           path: artifacts/windows/
           if-no-files-found: error
+      - name: Check ledger, sales and capture commercial panels
+        shell: powershell
+        run: |
+          ./tools/Test-G6.ps1
       - uses: actions/upload-artifact@v6
         with:
           name: HockeyOffice-G6-Screens

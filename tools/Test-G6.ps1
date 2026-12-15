@@ -5,6 +5,7 @@ $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Use Windows PowerShell 5.1 -STA for .NET Framework.' }
 $path = (Resolve-Path -LiteralPath $Game).Path
 $out = [IO.Directory]::CreateDirectory($Output).FullName
+trap { Write-Host $_.ScriptStackTrace; Write-Host $_.Exception.ToString(); break }
 $env:HOCKEY_OPENING31=$null
 $env:HOCKEY_HOME=[IO.Directory]::CreateDirectory((Join-Path $out 'scratch')).FullName
 $env:TEMP=$env:TMP=$env:HOCKEY_HOME
@@ -18,6 +19,9 @@ $flags=[Reflection.BindingFlags]'Public,NonPublic,Instance'
 function Invoke-HockeyMember($obj,[string]$name,[object[]]$values=@()) {
     $method=$obj.GetType().GetMethod($name,$flags)
     if (!$method) { throw "Missing $name" }
+    for ($i=0;$i -lt $values.Length;$i++) {
+        if ($null -ne $values[$i]) { $values[$i]=$values[$i].PSObject.BaseObject }
+    }
     $result=$method.Invoke($obj,$values)
     return $result
 }
@@ -25,7 +29,9 @@ function Confirm-Commercial($valid,[string]$what) {
     if (!$valid) { throw $what }
     "OK $what"
 }
-$c=[HockeyOffice.Career]::New(0)
+$careerType=$asm.GetType('HockeyOffice.Career',$true)
+$factory=$careerType.GetMethod('New',[Reflection.BindingFlags]'Static,Public')
+$c=$factory.Invoke($null,[object[]]@([int]0))
 $a=$c.Accounts[0]
 $book=$a.Retail6
 $book.AutoStock=$false
@@ -73,7 +79,7 @@ Confirm-Commercial ($ending -eq $start+$ledger -and (Invoke-HockeyMember $c Mone
 "PASS start=$start end=$ending delta=$ledger monthly=$monthly tickets=$($receipt.Tickets) goods=$($receipt.Merch) cogs=$($receipt.Detail6.GoodsCost) stock=$($item.Stock)"
 $view=[Activator]::CreateInstance($asm.GetType('HockeyOffice.DeskState6'),$true)
 $ctor=$asm.GetType('HockeyOffice.CommerceDesk6').GetConstructors($flags)[0]
-$panel=$ctor.Invoke([object[]]@($c,$view,$null))
+$panel=$ctor.Invoke([object[]]@($c.PSObject.BaseObject,$view.PSObject.BaseObject,$null))
 $form=[Windows.Forms.Form]::new()
 try {
     $form.StartPosition='Manual'
