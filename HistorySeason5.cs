@@ -131,8 +131,8 @@ namespace HockeyOffice
             string Change(int a,int b){return a+" → "+b+" ("+(b-a).ToString("+0;-0;0")+")";}
             return "С "+KhlRules41.Start(y).ToString("dd.MM.yyyy")+"   ·   млн ₽   ·   потолок "+Change(oldCap,newCap)+"   ·   пол "+Change(oldFloor,newFloor)+
                 "\r\nПодписано под потолком "+History5.Millions(cap)+" · освободить "+History5.Millions(Math.Max(0,cap-newCap*Million41))+
-                "\r\nОклады основы ≈ "+History5.Millions(floor)+" · до пола ещё ≈ "+History5.Millions(Math.Max(0,newFloor*Million41-floor))+
-                "\r\nПрогноз по текущему составу без будущих заявок и премий сверх резерва. Экономика → Бюджет.";
+                "\r\nЗарплаты основы ≈ "+History5.Millions(floor)+" · до пола ещё ≈ "+History5.Millions(Math.Max(0,newFloor*Million41-floor))+
+                "\r\nПрогноз по текущему составу без будущих заявок. Экономика → Бюджет.";
         }
         internal void Remind5()
         {

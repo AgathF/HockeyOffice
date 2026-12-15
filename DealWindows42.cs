@@ -78,7 +78,7 @@ namespace HockeyOffice
                 list.Columns.Add("Хоккеист",198);
                 list.Columns.Add("Роль",58);
                 list.Columns.Add("Ценность",78);
-                list.Columns.Add("Гарантия",86);
+                list.Columns.Add("Зарплата",86);
                 list.Columns.Add("До",98);
                 foreach (var p in game.Players.Where(x=>x.Team==team && !x.Retired && !x.InSystem && !x.Relief)
                     .OrderByDescending(x=>marked.Contains(x)).ThenBy(x=>x.Position).ThenBy(x=>x.Name))
@@ -156,7 +156,7 @@ namespace HockeyOffice
                     +"\r\nКасса "+Career.Amount41(game.Money(game.Club))+" → "+Career.Amount41(side.Money)
                     +" · минимум "+Money(side.Budget.Low)+" · изменение годовых расходов "+Money(side.After.Payroll-game.AnnualWages(game.Club))
                     +"\r\nПосле заявки · потолок "+Money(side.After.Cap)+" / "+game.SalaryCap
-                    +" · оклады к полу "+Money(side.After.Floor)+" / "+game.SalaryFloor+" млн ₽"
+                    +" · зарплаты к полу "+Money(side.After.Floor)+" / "+game.SalaryFloor+" млн ₽"
                     +(hidden ? " · оценки до уточнения зарплат" : "")
                     +"\r\n"+(q.Issue ?? Career.Payment42(q.Fee)+". Договоры и продления переходят вместе с игроками.");
                 submit.Enabled=q.Issue==null;
@@ -239,15 +239,15 @@ namespace HockeyOffice
                 string M(long n) => Career.Amount41(n);
                 var before=game.Limits41(q.Team,registered:true);
                 details.Text=player.Name+"  ·  "+game.Date.ToString("dd.MM.yyyy")+"  ·  суммы в млн ₽\r\n"
-                    +"Договор до 31.05."+q.Departure.End+" · остаток гарантий "+M(q.Guaranteed)
+                    +"Договор до 31.05."+q.Departure.End+" · остаток зарплаты "+M(q.Guaranteed)
                     +"\r\nСтавка "+(q.Farm ? "второй команды" : "основы")+" · "+q.Rate+"% от "+M(q.Unpaid)+" и 20% от "+M(q.Later)
                     +(mutual ? "\r\nВаше предложение · "+q.Percent+"% от предела. "+(q.Ask<=100 ? "Агент просит "+q.Ask+"%." : "Агент против расторжения.") : "")
-                    +"\r\n\r\nСегодня · пособие "+M(q.Now)+" · заработанная премия "+M(q.Bonus)
+                    +"\r\n\r\nСегодня · пособие "+M(q.Now)
                     +"\r\nУже начисленная зарплата остаётся в ведомости."
                     +(q.Future>0 ? "\r\nС 01.06."+(game.FinanceYear41+1)+" ещё "+M(q.Future)+" за "+(12*(q.Departure.End-game.FinanceYear41-1))+" мес. равными долями." : "")
                     +"\r\nКасса "+M(game.Money(q.Team))+" → "+M(q.Cash)+" · минимум ≈ "+M(q.Low)
                     +"\r\nПосле заявки · потолок "+M(before.Cap)+" → "+M(q.Cap)+" / "+game.SalaryCap
-                    +"\r\nОклады к полу "+M(before.Floor)+" → "+M(q.Floor)+" / "+game.SalaryFloor
+                    +"\r\nЗарплаты к полу "+M(before.Floor)+" → "+M(q.Floor)+" / "+game.SalaryFloor
                     +"\r\n\r\nИгрок станет неограниченно свободным агентом. При возврате с 21 года до конца старого договора в зачёт идёт большая ставка за каждый сезон."
                     +"\r\n\r\n"+(q.Issue ?? "К выплате за весь срок "+q.Cost.ToString("N0")+" ₽.");
             }

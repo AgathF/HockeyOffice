@@ -32,9 +32,8 @@ namespace HockeyOffice
         {
             if(issue==null)return null;
             if(issue.Contains("дефицит"))return "по прогнозу возможен кассовый разрыв.";
-            if(issue.Contains("пола"))return "слишком низкие оклады относительно пола.";
+            if(issue.Contains("пола"))return "слишком низкие зарплаты относительно пола.";
             if(issue.Contains("сезона"))return "не хватит места под потолком будущего сезона.";
-            if(issue.Contains("премий"))return "не остаётся резерва для премий.";
             if(issue.Contains("денег"))return "не хватает средств на выплату.";
             return "не удастся зарегистрировать состав под потолком.";
         }
@@ -78,7 +77,7 @@ namespace HockeyOffice
             var estimate=Assess419(Club,give,target,binding:false);
             string sport=estimate.Depth>3 ? "Замена слабее на позиции «"+Role419(give,Map419(give,Club))+"»." :
                 estimate.Depth< -3 ? "Усилим ротацию." : "Глубина состава почти не изменится.";
-            if(PrivatePay41(target))return sport+" Суммы приблизительны до уточнения гарантии.";
+            if(PrivatePay41(target))return sport+" Суммы приблизительны до уточнения зарплаты.";
             string cost=estimate.Required+payment>4 ? "По оценке штаба уступаем в цене." :
                 estimate.Required+payment< -4 ? "Условия выгодны нашему клубу." : "Сопоставимая ценность.";
             return sport+" "+cost;

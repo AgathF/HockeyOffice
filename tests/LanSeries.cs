@@ -325,7 +325,7 @@ internal static class LanSeries
             Check(t1.Result.Result.Ok && t2.Result.Result.Ok,"concurrent bids");
             Check(t1.Result.View.Offers.Single().Salary==72 && t2.Result.View.Offers.Single().Salary==41,"own bid only");
             Sync("simultaneous-bids");
-            Check(views[1].Offers.Single().Bonus==7 && views[competitor].Offers.Single().Bonus==2 &&
+            Check(views[1].Offers.Single().Bonus==0 && views[competitor].Offers.Single().Bonus==0 &&
                 views.Sum(v=>v.Offers.Length)==2,"bid privacy");
             Check(!nodes[competitor].Raw.Contains("\"Salary\":72") && !nodes[1].Raw.Contains("\"Salary\":41"),"offer detail leaked");
             Check(Apply(1,before).Result.Repeat,"idempotence");
@@ -340,7 +340,7 @@ internal static class LanSeries
             Sync("loss-after-commit",1);
             Check(views[0].League.Day==1 && views[0].League.Seats.All(x=>!x.Ready),"day crossed once");
             var closed=nodes[0].Send("inspect").Split(' ');
-            Check(closed[4]=="1" && closed[5]=="72" && closed[6]=="1" && closed[7]=="0",
+            Check(closed[4]=="1" && closed[5]=="72" && closed[6]=="0" && closed[7]=="0",
                 "award/charge "+string.Join(" ",closed));
             Apply(0,Skip(1),true,1);
             var missed=nodes[1].Call(new Query{Kind="sync",After=after});
@@ -351,7 +351,7 @@ internal static class LanSeries
             Check(Apply(1,all).Result.Repeat && views[0].League.Day==2,"repeat final ready");
             Check(Apply(1,before).Result.Repeat && views[0].League.Day==2,"repeat bid after signing");
             var oldDay=New(1,"price",null,2);oldDay.Day=0;Apply(1,oldDay,false);
-            Console.WriteLine("PASS two simultaneous FA offers, one winner, one bonus, loss before send / after commit, repeat final ready, ordered catch-up "+missed.View.Feed.Length);
+            Console.WriteLine("PASS two simultaneous FA offers, one winner, no bonus, loss before send / after commit, repeat final ready, ordered catch-up "+missed.View.Feed.Length);
             for(int i=0;i<n;i++)
             {
                 var info=nodes[i].Call(new Query { Kind="card",Target="free-verba" });

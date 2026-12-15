@@ -59,7 +59,7 @@ namespace HockeyOffice
             Action<bool,string> check=CheckEconomy41.Verify;
             var leivo=FindPro("sim100024");
             var lp=Package41.Read(leivo);
-            check(lp.Guarantee==70000000 && lp.Base==20000000 && leivo.TopThreeBonus41==50 &&
+            check(lp.Guarantee==70000000 && lp.Base==20000000 && leivo.TopThreeBonus41==0 &&
                 DealText41(leivo).Contains("70") && MinimumOffer41(leivo,1,2,2)>=70,"Leivo 20 + 50 = 70, UI and AI");
             check(Players.Count(x=>x.TermsG41?.Url!=null)==64,"64 dated amounts");
             check(FindPro("sim100347").Wage==30 && FindPro("khl42766").Wage==45,"inclusive sum, no second ad");
@@ -95,7 +95,7 @@ namespace HockeyOffice
             var known=FindPro("sim100314");
             check(Package41.Read(known,true).Club==4800000 && Package41.Read(known).Club==8000000,"VHL replaces, never stacks");
             var terms=Package41.Create(70,50,new PayTerms41{Extra=4,IndividualMax=5,TeamMax=3},false);
-            check(terms.Base==16000000 && terms.Guarantee==70000000 && terms.Cap==78000000,"guaranteed supplements vs conditional maxima");
+            check(terms.Base==16000000 && terms.Guarantee==70000000 && terms.Cap==70000000 && terms.BonusReserve==0,"guaranteed supplements vs conditional maxima");
             var own=Players.Where(p=>p.Team==Club && p.Position=="Нападающий").OrderByDescending(x=>x.Overall).First();
             int original=own.Wage;
             var hidden=Players.First(x=>x.Team>=0 && x.Team!=Club && x.TermsG41?.Evidence=="model");
@@ -140,7 +140,7 @@ namespace HockeyOffice
             Advance();
             check(free.Team<0 && AgentOffers.Any(o=>o.PlayerId==free.Id),"decision postponed");
             Advance();
-            check(free.Team==Club && free.Wage==bid && Money(Club)==money-3000000,"FA signed once, fee paid");
+            check(free.Team==Club && free.Wage==bid && Money(Club)==money,"FA signed without upfront payment");
             check(Limits41(Club).Cap==forecast.Cap && Limits41(Club).Payroll==forecast.Payroll &&
                 Limits41(Club).Payroll-before.Payroll==bid*Million41,"forecast matches actual payroll");
             check(Cooling41(free) && !BuyingPrice(free,2).Available,"no immediate resale");
@@ -174,7 +174,7 @@ namespace HockeyOffice
                 copy.Money(Club)==Money(Club) && copy.FindPro(own.Id).NextWage41==ask && copy.FindPro(free.Id).Wage==bid &&
                 copy.FindPro(leivo.Id).Wage==70 && copy.SeasonPay41.Count==SeasonPay41.Count,"save and load");
             copy.Advance();
-            check(copy.Accounts[Club].Journal.Count(e=>e.Signing==signing)==1,"no second signing bonus after load");
+            check(copy.Accounts[Club].Journal.Count(e=>e.Signing==signing)==0,"no signing bonus after load");
             var limitCase=copy.FindPro(get.Id);
             var sold=copy.FindPro(give.Id);
             check(copy.SwapIssue41(sold,limitCase,0)?.Contains("28 дней")==true,"immediate reverse refused after reload");
@@ -210,10 +210,10 @@ namespace HockeyOffice
             check(Money(Club)==cash-9000000,"personal and team awards paid once each");
             long initial=Money(leivo.Team);
             TopBonus41();TopBonus41();
-            check(Money(leivo.Team)==initial-50000000 && leivo.PaidBonus41==50 && leivo.Wage==70,"Leivo 70 + 50 once");
+            check(Money(leivo.Team)==initial && leivo.PaidBonus41==0 && leivo.Wage==70,"Leivo 70, no conditional award");
             Saves.Write(this,Path.Combine(dir,"top.xml"));
             var top=Saves.Read(Path.Combine(dir,"top.xml"));top.TopBonus41();
-            check(top.Money(leivo.Team)==initial-50000000 && top.FindPro(leivo.Id).PaidBonus41==50,"top-3 persisted");
+            check(top.Money(leivo.Team)==initial && top.FindPro(leivo.Id).PaidBonus41==0,"top-3 persisted");
             copy.Day=Day;copy.regular41.Clear();
             for(int i=1;i<=3;i++)copy.regular41["other"+i]=new Production41{Goals=80};
             copy.regular41[leivo.Id]=new Production41{Goals=50};

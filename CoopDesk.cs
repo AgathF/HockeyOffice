@@ -19,8 +19,8 @@ namespace HockeyOffice
         readonly TextBox notice=TextArea();
         readonly Button ready, retry;
         readonly NumericUpDown days=Number(1,31,1);
-        internal readonly ListView roster=Table("Хоккеист|235","Амплуа|126","Клуб|174","Рейт.|70","Лет|65","Оклад|80","Статус|148"),
-            bids=Table("Игрок|200","Покупатель|153","Продавец|153","Оклад|85","Лет|54","Бонус|75","Выплата|98","До|112"),
+        internal readonly ListView roster=Table("Хоккеист|235","Амплуа|126","Клуб|174","Рейт.|70","Лет|65","Зарплата|80","Статус|148"),
+            bids=Table("Игрок|200","Покупатель|153","Продавец|153","Зарплата|85","Лет|54","Выплата|98","До|112"),
             inbox=Table("Дата|110","Отправитель|178","Тема|345","Статус|96"),
             games=Table("Дата|110","Хозяева|175","Счёт|90","Гости|175","Этап|132","Протокол|143"),
             table=Table("№|55","Клуб|235","И|82","В|82","Шайбы|116","Очки|88");
@@ -29,7 +29,7 @@ namespace HockeyOffice
             style=Choice(Hockey.Styles,203), load=Choice(new[]{"Решает тренер"}.Concat(Career.Loads),164),
             price=Choice(Career.PricePlans,195);
         readonly TextBox search=Field(188,65), letter=TextArea(), history=TextArea();
-        readonly NumericUpDown wage=Number(1,250,20), years=Number(1,4,2), bonus=Number(0,30,0), fee=Number(0,10000,0);
+        readonly NumericUpDown wage=Number(1,250,20), years=Number(1,4,2), fee=Number(0,10000,0);
         readonly CheckBox help=new CheckBox { Text="Доверить штабу летнюю комплектацию",AutoSize=true,Margin=new Padding(8,10,5,4) };
         readonly CheckBox mine=new CheckBox { Text="Только мой клуб",Checked=true,AutoSize=true,Margin=new Padding(8,10,5,4) };
         readonly List<string> feed=new List<string>();
@@ -73,7 +73,7 @@ namespace HockeyOffice
             AttachIce31(market);
             market.Controls.Add(Row(Button("Предложить контракт",Offer,true),Button("Выбрать вратаря",()=>PlayerAction("goalie")),
                 Button("Вратарь по решению штаба",()=>Act("goalie"))));
-            market.Controls.Add(Row(Label("Оклад"),wage,Label("Лет"),years,role,Label("Бонус"),bonus,Label("Клубу"),fee,Label("млн ₽")));
+            market.Controls.Add(Row(Label("Зарплата"),wage,Label("Лет"),years,role,Button("Обсудить роль",()=>Offer42(true)),Label("Клубу"),fee,Label("млн ₽")));
             market.Controls.Add(Row(filter,search,Button("Карточка",Card),scout,Button("Изучить",()=>PlayerAction("scout",scout.SelectedIndex)),
                 Button("Нанять",()=>Act("hire",null,scout.SelectedIndex))));
             role.SelectedIndex=1;
@@ -200,7 +200,7 @@ namespace HockeyOffice
                 letter.Text=(Selected(inbox) as Letter)?.Body??"";
                 Fill(bids,v.Offers.Select(b=>Item(b,NameOf(b.Player),Team(b.Buyer),Team(b.Seller),
                     b.Buyer==v.Club?b.Salary.ToString():"—",b.Buyer==v.Club?b.Term.ToString():"—",
-                    b.Buyer==v.Club?b.Bonus.ToString():"—",b.Fee,Date(b.Until))),x=>((BidInfo)x).Id);
+                    b.Fee,Date(b.Until))),x=>((BidInfo)x).Id);
                 Tabs.TabPages[1].Text="Заявки ("+v.Offers.Length+")";
                 Tabs.TabPages[3].Text="Входящие ("+v.Mail.Count(x=>!x.Read)+")";
             }
@@ -243,7 +243,9 @@ namespace HockeyOffice
                 else if(q.Kind=="card")
                 {
                     Info("Карточка клуба · только доступные вам сведения.");
-                    if(r.Card!=null && r.Card.Id==q.Target)ShowCard(r.Card);else Info("Игрок уже недоступен.",true);
+                    if(r.Card==null || r.Card.Id!=q.Target)Info("Игрок уже недоступен.",true);
+                    else if(q.Command!=null)ConfirmOffer42(q.Command,r.Card);
+                    else ShowCard(r.Card);
                 }
                 else if(q.Kind=="compare")
                 {
@@ -299,17 +301,29 @@ namespace HockeyOffice
                 "Принудительный переход",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
                 Fetch(new Query { Kind="act",Command=order });
         }
-        void Offer()
+        void Offer() { Offer42(false); }
+        void Offer42(bool discussion)
         {
             var p=Selected(roster) as PlayerRow;
             if(p==null || Busy)return;
-            var o=Order.Make(State,p.Team==State.Club?"renew":"offer",p.Id);
+            if (discussion && p.Team!=State.Club) { Info("Выберите игрока своего клуба.",true); return; }
+            var o=Order.Make(State,discussion?"role":p.Team==State.Club?"renew":"offer",p.Id);
             o.Seller=p.Team;o.Amount=(int)wage.Value;o.Years=(int)years.Value;o.Role=o.Option=role.SelectedIndex;
             o.Fee=p.Team<0 || p.Team==State.Club?0:(int)fee.Value;
-            o.Bonus=p.Team==State.Club?0:(int)bonus.Value;
-            string msg=(o.Kind=="renew"?"Продление · ":"Предложение · ")+p.Name+"\r\n"+o.Amount+" млн ₽/сезон, "+o.Years+" г. · "+Hockey.Roles[o.Role]+
-                "\r\nБонус "+o.Bonus+" млн ₽. Компенсация "+o.Fee+" млн ₽.\r\nОтправить условия?";
-            if(MessageBox.Show(this,msg,"Переговоры",MessageBoxButtons.YesNo)==DialogResult.Yes)Fetch(new Query { Kind="act",Command=o });
+            Fetch(new Query{Kind="card",Target=p.Id,Command=o});
+        }
+        void ConfirmOffer42(Order o,CardInfo cardInfo)
+        {
+            var p=State.League.Players.FirstOrDefault(x=>x.Id==o.Target);
+            if (p==null || string.IsNullOrEmpty(cardInfo.Request)) { Info("Условия недоступны.",true); return; }
+            string msg=p.Name+" · "+Hockey.Roles[o.Role]+"\r\n"+
+                (o.Kind=="role" ? Career.RoleTerms42(p.Position,o.Role) : "Зарплата "+o.Amount+" млн ₽/сезон · "+o.Years+" г. · клубу "+o.Fee+" млн ₽")+
+                "\r\n"+cardInfo.Request+"\r\nОтправить предложение?";
+            if(MessageBox.Show(this,msg,"Переговоры",MessageBoxButtons.YesNo)==DialogResult.Yes)
+            {
+                o.Confirm=true;
+                BeginInvoke(new Action(()=>Fetch(new Query { Kind="act",Command=o })));
+            }
         }
         void PlayerAction(string action,int k=0)
         {

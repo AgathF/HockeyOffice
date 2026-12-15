@@ -58,12 +58,10 @@ namespace HockeyOffice
             var baseline = Limits41(t,registered:true);
             long ceiling = SalaryCap*Million41;
             if (now.Cap>ceiling || side.After.Cap>ceiling) return "Не хватает места под потолком при регистрации.";
-            if (side.After.Cap>baseline.Cap && side.After.Cap+WinReserve41(t)>ceiling)
-                return "Не остаётся места для командных премий.";
             if (side.After.Floor<Minimum41(t) && side.After.Floor<baseline.Floor)
-                return "Оклады опустятся ниже 90% пола.";
+                return "Зарплаты опустятся ниже 90% пола.";
             if (!Managed(t) && side.After.Floor<SalaryFloor*Million41 && side.After.Floor<baseline.Floor)
-                return "Клуб хочет сохранить запас до годового пола. Добавьте договор с большим окладом.";
+                return "Клуб хочет сохранить запас до годового пола. Добавьте договор с большей зарплатой.";
             int end = joining.Max(p=>p.ContractEnd41+p.NextTerm41);
             for (int year=FinanceYear41+1; year<end; year++)
                 if (FuturePackage42(t,year,leaving,joining)>KhlRules41.Ceiling(year)*Million41)

@@ -88,7 +88,7 @@ namespace HockeyOffice
 				}
 				list.EndUpdate();
 				ResearchPlayer[] array3 = array.Where((ResearchPlayer p) => p.salaryReference != null).ToArray();
-				stats.Text = "Записей: " + array.Length + ". Оклад известен по публикациям для " + array3.Length + ((array3.Length > 0) ? (". Среднее по этой выборке: " + array3.Average((ResearchPlayer p) => p.salaryReference.millionRubPerSeason).ToString("F1") + " млн ₽.") : ".") + "\r\n* Сезонная оценка прессы. Применимость к договору на утро 1 августа требует проверки.";
+				stats.Text = "Записей: " + array.Length + ". Зарплата известна по публикациям для " + array3.Length + ((array3.Length > 0) ? (". Среднее по этой выборке: " + array3.Average((ResearchPlayer p) => p.salaryReference.millionRubPerSeason).ToString("F1") + " млн ₽.") : ".") + "\r\n* Сезонная оценка прессы. Применимость к договору на утро 1 августа требует проверки.";
 			};
 			filter.SelectedIndexChanged += delegate
 			{

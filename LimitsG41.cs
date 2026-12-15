@@ -273,7 +273,7 @@ namespace HockeyOffice
                 AddLine41(ref v,add,sendDown && !rehab,active,team,wage);
                 if(sendDown && rehab)v.Floor-=Package41.Read(add).Base;
                 if(!sendDown && add==drop && add.InSystem && add.ShortUntil>Day)v.Floor+=Package41.Read(add).Base;
-                if(add.AgeIn(y)>20)v.Cap+=bonus*Million41;
+                if(add.AgeIn(y)>20)v.Cap+=ContractPolicy42.Signing(bonus)*Million41;
             }
             v.Complete();
             return v;

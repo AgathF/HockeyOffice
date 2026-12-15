@@ -62,7 +62,7 @@ namespace HockeyOffice
                 if(!submit.Enabled){preview.Text="Состав изменился. Откройте обмен заново.";return;}
                 int pay=(int)cash.Value;
                 headline.Text=target.Name+"   /   "+Hockey.Clubs[owner]+"   ·   "+target.Position+"   /   "+target.Overall;
-                contract.Text="Гарантия "+game.VisibleWage41(target)+" млн ₽ до "+game.ContractText41(target)+"   ·   договоры сохраняются";
+                contract.Text="Зарплата "+game.VisibleWage41(target)+" млн ₽ до "+game.ContractText41(target)+"   ·   договоры сохраняются";
                 preview.Text=game.Preview41(target,give,0,0,0,pay)+"\r\n\r\n"+game.SwapAdvice419(target,give,pay);
             };
             pick.SelectedIndexChanged+=(s,e)=>{status.Clear();refresh();};

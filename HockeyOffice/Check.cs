@@ -1034,11 +1034,17 @@ namespace HockeyOffice
 				career.SaveFriendlyLineup(new string[1] { "aim" });
 				career.Advance();
 			}
-			ClubMessage m = career.Inbox.Single((ClubMessage clubMessage2) => clubMessage2.Subject == "Обещанная роль");
-			Expect(player.TrustOwner == 46 && player.TrustCoach == 47 && player.RoleReview.Contains("0 из 3"), "promise assessed from actual games");
+			Expect(player.TrustOwner==50 && player.Usage42==null, "friendly sheets do not consume official opportunities");
+            player.Usage42=new RoleUse42 { Club=0, Current=new IceWindow42{Games=9} };
+            var sheet42=new PeriodGame { Home=0,Away=1,Day=career.Day,Stage=1,Period=3 };
+            sheet42.Squad.Add(new MatchPlayer { Side=0,Id="aim",Played=true,IceSeconds=940 });
+            career.RecordRoles42(sheet42);
+            career.RecordRoles42(sheet42);
+            ClubMessage m = career.Inbox.Single((ClubMessage clubMessage2) => clubMessage2.Subject == "Обещанная роль");
+			Expect(player.TrustOwner == 48 && player.TrustCoach == 49 && player.RoleReview.Contains("выходов 0"), "promise assessed once in ten eligible games");
 			career.Respond(m, "Поддержать выбор тренера");
 			career.Respond(m, "Поддержать выбор тренера");
-			Expect(player.TrustOwner == 44, "one response only");
+			Expect(player.TrustOwner == 48 && !string.IsNullOrEmpty(m.Resolution), "no repeated role penalty");
 			while (career.Day < 10)
 			{
 				career.Advance();
@@ -1920,11 +1926,11 @@ namespace HockeyOffice
 			Player player = career2.Players.First((Player p) => p.Id == "free-kruch");
 			int num3 = career2.Payroll(0);
 			career2.Offer(player, 40, 2, 1, 0, 10);
-			Expect(career2.SigningCharge(0) == 0 && career2.AgentOffers.Single().Signing == 10, "no payment before agreement");
+			Expect(career2.SigningCharge(0) == 0 && career2.AgentOffers.Single().Signing == 0, "no payment before agreement");
 			career2.Advance();
 			career2.Advance();
-			Expect(player.Team == 0 && career2.SigningCharge(0) == 10 && career2.Payroll(0) == num3 + 50 && career2.Accounts[0].Journal.Sum((ClubEntry e) => e.Signing) == 10, "bonus once and cap");
-			Expect(career2.Badges.BonusSignings.Contains(player.Id), "paid signing bonus linked to the right player");
+			Expect(player.Team == 0 && career2.SigningCharge(0) == 0 && career2.Payroll(0) == num3 + 40 && career2.Accounts[0].Journal.Sum((ClubEntry e) => e.Signing) == 0, "salary alone under cap");
+			Expect(!career2.Badges.BonusSignings.Contains(player.Id), "no bonus achievement");
 			Player sk = c.Players.First((Player p) => p.Team == 0);
 			Func<int, Injury> func = delegate(int level)
 			{

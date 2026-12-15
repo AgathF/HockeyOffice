@@ -122,7 +122,7 @@ namespace HockeyOffice
             q.Future = mutual ? 0 : later;
             var terms = p.TermsG41;
             Production41 record;
-            if (terms != null && terms.PointsTarget>0 && terms.IndividualPaidYear!=y &&
+            if (ContractPolicy42.Bonuses && terms != null && terms.PointsTarget>0 && terms.IndividualPaidYear!=y &&
                 regular41.TryGetValue(p.Id,out record) && record.Points>=terms.PointsTarget)
                 q.Bonus = terms.IndividualMax*Million41;
             var d = DepartureFor41(p,q.Now);
@@ -149,7 +149,7 @@ namespace HockeyOffice
             else if (q.Cap>SalaryCap*Million41 || Limits41(t,drop:p).Cap+q.Now+q.Bonus>SalaryCap*Million41)
                 q.Issue="Пособие не помещается под потолок.";
             else if (q.Floor<Minimum41(t) && q.Floor<Limits41(t).Floor)
-                q.Issue="Сначала закройте дефицит окладов до 90% пола.";
+                q.Issue="Сначала закройте дефицит зарплат до 90% пола.";
             for (int year=y+1; year<end && q.Issue==null; year++)
                 if (FutureCap41(t,year,drop:p)+d.SeasonCharge(year)>KhlRules41.Ceiling(year)*Million41)
                     q.Issue="Рассрочка превышает потолок сезона "+year+"/"+(year+1)+".";

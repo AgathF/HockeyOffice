@@ -11,7 +11,7 @@ namespace HockeyOffice {
         var v=FindPro("free-verba");
         Check41(v!=null&&v.Team<0&&Players.Contains(v),"FA Verba");
         var p=FindPro("sim100024");var q=FindPro("sim100079");
-        Check41(p.Wage==70&&CapCharge(p)==70 && Package41.Read(p).Base==20000000&&q.Wage==124&&p.TopThreeBonus41==50,"Leivo or Barabanov");
+        Check41(p.Wage==70&&CapCharge(p)==70 && Package41.Read(p).Base==20000000&&q.Wage==124&&p.TopThreeBonus41==0,"Leivo or Barabanov");
         Check41(ContractText41(p)=="31.05.2027"&&ExtraCap41(5)==0 && CapCharge(q)==124,"contract end or club exemption");
         Console.WriteLine("KHL "+Players.Count(x=>x.Team>=0)+", reserve "+Farm.Count+", independent "+Independent41.Count+", MHL "+Youth41.Count+", measured juniors "+Youth41.Count(x=>x.VerifiedSize41));
         Console.WriteLine("payroll "+string.Join(",",Hockey.Teams.Select(Payroll)));
@@ -49,7 +49,7 @@ namespace HockeyOffice {
         }
         long before=c.Money(Club);
         c.Day=c.Schedule(2026).Last().Day;c.TopBonus41();c.TopBonus41();
-        Check41(cp.PaidBonus41==50&&c.Money(Club)==before-50000000,"top bonus once");
+        Check41(cp.PaidBonus41==0&&c.Money(Club)==before,"no top bonus");
         c.Day=(new DateTime(2027,6,1)-Fixture.Start).Days;c.ReviewDeals41();c.ReviewDeals41();
         Check41(cp.Team==Club&&cp.Wage==cost&&cp.NextWage41==0&&cp.ContractEnd41==2029&&cp.OpeningCommercial==0,"extension active");
         Check41(c.FindPro(a.Id).Team==-1,"unextended to FA");

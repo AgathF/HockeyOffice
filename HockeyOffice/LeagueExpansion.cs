@@ -56,7 +56,7 @@ namespace HockeyOffice
 			player.Teamwork = 50;
 			player.FightTendency = 50;
 			player.ClubEntryDay = 0;
-			player.Source = "Июльский список клуба. Навыки, потенциал и оклад заданы для игры.";
+			player.Source = "Июльский список клуба. Навыки, потенциал и зарплата заданы для игры.";
 			return player;
 		}
 

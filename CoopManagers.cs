@@ -166,6 +166,7 @@ namespace HockeyOffice
 
         internal string BuyingIssue(Player p, int buyer, int seller, int wage, int years, int role, int fee, int bonus)
         {
+            bonus=ContractPolicy42.Signing(bonus);
             if (p == null || p.Team != seller || seller == buyer || p.Retired || p.InSystem || p.Relief)
                 return "Игрок сменил клуб или недоступен. Обновите список.";
             if (wage < 1 || wage > SalaryCap || years < 1 || years > 4 || role < 0 || role > 2 ||
@@ -174,7 +175,7 @@ namespace HockeyOffice
             if (!CanRegister(buyer, p)) return "Нарушен лимит на вратарей-легионеров.";
             var reason=BidIssue41(p,buyer,wage,years,bonus,fee);
             if(reason!=null)return reason;
-            if (fee + bonus > Math.Max(0, Cash[buyer])) return "Компенсация и бонус превышают бюджет.";
+            if (fee + bonus > Math.Max(0, Cash[buyer])) return "Компенсация превышает бюджет.";
             if (seller >= 0)
             {
                 if (p.Position == "Вратарь" && Players.Count(x => x.Team == seller && !x.Retired && x.Position == p.Position) <= 1)
@@ -186,7 +187,7 @@ namespace HockeyOffice
         internal string PlayerConsent(TransferRequest r, Player p)
         {
             var terms = Quote(p, r.Buyer, false, r.Term, r.Role, 0);
-            return r.Salary<MinimumOffer41(p,r.Buyer,r.Term,r.Role) || r.Salary + r.Bonus / r.Term < terms.Accept
+            return r.Salary<MinimumOffer41(p,r.Buyer,r.Term,r.Role) || r.Salary + ContractPolicy42.Signing(r.Bonus) / r.Term < terms.Accept
                 ? "Агент просит " + terms.Ask + " млн ₽ за сезон. Измените условия." : null;
         }
 

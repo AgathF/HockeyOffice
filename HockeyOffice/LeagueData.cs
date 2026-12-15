@@ -55,7 +55,7 @@ namespace HockeyOffice
 				}
 				if (value.Length > 7 && value[7].Length > 0)
 				{
-					p.Source = value[7] + " Оклад и навыки игровые.";
+					p.Source = value[7] + " Зарплата и навыки игровые.";
 				}
 				ApplySeason(p, value);
 			}

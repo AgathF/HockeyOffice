@@ -166,14 +166,14 @@ namespace HockeyOffice
                 double recovered=scale*(Unit419(t,lost.Position,after.Concat(new[]{q}).ToArray())-baseline);
                 if(recovered<=.5)continue;
                 bool free=q.Team<0;
-                int offer=free?Demand41(q,t,2,1,false):q.JuniorRights?q.Wage:0;
+                int offer=free?Demand41(q,t,2,CredibleRole42(q,t),false):q.JuniorRights?q.Wage:0;
                 if(free && AgentOffers.Any(o=>o.PlayerId==q.Id && o.Club==t))continue;
                 int term=free?2:q.Years;
                 if(Issue41(t,q,free?null:q,offer,term,automated:true)!=null)continue;
                 var recall=Limits41(t,q,free?null:q,offer,registered:true);
                 var now=Limits41(t,registered:true);
                 long extra=Math.Max(0,recall.Cap-now.Cap);
-                if(proposed.Cap+extra+WinReserve41(t)>AiLimit41(t)*Million41)continue;
+                if(proposed.Cap+extra>AiLimit41(t)*Million41)continue;
                 int nextYear=FinanceYear41+1;
                 if(offer>0 && term>1 && q.AgeIn(nextYear)>20 &&
                     (leaving==null ? FutureCap41(t,nextYear,incoming,lost) : FuturePackage42(t,nextYear,leaving,joining))+offer*Million41>KhlRules41.Ceiling(nextYear)*Million41)continue;

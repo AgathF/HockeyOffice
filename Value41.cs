@@ -138,7 +138,7 @@ namespace HockeyOffice
                 " · ВХЛ "+f.Vhl/60+" · МХЛ "+f.Mhl/60;
             string balance=v.Surplus>=0?"Экономия против рынка ≈ ":"Переплата против рынка ≈ ";
             string honour=e.Trophies>0 && f.Cups.Length>0?" ("+string.Join(", ",f.Cups.OrderBy(y=>y))+")":"";
-            return "Рыночная гарантия"+start+"\r\n"+
+            return "Рыночная зарплата"+start+"\r\n"+
                 "Возраст и амплуа "+e.Model.ToString("F1")+" млн ₽ · с учётом спроса и травм "+e.Base.ToString("F1")+
                 "\r\nПрофиль "+Pct41(e.Skills)+"  ·  прошлый сезон "+Pct41(e.Last)+"  ·  регулярка "+Pct41(e.Reg)+
                 "\r\nПлей-офф "+Pct41(e.CupGames)+"  ·  место и раунд "+Pct41(e.Finish)+"  ·  награды и Кубки "+Pct41(e.Trophies)+honour+
@@ -148,7 +148,7 @@ namespace HockeyOffice
                 balance+Math.Abs(v.Surplus).ToString("F1")+" млн ₽ за остаток срока с дисконтом"+
                 "\r\n"+(p.NextWage41>0?"Продление подписано · "+p.NextWage41+" млн ₽/год":
                 "Запрос на 2 года ≈ "+Demand41(p,Club,2,1,true)+" млн ₽/год при роли «"+Hockey.Roles[1]+"»")+
-                "\r\nКратковременная форма влияет на готовность. Действующая гарантия сохраняется.";
+                "\r\nКратковременная форма влияет на готовность. Действующая зарплата сохраняется.";
         }
     }
 }

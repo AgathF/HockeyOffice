@@ -1,0 +1,166 @@
+using System;
+using System.Linq;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    public partial class Career
+    {
+        // A season-long promise must still make sense once injured competitors return.
+        internal int CredibleRole42(Player p,int team)
+        {
+            int style=ClubStyle(team);
+            Func<Player,double> fit=x=>x.Team==team && (x.Familiarity==null || x.Familiarity.Length<=style)
+                ? .55*x.Overall+.45*EstimatedFit(x,team,style) : CoachScore(x,team,style);
+            double score=fit(p);
+            int leading=Keeper42(p) ? 1 : p.Position=="Защитник" ? 2 : 3;
+            int regular=Keeper42(p) ? 2 : p.Position=="Защитник" ? 5 : 9;
+            int ahead=0,leaders=0,core=0;
+            foreach (var other in Players)
+            {
+                if (other==p || other.Team!=team || other.Position!=p.Position || other.Retired || other.Relief) continue;
+                double rival=fit(other);
+                if (rival>score || (rival==score && string.CompareOrdinal(other.Id,p.Id)<0)) ahead++;
+                int promised=Math.Max(Promised42(other),other.NextTerm41>0 ? other.NextRole41 : -1);
+                if (promised>=2) leaders++;
+                if (promised>=1) core++;
+            }
+            foreach (var bid in AgentOffers.Where(o=>o.Club==team && o.Role>0 && o.PlayerId!=p.Id && o.Due>=Day))
+            {
+                if (Players.Find(x=>x.Id==bid.PlayerId)?.Position!=p.Position) continue;
+                if (bid.Role==2) leaders++;
+                core++;
+            }
+            if (ahead>=regular || core>=regular) return 0;
+            if (ahead<leading && leaders<leading) return 2;
+            if (Keeper42(p) && leaders>0 && ahead>0) return 0;
+            return 1;
+        }
+
+        internal string OfferPreview42(Player p,int wage,int years,int role,int fee)
+        {
+            if (p.Team==Club)
+            {
+                if (p.NextWage41>0) return "Продление уже подписано.";
+                if (Refuses42(p)) return Conflict42(p);
+                return "Запрос агента "+RenewalAsk41(p,years,role)+" млн ₽ за сезон.\r\n"+
+                    RenewPreview41(p,years,wage)+"\r\n"+RolePitch42(p,role);
+            }
+            long room=SalaryCap*Million41-Limits41(Club,p,null,wage,registered:true).Cap;
+            string request=AskingTerms(p,years,role,true);
+            string details=Managed(p.Team) ? "Компенсацию согласует менеджер клуба." : Preview41(p,null,wage,years,0,fee);
+            return "После заявки под потолком "+Amount41(room)+" млн ₽\r\n"+request+"\r\n"+
+                RolePitch42(p,role)+"\r\n"+details;
+        }
+
+        internal string RolePitch42(Player p,int role)
+        {
+            int likely=CredibleRole42(p,Club);
+            return RoleTerms42(p.Position,role)+"\r\nПриоритет — "+PlayerPriority(p)+". По составу — «"+Hockey.Roles[likely]+"»."+
+                (role>likely ? " Агент сомневается, что хватит времени." : "");
+        }
+
+        internal string RoleCard42(Player p)
+        {
+            if (p.Team!=Club || p.Retired || p.JuniorRights || p.Relief) return "";
+            int role=Promised42(p);
+            var use=p.Usage42?.Club==Club ? p.Usage42 : null;
+            string s=role<0 ? "Роль пока не согласована. Можно обсудить её без нового контракта." :
+                "Обещанная роль · "+p.Role+"\r\n"+RoleTerms42(p.Position,role);
+            s+="\r\nДоверие к владельцу "+p.TrustOwner+" · к тренеру "+p.TrustCoach+" · настроение "+Math.Round(p.Morale)+"/100";
+            if (role>=0 && !Keeper42(p)) s+="\r\nДо 22 лет включительно и с 34 лет цель ниже на 30 с. При высокой конкуренции ещё на 30 с.";
+            if (use?.Previous!=null)
+            {
+                s+="\r\nПоследние 10 оценённых игр · "+(p.RoleReview ?? "без обещания")+"\r\n"+use.Previous.Summary(Keeper42(p));
+                if (use.Misses>0) s+="\r\n"+Conflict42(p);
+            }
+            else if (role>=0) s+="\r\nИдёт первый период оценки.";
+            if (use?.Previous==null && Misses42(p)>0) s+="\r\n"+Conflict42(p);
+            if (use?.Current.Games>0)
+                s+="\r\nТекущий период · "+use.Current.Games+" из 10\r\n"+use.Current.Summary(Keeper42(p));
+            else s+="\r\nВ новом периоде пока нет матчей.";
+            if (use?.Ignored>0) s+="\r\nПропущено по уважительной причине · "+use.Ignored;
+            if (p.ReturnDay>Day || p.RehabDays>0 || p.ShortUntil>Day) s+="\r\nОценка приостановлена до восстановления.";
+            return s;
+        }
+
+        internal string RoleAnswer42(Player p,int proposal,bool confirm,out bool allowed)
+        {
+            allowed=false;
+            if (p==null || proposal<0 || proposal>2 || p.Team!=Club || p.Retired || p.Relief || p.JuniorRights ||
+                !Players.Contains(p) || p.InSystem) return "Обсуждение доступно с игроком основной команды.";
+            int old=Promised42(p);
+            if (old==proposal) return "Эта роль уже согласована.";
+            var use=p.Usage42?.Club==Club ? p.Usage42 : null;
+            if (use?.WaitForReview==true) return "Сначала проверим последнюю договорённость за 10 доступных матчей.";
+            int feasible=CredibleRole42(p,Club);
+            if (proposal>feasible) return "Агент сомневается в обещании. По конкуренции доступна роль «"+Hockey.Roles[feasible]+"».";
+            if (old>proposal)
+            {
+                if (old-proposal>1) return "Сразу на две ступени ниже игрок не согласен.";
+                if (use?.Previous==null || use.Misses==0) return "Игрок хочет сохранить роль. Нужен полный период с меньшей нагрузкой.";
+                if (Shortfall42(p,use.Previous,proposal)!="") return "Сначала дайте нагрузку хотя бы для новой роли.";
+                if (p.TrustOwner<32 || p.TrustCoach<30 || (Priority(p)==1 && p.AgeIn(SeasonYear)<30) ||
+                    (p.Overall>=83 && p.AgeIn(SeasonYear)<33 && proposal==0))
+                    return "Игрок не согласен на понижение. Обещание останется прежним.";
+            }
+            allowed=true;
+            if (!confirm) return "Игрок согласен. Зарплата и срок останутся прежними.";
+            // A discussion never pays a trust reward or erases an unresolved breach.
+            // Start the revised deal with a new full window, no overlapping games.
+            p.Role=Hockey.Roles[proposal];
+            p.ReviewFrom=Day+1;
+            p.RoleReview=null;
+            p.Usage42=new RoleUse42 { Club=Club, LastDay=Day, WaitForReview=true, Misses=use?.Misses ?? 0 };
+            string result="Согласована роль «"+p.Role+"». Первая проверка через 10 доступных матчей.";
+            foreach (var msg in Inbox.Where(m=>m.PlayerId==p.Id && m.Subject=="Обещанная роль" && string.IsNullOrEmpty(m.Resolution)).ToList())
+                Resolve(msg,result);
+            Receive(p.Name,"Роль согласована",result,Day);
+            Inbox.Last().PlayerId=p.Id;
+            return result;
+        }
+    }
+
+    internal partial class Office
+    {
+        internal void OpenRole42(Player p)
+        {
+            string title="Обсудить роль · "+p.Name;
+            if (FocusDesk(title)) return;
+            var form=new Form { Text=title, Font=Font, Size=new Size(650,610), MinimumSize=new Size(490,490),
+                StartPosition=FormStartPosition.CenterParent, BackColor=Color.FromArgb(242,247,252) };
+            var layout=new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=1, RowCount=5, Padding=new Padding(16) };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+            foreach (int h in new[]{0,38,100,70,44})
+                layout.RowStyles.Add(new RowStyle(h==0 ? SizeType.Percent : SizeType.Absolute,h==0 ? 100 : h));
+            Func<TextBox> pane=()=>new TextBox { ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,
+                ForeColor=Color.FromArgb(17,54,90),BackColor=form.BackColor,BorderStyle=BorderStyle.None,Dock=DockStyle.Fill };
+            var usage=pane();
+            var terms=pane();
+            var response=pane();
+            var choice=new ComboBox { DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill };
+            choice.Items.AddRange(Hockey.Roles);
+            choice.SelectedIndex=game.CredibleRole42(p,game.Club);
+            var ok=new Button { Text="Согласовать роль",Dock=DockStyle.Fill,BackColor=blue,ForeColor=Color.White,FlatStyle=FlatStyle.Flat };
+            int row=0;
+            foreach(var item in new Control[]{usage,choice,terms,response,ok}) layout.Controls.Add(item,0,row++);
+            form.Controls.Add(layout);
+            Action refresh=()=>{
+                usage.Text=game.RoleCard42(p);
+                terms.Text=game.RolePitch42(p,choice.SelectedIndex);
+                bool allowed;
+                response.Text=game.RoleAnswer42(p,choice.SelectedIndex,false,out allowed);
+                ok.Enabled=allowed;
+            };
+            choice.SelectedIndexChanged+=(s,e)=>refresh();
+            ok.Click+=(s,e)=>{
+                string result=Change(()=>game.RoleAnswer42(p,choice.SelectedIndex,true,out _));
+                refresh();
+                response.Text=result;
+            };
+            refresh();
+            ShowDesk(form,refresh);
+        }
+    }
+}

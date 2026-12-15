@@ -10,7 +10,7 @@ namespace HockeyOffice
         {
             public Player Player;
             public double Value;
-            public int Wage;
+            public int Wage, Role;
         }
 
         private sealed class PositionDepth
@@ -53,7 +53,8 @@ namespace HockeyOffice
                     depth.Add(p.Position, position);
                 }
                 if (position.Full) continue;
-                int requested = Demand41(p,buyer,2,1,false);
+                int role=CredibleRole42(p,buyer);
+                int requested = Demand41(p,buyer,2,role,false);
                 if (requested > room) continue; // ComputerWage adds a nonnegative premium.
                 double value = RecruitmentValue(p, buyer, position.Count, requested);
                 var plan=Plan419(buyer);
@@ -65,7 +66,7 @@ namespace HockeyOffice
                 if (value <= position.Threshold) continue;
                 int wage = ComputerWage(p, buyer, position.Healthy, payroll, requested);
                 if (wage <= room && Issue41(buyer,p,null,wage,2,automated:true)==null)
-                    yield return new FreeAgentDecision { Player = p, Value = value, Wage = wage };
+                    yield return new FreeAgentDecision { Player = p, Value = value, Wage = wage, Role = role };
             }
         }
     }

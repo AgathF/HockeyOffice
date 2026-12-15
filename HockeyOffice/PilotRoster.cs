@@ -38,7 +38,7 @@ namespace HockeyOffice
 			player.Discipline = 50;
 			player.Teamwork = 50;
 			player.FightTendency = 50;
-			player.Source = "Июльский список клуба. Оклад, навыки и потенциал — игровые оценки.";
+			player.Source = "Июльский список клуба. Зарплата, навыки и потенциал — игровые оценки.";
 			return player;
 		}
 

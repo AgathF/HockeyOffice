@@ -112,13 +112,21 @@ namespace HockeyOffice
             double blocked=Measurements.Bound((rank+1.0)/RoleSlots(p.Position)-.5,-.4,1);
             int goal=Priority(p);
             double term=(years-2)*(f.Age<25 ? .04 : f.Age>=31 ? -.032 : -.01);
-            double roleFit=(p.Overall>=83 ? 2 : p.Overall>=75 ? 1 : 0)-role;
+            int feasible=CredibleRole42(p,buyer);
+            int credible=Math.Min(role,feasible);
+            double sensitivity=(goal==1 ? .052 : goal==0 ? .014 : .032)+(f.Age<=23 ? .010 : 0);
+            double opportunity=(1-credible)*sensitivity + Math.Max(0,role-feasible)*.034;
+            double development=f.Age<=24 && credible>0 ?
+                Measurements.Bound((CoachDevelopment(buyer,p)-72)/400.0,-.015,.038) : 0;
+            double fit=Measurements.Bound((f.Fit-f.Rating)*.002 + (HeadCommunication(buyer)-75)*.00065,-.022,.028);
             double trust=renewal ? Measurements.Bound(.0018*(50-p.TrustOwner)+.0012*(50-p.TrustCoach)+.0008*(50-p.Morale),-.105,.17) : 0;
             double career=blocked*(goal==1 ? .14 : .052)-chance*(goal==2 || f.Age>=32 ? .075 : .018);
-            double rate=1+term+roleFit*.035+career+trust+(goal==0 ? .044 : 0);
+            double rate=1+term+opportunity+career+trust+(goal==0 ? .044 : 0)-fit-development;
+            if(renewal) rate+=Math.Min(2,Misses42(p))*.035;
             if(p.Team>=0)fair=Math.Max(fair,p.Wage*(renewal ? (f.Age>=34 ? .72 : .89) : 1));
             if(!renewal && p.Team>=0)rate+=.075;
-            return Math.Max(1,(int)Math.Ceiling(fair*rate));
+            // Concessions are bounded even for a perfect fit at a contender.
+            return Math.Max(1,(int)Math.Ceiling(fair*Math.Max(p.Overall>=83 ? .90 : .84,rate)));
         }
         internal int MinimumOffer41(Player p,int buyer,int years,int role)
         {
@@ -133,7 +141,7 @@ namespace HockeyOffice
         internal string ScoutMoney41(Player p,int span)
         {
             int width=Math.Max(6,span);
-            string start=p.Team<0 ? "Свободный агент · без оклада" : "Гарантия "+VisibleWage41(p)+" млн ₽ до "+ContractText41(p)+" · "+PayEvidence41(p);
+            string start=p.Team<0 ? "Свободный агент · без зарплаты" : "Зарплата "+VisibleWage41(p)+" млн ₽ до "+ContractText41(p)+" · "+PayEvidence41(p);
             return start+"\r\nРынок "+MoneyRange(MarketWage(p),width)+" · запрос на 2 года "+MoneyRange(Demand41(p,Club,2,1,p.Team==Club),width)
                 +(p.Team<0 ? "" : "\r\nПереход ≈ "+MoneyRange(ClubFee(p),width+4));
         }

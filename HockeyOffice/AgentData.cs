@@ -43,11 +43,11 @@ namespace HockeyOffice
 					obj = "Рынок НХЛ, 02.09.2026";
 					break;
 				}
-				source = (string)obj + ". Оклад и интерес к КХЛ смоделированы.";
+				source = (string)obj + ". Зарплата и интерес к КХЛ смоделированы.";
 			}
 			else
 			{
-				source = "Рынок свободных агентов. Оклад оценочный.";
+				source = "Рынок свободных агентов. Зарплата оценочная.";
 			}
 			player.Source = (string)source;
 			player.InjuryRisk = Health.Risk(r[0]);

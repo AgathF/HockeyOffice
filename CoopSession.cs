@@ -224,7 +224,23 @@ namespace HockeyOffice
                     switch(q.Kind)
                     {
                         case "act": r.Result=Execute(m,q.Command); break;
-                        case "card": r.Card=Projection.Card(game,m,q.Target); break;
+                        case "card":
+                            r.Card=Projection.Card(game,m,q.Target);
+                            // A read-only preview uses the same private card and existing order fields.
+                            if (q.Command!=null && r.Card!=null)
+                            {
+                                var draft=q.Command;
+                                var candidate=game.Players.Find(x=>x.Id==q.Target);
+                                if (draft.Target!=q.Target || draft.Role<0 || draft.Role>2 || draft.Amount<1 ||
+                                    draft.Amount>250 || draft.Years<1 || draft.Years>4 || draft.Fee<0 || draft.Fee>10000 ||
+                                    candidate.Team!=draft.Seller) return Fail("Проверьте условия и состав клуба.");
+                                game.AsManager(m.Club,()=>{
+                                    bool allowed;
+                                    r.Card.Request=draft.Kind=="role" ? game.RoleAnswer42(candidate,draft.Role,false,out allowed)
+                                        : game.OfferPreview42(candidate,draft.Amount,draft.Years,draft.Role,draft.Fee);
+                                });
+                            }
+                            break;
                         case "compare":
                             var selected=game.Players.Find(x=>x.Id==q.Target && !x.Retired && !x.InSystem && !x.Relief);
                             if(selected==null) return Fail("Выберите игрока.");
@@ -360,6 +376,11 @@ namespace HockeyOffice
                         return Answer.No("Действующей заявки нет.");
                     return Answer.Yes(p.Name+" · "+game.Withdraw(p));
                 case "accept": case "reject": case "recall": return Respond(m,o);
+                case "role":
+                    if (p==null || p.Team!=m.Club || !o.Confirm) return Answer.No("Подтвердите роль игрока своего клуба.");
+                    bool accepted;
+                    string decision=game.RoleAnswer42(p,o.Role,true,out accepted);
+                    return accepted ? Answer.Yes(decision) : Answer.No(decision);
                 case "renew":
                     if (p==null || p.Team!=m.Club || p.NextWage41>0 || k<0 || k>2 || o.Amount<1 ||
                         o.Amount>250 || o.Years<1 || o.Years>4 || o.Amount>game.FutureRoom41(p,o.Years))
@@ -420,7 +441,7 @@ namespace HockeyOffice
         Answer Propose(Manager m, Order o, Player p)
         {
             var r=new TransferRequest { Id=Wire.NewId(), Player=p.Id, Buyer=m.Club, Seller=p.Team,
-                Salary=o.Amount, Fee=o.Fee, Term=o.Years, Role=o.Role, Bonus=o.Bonus, Until=game.Day+5 };
+                Salary=o.Amount, Fee=o.Fee, Term=o.Years, Role=o.Role, Bonus=ContractPolicy42.Signing(o.Bonus), Until=game.Day+5 };
             var issue=game.PlayerConsent(r,p);
             if(issue!=null) return Answer.No(issue);
             var old=Data.Requests.Find(x=>x.Buyer==m.Club && x.Player==p.Id);

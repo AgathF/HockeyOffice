@@ -22,6 +22,13 @@ namespace HockeyOffice
         [XmlAttribute] public int LastHonour41;
     }
 
+    // Keep legacy XML fields and posted entries intact. New obligations are salary only.
+    internal static class ContractPolicy42
+    {
+        internal static readonly bool Bonuses = false;
+        internal static int Signing(int amount) => Bonuses ? amount : 0;
+    }
+
     internal struct Package41
     {
         internal const long M = 1000000;
@@ -50,7 +57,7 @@ namespace HockeyOffice
                 throw new InvalidOperationException("Проверьте валюту, лигу и состав гарантии.");
             long salary = (total - includedAd - extra) * M;
             long farmRate = t != null && t.FarmRub > 0 ? t.FarmRub : salary;
-            long bonus = ((long)(t?.IndividualMax ?? 0) + (t?.TeamMax ?? 0)) * M;
+            long bonus = !ContractPolicy42.Bonuses ? 0 : ((long)(t?.IndividualMax ?? 0) + (t?.TeamMax ?? 0)) * M;
             return new Package41 {
                 Base = salary, Farm = farmRate, Guarantee = total * M, Qualified = qualified * M,
                 Club = (total - sponsor) * M - (farm ? salary - farmRate : 0),
@@ -160,19 +167,11 @@ namespace HockeyOffice
         {
             if (p.JuniorRights || p.Relief) return "Права клуба · договор основы ещё не заключён.";
             if (p.Team < 0 || p.Retired) return "Действующего договора нет.";
-            string s = "Гарантия за сезон · " + VisibleWage41(p) + " млн ₽ · " + PayEvidence41(p)
-                + "\r\nДо " + ContractText41(p) + (p.Signed ? " · " + p.Role : "");
+            string s = "Зарплата за сезон · " + VisibleWage41(p) + " млн ₽ · " + PayEvidence41(p)
+                + "\r\nДо " + ContractText41(p);
             if (p.Team != Club) return s;
-            var pkg = Package41.Read(p,p.InSystem);
-            s += "\r\nЗа счёт клуба " + Amount41(pkg.Club) + " · оклад для пола " + Amount41(pkg.Base)
-                + " · зачёт " + Amount41(Charge41(p,FinanceYear41,p.InSystem,Registered41(p.Team))) + " млн ₽";
-            if (p.OpeningCommercial > 0)
-                s += "\r\nВ гарантии учтена реклама " + p.OpeningCommercial + " млн ₽. "
-                    + (p.TermsG41?.SponsorAd>0 ? "За счёт спонсора "+p.TermsG41.SponsorAd+" млн ₽." : "Без подтверждения плательщика всю сумму резервирует клуб.")
-                    + (pkg.Qualified>0 ? " Льгота в пределах общего лимита." : " Вычета нет.");
-            if (p.TopThreeBonus41 > 0)
-                s += "\r\nТоп-3 бомбардиров регулярки · ещё " + p.TopThreeBonus41 + " млн ₽" + (p.PaidBonus41 > 0 ? " · выплачено" : " при выполнении");
-            if (pkg.BonusReserve > 0) s += "\r\nУсловные премии до " + Amount41(pkg.BonusReserve) + " млн ₽";
+            s += "\r\nПод потолком " + Amount41(Charge41(p,FinanceYear41,p.InSystem,Registered41(p.Team))) + " млн ₽";
+            if (p.OpeningCommercial > 0) s += " · реклама уже в зарплате";
             if (p.NextWage41 > 0) s += "\r\nПродлён с 01.06." + p.ContractEnd41 + " по 31.05." + (p.ContractEnd41+p.NextTerm41) + " · " + p.NextWage41 + " млн ₽ · " + Hockey.Roles[p.NextRole41];
             return s;
         }
@@ -201,6 +200,7 @@ namespace HockeyOffice
         // Real award payments are triggered by the completed competition, never by viewing the card.
         internal void SettleExtras41(bool cup, int winner = -1)
         {
+            if (!ContractPolicy42.Bonuses) return;
             ReadNewMarketResults();
             foreach (var p in Players.Concat(Farm).Where(x => x.Team>=0 && !x.JuniorRights && x.TermsG41!=null))
             {

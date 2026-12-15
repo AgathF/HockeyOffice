@@ -235,10 +235,10 @@ namespace HockeyOffice
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();
                 v.Offers=c.AgentOffers.Where(o => o.Club == m.Club).Select(o => new BidInfo {
                     Id=o.BidId, Player=o.PlayerId, Buyer=m.Club, Seller=-1, Fee=0,
-                    Salary=o.Wage, Bonus=o.Signing, Term=o.Years, Role=o.Role, Until=o.Due
+                    Salary=o.Wage, Bonus=ContractPolicy42.Signing(o.Signing), Term=o.Years, Role=o.Role, Until=o.Due
                 }).Concat(c.Room.Requests.Where(r => r.Seller == m.Club || r.Buyer == m.Club).Select(r =>
                     new BidInfo { Id=r.Id, Player=r.Player, Buyer=r.Buyer, Seller=r.Seller, Fee=r.Fee,
-                        Salary=r.Buyer==m.Club ? r.Salary : 0, Bonus=r.Buyer==m.Club ? r.Bonus : 0,
+                        Salary=r.Buyer==m.Club ? r.Salary : 0, Bonus=r.Buyer==m.Club ? ContractPolicy42.Signing(r.Bonus) : 0,
                         Term=r.Buyer==m.Club ? r.Term : 0, Role=r.Buyer==m.Club ? r.Role : -1, Until=r.Until })).ToArray();
             });
             return v;
@@ -252,7 +252,7 @@ namespace HockeyOffice
                 result.Forecast=c.Potential(p);
                 result.Fit=c.VisibleFit(p);
                 if (p.Team!=m.Club && !c.Managed(p.Team)) result.Request=c.AskingTerms(p,2,1);
-                result.Contract=p.Team==m.Club ? c.DealText41(p) : c.ContractText41(p);
+                result.Contract=p.Team==m.Club ? c.DealText41(p)+"\r\n"+c.RoleCard42(p) : c.ContractText41(p);
                 result.Talk=c.Talks.LastOrDefault(t => t.PlayerId==id && t.Seller==p.Team)?.LastReply;
                 var report=c.Reports.LastOrDefault(r => r.PlayerId==id);
                 if (report != null) result.Scout=report.FinalTerms ?? report.PreliminaryTerms ?? "Задание выполняется";
