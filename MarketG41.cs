@@ -89,7 +89,7 @@ namespace HockeyOffice
             double noise=Measurements.Bound(ScoutDeviation(p,buyer)*.015,-uncertainty,uncertainty);
             double strategy=plan.Youth*growth*.38 + plan.Win*play*.12 + plan.Budget*surplus*.12;
             return new Price41 {Fair=fair, Surplus=surplus, Transfer=value, Range=uncertainty, Risk=risk,
-                Upside=growth, Club=value+fit+strategy+play*noise};
+                Upside=growth, Club=value+fit+strategy+play*noise+Preference62(buyer,p,f,play)};
         }
 
         internal int ReplacementG41(Player lost,Player incoming)
@@ -117,7 +117,7 @@ namespace HockeyOffice
             double sensitivity=(goal==1 ? .052 : goal==0 ? .014 : .032)+(f.Age<=23 ? .010 : 0);
             double opportunity=(1-credible)*sensitivity + Math.Max(0,role-feasible)*.034;
             double development=f.Age<=24 && credible>0 ?
-                Measurements.Bound((CoachDevelopment(buyer,p)-72)/400.0,-.015,.038) : 0;
+                Measurements.Bound((TrainingEstimate62(buyer,p)-72)/400.0,-.015,.038) : 0;
             double fit=Measurements.Bound((f.Fit-f.Rating)*.002 + (HeadCommunication(buyer)-75)*.00065,-.022,.028);
             double trust=renewal ? Measurements.Bound(.0018*(50-p.TrustOwner)+.0012*(50-p.TrustCoach)+.0008*(50-p.Morale),-.105,.17) : 0;
             double career=blocked*(goal==1 ? .14 : .052)-chance*(goal==2 || f.Age>=32 ? .075 : .018);

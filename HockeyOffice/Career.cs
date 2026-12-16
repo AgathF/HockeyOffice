@@ -1376,6 +1376,7 @@ namespace HockeyOffice
 			ResetMarketSeason();
 			if (develop)
 			{
+				snapshots62.Clear();
 				DevelopPlayers();
 				FarmYear();
 				AcademyYear41();
@@ -1383,7 +1384,7 @@ namespace HockeyOffice
 				FillGaps();
 				CampProspects41();
 				ReviewPayroll();
-				RebuildDepartments();
+				if (Room!=null) RebuildDepartments();
 				ForManagers(() => { if (Limits41(Club).Floor < SalaryFloor*Million41) { Receive("Правление","Проверка ведомости",BudgetText41(Club),Day); } });
 			}
 			CaptureSeason();
@@ -1405,7 +1406,7 @@ namespace HockeyOffice
             if(!CanRegister(buyer,p))result.Reason="В основной команде уже есть вратарь-легионер.";
             else if(p.Position=="Вратарь" && Players.Count(x=>x.Team==p.Team && x.Position==p.Position)==1)result.Reason="Последний вратарь клуба";
             else if(result.Value<=0)result.Reason=decision.Required>=0?"Расходы выше ценности игрока.":"Нужен резерв бюджета";
-            else if(decision.Depth>=-.8 && !future)result.Reason="Позиция укомплектована";
+            else if(decision.Depth>=-.8 && !future || Room==null && !Managed(buyer) && !FitsRoster62(buyer,p))result.Reason="Позиция укомплектована";
             else result.Reason=Issue41(p.Team,null,p) ?? PublicReason419(Issue41(buyer,p,fee:result.Value,automated:true));
             return result;
 		}
@@ -3635,7 +3636,7 @@ namespace HockeyOffice
 				List<Player> players = Players;
 				Func<Player, bool> predicate = (Player x) => x.Team == t && x.Position == p.Position && x.ReturnDay <= Day;
 				int num = players.Count(predicate);
-				if (num < RoleSlots(p.Position) + 1 && p.Wage <= MarketWage(p) + 4 && p.Overall >= ((num < RoleSlots(p.Position)) ? 66 : 76) && Cash[t] > Reserve(t) && MayClaim(p, t))
+				if ((Room!=null || FitsRoster62(t,p)) && num < RoleSlots(p.Position) + 1 && p.Wage <= MarketWage(p) + 4 && p.Overall >= ((num < RoleSlots(p.Position)) ? 66 : 76) && Cash[t] > Reserve(t) && MayClaim(p, t))
 				{
 					p.Claims.Add(t);
 				}
@@ -3787,7 +3788,7 @@ namespace HockeyOffice
 						orderby Candidate33(player3) + .012 * CoachDevelopment(t,player3) descending, player3.Id
 						select player3).FirstOrDefault();
 					string reason;
-					if (player!=null && array4.Length<=num5 && (array4.Length>0 || pos!="Вратарь") &&
+					if ((Room!=null || !WindowG41(Date) || array4.Length<num5-1) && player!=null && array4.Length<=num5 && (array4.Length>0 || pos!="Вратарь") &&
 						PreferCall33(player,array4,SeasonYear,out reason))
 					{
 						Recall(player);
@@ -4016,6 +4017,7 @@ namespace HockeyOffice
 
 		internal void ReviewBench()
 		{
+			if (Room==null) { BoardReview62(); return; }
 			int num = Day - August(SeasonYear);
 			bool flag = num == 130 || num == 266;
 			int[] array = (flag ? (from x in Standings()
@@ -4252,7 +4254,8 @@ namespace HockeyOffice
 		private List<OfferEvaluation> Ranked(Player p, IEnumerable<AgentOffer> offers, int due)
 		{
 			return (from o in offers
-				where CanRegister(o.Club,p) && (!o.Automatic41 || o.Role<=CredibleRole42(p,o.Club)) && o.Wage>=MinimumOffer41(p,o.Club,o.Years,o.Role)
+				where CanRegister(o.Club,p) && (!o.Automatic41 || o.Role<=CredibleRole42(p,o.Club))
+				&& (Room!=null || Managed(o.Club) || FitsRoster62(o.Club,p)) && o.Wage>=MinimumOffer41(p,o.Club,o.Years,o.Role)
 				&& Issue41(o.Club,p,null,o.Wage,o.Years,o.Signing,automated:o.Automatic41)==null
 				&& (Managed(o.Club) || Limits41(o.Club,p,null,o.Wage,o.Signing,true).Cap<=AiLimit41(o.Club)*Million41)
 				select EvaluateOffer(p, o) into v
@@ -4359,8 +4362,9 @@ namespace HockeyOffice
 			var candidates = Players.Where(p => !p.Retired && p.Team < 0 && due.Contains(p.Id)).ToArray();
 			foreach (int buyer in Hockey.Teams.Where((int t) => !Managed(t)))
 			{
-				foreach (var offer in EvaluateFreeAgents(buyer, candidates).ToList())
-					SubmitFreeAgentOffer(offer.Player, buyer, offer.Wage, 2, offer.Role,automatic:true);
+				foreach (var offer in EvaluateFreeAgents(buyer, candidates).OrderByDescending(x=>x.Value).ToList())
+					if(Compete62(buyer,offer.Player,offer.Wage))
+						SubmitFreeAgentOffer(offer.Player, buyer, offer.Wage, 2, offer.Role,automatic:true);
 			}
 		}
 
@@ -4519,6 +4523,7 @@ namespace HockeyOffice
 				Func<Injury, bool> predicate = (Injury i) => i.PlayerId == p.Id && i.ReturnDay == Day;
 				Injury injury = injuries.LastOrDefault(predicate);
 				p.RehabDays = ((injury != null) ? injury.Reconditioning : 0);
+				Changed62(p.Team);
 				string text = p.Name + " допущен к играм." + ((p.RehabDays > 0) ? (" На набор формы отведено " + p.RehabDays + " дн.") : "") + ((injury != null && injury.PotentialLoss > 0) ? " Штаб понизил прогноз развития после травмы." : "");
 				Log(text);
 				MailTo(p.Team, "Врач клуба", "Возвращение в состав", text, Day);
@@ -4787,7 +4792,7 @@ namespace HockeyOffice
 			CheckSeasonAwards();
 			ForManagers(RunMarketDay);
 			ResolveAgents();
-			OpenComputerSearch();
+			if (Room==null) MarketDay62(); else OpenComputerSearch();
 			CheckFinanceDay41();
             ForManagers(ManagerMorning);
         }
@@ -4813,7 +4818,8 @@ namespace HockeyOffice
 					Receive(item2.Author, "Отчёт готов", player2.Name + ". Потенциал: " + Potential(player2) + "\r\n" + item2.FinalTerms, Day);
 				}
 			}
-			if (Day % 9 == 3)
+			if (Room==null) CoachMail62();
+			else if (Day % 9 == 3)
 			{
 				RequestReinforcement();
 			}
@@ -5467,7 +5473,7 @@ namespace HockeyOffice
 			}
 			LastLineRequest = Day;
 			double num = CoachScore(player, Club, Style) - CoachScore(p, Club, Style);
-			if (num > 3.5 + (double)(HeadDialogue(Club) - 50) * 0.11)
+			if (num > 3.5 + (HeadDialogue(Club) - 50 + Dialogue62()) * 0.11)
 			{
 				return "Тренер отказал: конкурент сильнее подходит под текущую систему.";
 			}
@@ -5487,6 +5493,7 @@ namespace HockeyOffice
 			{
 				return "";
 			}
+			if (IsRequest62(m)) return Reply62(m,choice);
 			if (m.Subject == "Взаимопонимание в звене" && choice == "Совместная тренировка" && Players.Any((Player p) => p.Id == m.PlayerId && p.Team == Club) && Players.Any((Player p) => p.Id == m.OfferedId && p.Team == Club))
 			{
 				NoteBond(Bond(m.PlayerId, m.OfferedId, true), 3, "Партнёры вместе отработали розыгрыш");
@@ -5538,7 +5545,7 @@ namespace HockeyOffice
 		{
 			int depth=count>=0?count:Players.Count(x=>x.Team==buyer && x.Position==p.Position);
             int slots=RoleSlots(p.Position);
-            double development=p.AgeIn(SeasonYear)<=24?.06*(CoachDevelopment(buyer,p)-74):0;
+            double development=p.AgeIn(SeasonYear)<=24?.06*(TrainingEstimate62(buyer,p)-74):0;
             return Rank419(p,buyer,requested)+development+6*Math.Max(0,1.0-depth/(double)slots);
 		}
 
@@ -5631,7 +5638,7 @@ namespace HockeyOffice
 			{
 				item.Resolution = "Срок предложения истёк";
 			}
-			if (Room == null || Club == Room.Members[0].Club) ComputerTransfers();
+			if (Room != null && Club == Room.Members[0].Club) ComputerTransfers();
 			if (Room == null && Day % 28 == 6 && WindowG41(Date)) ReviewRelease42();
 			if (Day % 14 != 10 || !WindowG41(Date))
 			{
@@ -6391,6 +6398,7 @@ namespace HockeyOffice
 			p.ReturnDay = injury.ReturnDay;
 			p.RehabDays = 0;
 			Injuries.Add(injury);
+			Changed62(p.Team,p.ReturnDay-Day>=7);
 		}
 
 		internal void PrepareMarketOrigins(Career starting)
@@ -6590,6 +6598,7 @@ namespace HockeyOffice
 
 		internal void RequestReinforcement()
 		{
+			if (Room==null) { CoachMail62(); return; }
 			string pos = ((Style == 3) ? "Защитник" : ((Style == 1) ? "Нападающий" : ((Players.Count((Player x) => x.Team == Club && x.Position == "Защитник" && x.ReturnDay <= Day) < 6) ? "Защитник" : "Нападающий")));
 			int cap = SalaryCap - Payroll(Club);
 			string[] prior = (from m in Inbox

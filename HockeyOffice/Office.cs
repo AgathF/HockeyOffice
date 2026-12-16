@@ -843,7 +843,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC1 · Действия с игроками · A1 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC1 · Стратегия клубов · G6.2 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1192,7 +1192,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC1 · Действия с игроками · A1 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC1 · Стратегия клубов · G6.2 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1514,7 +1514,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.42 RC1 · Действия с игроками · A1";
+			Text = "Клубный офис · КХЛ 0.42 RC1 · Стратегия клубов · G6.2";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -2665,12 +2665,12 @@ namespace HockeyOffice
 				Button button = decline;
 				counter.Visible = flag && selectedLetter.Package42 == null;
 				button.Visible = flag;
-				bool flag3 = selectedLetter != null && answer.Enabled && (selectedLetter.Subject == "Обещанная роль" || selectedLetter.Subject == "Разговор о работе с тренером");
+				bool flag3 = selectedLetter != null && answer.Enabled && (game.IsRequest62(selectedLetter) || selectedLetter.Subject == "Обещанная роль" || selectedLetter.Subject == "Разговор о работе с тренером");
 				response.Visible = flag3;
 				if (flag3)
 				{
 					response.Items.Clear();
-					response.Items.AddRange((selectedLetter.Subject == "Разговор о работе с тренером") ? new string[3] { "Согласовать пробу на три матча", "Поддержать решение штаба", "Отстранить главного тренера" } : new string[2] { "Обсудить с тренером", "Поддержать выбор тренера" });
+					response.Items.AddRange(game.IsRequest62(selectedLetter) ? Career.Answers62 : (selectedLetter.Subject == "Разговор о работе с тренером") ? new string[3] { "Согласовать пробу на три матча", "Поддержать решение штаба", "Отстранить главного тренера" } : new string[2] { "Обсудить с тренером", "Поддержать выбор тренера" });
 					response.SelectedIndex = 0;
 				}
 				answer.Text = (flag ? (selectedLetter.Package42==null ? "Принять обмен" : "Обсудить пакет") : (flag3 ? "Ответить" : ((selectedLetter == null) ? "Принять к сведению" : AnswerFor(selectedLetter))));
@@ -2972,7 +2972,7 @@ namespace HockeyOffice
 				ListViewItem listViewItem = new ListViewItem(new string[6]
 				{
 					item.Name,
-					(item.Team < 0) ? "Своб. агент" : Hockey.Clubs[item.Team],
+					(item.Team < 0) ? "Своб. агент" : (game.ListedByAi62(item) ? "На обмен · " : "") + Hockey.Clubs[item.Team],
 					PositionLabel(item),
 					item.Overall.ToString(),
 					game.VisibleFit(item, system),

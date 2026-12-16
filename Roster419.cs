@@ -25,7 +25,7 @@ namespace HockeyOffice
     // A vacant slot is priced at replacement level, never at the rating of a duplicate starter.
     internal static class Assignment419
     {
-        internal static double Best(double[,] value)
+        internal static double Best(double[,] value,int[] assignment=null)
         {
             int n=value.GetLength(0),m=value.GetLength(1);
             if(m<n)throw new ArgumentException("Missing replacement columns");
@@ -58,6 +58,8 @@ namespace HockeyOffice
                     int from=previous[col];owner[col]=owner[from];col=from;
                 }while(col!=0);
             }
+            if(assignment!=null)
+                for(int j=1;j<=m;j++) if(owner[j]>0) assignment[owner[j]-1]=j-1;
             return v[0];
         }
     }
@@ -76,7 +78,7 @@ namespace HockeyOffice
             double transition=Measurements.Bound((target-5)/14.0,0,1);
             double pressure=Measurements.Bound((165-(Money(t)-Accounts[t].Debt)/1e6)/170.0,0,1);
             if(WagePlans41[t]>0)pressure=Math.Max(pressure,Measurements.Bound((SalaryCap-AiLimit41(t))/300.0,0,1));
-            return new ClubPlan419 { Win=win, Youth=transition, Budget=pressure };
+            return StrategyWeights62(t,new ClubPlan419 { Win=win, Youth=transition, Budget=pressure });
         }
 
         // Public position estimates are not equivalent to the opponent's private depth chart.
@@ -91,9 +93,9 @@ namespace HockeyOffice
                 if(report!=null && report.Club==observer && report.Id==p.Id)return report.Map??"??????";
             }
             // A coarse inference from public skill bands only. This is not a recorded position.
-            if(p.Known && p.Position=="Нападающий" && p.Profile31!=null)
+            if(Observed62(p,observer) && p.Position=="Нападающий" && p.Profile31!=null)
             {
-                var band=ScoutSlice31.Make(p,Day,observer,8);
+                var band=ScoutSlice31.Make(p,Day,observer,ObservationSpan62(p,observer));
                 var pts=band.Min.Select((v,i)=>(byte)((v+band.Max[i])/2)).ToArray();
                 return Centre419.Score(pts)>Forward419.Score(pts) ? "?1????" : "1?1???";
             }
@@ -242,7 +244,7 @@ namespace HockeyOffice
                 old.Upside>add.Upside+2 ? "Клуб рассчитывает на рост игрока." :
                 required>0 ? "Клуб выше оценивает своего игрока." : "Состав и условия договора подходят.";
             if(depth.Option!=null && role>3)reason+=" Частичную замену даёт "+depth.Option+".";
-            return new ClubDecision419 {Required=required,Depth=role,Contract=contract,Reason=reason+" Цель клуба — "+plan.Goal+"."};
+            return new ClubDecision419 {Required=required,Depth=role,Contract=contract,Reason=reason};
         }
     }
 }

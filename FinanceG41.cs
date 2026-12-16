@@ -265,7 +265,7 @@ namespace HockeyOffice
             {
                 int role=CredibleRole42(p,t);
                 int offer=Demand41(p,t,2,role,false);
-                if(offer>MarketWage(p)*1.15 || Issue41(t,p,null,offer,2,automated:true)!=null)continue;
+                if((Room==null && !Managed(t) && !FitsRoster62(t,p)) || offer>MarketWage(p)*1.15 || Issue41(t,p,null,offer,2,automated:true)!=null)continue;
                 SubmitFreeAgentOffer(p,t,offer,2,role,0,true);
                 if(AgentOffers.Any(o=>o.Club==t))break;
             }
@@ -293,6 +293,7 @@ namespace HockeyOffice
             d.End=p.ContractEnd41+p.NextTerm41;
             ConfirmPublic5(d,p);
             Transactions41.Add(d);
+            Changed62(d.Seller); Changed62(d.Buyer);
         }
         void PayFee41(Decision41 d)
         {
