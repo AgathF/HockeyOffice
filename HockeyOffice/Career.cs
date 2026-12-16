@@ -4795,7 +4795,7 @@ namespace HockeyOffice
 				{
 					Observe31(player2, item2);
 					item2.FinalTerms = FinancialEstimate(player2, item2.Span);
-					Receive(item2.Author, "Отчёт готов", player2.Name + ". Потенциал: " + Potential(player2) + "\r\n" + item2.FinalTerms, Day);
+					NotifyScoutV2(player2,item2);
 				}
 			}
 			if (Day % 9 == 3)
@@ -4806,10 +4806,7 @@ namespace HockeyOffice
 
 		internal Report Best(Player p)
 		{
-			return (from r in Reports
-				where r.PlayerId == p.Id && r.ReadyDay <= Day
-				orderby r.Span
-				select r).FirstOrDefault();
+			return LeadingV2(p,false);
 		}
 
 		public string DateOf(int day)
@@ -4861,9 +4858,9 @@ namespace HockeyOffice
 
 		public string AssignmentIssue(Player p, ScoutProfile s)
 		{
-			if (p == null || !Players.Contains(p))
+			if (p == null || p.Retired || !Players.Contains(p))
 			{
-				return "Выберите хоккеиста.";
+				return "Выберите действующего хоккеиста основного рынка.";
 			}
 			if (!ScoutProfile.Market.Contains(s))
 			{
@@ -4882,16 +4879,12 @@ namespace HockeyOffice
 			{
 				return "По этому игроку уже готовится отчёт.";
 			}
-			if (EmployedThrough(s) < Day + s.Days)
+			var plan = PlanV2(p,s);
+			if (EmployedThrough(s) < Day + plan.Days)
 			{
 				return "Оставшегося срока договора недостаточно для этого задания.";
 			}
-			Report report2 = Best(p);
-			if (report2 == null || report2.Span > s.Span || !Reports.Any((Report r) => r.PlayerId == p.Id && r.Span <= s.Span && r.FinalTerms != null))
-			{
-				return null;
-			}
-			return "В клубе уже есть отчёт такой же или большей точности.";
+			return RepeatIssueV2(p,s,plan);
 		}
 
 		public string Assign(Player p, ScoutProfile s)
@@ -4901,15 +4894,16 @@ namespace HockeyOffice
 			{
 				return text;
 			}
+			var plan = PlanV2(p,s);
 			Reports.Add(new Report
 			{
 				PlayerId = p.Id,
 				Author = s.Name,
 				StartedDay = Day,
-				ReadyDay = Day + s.Days,
-				Span = s.Span
+				ReadyDay = Day + plan.Days,
+				Span = plan.Width
 			});
-			return s.Name + " изучает игрока " + p.Name + ". Отчёт к " + DateOf(Day + s.Days) + ".";
+			return s.Name + " изучает игрока " + p.Name + ". Отчёт к " + DateOf(Day + plan.Days) + ".";
 		}
 
 		private static int Low(int value, int span)
@@ -5011,7 +5005,7 @@ namespace HockeyOffice
 		private int SkillSpan(Player p)
 		{
 			Report report = Best(p);
-			int num = Math.Min(p.Known ? 8 : 16, (report == null) ? 16 : report.Span);
+			int num = Math.Min(p.Known ? 8 : 16, (report == null) ? 16 : report.Span + AgePenaltyV2(report));
 			if (p.Team != Club)
 			{
 				return num;
@@ -5088,24 +5082,7 @@ namespace HockeyOffice
 
 		public string Potential(Player p)
 		{
-			Report report = Best(p);
-			if (report != null || p.Known || p.Team == Club)
-			{
-				int num = ((report == null) ? 16 : report.Span);
-				string text = ((report == null) ? "публичная оценка" : ("отчёт скаута " + report.Author));
-				if (p.Team == Club && (report == null || StaffPotentialSpan(p) < num))
-				{
-					num = StaffPotentialSpan(p);
-					text = "оценка штаба";
-				}
-				return Range(Math.Max(p.Overall, Low(p.Ceiling, num)), High(p.Ceiling, num)) + " · " + text;
-			}
-			Report report2 = Reports.Find((Report r) => r.PlayerId == p.Id && r.ReadyDay > Day);
-			if (report2 != null)
-			{
-				return "Отчёт к " + DateOf(report2.ReadyDay);
-			}
-			return "Неизвестен";
+			return ForecastV2(p);
 		}
 
 		public void ImportLegacyReports()

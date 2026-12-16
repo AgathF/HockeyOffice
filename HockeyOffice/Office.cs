@@ -1782,6 +1782,7 @@ namespace HockeyOffice
 			Place(inbox, response, 580, 302, 370, 30);
 			letters.DoubleClick+=(s,e)=>{
 				var msg=SelectedLetter;
+				if(msg?.Subject=="Отчёт готов")OpenScoutReportV2(game.FindPro(msg.PlayerId));
 				if(msg?.Subject?.StartsWith("Новые лимиты ·")==true)Budget5();
 				if(msg?.Subject?.StartsWith("Итоги сезона ·")==true)HistoryWindow5(1,year:History5.Year(msg.Day));
 			};
@@ -1853,6 +1854,7 @@ namespace HockeyOffice
 				}
 			};
 			Title(LabelAt(scouting, "Мои скауты", 16, 16, 600, 40), 16);
+			ActionAt(scouting,"Наблюдения, отчёты и интересы",630,16,329,(s,e)=>OpenScoutHubV2());
 			Place(scouting, specialists, 16, 67, 230, 112);
 			Place(scouting, scoutDetails, 265, 68, 680, 85);
 			hire = ActionAt(scouting, "Рынок скаутов", 265, 158, 205, delegate
@@ -1871,6 +1873,8 @@ namespace HockeyOffice
 			assignments.Columns.Add("Хоккеист", 270);
 			assignments.Columns.Add("Скаут", 310);
 			assignments.Columns.Add("Отчёт к", 160);
+			assignments.Columns.Add("Осталось", 135);
+			assignments.DoubleClick+=(s,e)=>OpenAttributes(SelectedFrom(assignments));
 			Place(scouting, assignments, 16, 383, 937, 137);
 			scoutOffer = ActionAt(scouting, "К переговорам", 690, 278, 200, delegate
 			{
@@ -1893,6 +1897,8 @@ namespace HockeyOffice
 			LabelAt(recruiting, "Поиск по имени", 250, 68, 145, 26);
 			Place(recruiting, nameFilter, 394, 65, 240, 30);
 			SetupTable(shortlist);
+			shortlist.DoubleClick+=(s,e)=>OpenAttributes(ShortlistPlayer);
+			ActionAt(recruiting,"Отчёт или наблюдение",702,61,239,(s,e)=>PlayerScoutActionV2(ShortlistPlayer));
 			shortlist.Columns.Add("Хоккеист", 180);
 			shortlist.Columns.Add("Клуб", 120);
 			shortlist.Columns.Add("Наблюдение", 180);
@@ -2343,7 +2349,7 @@ namespace HockeyOffice
 			textBox.ScrollBars = ScrollBars.Vertical;
 			textBox.Dock = DockStyle.Bottom;
 			textBox.Height = 151;
-			textBox.Text = (p.Team == game.Club ? game.Notes33(p) + "\r\n" : "") + PlayerModel.Report(p);
+			textBox.Text = (p.Team == game.Club ? game.Notes33(p) + "\r\n" : "") + (p.Team!=game.Club && p.Id.StartsWith("free") ? "" : PlayerModel.Report(p));
 			textBox.BackColor = Color.White;
 			TextBox value = textBox;
 			form2.Controls.Add(sortableTable2);
@@ -2392,7 +2398,7 @@ namespace HockeyOffice
 				team.Text = ((player.Team < 0) ? "" : ("Карточка клуба · " + Hockey.Clubs[player.Team]));
 				SeasonReview seasonReview = SeasonReview.For(player.Id);
 				UpdatePositions(content.Map, player);
-				content.Present(PlayerHeading41(player), CardText(player) + "\r\n" + ((player.Team == game.Club) ? ("\r\n" + player.BodyReport() + "\r\n\r\n") : "") + PositionStats.Current(game, player) + "\r\n" + ((player.Position == "Вратарь") ? "" : ("Отбор (55% силовая борьба, 45% оборона) " + string.Join("–", game.FilterBand(player, "Отбор")) + "\r\n")) + game.StyleAdvice(player) + "\r\n" + PlayerModel.Report(player) + "\r\n" + ((seasonReview == null) ? "" : (seasonReview.Note() + "\r\n")) + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string s, int i) => s + "   · " + Hockey.StyleKeys(player.Position, i) + "   · совместимость " + game.VisibleFit(player, i) + "   · освоение " + game.FamiliarityText(player, i) + ((i == game.Style) ? "   · текущая система" : "")).ToArray()) + ((player.Team == game.Club) ? ("\r\n\r\n" + game.ObservationSummary(player) + "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.") : "") + "\r\n\r\nФинансовые условия\r\n" + ((player.Team == game.Club) ? (game.MarketSummary(player) + "\r\n\r\nДинамика сезона\r\n" + game.Progress(player).Detail(game)) : game.ReportTerms(player)));
+				content.Present(PlayerHeading41(player), CardText(player) + "\r\n" + ((player.Team == game.Club) ? ("\r\n" + player.BodyReport() + "\r\n\r\n") : "") + PositionStats.Current(game, player) + "\r\n" + ((player.Position == "Вратарь") ? "" : ("Отбор (55% силовая борьба, 45% оборона) " + string.Join("–", game.FilterBand(player, "Отбор")) + "\r\n")) + game.StyleAdvice(player) + "\r\n" + (player.Team==game.Club || !player.Id.StartsWith("free")?PlayerModel.Report(player):"") + "\r\n" + ((seasonReview == null) ? "" : (seasonReview.Note() + "\r\n")) + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string s, int i) => s + "   · " + Hockey.StyleKeys(player.Position, i) + "   · совместимость " + game.VisibleFit(player, i) + "   · освоение " + game.FamiliarityText(player, i) + ((i == game.Style) ? "   · текущая система" : "")).ToArray()) + ((player.Team == game.Club) ? ("\r\n\r\n" + game.ObservationSummary(player) + "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.") : "") + "\r\n\r\nФинансовые условия\r\n" + ((player.Team == game.Club) ? (game.MarketSummary(player) + "\r\n\r\nДинамика сезона\r\n" + game.Progress(player).Detail(game)) : game.ReportTerms(player)));
 			};
 			action();
 			Button button = new Button();
@@ -2438,6 +2444,7 @@ namespace HockeyOffice
                     actions.Add(release);
                 }
             }
+            AddProfileScoutV2(player,actions,ref action);
             SetupProfileWindow(dialog,content,top41,actions.ToArray());
 			body.Select(0, 0);
 			ShowDesk(dialog, action);
@@ -2573,10 +2580,10 @@ namespace HockeyOffice
 			}
 			ScoutProfile currentScout = CurrentScout;
 			Report report = ((currentScout == null) ? null : game.Working(currentScout));
-			scoutDetails.Text = ((currentScout == null) ? "В штате нет скаутов. Свободные специалисты доступны на рынке." : (((report == null) ? "Свободен" : ("Занят до " + game.DateOf(report.ReadyDay))) + " · договор до " + game.DateOf(game.EmployedThrough(currentScout)) + "\r\nНаблюдение " + currentScout.Days + " дн. · интервал оценки " + currentScout.Span));
+			scoutDetails.Text = ((currentScout == null) ? "В штате нет скаутов. Свободные специалисты доступны на рынке." : (((report == null) ? "Свободен" : ("Занят до " + game.DateOf(report.ReadyDay))) + " · договор до " + game.DateOf(game.EmployedThrough(currentScout)) + "\r\n" + ScoutLineV2(currentScout,scoutTarget)));
 			targetName.Text = ((scoutTarget == null) ? "" : ("Кандидат на наблюдение\r\n" + scoutTarget.Name));
 			string text = game.AssignmentIssue(scoutTarget, currentScout);
-			taskDetails.Text = ((scoutTarget == null) ? "Чтобы поручить наблюдение, выберите хоккеиста на рынке, в составе или в списке интересов." : (text ?? ("Отчёт ожидается " + game.DateOf(game.Day + currentScout.Days) + ".")));
+			taskDetails.Text = ((scoutTarget == null) ? "Чтобы поручить наблюдение, выберите хоккеиста на рынке, в составе или в списке интересов." : (text ?? ("Отчёт ожидается " + game.DateOf(game.Day + game.PlanV2(scoutTarget,currentScout).Days) + ".")));
 			assign.Enabled = text == null;
 			Player player = SelectedFrom(assignments);
 			assignments.BeginUpdate();
@@ -2593,11 +2600,12 @@ namespace HockeyOffice
 				Player player2 = list.Find(match);
 				if (player2 != null)
 				{
-					ListViewItem listViewItem = new ListViewItem(new string[3]
+					ListViewItem listViewItem = new ListViewItem(new string[4]
 					{
 						player2.Name,
 						r.Author,
-						game.DateOf(r.ReadyDay)
+						game.DateOf(r.ReadyDay),
+						(r.ReadyDay-game.Day)+" дн."
 					});
 					listViewItem.Tag = player2;
 					ListViewItem listViewItem2 = listViewItem;
@@ -3013,7 +3021,7 @@ namespace HockeyOffice
 		{
 			string[] source = ((p.Position == "Вратарь") ? Hockey.GoalieSkills : Hockey.Skills);
 			string text = "Лидерство " + game.VisibleAttribute(p, p.Leadership) + " · Дисциплина " + game.VisibleAttribute(p, p.Discipline) + " · Поддержка " + game.VisibleAttribute(p, p.Teamwork) + "\r\nКонтактность " + game.VisibleAttribute(p, p.Contact) + " · Грубость " + game.VisibleAttribute(p, p.Roughness) + " · Стычки " + game.VisibleAttribute(p, p.FightTendency);
-			return PlayerHeading41(p) + "\r\n" + Side31(p) + "\r\n" + ForeignNote(p) + "\r\n" + game.HealthText(p) + "\r\n" + ShortDevelopment41(p) + "\r\nПотенциал: " + game.Potential(p) + "\r\n" + string.Join("   ·   ", source.Take(3).Select((string n, int i) => n + " " + game.Skill(p, i)).ToArray()) + "\r\n" + string.Join("   ·   ", source.Skip(3).Select((string n, int i) => n + " " + game.Skill(p, i + 3)).ToArray()) + "\r\n" + text + "\r\n" + (p.InSystem ? (Affiliate.NameOf(p.AffiliateId) + " · " + ((p.WaiverUntil > 0) ? ("Список отказов до " + game.DateOf(p.WaiverUntil)) : (p.JuniorRights ? "Права клуба" : p.Kind)) + "\r\n") : (p.Relief ? "Экстренный вызов из резерва\r\n" : "")) + (p.Retired ? "Завершил карьеру." : ((p.Team < 0) ? ("Свободный агент. Приоритет — " + Career.PlayerPriority(p) + ".") : game.DealText41(p))) + (p.Team==game.Club?"\r\n"+game.StaffImpact41(p):"");
+			return PlayerHeading41(p) + "\r\n" + Side31(p) + "\r\n" + ForeignNote(p) + "\r\n" + (p.Team==game.Club ? game.HealthText(p) : game.ConditionV2(p)) + "\r\n" + (p.Team==game.Club ? ShortDevelopment41(p) : "Специализации · "+SkillGuideV2.Leaders(game.View31(p),p.Position=="Вратарь")) + "\r\nПотенциал: " + game.Potential(p) + "\r\n" + string.Join("   ·   ", source.Take(3).Select((string n, int i) => n + " " + game.Skill(p, i)).ToArray()) + "\r\n" + string.Join("   ·   ", source.Skip(3).Select((string n, int i) => n + " " + game.Skill(p, i + 3)).ToArray()) + "\r\n" + text + "\r\n" + (p.InSystem ? (Affiliate.NameOf(p.AffiliateId) + " · " + ((p.WaiverUntil > 0) ? ("Список отказов до " + game.DateOf(p.WaiverUntil)) : (p.JuniorRights ? "Права клуба" : p.Kind)) + "\r\n") : (p.Relief ? "Экстренный вызов из резерва\r\n" : "")) + (p.Retired ? "Завершил карьеру." : ((p.Team < 0) ? ("Свободный агент. Приоритет — " + Career.PlayerPriority(p) + ".") : game.DealText41(p))) + (p.Team==game.Club?"\r\n"+game.StaffImpact41(p):"");
 		}
 
 		private void Details()

@@ -46,6 +46,7 @@ namespace HockeyOffice
         internal readonly string Key, Name;
         internal readonly bool Goalie;
         readonly KeyValuePair<int,int>[] weights;
+        internal IEnumerable<KeyValuePair<int,int>> FactorsV2 { get { return weights.OrderByDescending(x=>x.Value); } }
         internal Role31(string key,string name,string spec)
         {
             Key=key; Name=name; Goalie=key=="G" || key.StartsWith("G_",StringComparison.Ordinal);
