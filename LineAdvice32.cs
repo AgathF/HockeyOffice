@@ -72,14 +72,16 @@ namespace HockeyOffice
         internal readonly LineFit32[] Fits;
         internal readonly string[] Ids;
         internal readonly string Chemistry;
+        internal readonly UnitRoles42 Plan;
         internal int Trials { get; private set; }
         private int Avoid { get { return Fits.Count(x => x.Level == 0); } }
         private int Mastery { get { return Fits.Sum(x => Math.Max(0, x.Level)); } }
         private int Jobs { get { return Fits.Sum(x => x.Role); } }
 
-        private LineAdvice32(Career game, Player[] players, LineFit32[] fits)
+        private LineAdvice32(Career game, Player[] players, LineFit32[] fits,int number)
         {
             Fits = fits;
+            Plan = game.EvenPlan42(players,game.Style,number);
             Ids = players.Select(p => p.Id).ToArray();
             var levels = new List<int>();
             for (int i = 0; i < players.Length; i++)
@@ -100,7 +102,7 @@ namespace HockeyOffice
         {
             if (Avoid != old.Avoid) return Avoid < old.Avoid;
             if (Mastery != old.Mastery) return Mastery > old.Mastery;
-            return Jobs > old.Jobs;
+            return Jobs/20.0+Plan.Lane+Plan.Balance > old.Jobs/20.0+old.Plan.Lane+old.Plan.Balance;
         }
 
         internal string Delta(LineAdvice32 old)
@@ -110,7 +112,8 @@ namespace HockeyOffice
             bool same = Ids.All(old.Ids.Contains);
             string positions = Avoid != old.Avoid ? (Avoid < old.Avoid ? "меньше неподходящих мест" : "больше неподходящих мест") :
                 Mastery > old.Mastery ? "лучше" : Mastery < old.Mastery ? "хуже" : "без разницы";
-            string roles = Jobs > old.Jobs ? "лучше" : Jobs < old.Jobs ? "хуже" : "без разницы";
+            double change=(Jobs-old.Jobs)/20.0+Plan.Lane-old.Plan.Lane+Plan.Balance-old.Plan.Balance;
+            string roles = change>.01 ? "лучше" : change<-.01 ? "хуже" : "без разницы";
             return "По позициям " + positions + ", по задачам " + roles + "." +
                 (same ? "" : " Изменится состав других звеньев или резерва.");
         }
@@ -138,7 +141,7 @@ namespace HockeyOffice
                         if (matrix[k, i] == null) matrix[k, i] = new LineFit32(game, players[k], defence, number, i);
                         fits[i] = matrix[k, i];
                     }
-                    var result = new LineAdvice32(game, order.Select(k => players[k]).ToArray(), fits);
+                    var result = new LineAdvice32(game, order.Select(k => players[k]).ToArray(), fits,number);
                     trials++;
                     if (best == null || result.BetterThan(best)) best = result;
                     return;

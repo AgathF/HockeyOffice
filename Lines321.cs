@@ -152,7 +152,7 @@ namespace HockeyOffice
                     double f=(dx-a)/(b-a);
                     return Math.Abs(sy+(ry-sy)*f-p.StartY)<1.1;
                 });
-                bool goalie=!EmptyNet[1-side] && (Math.Abs(ry-14)<4 || rng.NextDouble()<.11);
+                bool goalie=!EmptyNet[1-side] && (Math.Abs(ry-14)<4 || rng.NextDouble()<LeaveNet42(1-side));
                 bool ice=Rules321.Ice(a,b,box==side,Owner==1-side,playable,goalie,false,units[side].Min(eta),rivals.Min(eta));
                 if(ice)
                 {

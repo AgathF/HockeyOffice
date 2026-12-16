@@ -123,7 +123,9 @@ namespace HockeyOffice
                                 else if(!pp || u.Alternate) grade+=s.Familiarity(j==0?0:j==1?2:1);
                             }
                             double bond=reserved.Select(id=>BondLevel(Bond(p.Id,id))).DefaultIfEmpty().Average();
-                            return grade*p.Efficiency()+.07*bond-.5*Math.Max(0,(p.Progress33?.Acute??0)-1);
+                            var order=Tactic42.Find(p.Position,p.Order42(pp?1:2));
+                            double task=order==null?0:UnitRoles42.Job(order,u,j);
+                            return grade*p.Efficiency()+task+.07*bond-.5*Math.Max(0,(p.Progress33?.Acute??0)-1);
                         }).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
                     if(chosen==null) continue;
                     u.Ids[j]=chosen.Id;
@@ -142,6 +144,7 @@ namespace HockeyOffice
                 game.Systems[side],Request418(game.TeamAt(side)))).ToArray();
             game.Results418=Enumerable.Range(0,8).Select(i=>new UnitResult418()).ToArray();
             new EpisodeModel32(this,game,true);
+            FreezeTactics42(game);
         }
     }
 

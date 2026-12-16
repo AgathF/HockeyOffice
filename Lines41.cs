@@ -84,12 +84,12 @@ namespace HockeyOffice
             else selected.Forwards = next;
         }
 
-        private MatchSelection PlannedSquad41(int team, MatchSelection selected)
+        private MatchSelection PlannedSquad41(int team, MatchSelection selected,int style)
         {
             if (Room==null && !CompareOnly418)
             {
-                ArrangeGroups418(team,selected.Forwards,3);
-                ArrangeGroups418(team,selected.Defenders,2);
+                ArrangeGroups418(team,selected.Forwards,3,style);
+                ArrangeGroups418(team,selected.Defenders,2,style);
             }
             if (team != Club || (ForwardLine == null && DefencePair == null)) return selected;
             var attack = CurrentAgreement(false);
@@ -102,12 +102,13 @@ namespace HockeyOffice
         }
 
         // Choose lanes inside each legal line. No additional invitations, no quota changes.
-        private void ArrangeGroups418(int team,Player[] players,int width)
+        private void ArrangeGroups418(int team,Player[] players,int width,int style)
         {
             for(int start=0;start+width<=players.Length;start+=width)
             {
                 var original=players.Skip(start).Take(width).ToArray();
                 var marks=new double[width,width];
+                var plan=EvenPlan42(original,style,start/width+1);
                 for(int i=0;i<width;i++)
                 {
                     var p=original[i];
@@ -118,7 +119,7 @@ namespace HockeyOffice
                         string job=Assignment(HeadProfile(team),p.Position,start+j);
                         double wall=fit.Wall(0,slot==0 || slot==3?4:slot==1?14:24);
                         marks[i,j]=JobSkill(p,job)+5*fit.Familiarity(slot)+
-                            (slot==1?.12*(fit.Value("faceoff")-78):wall*(job=="Завершение"?-.45:.45));
+                            (slot==1?.12*(fit.Value("faceoff")-78):wall*(.22*plan.Get(p).Battle+.14*plan.Get(p).Make-.26*plan.Get(p).Shoot));
                     }
                 }
                 int[][] orders=width==2?new[]{new[]{0,1},new[]{1,0}}:
@@ -131,20 +132,28 @@ namespace HockeyOffice
         private double GroupMark(Player[] unit, int index, int size)
         {
             double performance = 0, chemistry = 0;
+            bool tactical=Room==null && !CompareOnly418;
             var coach = HeadCard(Club);
             int pairs = 0;
             for (int i = index; i < index + size; i++)
             {
                 Player p = unit[i];
                 string job = Assignment(HeadProfile(Club), p.Position, i);
-                performance += SelectionBase(p, Club, Style, coach) + .5 * JobSkill(p, job);
+                performance += SelectionBase(p, Club, Style, coach) + (tactical?.32:.5) * JobSkill(p, job);
+                if(tactical)
+                {
+                    var profile=new EpisodeSkills32(p.Profile31,PublicPositions32.Hand(this,p),PublicPositions32.Recorded(this,p));
+                    performance+=1.2*profile.Familiarity(i-index+(size==2?3:0));
+                }
                 for (int j = index; j < i; j++)
                 {
                     chemistry += BondLevel(Bond(p.Id, unit[j].Id));
                     pairs++;
                 }
             }
-            return performance / size + .085 * chemistry / pairs;
+            if(!tactical) return performance/size+.085*chemistry/pairs;
+            var plan=EvenPlan42(unit.Skip(index).Take(size).ToArray(),Style,index/size+1);
+            return performance/size+.085*chemistry/pairs+.18*plan.Grade+.65*plan.Balance+.3*plan.Lane;
         }
 
         internal string ProposeLine(bool defence, int number, string[] ids)
@@ -248,6 +257,7 @@ namespace HockeyOffice
             var editor = new LineEditor32(game, defence, title, normalFont ?? Font,
                 SelectedFrom(lines), action => Change(action), (p, owner) => OpenProfile(p, owner));
             editor.PlayerMenu42=(view,point,id)=>ShowActions42(view,point,id);
+            editor.Tactical42=p=>OpenTactics42(p);
             ShowDesk(editor, () => {
                 if (editor.Career == game && editor.Club == game.Club) editor.Reload();
                 else editor.Close();

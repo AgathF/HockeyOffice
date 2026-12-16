@@ -177,7 +177,7 @@ namespace HockeyOffice
             return factors[4];
         }
 
-        internal static void GameLoad(Player p, int year, int day, double minutes, League33 league)
+        internal static void GameLoad(Player p, int year, int day, double minutes, League33 league, double effort=1)
         {
             if (minutes <= 0) return;
             var log = p.Log33(year);
@@ -195,7 +195,7 @@ namespace HockeyOffice
             if (league == League33.Khl) log.SecondsK += seconds;
             double endurance = p.Profile31 == null ? 72 : p.Profile31.Points[goalie ? 22 : 28];
             double fatigue = stress * (goalie ? 27 : p.Position=="Защитник" ? 23 : 19)
-                * scale * p.Body.Load * Clamp(1+(72-endurance)*.004,.90,1.14);
+                * scale * effort * p.Body.Load * Clamp(1+(72-endurance)*.004,.90,1.14);
             p.Fatigue = Math.Min(100, p.Fatigue + fatigue);
             p.Rhythm = Math.Min(100, p.Rhythm + (100-p.Rhythm)*.155*Exposure(p.Position,minutes));
         }

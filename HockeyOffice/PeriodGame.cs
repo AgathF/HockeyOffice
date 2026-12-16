@@ -794,6 +794,7 @@ namespace HockeyOffice
 			double distance = Length(57.0 - Forward(side, locatedShot.X), 14.0 - locatedShot.Y);
 			double freeze = FreezeChance(goalie, distance);
 			if (Experiment32) freeze = Episodes32.Freeze(goalie, freeze);
+			if (goalie.IceRole42?.Key=="safe") freeze=EpisodeSkills32.Odds(freeze,.36);
 			if (rng.NextDouble() < freeze)
 			{
 				locatedShot.Frozen = true;
@@ -957,7 +958,7 @@ namespace HockeyOffice
 						Arrange(array3, keepers, t, random, num2);
 					}
 					int num6 = (Spatial ? Play321(random, array3, num2, t) : MovePuck(random, array3, num2));
-					if (num6 < 0 || random.NextDouble() >= 0.15 * ((num2 == 1 - num6) ? 1.5 * PpVolume41 : 1.0) * (Spatial ? ShotOpportunity(num6) : 1.0))
+					if (num6 < 0 || random.NextDouble() >= 0.15 * ((num2 == 1 - num6) ? 1.5 * PpVolume41 : 1.0) * (Spatial ? ShotWindow42(num6,array3[num6]) : 1.0))
 					{
 						FinishTick321(t+5, keepers, array3);
 						continue;
@@ -1544,7 +1545,7 @@ namespace HockeyOffice
 						double def=Units418!=null && num8>=0 ? array5[num15].Average(p=>p.DefenceSkill) : array4[num15].Defence;
 						num16 *= Math.Exp((atk - array4[num14].AverageAttack - 0.65 * (def - array4[num15].AverageDefence)) / 60.0);
 					}
-					if (random.NextDouble() >= (LiveModel ? (Running321 ? Rules321.LiveRate : 0.117) : 0.04) * num16 * (Spatial ? ShotOpportunity(num14) : 1.0) * (DetailedActions ? VolumeFactor(num14) : 1.0))
+					if (random.NextDouble() >= (LiveModel ? (Running321 ? Rules321.LiveRate : 0.117) : 0.04) * num16 * (Spatial ? ShotWindow42(num14,array5?[num14]) : 1.0) * (DetailedActions ? VolumeFactor(num14) : 1.0))
 					{
 						continue;
 					}
@@ -2141,6 +2142,7 @@ namespace HockeyOffice
 					else if (UnitMovement)
 					{
 						TacticalTarget(matchPlayer, num3, units[i].Length, box, puckX, puckY, ref x, ref num9);
+						Aim42(matchPlayer,array,box,puckX,puckY,ref x,ref num9);
 					}
 					num3++;
 					MoveSkater(matchPlayer, Forward(i, x), num9, time);
@@ -2148,7 +2150,9 @@ namespace HockeyOffice
 				}
 				if (!EmptyNet[i])
 				{
-					MoveSkater(keepers[i], Forward(i, 3.0 + 0.035 * Limit(30.0 - Forward(i, puckX), 0.0, 30.0)), 14.0 + 0.16 * (puckY - 14.0), time);
+					double depth=3.0+0.035*Limit(30.0-Forward(i,puckX),0.0,30.0), lateral=14.0+0.16*(puckY-14.0);
+					Guard42(keepers[i],Forward(i,puckX),puckY,ref depth,ref lateral);
+					MoveSkater(keepers[i],Forward(i,depth),lateral,time);
 				}
 			}
 		}
@@ -2253,7 +2257,7 @@ namespace HockeyOffice
 			{
 				return -1;
 			}
-			if (array.Length > 1 && rng.NextDouble() < ((Systems[owner] == 0) ? 0.78 : 0.66))
+			if (array.Length > 1 && rng.NextDouble() < ChoosePass42(player,(Systems[owner] == 0) ? 0.78 : 0.66))
 			{
 				double num11 = 0.0;
 				double num12 = 0.0;
@@ -2291,7 +2295,7 @@ namespace HockeyOffice
 					double choice32 = 1;
 					if (Experiment32) chance = Episodes32.Pass(player, item, cut, num14, num15, risk, wallCode != 0,
 						Slot32(array, item), chance, out choice32);
-					if (Experiment32) num20 *= choice32;
+					if (Experiment32) num20 *= choice32*Route42(player,item,num14,num15,risk);
 					num11 += num20;
 					if (!(rng.NextDouble() * num11 >= num20))
 					{
@@ -2357,7 +2361,7 @@ namespace HockeyOffice
 			MatchPlayer matchPlayer5 = array6.OrderBy((MatchPlayer matchPlayer6) => Length(matchPlayer6.X - player.X, matchPlayer6.Y - player.Y)).First();
 			double num21 = Length(matchPlayer5.X - player.X, matchPlayer5.Y - player.Y);
 			double num22 = Limit((0.43 - 0.042 * num21) * Math.Exp((matchPlayer5.DefenceSkill - 0.6 * player.PuckControl - 0.4 * player.Strength) / 40.0), 0.015, 0.7);
-			if (num21 < 2.8 && rng.NextDouble() < (double)matchPlayer5.Contact / 81.0)
+			if (num21 < 2.8 && rng.NextDouble() < (double)matchPlayer5.Contact / 81.0 * (1+.075*(matchPlayer5.IceRole42?.Battle??0)))
 			{
 				matchPlayer5.BodyChecks++;
 				num22 = Limit(num22 + 0.035 + (matchPlayer5.Strength - player.Strength) * 0.002, 0.015, 0.76);
@@ -2867,7 +2871,7 @@ namespace HockeyOffice
 		private bool ClearZone(Random rng, MatchPlayer p, int box)
 		{
 			if (Running321 && Forward(p.Side,p.StartX)<30 && Forward(p.Side,p.X)<30 &&
-				rng.NextDouble()<(p.Side==box?.25:Rules321.DumpRate))
+				rng.NextDouble()<(p.Side==box?.25:Rules321.DumpRate)*(p.IceRole42?.Key=="outlet"?.58:p.IceRole42?.Risk<0?1.18:1))
 			{
 				Drop(Forward(p.Side,58.5),rng.Next(2)==0?3:25);
 				return true;

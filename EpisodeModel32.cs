@@ -61,6 +61,8 @@ namespace HockeyOffice
         public byte[] Points;
         public long Prior;
         public double Fit;
+        public string Even42, Power42, Kill42, PowerAlt42, KillAlt42;
+        public int Work42;
     }
     public partial class MatchPlayer { internal double Fit418=1; }
     public partial class PeriodGame
@@ -124,6 +126,7 @@ namespace HockeyOffice
                 if(!(v.Fit>0 && v.Fit<4) || v.Points!=null && v.Points.Length!=(p.Goalie?24:34))
                     throw new System.IO.InvalidDataException("Повреждён профиль матча.");
                 p.Fit418=v.Fit;
+                p.LoadTactics42(v);
                 profiles.Add(p,new EpisodeSkills32(v.Points==null?null:new PlayerProfileV1 {
                     Kind=p.Goalie?"G":"S",Points=v.Points,PriorMask=v.Prior },p.Grip321,v.Map));
             }
@@ -206,6 +209,8 @@ namespace HockeyOffice
             double battle=Residual(this[p].Protection()-Raw(p,.6*p.PuckControl+.4*p.Strength));
             // Retrieval behind the defending net affects the outlet to the first teammate.
             double help=goalie!=null && this[goalie].Available && Forward(p.Side,x)<3 ? Residual(this[goalie].Retrieve()-goalie.PassSkill) : 0;
+            if(goalie?.IceRole42?.Key=="stick") help*=1.6;
+            if(goalie?.IceRole42?.Key=="safe") help*=.45;
             return old*Math.Exp(Clamp(.005*speed+.004*battle+.006*help,-.19,.19));
         }
 

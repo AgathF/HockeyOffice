@@ -10,6 +10,8 @@ namespace HockeyOffice
         readonly Career game;
         readonly Player[] pool;
         internal Action<Control,Point,string> PlayerMenu42;
+        internal Action<Player,int> Tactical42;
+        internal void UpdateRoles42() { RefreshDraft(); }
         internal bool SameRoster42(Career active)
         {
             if (active!=game) return false;
@@ -87,6 +89,8 @@ namespace HockeyOffice
                 Place(sheet,pins[j],817,y,132,34);
                 hints[j]=Caption(sheet,"",378,y+33,564,35);
                 hints[j].ForeColor=teal;
+                hints[j].Cursor=Cursors.Hand;
+                hints[j].Click+=(s,e)=>{var p=(picks[k].SelectedItem as Option)?.Player; if(p!=null) Tactical42?.Invoke(p,Power?1:2);};
                 picks[j].SelectedIndexChanged+=(s,e)=>{
                     if(loading || picks[k].SelectedIndex<0) return;
                     var p=((Option)picks[k].SelectedItem).Player;
@@ -156,6 +160,7 @@ namespace HockeyOffice
             shape.Items.AddRange(Power?new[]{"1–3–1","Перегруз"}:new[]{"Квадрат","Ромб"});
             shape.SelectedIndex=Group.Alternate?1:0;
             split.Visible=Power; split.SelectedIndex=Group.TwoBack?1:0;
+            var plan=game.BrigadePlan42(pool,Group,Power,game.Style);
             for(int j=0;j<5;j++)
             {
                 bool on=j<Group.Ids.Length;
@@ -174,7 +179,7 @@ namespace HockeyOffice
                 string grade=Visible31.Display(Visible31.RoleBand(card,Skills31.Roles.Single(r=>r.Key==(Power?"PP":"PK"))));
                 string strength=Power?(back?"дальний бросок":"пас"):(back?"блок":"отбор");
                 string key=Power?(back?"long_shot":"passing"):(back?"shot_block":"stick_check");
-                hints[j].Text=(back?"З":"Н")+" · роль "+grade+" · "+strength+" "+card.Skills[key]+" · форма "+
+                hints[j].Text="Роль › "+plan.Get(who).Title+(who.Order42(Power?1:2)!=null?" •":"")+" · "+(Power?"ББ ":"БМ ")+grade+" · "+strength+" "+card.Skills[key]+" · форма "+
                     who.Rhythm.ToString("F0")+" · усталость "+who.Fatigue.ToString("F0");
             }
             string text=Power?(Group.Alternate?"Перегруз даёт опору у борта, но открывает дальний край.":"1–3–1 открывает бросок с фланга. При потере у синей линии мало страховки.")+

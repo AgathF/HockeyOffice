@@ -78,7 +78,7 @@ namespace HockeyOffice
             {
                 var item=list.HitTest(at).Item;
                 if (item==null) return null;
-                if (list.FindForm() is SkillWindow31 skills && list==skills.Ranking) return item.Tag as string;
+                if (list.Name=="ComparePlayersV2") return item.Tag as string;
                 return RowId42(item.Tag);
             }
             if (source is DataGridView table)
@@ -176,13 +176,14 @@ namespace HockeyOffice
             if (own && !p.Retired)
             {
                 items.Add(new ToolStripSeparator());
+                if (game.CanOrder42(p)) Add(items,"Тактическая роль…",x=>OpenTactics42(x));
                 if (main) Add(items,"Изменить игровой номер",EditNumber);
                 if (!p.Relief && !p.JuniorRights && p.NextWage41<=0 && p.Cooldown41<=day &&
                     !Career.Refuses42(p) && (main || game.Farm.Contains(p)))
                     Add(items,"Продлить контракт…",OpenRenewal41);
                 if (main && !p.Relief && !p.JuniorRights)
                 {
-                    Add(items,"Обсудить роль…",OpenRole42);
+                    Add(items,"Обсудить роль по контракту…",OpenRole42);
                     if (game.Room==null)
                     {
                         Add(items,"Похвалить за игровую форму…",x=>TalkWindow42(x,Feedback42.Praise));
@@ -238,7 +239,7 @@ namespace HockeyOffice
             else if (main && !p.Retired && !p.Relief)
             {
                 items.Add(new ToolStripSeparator());
-                Add(items,"Назначить скаута…",x=>{
+                Add(items,game.ScoutCaptionV2(p)+"…",x=>{
                     if (ScoutPicker42!=null) ScoutPicker42(x);
                     else { OpenScouts(pages,x); Activate(); }
                 });

@@ -79,9 +79,9 @@ namespace HockeyOffice
             Earn33(p,true, normalization * role * challenge * staff * school);
         }
 
-        private void LoadAndLearn33(Player p,double minutes,League33 level,double opposition)
+        private void LoadAndLearn33(Player p,double minutes,League33 level,double opposition,double effort=1)
         {
-            Development33.GameLoad(p,SeasonYear,Day,minutes,level);
+            Development33.GameLoad(p,SeasonYear,Day,minutes,level,effort);
             Development33.Opportunity(p,SeasonYear,Day,minutes);
             IceGrowth33(p,minutes,level,opposition);
         }

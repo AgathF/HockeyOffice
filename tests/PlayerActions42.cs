@@ -131,7 +131,8 @@ namespace HockeyOffice
             if (views)
             {
                 Click(menu,"Назначить скаута");
-                Check(pages.SelectedTab==scouting && scoutTarget==target,"scout receives exact target");
+                Check(Desks.Last().Name=="ScoutPickerV2" && (string)Desks.Last().Tag==target.Id,"scout receives exact target");
+                CloseDesks();
                 OpenFarm(1,game.Farm.First(x=>x.Team==game.Club).Id);
                 Application.DoEvents();
                 var list=Desks.Last().Controls.OfType<ListView>().Single();

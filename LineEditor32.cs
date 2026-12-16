@@ -27,6 +27,8 @@ namespace HockeyOffice
         private readonly ComboBox target;
         private readonly Label[] lanes, details, explanations;
         internal Action<Control,Point,string> PlayerMenu42;
+        internal Action<Player> Tactical42;
+        private readonly Button[] assignment;
         private readonly ComboBox[] picks;
         private readonly CheckBox[] locks;
         private readonly Button[] profile;
@@ -91,7 +93,7 @@ namespace HockeyOffice
             Font = normal;
             BackColor = Color.White;
             MinimumSize = new Size(460, 430);
-            ClientSize = new Size(Px(928), Px(defence ? 593 : 715));
+            ClientSize = new Size(Px(1048), Px(defence ? 655 : 785));
             heading = Caption(this, Color.White, true);
             heading.BackColor = Ink;
             heading.Padding = new Padding(Px(14), 0, Px(8), 0);
@@ -108,6 +110,7 @@ namespace HockeyOffice
             picks = new ComboBox[width];
             locks = new CheckBox[width];
             profile = new Button[width];
+            assignment = new Button[width];
             details = new Label[width];
             explanations = new Label[width];
             cards = new Panel[width];
@@ -125,6 +128,11 @@ namespace HockeyOffice
                     AccessibleName = "Закрепить " + picks[i].AccessibleName };
                 row.Controls.Add(locks[i]);
                 profile[i] = ActionButton(row, "card" + i, "Карточка");
+                assignment[i] = ActionButton(row,"assignRole"+i,"Роль");
+                assignment[i].Click+=(s,e)=>{
+                    var p=options.FirstOrDefault(x=>x.Id==Chosen[slot]);
+                    if(p!=null) Tactical42?.Invoke(p);
+                };
                 details[i] = Caption(row, Ink);
                 explanations[i] = Caption(row, Muted);
                 picks[i].MouseUp+=(s,e)=>{ if(e.Button==MouseButtons.Right) PlayerMenu42?.Invoke(picks[slot],e.Location,Chosen[slot]); };
@@ -238,9 +246,11 @@ namespace HockeyOffice
                     box.Items.AddRange(names);
                     box.SelectedIndex = Array.FindIndex(options, p => p.Id == Chosen[i]);
                     box.EndUpdate();
-                    profile[i].Enabled = locks[i].Enabled = box.SelectedIndex >= 0;
-                    string job = Career.Assignment(Career.HeadProfile(Club), position, width * Index + i);
-                    lanes[i].Text = box.AccessibleName + "   " + job;
+                    assignment[i].Enabled = profile[i].Enabled = locks[i].Enabled = box.SelectedIndex >= 0;
+                    lanes[i].Text = box.AccessibleName;
+                    var person=box.SelectedIndex<0 ? null : options[box.SelectedIndex];
+                    var order=person==null?null:draft?.Plan.Get(person);
+                    assignment[i].Text=order==null?"Роль…":order.Title+(person.Order42(0)!=null?" •":" ›");
                     if (box.SelectedIndex < 0)
                     {
                         details[i].Text = "Выберите доступного игрока.";
@@ -251,7 +261,7 @@ namespace HockeyOffice
                     int prior = Array.IndexOf(actual, Chosen[i]);
                     var old = prior < 0 ? null : baseline?.Fits[prior];
                     details[i].Text = fit.Hand + "   ·   усталость " + fit.Fatigue.ToString("F0") + "/100   ·   " + fit.Positions;
-                    explanations[i].Text = fit.Place + " — " + fit.Suitability + ".   " + fit.Compare(old);
+                    explanations[i].Text = fit.Place + " — " + fit.Suitability + ".   " + (order==null?fit.Compare(old):order.Task);
                     explanations[i].ForeColor = fit.Level <= 0 ? Amber : fit.Estimate ? Muted : Green;
                 }
                 var active = Career.CurrentAgreement(defence);
@@ -270,11 +280,9 @@ namespace HockeyOffice
                 if (status != null && error != null && status.Contains(error)) error = null;
                 notice.ForeColor = warn || error != null ? Amber : active != null ? Green : Blue;
                 notice.Text = string.Join("\r\n", new[] { status, error, feedback }.Where(t => !string.IsNullOrEmpty(t)));
-                analysis.Text = draft == null ? "" : draft.Delta(baseline) + "   " + draft.Chemistry;
-                hint.Text = "При смене мест форма, усталость и сыгранность остаются прежними. " +
-                    "Подбор сначала учитывает освоение места, затем задачу по видимым оценкам. Сочетание хватов на выбор не влияет.\r\n" +
-                    "Выберите партнёра в списке, чтобы поменяться местами. Закрепление действует только при подборе. " +
-                    "Места указаны по направлению атаки в игре 5 на 5. Решает тренер. На точку может выйти другой игрок.";
+                analysis.Text = draft == null ? "" : draft.Plan.Summary+"\r\n"+draft.Delta(baseline) + "   " + draft.Chemistry;
+                hint.Text = "Роли рассчитаны для этой расстановки. Нажмите на роль, чтобы открыть действующую заявку и закрепить задание (•). " +
+                    "Флажок «Закрепить» сохраняет только место при подборе расстановки.";
             }
             finally { updating = false; }
             Arrange(top);
@@ -323,8 +331,8 @@ namespace HockeyOffice
                 }
                 for (int i = 0; i < width; i++)
                 {
-                    int r = gap, pin = Px(112), open = Px(95), lane = Px(182);
-                    bool narrow = inner < Px(662);
+                    int r = gap, pin = Px(112), open = Px(95), lane = Px(46), jobWidth = Px(196);
+                    bool narrow = inner < Px(810);
                     if (narrow)
                     {
                         lanes[i].SetBounds(margin, r, inner, HeightOf(lanes[i], inner));
@@ -336,9 +344,10 @@ namespace HockeyOffice
                     {
                         lanes[i].SetBounds(margin, r, lane, bar);
                         picks[i].SetBounds(margin + lane, r + (bar - picks[i].PreferredHeight) / 2,
-                            inner - lane - pin - open - 2 * gap, picks[i].PreferredHeight);
+                            inner - lane - jobWidth - pin - open - 3 * gap, picks[i].PreferredHeight);
                     }
-                    locks[i].SetBounds(narrow ? margin : margin + inner - open - pin - gap, r, pin, bar);
+                    assignment[i].SetBounds(narrow ? margin : margin+inner-open-pin-jobWidth-2*gap,r,narrow?inner-open-pin-2*gap:jobWidth,bar);
+                    locks[i].SetBounds(margin + inner - open - pin - gap, r, pin, bar);
                     profile[i].SetBounds(margin + inner - open, r, open, bar);
                     r += bar + gap / 2;
                     foreach (var label in new[] { details[i], explanations[i] })

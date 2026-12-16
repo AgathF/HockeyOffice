@@ -32,6 +32,7 @@ namespace HockeyOffice
         {
             keepers32=keepers;
             Episodes32.Begin(units);
+            if(Experiment32 && Units418!=null)RolesForShift42(units,keepers,box);
             if(Units418!=null || !Experiment32 || Episodes32.Extra || box<0 || units[0].Length==units[1].Length) return;
             for(int side=0;side<2;side++)
             {

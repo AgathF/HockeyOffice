@@ -12,6 +12,8 @@ namespace HockeyOffice
         [XmlAttribute] public int Day, Club;
         [XmlAttribute] public string Id, Map, Hand, Kind;
         [XmlAttribute] public bool Migrated;
+        [XmlAttribute] public int FutureLow, FutureWidth, Sample;
+        [XmlAttribute] public string League;
         [XmlAttribute] public byte[] Min, Max;
 
         internal static ScoutSlice31 Make(Player p,int day,int club,int span,bool migrated=false)
@@ -25,7 +27,8 @@ namespace HockeyOffice
         }
         internal void Check(Report report,int club,int day)
         {
-            if(Id!=report.PlayerId || Club!=club || Day<0 || Day>day || report.ReadyDay>day ||
+            if(FutureLow<0 || FutureLow>99 || Sample<0 || FutureWidth<0 || FutureWidth>99 ||
+                Id!=report.PlayerId || Club!=club || Day<0 || Day>day || report.ReadyDay>day ||
                 (Kind!="S" && Kind!="G") || !Skills31.ValidMap(Map) || !Skills31.Hand(Hand) ||
                 Min==null || Max==null || Min.Length!=Skills31.For(Kind=="G").Length ||
                 Min.Length!=Max.Length || Enumerable.Range(0,Min.Length).Any(i=>Min[i]<1 || Min[i]>Max[i] || Max[i]>99))
@@ -41,6 +44,7 @@ namespace HockeyOffice
             {
                 report.Scan31=ScoutSlice31.Make(p,Day,Club,Math.Max(2,report.Span),migrated);
                 report.Scan31.Map=PublicPositions32.Recorded(this,p);
+                RecordScoutV2(p,report);
             }
         }
 
@@ -78,9 +82,7 @@ namespace HockeyOffice
             var v=p.Profile31;
             bool owner=p.Team==Club;
             bool goalie=p.Position=="Вратарь";
-            var report=Reports.Where(r=>r.PlayerId==p.Id && r.ReadyDay<=Day && r.Scan31!=null &&
-                r.Scan31.Club==Club && r.Scan31.Id==p.Id && r.Scan31.Kind==(goalie?"G":"S"))
-                .OrderBy(r=>r.Span).ThenByDescending(r=>r.ReadyDay).FirstOrDefault();
+            var report=LeadingV2(p,true);
             var view=report?.Scan31;
             if(v==null) view=null;
             else if(owner) view=ScoutSlice31.Make(p,Day,Club,SkillSpan(p));
@@ -93,8 +95,10 @@ namespace HockeyOffice
             card.Observed=view==null ? "Навыки не изучены" :
                 (owner ? "Штаб" : report==null ? "Публичная оценка" : report.Author+
                     (view.Migrated ? " · при переносе" : ""))+" · "+DateOf(view.Day);
+            int pad=owner || report==null ? 0 : AgePenaltyV2(report)/2;
+            if(pad>0 && view!=null) card.Observed+=" · устарело";
             foreach(var d in Skills31.For(goalie))
-                card.Skills.Add(d.Key,view==null ? "?" : Range(view.Min[d.Index],view.Max[d.Index]));
+                card.Skills.Add(d.Key,view==null ? "?" : Range(Math.Max(1,view.Min[d.Index]-pad),Math.Min(99,view.Max[d.Index]+pad)));
             // The hand is public and current. A report freezes only the private assessment.
             string map=view?.Map??"??????";
             if(owner && v!=null)
@@ -131,7 +135,8 @@ namespace HockeyOffice
         internal static string Display(int[] band)
         {
             if(band==null) return "?";
-            return (band[0]/100m).ToString("0.00")+(band[1]==band[0]?"":"–"+(band[1]/100m).ToString("0.00"));
+            int lo=(band[0]+50)/100, hi=(band[1]+50)/100;
+            return lo==hi?lo.ToString():lo+"–"+hi;
         }
         internal static string Hand(CardInfo c,bool goalie)
         {
