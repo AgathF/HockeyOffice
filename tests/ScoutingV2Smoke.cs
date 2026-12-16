@@ -44,7 +44,7 @@ internal static class ScoutingV2Smoke
                 SkillGuideV2.Advantage(new[]{80,82},new[]{85,89})==-3,"intervals");
             using(var app=new Office(i=>Path.Combine(save,"ui-"+i+".xml")))
             {
-                app.Show();Application.DoEvents();app.ExerciseScoutV2(root,save);app.Close();
+                app.Show();Application.DoEvents();app.ExerciseScoutV2(root,save,args.Length>1?int.Parse(args[1]):0);app.Close();
             }
             return 0;
         }
@@ -60,14 +60,14 @@ namespace HockeyOffice
     }
     internal partial class Office
     {
-        internal void ExerciseScoutV2(string root,string save)
+        internal void ExerciseScoutV2(string root,string save,int sample)
         {
             Action<bool,string> check=ScoutingV2Smoke.Verify;
             Action<Form,string> snap=(f,name)=>ScoutingV2Smoke.Capture(f,Path.Combine(root,name+".png"));
-            var ours=game.Players.Where(x=>x.Team==game.Club && x.Position=="Нападающий").OrderByDescending(x=>x.Overall).First();
+            var ours=game.Players.Where(x=>x.Team==game.Club && x.Position=="Нападающий").OrderByDescending(x=>x.Overall).Skip(sample).First();
             var other=game.Players.Where(x=>x.Team>=0 && x.Team!=game.Club && !x.Retired && x.Position=="Нападающий" &&
                 ScoutPlanV2.Opening.ContainsKey(x.Id) && int.Parse(ScoutPlanV2.Opening[x.Id][3])>=30)
-                .OrderByDescending(x=>x.Overall).ThenBy(x=>x.Name).First();
+                .OrderByDescending(x=>x.Overall).ThenBy(x=>x.Name).Skip(sample).First();
             var goalie=game.Players.First(x=>x.Team==game.Club && x.Position=="Вратарь");
             var staff=ScoutProfile.Market.First(s=>game.EmployedThrough(s)>game.Day);
             OpenProfile(ours);
@@ -140,7 +140,8 @@ namespace HockeyOffice
             check(copy.View31(saved).Skills.SequenceEqual(snapshot.Skills),"frozen skills");
             var fresh=copy.Best(saved).Scan31;
             fresh.FutureLow=0;fresh.FutureWidth=0;fresh.League=null;fresh.Sample=0;
-            check(copy.Potential(saved).Contains("старому"),"legacy defaults");
+            string legacy=copy.Potential(saved);
+            check(!string.IsNullOrWhiteSpace(legacy) && !legacy.Any(char.IsDigit),"legacy report without numeric forecast");
             copy.Day+=Career.ScoutExpiryV2;
             check(copy.View31(saved).Observed.Contains("устарело") && copy.AssignmentIssue(saved,staff)!=null,"aging and contract expiry");
             CloseDesks();
