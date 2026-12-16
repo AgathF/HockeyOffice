@@ -246,7 +246,7 @@ namespace HockeyOffice
                     .Select(g=>g.OrderByDescending(p=>Rank419(p,t)).Skip(RoleSlots(g.Key)).First())
                     .OrderByDescending(p=>Rank419(p,Club)).FirstOrDefault();
                 if (depth==null) continue;
-                var wanted=own.Where(p=>p.Position!=depth.Position).OrderByDescending(p=>Rank419(p,t)
+                var wanted=own.Where(p=>p.Position!=depth.Position).OrderByDescending(Listed42).ThenByDescending(p=>Rank419(p,t)
                     -theirs.Count(x=>x.Position==p.Position)+RoleSlots(p.Position)).FirstOrDefault();
                 if (wanted==null) continue;
                 var give=theirs.Where(p=>p.Position==wanted.Position && RivalPremium(p,Club)==0)

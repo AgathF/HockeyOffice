@@ -1,3 +1,5 @@
+> Архив описания исходной ветки. В общей сборке используйте [инструкцию A1](PlayerActions.md) и Start-Actions1.cmd.
+
 # HockeyOffice 0.42 RC1 · Контракты v2
 
 Экспериментальная Windows-сборка для отдельной проверки. Ветка [experiment/contracts-roles-v2](https://github.com/AgathF/HockeyOffice/tree/experiment/contracts-roles-v2). Коммерция, игровой движок, транспорт и подключение не изменялись. Полная приёмка, G6–G8 и выбор НХЛ остаются в плане.

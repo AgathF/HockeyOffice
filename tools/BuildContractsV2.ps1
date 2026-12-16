@@ -23,4 +23,5 @@ $probe=Join-Path $root 'tests\ContractsRolesV2.ps1'
 $legacy=Join-Path $LocalRC1 'artifacts\check\rc1.xml'
 if (Test-Path -LiteralPath $legacy) { & $probe -OldSave $legacy }
 else { & $probe }
-Get-FileHash -LiteralPath (Join-Path $root 'artifacts\HockeyOffice-Windows-0.42.0-rc1-contracts-v2.zip')
+$version=(Get-Content (Join-Path $root 'VERSION') -Raw).Trim()
+Get-FileHash -LiteralPath (Join-Path $root "artifacts\HockeyOffice-Windows-$version.zip")

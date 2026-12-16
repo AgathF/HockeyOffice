@@ -29,10 +29,13 @@ namespace HockeyOffice
             return row;
         }
 
-        private void OpenAcademy41()
+        private void OpenAcademy41(string focusId=null)
         {
             const string title="МХЛ и академия";
-            if(FocusDesk(title)) return;
+            if(FocusDesk(title)) {
+                if(focusId!=null) (Desks.First(d=>d.Text==title).Tag as Action<string>)?.Invoke(focusId);
+                return;
+            }
             var f=new Form { Text=title, ClientSize=new Size(1070,660), MinimumSize=new Size(700,470), Font=Font, BackColor=Color.White };
             var banner=new Label { Dock=DockStyle.Top, AutoSize=false, Height=Math.Max(46,Font.Height+24),
                 BackColor=ink, ForeColor=Color.White, TextAlign=ContentAlignment.MiddleLeft,
@@ -234,7 +237,16 @@ namespace HockeyOffice
                 render();
                 info.Text=result+"\r\n"+info.Text;
             };
-            f.Shown+=delegate { render(); };
+            Action<string> reveal=id=>{
+                var p=game.Youth41.Find(x=>x.Id==id);
+                if(p==null) return;
+                tabs.SelectedIndex=0;
+                pos.SelectedIndex=0;
+                team.SelectedIndex=Array.FindIndex(clubs,c=>int.Parse(c[0])==p.JuniorClub41);
+                render(); FocusRow42(roster,id);
+            };
+            f.Tag=reveal;
+            f.Shown+=delegate { if(focusId==null) render(); else reveal(focusId); };
             ShowDesk(f,render);
         }
     }

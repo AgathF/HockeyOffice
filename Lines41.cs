@@ -247,6 +247,7 @@ namespace HockeyOffice
             if (FocusDesk(title)) return;
             var editor = new LineEditor32(game, defence, title, normalFont ?? Font,
                 SelectedFrom(lines), action => Change(action), (p, owner) => OpenProfile(p, owner));
+            editor.PlayerMenu42=(view,point,id)=>ShowActions42(view,point,id);
             ShowDesk(editor, () => {
                 if (editor.Career == game && editor.Club == game.Club) editor.Reload();
                 else editor.Close();

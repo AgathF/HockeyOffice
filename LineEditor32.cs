@@ -26,6 +26,7 @@ namespace HockeyOffice
         private readonly Button auto, reset, send, withdraw;
         private readonly ComboBox target;
         private readonly Label[] lanes, details, explanations;
+        internal Action<Control,Point,string> PlayerMenu42;
         private readonly ComboBox[] picks;
         private readonly CheckBox[] locks;
         private readonly Button[] profile;
@@ -126,6 +127,7 @@ namespace HockeyOffice
                 profile[i] = ActionButton(row, "card" + i, "Карточка");
                 details[i] = Caption(row, Ink);
                 explanations[i] = Caption(row, Muted);
+                picks[i].MouseUp+=(s,e)=>{ if(e.Button==MouseButtons.Right) PlayerMenu42?.Invoke(picks[slot],e.Location,Chosen[slot]); };
                 profile[i].Click += (s, e) => {
                     var p = options.FirstOrDefault(x => x.Id == Chosen[slot] && x.Team == Club);
                     if (p != null) open(p, this);

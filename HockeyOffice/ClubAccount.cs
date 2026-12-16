@@ -4,6 +4,8 @@ namespace HockeyOffice
 {
 	public sealed class ClubAccount
 	{
+		public Commerce6 Retail6;
+
 		public double Loyalty = 55.0;
 
 		public double ReferencePrice;

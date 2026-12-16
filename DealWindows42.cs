@@ -54,7 +54,8 @@ namespace HockeyOffice
         private void PackageWindow42(int partner, Player[] take, Player[] give, int payment, ClubMessage letter)
         {
             string title="Обмен · "+Hockey.Clubs[partner]+(letter==null ? "" : " · предложение от "+History5.Date(letter.Day));
-            if (FocusDesk(title)) return;
+            if (letter==null && take.Length==1) title+=" · "+take[0].Name;
+            if (letter!=null && FocusDesk(title)) return;
             var dialog=DealWindow42(title,1140,710);
             int day=game.Day;
             var layout=new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=2, RowCount=6 };

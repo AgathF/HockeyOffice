@@ -128,12 +128,12 @@ namespace HockeyOffice
 						double num3 = array2.Sum((MatchPlayer x) => x.Saves);
 						double num4 = array2.Sum((MatchPlayer x) => x.Against);
 						double num5 = num3 + num4;
-						table.Rows.Add(array2[0].Name, text, (double)array2.Length, num5, num3, num4, (num5 > 0.0) ? ((object)(100.0 * num3 / num5)) : null, (num2 > 0.0) ? ((object)(3600.0 * num4 / num2)) : null, num2 / 60.0);
+						table.Rows[table.Rows.Add(array2[0].Name, text, (double)array2.Length, num5, num3, num4, (num5 > 0.0) ? ((object)(100.0 * num3 / num5)) : null, (num2 > 0.0) ? ((object)(3600.0 * num4 / num2)) : null, num2 / 60.0)].Tag=array2[0];
 						continue;
 					}
 					double num6 = array2.Sum((MatchPlayer x) => x.Goals);
 					double num7 = array2.Sum((MatchPlayer x) => x.Assists);
-					table.Rows.Add(array2[0].Name, text, (double)array2.Length, num6, num7, num6 + num7, (double)array2.Sum((MatchPlayer x) => x.Shots), (double)array2.Sum((MatchPlayer x) => x.Minutes), num2 / 60.0);
+					table.Rows[table.Rows.Add(array2[0].Name, text, (double)array2.Length, num6, num7, num6 + num7, (double)array2.Sum((MatchPlayer x) => x.Shots), (double)array2.Sum((MatchPlayer x) => x.Minutes), num2 / 60.0)].Tag=array2[0];
 				}
 				table.Sort(table.Columns[goalie ? 6 : 5], ListSortDirection.Descending);
 				table.ClearSelection();

@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace HockeyOffice
+{
+    internal sealed class Sale6
+    {
+        internal Item6 Item;
+        internal int Demand,Quantity;
+        internal long Revenue => (long)Quantity*Item.Retail;
+        internal long Cost => (long)Quantity*Item.Unit;
+    }
+
+    public partial class Career
+    {
+        internal int AudienceWeb6(int t,int day)
+        {
+            int m=Fixture.Start.AddDays(day).Month;
+            double season=m==12?1.55:m==8?1.25:m==6||m==7 ? .54 : 1;
+            return (int)(Capacity(t)*Arena.All[t].Demand*Market6.Factor(t)*(.16+.002*Accounts[t].Loyalty)
+                *(.65+ProfileFor(t).Media*.005)*season);
+        }
+
+        // Named products compete for one share of a finite pool per channel.
+        internal List<Sale6> Basket6(int t,int day,int audience,bool web,bool supplied=false,Item6 extra=null)
+        {
+            var shop=Shop6(t);
+            var catalog=extra==null?shop.Items:shop.Items.Where(x=>x.PlayerId!=extra.PlayerId).Concat(new[]{extra}).ToList();
+            var active=catalog.Where(x=>x.Kind==1 && x.Active).OrderByDescending(x=>Market6.Appeal(x,day))
+                .ThenBy(x=>x.PlayerId,StringComparer.Ordinal).Take(6).ToList();
+            var items=catalog.Where(x=>x.Kind!=1 || active.Contains(x) || x.Stock>0 || (x.Active && x.Manual)).ToList();
+            double heat=Market6.Reach(Interest6(t,day)+(extra==null?0:Market6.Weight(extra,day)));
+            double buyers=audience*(web ? .047 : .032)*(1+.12*heat)*(.78+.004*Accounts[t].Loyalty);
+            double[] shares=web?new[]{.19,.34,.21,.13,.13}:new[]{.16,.22,.19,.22,.21};
+            double names=items.Where(x=>x.Kind==1).Sum(x=>NameWeight6(x,day));
+            var lines=new List<Sale6>();
+            var demand=new List<double>();
+            foreach(var x in items)
+            {
+                double share=shares[x.Kind];
+                if(x.Kind==1) share*=NameWeight6(x,day)/Math.Max(1.0,names);
+                demand.Add(buyers*share*Math.Exp(1.52*(1-(double)x.Retail/Market6.Prices[x.Kind])));
+            }
+            double limit=Math.Min(1,audience*(web ? .084 : .057)/Math.Max(1,demand.Sum()));
+            double pending=0;
+            for(int j=0;j<items.Count;j++)
+            {
+                var item=items[j];
+                pending+=demand[j]*limit;
+                int units=(int)Math.Round(pending);
+                pending-=units;
+                lines.Add(new Sale6 {Item=item,Demand=units,Quantity=supplied?units:Math.Min(units,item.Stock)});
+            }
+            return lines;
+        }
+
+        static double NameWeight6(Item6 x,int day)
+        {
+            double appeal=Market6.Appeal(x,day);
+            return x.Active ? .03+Math.Pow(appeal/65,3) : .016+.18*appeal/65;
+        }
+        static void Trade6(ClubEntry e,List<Sale6> lines,bool web)
+        {
+            var r=e.Detail6;
+            r.Lines=lines;
+            r.Web=web;
+            r.Lost=lines.Sum(x=>x.Demand-x.Quantity);
+            r.GoodsCost=lines.Sum(x=>x.Cost);
+            e.Merch=lines.Sum(x=>x.Revenue);
+            e.Costs-=r.Handling;
+            r.Handling=web?lines.Sum(x=>x.Quantity)*85L:0;
+            e.Costs+=r.Handling;
+        }
+
+        // Called only inside the once-per-date guards, never by a forecast.
+        void Deliver6(ClubEntry e)
+        {
+            var r=e.Detail6;
+            if(r?.Lines==null) return;
+            foreach(var s in r.Lines)
+            {
+                if(s.Demand==0) continue;
+                var item=s.Item;
+                var m=item.Month(Market6.Key(e.Day));
+                item.Stock-=s.Quantity;
+                item.Sold+=s.Quantity;
+                if(r.Web)
+                {
+                    m.Online+=s.Quantity;
+                    m.SalesWeb+=s.Revenue;
+                    m.LostWeb+=s.Demand-s.Quantity;
+                }
+                else
+                {
+                    m.Arena+=s.Quantity;
+                    m.SalesGate+=s.Revenue;
+                    m.LostGate+=s.Demand-s.Quantity;
+                }
+            }
+            r.Lines=null;
+        }
+
+        internal string Order6(int t,Item6 item,int units)
+        {
+            if(Room!=null || item==null || !Shop6(t).Items.Contains(item) || !item.Active)
+                return "Повторный тираж недоступен.";
+            if(units<=0 || units>10000 || item.Stock+units>50000) return "Проверьте размер партии и остаток.";
+            long cost=(long)units*item.Unit;
+            if(cost>Money(t)) return "Недостаточно денег. Партия не оплачена.";
+            item.Stock+=units;
+            item.Ordered+=units;
+            item.Month(Market6.Key(Day)).Bought+=units;
+            Post(t,new ClubEntry {Day=Day,Costs=cost,Description="Склад · "+item.Label+" × "+units,
+                Detail6=new Receipt6 {StockPaid=cost}});
+            return "На склад поступило "+units+" шт. Оплачено "+cost.ToString("N0")+" ₽.";
+        }
+        internal long StockValue6(int t) => Shop6(t).Items.Sum(x=>(long)x.Stock*x.Unit);
+
+        void Restock6(int t,int profile)
+        {
+            var shop=Shop6(t);
+            if(!shop.AutoStock && Managed(t)) return;
+            long surplus=Money(t)-Reserve(t)*Million41-Accounts[t].Debt/8;
+            if(surplus<=0) return;
+            long free=Forecast41(t).Free;
+            long budget=Math.Min(surplus/8,Math.Min(free/12+Math.Min(450000,surplus/50),
+                new long[]{1650000,3200000,6000000,450000}[profile]));
+            if(budget<=0) return;
+            int games=Schedule(SeasonYear).Count(f=>f.Home==t && f.Day>=Day && f.Day<Day+7)
+                +Series.Count(s=>s.Champion()<0 && s.Venue()==t && s.NextDay()>=Day && s.NextDay()<Day+7);
+            int crowd=(int)(Capacity(t)*Arena.All[t].Demand);
+            var gate=Basket6(t,Day,crowd,false,true).ToDictionary(x=>x.Item,x=>x.Demand);
+            var web=Basket6(t,Day,AudienceWeb6(t,Day),true,true);
+            double cover=new[]{1.14,1.30,1.55,1.0}[profile];
+            foreach(var s in web.OrderByDescending(x=>(double)(x.Item.Retail-x.Item.Unit)/x.Item.Unit))
+            {
+                var x=s.Item;
+                if(!x.Active || x.Manual || x.Markdown>0 || x.Retail<=x.Unit+85) continue;
+                int target=(int)Math.Ceiling(cover*(s.Demand+games*gate[x]));
+                int units=(int)Math.Min(Math.Min(10000,target-x.Stock),budget/x.Unit);
+                if(units<=0) continue;
+                Order6(t,x,units);
+                budget-=(long)units*x.Unit;
+            }
+        }
+        void WebWeek6(int t,int profile)
+        {
+            var shop=Shop6(t);
+            if(Day<shop.LastWeek+7 && shop.LastWeek>=0) return;
+            shop.LastWeek=Day;
+            Restock6(t,profile);
+            var e=new ClubEntry {Day=Day,Description="Интернет-магазин · за неделю",Detail6=new Receipt6()};
+            Trade6(e,Basket6(t,Day,AudienceWeb6(t,Day),true),true);
+            Deliver6(e);
+            if(e.Merch>0 || e.Detail6.Lost>0) Post(t,e);
+        }
+        ClubEntry Arena6(int t,int opponent,int day,int stage,int price,Tuple<int,long,long> gate,
+            ClubAccount a,bool won,bool preview)
+        {
+            int crowd=gate.Item1,capacity=Capacity(t);
+            var profile=ProfileFor(t);
+            double throughput=.83+.002*profile.Media+.11*a.Shops;
+            var r=new Receipt6 {FoodLimit=(int)(capacity*.31*throughput),DrinkLimit=(int)(capacity*.46*throughput)};
+            r.FoodUnits=Math.Min(r.FoodLimit,(int)(crowd*Math.Min(.8,.32*(1+.07*a.Shops)*Math.Exp(1.24*(1-a.Food/380.0)))));
+            r.Cups=Math.Min(r.DrinkLimit,(int)(crowd*Math.Min(1,.51*(1+.07*a.Shops)*Math.Exp(1.23*(1-a.Drink/180.0)))));
+            int cars=Math.Min(a.Parking,(int)(crowd*.11*Math.Exp(1-a.ParkingFee/450.0)));
+            r.FoodCost=165L*r.FoodUnits;
+            r.DrinkCost=61L*r.Cups;
+            r.ParkCost=45L*cars;
+            var e=new ClubEntry {
+                Day=day,Opponent=opponent,Price=price,Crowd=crowd,Capacity=capacity,Detail6=r,
+                Description=StageName(stage)+" · "+Hockey.Clubs[opponent],Tickets=gate.Item2,Rent=MatchRent(t),
+                Food=(long)a.Food*r.FoodUnits,Drinks=(long)a.Drink*r.Cups,Parking=(long)a.ParkingFee*cars,
+                Costs=540000L+capacity*(profile.Rights==0?130L:55L)+crowd*76L+r.FoodCost+r.DrinkCost+r.ParkCost+a.Shops*45000L,
+                Partners=(Shop6(t).LegacyArenaUntil>=SeasonYear?SponsorFee(a.Sponsor,crowd,won):0L)+SponsorVariable(t,crowd,won)
+            };
+            long operatorBase=gate.Item3+e.Food+e.Drinks+e.Parking-r.FoodCost-r.DrinkCost-r.ParkCost;
+            e.Settlement=Math.Max(0L,operatorBase)*Share(t)/100;
+            var lines=Basket6(t,day,crowd,false);
+            if(preview && Shop6(t).AutoStock)
+                foreach(var line in lines.Where(x=>x.Item.Active && !x.Item.Manual && x.Item.Markdown==0 && x.Item.Retail>x.Item.Unit+85))
+                    line.Quantity=line.Demand;
+            Trade6(e,lines,false);
+            return e;
+        }
+
+        void FinishGate6(int t,int away,int stage,ClubEntry e)
+        {
+            if(e.Detail6==null) return;
+            var estimate=Gate(t,away,e.Day,stage,false,testPrice:e.Price);
+            e.Detail6.Expected=estimate.Crowd;
+            e.Detail6.ExpectedGate=estimate.Tickets;
+            Deliver6(e);
+        }
+    }
+}

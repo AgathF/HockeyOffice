@@ -222,9 +222,9 @@ namespace HockeyOffice
 
 		private Career shownCareer;
 
-		private readonly string[] views = new string[9] { "Карта арен", "Продажи", "Инвестиции", "Финансы", "Переезды", "Стратегия", "Прогноз", "Болельщики и штаб", "Бюджет" };
+		private readonly string[] views = new string[10] { "Карта арен", "Продажи", "Инвестиции", "Финансы", "Переезды", "Стратегия", "Прогноз", "Болельщики и штаб", "Бюджет", "Коммерция" };
 
-		private readonly Button[] sections = new Button[9];
+		private readonly Button[] sections = new Button[10];
 
 		private readonly ComboBox marketPosition = Choice(new string[4] { "Все амплуа", "Защитник", "Нападающий", "Вратарь" });
 
@@ -418,7 +418,11 @@ namespace HockeyOffice
 
 		private void ViewBrigades()
 		{
-			using(var editor=new BrigadeEditor418(game,normalFont??Font,action=>Change(action))) editor.ShowDialog(this);
+			if (FocusDesk("Спецбригады · "+Hockey.Clubs[game.Club])) return;
+			var editor=new BrigadeEditor418(game,normalFont??Font,action=>Change(action));
+			editor.PlayerMenu42=(view,point,id)=>ShowActions42(view,point,id);
+			int day=game.Day;
+			ShowDesk(editor,()=>{ if (day!=game.Day || !editor.SameRoster42(game)) editor.Close(); });
 		}
 
 		private void OpenPsychologist()
@@ -617,6 +621,13 @@ namespace HockeyOffice
 				flowLayoutPanel.Controls.Add(Line(b.Review, width));
 			}
 			Heading(flowLayoutPanel, "02    Генеральный партнёр");
+			if (game.Room == null)
+			{
+				CommerceLink6(flowLayoutPanel, "Предложения и продление", 3);
+				flowLayoutPanel.Controls.Add(Line("Все гарантии клуба · " + Rubles(game.PartnerMonth6(i)) + " в месяц.", width));
+			}
+			else
+			{
 			string[] array = Career.Sponsors[i];
 			flowLayoutPanel.Controls.Add(Line("Партнёр из открытых источников • " + array[1] + ". " + ((array[3] == "0") ? "Сумма неизвестна." : ("Исторический ориентир для отдельной сделки • " + array[2] + ", оценка " + array[3] + " млн ₽.")) + " Ниже игровые предложения. На ставку влияют лояльность и звёзды.", width));
 			if (b.Agreement >= 0)
@@ -653,6 +664,7 @@ namespace HockeyOffice
 			if (b.Agreement < 0)
 			{
 				Choice(flowLayoutPanel, Career.PartnerOptions, 0, "Подписать", true, (int kind) => game.ContractPartner(i, kind));
+			}
 			}
 			Heading(flowLayoutPanel, "03    Ликвидность");
 			flowLayoutPanel.Controls.Add(Line("Долг   " + Rubles(b.Debt) + " • " + b.DebtMonths + " мес. до погашения. Дней в минусе   " + b.RedDays + ". Овердрафт 1,8% в месяц. Кредит на 24 месяца под 1% в месяц, основной долг по 5 млн ₽.", width));
@@ -831,7 +843,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC1 · Контракты v2 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC1 · Действия с игроками · A1 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1180,7 +1192,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC1 · Контракты v2 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC1 · Действия с игроками · A1 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1502,7 +1514,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.42 RC1 · Контракты v2";
+			Text = "Клубный офис · КХЛ 0.42 RC1 · Действия с игроками · A1";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -1604,7 +1616,7 @@ namespace HockeyOffice
             ActionAt(tabPage,"Академия",851,323,134,(s,e)=>OpenAcademy41());
             ActionAt(tabPage, "Сменить номер", 851, 223, 134, delegate
 			{
-				EditNumber();
+				EditNumber(SelectedFrom(roster));
 			});
 			Place(tabPage, rosterNote, 16, 425, 480, 51);
 			ActionAt(tabPage, "История и статистика", 16, 482, 265, delegate
@@ -1976,6 +1988,7 @@ namespace HockeyOffice
 			CaptureLayout(canvas);
 			BindTables41();
 			BuildEconomy();
+			BindPlayerActions42(this);
 			using (Graphics graphics = CreateGraphics())
 			{
 				float num2 = graphics.DpiX / 96f;
@@ -2682,7 +2695,7 @@ namespace HockeyOffice
 			Player player = SelectedFrom(roster);
 			ShowPortrait(player);
 			UpdatePositions(rosterMap, player);
-			rosterCard.Text = ((player == null) ? "Выберите хоккеиста." : ("№" + player.Jersey + " · " + CardText(player) + "\r\n"+game.MarketSummary(player)+"\r\nУсталость " + player.Fatigue.ToString("F0") + "/100 · " + Career.FormNames[player.FormTier()] + "\r\n" + player.JetLagText() + "\r\nНастроение " + player.Morale.ToString("F1") + "/100\r\n" + PositionStats.Current(game, player) + "\r\n" + game.ObservationSummary(player) + "\r\n" + game.RoleCard42(player)));
+			rosterCard.Text = ((player == null) ? "Выберите хоккеиста." : ("№" + player.Jersey + " · " + CardText(player) + "\r\n"+game.MarketSummary(player)+"\r\nУсталость " + player.Fatigue.ToString("F0") + "/100 · " + Career.FormNames[player.FormTier()] + "\r\n" + player.JetLagText() + "\r\nНастроение " + player.Morale.ToString("F1") + "/100\r\n" + PositionStats.Current(game, player) + "\r\n" + game.ObservationSummary(player) + "\r\n" + game.RoleCard42(player) + (game.Listed42(player)?"\r\nНа обмене до "+game.DateOf(player.ListedUntil42):"")));
 		}
 
 		private void LoadClub31(int idx)
@@ -2796,6 +2809,7 @@ namespace HockeyOffice
 					listViewItem.ToolTipText = listViewItem.SubItems[3].Text + " · ожидаемый допуск " + game.DateOf(p.ReturnDay);
 				}
 				listViewItem.Tag = p;
+				if (game.Listed42(p) && !flag) listViewItem.SubItems[2].Text="На обмен";
 				AddPlayerInfo41(listViewItem, p);
 				roster.Items.Add(listViewItem);
 				if (p.Id == text)
@@ -3178,7 +3192,7 @@ namespace HockeyOffice
 			ShowDesk(f, render);
 		}
 
-		private void OpenRoom()
+		private void OpenRoom(string focusId=null)
 		{
 			Player[] roster = (from p in game.Players
 				where p.Team == game.Club
@@ -3197,6 +3211,7 @@ namespace HockeyOffice
 			};
 			ComboBox select = Choice(roster.Select((Player p) => p.Name).ToArray());
 			select.Dock = DockStyle.Top;
+			if (focusId!=null) select.SelectedIndex=Math.Max(0,Array.FindIndex(roster,p=>p.Id==focusId));
 			Label hint = new Label
 			{
 				Dock = DockStyle.Bottom,
@@ -3271,12 +3286,7 @@ namespace HockeyOffice
 			};
 			stop.Click += delegate
 			{
-				string id = roster[select.SelectedIndex].Id;
-				Change(delegate
-				{
-					game.Mentoring.RemoveAll((Career.MentoringPair x) => x.Student == id && x.Club == game.Club);
-					return "Наставничество завершено. Вы можете назначить нового наставника.";
-				});
+				RemoveMentor42(roster[select.SelectedIndex]);
 				choices();
 				paint();
 			};
@@ -3412,6 +3422,7 @@ namespace HockeyOffice
 				{
 					RenderBudget(clubAccount);
 				}
+				if (section == 9) RenderCommerce6();
 			}
 			finally
 			{
@@ -3545,8 +3556,12 @@ namespace HockeyOffice
 			};
 			sponsor.Items.AddRange(Career.SponsorNames);
 			sponsor.SelectedIndex = b.Sponsor;
-			flowLayoutPanel.Controls.Add(Line("Реклама на домашнем матче"));
-			flowLayoutPanel.Controls.Add(sponsor);
+			if (game.Room != null)
+			{
+				flowLayoutPanel.Controls.Add(Line("Реклама на домашнем матче"));
+				flowLayoutPanel.Controls.Add(sponsor);
+			}
+			else CommerceLink6(flowLayoutPanel, "Коммерция • магазин и склад", 2);
 			Button button3 = new Button();
 			button3.AutoSize = true;
 			button3.Text = "Применить цены и условия";
@@ -3560,7 +3575,8 @@ namespace HockeyOffice
 					b.Drink = (int)fields[2].Value;
 					b.Shirt = (int)fields[3].Value;
 					b.ParkingFee = (int)fields[4].Value;
-					b.Sponsor = sponsor.SelectedIndex;
+					if (game.Room != null) b.Sponsor = sponsor.SelectedIndex;
+					else game.Shop6(game.Club).Items.First(x=>x.Kind==0).Price=b.Shirt;
 					return "Условия продаж сохранены.";
 				});
 			};
@@ -3577,7 +3593,7 @@ namespace HockeyOffice
 			};
 			sectorPrices();
 			flowLayoutPanel.Controls.Add(fares);
-			flowLayoutPanel.Controls.Add(Line("Кнопка сохраняет базовые цены и договор. Режим расчёта билетов выбирайте в «Бюджете». Скидка на абонемент сохраняется отдельно.", 395));
+			flowLayoutPanel.Controls.Add(Line("Кнопка сохраняет базовые цены. Режим расчёта билетов выбирайте в «Бюджете». Скидка на абонемент сохраняется отдельно.", 395));
 			flowLayoutPanel.Controls.Add(Line((b.Parking == 0) ? "Парковки у клуба пока нет. Сначала постройте её в разделе «Инвестиции»." : ("Парковочных мест • " + b.Parking), 385));
 			fields[4].Enabled = b.Parking > 0;
 			flowLayoutPanel.Controls.Add(Line("Сектора • эконом 65%, стандарт 100%, премиум 210% базовой цены.", 350));
@@ -3694,7 +3710,7 @@ namespace HockeyOffice
 			{
 				flowLayoutPanel2.Controls.Add(Line("История появится после первого матча.", width));
 			}
-			flowLayoutPanel2.Controls.Add(Line("Партнёр платит 1,05 млн ₽ за игру, 140 ₽ за зрителя или 1,95 млн ₽ за победу и 0,25 млн ₽ за поражение.", width));
+			if (game.Room == null) CommerceLink6(flowLayoutPanel2, "Прогноз матча и питания", 1);
 			economyBody.Controls.Add(flowLayoutPanel);
 			economyBody.Controls.Add(flowLayoutPanel2);
 		}
@@ -3949,11 +3965,16 @@ namespace HockeyOffice
 			ShowDesk(f);
 		}
 
-		private void OpenFarm(int initial = 0)
+		private void OpenFarm(int initial = 0,string focusId=null)
 		{
 			if (FocusDesk("ВХЛ и резерв"))
 			{
-				if (initial != 0)
+				if (focusId!=null)
+				{
+					var existing=Desks.First(d=>d.Text=="ВХЛ и резерв");
+					(existing.Tag as Action<string>)?.Invoke(focusId);
+				}
+				else if (initial == 2)
 				{
 					Desks.First((Form d) => d.Text == "ВХЛ и резерв").Controls.OfType<FlowLayoutPanel>().SelectMany((FlowLayoutPanel p) => p.Controls.OfType<Button>()).First((Button b) => b.Text == "Отказы")
 						.PerformClick();
@@ -4521,9 +4542,11 @@ namespace HockeyOffice
 			f.Controls.Add(flowLayoutPanel4);
 			f.Controls.Add(flowLayoutPanel2);
 			f.Controls.Add(banner);
+			Action<string> reveal=id=>{view=1;pos.SelectedIndex=0;render();FocusRow42(grid,id);};
+			f.Tag=reveal;
 			f.Shown += delegate
 			{
-				render();
+				if (focusId==null) render(); else reveal(focusId);
 			};
 			ShowDesk(f, render);
 		}
@@ -4955,55 +4978,7 @@ namespace HockeyOffice
 			{
 				FinancialOpinion();
 			});
-			ContextMenuStrip menu = new ContextMenuStrip();
-			menu.Items.Add("Карточка игрока", null, delegate
-			{
-				OpenProfile(Selected);
-			});
-			menu.Items.Add("Совет тренера", null, delegate
-			{
-				if (Selected != null)
-				{
-					reply.Text = game.CoachOpinion(Selected);
-				}
-			});
-			menu.Items.Add("Запросить условия", null, delegate
-			{
-				if (Selected != null)
-				{
-					reply.Text = game.AskingTerms(Selected, (int)years.Value, role.SelectedIndex);
-				}
-			});
-			menu.Items.Add("Предложить обмен", null, delegate
-			{
-				OpenSwap(Selected);
-			});
-			menu.Items.Add("Отозвать предложение", null, delegate
-			{
-				if (Selected != null)
-				{
-					Change(() => game.Withdraw(Selected));
-				}
-			});
-			menu.Items.Add(new ToolStripSeparator());
-			menu.Items.Add("Список отказов", null, delegate
-			{
-				OpenFarm(2);
-			});
-			more.Click += delegate
-			{
-				for (int j = 0; j < 5; j++)
-				{
-					menu.Items[j].Enabled = Selected != null;
-				}
-				
-				menu.Items[3].Enabled = Selected != null && Selected.Team >= 0;
-				menu.Show(more, 0, more.Height);
-			};
-			more.Disposed += delegate
-			{
-				menu.Dispose();
-			};
+			more.Click+=(s,e)=>{ if (Selected!=null) ShowActions42(more,new Point(0,more.Height),Selected.Id,true); else MessageBox.Show(this,"Выберите хоккеиста в таблице рынка."); };
 			Panel scroll = new Panel
 			{
 				AutoScroll = true
@@ -5048,7 +5023,7 @@ namespace HockeyOffice
 				Player p = Selected;
 				if (p != null)
 				{
-					Change(() => game.Offer(p, (int)wage.Value, (int)years.Value, role.SelectedIndex, (int)fee.Value));
+					ConfirmAction42(p, "Отправить предложение? Зарплата "+wage.Value+" млн ₽ в год, срок "+years.Value+" г., роль «"+role.Text+"»."+(p.Team<0?"":" Клубу "+fee.Value+" млн ₽."), () => game.Offer(p, (int)wage.Value, (int)years.Value, role.SelectedIndex, (int)fee.Value));
 				}
 			};
 			reply.Multiline = true;
@@ -8503,7 +8478,7 @@ namespace HockeyOffice
 					item.Rhythm.ToString("F0"),
 					(item.ReturnDay > game.Day) ? game.DateOf(item.ReturnDay) : "Готов",
 					item.JetLagText()
-				}));
+				}) { Tag=item });
 			}
 			practiceList.EndUpdate();
 		}
@@ -8554,9 +8529,8 @@ namespace HockeyOffice
 			portrait.AccessibleName = p.Name;
 		}
 
-		private void EditNumber()
+		private void EditNumber(Player p)
 		{
-			Player p = SelectedFrom(roster);
 			if (p == null)
 			{
 				return;
@@ -9322,6 +9296,7 @@ namespace HockeyOffice
 				Desks.Remove(window);
 				sync.Remove(window);
 			};
+			BindPlayerActions42(window);
 			window.Show();
 		}
 

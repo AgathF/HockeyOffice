@@ -127,8 +127,8 @@ namespace HockeyOffice
         internal void OpenRole42(Player p)
         {
             string title="Обсудить роль · "+p.Name;
-            if (FocusDesk(title)) return;
-            var form=new Form { Text=title, Font=Font, Size=new Size(650,610), MinimumSize=new Size(490,490),
+            if (FocusPlayerDesk42(title,p)) return;
+            var form=new Form { Text=title, Tag=p.Id, Font=Font, Size=new Size(650,610), MinimumSize=new Size(490,490),
                 StartPosition=FormStartPosition.CenterParent, BackColor=Color.FromArgb(242,247,252) };
             var layout=new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=1, RowCount=5, Padding=new Padding(16) };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));

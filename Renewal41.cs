@@ -10,8 +10,8 @@ namespace HockeyOffice {
     }
     internal void OpenRenewal41(Player p){
         string title="Продление · "+p.Name;
-        if(FocusDesk(title))return;
-        var f=new Form{Text=title,Font=Font,MinimumSize=new Size(555,600),Size=new Size(685,730),StartPosition=FormStartPosition.CenterParent};
+        if(FocusPlayerDesk42(title,p))return;
+        var f=new Form{Text=title,Tag=p.Id,Font=Font,MinimumSize=new Size(555,600),Size=new Size(685,730),StartPosition=FormStartPosition.CenterParent};
         var table=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(17),RowCount=7,ColumnCount=2,BackColor=Color.FromArgb(242,247,252)};
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,42));table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,58));
         foreach(int px in new[]{0,42,42,42,177,46,74})table.RowStyles.Add(new RowStyle(px==0?SizeType.Percent:SizeType.Absolute,px==0?100:px));
@@ -41,7 +41,7 @@ namespace HockeyOffice {
                 "Влияют результаты, возраст, срок, роль и доверие."+
                 "\r\nДоверие к владельцу "+p.TrustOwner+"  ·  к тренеру "+p.TrustCoach+"  ·  мораль "+Math.Round(p.Morale)+
                 "\r\nНовая роль действует с начала продления. Ниже 82% запроса — пауза на неделю.";
-            quote.Text=game.OfferPreview42(p,(int)cash.Value,(int)years.Value,role.SelectedIndex)+
+            quote.Text=game.OfferPreview42(p,(int)cash.Value,(int)years.Value,role.SelectedIndex,0)+
                 "\r\nС 01.06."+p.ContractEnd41+" по 31.05."+(p.ContractEnd41+(int)years.Value)+".";
             ok.Enabled=match.Enabled=p.NextWage41<=0 && game.Day>=p.Cooldown41 && !Career.Refuses42(p);
             if(p.NextWage41>0)quote.Text="Продление уже подписано. Условия указаны выше.";

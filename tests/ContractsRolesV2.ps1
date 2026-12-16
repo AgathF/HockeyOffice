@@ -27,7 +27,7 @@ try {
     $advice=$careerType.GetMethod('OfferPreview42',$flags)
     $discuss=$careerType.GetMethod('RoleAnswer42',$flags)
     $short=$careerType.GetMethod('Shortfall42',$flags)
-    $c=[HockeyOffice.Career]::New(0)
+    $c=$careerType.GetMethod('New',[Reflection.BindingFlags]'Static,Public').Invoke($null,[object[]]@([int]0))
     $leivo=$c.Players | Where-Object Id -eq 'sim100024' | Select-Object -First 1
     Assert-HockeyResult ($leivo.Wage -eq 70 -and $leivo.OpeningCommercial -eq 50) '70 total with 50 included'
     $leivo.TermsG41.TeamMax=4
@@ -140,7 +140,7 @@ try {
         $legacy=[HockeyOffice.Saves]::Read($copy)
         Assert-HockeyResult ($legacy.Players.Count -gt 0) 'opens an old slot copy'
     }
-    $clean=[HockeyOffice.Career]::New(0)
+    $clean=$careerType.GetMethod('New',[Reflection.BindingFlags]'Static,Public').Invoke($null,[object[]]@([int]0))
     $person=$clean.Players | Where-Object Team -eq 0 | Select-Object -First 1
     $person.Usage42=New-Object HockeyOffice.RoleUse42
     $person.Usage42.Current.Games=4

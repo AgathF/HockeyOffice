@@ -844,6 +844,7 @@ namespace HockeyOffice
 
 		private double DrawPower(int team, int day)
 		{
+			if (Room == null) return Market6.Reach(Interest6(team, day));
 			return (from x in Players.Where((Player p) => p.Team == team && p.ReturnDay <= day && !p.Retired).Select(Star)
 				orderby x descending
 				select x).Take(4).Sum();
@@ -852,6 +853,7 @@ namespace HockeyOffice
 		internal double Commercial(Player p, int team)
 		{
 			Arena arena = Arena.All[team];
+			if (Room == null) return QuickValue6(p, team);
 			return Star(p) * 34.0 * (double)arena.Seats * ((double)arena.Ticket * 0.023 * (1.4 - 0.7 * arena.Demand) + 14.0) / 1000000.0;
 		}
 
@@ -867,6 +869,7 @@ namespace HockeyOffice
 			{
 				Day = Day,
 				Costs = 3000000L,
+				Detail6 = Room == null ? new Receipt6 { Campaign = true } : null,
 				Description = "Реклама • три домашних матча"
 			});
 			return "Запущена реклама ближайших трёх домашних матчей.";
@@ -938,6 +941,8 @@ namespace HockeyOffice
 			Arena arena = Arena.All[i];
 			int num = Capacity(i);
 			int num2 = ((stage == 1 && clubAccount.PassYear == SeasonYear) ? clubAccount.PassCount : 0);
+			if (Room == null && forecast && stage == 1 && clubAccount.PassYear != SeasonYear && day >= August(SeasonYear)+24)
+				num2 = demand.Reserved6 ?? PassDemand(i, clubAccount.Discount);
 			BoxOffice boxOffice = order ?? clubAccount.Orders.Find((BoxOffice x) => stage == 1 && x.Day == day && x.Opponent == opponent) ?? new BoxOffice();
 			if (order == null)
 			{
@@ -1005,6 +1010,7 @@ namespace HockeyOffice
 			foreach (int team in Hockey.Teams)
 			{
 				ClubAccount clubAccount = Accounts[team];
+				if (Room == null) Shop6(team);
 				if (clubAccount.Agreement >= 0 && clubAccount.Guaranteed == 0)
 				{
 					clubAccount.Guaranteed = (long)(42 + ProfileFor(team).Media) * 1000000L * (new int[3] { 100, 45, 36 })[clubAccount.Agreement] / 100;
@@ -1187,6 +1193,7 @@ namespace HockeyOffice
 		{
 			Arena arena = Arena.All[i];
 			ClubAccount clubAccount = Accounts[i];
+			if (Room == null) return PassCount6(i, clubAccount.Ticket, discount);
 			return (int)((double)Capacity(i) * Math.Min(0.48, 0.23 * arena.Demand * (0.78 + 0.004 * clubAccount.Loyalty) * (0.94 + new Random(AudienceSeed ^ SeasonYear ^ i).NextDouble() * 0.12) * (0.55 + (double)discount * 0.034) * Math.Exp(1.0 - (double)clubAccount.Ticket / (double)arena.Ticket)));
 		}
 
@@ -1470,6 +1477,7 @@ namespace HockeyOffice
 					}
 				}
 				CompleteWorks(i);
+				CommerceDay6(i);
 				OpenSales(i);
 				if (num == 2 && !Managed(i) && clubAccount.Work < 0)
 				{
@@ -1523,7 +1531,7 @@ namespace HockeyOffice
 					}
 
 				}
-				if (clubAccount.Agreement < 0 && (!Managed(i) || num >= 24))
+				if (Room != null && clubAccount.Agreement < 0 && (!Managed(i) || num >= 24))
 				{
 					ContractPartner(i, (!Managed(i)) ? SelectSponsor(i) : 0);
 				}
@@ -1596,7 +1604,7 @@ namespace HockeyOffice
 				Day = Day,
 				Founder = num - num2,
 				Region = num2,
-				Partners = PartnerBase(i, clubAccount.Agreement) / 12,
+				Partners = PartnerMonth6(i),
 				Description = "Учредители, регион и спонсор"
 			});
 			Post(i, new ClubEntry
@@ -1718,7 +1726,7 @@ namespace HockeyOffice
                 if (dateTime.Day==1) array[4] -= Due42(i,dateTime);
 				if (dateTime.AddDays(1.0).Month != dateTime.Month)
 				{
-					array[1] += AnnualSupport(i) / 12 + PartnerBase(i, Math.Max(0, clubAccount.Agreement)) / 12;
+					array[1] += MonthlyGuaranteed(i);
 					array[4] -= (long)(num2 * 1.14) + AnnualStaff(i) / 12 + AnnualOperations(i) / 12;
 					num2 = 0.0;
 					array[5] -= MonthlyUpkeep(i);
@@ -1931,9 +1939,11 @@ namespace HockeyOffice
 				num5 += 0.075;
 			}
 			num5 += 0.22 * (Arena.All[opponent].Demand - 0.8);
+			if (Room == null) num5 *= Market6.Factor(team);
 			double num6 = 0.75 + 0.0028 * clubAccount2.Condition + Math.Min(0.06, (double)clubAccount.Parking * 6E-05);
 			int num7 = ((testPrice > 0) ? testPrice : ((terms != null) ? clubAccount.Ticket : MatchPrice(team, opponent, day, stage, -1, demand)));
 			Tuple<int, long, long> tuple = Admission(team, num7, stage, num5 * num6 * scale, day, opponent, order, slice, testPrice > 0, demand);
+			if (Room == null) return Arena6(team, opponent, day, stage, num7, tuple, clubAccount, won, testPrice > 0);
 			int item = tuple.Item1;
 			double num8 = 1.0 + 0.14 * (double)clubAccount.Shops;
 			int num9 = (int)((double)item * Math.Min(0.8, 0.32 * num8 * Math.Exp(1.0 - (double)clubAccount.Food / 380.0)));
@@ -1972,6 +1982,7 @@ namespace HockeyOffice
 			if (match.Day >= clubAccount.Opened && match.Day > clubAccount.LastGate)
 			{
 				ClubEntry clubEntry = Gate(home, match.Visitors, match.Day, match.Stage, match.Score[0] > match.Score[1]);
+				FinishGate6(home, match.Visitors, match.Stage, clubEntry);
 				Post(home, clubEntry);
 				AfterGate(home, clubEntry, match.Score[0] > match.Score[1]);
 				clubAccount.LastGate = match.Day;
@@ -2997,6 +3008,7 @@ namespace HockeyOffice
 
 		private void EndPlayerCommitments(Player p)
 		{
+			p.ListedUntil42=0;
 			ForgetCombination(p);
 			p.Intensity418=-1;
 			foreach (DressingBond item in Relationships.Where((DressingBond x) => x.ReviewGames > 0 && (x.First == p.Id || x.Second == p.Id)))
@@ -3880,7 +3892,7 @@ namespace HockeyOffice
 
 		internal long MonthlyGuaranteed(int i)
 		{
-			return AnnualSupport(i) / 12 + PartnerBase(i, Accounts[i].Agreement) / 12;
+			return AnnualSupport(i) / 12 + PartnerMonth6(i);
 		}
 
 		internal int Reserve(int i)
@@ -3897,7 +3909,7 @@ namespace HockeyOffice
 			Arena arena = Arena.All[i];
 			if (plan < 0)
 			{
-				plan = ((Managed(i)) ? b.PricePlan : ((ProfileFor(i).Target <= 6) ? 3 : ((b.Loyalty < 48.0) ? 1 : 2)));
+				plan = ((Room == null || Managed(i)) ? b.PricePlan : ((ProfileFor(i).Target <= 6) ? 3 : ((b.Loyalty < 48.0) ? 1 : 2)));
 			}
 			if (plan <= 0 || plan > 3)
 			{
@@ -3944,7 +3956,7 @@ namespace HockeyOffice
 					orderby g.Crowd descending, g.Net descending, g.Price
 					select g).First().Price;
 			}
-			return source.OrderByDescending((ClubEntry g) => g.Net).First().Price;
+			return source.OrderByDescending((ClubEntry g) => g.Net - (g.Detail6?.GoodsCost ?? 0L)).First().Price;
 		}
 
 		internal void ReviewSupport(int team)
@@ -4573,6 +4585,7 @@ namespace HockeyOffice
 			career.CheckFinanceDay41();
 			career.TrackOffice();
 			career.CaptureSeason();
+			foreach (int t in Hockey.Teams) career.RefreshShop6(t);
 			career.Log("Открыта предсезонная подготовка клубов.");
 			career.Receive(Hockey.Coaches[club], "План на сборы", "Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.", 0);
 			return career;
@@ -5642,7 +5655,7 @@ namespace HockeyOffice
 					let gain = own[wanted] - own[give]
 					let partnerGain = other[give] - other[wanted]
 					where gain > 0.0 && partnerGain >= -2.0 && give.ReturnDay <= Day && wanted.ReturnDay <= Day && CanSwap(give, wanted) && SwapIssue41(give,wanted,0)==null && TradeCase419(give,wanted).Fits(0) && !Inbox.Any((ClubMessage x) => x.Subject == "Предложение обмена" && string.IsNullOrEmpty(x.Resolution) && x.PlayerId == wanted.Id) && !Inbox.Any((ClubMessage x) => x.Subject == "Предложение обмена" && x.PlayerId == wanted.Id && x.OfferedId == give.Id && Day - x.Day < 30)
-					orderby WantsTrade42(wanted) descending, gain + Math.Min(0.0, partnerGain) descending
+					orderby Listed42(wanted) descending, WantsTrade42(wanted) descending, gain + Math.Min(0.0, partnerGain) descending
 					select new { wanted, give };
 				var anon = source.FirstOrDefault();
 				if (anon != null)

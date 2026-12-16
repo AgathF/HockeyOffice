@@ -9,6 +9,13 @@ namespace HockeyOffice
     {
         readonly Career game;
         readonly Player[] pool;
+        internal Action<Control,Point,string> PlayerMenu42;
+        internal bool SameRoster42(Career active)
+        {
+            if (active!=game) return false;
+            var players=active.ClubSelection().Skaters.ToArray();
+            return pool.Length==players.Length && !pool.Except(players).Any();
+        }
         readonly Func<Func<string>,string> change;
         Brigade418[] draft;
         readonly ComboBox unit=Choice(), shape=Choice(), split=Choice();
@@ -74,6 +81,7 @@ namespace HockeyOffice
                 roles[j]=Caption(sheet,"",378,y,161,34,true);
                 picks[j]=Choice();
                 picks[j].Name="player"+j;
+                picks[j].MouseUp+=(s,e)=>{ if(e.Button==MouseButtons.Right) PlayerMenu42?.Invoke(picks[k],e.Location,(picks[k].SelectedItem as Option)?.Player.Id); };
                 Place(sheet,picks[j],543,y+4,265,30);
                 pins[j]=new CheckBox{Text="Закрепить",AutoSize=false};
                 Place(sheet,pins[j],817,y,132,34);
