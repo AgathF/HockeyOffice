@@ -285,7 +285,7 @@ namespace HockeyOffice
 							int num10 = rivals[num6];
 							int num11 = rectangle.Right - 48;
 							int num12 = rectangle.Top + 2;
-							using (SolidBrush brush2 = new SolidBrush(Color.FromArgb(Colors[num10] | -16777216)))
+							using (SolidBrush brush2 = new SolidBrush(Color.FromArgb((num10<Colors.Length?Colors[num10]:0x226578) | -16777216)))
 							{
 								graphics.FillPolygon(brush2, new Point[5]
 								{
@@ -296,7 +296,7 @@ namespace HockeyOffice
 									new Point(num11 + 3, num12 + 17)
 								});
 							}
-							Print(graphics, Codes[num10], font, new Rectangle(num11 + 9, num12, 34, 17), Color.White);
+							Print(graphics, num10<Codes.Length?Codes[num10]:Hockey.Clubs[num10].Substring(0,3).ToUpperInvariant(), font, new Rectangle(num11 + 9, num12, 34, 17), Color.White);
 							bool flag3 = games[num6].StartsWith("Д");
 							string value = (flag3 ? "Дома" : "Выезд") + games[num6].Substring(1);
 							if (rectangle.Height >= 59)

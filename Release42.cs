@@ -83,7 +83,7 @@ namespace HockeyOffice
         {
             var q = new ReleaseQuote42 { Player=p, Day=Day, Team=p?.Team ?? -1, Mutual=mutual, Percent=percent };
             int t = q.Team, y = FinanceYear41;
-            if (Room != null || t < 0 || t >= Hockey.Clubs.Length || !Players.Contains(p) || p.Retired ||
+            if (Room != null || t < 0 || !Offices7.Contains(t) || !Players.Contains(p) || p.Retired ||
                 p.JuniorRights || p.InSystem || p.Relief || p.ContractEnd41 <= y || p.WaiverUntil > Day)
             {
                 q.Issue = "Нужен действующий договор игрока основы КХЛ вне списка отказов.";
@@ -198,7 +198,7 @@ namespace HockeyOffice
 
         void ReviewRelease42()
         {
-            foreach (int team in Hockey.Teams.Where(t=>!Managed(t)))
+            foreach (int team in Offices7.Where(t=>!Managed(t)))
             {
                 var outlook=Forecast41(team);
                 if (outlook.Low>=0) continue;
@@ -210,7 +210,7 @@ namespace HockeyOffice
                 if (spare==null) continue;
                 var offer=ReleaseTerms42(spare,false,100);
                 if (offer.Ask<=100) offer=ReleaseTerms42(spare,true,offer.Ask);
-                if (offer.Issue==null && offer.Floor>=SalaryFloor*Million41 && offer.Low>outlook.Low+Million41 &&
+                if (offer.Issue==null && offer.Floor>=Floor7(team)*Million41 && offer.Low>outlook.Low+Million41 &&
                     offer.Cost<offer.Guaranteed*.65) Release42(offer,true);
             }
         }

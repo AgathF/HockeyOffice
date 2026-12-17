@@ -23,6 +23,7 @@ namespace HockeyOffice
 
 		internal static string NameOf(int id)
 		{
+			if (id >= 1000 && id < 1000 + Registry7.First) return Hockey.Clubs[id-1000];
 			Affiliate affiliate = All.FirstOrDefault((Affiliate x) => x.Id == id);
 			if (affiliate != null)
 			{

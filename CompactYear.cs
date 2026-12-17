@@ -31,7 +31,7 @@ namespace HockeyOffice
 
         private static bool[] LastGames(IList<PeriodGame> games)
         {
-            var left = Enumerable.Repeat(ReplayDepth, Hockey.Teams.Count()).ToArray();
+            var left = Enumerable.Repeat(ReplayDepth, Hockey.Clubs.Length).ToArray();
             var keep = new bool[games.Count];
             for (int i = games.Count - 1; i >= 0; --i)
             {

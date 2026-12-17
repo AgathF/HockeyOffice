@@ -178,7 +178,7 @@ namespace HockeyOffice
         {
             int crowd=Math.Max(0,Math.Min(capacity,(int)Math.Round(audience)));
             var tickets=Tuple.Create(crowd,(long)site.Ticket*crowd,(long)site.Ticket*crowd/10);
-            return Arena6(t,(t+1)%Hockey.Clubs.Length,Day,1,site.Ticket,tickets,site,false,true,capacity);
+            return Arena6(t,Offices7.First(x=>x!=t),Day,1,site.Ticket,tickets,site,false,true,capacity);
         }
         static long Sales63(ClubEntry e) => e.Tickets+e.Food+e.Drinks+e.Parking+e.Merch+e.Partners;
         static long Margin63(ClubEntry e) => e.Net-e.Detail6.GoodsCost;
@@ -208,12 +208,12 @@ namespace HockeyOffice
                 (.75+.0028*site.Condition+Math.Min(.06,parking*.00006));
             var before=Sample63(t,a,seats,crowd);
             var after=Sample63(t,next,q.Seats,crowd*appeal(next,next.Parking)/appeal(Building(t),a.Parking));
-            q.Revenue=(Sales63(after)-Sales63(before))*34;
-            q.Contribution+=(Margin63(after)-Margin63(before))*34;
+            q.Revenue=(Sales63(after)-Sales63(before))*HomeCount7(t);
+            q.Contribution+=(Margin63(after)-Margin63(before))*HomeCount7(t);
             if(q.Closed>0)
             {
                 var closed=Sample63(t,a,seats-q.Closed,crowd);
-                q.Lost=(long)(Math.Max(0,Margin63(before)-Margin63(closed))*34*q.Days/365.0);
+                q.Lost=(long)(Math.Max(0,Margin63(before)-Margin63(closed))*HomeCount7(t)*q.Days/365.0);
             }
             if(t==0 && Shared63(t) && (k==Plan63.Build || k==Plan63.Lease))
             {

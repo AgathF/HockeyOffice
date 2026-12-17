@@ -140,7 +140,7 @@ namespace HockeyOffice
         {
             bool farm=p.InSystem;
             return new PublicDeal5 {Year=SeasonYear,Name=p.Name,ReturnName=other?.Name,
-                FromClub=farm?p.AffiliateId:p.Team,FromLeague=farm?History5.V:p.Team>=0?History5.K:null,
+                FromClub=farm?p.AffiliateId:p.Team,FromLeague=farm?History5.V:p.Team>=0?LeagueName7(p.Team):null,
                 From=farm?History5.Farm(p.AffiliateId,p.Team):p.Team>=0?History5.Club(p.Team):kind=="новичок"?"Школа":"Свободный агент"};
         }
         void ConfirmPublic5(Decision41 d,Player p)
@@ -148,7 +148,7 @@ namespace HockeyOffice
             var h=d.Public5;
             h.Manager=Actor5(d.Buyer,d.Seller,d.Actor);
             h.ToClub=d.Buyer<0?-1:p.InSystem?p.AffiliateId:d.Buyer;
-            h.ToLeague=d.Buyer<0?null:p.InSystem?History5.V:History5.K;
+            h.ToLeague=d.Buyer<0?null:p.InSystem?History5.V:LeagueName7(d.Buyer);
             h.To=d.Buyer>=0?(p.InSystem?History5.Farm(p.AffiliateId,p.Team):History5.Club(d.Buyer)):
                 d.Kind=="завершение карьеры"?"Завершил карьеру":"Свободный агент";
             if(d.Kind=="фарм" && p.WaiverUntil>Day){d.Kind="список отказов";h.To="Список отказов";h.ToLeague=History5.K;h.ToClub=d.Seller;}

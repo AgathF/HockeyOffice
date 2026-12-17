@@ -8,7 +8,7 @@ namespace HockeyOffice
         void BoardReview62()
         {
             TableRow[] standings=null;
-            foreach(int t in Hockey.Teams.Where(x=>!Managed(x)))
+            foreach(int t in Offices7.Where(x=>!Managed(x)))
             {
                 var a=Office62(t);
                 if(a.LastCheck==Day) continue;

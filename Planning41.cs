@@ -27,7 +27,7 @@ namespace HockeyOffice {
         // Room to register up to six reserve players during injury spells.
         double stress=Math.Max(0,-Forecast41(team).Low/1000000.0);
         target-=Math.Min(120,stress*.45);
-        WagePlans41[team]=(int)Math.Round(Measurements.Bound(target,SalaryFloor+12,SalaryCap-22));
+        WagePlans41[team]=(int)Math.Round(Measurements.Bound(target,Floor7(team)+12,SalaryCap-22));
         if(team==Club&&DelegateDepth)
             Receive("Финансовая служба","Ориентир летних продлений", "На основе поступлений и расходов за сезон штаб планирует ведомость до "+WagePlans41[team]+" млн ₽. Вы можете самостоятельно предлагать условия в пределах потолка лиги.",Day);
     }
@@ -44,7 +44,7 @@ namespace HockeyOffice {
     // At summer camp, compare ready juniors to the last player of their line.
     // The user's roster is untouched unless summer help is enabled.
     void CampProspects41(){
-        foreach(int team in Hockey.Teams.Where(t=>!Managed(t)||Assisted(t))){
+        foreach(int team in Offices7.Where(t=>!Managed(t)||Assisted(t))){
             int calls=0;
             foreach(string role in FarmRoles){
                 var current=Players.Where(p=>p.Team==team&&p.Position==role&&!p.Retired).OrderByDescending(p=>p.Overall).ToArray();

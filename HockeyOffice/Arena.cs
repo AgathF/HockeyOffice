@@ -20,7 +20,7 @@ namespace HockeyOffice
 
 		internal readonly double Demand;
 
-		internal static readonly Arena[] All = (from r in LeagueData.ReadRows("Arenas.csv")
+		internal static readonly Arena[] All = (from r in LeagueData.ReadRows("Arenas.csv").Concat(Registry7.Extra("arena"))
 			orderby int.Parse(r[0])
 			select new Arena(r)).ToArray();
 

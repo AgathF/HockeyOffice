@@ -91,7 +91,8 @@ namespace HockeyOffice
                 .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
             var reserve=Farm.Where(p=>p.Team==t && !p.Relief && !p.Retired).ToArray();
             var core=team.Take(12).ToArray();
-            if(table==null) table=Standings();
+            if(Lower7(t)) table=VhlTable(SeasonYear).Select(x=>new TableRow{Club=Registry7.VSlot(x.Id),Played=x.Games,Points=x.Points}).ToArray();
+            else if(table==null) table=Standings();
             var row=table.First(x=>x.Club==t);
             var a=Accounts[t];
             int interval=state.Year==SeasonYear ? row.Played-state.Games : 0;
@@ -132,7 +133,7 @@ namespace HockeyOffice
             for(int i=0;i<3;i++)
             {
                 int y=s.Year+i;
-                var r=result[i]=new Season62 {Year=y,Floor=KhlRules41.Floor(y),Ceiling=KhlRules41.Ceiling(y)};
+                var r=result[i]=new Season62 {Year=y,Floor=Lower7(t)?0:KhlRules41.Floor(y),Ceiling=KhlRules41.Ceiling(y)};
                 r.Payroll=i==0 ? AnnualWages(t)/1e6 : OtherPayroll[t]+contracts.Sum(p=>WageAt41(p,y));
                 r.Cap=(i==0 ? Limits41(t,registered:true).Cap : FutureCap41(t,y))/1e6;
                 r.Expiring=contracts.Count(p=>p.ContractEnd41+p.NextTerm41==y+1);
@@ -164,8 +165,8 @@ namespace HockeyOffice
                     (d.Until>=Math.Max(start,Day) || i>0)).Sum(d=>d.Salary);
                 double committed=(a.Retail6?.Deals.Where(d=>d.Covers(y)).Sum(d=>d.Annual)??0)/1e6;
                 r.Income=support+(i==0 ? partners : committed+.65*Math.Max(0,partners-committed))+
-                    gate*34+PassSales(t,a.Discount)/1e6;
-                r.Operations=(AnnualOperations(t)+AnnualSiteCost63(t,start,end))/1e6+34*3.1+CampCost(t,a.CampMode)/1e6;
+                    gate*HomeCount7(t)+PassSales(t,a.Discount)/1e6;
+                r.Operations=(AnnualOperations(t)+AnnualSiteCost63(t,start,end))/1e6+HomeCount7(t)*3.1+CampCost(t,a.CampMode)/1e6;
                 r.DebtService=i==0 ? forecast.LoanService/1e6 : Math.Min(60,loans)+
                     Enumerable.Range(0,12).Sum(m=>Math.Max(0,loans-5*m)*.01);
                 loans=i==0 ? forecast.Debt/1e6 : Math.Max(0,loans-60);

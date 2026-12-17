@@ -54,7 +54,7 @@ namespace HockeyOffice
             if(response<.23) return;
             injury.Reconditioning=Math.Max(2,(int)Math.Round(injury.Reconditioning*(1-.12*help*response)));
         }
-        internal int Rivals63(int t) => Hockey.Teams.Count(i=>i!=t && (Arena.All[t].City==Arena.All[i].City ||
+        internal int Rivals63(int t) => Offices7.Count(i=>i!=t && (Arena.All[t].City==Arena.All[i].City ||
             LeagueData.Distance(i,t)<310));
         internal double JuniorStaff63(int t) => Math.Min(96,48+.27*TeachingStaff41(t).Head+
             (Health.Risk("school/"+BargainingSeed+"/"+t)-50)*.21+9*Active63(t,Plan63.Tutors));
@@ -68,7 +68,7 @@ namespace HockeyOffice
         void Mature63()
         {
             if(Room!=null || Accounts==null) return;
-            foreach(int t in Hockey.Teams)
+            foreach(int t in Offices7)
             {
                 var f=SiteData63(t);
                 if(f.PipelineYear==SeasonYear) continue;

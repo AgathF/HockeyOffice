@@ -92,7 +92,7 @@ namespace HockeyOffice
                 Style(f,"Новая партия по IP",670,315);f.AutoScroll=true;
                 var name=Field(145);name.Text="Хост";
                 var pin=Field(160,40,true);
-                var club=Choice(Hockey.Clubs,205);
+                var club=Choice(Hockey.OpeningClubs,205);
                 var total=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},175);
                 f.Controls.Add(Row(Button("Создать без подключения",()=>f.DialogResult=DialogResult.OK,true),Button("Отмена",f.Close)));
                 f.Controls.Add(Row(Label("Всего с хостом"),total));

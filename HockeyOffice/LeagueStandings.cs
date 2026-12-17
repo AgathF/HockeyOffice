@@ -106,7 +106,7 @@ namespace HockeyOffice
 			for (int num4 = 0; num4 < standings.Length; num4++)
 			{
 				TableRow tableRow = standings[num4];
-				bool flag2 = Fixture.West.Contains(tableRow.Club);
+				bool flag2 = tableRow.West;
 				int num5 = ((!flag2) ? (++num3) : (++num2));
 				if (num != 0 && flag2 != (num == 1))
 				{

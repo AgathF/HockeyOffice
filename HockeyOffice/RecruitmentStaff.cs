@@ -10,7 +10,7 @@ namespace HockeyOffice
 
 		internal static int Rating(int team, int role)
 		{
-			return staff[Hockey.Clubs[team]][role];
+			return team>=Registry7.First ? 72 : staff[Hockey.Clubs[team]][role];
 		}
 
 		internal static IEnumerable<StaffCandidate> Directors()

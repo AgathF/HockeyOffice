@@ -77,7 +77,7 @@ namespace HockeyOffice
         internal static bool Captain(string id) => Captains.Contains(id);
         internal static double Factor(int t)
         {
-            int rivals=Arena.All.Count(a=>a.City==Arena.All[t].City)-1;
+            int rivals=Arena.All.Take(t<Registry7.First?Registry7.First:Arena.All.Length).Count(a=>a.City==Arena.All[t].City)-1;
             return Math.Max(.88,Math.Min(1.13,1+.052*Math.Log(Population(t)/800.0)-.035*rivals));
         }
         internal static double Heat(int fame,int elapsed) => elapsed<0?0:Math.Max(0,fame-43)*.85*Math.Exp(-elapsed/36.0);
@@ -198,7 +198,7 @@ namespace HockeyOffice
             if(p.Team==t) own=Math.Max(0,own-add);
             double change=Market6.Reach(own+add)-Market6.Reach(own);
             var arena=Arena.All[t];
-            return change*34*Capacity(t)*arena.Demand*(.028*arena.Ticket*(1-.65*arena.Demand)+4.8)/1e6;
+            return change*HomeCount7(t)*Capacity(t)*arena.Demand*(.028*arena.Ticket*(1-.65*arena.Demand)+4.8)/1e6;
         }
     }
 }

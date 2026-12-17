@@ -27,7 +27,7 @@ namespace HockeyOffice
 
 		internal static readonly string[] RightsNames = new string[4] { "Управление через концессию", "Долгосрочное партнёрство", "Региональное соглашение", "Матчевая аренда" };
 
-		internal static readonly ClubProfile[] All = LeagueData.ReadRows("ClubProfiles.csv").Select((string[] r, int i) => new ClubProfile(r, i)).ToArray();
+		internal static readonly ClubProfile[] All = LeagueData.ReadRows("ClubProfiles.csv").Concat(Registry7.Extra("profile")).Select((string[] r, int i) => new ClubProfile(r, i)).ToArray();
 
 		private ClubProfile(string[] r, int i)
 		{

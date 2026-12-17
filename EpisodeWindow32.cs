@@ -38,7 +38,7 @@ namespace HockeyOffice
             foreach(var combo in new[]{home,away})
             {
                 combo.DropDownStyle=ComboBoxStyle.DropDownList;
-                combo.Items.AddRange(Hockey.Clubs);
+                combo.Items.AddRange(Hockey.OpeningClubs);
                 combo.Width=180;
                 combo.AccessibleName=combo==home?"Хозяева":"Гости";
                 combo.SelectedIndex=combo==home?0:1;
@@ -177,7 +177,7 @@ namespace HockeyOffice
                         {
                             var s=m.Totals[side,j];
                             var rival=m.Totals[1-side,j==1?2:j==2?1:j];
-                            special.Rows.Add(mode,Hockey.Clubs[g.TeamAt(side)],new[]{"Равные","Бол.","Мен.","Снят ВР"}[j],
+                            special.Rows.Add(mode,Hockey.OpeningClubs[g.TeamAt(side)],new[]{"Равные","Бол.","Мен.","Снят ВР"}[j],
                                 MatchPlayer.Clock(s.Seconds),Ratio(s.Completed,s.Attempts),s.Shots,s.Goals,
                                 Number(s.Xg),Number(s.Rate60),Number(rival.Rate60));
                         }
@@ -187,13 +187,13 @@ namespace HockeyOffice
                         ShotEstimate32 f;
                         if(!m.Forecasts.TryGetValue(s,out f)) continue;
                         string kind=s.Rebound?"Добивание":f.Lateral?"После перевода":s.AfterPass?"После паса":"С игры";
-                        int row=shots.Rows.Add(mode,MatchPlayer.Clock(s.Second),Hockey.Clubs[g.TeamAt(s.Side)],
+                        int row=shots.Rows.Add(mode,MatchPlayer.Clock(s.Second),Hockey.OpeningClubs[g.TeamAt(s.Side)],
                             f.For+" × "+f.Against+(f.Extra?" *":""),kind,f.Xg.ToString("F3"),f.Base.ToString("P2"),f.Adjusted.ToString("P2"),
                             s.Goal?"Гол":s.Frozen?"Фиксация":"Отскок");
                         if(s.Goal) shots.Rows[row].DefaultCellStyle.ForeColor=Accent;
                     }
                 }
-                result.Text=Hockey.Clubs[host]+"  —  "+Hockey.Clubs[guest]+"       |       "+score[0]+"       |       "+score[1]+"       ·       "+key;
+                result.Text=Hockey.OpeningClubs[host]+"  —  "+Hockey.OpeningClubs[guest]+"       |       "+score[0]+"       |       "+score[1]+"       ·       "+key;
                 void Row(string title,Func<EpisodeTotals32,string> get)
                 {
                     totals.Rows.Add(title,get(all[0]),get(all[1]),get(all[2]),get(all[3]));

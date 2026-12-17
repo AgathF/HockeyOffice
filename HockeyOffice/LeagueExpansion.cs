@@ -68,18 +68,18 @@ namespace HockeyOffice
 				return;
 			}
 			bool expandedLeague = c.ExpandedLeague;
-			Array.Resize(ref c.OtherPayroll, Hockey.Clubs.Length);
-			Array.Resize(ref c.Cash, Hockey.Clubs.Length);
+			Array.Resize(ref c.OtherPayroll, Hockey.OpeningClubs.Length);
+			Array.Resize(ref c.Cash, Hockey.OpeningClubs.Length);
 			if (!expandedLeague)
 			{
 				c.Cash[2] = 250;
 				c.Cash[3] = 300;
 			}
-			for (int i = 4; i < Hockey.Clubs.Length; i++)
+			for (int i = 4; i < Hockey.OpeningClubs.Length; i++)
 			{
 				c.Cash[i] = 260;
 			}
-			Array.Resize(ref c.Staff, Hockey.Clubs.Length);
+			Array.Resize(ref c.Staff, Hockey.OpeningClubs.Length);
 			if (!expandedLeague)
 			{
 				c.Staff[2] = new ClubStaff
@@ -97,7 +97,7 @@ namespace HockeyOffice
 					Psychology = 78
 				};
 			}
-			for (int j = 4; j < Hockey.Clubs.Length; j++)
+			for (int j = 4; j < Hockey.OpeningClubs.Length; j++)
 			{
 				c.Staff[j] = new ClubStaff
 				{
@@ -107,7 +107,7 @@ namespace HockeyOffice
 					Psychology = 78
 				};
 			}
-			c.PracticePlan = c.PracticePlan.Concat(Enumerable.Repeat(-1, Hockey.Clubs.Length - c.PracticePlan.Length)).ToArray();
+			c.PracticePlan = c.PracticePlan.Concat(Enumerable.Repeat(-1, Hockey.OpeningClubs.Length - c.PracticePlan.Length)).ToArray();
 			string[][] players = Players;
 			foreach (string[] r in players)
 			{
@@ -135,7 +135,7 @@ namespace HockeyOffice
 				LeagueData.Rate(player3);
 			}
 			int team;
-			for (team = 4; team < Hockey.Clubs.Length; team++)
+			for (team = 4; team < Hockey.OpeningClubs.Length; team++)
 			{
 				Player[] array = c.Players.Where((Player p) => p.Team == team).ToArray();
 				int num2 = array.Sum((Player p) => p.Wage);

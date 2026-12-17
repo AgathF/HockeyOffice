@@ -148,7 +148,7 @@ namespace HockeyOffice {
         }
         if(Date.Month<6||Settled41==SeasonYear)return;
         Settled41=SeasonYear;
-        foreach(int team in Hockey.Teams){
+        foreach(int team in Offices7){
             WagePlan41(team);
             var roster=ContractsOf41(team).ToArray();
             int available=AiLimit41(team)-OtherPayroll[team]-SigningCharge(team);

@@ -6,15 +6,17 @@ namespace HockeyOffice
 {
 	public static class Hockey
 	{
-		public static readonly string[] Clubs = LeagueData.Teams.Select((string[] r) => r[0]).ToArray();
+		public static readonly string[] OpeningClubs = LeagueData.Teams.Select((string[] r) => r[0]).ToArray();
 
-		public static readonly string[] Coaches = LeagueData.Teams.Select((string[] r) => r[1]).ToArray();
+		public static readonly string[] Clubs = Registry7.Locations.Select(r=>r[0]).ToArray();
 
-		public static readonly int[] CoachAdaptability = Coaches.Select((string name) => CoachCard.Find(name).Flex).ToArray();
+		public static readonly string[] Coaches = Registry7.Locations.Select((string[] r) => r[1]).ToArray();
 
-		public static readonly int[] CoachCommunication = Coaches.Select((string name) => CoachCard.Find(name).Communication).ToArray();
+		public static readonly int[] CoachAdaptability = Coaches.Select((string name) => CoachCard.Find(name)?.Flex ?? 75).ToArray();
 
-		public static readonly int[] StartingStyle = Coaches.Select((string name) => CoachCard.Find(name).Preferred).ToArray();
+		public static readonly int[] CoachCommunication = Coaches.Select((string name) => CoachCard.Find(name)?.Communication ?? 75).ToArray();
+
+		public static readonly int[] StartingStyle = Coaches.Select((string name) => CoachCard.Find(name)?.Preferred ?? 1).ToArray();
 
 		public static readonly string[] Styles = new string[4] { "Контроль шайбы", "Быстрый переход", "Высокий форчек", "Средняя зона" };
 
@@ -46,7 +48,7 @@ namespace HockeyOffice
 		{
 			get
 			{
-				return Enumerable.Range(0, Clubs.Length);
+				return Enumerable.Range(0, OpeningClubs.Length);
 			}
 		}
 
