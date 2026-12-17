@@ -15,6 +15,7 @@ namespace HockeyOffice
         internal readonly NumericUpDown Port=Number(1024,65535,41531);
         internal readonly Label Help=CoopLobby.Note("");
         internal readonly Button Refresh;
+        internal Action SelectionChanged;
         readonly LanRoutes routes;
         readonly bool direct;
         string last;
@@ -25,7 +26,7 @@ namespace HockeyOffice
             Items.Name="LAN adapters";
             Items.DropDownWidth=645;
             Refresh=Button("Обновить адаптеры",Reload);
-            Items.SelectedIndexChanged+=(a,b)=>Describe();
+            Items.SelectedIndexChanged+=(a,b)=>{Describe();SelectionChanged?.Invoke();};
             Reload();
         }
         internal void RestoreLast()
@@ -48,6 +49,7 @@ namespace HockeyOffice
                     Help.Text="Прошлый адаптер или его адрес недоступен. Выберите подключение заново.";
             }
             catch(LanFault e){Help.Text=e.Message;}
+            finally {if(Selected==null)SelectionChanged?.Invoke();}
         }
         void Describe()
         {
@@ -102,7 +104,7 @@ namespace HockeyOffice
                 }
                 else
                 {
-                    if(adapter==null)throw new LanFault("select");
+                    if(adapter==null)throw failure??new LanFault("select");
                     if(!listening && adapter.Ip!=null)
                     {
                         var active=listeners!=null?listeners():IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
@@ -122,7 +124,9 @@ namespace HockeyOffice
                 "Проверка хоста отправит только приветствие игры. Секрет HO2 останется на этом ПК.":
                 "Проверка локальная. Доступ извне и правила защиты она не проверяет.")));
             Controls.Add(Row(Label(guest?"Хост из HO2":"Выбор хоста",10,true),Label(endpoint??"—")));
-            Controls.Add(Row(Label("На этом ПК",10,true),CoopLobby.Note(adapter?.ToString()??"Нет подходящего адаптера",580)));
+            var description=adapter==null?"Нет подходящего адаптера":
+                report.CheckedLocal?adapter.ToString():adapter.Title+"  ·  выбранная привязка недоступна";
+            Controls.Add(Row(Label("На этом ПК",10,true),CoopLobby.Note(description,580)));
             Controls.Add(Banner("Диагностика   /   "+(guest?"Гость":"Хост")));
             Controls.Add(controls);
             FormClosing+=(a,b)=>b.Cancel=busy;
@@ -205,7 +209,7 @@ namespace HockeyOffice
             {
                 int slot=i;
                 rows[i]=Label("");rows[i].MaximumSize=new Size(505,0);
-                copy[i]=Button("Скопировать HO2",()=>Copy(slot));
+                copy[i]=CoopLobby.AccessButton("Скопировать HO2",()=>Copy(slot));
                 Controls.Add(Row(copy[i],rows[i]));
             }
             Controls.Add(Row(count));
@@ -213,7 +217,7 @@ namespace HockeyOffice
             Controls.Add(Row(Label("TCP"),picker.Port,toggle,state));
             Controls.Add(Row(picker.Items,picker.Refresh));
             Controls.Add(Banner("Совместная карьера   /   Приглашения"));
-            picker.Items.SelectedIndexChanged+=(a,b)=>{if(server==null){failure=null;Render();}};
+            picker.SelectionChanged=()=>{if(server==null){failure=null;Render();}};
             picker.Port.ValueChanged+=(a,b)=>{if(server==null)failure=null;};
             timer.Tick+=(a,b)=>MonitorBinding();
             Render();
@@ -245,7 +249,9 @@ namespace HockeyOffice
         }
         void Stop(LanFault why)
         {
-            server?.Dispose();server=null;failure=why;
+            server?.Dispose();server=null;
+            if(why.Code!="closed")picker.Reload();
+            failure=why;
             notice.Text=why.Message;
             Render();
         }

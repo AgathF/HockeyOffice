@@ -151,21 +151,27 @@ namespace HockeyOffice
             }
             return list.ToArray();
         }
+        // Keep all active addresses for conflict detection, including those
+        // that are not eligible LAN choices. Take one snapshot per decision.
+        LanAdapter[] Active()
+        {
+            try {return read().Where(x=>x.Active).ToArray();}
+            catch(NetworkInformationException){throw new LanFault("adapter");}
+        }
         internal LanAdapter[] List(bool direct=false)
         {
-            try
-            {
-                return read().Where(x=>x.Active && (direct || x.Available)).OrderBy(x=>x.Kind).ThenBy(x=>x.Name)
-                    .Concat(direct?new[]{LanAdapter.Loop}:new[]{LanAdapter.Loop,LanAdapter.Pipes}).ToArray();
-            }
-            catch(NetworkInformationException){throw new LanFault("adapter");}
+            return Active().Where(x=>direct || x.Available).OrderBy(x=>x.Kind).ThenBy(x=>x.Name)
+                .Concat(direct?new[]{LanAdapter.Loop}:new[]{LanAdapter.Loop,LanAdapter.Pipes}).ToArray();
         }
         internal LanAdapter Check(LanAdapter chosen,bool direct=false)
         {
             if(chosen==null)throw new LanFault("select");
             if(chosen.LocalPC && (!direct || chosen.Kind==LanKind.Loopback))return chosen;
-            var all=List(direct);
-            var current=all.FirstOrDefault(x=>x.Key==chosen.Key);
+            return CheckBinding(Active(),chosen,direct);
+        }
+        static LanAdapter CheckBinding(LanAdapter[] all,LanAdapter chosen,bool direct)
+        {
+            var current=all.FirstOrDefault(x=>(direct || x.Available) && x.Key==chosen.Key);
             if(current==null)throw new LanFault(all.Any(x=>x.Id==chosen.Id)?"changed":"down");
             if(current.Index!=chosen.Index || !Equals(current.Mask,chosen.Mask))throw new LanFault("changed");
             if(all.Count(x=>chosen.Ip.Equals(x.Ip))!=1)throw new LanFault("route");
@@ -179,14 +185,21 @@ namespace HockeyOffice
         internal LanAdapter To(IPAddress peer,LanAdapter chosen=null,IPAddress bound=null)
         {
             if(!LanAdapter.Unicast(peer))throw new LanFault("format");
+            if(peer.Equals(IPAddress.Loopback))
+            {
+                if(chosen!=null && chosen.Kind!=LanKind.Loopback)throw new LanFault("route");
+                if(bound!=null && !bound.Equals(peer))throw new LanFault("changed");
+                return LanAdapter.Loop;
+            }
+            var all=Active();
             if(chosen!=null)
             {
-                Check(chosen);
+                if(chosen.LocalPC)throw new LanFault("route");
+                CheckBinding(all,chosen,false);
                 if(bound!=null && !bound.Equals(chosen.Ip))throw new LanFault("changed");
                 if(!chosen.Allows(peer))throw new LanFault("route");
             }
-            if(peer.Equals(IPAddress.Loopback))return LanAdapter.Loop;
-            var all=List();
+            if(all.Any(x=>peer.Equals(x.Ip)))throw new LanFault("route");
             var candidates=all.Where(x=>x.Allows(peer)).ToArray();
             if(candidates.Length==0 && !Frames.Local(peer))throw new LanFault("vpn");
             int index=route(peer);

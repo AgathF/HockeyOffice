@@ -18,13 +18,15 @@ namespace HockeyOffice
         readonly Label header=Banner("Открываем клуб…"), people=Label("",10,true), money=Label("");
         readonly TextBox notice=TextArea();
         readonly Button ready, retry;
-        readonly Button diagnostics;
+        readonly Button diagnostics,changeNetwork;
+        readonly FlowLayoutPanel recovery;
         internal LanAccess HostNetwork;
         Action<Exception> guestFailure;
         Action diagnose;
-        internal void GuestNetwork(Action inspect,Action<Exception> failure)
+        Func<bool> rebind;
+        internal void GuestNetwork(Action inspect,Action<Exception> failure,Func<bool> change=null)
         {
-            diagnose=inspect;guestFailure=failure;
+            diagnose=inspect;guestFailure=failure;rebind=change;
         }
         readonly NumericUpDown days=Number(1,31,1);
         internal readonly ListView roster=Table("Хоккеист|235","Амплуа|126","Клуб|174","Рейт.|70","Лет|65","Зарплата|80","Статус|148"),
@@ -56,10 +58,16 @@ namespace HockeyOffice
             Size=new Size(Math.Min(Width,usable.Width),Math.Min(Height,usable.Height));
             Controls.Add(body);
             var footer=new Panel { Height=64,Dock=DockStyle.Bottom,Padding=new Padding(7,4,7,5) };
-            retry=Button("Переподключиться",Reconnect,true);retry.Dock=DockStyle.Right;retry.Visible=false;
-            diagnostics=Button("Диагностика",()=>diagnose?.Invoke());diagnostics.Dock=DockStyle.Right;diagnostics.Visible=false;
-            footer.Controls.Add(notice);footer.Controls.Add(retry);footer.Controls.Add(diagnostics);
+            retry=Button("Переподключиться",Reconnect,true);
+            diagnostics=Button("Диагностика",()=>{if(!Busy)diagnose?.Invoke();});
+            changeNetwork=Button("Сменить сеть",()=>{
+                if(offline && !Busy && rebind!=null && rebind())Reconnect();
+            });
+            recovery=Row(retry,changeNetwork,diagnostics);
+            recovery.Dock=DockStyle.Bottom;recovery.Visible=false;
+            footer.Controls.Add(notice);
             Controls.Add(footer);
+            Controls.Add(recovery);
             Controls.Add(header);
             ready=Button("Готов",()=>Act(State.League.Seats.First(x=>x.Club==State.Club).Ready?"cancel":"ready"),true);
             var bar=Row(ready);
@@ -229,6 +237,7 @@ namespace HockeyOffice
         {
             if(Busy || IsDisposed)return;
             Busy=true;poll.Stop();
+            if(offline)retry.Enabled=diagnostics.Enabled=changeNetwork.Enabled=false;
             if(q.Kind=="act")pending=q;
             bool interaction=q.Kind!="sync"||State==null;
             if(interaction) { body.Enabled=false;UseWaitCursor=true;Info("Хост обрабатывает запрос…"); }
@@ -243,7 +252,7 @@ namespace HockeyOffice
                     throw new InvalidOperationException("Разные версии представления клуба.");
                 if(r.Lobby!=null)throw new InvalidOperationException("Участник не зарегистрирован.");
                 bool recovered=offline;
-                offline=false;retry.Visible=diagnostics.Visible=false;pending=null;
+                offline=false;recovery.Visible=false;pending=null;
                 online=r.Online??new string[0];
                 if(r.View!=null)Render(r.View);
                 if(recovered)Selected31();
@@ -277,9 +286,11 @@ namespace HockeyOffice
             {
                 if(IsDisposed)return;
                 ClearViews31();
-                offline=true;retry.Visible=true;
+                offline=true;
                 guestFailure?.Invoke(e);
                 diagnostics.Visible=diagnose!=null;
+                changeNetwork.Visible=rebind!=null;
+                recovery.Visible=true;
                 string problem=diagnose==null?e.Message:LanFault.Map(e).Message;
                 Info("Пауза. "+problem+(pending==null?"":" При возврате сверим решение с хостом."),true);
             }
@@ -289,6 +300,7 @@ namespace HockeyOffice
                 if(!IsDisposed && !Disposing)
                 {
                     UseWaitCursor=false;
+                    retry.Enabled=diagnostics.Enabled=changeNetwork.Enabled=true;
                     body.Enabled=!offline && State!=null;
                     if(!offline && State!=null && (!hotseat || feed.Count<State.Total))poll.Start();
                 }

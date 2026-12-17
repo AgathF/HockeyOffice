@@ -144,7 +144,7 @@ namespace HockeyOffice
             picker=new LanPicker(LanRoutes.Windows,LanPreference.Last(true),true);
             bind=picker.Items;port=picker.Port;port.Value=41532;
             toggle=Button("Открыть приём",Toggle,true);
-            bind.SelectedIndexChanged+=(a,b)=>RefreshAccess();
+            picker.SelectionChanged=RefreshAccess;
             actions=new Button[room.Capacity];
             revoke=new Button[room.Capacity];
             rows=new Label[room.Capacity];

@@ -7,7 +7,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using HockeyOffice;
 
-// No host, client, pipe, DNS or native routes. All network inputs are fixtures.
+// No sockets, pipes, DNS or native routes. All network inputs are fixtures.
 internal static class Lan211Checks
 {
     static int checks;
@@ -67,6 +67,14 @@ internal static class Lan211Checks
         Check(code.Resolve(routes)==devices[0],"new explicit guest selection");
         devices=new[]{Device(7,"Hamachi","25.8.2.3",true,"255.255.0.0")};
         Reject("vpn",()=>code.Resolve(routes));
+        devices=new[]{ham,Device(18,"Physical Ethernet","25.8.2.3")};
+        Reject("route",()=>routes.Check(ham));
+        Reject("route",()=>code.Resolve(routes));
+        Reject("route",()=>routes.To(code.Address,ham,ham.Ip));
+        devices=new[]{ham,Device(18,"Physical Ethernet",code.Address.ToString())};
+        Reject("route",()=>code.Resolve(routes));
+        devices=new[]{ham};
+        Reject("route",()=>routes.To(IPAddress.Loopback,ham,ham.Ip));
         devices=active;
         Check(new LanInvite(Code("127.0.0.1")).Resolve(routes)==LanAdapter.Loop,"same PC");
         Check(new LanInvite(LanInvite.Encode("pc:"+Wire.NewId(),pin,secret)).Resolve(routes)==LanAdapter.Pipes,"pipe");
@@ -79,7 +87,7 @@ internal static class Lan211Checks
         Check(LanFault.Map(new SocketException(10060)).Code=="timeout","timeout");
         Check(LanFault.Map(new System.Security.Authentication.AuthenticationException()).Code=="pin","pin");
         foreach(string key in new[]{"down","changed","vpn","route","port","timeout","refused","closed","format",
-            "denied","version","full","lost","pin","busy","local"})
+            "denied","version","full","lost","pin","busy","local","seat"})
         {
             var diagnostic=new LanReport {Adapter=ham,Error=new LanFault(key)};
             var safe=diagnostic.SafeText();
@@ -93,7 +101,113 @@ internal static class Lan211Checks
         Check(picker.Selected==null,"no fallback");
         devices=active;picker.Reload();Check(picker.Selected==ham,"adapter back");
     }
-    static void Seats(string folder)
+    static void Recovery(string folder)
+    {
+        var old=new LanInvite(Code("25.91.3.8"));
+        var next=new LanInvite(Code("26.23.45.20").Replace("41531","41539"));
+        var fresh=Device(7,"Hamachi","25.8.2.80");
+        var reindexed=new LanAdapter(fresh.Id,fresh.Name,"Hamachi",19,fresh.Ip,fresh.Mask,true,"Ethernet");
+        var devices=new[]{fresh,rad};
+        int index=7;
+        var routes=new LanRoutes(()=>devices,p=>index);
+        using(var peer=new LanPeer(old,ham))
+        {
+            Reject("changed",()=>peer.Rebind(old,ham,routes));
+            Reject("select",()=>peer.Rebind(old,null,routes));
+            Reject("seat",()=>peer.Rebind(new LanInvite(Code("25.91.3.8").Replace(secret,Wire.Token())),fresh,routes));
+            Reject("seat",()=>peer.Rebind(new LanInvite(Code("25.91.3.8").Replace(pin,new string('d',43))),fresh,routes));
+            Check(peer.Binding==ham,"no automatic fallback on mismatch");
+            peer.Rebind(old,fresh,routes);
+            Check(peer.Binding==fresh,"changed guest address");
+            devices=new[]{reindexed,rad};index=19;
+            Reject("changed",()=>peer.Rebind(old,fresh,routes));
+            peer.Rebind(old,reindexed,routes);
+            Check(peer.Binding==reindexed,"changed interface index");
+            Reject("route",()=>peer.Rebind(next,rad,routes));
+            using(var form=new LanRecovery(routes,old,peer))
+            {
+                form.Show();Application.DoEvents();
+                var button=(Button)form.Controls.Find("Вернуться в клуб",true).Single();
+                var input=(TextBox)form.Controls.Find("Новый HO2",true).Single();
+                Check(button.Enabled && input.UseSystemPasswordChar && input.Text=="","reuse current invite without revealing it");
+                input.Text=Code("26.23.45.20").Replace(secret,Wire.Token());
+                Check(!button.Enabled && form.Confirmed==null,"cannot use another seat");
+                index=9;
+                input.Text=LanInvite.Encode(next.Location,pin,secret);
+                Check(button.Enabled && peer.Binding==reindexed,"new endpoint is preview only");
+                Snap(form,folder,"Recovery");
+                devices=new[]{reindexed};
+                button.PerformClick();
+                Check(!button.Enabled && peer.Binding==reindexed && form.DialogResult!=DialogResult.OK,"unplugged before confirmation");
+                devices=new[]{rad};
+                ((Button)form.Controls.Find("Обновить адаптеры",true).Single()).PerformClick();
+                button.PerformClick();
+                Check(peer.Binding==rad && form.DialogResult==DialogResult.OK && form.Confirmed.Port==41539 &&
+                    new LanInvite(form.ConfirmedText).Address.Equals(next.Address),"explicit move to new adapter, host address and port");
+                form.Close();
+            }
+        }
+    }
+    // Drop the reply after a real Session receipt has been written. No transport.
+    static void LostReply(Session room,Authority user,Order ready,string key,string folder)
+    {
+        int sent=0,changes=0;
+        bool same=false,repeated=false;
+        using(var steps=new Timer{Interval=100})
+        using(var desk=new CoopDesk(q=>{
+            var response=room.Handle(user,q);
+            if(q.Kind=="act")
+            {
+                if(++sent==1)
+                {
+                    Check(response.Result.Ok && !response.Result.Repeat,"first receipt");
+                    throw new LanFault("changed");
+                }
+                same=q.Command.Id==ready.Id && q.Command.Number==ready.Number;
+                repeated=response.Result.Repeat;
+            }
+            return response;
+        },false,false,null))
+        {
+            desk.GuestNetwork(()=>{},e=>{},()=>{
+                changes++;room.Left(user);user=room.Identify(key);return true;
+            });
+            var change=(Button)desk.Controls.Find("Сменить сеть",true).Single();
+            int phase=0;
+            Exception failure=null;
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            steps.Tick+=(a,b)=>{
+                try
+                {
+                    if(clock.ElapsedMilliseconds>20000)throw new Exception("desk timeout");
+                    if(desk.Busy || desk.State==null)return;
+                    if(phase==0)
+                    {
+                        phase++;
+                        desk.Fetch(new Query{Kind="act",Command=ready});
+                        return;
+                    }
+                    steps.Stop();
+                    if(phase==1)
+                    {
+                        Check(change.Visible && change.Enabled && !desk.Tabs.Enabled && sent==1,"pause after missing receipt");
+                        Check(change.Parent.Controls.Cast<Control>().All(x=>x.Visible && x.IsHandleCreated && x.Enabled && x.Height>24 &&
+                            desk.ClientRectangle.Contains(desk.RectangleToClient(x.RectangleToScreen(x.ClientRectangle)))),"recovery buttons on screen");
+                        Snap(desk,folder,"Pause");
+                        phase++;change.PerformClick();steps.Start();return;
+                    }
+                    Check(!change.Visible && desk.Tabs.Enabled && changes==1 && sent==2 && same && repeated &&
+                        desk.State.Club==1 && desk.State.Next==2 && room.Roster().Length==2,"return reuses the pending order and club");
+                    phase++;desk.Close();
+                }
+                catch(Exception e){failure=e;steps.Stop();desk.Dispose();}
+            };
+            steps.Start();Application.Run(desk);
+            if(failure!=null)throw failure;
+            Check(phase==3,"desk completed");
+        }
+    }
+    static void Seats(string folder,string screens)
     {
         string file=Path.Combine(folder,"fixture.hcoop");
         string key;
@@ -114,7 +228,9 @@ internal static class Lan211Checks
             var wrong=Order.Make(view,"ready");wrong.Club=0;
             CoopChecks.Send(room,current,wrong,false);
             ready=Order.Make(view,"ready");
-            Check(!CoopChecks.Send(room,current,ready).Repeat && CoopChecks.Send(room,current,ready).Repeat,"receipt");
+            LostReply(room,current,ready,key,screens);
+            current=room.Identify(key);
+            Check(CoopChecks.Send(room,current,ready).Repeat && room.Roster().Single(x=>x.Slot==1).Ready,"receipt");
             room.Left(current);Check(!room.LanPresent(1),"disconnected");
         }
         using(var room=Session.Load(file))
@@ -137,7 +253,8 @@ internal static class Lan211Checks
     }
     static void Screens(string folder,string profile)
     {
-        var routes=new LanRoutes(()=>active,p=>p.GetAddressBytes()[0]==25?7:9);
+        var devices=active;
+        var routes=new LanRoutes(()=>devices,p=>p.GetAddressBytes()[0]==25?7:9);
         using(var lobby=new CoopLobby(routes))
         {
             lobby.Show();lobby.Tabs.SelectedIndex=1;
@@ -145,6 +262,12 @@ internal static class Lan211Checks
             list.SelectedItem=ham;
             Check(list.Items.Count==5 && list.Text.Contains("25.8.2.3"),"active choices");
             Snap(lobby,folder,"Host");
+            var start=lobby.Tabs.SelectedTab.Controls.Find("Открыть партию",true).Single();
+            var refresh=(Button)lobby.Tabs.SelectedTab.Controls.Find("Обновить адаптеры",true).Single();
+            devices=new[]{rad};refresh.PerformClick();
+            Check(list.SelectedIndex<0 && !start.Enabled,"no stale start after host adapter removed");
+            devices=active;refresh.PerformClick();
+            Check(list.SelectedItem==ham && start.Enabled,"only previous binding restored");
             lobby.Tabs.SelectedIndex=2;
             var invite=(TextBox)lobby.Controls.Find("HO2",true).Single();
             invite.Text=Code("26.14.9.8");
@@ -178,12 +301,13 @@ internal static class Lan211Checks
         string folder=Directory.CreateDirectory(Path.GetFullPath(args[0])).FullName;
         string profile=Directory.CreateDirectory(Path.Combine(folder,Wire.NewId())).FullName;
         Environment.SetEnvironmentVariable("HOCKEY_HOME",profile);
+        Control.CheckForIllegalCrossThreadCalls=true;
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         try
         {
-            if(args.Length==1){Routes();Seats(profile);}
-            Screens(folder,profile);
+            if(args.Length==1){Routes();Seats(profile,folder);}
+            Screens(folder,profile);Recovery(folder);
             Console.WriteLine("PASS G2.1.1 "+checks+" checks, offline fixtures only");
         }
         catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}
