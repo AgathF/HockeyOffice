@@ -100,7 +100,7 @@ namespace HockeyOffice {
         int min=1000;
         for(int yr=p.ContractEnd41;yr<p.ContractEnd41+years;yr++){
             if(p.AgeIn(yr)<=20) continue;
-            min=Math.Min(min,KhlRules41.Ceiling(yr)-(int)Math.Ceiling(FutureCap41(p.Team,yr,drop:p)/1e6));
+            min=Math.Min(min,Cap73(p.Team,yr)-(int)Math.Ceiling(FutureCap41(p.Team,yr,drop:p)/1e6));
         }
         return min;
     }
@@ -110,7 +110,7 @@ namespace HockeyOffice {
         if(years<1||years>4||role<0||role>2||wage<1||wage>250)return "Проверьте параметры предложения.";
         if(Day<p.Cooldown41)return "Агент вернётся к переговорам "+DateOf(p.Cooldown41)+".";
         if(Refuses42(p))return "Игрок отказывается от продления. Сначала выполните договорённость о роли.";
-        if(wage>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>p.AgeIn(y)>20 && FutureCap41(p.Team,y,drop:p)+Reentry42(p.Team,p,y,wage*Million41)>KhlRules41.Ceiling(y)*Million41))return "Предложение превышает доступный лимит будущего сезона.";
+        if(wage>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>p.AgeIn(y)>20 && FutureCap41(p.Team,y,drop:p)+Reentry42(p.Team,p,y,wage*Million41)>Cap73(p.Team,y)*Million41))return "Предложение превышает доступный лимит будущего сезона.";
         int ask=RenewalAsk41(p,years,role);
         if(wage<ask){
             if(wage<ask*.82){p.Cooldown41=Day+7;p.TrustOwner=Math.Max(0,p.TrustOwner-5);p.Morale=Math.Max(0,p.Morale-3);

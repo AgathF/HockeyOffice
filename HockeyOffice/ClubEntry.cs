@@ -34,6 +34,9 @@ namespace HockeyOffice
 		public long Costs;
 
 		public long Salary;
+        public long Rescue73,Due73;
+        public bool ShouldSerializeRescue73()=>Rescue73!=0;
+        public bool ShouldSerializeDue73()=>Due73!=0;
 
 		public long Travel;
 

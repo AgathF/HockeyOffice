@@ -104,6 +104,7 @@ namespace HockeyOffice
         {
             var f=Observe41(p,buyer);
             double fair=MarketWage(p);
+            if(World73 && Lower7(buyer))fair*=p.Overall>=81?.90:.68;
             // Pay for years of control, not a scout’s confidential ceiling.
             double projection=Measurements.Bound((25-f.Age)/6.0,0,1)*Math.Min(.26,.035*(years-1)+.08*f.Practice);
             fair*=1+projection;

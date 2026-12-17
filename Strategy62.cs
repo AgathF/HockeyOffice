@@ -133,7 +133,7 @@ namespace HockeyOffice
             for(int i=0;i<3;i++)
             {
                 int y=s.Year+i;
-                var r=result[i]=new Season62 {Year=y,Floor=Lower7(t)?0:KhlRules41.Floor(y),Ceiling=KhlRules41.Ceiling(y)};
+                var r=result[i]=new Season62 {Year=y,Floor=Lower7(t)?0:KhlRules41.Floor(y),Ceiling=Cap73(t,y)};
                 r.Payroll=i==0 ? AnnualWages(t)/1e6 : OtherPayroll[t]+contracts.Sum(p=>WageAt41(p,y));
                 r.Cap=(i==0 ? Limits41(t,registered:true).Cap : FutureCap41(t,y))/1e6;
                 r.Expiring=contracts.Count(p=>p.ContractEnd41+p.NextTerm41==y+1);

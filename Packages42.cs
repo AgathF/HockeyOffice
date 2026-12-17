@@ -140,6 +140,7 @@ namespace HockeyOffice
             var q=new PackageQuote42 {Partner=partner, Take=take, Give=give, Fee=fee, Day=Day};
             if (Room!=null || partner<0 || !Offices7.Contains(partner) || Managed(partner))
                 q.Issue="Выберите другой клуб КХЛ в одиночной карьере.";
+            else if(Desk73(partner,Club))q.Issue="Для ВХЛ откройте «Рынок лиг» и согласуйте оба контракта.";
             else if (!WindowG41(Date)) q.Issue="Окно обменов закрыто до 1 июня.";
             else if (take==null || give==null || take.Length==0 || give.Length==0)
                 q.Issue="Отметьте хотя бы одного игрока с каждой стороны.";
@@ -239,7 +240,7 @@ namespace HockeyOffice
         {
             if (Room!=null || !WindowG41(Date) || Inbox.Any(m=>m.Package42!=null && Day-m.Day<=5)) return false;
             var own=Players.Where(p=>p.Team==Club && Available42(p,Club) && p.ReturnDay<=Day).ToList();
-            foreach (int t in Offices7.Where(i=>!Managed(i)).OrderBy(i=>(i+Day/14)%Accounts.Length))
+            foreach (int t in Offices7.Where(i=>!Managed(i) && !Desk73(i,Club)).OrderBy(i=>(i+Day/14)%Accounts.Length))
             {
                 var theirs=Players.Where(p=>p.Team==t && Available42(p,t) && p.ReturnDay<=Day).ToList();
                 var depth=theirs.GroupBy(p=>p.Position).Where(g=>g.Count()>RoleSlots(g.Key)+1)

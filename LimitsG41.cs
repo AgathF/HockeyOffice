@@ -122,7 +122,11 @@ namespace HockeyOffice
             int y=FinanceYear41, days=KhlRules41.Days(y), d=(Date-KhlRules41.Start(y)).Days;
             if(SeasonPay41.Count>0 && SeasonPay41[0].Year!=y){SeasonPay41.Clear();payIndex41=null;}
             foreach(int team in Offices7)
-                Accounts[team].Accrued+=Portion41(OtherPayroll[team]*Million41,d,days);
+                {
+                long other=Portion41(OtherPayroll[team]*Million41,d,days);
+                Accounts[team].Accrued+=other;
+                if(World73)Accounts[team].Accrued73+=other;
+            }
             foreach(var p in Players.Concat(Farm))
             {
                 if(p.Team<0 || p.Retired || p.Relief || p.JuniorRights)continue;
@@ -131,6 +135,7 @@ namespace HockeyOffice
                 var pkg=Package41.Read(p,p.InSystem);
                 long cash=Portion41(pkg.Club,d,days);
                 Accounts[team].Accrued+=cash;
+                if(World73)Accounts[team].Accrued73+=cash;
                 line.Cost+=cash;line.LastDay=Day;
                 if(!p.InSystem || p.ShortUntil>Day)
                 {
@@ -276,6 +281,7 @@ namespace HockeyOffice
                 if(add.AgeIn(y)>20)v.Cap+=ContractPolicy42.Signing(bonus)*Million41;
             }
             v.Complete();
+            if(World73 && Lower7(team))v.Cap=v.Payroll;
             return v;
         }
         void AddLine41(ref Limit41 v,Player p,bool farm,bool active,int team,int wage)

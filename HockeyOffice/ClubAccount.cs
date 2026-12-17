@@ -70,6 +70,8 @@ namespace HockeyOffice
 		public long Debt;
 
 		public long Accrued;
+        public long Unpaid73,Accrued73,Paid73;
+        public int RescueYear73;
 
 		public double PayFraction;
 

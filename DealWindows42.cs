@@ -32,6 +32,7 @@ namespace HockeyOffice
         private void OpenSwap(Player target)
         {
             if (game.Room!=null) { OpenSingleSwap419(target); return; }
+            if(target!=null && game.Desk73(target.Team,game.Club)){OfferDesk73(target);return;}
             if (target==null || target.Team<0 || target.Team==game.Club)
             {
                 reply.Text="Выберите хоккеиста другого клуба КХЛ.";

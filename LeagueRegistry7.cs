@@ -62,13 +62,14 @@ namespace HockeyOffice
 
     public sealed class Link7
     {
-        [XmlAttribute] public int Parent,Affiliate,Limit;
+        [XmlAttribute] public int Parent,Affiliate,Limit,Through;
+        [XmlAttribute] public bool Dependent;
     }
 
     public sealed class Field7
     {
         [XmlAttribute] public int Year;
-        [XmlAttribute] public bool Custom;
+        [XmlAttribute] public bool Custom,ManagedLinks;
         [XmlAttribute] public int Manager=-1;
         public int[] K,V,West,Alternative;
         public int[] Separate=new int[0];
@@ -114,7 +115,7 @@ namespace HockeyOffice
         internal Affiliate[] Farms7(int year=0)
         {
             var field=FieldFor7(year);
-            if(field==null || !field.Custom) return Affiliate.All;
+            if(field==null || (!field.Custom && !field.ManagedLinks)) return Affiliate.All;
             return field.V.Select(t=>{
                 int id=Registry7.VId(t);
                 var link=field.Links.Find(l=>l.Affiliate==id);

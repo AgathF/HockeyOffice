@@ -152,15 +152,15 @@ namespace HockeyOffice
                 !s.K.Concat(s.V).OrderBy(t=>t).SequenceEqual(Enumerable.Range(0,Registry7.Keys.Length)) ||
                 s.West.Except(s.K).Any() || s.West.Distinct().Count()!=s.West.Length ||
                 Math.Min(s.West.Length,s.K.Length-s.West.Length)<Competition7.K(s.Year).Playoff/2)return false;
+            error="Двойное или недействительное фарм-соглашение.";
+            if(s.Links.GroupBy(l=>l.Affiliate).Any(g=>g.Count()!=1) ||
+               s.Links.Any(l=>!s.K.Contains(l.Parent)||!s.V.Contains(Registry7.VSlot(l.Affiliate))||
+                  (s.ManagedLinks ? l.Limit<1 || l.Limit>(l.Dependent?40:10) || l.Through<s.Year : l.Limit!=40 && l.Limit!=10)))return false;
             if(!s.Custom)
             {
                 if(!s.K.SequenceEqual(Registry7.Opening)||!s.V.SequenceEqual(Registry7.Lower)||!Fixture.West.SetEquals(s.West))return false;
                 error=null;return true;
             }
-            error="Двойное или недействительное фарм-соглашение.";
-            if(s.Links.GroupBy(l=>l.Affiliate).Any(g=>g.Count()!=1) ||
-                s.Links.Any(l=>!s.K.Contains(l.Parent)||!s.V.Contains(Registry7.VSlot(l.Affiliate))||
-                    (l.Limit!=40 && l.Limit!=10)))return false;
             var booked=new HashSet<long>();
             foreach(bool isK in new[]{true,false})
             {

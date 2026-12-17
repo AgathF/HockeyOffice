@@ -27,7 +27,7 @@ namespace HockeyOffice
         }
     }
 
-    internal sealed class LeagueDesk7 : Form
+    internal sealed partial class LeagueDesk7 : Form
     {
         static readonly Color Ink=Color.FromArgb(21,51,75),Blue=Color.FromArgb(20,93,136),
             Teal=Color.FromArgb(0,105,87),Red=Color.FromArgb(163,58,35),Pale=Color.FromArgb(236,243,248);
@@ -101,6 +101,7 @@ namespace HockeyOffice
             histTools.Controls.Add(new Label{Text="Сезон",AutoSize=true,Margin=new Padding(4,8,3,3)});histTools.Controls.Add(year);
             Columns(journal,"Сезон|Клуб|Лига|Дивизион|Решение комиссии на следующий сезон",100,157,94,208,464);
             history.Controls.Add(journal);history.Controls.Add(histTools);
+            AddPanels73();
             enabled.CheckedChanged+=(o,e)=>{
                 if(loading)return;
                 change(()=>{c.Enable7(enabled.Checked);return c.Dynamic7?"Динамика включена.":"Новые переходы отключены. История сохранена.";});
@@ -155,6 +156,7 @@ namespace HockeyOffice
                 if(tabs.SelectedIndex==0)RenderReview();
                 if(tabs.SelectedIndex==1)RenderTeams();
                 if(tabs.SelectedIndex==2)RenderGames();
+                if(tabs.SelectedIndex>=4)Render73();
                 if(tabs.SelectedIndex==3)
                 {
                     if(year.Items.Count!=c.SeasonYear-2025)
@@ -202,7 +204,7 @@ namespace HockeyOffice
             if(!final && !(r==null && c.Date>new DateTime(y,3,1)))
             {
                 var f=c.File7(c.Club);
-                if(v.Candidate)Action7(f.Wants?"Отозвать заявку":"Подать заявку в КХЛ","bid",true);
+                if(v.Candidate && c.Date<=new DateTime(y,3,1))Action7(f.Wants?"Отозвать заявку":"Подать заявку в КХЛ","bid",true);
                 if(!f.Rented)Action7("Запасная арена · 45 млн","rent",v.Condition<55 || v.Seats<v.MinSeats);
                 if(!f.Economy)Action7("Сократить расходы","economy");
                 if(v.Debt==0)Action7("Кредит · 120 млн","loan");
@@ -243,7 +245,7 @@ namespace HockeyOffice
             var v=target?.V??c.Vhl7();
             var prior=c.Khl7(y-1);
             grid.Columns[1].Text=y==2026?"До старта":Career.SeasonName(y-1);grid.Columns[2].Text=Career.SeasonName(y);
-            var links=target?.Custom==true?target.Links:Affiliate.All.Where(a=>a.Parent>=0)
+            var links=target!=null && (target.Custom||target.ManagedLinks)?target.Links:Affiliate.All.Where(a=>a.Parent>=0)
                 .Select(a=>new Link7{Parent=a.Parent,Affiliate=a.Id,Limit=a.Limit}).ToList();
             foreach(int t in k.Concat(v).OrderByDescending(t=>prior.Contains(t)!=k.Contains(t)).ThenByDescending(t=>t==c.Club))
             {

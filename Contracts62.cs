@@ -83,7 +83,7 @@ namespace HockeyOffice
                 if(a.Course==Direction62.Recovery) ceiling=Math.Min(ceiling,p.Wage);
                 if(cost>250 || cost>ceiling || !Sustainable62(s,p,cost,years,true) ||
                     cost>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>
-                        p.AgeIn(y)>20 && FutureCap41(t,y,drop:p)+Reentry42(t,p,y,cost*Million41)>KhlRules41.Ceiling(y)*Million41))
+                        p.AgeIn(y)>20 && FutureCap41(t,y,drop:p)+Reentry42(t,p,y,cost*Million41)>Cap73(t,y)*Million41))
                 {
                     Trace62(t,"отложили продление · "+p.Name+" · цена или будущая ведомость");
                     continue;

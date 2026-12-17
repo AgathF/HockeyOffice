@@ -1,0 +1,183 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    internal partial class Office
+    {
+        static readonly string[] Pools73={"Все лиги","КХЛ","ВХЛ","Свободные агенты","Независимые клубы","Фарм-клубы","Клубы-партнёры"};
+        readonly ComboBox pool73=Choice(Pools73);
+        readonly ComboBox filterClub73=Choice(new[]{"Все клубы"}.Concat(Hockey.Clubs).ToArray());
+        internal bool Show73(Player p,int pool,int club)
+        {
+            if(p.Retired || p.Team==game.Club || club>=0 && p.Team!=club)return false;
+            if(pool==0)return true;
+            if(p.Team<0)return pool==3;
+            var a=game.LinkFor73(p.Team);
+            return pool==1?!game.Lower7(p.Team):pool==2?game.Lower7(p.Team):pool==4?game.Lower7(p.Team) && a==null:
+                pool==5?a?.Dependent==true:pool==6?a!=null && !a.Dependent:false;
+        }
+
+        internal Form MarketWindow73(int initial=0,int focus=-1)
+        {
+            var f=new Form{Text="Рынок лиг",Font=new Font("Segoe UI",10),BackColor=Color.White,
+                ClientSize=new Size(1110,685),MinimumSize=new Size(835,565),StartPosition=FormStartPosition.CenterParent};
+            var layout=Look73.Layout(new[]{58,50,0,96,55});
+            var title=Look73.Title("",15,true);
+            var toolbar=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,Padding=new Padding(0,5,0,0)};
+            var scope=Choice(Pools73.Concat(new[]{"Доступные права"}).ToArray());
+            var clubs=Choice(new[]{"Все клубы"}.Concat(Hockey.Clubs).ToArray());
+            var pos=Choice(new[]{"Все амплуа"}.Concat(Career.FarmRoles).ToArray());
+            var search=new TextBox{Width=175};var guest=new CheckBox{Text="Командированные",AutoSize=true,Margin=new Padding(8,5,2,2)};
+            var clear=Look73.Button("Сброс");
+            scope.Width=203;clubs.Width=172;pos.Width=148;scope.SelectedIndex=initial;clubs.SelectedIndex=focus+1;pos.SelectedIndex=0;
+            toolbar.Controls.AddRange(new Control[]{scope,clubs,pos,Look73.Title("Имя",10),search,guest,clear});
+            toolbar.Controls[3].Width=55;toolbar.Controls[3].Height=28;
+            var grid=Look73.Table(new[]{"Хоккеист","Лига","Клуб","Амплуа","Лет","Ур.","Оклад, млн ₽","Владелец","Переход"},
+                new[]{208,72,148,133,61,57,123,136,113});
+            var details=Look73.Title("",10);details.BackColor=Look73.Pale;details.Padding=new Padding(12,2,3,2);
+            var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true};
+            var offer=Look73.Button("Начать переговоры",true);var open=Look73.Button("Профиль");
+            var rosterButton=Look73.Button("Состав клуба");var scout=Look73.Button("Назначить скаута");var compare=Look73.Button("Характеристики и сравнение");
+            buttons.Controls.AddRange(new Control[]{offer,open,rosterButton,scout,compare});
+            layout.Controls.Add(title,0,0);layout.Controls.Add(toolbar,0,1);layout.Controls.Add(grid,0,2);
+            layout.Controls.Add(details,0,3);layout.Controls.Add(buttons,0,4);f.Controls.Add(layout);
+            Player selected()=>grid.CurrentRow?.Tag as Player;
+            int at(Player p)=>p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):p.Team;
+            bool filling=false;
+            void detail()
+            {
+                if(filling)return;
+                var p=selected();bool rights=game.Rights73(p);
+                open.Enabled=compare.Enabled=p!=null;
+                scout.Enabled=p!=null && !rights && p.AffiliateId==0 && p.Team!=game.Club;
+                rosterButton.Enabled=p!=null && at(p)>=0;
+                offer.Enabled=p!=null && p.Team!=game.Club && (p.Team<0 || game.Block73(p,p.Team)==null);
+                offer.Text=rights?"Приобрести права":p?.Team<0?"Предложить контракт":"Начать переговоры";
+                details.Text=p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+game.Card73(p)+
+                    (p.Team>=0 && !rights && !p.InSystem?"    ·    "+game.ContractText41(p):"")+
+                    "\r\n"+(rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"ПКМ открывает действия с игроком. Оценки уточняются после отчёта скаута.");
+            }
+            void load()
+            {
+                if(f.IsDisposed || filling)return;
+                filling=true;
+                var old=selected();
+                grid.SuspendLayout();
+                try
+                {
+                    grid.Rows.Clear();int index=0;
+                    var source=scope.SelectedIndex==7?game.Farm.Where(game.Rights73):game.Players.AsEnumerable();
+                    if(guest.Checked && scope.SelectedIndex!=7)source=source.Concat(game.Farm.Where(p=>p.AffiliateId>0 && !p.JuniorRights));
+                    foreach(var p in MarketSearch.Filter(source.Where(x=>!x.Retired && x.Team!=game.Club),search.Text)
+                        .OrderByDescending(x=>x.Overall).ThenBy(x=>x.Name))
+                    {
+                        int t=at(p);
+                        if(clubs.SelectedIndex>0 && clubs.SelectedIndex!=t+1 || pos.SelectedIndex>0 && pos.Text!=p.Position)continue;
+                        if(scope.SelectedIndex!=7 && (p.AffiliateId>0?scope.SelectedIndex!=0 && scope.SelectedIndex!=2 && !(scope.SelectedIndex==5 && game.LinkFor73(t)?.Dependent==true) && !(scope.SelectedIndex==6 && game.LinkFor73(t)?.Dependent==false):
+                            !Show73(p,scope.SelectedIndex,-1)))continue;
+                        bool rights=game.Rights73(p);
+                        int i=grid.Rows.Add(p.Name,t<0?"—":game.LeagueName7(t),t<0?"Свободен":Hockey.Clubs[t],p.Position,
+                            p.AgeIn(game.SeasonYear),p.Overall,rights||p.Team<0?"—":game.VisibleWage41(p),p.Team<0?"—":Hockey.Clubs[p.Team],
+                            rights?"Права":p.AffiliateId>0?"Командир.":p.Team<0?"Контракт":game.Block73(p,p.Team)==null?"Переговоры":"Ограничен");
+                        grid.Rows[i].Tag=p;if(old==p)index=i;
+                    }
+                    if(grid.Rows.Count>0)grid.CurrentCell=grid[0,index];
+                    title.Text="Рынок лиг    /    "+Hockey.Clubs[game.Club]+"     ·     "+game.Date.ToString("dd.MM.yyyy")+
+                        "     ·     "+grid.Rows.Count+" игроков     ·     "+Career.Amount41(game.Money(game.Club))+" млн ₽ в кассе";
+                }
+                finally{grid.ResumeLayout();filling=false;}
+                detail();
+            }
+            clear.Click+=(o,x)=>{scope.SelectedIndex=0;clubs.SelectedIndex=0;search.Clear();pos.SelectedIndex=0;guest.Checked=false;};
+            foreach(var cb in new[]{scope,clubs,pos})cb.SelectedIndexChanged+=(o,x)=>load();
+            search.TextChanged+=(o,x)=>load();guest.CheckedChanged+=(o,x)=>load();
+            grid.SelectionChanged+=(o,x)=>detail();
+            grid.CellDoubleClick+=(o,x)=>{if(x.RowIndex>=0 && selected()!=null)OpenProfile(selected(),f);};
+            open.Click+=(o,x)=>OpenProfile(selected(),f);compare.Click+=(o,x)=>OpenAttributes(selected());
+            rosterButton.Click+=(o,x)=>{if(selected()!=null)OpenClub(at(selected()),f);};
+            scout.Click+=(o,x)=>OpenScoutPickerV2(selected());
+            offer.Click+=(o,x)=>{var p=selected();if(p==null)return;if(p.Team<0){f.Close();ApproachPlayer(p);Activate();}
+                else OfferDesk73(p);};
+            f.Shown+=(o,x)=>load();f.Tag=(Action)load;return f;
+        }
+        void MarketDesk73()
+        {
+            if(!game.World73){MessageBox.Show(this,"Рынок двух лиг доступен в новой одиночной карьере RC2.");return;}
+            if(FocusDesk("Рынок лиг"))return;
+            var f=MarketWindow73(pool73.SelectedIndex,filterClub73.SelectedIndex-1);ShowDesk(f,(Action)f.Tag);
+        }
+
+        void OfferDesk73(Player p)
+        {
+            if(p==null || p.Team<0 || p.Team==game.Club)return;
+            string block=game.Block73(p,p.Team);
+            if(block!=null){MessageBox.Show(this,block);return;}
+            bool rights=game.Rights73(p);int owner=p.Team,buyer=game.Club;
+            var choices=game.Players.Where(x=>x.Team==buyer && game.Block73(x,buyer)==null).OrderBy(x=>x.Name).ToArray();
+            using(var f=new Form{Text="Согласование перехода",StartPosition=FormStartPosition.CenterParent,BackColor=Color.White,
+                Font=new Font("Segoe UI",10),ClientSize=new Size(850,540),MinimumSize=new Size(760,525)})
+            {
+                var layout=Look73.Layout(new[]{50,60,55,61,61,0,54});f.Controls.Add(layout);
+                layout.Controls.Add(Look73.Title(p.Name+"     /     "+Hockey.Clubs[owner]+"   →   "+Hockey.Clubs[buyer],15,true),0,0);
+                layout.Controls.Add(Look73.Title(rights?"Только права. Игрок останется в резерве без нового контракта.":
+                    "Сначала согласуйте цену с клубом, затем условия с игроками. Деньги и права перейдут после общего подтверждения. Суммы в млн ₽.",10),0,1);
+                var swap=Choice(new[]{"Без обмена"}.Concat(choices.Select(x=>x.Name+" · "+x.Position)).ToArray());
+                swap.Width=337;swap.SelectedIndex=0;swap.Enabled=!rights;
+                NumericUpDown number(int max,int min=0)=>new NumericUpDown{Width=72,Maximum=max,Minimum=min};
+                var fee=number(10000);var wage=number(250,1);var back=number(250,1);
+                var term=number(4,1);var years=number(4,1);
+                var role=Choice(Hockey.Roles);var other=Choice(Hockey.Roles);
+                role.Width=180;other.Width=180;
+                Label label(string text,int w)=>new Label{Text=text,Width=w,Height=26,TextAlign=ContentAlignment.MiddleLeft};
+                FlowLayoutPanel line(params Control[] controls)
+                {
+                    var panel=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,AutoScroll=true};
+                    panel.Controls.AddRange(controls);return panel;
+                }
+                layout.Controls.Add(line(label("Клубу",65),fee,label("Игрок взамен",135),swap),0,2);
+                var first=line(label("В наш клуб",119),label("Оклад",61),wage,label("Срок",50),term,role);
+                var second=line(label("В другой клуб",119),label("Оклад",61),back,label("Срок",50),years,other);
+                first.Enabled=!rights;layout.Controls.Add(first,0,3);layout.Controls.Add(second,0,4);
+                var response=Look73.Title("",11);response.BackColor=Look73.Pale;layout.Controls.Add(response,0,5);
+                var send=Look73.Button("Запросить ответ",true);var agree=Look73.Button("Подписать сделку",true);var cancel=Look73.Button("Отмена");
+                cancel.DialogResult=DialogResult.Cancel;f.CancelButton=cancel;
+                layout.Controls.Add(line(send,agree,cancel),0,6);
+                Player outgoing()=>swap.SelectedIndex<=0?null:choices[swap.SelectedIndex-1];
+                void reset()
+                {
+                    agree.Enabled=false;response.ForeColor=Look73.Ink;
+                    response.Text="Касса "+Career.Amount41(game.Money(buyer))+" млн ₽. "+game.BudgetLabel73(buyer)+" — "+game.Cap73(buyer)+" млн ₽. Проверьте предложение.";
+                }
+                void initial()
+                {
+                    var draft=game.Draft73(p,buyer,outgoing());fee.Value=draft.Fee;
+                    second.Enabled=outgoing()!=null;
+                    if(!rights)
+                    {
+                        wage.Value=Math.Max(1,Math.Min(250,(int)Math.Round(game.ExpectedCost419(p,buyer,game.FinanceYear41))));term.Value=Math.Max(1,Math.Min(4,draft.Years));role.SelectedIndex=draft.Role;
+                        back.Value=Math.Max(1,Math.Min(250,draft.ReturnWage));years.Value=Math.Max(1,Math.Min(4,draft.ReturnYears));other.SelectedIndex=draft.ReturnRole;
+                    }
+                    reset();
+                }
+                Proposal73 current()=>new Proposal73{Take=p,Buyer=buyer,Seller=owner,Give=outgoing(),Rights=rights,
+                    Fee=(int)fee.Value,Wage=(int)wage.Value,Years=(int)term.Value,Role=role.SelectedIndex,
+                    ReturnWage=(int)back.Value,ReturnYears=(int)years.Value,ReturnRole=other.SelectedIndex};
+                swap.SelectedIndexChanged+=(o,x)=>initial();
+                foreach(var n in new[]{fee,wage,term,back,years})n.ValueChanged+=(o,x)=>reset();
+                role.SelectedIndexChanged+=(o,x)=>reset();other.SelectedIndexChanged+=(o,x)=>reset();
+                send.Click+=(o,x)=>{
+                    var a=game.Check73(current());agree.Enabled=a.Accepted;
+                    response.ForeColor=a.Accepted?Look73.Mint:Color.Maroon;
+                    response.Text=a.Reason??("Условия согласованы. После регистрации в кассе останется "+
+                        Career.Amount41(game.Money(buyer)-(long)fee.Value*1000000)+" млн ₽. "+(rights?"Контракт не заключается.":"Оклад гарантирован. Премий нет."));
+                };
+                initial();agree.Click+=(o,x)=>{if(agree.Enabled){string result=Change(()=>game.CloseDeal73(current()));
+                    if(p.Team==buyer){f.Close();MessageBox.Show(this,result,"Центр регистрации");}else{response.Text=result;agree.Enabled=false;}}};
+                f.ShowDialog(this);
+            }
+        }
+    }
+}

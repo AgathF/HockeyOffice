@@ -138,7 +138,7 @@ namespace HockeyOffice
 
         internal void StartUnits418(PeriodGame game)
         {
-            var players=Players.ToDictionary(p=>p.Id);
+            var players=MatchPool73(game.Home).ToDictionary(p=>p.Id);
             game.Units418=Enumerable.Range(0,2).SelectMany(side=>Pick418(
                 game.Squad.Where(p=>p.Side==side && !p.Goalie).Select(p=>players[p.Id]).ToArray(),
                 game.Systems[side],Request418(game.TeamAt(side)))).ToArray();

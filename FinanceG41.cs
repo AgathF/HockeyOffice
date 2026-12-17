@@ -35,7 +35,7 @@ namespace HockeyOffice
             Player[] outgoing=null, Player[] incoming=null, long settlement=0, string replacingBid=null)
         {
             var a = Accounts[team];
-            var plan = new Outlook41 { LowDate=Date, Debt=a.Debt, End=Money(team)-upFront*Million41-settlement };
+            var plan = new Outlook41 { LowDate=Date, Debt=a.Debt, End=Money(team)-upFront*Million41-settlement-a.Unpaid73 };
             plan.Low = plan.End;
             plan.Flow(Date, 0);
             int year = FinanceYear41;
@@ -121,14 +121,14 @@ namespace HockeyOffice
             var min=Minimum41(t);
             long next=FutureCap41(t,y+1);
             long reg=Limits41(t,registered:true).Cap;
-            return (Lower7(t)?"ВХЛ · внутренний лимит расходов клуба, без обязательного пола.\r\n":"")+"Потолок "+Amount41(now.Cap)+" / "+SalaryCap+" млн ₽ · свободно "+Amount41(SalaryCap*Million41-now.Cap)
-                +" · после заявки "+Amount41(SalaryCap*Million41-reg)
+            return (World73?PayInfo73(t)+"\r\n":"")+(Lower7(t)?"ВХЛ · внутренний лимит расходов клуба, без обязательного пола.\r\n":"")+BudgetLabel73(t)+" "+Amount41(now.Cap)+" / "+Cap73(t)+" млн ₽ · свободно "+Amount41(Cap73(t)*Million41-now.Cap)
+                +" · после заявки "+Amount41(Cap73(t)*Million41-reg)
                 +(PartialHistory41==y ? "\r\nЧасть сезона без нового журнала. Итоговый взнос отключён." : "")
                 +"\r\nЗарплаты основы "+Amount41(now.Floor)+" млн ₽ · "+(min>0 ? "минимум до 25.01 включительно "+Amount41(min) :
                 Date<Registration41(t,y) ? "заявка "+Registration41(t,y).ToString("dd.MM")+" · минимум "+Amount41(Floor7(t)*900000L) : "промежуточный контроль завершён")
                 +" · итоговый пол "+Floor7(t)+" (зачтено "+Amount41(FinalFloor41(t))+")"
                 +"\r\nПрогноз на 31.05."+ (y+1)+" с учётом долга "+Amount41(plan.End)+" млн ₽ · минимум "+Amount41(plan.Low)+" на "+plan.LowDate.ToString("dd.MM")
-                +"\r\nСледующий сезон · под потолком уже "+Amount41(next)+" из "+KhlRules41.Ceiling(y+1)+" млн ₽"
+                +"\r\nСледующий сезон · под потолком уже "+Amount41(next)+" из "+Cap73(t,y+1)+" млн ₽"
                 +(min>now.Floor ? "\r\nДо промежуточного минимума не хватает "+Amount41(min-now.Floor)+" млн ₽." : "")
                 +"\r\nДо 31 мая, млн ₽ · зарплаты "+Amount41(plan.Payroll)+" · страхование "+Amount41(plan.Charges)
                 +" · долг и проценты "+Amount41(plan.LoanService)+" · пособия "+Amount41(plan.Severance)
@@ -159,10 +159,16 @@ namespace HockeyOffice
             int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true)
         {
             signing=ContractPolicy42.Signing(signing);
-            if(add!=null && add!=drop && add.Team!=t && !WindowG41(Date))
+            if(add!=null && add!=drop && add.Team!=t && !WindowG41(Date) && !(Lower7(t) && Date<=new DateTime(FinanceYear41+1,2,1)))
                 return "Период переходов и дозаявок завершён 25 января. Открытие 1 июня.";
+            if(World73 && add!=null && !sendDown && add.Team!=t)
+            {
+                string blocked=Registration73(t,add,drop);
+                if(blocked!=null)return blocked;
+                if(wage>0 && !Lower7(t) && add.AgeIn(FinanceYear41)>=22 && wage<3)return "Минимум для игрока 22+ в КХЛ — 3 млн ₽.";
+            }
             var after=Limits41(t,add,drop,wage,signing,null,sendDown,rehab);
-            long cap=SalaryCap*Million41;
+            long cap=Cap73(t)*Million41;
             if(after.Cap>cap && after.Cap>=Limits41(t).Cap)
                 return "Потолок превышен на "+Amount41(after.Cap-cap)+" млн ₽.";
             if(!Registered41(t))
@@ -180,8 +186,8 @@ namespace HockeyOffice
                 for(int y=FinanceYear41+1;y<end;y++)
                 {
                     long next=FutureCap41(t,y,add,drop,wage,term);
-                    if(next>KhlRules41.Ceiling(y)*Million41)
-                        return "Превышен потолок сезона "+y+"/"+(y+1)+" на "+Amount41(next-KhlRules41.Ceiling(y)*Million41)+" млн ₽.";
+                    if(next>Cap73(t,y)*Million41)
+                        return "Превышен потолок сезона "+y+"/"+(y+1)+" на "+Amount41(next-Cap73(t,y)*Million41)+" млн ₽.";
                 }
                 if(checkPlan && (automated || !Managed(t)))
                 {
@@ -222,12 +228,12 @@ namespace HockeyOffice
             long next=FutureCap41(t,FinanceYear41+1,add,drop,wage,years);
             Func<long,string> fmt=v=>hidden ? "≈"+(Math.Round(v/20000000.0)*20).ToString("0") : Amount41(v);
             long current=Limits41(t,add,drop,wage,signing).Cap;
-            long headroom=SalaryCap*Million41-after.Cap;
+            long headroom=Cap73(t)*Million41-after.Cap;
             string cash=Amount41(Money(t)-((long)fee+signing)*Million41);
             return "Касса "+cash+" млн ₽   ·   прогноз минимума "+fmt(plan.Low)+" млн ₽"
                 +"\r\nГодовые расходы на игроков изменятся на "+fmt(delta)+" млн ₽"
-                +"\r\nМесто под потолком сейчас "+fmt(SalaryCap*Million41-current)+"   ·   после заявки "+fmt(headroom)+" млн ₽"
-                +"\r\nНа "+(FinanceYear41+1)+"/"+((FinanceYear41+2)%100)+" занято "+fmt(next)+" из "+KhlRules41.Ceiling(FinanceYear41+1)+" млн ₽"
+                +"\r\nМесто под потолком сейчас "+fmt(Cap73(t)*Million41-current)+"   ·   после заявки "+fmt(headroom)+" млн ₽"
+                +"\r\nНа "+(FinanceYear41+1)+"/"+((FinanceYear41+2)%100)+" занято "+fmt(next)+" из "+Cap73(t,FinanceYear41+1)+" млн ₽"
                 +(issue!=null ? "\r\n"+(hidden && !issue.StartsWith("Второй клуб") && !issue.Contains("28 дней") ?
                     "Проверьте бюджет и условия регистрации." : issue) : plan.Low<0 ? "\r\nРиск дефицита по месячному плану." : "");
         }
@@ -238,7 +244,7 @@ namespace HockeyOffice
             for (int y=p.ContractEnd41;y<p.ContractEnd41+years;y++)
             {
                 long charge=p.AgeIn(y)<=20 ? 0 : Reentry42(p.Team,p,y,wage*Million41);
-                long room=KhlRules41.Ceiling(y)*Million41-FutureCap41(p.Team,y,drop:p)-charge;
+                long room=Cap73(p.Team,y)*Million41-FutureCap41(p.Team,y,drop:p)-charge;
                 if (room<remaining) { remaining=room; year=y; }
             }
             return "После продления под потолком от "+Amount41(remaining)+" млн ₽ ("+year+"/"+(year+1)%100+"). За срок "+(years*wage)+" млн ₽.";
@@ -247,12 +253,13 @@ namespace HockeyOffice
         internal bool Cooling41(Player p)
         {
             return p!=null && Transactions41.Any(x=>Day-x.Day<28 &&
-                (x.Kind=="переход" || x.Kind=="обмен" || x.Kind=="свободный агент" || x.Kind=="отказы") &&
+                (x.Kind=="спортивные права" || x.Kind=="переход" || x.Kind=="обмен" || x.Kind=="свободный агент" || x.Kind=="отказы") &&
                 (x.Player==p.Id || x.Other==p.Id || x.Public5?.Extra?.Any(a=>a.Player==p.Id)==true));
         }
         internal string SwapIssue41(Player a,Player b,int fee,bool checkPlan=true)
         {
             if(a==null || b==null || a.Team<0 || b.Team<0 || a.Team==b.Team)return "Проверьте составы.";
+            if(Cross73(a.Team,b.Team))return "Нужны два согласованных перехода через рынок лиг.";
             if(Cooling41(a)||Cooling41(b))return "Клубы не обсуждают повторный переход в первые 28 дней.";
             var own=Issue41(b.Team,a,b,fee:fee,checkPlan:checkPlan);
             if(own!=null)return b.Team==Club && PrivatePay41(a) ? "Наш клуб · "+PublicReason419(own) : own;

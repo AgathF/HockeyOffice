@@ -67,7 +67,10 @@ namespace HockeyOffice
         internal Fixture[] Fixtures7(int team,int year)
         {
             var field=FieldFor7(year);
-            if(field?.Custom!=true || !field.V.Contains(team))return Schedule(year);
+            if(!Lower7(team,year))return Schedule(year);
+            if(field?.Custom!=true)
+                return VhlSource41.Dates.Select(r=>VhlFixture41(r,year)).Where(g=>g.Home==Registry7.VId(team)||g.Away==Registry7.VId(team))
+                    .Select(g=>new Fixture{Day=g.Day,Home=Registry7.VSlot(g.Home),Away=Registry7.VSlot(g.Away)}).OrderBy(g=>g.Day).ToArray();
             return field.Lower.Where(d=>d.Home==team||d.Away==team)
                 .Select(d=>new Fixture{Day=August(year)+d.Day,Home=d.Home,Away=d.Away}).ToArray();
         }
@@ -94,7 +97,7 @@ namespace HockeyOffice
         {
             int t=Registry7.VSlot(id);
             if(Offices7.Contains(t))
-                return Players.Where(p=>p.Team==t && !p.Retired && !p.InSystem);
+                return Players.Where(p=>p.Team==t && !p.Retired && !p.InSystem).Concat(Farm.Where(p=>p.AffiliateId==id && !p.Retired));
             return VhlPlayers41().Where(p=>p.AffiliateId==id);
         }
 
@@ -132,6 +135,7 @@ namespace HockeyOffice
         internal long AdvanceDeduction7(int t)
         {
             if(t<Registry7.First || Leagues==null)return 0;
+            if(World73)return SeasonYear==2026?120*Million:0;
             return Leagues.Seasons.FirstOrDefault(x=>x.K.Contains(t))?.Year==SeasonYear ? 120*Million:0;
         }
     }

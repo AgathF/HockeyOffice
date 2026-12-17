@@ -90,7 +90,7 @@ namespace HockeyOffice
         }
         void SchoolYear41() {
             SchoolSpent41=new int[Accounts.Length];
-            foreach(int team in Hockey.Teams.Where(t=>!Managed(t))){
+            foreach(int team in Offices7.Where(t=>!Managed(t))){
                 int cash=Cash[team]-ProtectedFunds(team);
                 if(cash>=45) Invest41(team,cash>265 && FinanceSkill(team)>70?30:cash>110?15:6);
             }

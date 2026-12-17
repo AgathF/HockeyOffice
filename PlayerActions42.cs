@@ -171,6 +171,8 @@ namespace HockeyOffice
                 Add(items,"Открыть профиль",x=>OpenProfile(x,source.FindForm()));
                 Add(items,"Характеристики",OpenAttributes);
             }
+            if(game.World73 && !own && team>=0 && game.Block73(p,team)==null)
+                Add(items,game.Rights73(p)?"Приобрести права…":"Покупка или обмен…",OfferDesk73);
             Add(items,"История и статистика",x=>HistoryWindow5(2,id:x.Id));
             bool window=Career.WindowG41(game.Date);
             if (own && !p.Retired)

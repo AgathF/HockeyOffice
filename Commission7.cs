@@ -31,9 +31,11 @@ namespace HockeyOffice
                 review.Cases=Khl7().Concat(Vhl7()).Select(t=>Assess7(t,ranks[t])).ToList();
                 var mine=review.Cases.Single(x=>x.Team==Club);
                 string phase=new[]{"Предварительная оценка","Срок исправления","Повторная проверка","Решение комиссии"}[review.Stage-1];
+                if(review.Stage==1 && mine.Candidate)
+                    Receive("Комиссия КХЛ","Заявки до 1 марта","В разделе «Лицензирование» подайте заявку до 1 марта включительно. Нужны самостоятельность, состав, финансирование, арена и школа. Решение 15 апреля, предел 24 команды. "+mine.Reason,Day);
                 if(review.Stage<=2)
                 {
-                    var risks=review.Cases.Where(v=>!v.Candidate && v.Hard).ToArray();
+                    var risks=review.Cases.Where(v=>!v.Candidate && (v.Hard || v.Review72)).ToArray();
                     var fresh=risks.Where(v=>!review.Warned.Contains(v.Team)).ToArray();
                     if(fresh.Any())Log("Лицензирование · до 15 марта ждут план оздоровления от клубов: "+
                         string.Join(", ",fresh.Select(v=>Hockey.Clubs[v.Team]))+".");
@@ -79,13 +81,21 @@ namespace HockeyOffice
             s.Separate=Offices7.Where(t=>t==21 && !Shared63(t)).ToArray();
             var closed=Offices7.Where(t=>Building(t).Site63.Closed>0 && Available63(t,August(s.Year))<=0)
                 .ToDictionary(t=>t,t=>Building(t).Completion-August(s.Year));
+            if(World73)
+            {
+                s.ManagedLinks=true;
+                foreach(var link in old.Links.Where(x=>k.Contains(x.Parent) && v.Contains(Registry7.VSlot(x.Affiliate)) &&
+                    (x.Through>=s.Year || x.Dependent)))
+                    s.Links.Add(new Link7{Parent=link.Parent,Affiliate=link.Affiliate,Limit=link.Limit,
+                        Through=Math.Max(link.Through,s.Year),Dependent=link.Dependent});
+            }
             if(!closed.Any() && blocked==null && !outgoing.Any() && !incoming.Any() && old?.Custom!=true && !s.Alternative.Any())
             {
                 s.K=Registry7.Opening;s.V=Registry7.Lower;s.West=Fixture.West.ToArray();issue=null;
                 return s;
             }
             s.Custom=true;
-            foreach(var a in Farms7().Where(a=>a.Parent>=0 && k.Contains(a.Parent) && v.Contains(Registry7.VSlot(a.Id))))
+            if(!World73)foreach(var a in Farms7().Where(a=>a.Parent>=0 && k.Contains(a.Parent) && v.Contains(Registry7.VSlot(a.Id))))
                 s.Links.Add(new Link7{Parent=a.Parent,Affiliate=a.Id,Limit=a.Limit});
             // Only independent partners with their own roster can provide a new
             // loan destination. A previously controlled pro club is never a farm.
@@ -101,12 +111,11 @@ namespace HockeyOffice
 
         internal void Decide7(Review7 r,Func<int,int,bool> blocked=null)
         {
-            var exits=r.Cases.Where(v=>!v.Candidate && v.Hard && v.CanV && r.Warned.Contains(v.Team)).OrderBy(v=>v.Score).ToArray();
+            var exits=r.Cases.Where(v=>!v.Candidate && (v.Hard || v.Review72) && v.CanV && r.Warned.Contains(v.Team)).OrderBy(v=>v.Score).ToArray();
             var eligible=r.Cases.Where(v=>v.Candidate && v.Ready && v.Offered).OrderByDescending(v=>v.Score).ToArray();
             int slots=Math.Max(0,Khl7().Length-Calendar7.MinK);
             int[] down=exits.Take(slots+eligible.Length).Select(v=>v.Team).ToArray();
-            bool canExpand=Khl7().Length<Calendar7.MaxK && (Khl7().Length<Registry7.First ||
-                eligible.Any(v=>v.Team==Club) || Health.Risk("growth/"+BargainingSeed+"/"+r.Year)-15<8);
+            bool canExpand=Khl7().Length<Calendar7.MaxK && eligible.Length>0;
             int limit=down.Length+(canExpand && down.Length==0?1:0);
             int[] up=eligible.Take(limit).Select(v=>v.Team).ToArray();
             string issue;
@@ -118,7 +127,7 @@ namespace HockeyOffice
                 if(down.Contains(t))v.Decision="Отказ КХЛ · допуск в ВХЛ";
                 else if(up.Contains(t))v.Decision="Принят в КХЛ";
                 else if(v.Candidate && v.Offered && v.Ready)v.Decision="Резерв · нет места";
-                else if(!v.Candidate && v.Hard)
+                else if(!v.Candidate && (v.Hard || v.Review72))
                 {
                     v.Decision="Оздоровление под контролем";
                     v.Reason+=!r.Warned.Contains(t)?" · новое замечание, нужен срок исправления":v.CanV?" · нет допустимого формата перехода":" · нет допуска ВХЛ";
@@ -150,7 +159,7 @@ namespace HockeyOffice
             if(next!=null)
             {
                 if(!Calendar7.Validate(next,out issue))next=null;
-                else if(next.K.Except(Khl7()).Any(t=>!Offices7.Contains(t) && !CanOpen7(t)))
+                else if(next.K.Except(Khl7()).Any(t=>Offices7.Contains(t)?!IndependentReady73(t):!CanOpen7(t)))
                 {issue="Кандидат утратил собственный состав или самостоятельность.";next=null;}
             }
             if(next==null)
@@ -163,6 +172,13 @@ namespace HockeyOffice
             }
             if(r!=null){r.Plan=null;r.Summary=next.News;}
             return next;
+        }
+
+        bool IndependentReady73(int t)
+        {
+            var own=Players.Where(p=>p.Team==t && !p.Retired && !p.Relief).ToArray();
+            return !Farms7().Any(a=>a.Id==Registry7.VId(t) && a.Parent>=0) && own.Count(Keeper42)>=2 &&
+                own.Count(p=>!Keeper42(p))>=16 && own.Count(p=>p.Position=="Защитник")>=4 && Accounts[t].Unpaid73==0;
         }
 
         bool CanOpen7(int t)
@@ -183,6 +199,7 @@ namespace HockeyOffice
             var outgoing=old.Except(next.K).ToArray();
             next.Manager=Club;
             Leagues.Seasons.Add(next);
+            Notice73();
             cachedCalendarYear=0;cachedCalendar=null;tableCount41=-1;
             foreach(var link in prior.Where(x=>x.Parent>=0 && !Farms7().Any(a=>a.Id==x.Id && a.Parent==x.Parent)))
             {

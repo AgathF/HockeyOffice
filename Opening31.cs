@@ -20,9 +20,9 @@ namespace HockeyOffice
         internal const string ArchiveV2="8467C295C1F8EF327FD37BE32D8F2CB8C7B7E943A9C78A82BF229CCF3413451B";
         internal bool TrialV2 { get { return OpeningHash31==StrictV2 || OpeningHash31==ArchiveV2; } }
 
-        internal static Career NewOffice31(int club,int? seed=null)
+        internal static Career NewOffice31(int club,int? seed=null,bool solo73=false)
         {
-            var c=New(club,seed);
+            var c=New(club,seed,solo73 || club>=Registry7.First);
             var file=Environment.GetEnvironmentVariable("HOCKEY_OPENING31");
             if(!string.IsNullOrWhiteSpace(file)) c.SeedOpening31(File.ReadAllBytes(file));
             return c;

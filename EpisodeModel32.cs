@@ -93,7 +93,7 @@ namespace HockeyOffice
             game=match;
             Apply=apply;
             for(int i=0;i<2;i++) for(int j=0;j<4;j++) Totals[i,j]=new EpisodeTotals32();
-            var players=career.Players.ToDictionary(p=>p.Id,StringComparer.Ordinal);
+            var players=career.MatchPool73(game.Home).ToDictionary(p=>p.Id,StringComparer.Ordinal);
             foreach(var p in match.Squad)
             {
                 var player=players[p.Id];

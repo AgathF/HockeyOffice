@@ -22,6 +22,9 @@ namespace HockeyOffice
         [XmlAttribute] public bool Hard,CanV,Candidate,Ready,Offered,Conditional;
         [XmlAttribute] public double Score,Condition;
         public string Decision,Reason,Advice,VenueInfo;
+        [XmlAttribute] public double Index72=-1;
+        [XmlAttribute] public int Seasons72;
+        [XmlAttribute] public bool Warning72,Review72;
     }
 
     public sealed class Review7
@@ -71,6 +74,16 @@ namespace HockeyOffice
                 // Existing tenants can renew their fallback arena for the same price.
                 if(Alternative7(team) && team!=Club && Money(team)>60*Million) a.OfferedSeats=Seats7(team);
             }
+            if(World73 && senior)
+            {
+                a.WageArrears=Accounts[team].Unpaid73;
+                if(team>=Registry7.First)
+                {
+                    var r=Registry7.Region(team);
+                    a.School=r[8]=="1" || Level63(team,Plan63.School)>0?8:6;a.Youth=a.School>=8;
+                    if(Lower7(team))a.OfferedSeats=int.Parse(r[9]);
+                }
+            }
             Leagues.Files.Add(a);
             return a;
         }
@@ -105,6 +118,12 @@ namespace HockeyOffice
             var stadium=Arena.All[t];
             var b=senior?Accounts[t]:null;
             var site=senior?Infrastructure63(t):null;
+            if(World73 && senior)
+            {
+                f.WageArrears=b.Unpaid73;
+                f.Base=Math.Min(100,65+b.Medics*3+SchoolSpent41[t]/3+(int)(site.Training*15));
+                if(Level63(t,Plan63.School)>0){f.School=8;f.Youth=true;}
+            }
             bool rented=f.Rented || f.OfferedSeats>0;
             var v=new Verdict7{Team=t,Rank=rank,Candidate=lower,Offered=f.Wants,Base=f.Base,
                 MinSeats=SeatsRequired7(t,lower),Seats=f.Rented?Seats7(t):f.OfferedSeats>0?f.OfferedSeats:
@@ -175,6 +194,7 @@ namespace HockeyOffice
             if(lower && !v.Ready && !v.Hard && !conflict && v.Funds<v.Plan)issues.Add("нет полных финансовых гарантий");
             if(lower && strength<61 && !conflict)issues.Add("неконкурентоспособная основа");
             if(!lower && v.Conditional && issues.Count==0)issues.Add("часть бюджета зависит от продаж билетов");
+            AssessHistory72(v,issues,action);
             v.Decision=lower?(!f.Wants?"Заявка не подана":v.Ready?"Кандидат допущен":"Отказ кандидату"):
                 v.Hard?"Оздоровление":v.Conditional?"Условный допуск":"Лицензия подтверждена";
             v.Reason=issues.Count==0?"Условия выполнены":string.Join(" · ",issues);
@@ -195,8 +215,10 @@ namespace HockeyOffice
             var b=Accounts[Club];
             if(kind=="bid" && Lower7(Club))
             {
+                if(Date>new DateTime(SeasonYear+1,3,1))return "Приём заявок завершён 1 марта.";
+                if(!f.Wants && !f.Independent)return "Сначала урегулируйте зависимость и прекратите соглашение.";
                 f.Wants=!f.Wants;
-                return f.Wants?"Заявка на возвращение в КХЛ подана.":"Клуб отказался от повышения.";
+                return f.Wants?"Заявка на вступление в КХЛ подана.":"Клуб отказался от повышения.";
             }
             if(kind=="economy" && !f.Economy)
             {
@@ -217,6 +239,11 @@ namespace HockeyOffice
                 Post(Club,new ClubEntry{Day=Day,Rent=45*Million,Description="Запасная арена · "+SeasonName(SeasonYear+1)});
                 f.Rented=true;
                 return "Запасная арена на "+Seats7(Club)+" мест закреплена на следующий сезон.";
+            }
+            if(kind=="pay" && World73 && b.Unpaid73>0)
+            {
+                PayDue73(Club,false);
+                return PayInfo73(Club);
             }
             if(kind=="pay" && (f.Overdue>0 || f.WageArrears>0))
             {

@@ -5,8 +5,8 @@ namespace HockeyOffice {
  public partial class Career {
     public int[] WagePlans41 = new int[22];
     int AiLimit41(int team){
-        if(Managed(team) && !Assisted(team) || WagePlans41[team]<=0)return SalaryCap;
-        return Math.Min(SalaryCap,WagePlans41[team]);
+        if(Managed(team) && !Assisted(team) || WagePlans41[team]<=0)return Cap73(team);
+        return Math.Min(Cap73(team),WagePlans41[team]);
     }
     void WagePlan41(int team){
         // Use the last 10 completed months. Neutralise debt drawdowns,
@@ -27,7 +27,7 @@ namespace HockeyOffice {
         // Room to register up to six reserve players during injury spells.
         double stress=Math.Max(0,-Forecast41(team).Low/1000000.0);
         target-=Math.Min(120,stress*.45);
-        WagePlans41[team]=(int)Math.Round(Measurements.Bound(target,Floor7(team)+12,SalaryCap-22));
+        WagePlans41[team]=(int)Math.Round(Measurements.Bound(target,Floor7(team)+12,Cap73(team)-22));
         if(team==Club&&DelegateDepth)
             Receive("Финансовая служба","Ориентир летних продлений", "На основе поступлений и расходов за сезон штаб планирует ведомость до "+WagePlans41[team]+" млн ₽. Вы можете самостоятельно предлагать условия в пределах потолка лиги.",Day);
     }
@@ -58,7 +58,7 @@ namespace HockeyOffice {
                 var pick=group.Concat(pool).Where(p=>p.Overall>=threshold && PreferCall33(p,fit,SeasonYear,out _))
                     .OrderByDescending(p=>Candidate33(p)+.055*CoachDevelopment(team,p)+.2*Observe41(p,team).ExpectedGain)
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
-                if(pick==null||Payroll(team)+3>SalaryCap)continue;
+                if(pick==null||Payroll(team)+3>Cap73(team))continue;
                 if(Youth41.Contains(pick)){
                     if(!GraduateVhl41(pick,team))continue;
                     Youth41.Remove(pick);

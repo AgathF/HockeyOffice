@@ -1,0 +1,119 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    internal static class Look73
+    {
+        internal static readonly Color Ink=Color.FromArgb(21,46,71),Blue=Color.FromArgb(23,87,148),
+            Mint=Color.FromArgb(0,116,94),Pale=Color.FromArgb(237,244,249),Light=Color.FromArgb(194,219,238);
+        internal static Button Button(string title,bool primary=false)
+        {
+            var b=new Button{Text=title,FlatStyle=FlatStyle.Flat,AutoSize=true,Height=37,Padding=new Padding(8,3,8,3),
+                BackColor=primary?Blue:Pale,ForeColor=primary?Color.White:Ink,Margin=new Padding(3),Cursor=Cursors.Hand};
+            b.FlatAppearance.BorderSize=0;return b;
+        }
+        internal static Label Title(string caption,float size=11,bool strong=false)
+        {
+            return new Label{Text=caption,AutoEllipsis=true,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,
+                Font=new Font("Segoe UI",size,strong?FontStyle.Bold:FontStyle.Regular),ForeColor=Ink,Padding=new Padding(6,1,3,0)};
+        }
+        internal static TableLayoutPanel Layout(int[] heights)
+        {
+            var a=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=heights.Length,Padding=new Padding(12)};
+            a.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+            foreach(int h in heights)a.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
+            return a;
+        }
+        internal static DataGridView Table(string[] titles,int[] widths)
+        {
+            var grid=new DataGridView{Dock=DockStyle.Fill,ReadOnly=true,RowHeadersVisible=false,AllowUserToAddRows=false,
+                AllowUserToDeleteRows=false,AllowUserToResizeRows=false,AutoGenerateColumns=false,MultiSelect=false,BackgroundColor=Color.White,
+                BorderStyle=BorderStyle.None,CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal,GridColor=Pale,
+                EnableHeadersVisualStyles=false,ColumnHeadersHeight=37,SelectionMode=DataGridViewSelectionMode.FullRowSelect,
+                ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.DisableResizing};
+            grid.RowTemplate.Height=34;
+            grid.ColumnHeadersDefaultCellStyle.BackColor=Ink;grid.ColumnHeadersDefaultCellStyle.ForeColor=Color.White;
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor=Ink;
+            grid.DefaultCellStyle.ForeColor=Ink;grid.DefaultCellStyle.Padding=new Padding(5,0,1,0);
+            grid.DefaultCellStyle.SelectionBackColor=Color.FromArgb(197,236,227);grid.DefaultCellStyle.SelectionForeColor=Ink;
+            grid.AlternatingRowsDefaultCellStyle.BackColor=Color.FromArgb(246,249,252);
+            for(int i=0;i<titles.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=titles[i],Width=widths[i],
+                MinimumWidth=widths[i],AutoSizeMode=i==titles.Length-1?DataGridViewAutoSizeColumnMode.Fill:DataGridViewAutoSizeColumnMode.None,
+                SortMode=DataGridViewColumnSortMode.Automatic});
+            return grid;
+        }
+    }
+
+    internal sealed class ChooseLeague73:Form
+    {
+        internal int Team=-1;
+        internal bool Dynamic=>dynamicLeague.Checked;
+        readonly CheckBox dynamicLeague=new CheckBox{Text="Динамический состав лиг",AutoSize=true,Margin=new Padding(13,11,20,4)};
+        readonly Button top=Look73.Button("КХЛ    22"),lower=Look73.Button("ВХЛ    30");
+        readonly Label detail=Look73.Title("",11),count=Look73.Title("",10);
+        readonly DataGridView table=Look73.Table(new[]{"Клуб","Город","Мест","Состав","Бюджет¹","Статус","Сложность"},
+            new[]{162,178,78,87,103,170,134});
+        readonly string[][] seed=LeagueData.ReadRows("VhlReserve.csv").ToArray();
+        internal ChooseLeague73(int initial=0,bool dynamic=false)
+        {
+            Text="HockeyOffice   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+            ClientSize=new Size(1040,686);MinimumSize=new Size(770,540);BackColor=Color.White;
+            var panel=Look73.Layout(new[]{54,53,0,95,34,52});
+            var title=Look73.Title("Выберите лигу и клуб     /     1 августа 2026",17,true);
+            var leagues=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};
+            count.Width=480;count.Dock=DockStyle.None;count.Height=38;
+            leagues.Controls.AddRange(new Control[]{top,lower,count});
+            var bottom=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft};
+            var start=Look73.Button("Начать карьеру   →",true);var back=Look73.Button("Отмена");
+            bottom.Controls.AddRange(new Control[]{start,back,dynamicLeague});
+            detail.BackColor=Look73.Pale;detail.Padding=new Padding(14,3,8,3);
+            var note=Look73.Title("¹ Поддержка за сезон в млн ₽. Состав и финансы — стартовые оценки. ВХЛ использует модельные арены и связи.",9);
+            panel.Controls.Add(title,0,0);panel.Controls.Add(leagues,0,1);panel.Controls.Add(table,0,2);
+            panel.Controls.Add(detail,0,3);panel.Controls.Add(note,0,4);panel.Controls.Add(bottom,0,5);Controls.Add(panel);
+            dynamicLeague.Checked=dynamic;dynamicLeague.CheckedChanged+=(o,x)=>Describe();start.Click+=(o,x)=>{if(Team>=0)DialogResult=DialogResult.OK;};
+            back.DialogResult=DialogResult.Cancel;AcceptButton=start;CancelButton=back;
+            top.Click+=(o,x)=>Populate(0);lower.Click+=(o,x)=>Populate(Registry7.Slot(105));
+            table.SelectionChanged+=(o,x)=>Describe();
+            table.CellDoubleClick+=(o,x)=>{if(x.RowIndex>=0)start.PerformClick();};
+            Populate(initial);
+        }
+        string Link(int t)
+        {
+            if(t<Registry7.First)return string.Join(", ",Affiliate.All.Where(a=>a.Parent==t).Select(a=>a.Name).DefaultIfEmpty("нет партнёра"));
+            int k=Affiliate.All.Single(x=>x.Id==Registry7.VId(t)).Parent;return k<0?"без головного клуба":Hockey.Clubs[k];
+        }
+        void Describe()
+        {
+            if(!(table.CurrentRow?.Tag is int t))return;
+            Team=t;var a=Arena.All[t];var p=ClubProfile.All[t];
+            detail.Text=Hockey.Clubs[t]+"    ·    "+a.Name+"    /    "+a.Seats.ToString("N0")+" мест    /    "+Link(t)+
+                "\r\nЦель правления — место не ниже "+p.Target+". "+(t>=Registry7.First && Link(t)!="без головного клуба"?
+                "Продавать можно только своих игроков. Для заявки в КХЛ потребуется самостоятельность.":
+                t>=Registry7.First?(Dynamic?"Заявку в КХЛ можно подать по 1 марта в разделе «Лицензирование».":"Для вступления в КХЛ включите динамический состав лиг."):"Клуб управляет контрактами и командированием в ВХЛ.");
+        }
+        void Populate(int focus)
+        {
+            bool v=focus>=Registry7.First;
+            top.BackColor=v?Look73.Pale:Look73.Blue;top.ForeColor=v?Look73.Ink:Color.White;
+            lower.BackColor=!v?Look73.Pale:Look73.Blue;lower.ForeColor=!v?Look73.Ink:Color.White;
+            count.Text=v?"Всероссийская хоккейная лига   /   Кубок Петрова":"Континентальная хоккейная лига   /   Кубок Гагарина";
+            table.Rows.Clear();int select=0;
+            var khl=v?null:Career.New(0,72341);
+            foreach(int t in (v?Registry7.Lower:Registry7.Opening).OrderBy(i=>Hockey.Clubs[i]))
+            {
+                var a=Arena.All[t];var p=ClubProfile.All[t];int budget=p.Owner+p.Public;
+                var farm=Affiliate.All.SingleOrDefault(x=>x.Id==Registry7.VId(t));
+                var rank=(v?seed.Where(x=>int.Parse(x[4])==Registry7.Keys[t]).Select(x=>Career.FromVhl(x).Overall):
+                    khl.Players.Where(x=>x.Team==t).Select(x=>x.Overall)).OrderByDescending(x=>x).Take(20).DefaultIfEmpty().Average();
+                string status=!v || farm.Parent<0?"Самостоятельный":farm.Limit==40?"Фарм-клуб":"Партнёр";
+                string risk=budget<(v?410:910)?"Высокая":budget>(v?680:1320)?"Низкая":"Средняя";
+                int i=table.Rows.Add(Hockey.Clubs[t],a.City,a.Seats.ToString("N0"),rank.ToString("0.0"),budget,status,risk);
+                table.Rows[i].Tag=t;if(t==focus)select=i;
+            }
+            table.CurrentCell=table[0,select];Describe();
+        }
+    }
+}

@@ -144,6 +144,7 @@ namespace HockeyOffice
             var results = VhlGames.Where(g => g.Year == year).ToArray();
             foreach (var g in results) yield return g;
             if (year != SeasonYear || year == LegacyVhlYear41) yield break;
+            var next=NextCup73(Club);if(next!=null)yield return next;
             if(FieldFor7(year)?.Custom==true)
             {
                 foreach(var g in LowerCalendar7(year))if(g.Day>=Day && g.Day>LastVhlDay41)yield return g;
@@ -172,24 +173,47 @@ namespace HockeyOffice
         private static readonly int[] VhlRounds41 = { 233, 252, 271, 290 };
         private void VhlCup41(int day)
         {
+            foreach(var game in CupPairs73(day))
+                FarmGame(game.Home,game.Away,game.Stage);
+        }
+        // Preview only a known pairing, never assume a win in the preceding round.
+        internal VhlGame NextCup73(int team)
+        {
+            if(!World73 || !Lower7(team))return null;
+            int id=Registry7.VId(team);
+            int leap=FieldFor7()?.Custom!=true && DateTime.IsLeapYear(SeasonYear+1)?1:0;
+            int start=August(SeasonYear)+leap;
+            if(Day-start<215 || Day-start>302)return null;
+            foreach(int first in VhlRounds41)
+            for(int j=0;j<=12;j+=2)
+            {
+                int day=first+j;
+                if(start+day<Day || start+day==Day && LastVhlDay41>=Day)continue;
+                var match=CupPairs73(day).FirstOrDefault(g=>g.Home==id || g.Away==id);
+                if(match!=null){match.Day=start+day;return match;}
+            }
+            return null;
+        }
+        private IEnumerable<VhlGame> CupPairs73(int day)
+        {
             // Official competition window 22 March to 30 May. Intermediate dates simulated.
             int stage = Array.FindLastIndex(VhlRounds41, d => d <= day) + 1;
-            if (stage == 0 || VhlStartDay > August(SeasonYear) + 32) return;
+            if (stage == 0 || VhlStartDay > August(SeasonYear) + 32) yield break;
             int offset = day - VhlRounds41[stage-1];
-            if (offset > 12 || offset % 2 != 0) return;
+            if (offset > 12 || offset % 2 != 0) yield break;
             VhlGame[] past = VhlGames.Where(m => m.Year == SeasonYear).ToArray();
-            if (past.Count(g => g.Stage == 0) != (FieldFor7()?.Custom==true?FieldFor7().Lower.Count:VhlSource41.Dates.Length)) return;
+            if (past.Count(g => g.Stage == 0) != (FieldFor7()?.Custom==true?FieldFor7().Lower.Count:VhlSource41.Dates.Length)) yield break;
             var wins = past.ToLookup(m => m.Stage, m => m.Winner);
             var seeds = VhlTable(SeasonYear).Take(16).Select(r => r.Id)
                 .Where(t => stage == 1 || wins[stage-1].Count(w => w == t) == 4).ToArray();
-            if (seeds.Length != (32 >> stage)) return;
+            if (seeds.Length != (32 >> stage)) yield break;
             for (int i = 0; i < seeds.Length / 2; i++)
             {
                 int a = seeds[i], b = seeds[seeds.Length-i-1];
                 if (wins[stage].Count(w => w == a) == 4 || wins[stage].Count(w => w == b) == 4) continue;
                 bool away = offset == 4 || offset == 6 || offset == 10;
                 if(Reserved7(Registry7.VSlot(away?b:a)))away=!away;
-                FarmGame(away ? b : a, away ? a : b, stage);
+                yield return new VhlGame{Year=SeasonYear,Stage=stage,Home=away?b:a,Away=away?a:b,Day=Day};
             }
         }
 

@@ -39,6 +39,7 @@ namespace HockeyOffice
         internal void MarketDay62()
         {
             if(Room!=null) return;
+            Round73();
             foreach(int t in Offices7.Where(x=>!Managed(x)))
             {
                 var a=Office62(t);
