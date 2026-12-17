@@ -83,9 +83,11 @@ namespace HockeyOffice
         internal readonly TextBox[] Names=new TextBox[4], Pins=new TextBox[4];
         readonly FlowLayoutPanel[] entries=new FlowLayoutPanel[4];
 
-        internal CoopLobby()
+        internal CoopLobby():this(LanRoutes.Windows){}
+        internal CoopLobby(LanRoutes network)
         {
-            ClubUi.Style(this,"Совместная карьера",845,535);
+            routes=network;
+            ClubUi.Style(this,"Совместная карьера",900,602);
             MinimumSize=new Size(650,460);
             var head=ClubUi.Banner("Совместная карьера    /    2–4 менеджера");
             status.Dock=DockStyle.Bottom;status.AutoSize=false;status.Height=58;status.Padding=new Padding(10,8,6,2);
@@ -112,7 +114,7 @@ namespace HockeyOffice
             load.Controls.Add(saves);
             load.Controls.Add(ClubUi.Row(ClubUi.Button("Открыть партию",()=>Guard(Resume),true),
                 ClubUi.Button("Обновить список",RefreshFiles),ClubUi.Button("Открыть резервную копию",()=>Guard(OpenBackup))));
-            load.Controls.Add(ClubUi.Label("Выберите сохранение на этом ПК. Гости по IP возвращаются на вкладке «Игра через интернет».").DockTop());
+            load.Controls.Add(ClubUi.Label("Хост загружает сохранение. Гости возвращаются через «Войти в LAN» или «Прямой IP».").DockTop());
             InternetTab();
             Tabs.SelectedIndexChanged+=(a,b)=>{status.Text="";RefreshFiles();};
             Shown+=(a,b)=>RefreshFiles();

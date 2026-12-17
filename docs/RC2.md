@@ -36,6 +36,8 @@
 - [G6.3, инфраструктура и стратегический ИИ](https://github.com/AgathF/HockeyOffice/commit/9c3c713662c15dc02ece3f0d1266d1131f8fd451) и [G7.1, динамические лиги](https://github.com/AgathF/HockeyOffice/commit/eecc6f1b1ebed25cc3f2a50b484b7127853c95e5) объединены в [66b6350](https://github.com/AgathF/HockeyOffice/commit/66b6350f2ddedbe86c6762210aaf812e2abee7f9) с обеими историями.
 - G7.2 реализован по [плану 6691ccd](https://github.com/AgathF/HockeyOffice/commit/6691ccdb913db7395060350d6257b22e62888144). G7.3 добавляет одиночный старт, постоянные офисы ВХЛ, рынок, соглашения и матчи. Сохранены единый оклад, специализация штаба, роли, наставничество, развитие, коммерция и скаутинг.
 
+- [Код G2.1.1](https://github.com/AgathF/HockeyOffice/commit/23fcbb6de3e0e46ac802a6e232d533983a19d14d) и [поставка с инструкциями](https://github.com/AgathF/HockeyOffice/commit/1d2202e4c452c3ea492909960c61768d71f9b8a1) добавлены отдельным слиянием поверх [игровой RC2](https://github.com/AgathF/HockeyOffice/commit/f93e8c72b9370bc2c82b22e491394186f288abd8). Из распакованной сборки для сетевого лобби используйте Start-G211.cmd. [Памятки](../G211.txt) · [Hamachi](G211/Hamachi.md) · [Radmin VPN](G211/Radmin.md).
+
 ## Короткие проверки
 
 Сборка под Windows и .NET Framework 4.8 через Roslyn. Для отдельной проверки выполните `./build.ps1 -Study HockeyOffice.CheckRC2`, затем запустите `./artifacts/tests/Study.exe` с одним из аргументов ниже. Проверки используют временные карьеры в artifacts/rc2-tests. Тестовые истории не входят в новую игру.

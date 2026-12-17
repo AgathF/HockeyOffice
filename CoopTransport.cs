@@ -6,7 +6,6 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using System.Linq;
 using System.Net;
-using System.Net.NetworkInformation;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -73,16 +72,14 @@ namespace HockeyOffice
         }
         internal static bool Local(IPAddress ip)
         {
-            if(ip.AddressFamily!=AddressFamily.InterNetwork)return false;
+            if(ip==null || ip.AddressFamily!=AddressFamily.InterNetwork)return false;
             var b=ip.GetAddressBytes();
             return IPAddress.IsLoopback(ip) || b[0]==10 || (b[0]==192 && b[1]==168) ||
                 (b[0]==172 && b[1]>=16 && b[1]<=31) || (b[0]==169 && b[1]==254);
         }
         internal static IPAddress[] Addresses()
         {
-            return NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up)
-                .SelectMany(n=>n.GetIPProperties().UnicastAddresses.Select(a=>a.Address))
-                .Where(a=>Local(a) && !IPAddress.IsLoopback(a)).Distinct().Concat(new[]{IPAddress.Loopback}).ToArray();
+            return LanRoutes.Windows.List().Where(a=>a.Ip!=null).Select(a=>a.Ip).Distinct().ToArray();
         }
         internal static string Pin(X509Certificate certificate)
         {
@@ -106,11 +103,16 @@ namespace HockeyOffice
         internal readonly string[] Invites;
         internal readonly IPEndPoint Endpoint;
 
-        internal LanHost(Session session,IPAddress address,int port,bool direct=false)
+        readonly LanAdapter binding;
+        internal LanHost(Session session,IPAddress address,int port,bool direct=false,LanAdapter selected=null)
         {
             if(direct!=session.Direct)throw new InvalidOperationException("Режим подключения не соответствует партии.");
             if(direct && address!=null) IpErrors.Address(address.ToString(),port==0?1:port);
-            if(!direct && address!=null && !Frames.Local(address))throw new ArgumentException("Выберите локальный IPv4-адрес.");
+            if(!direct)
+            {
+                binding=selected==null?LanRoutes.Windows.Host(address):LanRoutes.Windows.Check(selected);
+                if(!Equals(binding.Ip,address))throw new LanFault("changed");
+            }
             this.session=session;
             cert=session.ServerIdentity();
             if(address!=null) listener=new TcpListener(address,port);
@@ -130,7 +132,7 @@ namespace HockeyOffice
                     location="pc:"+session.Model.Room.Id;
                     awaiting=NewPipe();
                 }
-                Invites=direct ? new string[0] : session.Codes().Select(code=>"HO2|"+location+"|"+Frames.Pin(cert)+"|"+code).ToArray();
+                Invites=direct ? new string[0] : session.Codes().Select(code=>LanInvite.Encode(location,Frames.Pin(cert),code)).ToArray();
                 var thread=new Thread(Listen) { IsBackground=true,Name="HockeyOffice LAN" };
                 thread.Start();
                 IpAudit.Record(IpEvent.Open,true,listener==null);
@@ -168,8 +170,9 @@ namespace HockeyOffice
                 PipeOptions.Asynchronous,65536,65536);
         }
 
-        Stream AcceptStream()
+        Stream AcceptStream(out IPAddress source)
         {
+            source=null;
             if(listener==null)
             {
                 var ready=awaiting;
@@ -182,12 +185,22 @@ namespace HockeyOffice
                 return ready;
             }
             var client=listener.AcceptTcpClient();
-            var source=((IPEndPoint)client.Client.RemoteEndPoint).Address;
-            if(session.Direct ? !limits.Accept(source.ToString()) : !Frames.Local(source))
-            { client.Close(); return null; }
-            client.NoDelay=true;
-            client.ReceiveTimeout=client.SendTimeout=10000;
-            return client.GetStream();
+            try
+            {
+                source=((IPEndPoint)client.Client.RemoteEndPoint).Address;
+                if(!session.Direct)
+                {
+                    var local=(IPEndPoint)client.Client.LocalEndPoint;
+                    if(!Endpoint.Equals(local))throw new LanFault("changed");
+                    LanRoutes.Windows.To(source,binding,local.Address);
+                }
+                if((session.Direct || binding.Virtual) && !limits.Accept(source.ToString()))
+                {client.Close();return null;}
+                client.NoDelay=true;
+                client.ReceiveTimeout=client.SendTimeout=10000;
+                return client.GetStream();
+            }
+            catch {client.Close();throw;}
         }
 
         void Listen()
@@ -196,14 +209,15 @@ namespace HockeyOffice
             {
                 try
                 {
-                    var client=AcceptStream();
+                    IPAddress source;
+                    var client=AcceptStream(out source);
                     if(client==null) continue;
                     lock(sockets)
                     {
                         if(stopped || active.Count>=10) { client.Close(); continue; }
                         active.Add(client);
                     }
-                    Task.Run(()=>Serve(client));
+                    Task.Run(()=>Serve(client,source));
                 }
                 catch(SocketException) { if(!stopped)Thread.Sleep(120); }
                 catch(ObjectDisposedException) { return; }
@@ -211,7 +225,12 @@ namespace HockeyOffice
             }
         }
 
-        void Serve(Stream client)
+        void CheckRoute(IPAddress source)
+        {
+            if(source!=null && !session.Direct && !binding.LocalPC)
+                LanRoutes.Windows.To(source,binding,Endpoint.Address);
+        }
+        void Serve(Stream client,IPAddress source)
         {
             Authority auth=null;
             try
@@ -236,6 +255,7 @@ namespace HockeyOffice
                             Frames.Send(ssl,Wire.LanHello,96);
                             code=Frames.Receive(ssl,96);
                         }
+                        CheckRoute(source);
                         lock(sockets)
                         {
                             if(stopped)return;
@@ -257,7 +277,8 @@ namespace HockeyOffice
                     while(!stopped)
                     {
                         string request=Frames.Receive(ssl,8192);
-                        if(session.Direct && !limits.Request(auth.Slot))
+                        CheckRoute(source);
+                        if((session.Direct || binding.Virtual) && !limits.Request(auth.Slot))
                         {
                             IpAudit.Record(IpEvent.Busy,true,listener==null,auth.Slot);
                             Frames.Send(ssl,json.Serialize(new Response {Result=Answer.No(IpErrors.Refused("busy").Message)}),Wire.Limit);
@@ -315,24 +336,21 @@ namespace HockeyOffice
         readonly IPAddress address;
         readonly int port;
         readonly string pin, token, pipeName;
+        readonly LanAdapter selected;
+        internal LanAdapter Binding {get {return selected;}}
         TcpClient client;
         NamedPipeClientStream pipe;
         SslStream stream;
         bool disposed;
         readonly object serial=new object();
         internal string LastJson { get; private set; }
-        internal LanPeer(string invitation)
+        internal LanPeer(string invitation):this(new LanInvite(invitation)){}
+        internal LanPeer(LanInvite invitation,LanAdapter confirmed=null)
         {
-            var fields=invitation.Trim().Split('|');
-            var endpoint=fields.Length==4 ? fields[1].Split(':') : new string[0];
-            Guid room;
-            bool pc=endpoint.Length==2 && endpoint[0]=="pc" && Guid.TryParseExact(endpoint[1],"N",out room);
-            if(endpoint.Length!=2 || fields[0]!="HO2" || fields[2].Length!=43 || fields[3].Length!=32 ||
-               (!pc && (!IPAddress.TryParse(endpoint[0],out address) || !Frames.Local(address) ||
-                !int.TryParse(endpoint[1],out port) || port<1 || port>65535)))
-                throw new ArgumentException("Нужно полное приглашение HO2 от хоста в вашей сети.");
-            if(pc)pipeName="HockeyOffice-G2-"+endpoint[1];
-            pin=fields[2];token=fields[3];
+            selected=confirmed??invitation.Resolve(LanRoutes.Windows);
+            address=invitation.Address;port=invitation.Port;
+            if(invitation.PipeRoom!=null)pipeName="HockeyOffice-G2-"+invitation.PipeRoom;
+            pin=invitation.Pin;token=invitation.Token;
         }
         IpTicket ticket;
         internal bool IsInternet { get {return ticket!=null;} }
@@ -388,16 +406,32 @@ namespace HockeyOffice
             }
             throw new IOException("Хост на этом ПК не запущен.");
         }
-        void Connect()
+        void VerifyPath()
+        {
+            if(ticket==null && address!=null)
+                LanRoutes.Windows.To(address,selected,client==null?null:((IPEndPoint)client.Client.LocalEndPoint).Address);
+        }
+
+        // Explicit diagnostic only. The caller never sends the seat token or
+        // any query, so this cannot occupy a slot or kick an active manager.
+        internal void Probe()
+        {
+            if(IsInternet || pipeName!=null)throw new InvalidOperationException();
+            try {Connect(true);} finally {Disconnect();}
+        }
+        void Connect(bool probe=false)
         {
             Stream channel;
             if(pipeName==null)
             {
-                client=new TcpClient(AddressFamily.InterNetwork) { NoDelay=true, ReceiveTimeout=20000, SendTimeout=8000 };
+                VerifyPath();
+                client=new TcpClient(AddressFamily.InterNetwork) { NoDelay=true, ReceiveTimeout=probe?5000:20000, SendTimeout=8000 };
+                if(ticket==null)client.Client.Bind(new IPEndPoint(selected.Ip,0));
                 var connect=client.ConnectAsync(address,port);
                 using(var wait=((IAsyncResult)connect).AsyncWaitHandle)
                     if(!wait.WaitOne(5000))throw new TimeoutException("Хост не отвечает.");
                 connect.GetAwaiter().GetResult();
+                VerifyPath();
                 channel=client.GetStream();
             }
             else
@@ -414,8 +448,11 @@ namespace HockeyOffice
             if(ticket!=null){AuthenticateIp();return;}
             Frames.Send(stream,Wire.LanHello,96);
             if(Frames.Receive(stream,96)!=Wire.LanHello)throw IpErrors.Refused("version");
+            if(probe)return;
+            VerifyPath();
             Frames.Send(stream,token,96);
-            if(Frames.Receive(stream,96)!="HO2")throw new UnauthorizedAccessException("Приглашение не подходит.");
+            var answer=Frames.Receive(stream,96);
+            if(answer!="HO2")throw new LanRefusal(answer=="full"?"full":"denied");
         }
         internal Response Call(Query q)
         {
@@ -425,6 +462,7 @@ namespace HockeyOffice
                 try
                 {
                     if(stream==null)Connect();
+                    else VerifyPath();
                     var json=Wire.Json();
                     Frames.Send(stream,json.Serialize(q),8192);
                     LastJson=Frames.Receive(stream,Wire.Limit);

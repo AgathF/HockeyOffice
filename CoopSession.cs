@@ -169,15 +169,17 @@ namespace HockeyOffice
                 if (index<0) return null;
                 var m=Data.Members.Find(x=>x.Slot==index+1);
                 if (m!=null && Wire.Hash(token)!=m.Credential) return null;
-                return new Authority(Data.Id,index+1);
+                var auth=new Authority(Data.Id,index+1);
+                online[auth.Slot]=auth;
+                return auth;
             }
         }
         internal void Left(Authority a)
         {
             lock(gate)
             {
-                if(a==null || (Direct && !Current(a)))return;
-                if(Direct) online.Remove(a.Slot);
+                if(a==null || (Lan && !Current(a)))return;
+                if(Lan)online.Remove(a.Slot);
                 seen.Remove(a.Slot);
             }
         }
@@ -205,15 +207,16 @@ namespace HockeyOffice
             {
                 if(lease==null || fault || Closed) throw new IOException("Партия остановлена.");
                 if(q==null || q.Protocol!=Wire.Protocol) return Fail("Нужна такая же версия протокола.");
-                if(a==null || a.Room!=Data.Id || (Direct && !Current(a))) return Fail("Нет доступа к партии.");
+                if(a==null || a.Room!=Data.Id || (Lan && !Current(a))) return Fail("Нет доступа к партии.");
                 var m=Data.Members.Find(x=>x.Slot==a.Slot);
-                if(Direct && m!=null && q.Kind=="join")return Fail("Место уже закреплено за клубом.");
+                if(Lan && m!=null && q.Kind=="join")return Fail("Место уже закреплено за клубом. Вернитесь по своему приглашению.");
                 try
                 {
                     if (m==null)
                     {
                         if (q.Kind!="join") return new Response { Lobby=Projection.Seats(Data), Result=Answer.Yes("Выберите клуб.") };
-                        if (!Lan || a.Slot<=0 || a.Slot>=Capacity) return Fail("Нет свободного места.");
+                        if (!Lan || a.Slot<=0 || a.Slot>=Capacity || Data.Members.Count>=Capacity)
+                            return Fail(new LanFault("full").Message);
                         try { Register(a.Slot,new Registration { Name=q.Name,Club=q.Club },Direct ? Data.Direct[a.Slot-1].ReturnHash : Data.Invitations[a.Slot-1]); }
                         catch(ArgumentException e) { return new Response { Result=Answer.No(e.Message),Lobby=Projection.Seats(Data) }; }
                         Persist();

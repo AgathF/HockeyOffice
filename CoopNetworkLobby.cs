@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Drawing;
-using System.Net;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static HockeyOffice.ClubUi;
@@ -11,44 +10,89 @@ namespace HockeyOffice
 {
     internal sealed partial class CoopLobby
     {
-        readonly TextBox hostName=Field(),hostPin=Field(124,40,true),invite=Field(570,256,true);
+        readonly TextBox hostName=Field(),hostPin=Field(124,40,true),invite=Field(555,256,true);
         readonly ComboBox hostClub=Choice(Hockey.OpeningClubs,176),capacity=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},158);
-        readonly NumericUpDown port=Number(1024,65535,41531);
-        ComboBox addresses;
-        IPAddress[] options;
+        readonly Label destination=Label("",11,true),localPath=CoopLobby.Note("");
+        readonly LanRoutes routes;
+        LanPicker picker;
+        LanAdapter preview;
+        LanInvite target;
+        LanFault lastError;
         Button connect;
 
         partial void NetworkTabs()
         {
-            options=Frames.Addresses();
-            addresses=Choice(options.Select(x=>IPAddress.IsLoopback(x)?"127.0.0.1 · TCP на этом ПК":"LAN · "+x)
-                .Concat(new[]{"На этом ПК · каналы Windows"}),265);
-            if(options.Length==1)addresses.SelectedIndex=options.Length;
-            addresses.SelectedIndexChanged+=(a,b)=>port.Enabled=addresses.SelectedIndex!=options.Length;
-            port.Enabled=addresses.SelectedIndex!=options.Length;
+            picker=new LanPicker(routes,routes==LanRoutes.Windows?LanPreference.Last():null);
             var create=Page("Создать LAN");
-            create.Controls.Add(Row(Button("Открыть партию",()=>Guard(CreateHost),true)));
-            create.Controls.Add(Row(Label("Имя"),hostName,hostClub,Label("Код хоста"),hostPin));
-            create.Controls.Add(Label("Код от 4 знаков нужен хосту для продолжения. Друзьям вы выдадите отдельные приглашения.").DockTop());
-            create.Controls.Add(Row(Label("Подключение"),addresses,Label("Порт"),port));
-            create.Controls.Add(Row(Label("Всего вместе с хостом"),capacity));
-            create.Controls.Add(Label("Для двух ПК выберите IPv4 общей локальной сети.",12,true).DockTop());
+            var start=Button("Открыть партию",()=>Guard(CreateHost),true);
+            start.Enabled=picker.Selected!=null;
+            picker.Items.SelectedIndexChanged+=(a,b)=>start.Enabled=picker.Selected!=null;
+            create.Controls.Add(Row(start,Button("Диагностика подключения",()=>{
+                using(var f=new LanDiagnosticWindow(routes,picker.Selected,(int)picker.Port.Value,false))f.ShowDialog(this);
+            })));
+            create.Controls.Add(Row(picker.Help));
+            create.Controls.Add(Row(picker.Items,picker.Refresh));
+            create.Controls.Add(Row(Label("2   Выберите сеть",12,true),Label("Порт TCP"),picker.Port));
+            create.Controls.Add(Row(Label("Код хоста"),hostPin,Note("От 4 знаков. Нужен для загрузки партии. Гостям его не сообщайте.",510)));
+            create.Controls.Add(Row(Label("Имя"),hostName,Label("Клуб"),hostClub,Label("Всего"),capacity));
+            create.Controls.Add(Row(Label("1   Настройте партию",12,true),Note("В число участников входит хост.")));
             hostName.Text="Хост";
+
             var join=Page("Войти в LAN");
+            invite.Name="HO2";
+            invite.TextChanged+=(a,b)=>Preview();
             connect=Button("Подключиться",Join,true);
-            join.Controls.Add(Row(connect));
-            join.Controls.Add(Row(invite));
-            join.Controls.Add(Label("Вставьте личное приглашение HO2. Для возврата в свой клуб используйте тот же код.").DockTop());
-            join.Controls.Add(Label("Приглашение от хоста",12,true).DockTop());
+            join.Controls.Add(Row(Note("При повторном входе используйте HO2 своего места. Если хост сменил адрес или порт, попросите его заново скопировать приглашение.")));
+            join.Controls.Add(Row(connect,Button("Диагностика подключения",GuestDiagnostics),Button("Обновить адаптеры",Preview)));
+            join.Controls.Add(Row(localPath));
+            join.Controls.Add(Row(destination));
+            join.Controls.Add(Row(invite,Button("Вставить",()=>{
+                try {invite.Text=Clipboard.GetText().Trim();}
+                catch(System.Runtime.InteropServices.ExternalException){status.Text="Буфер обмена занят. Вставьте HO2 с помощью Ctrl+V.";}
+            })));
+            join.Controls.Add(Row(Note("Адрес и порт уже внутри. Для Hamachi или Radmin VPN оба ПК должны быть в одной виртуальной сети.")));
+            join.Controls.Add(Row(Label("Вставьте личное приглашение HO2",12,true)));
+            Preview();
         }
-        IPAddress SelectedAddress { get { return addresses.SelectedIndex==options.Length ? null : options[addresses.SelectedIndex]; } }
+
+        void Preview()
+        {
+            lastError=null;preview=null;target=null;status.Text="";
+            destination.ForeColor=Ink;
+            destination.Text="Ожидаем приглашение";
+            localPath.Text="После вставки здесь появятся адрес хоста и выбранный маршрут.";
+            if(!string.IsNullOrWhiteSpace(invite.Text))
+            {
+                try
+                {
+                    target=new LanInvite(invite.Text);
+                    destination.Text="Хост  ·  "+target.Location;
+                    preview=target.Resolve(routes);
+                    localPath.Text="На этом ПК  ·  "+preview;
+                    destination.ForeColor=Mint;
+                }
+                catch(LanFault e)
+                {
+                    lastError=e;localPath.Text=e.Message;
+                    if(target==null)destination.Text="Проверьте приглашение";
+                    destination.ForeColor=Color.Firebrick;
+                }
+            }
+            connect.Enabled=preview!=null;
+        }
+        void GuestDiagnostics()
+        {
+            using(var f=new LanDiagnosticWindow(routes,preview,0,false,target,lastError,true))f.ShowDialog(this);
+        }
+
         void CreateHost()
         {
+            var chosen=picker.Require();
             var owner=new Registration { Name=hostName.Text,Club=hostClub.SelectedIndex,Pin=hostPin.Text };
             using(var s=Session.Create(Fresh("LAN"),capacity.SelectedIndex+2,true,new[]{owner}))
             {
                 hostPin.Clear();
-                PlayHost(s,s.Enter(0,owner.Pin));
+                PlayHost(s,s.Enter(0,owner.Pin),chosen,true);
             }
         }
         partial void ResumeNetwork(Session s)
@@ -59,51 +103,42 @@ namespace HockeyOffice
                 if(pass.ShowDialog(this)!=DialogResult.OK)return;
                 if(s.Closed)throw new InvalidOperationException("Хост окончательно закрыл эту партию.");
                 if(s.Direct){PlayInternet(s,pass.User);return;}
-                using(var f=new Form())
-                {
-                    Style(f,"Возобновить партию",600,205);
-                    var ip=Choice(addresses.Items.Cast<string>(),266);
-                    ip.SelectedIndex=addresses.SelectedIndex;
-                    var number=Number(1024,65535,(int)port.Value);
-                    f.Controls.Add(Row(Button("Запустить хост",()=>f.DialogResult=DialogResult.OK,true)));
-                    f.Controls.Add(Row(ip,Label("Порт"),number));
-                    f.Controls.Add(Banner("Для прежних кодов выберите тот же адрес и порт"));
-                    if(f.ShowDialog(this)!=DialogResult.OK)return;
-                    addresses.SelectedIndex=ip.SelectedIndex;port.Value=number.Value;
-                }
-                PlayHost(s,pass.User);
+                picker.Reload();
+                PlayHost(s,pass.User,picker.Selected,false);
             }
         }
-        void PlayHost(Session s,Authority owner)
+        void PlayHost(Session s,Authority owner,LanAdapter chosen,bool open)
         {
-            using(var server=new LanHost(s,SelectedAddress,(int)port.Value))
+            using(var access=new LanAccess(s,chosen,(int)picker.Port.Value,routes))
             {
                 UseWaitCursor=false;
-                Action show=()=>Invitations(server.Invites);
-                show();
-                using(var f=new CoopDesk(q=>s.Handle(owner,q),true,false,show))
-                    f.ShowDialog(this);
-            }
-        }
-        void Invitations(string[] codes)
-        {
-            using(var f=new Form())
-            {
-                Style(f,"Приглашения",770,340);
-                f.Controls.Add(Row(Button("В кабинет",f.Close,true)));
-                for(int i=codes.Length-1;i>=0;i--)
+                if(open)access.Open();
+                access.ShowDialog(this);
+                CoopDesk desk=null;
+                using(desk=new CoopDesk(q=>s.Handle(owner,q),true,false,()=>access.ShowDialog(desk)))
                 {
-                    string value=codes[i];
-                    var input=Field(440,256);input.ReadOnly=true;input.Text=value;
-                    f.Controls.Add(Row(Label("Гость "+(i+1)),input,Button("Копировать",()=>{
-                        try{Clipboard.SetText(value);input.SelectAll();input.Focus();}
-                        catch{input.Focus();input.SelectAll();MessageBox.Show(f,"Нажмите Ctrl+C для копирования.");}
-                    })));
+                    desk.HostNetwork=access;
+                    desk.ShowDialog(this);
                 }
-                f.Controls.Add(Label("Храните коды до конца карьеры. Каждый даёт доступ к одному клубу.").DockTop());
-                f.Controls.Add(Banner("Передайте каждому другу только его приглашение"));
-                f.ShowDialog(this);
             }
+            picker.RestoreLast();
+        }
+
+        async void Join()
+        {
+            if(preview==null || target==null)return;
+            Tabs.Enabled=false;status.Text="Проверяем хоста и версию…";lastError=null;
+            try
+            {
+                using(var peer=new LanPeer(target,preview))await GuestDesk(peer);
+                status.Text="";
+            }
+            catch(Exception e)
+            {
+                lastError=LanFault.Map(e);
+                status.Text=lastError.Message;
+            }
+            finally { if(!IsDisposed)Tabs.Enabled=true; }
         }
         async Task GuestDesk(LanPeer peer)
         {
@@ -129,21 +164,11 @@ namespace HockeyOffice
             }
             if(!r.Result.Ok)throw new IOException(r.Result.Text);
             status.Text="";
-            using(var f=new CoopDesk(peer.Call,false,false,null))f.ShowDialog(this);
-        }
-
-        async void Join()
-        {
-            connect.Enabled=false;status.Text="Подключаемся…";
-            try
+            using(var f=new CoopDesk(peer.Call,false,false,null))
             {
-                using(var peer=new LanPeer(invite.Text))
-                {
-                    await GuestDesk(peer);
-                }
+                if(!peer.IsInternet)f.GuestNetwork(()=>GuestDiagnostics(),e=>lastError=LanFault.Map(e));
+                f.ShowDialog(this);
             }
-            catch(Exception e) { status.Text="Не удалось войти. "+e.GetBaseException().Message; }
-            finally { if(!IsDisposed){connect.Enabled=true;if(status.Text=="Подключаемся…")status.Text="";} }
         }
     }
 }
