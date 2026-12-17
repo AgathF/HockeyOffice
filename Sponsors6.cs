@@ -59,19 +59,8 @@ namespace HockeyOffice
                 }
             }
         }
-        internal string Sign6(int t,Sponsor6 quote,bool department=false)
-        {
-            if((!MaySpend23(t) && !(department && Shop6(t).DelegateDeals)) || quote==null) return "Предложение недоступно.";
-            var d=Offers6(t).FirstOrDefault(x=>x.Slot==quote.Slot && x.Name==quote.Name && x.Target==quote.Target
-                && x.Annual==quote.Annual && x.Until==quote.Until && x.Start==quote.Start);
-            if(d==null) return "Условия изменились или место уже занято.";
-            var shop=Shop6(t);
-            shop.Deals.Add(d);
-            if(d.Slot==0 && d.From==SeasonYear) Activate6(t,d);
-            string note=d.Location+" · "+d.Name+" до июля "+(d.Until+1)+".";
-            shop.Note(DateOf(Day)+" · "+note);
-            return note;
-        }
+        internal string Sign6(int t,Sponsor6 quote,bool department=false) =>
+            Sponsor232(department?Computer232(t):Legacy232(t),quote,true).Text;
         void Activate6(int t,Sponsor6 d)
         {
             var a=Accounts[t];
@@ -120,7 +109,7 @@ namespace HockeyOffice
             {
                 var best=group.OrderByDescending(x=>x.Annual*(1-risk*Math.Max(0,Math.Min(1,(x.Target-fill+7)/14)))
                     *(1+.012*(x.Term-1))).First();
-                Sign6(t,best,true);
+                if(!Sponsor232(Computer232(t),best,true).Applied)continue;
                 var other=group.FirstOrDefault(x=>x!=best);
                 if(other!=null) Shop6(t).Note(best.Location+" · выбор "+best.Name+" при ожидаемых "+fill.ToString("N0")+
                     "% мест. Альтернатива "+other.Name+" требует "+other.Target+"%, ставка "+Amount41(other.Annual)+" млн ₽.");
@@ -159,17 +148,15 @@ namespace HockeyOffice
             var last=a.Journal.Where(x=>x.Capacity>0).Reverse().Take(5).ToList();
             double filled=last.Count==0?Arena.All[t].Demand:last.Average(e=>(double)e.Crowd/e.Capacity);
             double multiplier=new[]{.91,1,1.08,.96}[profile]+Math.Max(-.12,Math.Min(.10,(filled-.8)*.45));
-            a.Ticket=Math.Max(200,Math.Min(10000,25*(int)Math.Round(Arena.All[t].Ticket*multiplier/25)));
-            a.PricePlan=new[]{2,2,3,3}[profile];
-            if(a.PassYear!=SeasonYear) a.Discount=new[]{24,17,12,19}[profile];
-            a.Food=(int)Math.Round(new[]{384,432,475,440}[profile]*multiplier);
-            a.Drink=(int)Math.Round(new[]{175,195,220,200}[profile]*multiplier);
-            if(a.Parking>0) a.ParkingFee=(int)Math.Round(450*multiplier);
+            var actor=Computer232(t);
+            var rates=new Rates232(Math.Max(Rates232.TicketMin,Math.Min(Rates232.TicketMax,25*(int)Math.Round(Arena.All[t].Ticket*multiplier/25))),
+                (int)Math.Round(new[]{384,432,475,440}[profile]*multiplier),
+                (int)Math.Round(new[]{175,195,220,200}[profile]*multiplier),
+                a.Parking>0?(int)Math.Round(450*multiplier):a.ParkingFee,new[]{2,2,3,3}[profile],
+                a.PassYear!=SeasonYear?new[]{24,17,12,19}[profile]:a.Discount);
+            if(!Prices232(actor,rates,true).Applied)return;
             foreach(var x in shop.Items.Where(x=>!x.Manual && x.Active))
-            {
-                x.Price=(int)Math.Round(Market6.Prices[x.Kind]*multiplier);
-                if(x.Kind==0) a.Shirt=x.Price;
-            }
+                Merchandise232(actor,x,(int)Math.Round(Market6.Prices[x.Kind]*multiplier),x.Markdown,0,false,true);
             shop.Note(Market6.Profiles[profile]+" · загрузка "+filled.ToString("P0")+
                 ", долг "+Amount41(a.Debt)+" млн ₽. Билет "+a.Ticket+" ₽, режим «"+PricePlans[a.PricePlan]+"». "+
                 new[]{"Сохраняем доступные цены.","Учитываем кассу и загрузку.","Используем высокий спрос.","Сокращаем партии, бережём резерв."}[profile]);

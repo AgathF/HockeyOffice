@@ -283,11 +283,11 @@ namespace HockeyOffice
                     project.Name+"   /   "+Money(q.Cost)+"\r\nВвод "+c.DateOf(c.Day+q.Days)+". Списать "+Money(q.Now)+" сейчас?"+
                     (q.Cost>q.Now?"\r\nОстаток по договору "+Money(q.Cost-q.Now)+" обязателен.":"")+
                     (k>=Plan63.Lease?"\r\nОбъекты старого участка будут утрачены.":"")+
-                    (stress<0?"\r\nЕсть риск кассового разрыва.":""),()=>c.Invest(k),true,5);
+                    (stress<0?"\r\nЕсть риск кассового разрыва.":""),()=>c.Project232(c.Local232(),k,true).Text,true,5);
             }
             if(state.Page<=1) TextRow("Оценка на 34 домашних матча при текущем спросе. Срок учитывает стройку и потери мест, без процентов.",muted);
             if(state.Page==0 && c.Rights63(t)<=1)
-                ActionRow("Организовать концерт","Провести концерт? Износ арены 0,95.",()=>c.HoldEvent(),c.EventAllowed(t));
+                ActionRow("Организовать концерт","Провести концерт? Износ арены 0,95.",()=>c.Concert232(c.Local232(),true).Text,c.EventAllowed(t));
             if(state.Page==3)
             {
                 Heading("Возвращение в состав");
@@ -301,7 +301,7 @@ namespace HockeyOffice
                 foreach(int value in Career.SchoolLevels41.Where(x=>x>c.SchoolSpent41[t]))
                 {
                     int diff=value-c.SchoolSpent41[t];
-                    ActionRow("До "+value+" млн ₽   ·   доплата "+diff+" млн ₽","Направить "+diff+" млн ₽ школе?",()=>c.Invest41(t,value),c.Money(t)>=diff*1000000L);
+                    ActionRow("До "+value+" млн ₽   ·   доплата "+diff+" млн ₽","Направить "+diff+" млн ₽ школе?",()=>c.Academy232(c.Local232(),value,true).Text,c.Money(t)>=diff*1000000L);
                 }
             }
         }
@@ -346,13 +346,13 @@ namespace HockeyOffice
             foreach(var due in c.Payments63(t)) TextRow(c.DateOf(due.Key)+"   ·   строительство   "+Money(due.Value),ink);
             TextRow("Кредит 120 млн ₽ на 24 месяца. В конце месяца 5 млн ₽ основного долга и 1% остатка. Всего процентов 15 млн ₽.",muted);
             if(a.Debt==0)
-                ActionRow("Оформить кредит 120 млн ₽","Взять кредит на 24 месяца? Всего к возврату 135 млн ₽.",()=>c.Borrow());
+                ActionRow("Оформить кредит 120 млн ₽","Взять кредит на 24 месяца? Всего к возврату 135 млн ₽.",()=>c.Borrow232(c.Local232(),true).Text);
             long debt=a.Debt;
             DateTime d=new DateTime(c.Date.Year,c.Date.Month,1).AddMonths(1).AddDays(-1);
             if(a.LastMonth==c.Day && c.Date==d) d=d.AddDays(1).AddMonths(1).AddDays(-1);
             for(;debt>0;d=d.AddDays(1).AddMonths(1).AddDays(-1))
             {
-                long part=Math.Min(5000000L,debt);
+                long part=Math.Min(c.Principal7(t),debt);
                 TextRow(d.ToString("dd.MM.yyyy")+"    /    долг "+M(part)+"    +    проценты "+M(debt/100)+"    =    "+Money(part+debt/100),ink);
                 debt-=part;
             }

@@ -56,14 +56,13 @@ namespace HockeyOffice
         {
             // No cash injection. Existing contracts, debt and cap charges survive.
             int t=v.Team;
-            var f=File7(t);var b=Accounts[t];
-            b.Transport=1;b.CampMode=0;f.Economy=true;
+            var f=File7(t); var actor=Computer232(t);
+            Relief232(actor,f,"economy",true);
             var best=Offers6(t).Where(x=>x.Covers(SeasonYear+1)).OrderByDescending(x=>x.Annual).FirstOrDefault();
-            if(best!=null)Sign6(t,best);
+            if(best!=null)Sponsor232(actor,best,true);
             if((v.Seats<v.MinSeats || v.Condition<55 || !f.Venue) && Money(t)>90*Million && !f.Rented)
             {
-                Post(t,new ClubEntry{Day=Day,Rent=45*Million,Description="Резервная арена · договор на сезон"});
-                f.Rented=true;
+                Relief232(actor,f,"rent",true);
             }
         }
 

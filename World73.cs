@@ -64,6 +64,7 @@ namespace HockeyOffice
             Club=selected;Style=ClubStyle(selected);StarterScoutGranted=false;Scouts.Clear();GrantStarterScout();
             Inbox.Clear();
             InitBusiness();
+            TakeOffice232(selected);
             Notice73();
         }
 
@@ -86,8 +87,7 @@ namespace HockeyOffice
             long due=current?a.Accrued:0;
             long total=due+a.Unpaid73;
             if(total==0)return;
-            long available=Math.Max(0,Money(t)-due*14/100);
-            long paid=Math.Min(total,available);
+            long paid=DuePayment232(t,due,Money(t));
             if(paid>0 || due>0)
                 Post(t,new ClubEntry{Day=Day,Salary=paid,Due73=due,Insurance=due*14/100,
                     Description=current?"Зарплата по ведомости и страхование":"Погашение задолженности игрокам"});
@@ -96,17 +96,7 @@ namespace HockeyOffice
             if(current && a.Unpaid73>0 && Managed(t))MailTo(t,"Бухгалтерия","Задержка зарплаты",PayInfo73(t)+
                 ". Пополните кассу. Погашение из доступных средств идёт ежедневно.",Day);
         }
-        internal string Rescue73(int t)
-        {
-            var a=Accounts[t];
-            if((!World73 && Room==null) || !MaySpend23(t) || t!=Club && Managed(t) || a.RescueYear73==SeasonYear || Money(t)>=0 && a.Unpaid73==0)
-                return "Экстренная поддержка доступна один раз за сезон при дефиците или задержке выплат.";
-            long relief=Math.Min(60*Million,Math.Max(0,-Money(t))+a.Unpaid73+5*Million);
-            a.RescueYear73=SeasonYear;
-            Post(t,new ClubEntry{Day=Day,Founder=relief,Rescue73=relief,Description="Экстренная помощь учредителя"});
-            PayDue73(t,false);
-            return "Получено "+Amount41(relief)+" млн ₽."+(Room==null?" Комиссия учитывает повторную зависимость от помощи.":"");
-        }
+        internal string Rescue73(int t) => Support232(Legacy232(t),true).Text;
 
         internal void Notice73()
         {

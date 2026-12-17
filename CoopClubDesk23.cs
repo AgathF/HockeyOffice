@@ -35,7 +35,8 @@ namespace HockeyOffice
         {
             if(IsDisposed || Disposing || offline || Busy || State==null || !needClub23 || Tabs.SelectedTab!=clubTab23)return;
             needClub23=false;
-            Fetch(ClubPanel.Request(State.Club));
+            Fetch(new Query{Kind="club23",Club=State.Club,Target=ClubPanel.Section+"/"+ClubPanel.Offset,
+                Year=ClubPanel.Year,Name=ClubPanel.Search});
         }
         void SendClub23(ClubPage23 page,ClubRow23 row,int[] args)
         {
@@ -98,7 +99,7 @@ namespace HockeyOffice
         internal ClubPage23 Current;
         int offset;
         bool ready,changing;
-        string Section=>ids[section.SelectedIndex];
+        internal string Section=>ids[section.SelectedIndex];
         bool Archive=>new[]{"flow","sales","moves","clubs","awards","players","records"}.Contains(Section);
 
         internal ClubPanel23()
@@ -118,6 +119,7 @@ namespace HockeyOffice
             actions.Dock=DockStyle.Bottom; Controls.Add(actions);
             summary.AutoSize=false;summary.Dock=DockStyle.Top;summary.Height=39;summary.ForeColor=Blue;
             Controls.Add(summary);
+            search23.MaxLength=24;
             Controls.Add(Row(section,years,ClubUi.Label("Поиск"),search23,ClubUi.Button("Обновить",FirstPage)));
             section.SelectedIndexChanged+=(s,e)=>{search23.Clear();years.Enabled=Archive;FirstPage();};
             years.SelectedIndexChanged+=(s,e)=>{if(!changing)FirstPage();};
@@ -152,8 +154,9 @@ namespace HockeyOffice
         }
         void ChangeOffset23(int delta){offset=Math.Max(0,offset+delta);RefreshPage?.Invoke();}
         void FirstPage(){offset=0;RefreshPage?.Invoke();}
-        internal Query Request(int team)=>new Query{Kind="club23",Club=team,Target=Section+"/"+offset,
-            Year=2026+(Archive?years.SelectedIndex:years.Items.Count-1),Name=string.IsNullOrWhiteSpace(search23.Text)?null:search23.Text.Trim()};
+        internal int Offset=>offset;
+        internal int Year=>2026+(Archive?years.SelectedIndex:years.Items.Count-1);
+        internal string Search=>string.IsNullOrWhiteSpace(search23.Text)?null:search23.Text.Trim();
         internal void Block()
         {
             submit.Enabled=back.Enabled=forward.Enabled=false;

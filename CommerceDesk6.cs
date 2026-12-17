@@ -32,6 +32,7 @@ namespace HockeyOffice
     internal sealed partial class CommerceDesk6 : UserControl
     {
         readonly Career c;
+        readonly ClubActor232 actor;
         readonly int t;
         readonly ClubAccount a;
         readonly Commerce6 book;
@@ -54,7 +55,7 @@ namespace HockeyOffice
         {
             c=career;t=c.Club;a=c.Accounts[t];book=c.Shop6(t);state=view;save=writer;
             if(state.Career!=c) {state.Career=c;state.Item=null;state.Notice=null;}
-            c.RefreshShop6(t);
+            actor=c.Local232();
             Font=new Font("Segoe UI",10f);
             BackColor=Color.White;ForeColor=Ink;Dock=DockStyle.Fill;
             nav.BackColor=Soft;

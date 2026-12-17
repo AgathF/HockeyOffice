@@ -104,17 +104,9 @@ namespace HockeyOffice
 
         internal string Order6(int t,Item6 item,int units,bool department=false)
         {
-            if((!MaySpend23(t) && !(department && Shop6(t).AutoStock)) || item==null || !Shop6(t).Items.Contains(item) || !item.Active)
-                return "Повторный тираж недоступен.";
-            if(units<=0 || units>10000 || item.Stock+units>50000) return "Проверьте размер партии и остаток.";
-            long cost=(long)units*item.Unit;
-            if(cost>Money(t)) return "Недостаточно денег. Партия не оплачена.";
-            item.Stock+=units;
-            item.Ordered+=units;
-            item.Month(Market6.Key(Day)).Bought+=units;
-            Post(t,new ClubEntry {Day=Day,Costs=cost,Description="Склад · "+item.Label+" × "+units,
-                Detail6=new Receipt6 {StockPaid=cost}});
-            return "На склад поступило "+units+" шт. Оплачено "+cost.ToString("N0")+" ₽.";
+            if(item==null || units<=0)return "Проверьте размер партии и товар.";
+            return Merchandise232(department?Computer232(t):Legacy232(t),item,item.Price,item.Markdown,
+                units,item.Manual,true).Text;
         }
         internal long StockValue6(int t) => Shop6(t).Items.Sum(x=>(long)x.Stock*x.Unit);
 
@@ -141,8 +133,8 @@ namespace HockeyOffice
                 int target=(int)Math.Ceiling(cover*(s.Demand+games*gate[x]));
                 int units=(int)Math.Min(Math.Min(10000,target-x.Stock),budget/x.Unit);
                 if(units<=0) continue;
-                Order6(t,x,units,true);
-                budget-=(long)units*x.Unit;
+                var order=Merchandise232(Computer232(t),x,x.Price,x.Markdown,units,x.Manual,true);
+                if(order.Applied)budget-=order.Cost;
             }
         }
         void WebWeek6(int t,int profile)

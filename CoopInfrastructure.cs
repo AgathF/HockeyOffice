@@ -13,14 +13,14 @@ namespace HockeyOffice
             Row(Join(c.Origin63(t),site.Rights,site.LockedUntil>c.Day?"Договор до "+Date(site.LockedUntil):"",
                 site.VenueClosedUntil>c.Day?"Часть секторов закрыта до "+Date(site.VenueClosedUntil):""),
                 "Площадка",site.Rights,"Свободных участков "+(a.Plots-a.UsedPlots));
-            var lease=Row(Join("Выбор до 26 августа включительно при доступном договоре.",
+            var lease=Row(Join("Выбор по 25 августа включительно при доступном договоре.",
                 string.Join("\r\n",Career.LeasePlans.Select((x,i)=>x+" · "+Rub(c.MatchRent(t,i))+" и "+c.Share(t,i)+"%"))),
                 "Аренда за матч",Rub(site.MatchRent),site.OperatorShare+"% · "+Career.LeasePlans[a.Lease]);
-            if(c.CanLease(t))Offer(lease,"rent","Закрепить условия",v=>Ok(c.SignLease(v[0])),Choice("Договор",a.Lease,Career.LeasePlans));
+            if(c.CanLease(t))Offer(lease,"rent","Закрепить условия",(v,apply)=>c.Lease232(actor,v[0],apply),Choice("Договор",a.Lease,Career.LeasePlans));
             bool allowed=c.EventAllowed(t);
             var concert=Row("Проверяется календарь всех пользователей здания. Износ после мероприятия 0,95.",
                 "Концерт",allowed?"Доступен":"Недоступен","До одного в месяц");
-            if(allowed) Offer(concert,"concert","Провести концерт",v=>Ok(c.HoldEvent()));
+            if(allowed) Offer(concert,"concert","Провести концерт",(v,apply)=>c.Concert232(actor,apply));
             Row("Увеличение площади не гарантирует роста спроса.","Средний спрос",c.Crowd63(t).ToString("N0"),"Содержание "+Rub(site.Monthly)+" в месяц");
             if(a.Work>=0)
             {
@@ -54,10 +54,8 @@ namespace HockeyOffice
                     k==Plan63.Build?"Пять взносов по 20% с интервалом 150 дней.":"",
                     c.Shared63(t)?"Общая арена. Ограничения мест действуют на обе команды.":"",reason),
                     p.Name,Plan63.Pages[p.Page],level,Mil(q.Cost),q.Days,reason==""?"Доступно":reason);
-                if(reason=="")Offer(r,"work-"+k+"-"+q.Cost+"-"+q.Days,"Начать за "+Rub(q.Now),v=>{
-                    string message=c.Invest(k);
-                    return a.Work==k?Ok(p.Name+" · "+message):No(message);
-                });
+                if(reason=="")Offer(r,"work-"+k+"-"+q.Cost+"-"+q.Days,"Начать за "+Rub(q.Now),
+                    (v,apply)=>c.Project232(actor,k,apply));
             }
         }
 
@@ -66,19 +64,17 @@ namespace HockeyOffice
             int spent=c.SchoolSpent41[t];
             Title("Освоение базы "+c.Infrastructure63(t).Training.ToString("P0")+"   ·   школа "+spent+" млн ₽   ·   наставники "+c.JuniorStaff63(t).ToString("N0")+"/100",
                 "Направление|Состояние|Условия");
-            string[] plans={"Штатный","Расширенный (+1,5 млн ₽)","Клиника (+3 млн ₽)"};
+            var plans=Career.MedicalPlans232;
             var med=Row("Оплата ежемесячно. Договор фиксируется на 90 дней. Штат влияет на восстановление после новых травм.",
                 "Медслужба",plans[a.Medics],a.MedicalUntil>c.Day?"До "+Date(a.MedicalUntil):"Доступна смена");
-            if(a.MedicalUntil<=c.Day)Offer(med,"med","Выбрать медслужбу",v=>{
-                if(v[0]==a.Medics)return No("Уже действует этот план.");
-                a.Medics=v[0];a.MedicalUntil=c.Day+90;return Ok("Медслужба · "+plans[a.Medics]+" до "+Date(a.MedicalUntil));
-            },Choice("Уровень",a.Medics,plans));
+            if(a.MedicalUntil<=c.Day)Offer(med,"med","Выбрать медслужбу",(v,apply)=>
+                c.Medicine232(actor,v[0],apply),Choice("Уровень",a.Medics,plans));
             foreach(int amount in Career.SchoolLevels41.Where(x=>x>spent))
             {
                 int delta=amount-spent;
                 var r=Row("Расходы до конца сезона. Доплата только за повышение. Эффект прошлых наборов "+a.Site63.Pipeline.ToString("P0")+".",
                     "Академия",amount+" млн ₽","Доплатить "+delta+" млн ₽");
-                if(c.Money(t)>=delta*1000000L)Offer(r,"school-"+amount,"Направить "+delta+" млн ₽",v=>Ok(c.Invest41(t,amount)));
+                if(c.Academy232(actor,amount,false).Ok)Offer(r,"school-"+amount,"Направить "+delta+" млн ₽",(v,apply)=>c.Academy232(actor,amount,apply));
             }
             Row("Выпускникам нужны практика и подходящая нагрузка. Модернизация объектов доступна в разделе «Инвестиции».",
                 "Школа",c.Youth41.Count(p=>p.Team==t)+" игроков","Потенциал школы "+c.SchoolCapacity63(t).ToString("P0"));
