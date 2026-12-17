@@ -844,7 +844,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC1 · Тактические роли · T1 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC1 · Игра вратаря · GK1 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name)
@@ -1193,7 +1193,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC1 · Тактические роли · T1 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC1 · Игра вратаря · GK1 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1515,7 +1515,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис · КХЛ 0.42 RC1 · Тактические роли · T1";
+			Text = "Клубный офис · КХЛ 0.42 RC1 · Игра вратаря · GK1";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);

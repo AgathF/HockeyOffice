@@ -26,6 +26,8 @@ namespace HockeyOffice
 
 		public bool CrossIce;
 
+		public string ScreenBy42;
+
 		public double Chance;
 
 		public bool Goal;

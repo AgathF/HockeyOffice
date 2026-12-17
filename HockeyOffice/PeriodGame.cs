@@ -764,7 +764,7 @@ namespace HockeyOffice
 				{
 					if (p.Goalie)
 					{
-						list.Add(p.Name + " · сейвы " + p.Saves + " · фиксации " + ShotLog.Count((LocatedShot s) => s.Frozen && s.Keeper == p.Id));
+						list.Add(p.Name + " · сейвы " + p.Saves + " · фиксации " + ShotLog.Count((LocatedShot s) => s.Frozen && s.Keeper == p.Id) + " · первые пасы " + p.PassesMade + "/" + p.PassesTried);
 						continue;
 					}
 					list.Add(p.Name + " · пасы " + p.PassesMade + "/" + p.PassesTried + ((p.BankTried > 0) ? (" · через борт " + p.BankMade + "/" + p.BankTried) : "") + " · перехваты " + p.Takeaways + " · подборы " + p.Recoveries + " · силовые " + p.BodyChecks + " · штраф " + p.Minutes + " мин" + ((p.DrawsTried > 0) ? (" · вбрасывания " + p.DrawsWon + "/" + p.DrawsTried) : ""));
@@ -972,7 +972,7 @@ namespace HockeyOffice
 					matchPlayer.Shots++;
 					MatchPlayer matchPlayer2 = keepers[1 - num6];
 					string location;
-					if (ResolveShot(random, t + 5, num6, matchPlayer, matchPlayer2, Math.Min(0.6, Rates[num6] / 20.0 * ((num2 == 1 - num6) ? PpFinish41 : 1.0)), out location, array3[1 - num6]))
+					if (ResolveShot(random, t + 5, num6, matchPlayer, matchPlayer2, Math.Min(0.6, Rates[num6] / 20.0 * ((num2 == 1 - num6) ? PpFinish41 : 1.0)), out location, array3[1 - num6], array3[num6]))
 					{
 						if (!Confirm321(random,t+5,matchPlayer))
 						{
@@ -1566,7 +1566,7 @@ namespace HockeyOffice
 					string location;
 					if (flag2) num18 *= PpFinish41;
                     if (Stage >= 2 && FiveOnFive41(array5)) num18 *= PlayoffFinish41;
-					bool flag3 = ResolveShot(random, Spatial ? (num4 + 5) : num4, num14, shooter, matchPlayer4, num18, out location, array5[num15]);
+					bool flag3 = ResolveShot(random, Spatial ? (num4 + 5) : num4, num14, shooter, matchPlayer4, num18, out location, array5[num15], array5[num14]);
 					if (flag3 && !Confirm321(random, num4+5, shooter)) continue;
 					UnitShot41(num14, flag3);
 					if (Spatial && TrackLocations && FiveOnFive41(array5))
@@ -1814,7 +1814,7 @@ namespace HockeyOffice
 		private string CreditPasses(MatchPlayer[] skaters, MatchPlayer shooter)
 		{
 			MatchPlayer[] array = (from id in new string[2] { LastPass, SecondPass }.Where((string id) => id != null && id != shooter.Id).Distinct()
-				select skaters.FirstOrDefault((MatchPlayer p) => p.Id == id) into p
+				select skaters.FirstOrDefault((MatchPlayer p) => p.Id == id) ?? (GoaliePlay42 ? Squad.FirstOrDefault(g=>g.Goalie && g.Side==shooter.Side && g.Id==id) : null) into p
 				where p != null
 				select p).ToArray();
 			MatchPlayer[] array2 = array;
@@ -1841,7 +1841,7 @@ namespace HockeyOffice
 			return (Rules==null?"":"Вбрасывания "+Squad.Where(p=>p.Side==0).Sum(p=>p.DrawsWon)+" : "+Squad.Where(p=>p.Side==1).Sum(p=>p.DrawsWon)+" · ") + "Владение шайбой " + text + "  ·  без контроля " + MatchPlayer.Clock(LooseSeconds) + "\r\nПередачи (точные / попытки)   " + array[0] + "     —     " + array[1];
 		}
 
-		internal bool ResolveShot(Random rng, int time, int side, MatchPlayer shooter, MatchPlayer keeper, double baseChance, out string location, MatchPlayer[] opponents = null)
+		internal bool ResolveShot(Random rng, int time, int side, MatchPlayer shooter, MatchPlayer keeper, double baseChance, out string location, MatchPlayer[] opponents = null, MatchPlayer[] attack = null)
 		{
 			location = "";
 			if (!TrackLocations)
@@ -1952,7 +1952,13 @@ namespace HockeyOffice
 			var estimate32 = Episodes32?.Shot(shooter, keeper, PuckX, PuckY, num10, fromY,
 				flag && bankWall == 0, flag2, num23, num13, keeping32);
 			if (Experiment32) num23 = estimate32.Adjusted;
-			bool flag3 = rng.NextDouble() < num23;
+			double screen = Screen42(shooter,keeper,attack,opponents,out string blocker);
+            if (screen>0)
+            {
+                num23 = Limit(EpisodeSkills32.Odds(num23,screen),.002,.85);
+                estimate32.Adjusted = num23;
+            }
+            bool flag3 = rng.NextDouble() < num23;
 			ShotLog.Add(new LocatedShot
 			{
 				Second = time,
@@ -1962,6 +1968,7 @@ namespace HockeyOffice
 				Y = (Spatial ? PuckY : 0.0),
 				Shooter = shooter.Id,
 				Keeper = keeper.Id,
+				ScreenBy42 = blocker,
 				Chance = num23,
 				Goal = flag3,
 				AfterPass = flag,
@@ -1970,7 +1977,7 @@ namespace HockeyOffice
 				CrossIce = (num22 > 0.0)
 			});
 			if (estimate32 != null) Episodes32.Forecasts.Add(ShotLog[ShotLog.Count - 1], estimate32);
-			location = " · " + Zones[num10] + " (" + num23.ToString("P0") + ")";
+			location = " · " + Zones[num10] + " (" + num23.ToString("P0") + ")" + (blocker==null ? "" : " · заслон");
 			return flag3;
 		}
 
@@ -1988,7 +1995,7 @@ namespace HockeyOffice
 			Dictionary<string, string> names = Squad.ToDictionary((MatchPlayer p) => p.Id, (MatchPlayer p) => p.Name);
 			foreach (LocatedShot shot in ShotLog)
 			{
-				yield return MatchPlayer.Clock(shot.Second) + "  " + names[shot.Shooter] + " → " + (shot.Empty ? "пустые ворота" : names[shot.Keeper]) + " · " + Zones[shot.Zone] + (Spatial ? (" (" + shot.X.ToString("F1") + "; " + shot.Y.ToString("F1") + " м)") : "") + (shot.CrossIce ? " · после поперечной передачи" : (shot.AfterPass ? " · после передачи" : (shot.Rebound ? " · добивание" : ""))) + " · " + shot.Chance.ToString("P1") + " · " + (shot.Goal ? "гол" : (shot.Frozen ? "сейв, шайба зафиксирована" : "сейв"));
+				yield return MatchPlayer.Clock(shot.Second) + "  " + names[shot.Shooter] + " → " + (shot.Empty ? "пустые ворота" : names[shot.Keeper]) + " · " + Zones[shot.Zone] + (Spatial ? (" (" + shot.X.ToString("F1") + "; " + shot.Y.ToString("F1") + " м)") : "") + (shot.CrossIce ? " · после поперечной передачи" : (shot.AfterPass ? " · после передачи" : (shot.Rebound ? " · добивание" : ""))) + " · " + (shot.ScreenBy42==null ? "" : "заслон (" + names[shot.ScreenBy42] + ") · ") + shot.Chance.ToString("P1") + " · " + (shot.Goal ? "гол" : (shot.Frozen ? "сейв, шайба зафиксирована" : "сейв"));
 			}
 		}
 
@@ -2184,6 +2191,7 @@ namespace HockeyOffice
 				{
 					Possession(-1);
 				}
+				if (DetailedActions && Outlet42(rng,units)) { ControlSeconds[passFrom.Side] += 5; return -1; }
 				LooseSeconds += 5;
 				if (DetailedActions && DrawPending)
 				{

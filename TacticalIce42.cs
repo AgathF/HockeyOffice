@@ -8,6 +8,7 @@ namespace HockeyOffice
     {
         internal void FreezeTactics42(PeriodGame match)
         {
+            match.GoaliePlay42=true;
             var frozen=match.Live418.ToDictionary(x=>x.Id);
             var people=Players.ToDictionary(p=>p.Id);
             for(int side=0;side<2;side++)
