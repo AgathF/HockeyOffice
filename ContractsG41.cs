@@ -151,7 +151,7 @@ namespace HockeyOffice
 
         internal bool PrivatePay41(Player p)
         {
-            return p.Team != Club && (p.TermsG41 == null || p.TermsG41.Evidence == "model");
+            return p.Team != Club && (Managed(p.Team) || p.TermsG41 == null || p.TermsG41.Evidence == "model");
         }
         internal string VisibleWage41(Player p, int span = 0)
         {

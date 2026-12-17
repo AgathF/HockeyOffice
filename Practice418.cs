@@ -59,7 +59,7 @@ namespace HockeyOffice
         internal int Work418(Player p,int teamLoad)
         {
             if(p.ReturnDay>Day || p.Progress33?.LastGame==Day) return 0;
-            int load=p.Intensity418>=0 && p.Team==Club ? p.Intensity418 :
+            int load=p.Intensity418>=0 && Managed(p.Team) ? p.Intensity418 :
                 (Managed(p.Team)?teamLoad:Math.Min(teamLoad,Advice418(p)));
             return p.RehabDays>0?Math.Min(1,load):load;
         }

@@ -29,7 +29,7 @@ namespace HockeyOffice
         public long Version=-1;
         public Order Command;
     }
-    internal sealed class Response
+    internal sealed partial class Response
     {
         public int Protocol=Wire.Protocol;
         public Answer Result;
@@ -40,6 +40,7 @@ namespace HockeyOffice
         public CardInfo[] Comparison;
         public SeasonData Year;
         public string[] Online;
+        public string Preview;
     }
 
     internal sealed partial class Session : IDisposable
@@ -208,6 +209,7 @@ namespace HockeyOffice
                 if(lease==null || fault || Closed) throw new IOException("Партия остановлена.");
                 if(q==null || q.Protocol!=Wire.Protocol) return Fail("Нужна такая же версия протокола.");
                 if(a==null || a.Room!=Data.Id || (Lan && !Current(a))) return Fail("Нет доступа к партии.");
+                if(!Rules23.Valid(q))return Fail("Неизвестный запрос или недопустимые параметры.");
                 var m=Data.Members.Find(x=>x.Slot==a.Slot);
                 if(Lan && m!=null && q.Kind=="join")return Fail("Место уже закреплено за клубом. Вернитесь по своему приглашению.");
                 try
@@ -224,31 +226,24 @@ namespace HockeyOffice
                     }
                     seen[m.Slot]=DateTime.UtcNow;
                     var r=new Response { Result=Answer.Yes("Подключено") };
+                    if(q.Command!=null && q.Kind!="act" && !CurrentDraft23(m,q.Command))
+                        return new Response { Result=Answer.No("Обновите условия предложения."), View=Projection.Personal(game,m,q.After) };
                     switch(q.Kind)
                     {
                         case "act": r.Result=Execute(m,q.Command); break;
+                        case "quote":
+                            game.AsManager(m.Club,()=>r.Result=Preview23(m,q.Command,r));
+                            break;
                         case "card":
                             r.Card=Projection.Card(game,m,q.Target);
-                            // A read-only preview uses the same private card and existing order fields.
-                            if (q.Command!=null && r.Card!=null)
-                            {
-                                var draft=q.Command;
-                                var candidate=game.Players.Find(x=>x.Id==q.Target);
-                                if (draft.Target!=q.Target || draft.Role<0 || draft.Role>2 || draft.Amount<1 ||
-                                    draft.Amount>250 || draft.Years<1 || draft.Years>4 || draft.Fee<0 || draft.Fee>10000 ||
-                                    candidate.Team!=draft.Seller) return Fail("Проверьте условия и состав клуба.");
-                                game.AsManager(m.Club,()=>{
-                                    bool allowed;
-                                    r.Card.Request=draft.Kind=="role" ? game.RoleAnswer42(candidate,draft.Role,false,out allowed)
-                                        : game.OfferPreview42(candidate,draft.Amount,draft.Years,draft.Role,draft.Fee);
-                                });
-                            }
+                            if(q.Command!=null)
+                                game.AsManager(m.Club,()=>r.Result=PreviewContract23(m,q.Command,r.Card));
                             break;
                         case "compare":
-                            var selected=game.Players.Find(x=>x.Id==q.Target && !x.Retired && !x.InSystem && !x.Relief);
+                            var selected=Projection.Visible23(game,m.Club,q.Target);
                             if(selected==null) return Fail("Выберите игрока.");
-                            game.AsManager(m.Club,()=>r.Comparison=game.Players.Where(x=>!x.Retired && !x.InSystem &&
-                                !x.Relief && (x.Position=="Вратарь")== (selected.Position=="Вратарь")).Select(game.View31).ToArray());
+                            game.AsManager(m.Club,()=>r.Comparison=Projection.Pool23(game,m.Club)
+                                .Where(x=>(x.Position=="Вратарь")== (selected.Position=="Вратарь")).Select(x=>Projection.Compare23(game,x)).ToArray());
                             break;
                         case "season":
                             if(q.Year<2026 || q.Year>game.SeasonYear) return Fail("Нет такого сезона.");
@@ -286,7 +281,8 @@ namespace HockeyOffice
                     return Answer.No("Номер команды занят другим решением.");
                 return new Answer { Ok=previous.Ok, Text=previous.Text, Repeat=true };
             }
-            if (o.Day!=game.Day || o.Number!=m.Receipts.Count+1 || m.Receipts.Any(x=>x.Id==o.Id))
+            if (o.Day!=game.Day || o.Number!=m.Receipts.Count+1 || m.Receipts.Any(x=>x.Id==o.Id) ||
+                (o.Kind!="ready" && o.Kind!="cancel" && o.Kind!="skip" && o.Revision!=Data.Version))
                 return Answer.No("День или номер команды устарел. Проверьте обновлённые данные.");
             if (o.Kind=="skip" && (m.Slot!=0 || !o.Confirm || o.Option<1 || o.Option>31))
                 return Answer.No("Только хост может подтвердить пропуск от 1 до 31 дня.");
@@ -316,7 +312,10 @@ namespace HockeyOffice
                     Advance(o.Option);
                     result=Answer.Yes("Пропущено дней — "+o.Option+"."); break;
                 default:
+                    long before=Data.Version;
+                    int moved=Data.Transfers.Count;
                     game.AsManager(m.Club,()=> result=Manage(m,o));
+                    if(result?.Ok==true) AfterSport23(o,before,moved);
                     if (result==null) return Answer.No("Неизвестное действие.");
                     if (!result.Ok) return result;
                     foreach (var owner in Data.Members) game.Reconcile(owner.Club);
@@ -347,9 +346,7 @@ namespace HockeyOffice
                     var p=game.Players.Find(x=>x.Id==t.Player);
                     Publish((p?.Name ?? t.Player)+" переходит в «"+Hockey.OpeningClubs[t.Buyer]+"» · № "+t.Id.Substring(0,8));
                 }
-                foreach (var r in Data.Requests.ToArray())
-                    if (r.Until<game.Day || !game.Players.Any(p=>p.Id==r.Player && p.Team==r.Seller))
-                        CloseBid(r,"Предложение истекло или игрок недоступен.");
+                Expire23();
                 foreach(var member in Data.Members)
                     foreach(var letter in Mailbox(member).Skip(mail[member.Club]))
                         Personal(member,letter.Sender+" · "+letter.Subject);
@@ -371,6 +368,7 @@ namespace HockeyOffice
                     var reason=game.BuyingIssue(p,m.Club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
                     if (reason!=null) return Answer.No(reason);
                     if (game.Managed(o.Seller)) return Propose(m,o,p);
+                    // The single-player agent owns the rounds, counters and cooling period.
                     string reply=game.Offer(p,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
                     if (p.Team==m.Club) Publish(p.Name+" переходит в «"+Hockey.OpeningClubs[m.Club]+"» · № "+Data.Transfers.Last().Id.Substring(0,8));
                     return Answer.Yes(p.Name+" · "+reply);
@@ -380,12 +378,14 @@ namespace HockeyOffice
                     return Answer.Yes(p.Name+" · "+game.Withdraw(p));
                 case "accept": case "reject": case "recall": return Respond(m,o);
                 case "role":
-                    if (p==null || p.Team!=m.Club || !o.Confirm) return Answer.No("Подтвердите роль игрока своего клуба.");
+                    if (p==null || p.Team!=m.Club || p.Team!=o.Seller || !o.Confirm) return Answer.No("Подтвердите роль игрока своего клуба.");
                     bool accepted;
                     string decision=game.RoleAnswer42(p,o.Role,true,out accepted);
                     return accepted ? Answer.Yes(decision) : Answer.No(decision);
                 case "renew":
-                    if (p==null || p.Team!=m.Club || p.NextWage41>0 || k<0 || k>2 || o.Amount<1 ||
+                    p=Projection.Visible23(game,m.Club,o.Target);
+                    if (p==null || p.Team!=m.Club || p.Team!=o.Seller || o.Role!=k || p.JuniorRights ||
+                        p.Cooldown41>game.Day || Career.Refuses42(p) || p.NextWage41>0 || k<0 || k>2 || o.Amount<1 ||
                         o.Amount>250 || o.Years<1 || o.Years>4 || o.Amount>game.FutureRoom41(p,o.Years))
                         return Answer.No("Проверьте клуб, зарплату, повторное продление и будущий лимит.");
                     return Answer.Yes(game.Renew41(p,o.Years,o.Amount,k));
@@ -395,6 +395,7 @@ namespace HockeyOffice
                     game.NextStartingGoalie=o.Target;
                     return Answer.Yes("Вратарь на следующий матч — "+(p?.Name ?? "выбор тренера")+".");
                 case "focus":
+                    p=Projection.Visible23(game,m.Club,o.Target);
                     if (p==null || p.Team!=m.Club || p.Profile31==null || k< -1 || k>=p.Profile31.Keys.Length)
                         return Answer.No("Выберите навык игрока своего клуба.");
                     p.Focus31(k<0 ? null : p.Profile31.Keys[k].Key);
@@ -437,7 +438,10 @@ namespace HockeyOffice
                 case "read":
                     if(k<0 || k>=game.Inbox.Count) return Answer.No("Письмо недоступно.");
                     game.Inbox[k].Seen=true; return Answer.Yes("Прочитано · "+game.Inbox[k].Subject);
-                default: return null;
+                default:
+                    var answer=SportAction23(m,o,p);
+                    if(answer==null)ClubAction23(m,o,ref answer);
+                    return answer;
             }
         }
 
@@ -447,8 +451,8 @@ namespace HockeyOffice
                 Salary=o.Amount, Fee=o.Fee, Term=o.Years, Role=o.Role, Bonus=ContractPolicy42.Signing(o.Bonus), Until=game.Day+5 };
             var issue=game.PlayerConsent(r,p);
             if(issue!=null) return Answer.No(issue);
-            var old=Data.Requests.Find(x=>x.Buyer==m.Club && x.Player==p.Id);
-            if(old!=null) Data.Requests.Remove(old);
+            var old=Data.Requests.Find(x=>x.Bundle23==null && x.Buyer==m.Club && x.Player==p.Id);
+            if(old!=null) CloseBid(old,"Условия покупки обновлены.");
             Data.Requests.Add(r);
             var seller=Data.Members.Find(x=>x.Club==p.Team);
             string body="За "+p.Name+" предлагают "+r.Fee+" млн ₽ до "+game.DateOf(r.Until)+". Ответьте на вкладке «Заявки».";
@@ -467,19 +471,20 @@ namespace HockeyOffice
         Answer Respond(Manager m, Order o)
         {
             var r=Data.Requests.Find(x=>x.Id==o.Target);
-            if (r==null || (o.Kind=="recall" ? r.Buyer : r.Seller)!=m.Club || game.Day>r.Until)
+            if (r==null || (o.Kind=="recall" ? r.Sender23 : r.Recipient23)!=m.Club || game.Day>r.Until)
                 return Answer.No("Заявка недоступна.");
             if (o.Kind!="accept")
             {
-                CloseBid(r,o.Kind=="recall" ? "Покупатель отозвал заявку." : "Продавец отклонил заявку.");
+                CloseBid(r,o.Kind=="recall" ? "Отправитель отозвал заявку." : "Получатель отклонил заявку.");
                 return Answer.Yes("Заявка закрыта.");
             }
+            if(r.Bundle23!=null) return AcceptPackage23(r);
             var p=game.Players.Find(x=>x.Id==r.Player);
             var issue=game.BuyingIssue(p,r.Buyer,r.Seller,r.Salary,r.Term,r.Role,r.Fee,r.Bonus) ??
                       game.PlayerConsent(r,p);
             if (issue!=null) return Answer.No("Условия перехода уже не выполняются. Попросите новую заявку.");
             game.CompleteRequest(r,p);
-            foreach(var deal in Data.Requests.Where(x=>x.Player==r.Player).ToArray())
+            foreach(var deal in Data.Requests.Where(x=>x.Includes23(r.Player)).ToArray())
                 CloseBid(deal,deal==r?"Сделка завершена.":"Игрок перешёл в другой клуб.");
             Publish(p.Name+" переходит из «"+Hockey.OpeningClubs[r.Seller]+"» в «"+Hockey.OpeningClubs[r.Buyer]+"».");
             return Answer.Yes("Сделка № "+r.Id.Substring(0,8)+" · "+p.Name+".");

@@ -99,7 +99,7 @@ function New-HockeyPackage {
 try {
     $project = [xml](Get-Content -LiteralPath 'HockeyOffice.csproj' -Raw -Encoding UTF8)
     $version = (Get-Content -LiteralPath VERSION -Raw -Encoding UTF8).Trim()
-    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan))?)?$') { throw 'Invalid VERSION.' }
+    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23))?)?$') { throw 'Invalid VERSION.' }
     $fileVersion = '{0}.{1}' -f $Matches[1], [int]$Matches[2]
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }

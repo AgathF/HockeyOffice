@@ -31,12 +31,12 @@ namespace HockeyOffice
 
     public partial class Career
     {
-        internal bool Listed42(Player p) => Room==null && p.Team==Club && p.ListedBy42==Club &&
+        internal bool Listed42(Player p) => p.Team==Club && p.ListedBy42==Club &&
             p.ListedUntil42>Day && p.ClubEntryDay<=p.ListedUntil42-28 && Players.Contains(p);
 
         internal string ListForTrade42(Player p,bool list)
         {
-            if (Room!=null || p.Team!=Club || !Players.Contains(p) ||
+            if (p.Team!=Club || !Players.Contains(p) ||
                 (list && (!WindowG41(Date) || !Available42(p,Club) || p.ReturnDay>Day)))
                 return "Игрок недоступен для обмена.";
             p.ListedUntil42=list ? Day+28 : 0;
@@ -77,9 +77,9 @@ namespace HockeyOffice
         internal FormReview42 ReviewForm42(Player p)
         {
             var report=new FormReview42();
-            if (p==null || p.Team!=Club || !Players.Contains(p) || p.Retired || p.Relief || Room!=null)
+            if (p==null || p.Team!=Club || !Players.Contains(p) || p.Retired || p.Relief)
             {
-                report.Block="Разговор доступен игрокам основной команды в одиночной карьере.";
+                report.Block="Разговор доступен игрокам основной команды своего клуба.";
                 return report;
             }
             var entries=new List<Stint42>();

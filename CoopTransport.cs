@@ -284,7 +284,7 @@ namespace HockeyOffice
                             Frames.Send(ssl,json.Serialize(new Response {Result=Answer.No(IpErrors.Refused("busy").Message)}),Wire.Limit);
                             return;
                         }
-                        Query query=session.Direct?IpQuery.Parse(json,request):json.Deserialize<Query>(request);
+                        Query query=IpQuery.Parse(json,request);
                         lock(sockets)
                         {
                             Stream current;
@@ -333,10 +333,10 @@ namespace HockeyOffice
 
     internal sealed partial class LanPeer : IDisposable
     {
-        readonly IPAddress address;
-        readonly int port;
+        IPAddress address;
+        int port;
         readonly string pin, token, pipeName;
-        readonly LanAdapter selected;
+        LanAdapter selected;
         internal LanAdapter Binding {get {return selected;}}
         TcpClient client;
         NamedPipeClientStream pipe;
@@ -351,6 +351,20 @@ namespace HockeyOffice
             address=invitation.Address;port=invitation.Port;
             if(invitation.PipeRoom!=null)pipeName="HockeyOffice-G2-"+invitation.PipeRoom;
             pin=invitation.Pin;token=invitation.Token;
+        }
+        // Called only after the user confirms the displayed path. The next
+        // Call still verifies routing, TLS, the fingerprint and the protocol.
+        internal void Rebind(LanInvite next,LanAdapter confirmed,LanRoutes routes)
+        {
+            lock(serial)
+            {
+                if(disposed || IsInternet || pipeName!=null)throw new LanFault("seat");
+                next.CheckReturn(pin,token);
+                if(confirmed==null)throw new LanFault("select");
+                var current=routes.To(next.Address,confirmed,confirmed.Ip);
+                Disconnect();
+                selected=current;address=next.Address;port=next.Port;
+            }
         }
         IpTicket ticket;
         internal bool IsInternet { get {return ticket!=null;} }

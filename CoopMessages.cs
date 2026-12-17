@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 3, Fields = 3, Visibility = 3;
+        internal const int Protocol = 4, Fields = 4, Visibility = 4;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
@@ -33,23 +33,27 @@ namespace HockeyOffice
         internal static string NewId() { return Guid.NewGuid().ToString("N"); }
     }
 
-    internal sealed class Order
+    internal sealed partial class Order
     {
         public string Room, Id, Kind, Target;
         public int Club, Day, Seller, Amount, Years, Role, Fee, Bonus, Option;
-        public long Number;
+        public long Number, Revision=-1;
+        public string Arg, Ref23;
+        public string[] Take, Give;
         public bool Confirm;
         // Keep receipt digest v1 across wire protocol upgrades for migrated rooms.
         // Hash a fixed tuple. Framework reflection may return JSON members in a different order after GC.
         internal string Digest()
         {
+            if(Revision>=0) return Wire.Hash(Wire.Json().Serialize(new object[]{2,Room,Id,Kind,Target,
+                Club,Day,Seller,Amount,Years,Role,Fee,Bonus,Option,Number,Confirm,Revision,Arg,Ref23,Take,Give}));
             return Wire.Hash(Wire.Json().Serialize(new object[]{1,Room,Id,Kind,Target,
                 Club,Day,Seller,Amount,Years,Role,Fee,Bonus,Option,Number,Confirm}));
         }
         internal static Order Make(Overview v, string kind, string target = null)
         {
             return new Order { Room = v.League.Room, Club = v.Club, Day = v.League.Day,
-                Id = Wire.NewId(), Number = v.Next, Kind = kind, Target = target };
+                Id = Wire.NewId(), Number = v.Next, Revision=v.League.Version, Kind = kind, Target = target };
         }
     }
 
@@ -67,12 +71,12 @@ namespace HockeyOffice
         public bool Ready;
         public string Id, Name;
     }
-    internal sealed class PlayerRow
+    internal sealed partial class PlayerRow
     {
         public string Id, Name, Position;
         public int Team, Rating, Age, Wage, Back;
     }
-    internal sealed class CardInfo
+    internal sealed partial class CardInfo
     {
         public string Id, Forecast, Fit, Contract, Scout, Talk, Request, Observed, Hand, Focus;
         public Dictionary<string, string> Skills = new Dictionary<string, string>();
@@ -98,18 +102,18 @@ namespace HockeyOffice
         public GameRow[] Games;
         public RankRow[] Table;
     }
-    internal sealed class BidInfo
+    internal sealed partial class BidInfo
     {
         public string Id, Player;
         public int Buyer, Seller, Salary, Fee, Bonus, Term, Role, Until;
     }
-    internal sealed class Letter
+    internal sealed partial class Letter
     {
         public int Index, Day;
         public string From, Subject, Body;
         public bool Read, Exchange;
     }
-    internal sealed class Overview
+    internal sealed partial class Overview
     {
         public LeagueView League;
         public long Next;
@@ -168,6 +172,7 @@ namespace HockeyOffice
 
     internal static partial class Projection
     {
+        static partial void ClubView23(Career c, Manager m, Overview v);
         internal static SeatInfo[] Seats(RoomData room)
         {
             return room.Members.Select(m => new SeatInfo { Id=m.Id, Slot=m.Slot, Club=m.Club, Name=m.Name, Ready=m.Ready }).ToArray();
@@ -188,8 +193,9 @@ namespace HockeyOffice
                 Year=c.SeasonYear, Capacity=c.Room.Capacity, Version=c.Room.Version, Room=c.Room.Id,
                 Seats=Seats(c.Room),
                 Players=c.Players.Where(p => !p.Retired && !p.InSystem && !p.Relief).Select(p => new PlayerRow {
-                    Id=p.Id, Name=p.Name, Team=p.Team, Position=p.Position, Age=p.AgeIn(c.SeasonYear),
-                    Wage=p.Team < 0 || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
+                    Id=p.Id, Name=p.Name, Team=p.Team, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
+                    Listed=p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>c.Day && p.ClubEntryDay<=p.ListedUntil42-28,
+                    Wage=p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
                 Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
                     .Select(Summary).Reverse().ToArray(),
                 Table=c.Standings().Select(t => new RankRow { Club=t.Club, Played=t.Played,
@@ -214,6 +220,8 @@ namespace HockeyOffice
                 }
                 var ownPay=c.Players.Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
                 foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))row.Wage=ownPay[row.Id];
+                v.Sport=Sport23(c);
+                ClubView23(c,m,v);
                 v.Payroll=c.Payroll(m.Club); v.Cap=c.SalaryCap; v.Floor=c.SalaryFloor;
                 v.Cash=c.Cash[m.Club]; v.Style=c.Style; v.Load=c.PracticePlan[m.Club];
                 v.Help=c.DelegateDepth; v.Price=c.Accounts[m.Club].PricePlan;
@@ -230,7 +238,8 @@ namespace HockeyOffice
                         : c.EmployedThrough(s) > c.Day ? "до " + c.DateOf(c.EmployedThrough(s))
                         : "найм " + s.Price + " млн");
                 }).ToArray();
-                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender,
+                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
+                    Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
                     Subject=x.Subject, Body=x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution), Read=x.Seen,
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();
                 v.Offers=c.AgentOffers.Where(o => o.Club == m.Club).Select(o => new BidInfo {
@@ -238,6 +247,7 @@ namespace HockeyOffice
                     Salary=o.Wage, Bonus=ContractPolicy42.Signing(o.Signing), Term=o.Years, Role=o.Role, Until=o.Due
                 }).Concat(c.Room.Requests.Where(r => r.Seller == m.Club || r.Buyer == m.Club).Select(r =>
                     new BidInfo { Id=r.Id, Player=r.Player, Buyer=r.Buyer, Seller=r.Seller, Fee=r.Fee,
+                        Counter=r.Counter23, Take=r.Bundle23?.Take.ToArray(), Give=r.Bundle23?.Give.ToArray(),
                         Salary=r.Buyer==m.Club ? r.Salary : 0, Bonus=r.Buyer==m.Club ? ContractPolicy42.Signing(r.Bonus) : 0,
                         Term=r.Buyer==m.Club ? r.Term : 0, Role=r.Buyer==m.Club ? r.Role : -1, Until=r.Until })).ToArray();
             });
@@ -245,7 +255,7 @@ namespace HockeyOffice
         }
         internal static CardInfo Card(Career c, Manager m, string id)
         {
-            Player p=c.Players.Find(x => x.Id == id && !x.Retired && !x.InSystem && !x.Relief);
+            Player p=Visible23(c,m.Club,id);
             if (p==null) return null;
             var result=new CardInfo { Id=id };
             c.AsManager(m.Club, () => {
@@ -257,6 +267,7 @@ namespace HockeyOffice
                 var report=c.Reports.LastOrDefault(r => r.PlayerId==id);
                 if (report != null) result.Scout=report.FinalTerms ?? report.PreliminaryTerms ?? "Задание выполняется";
                 c.Fill31(p,result);
+                FillSport23(c,p,result);
             });
             return result;
         }

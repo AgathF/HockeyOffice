@@ -52,8 +52,8 @@ namespace HockeyOffice
         internal bool CompareOnly418;
         internal Brigade418[] Request418(int club)
         {
-            return Room==null && club==Club && Special418?.Club==club && Special418.Coach==HeadName(club)
-                ? Special418.Groups : null;
+            var choice=club==Club ? Special418 : Managed(club) ? Desk(club).Units23 : null;
+            return choice?.Club==club && choice.Coach==HeadName(club) ? choice.Groups : null;
         }
         internal static Brigade418[] Defaults418(int style)
         {

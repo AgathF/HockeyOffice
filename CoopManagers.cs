@@ -28,7 +28,7 @@ namespace HockeyOffice
         public int Day, Buyer, Seller;
     }
 
-    public sealed class TransferRequest
+    public sealed partial class TransferRequest
     {
         public string Id, Player;
         public int Buyer, Seller, Fee, Salary, Term, Role, Bonus, Until;
@@ -53,7 +53,7 @@ namespace HockeyOffice
 
     // One instance of Career runs the simulation. The primary desk stays in the
     // original fields so that the solo XML layout and hot paths are unchanged.
-    public sealed class ManagerDesk
+    public sealed partial class ManagerDesk
     {
         public int Style, LastStyleDay = -10;
         public bool Help;
@@ -68,6 +68,7 @@ namespace HockeyOffice
 
         internal void Capture(Career c)
         {
+            CaptureSport23(c);
             Style = c.Style; LastStyleDay = c.LastStyleDay; Help = c.DelegateDepth;
             Goalie = c.NextStartingGoalie; Talks = c.Talks; Swaps = c.SwapTalks;
             Reports = c.Reports; Scouts = c.Scouts; Mail = c.Inbox;
@@ -75,6 +76,7 @@ namespace HockeyOffice
         }
         internal void Apply(Career c, int club)
         {
+            ApplySport23(c);
             c.Club = club; c.Style = Style; c.LastStyleDay = LastStyleDay;
             c.DelegateDepth = Help; c.NextStartingGoalie = Goalie;
             c.Talks = Talks; c.SwapTalks = Swaps; c.Reports = Reports;
@@ -109,6 +111,7 @@ namespace HockeyOffice
             int previous = Club;
             var outgoing = Room.Members.First(m => m.Club == previous);
             var incoming = Desk(team);
+            var prior=outgoing.Private; // nested guest -> host -> guest scopes
             outgoing.Private = new ManagerDesk();
             outgoing.Private.Capture(this);
             incoming.Apply(this, team);
@@ -117,7 +120,7 @@ namespace HockeyOffice
             {
                 incoming.Capture(this);
                 outgoing.Private.Apply(this, previous);
-                outgoing.Private = null;
+                outgoing.Private = prior;
             }
         }
 
@@ -167,7 +170,7 @@ namespace HockeyOffice
         internal string BuyingIssue(Player p, int buyer, int seller, int wage, int years, int role, int fee, int bonus)
         {
             bonus=ContractPolicy42.Signing(bonus);
-            if (p == null || p.Team != seller || seller == buyer || p.Retired || p.InSystem || p.Relief)
+            if (p == null || p.Team != seller || seller == buyer || p.Retired || p.InSystem || p.Relief || p.JuniorRights || p.WaiverUntil>Day)
                 return "Игрок сменил клуб или недоступен. Обновите список.";
             if (wage < 1 || wage > SalaryCap || years < 1 || years > 4 || role < 0 || role > 2 ||
                 fee < 0 || fee > 10000 || bonus < 0 || bonus > 30 || (seller < 0 && fee != 0))

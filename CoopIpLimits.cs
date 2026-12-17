@@ -42,9 +42,6 @@ namespace HockeyOffice
 
     internal static class IpQuery
     {
-        static readonly string[] Kinds={"join","sync","card","compare","game","season","act"};
-        static readonly string[] Orders={"ready","cancel","skip","offer","withdraw","accept","reject",
-            "recall","renew","exchange","goalie","style","load","price","help","scout","hire","read","focus"};
         static InvalidDataException Bad() {return new InvalidDataException("Некорректный запрос.");}
 
         // Count field separators outside strings. A duplicate property would
@@ -59,7 +56,7 @@ namespace HockeyOffice
                 if(quoted && c=='\\'){i++;continue;}
                 if(c=='"')quoted=!quoted;
                 else if(!quoted && c==':')fields++;
-                else if(!quoted && (c=='\'' || c=='[' || c==']'))throw Bad();
+                else if(!quoted && (c=='\''))throw Bad();
             }
             return fields;
         }
@@ -76,6 +73,11 @@ namespace HockeyOffice
                 object v=pair.Value;
                 if(v==null && !t.IsValueType)continue;
                 if(t==typeof(Order)){count+=Check(v,t);continue;}
+                if(t==typeof(string[]))
+                {
+                    if(!(v is object[] ids) || ids.Length>40 || ids.Any(id=>!Rules23.Token(id as string)))throw Bad();
+                    continue;
+                }
                 if(t==typeof(long) && v is int)continue;
                 if(v==null || t!=v.GetType())throw Bad();
                 if(v is string s && (s.Length>128 || s.Any(char.IsControl)))throw Bad();
@@ -88,15 +90,7 @@ namespace HockeyOffice
             var obj=json.DeserializeObject(message);
             if(Check(obj,typeof(Query))!=fields)throw Bad();
             var q=json.ConvertToType<Query>(obj);
-            if(!Kinds.Contains(q.Kind) || q.After<0 || q.Version< -1 ||
-                (q.Kind=="act")!=(q.Command!=null) || (q.Name!=null && q.Name.Length>24))throw Bad();
-            if(q.Kind=="join" && !Hockey.Teams.Contains(q.Club))throw Bad();
-            if(q.Command!=null)
-            {
-                var order=q.Command;
-                if(!Orders.Contains(order.Kind) || !Guid.TryParseExact(order.Room,"N",out _) ||
-                    !Guid.TryParseExact(order.Id,"N",out _) || order.Number<1 || order.Day<0)throw Bad();
-            }
+            if(!Rules23.Valid(q))throw Bad();
             return q;
         }
     }

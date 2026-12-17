@@ -26,7 +26,7 @@ namespace HockeyOffice
     {
         internal bool CanOrder42(Player p)
         {
-            return Room==null && p!=null && p.Team==Club && !p.InSystem && !p.Retired && Players.Contains(p);
+            return p!=null && p.Team==Club && !p.InSystem && !p.Retired && Players.Contains(p);
         }
 
         internal bool SetOrder42(Player p,int phase,string key)

@@ -86,7 +86,7 @@ namespace HockeyOffice
 
         private MatchSelection PlannedSquad41(int team, MatchSelection selected,int style)
         {
-            if (Room==null && !CompareOnly418)
+            if (!CompareOnly418)
             {
                 ArrangeGroups418(team,selected.Forwards,3,style);
                 ArrangeGroups418(team,selected.Defenders,2,style);
@@ -132,7 +132,7 @@ namespace HockeyOffice
         private double GroupMark(Player[] unit, int index, int size)
         {
             double performance = 0, chemistry = 0;
-            bool tactical=Room==null && !CompareOnly418;
+            bool tactical=!CompareOnly418;
             var coach = HeadCard(Club);
             int pairs = 0;
             for (int i = index; i < index + size; i++)
@@ -218,7 +218,7 @@ namespace HockeyOffice
         // Leave the order used to build the roster, special units and stats intact.
         private void OrientAgreements32(PeriodGame match)
         {
-            if (Room!=null || CompareOnly418) return;
+            if (CompareOnly418) return;
             foreach(bool defence in new[]{false,true})
             {
                 int width=defence?2:3;

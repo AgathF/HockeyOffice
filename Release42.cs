@@ -83,7 +83,7 @@ namespace HockeyOffice
         {
             var q = new ReleaseQuote42 { Player=p, Day=Day, Team=p?.Team ?? -1, Mutual=mutual, Percent=percent };
             int t = q.Team, y = FinanceYear41;
-            if (Room != null || t < 0 || !Offices7.Contains(t) || !Players.Contains(p) || p.Retired ||
+            if (t < 0 || !Offices7.Contains(t) || !Players.Contains(p) || p.Retired ||
                 p.JuniorRights || p.InSystem || p.Relief || p.ContractEnd41 <= y || p.WaiverUntil > Day)
             {
                 q.Issue = "Нужен действующий договор игрока основы КХЛ вне списка отказов.";

@@ -2850,12 +2850,10 @@ namespace HockeyOffice
 						DressingBond dressingBond = Bond(m.Squad[n].Id, m.Squad[num4].Id, true);
 						dressingBond.Games++;
 						NoteBond(dressingBond, num6, flag ? "Несколько передач между партнёрами сорвались" : ((array[n, num4] >= 4) ? "Удачные передачи в матче" : "Совместные смены"));
-						if (flag && dressingBond.Value <= -5 && m.TeamAt(m.Squad[n].Side) == Club && Day - dressingBond.LastComplaint >= 28)
+						if (flag && dressingBond.Value <= -5 && Managed(m.TeamAt(m.Squad[n].Side)) && Day - dressingBond.LastComplaint >= 28)
 						{
 							dressingBond.LastComplaint = Day;
-							Receive(m.Squad[n].Name, "Взаимопонимание в звене", "У нас с " + m.Squad[num4].Name + " снова не прошли передачи (" + array2[n, num4] + " за матч). Хотелось бы вместе отработать розыгрыш.", Day);
-							Inbox.Last().PlayerId = m.Squad[n].Id;
-							Inbox.Last().OfferedId = m.Squad[num4].Id;
+							MailTo(m.TeamAt(m.Squad[n].Side),m.Squad[n].Name,"Взаимопонимание в звене","У нас с " + m.Squad[num4].Name + " снова не прошли передачи (" + array2[n, num4] + " за матч). Хотелось бы вместе отработать розыгрыш.",Day,m.Squad[n].Id,m.Squad[num4].Id);
 						}
 					}
 				}
@@ -2961,19 +2959,15 @@ namespace HockeyOffice
 							bool flag6 = dressingBond.GoodGames >= 2;
 							num += (flag6 ? 6 : (-7));
 							text2 = (flag6 ? "Договорённость о роли выполнена" : "Договорённость о роли сорвана");
-							if (team == Club)
-							{
-								Receive(p.Name, "Итог разговора", text2 + ". Достаточное время в " + dressingBond.GoodGames + " матчах из 3.", Day);
-								Inbox.Last().PlayerId = p.Id;
-							}
+							MailTo(team,p.Name,"Итог разговора",text2 + ". Достаточное время в " + dressingBond.GoodGames + " матчах из 3.",Day,p.Id);
 						}
 					}
 					if (num!=0) NoteBond(dressingBond, num, text2);
-					if (team == Club && flag5 && dressingBond.Value <= -8 && dressingBond.ReviewGames == 0 && Day - dressingBond.LastComplaint >= 21 && !Inbox.Any((ClubMessage x) => x.Subject == "Разговор о работе с тренером" && x.PlayerId == p.Id && string.IsNullOrEmpty(x.Resolution)))
+					if (Managed(team) && flag5 && dressingBond.Value <= -8 && dressingBond.ReviewGames == 0 && Day - dressingBond.LastComplaint >= 21 && !(team==Club ? Inbox : Desk(team).Mail).Any((ClubMessage x) => x.Subject == "Разговор о работе с тренером" && x.PlayerId == p.Id && string.IsNullOrEmpty(x.Resolution)))
 					{
 						dressingBond.LastComplaint = Day;
-						Receive(p.Name, "Разговор о работе с тренером", "Хочу обсудить свою роль. " + text + " дал мне " + MatchPlayer.Clock((value != null) ? value.IceSeconds : 0) + " в последнем матче. Прошу встречи со штабом.", Day);
-						ClubMessage clubMessage = Inbox.Last();
+						MailTo(team,p.Name,"Разговор о работе с тренером","Хочу обсудить свою роль. " + text + " дал мне " + MatchPlayer.Clock((value != null) ? value.IceSeconds : 0) + " в последнем матче. Прошу встречи со штабом.",Day,p.Id);
+						ClubMessage clubMessage = (team==Club ? Inbox : Desk(team).Mail).Last();
 						clubMessage.PlayerId = p.Id;
 						clubMessage.CoachAtIssue = text;
 					}
@@ -4008,6 +4002,12 @@ namespace HockeyOffice
 
 		internal MatchSelection SelectSquad(int team, int style, Player starter)
 		{
+            if(team!=Club && Managed(team))
+            {
+                MatchSelection selected=null;
+                AsManager(team,()=>selected=SelectSquad(team,style,starter));
+                return selected;
+            }
 			Player[] pool = World73 && Lower7(team)
                 ? Eligible73(team).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && (p.AffiliateId==0 || p.AssignedDay<Day)).ToArray()
                 : ForeignQuota.Unique(Players.Where((Player p) => p.Team == team && !p.Retired && p.ReturnDay <= Day)).ToArray();
@@ -5256,7 +5256,8 @@ namespace HockeyOffice
 				var terms=p.TermsG41;
 				if(terms!=null){terms.SponsorAd=terms.QualifiedAd=0;terms.InjuryCertificate=terms.SecondTeamCertified=false;}
 			}
-			if (p.Team!=club) { p.Usage42=null; p.RoleReview=null; p.TrustOwner=p.TrustCoach=50; }
+			if(Room!=null && p.Team!=club && Managed(p.Team)) EndDeparting23(p,p.Team);
+            if (p.Team!=club) { p.Usage42=null; p.RoleReview=null; p.TrustOwner=p.TrustCoach=50; }
 			if (Room != null && p.Team != club) RecordTransfer(p, club, dealId);
 			if (p.Team < 0 && club >= 0)
 			{
@@ -5517,7 +5518,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			int num = Room == null && OfferPackage42() ? 1 : 0;
+			int num = OfferPackage42() ? 1 : 0;
 			foreach (int buyer in from t in Offices7
 				where !Managed(t) && !Desk73(t,Club)
 				orderby (t + Accounts.Length - 1 - Day / 14 % Accounts.Length) % Accounts.Length
@@ -6008,7 +6009,7 @@ namespace HockeyOffice
 				{
 					item.PrepareDevelopment();
 					bool flag = item.Position == "Вратарь";
-					double num5 = (Room==null && !CompareOnly418) ? (flag ? 1 : item.ActionFit(home)/meanFit418) : item.ActionFit(home);
+					double num5 = (!CompareOnly418) ? (flag ? 1 : item.ActionFit(home)/meanFit418) : item.ActionFit(home);
 					BodyEffect body = item.Body;
 					periodGame2.Squad.Add(new MatchPlayer
 					{
@@ -6067,7 +6068,7 @@ namespace HockeyOffice
 			};
 			SnapshotRelationships(periodGame2);
 			periodGame2.BalanceShotOpportunities();
-			if(Room==null && !CompareOnly418) StartUnits418(periodGame2);
+			if(!CompareOnly418) StartUnits418(periodGame2);
 			return periodGame2;
 		}
 

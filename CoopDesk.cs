@@ -18,13 +18,15 @@ namespace HockeyOffice
         readonly Label header=Banner("Открываем клуб…"), people=Label("",10,true), money=Label("");
         readonly TextBox notice=TextArea();
         readonly Button ready, retry;
-        readonly Button diagnostics;
+        readonly Button diagnostics,changeNetwork;
+        readonly FlowLayoutPanel recovery;
         internal LanAccess HostNetwork;
         Action<Exception> guestFailure;
         Action diagnose;
-        internal void GuestNetwork(Action inspect,Action<Exception> failure)
+        Func<bool> rebind;
+        internal void GuestNetwork(Action inspect,Action<Exception> failure,Func<bool> change=null)
         {
-            diagnose=inspect;guestFailure=failure;
+            diagnose=inspect;guestFailure=failure;rebind=change;
         }
         readonly NumericUpDown days=Number(1,31,1);
         internal readonly ListView roster=Table("Хоккеист|235","Амплуа|126","Клуб|174","Рейт.|70","Лет|65","Зарплата|80","Статус|148"),
@@ -32,7 +34,7 @@ namespace HockeyOffice
             inbox=Table("Дата|110","Отправитель|178","Тема|345","Статус|96"),
             games=Table("Дата|110","Хозяева|175","Счёт|90","Гости|175","Этап|132","Протокол|143"),
             table=Table("№|55","Клуб|235","И|82","В|82","Шайбы|116","Очки|88");
-        readonly ComboBox filter=Choice(new[]{"Мой состав","Свободные агенты","Другие клубы","Все игроки"},170),
+        readonly ComboBox filter=Choice(new[]{"Мой состав","Свободные агенты","Другие клубы","Все игроки","На обмене","Наблюдение","Недовольные"},170),
             role=Choice(Hockey.Roles,156), scout=Choice(new string[]{"Скаут"},278),
             style=Choice(Hockey.Styles,203), load=Choice(new[]{"Решает тренер"}.Concat(Career.Loads),164),
             price=Choice(Career.PricePlans,195);
@@ -56,10 +58,16 @@ namespace HockeyOffice
             Size=new Size(Math.Min(Width,usable.Width),Math.Min(Height,usable.Height));
             Controls.Add(body);
             var footer=new Panel { Height=64,Dock=DockStyle.Bottom,Padding=new Padding(7,4,7,5) };
-            retry=Button("Переподключиться",Reconnect,true);retry.Dock=DockStyle.Right;retry.Visible=false;
-            diagnostics=Button("Диагностика",()=>diagnose?.Invoke());diagnostics.Dock=DockStyle.Right;diagnostics.Visible=false;
-            footer.Controls.Add(notice);footer.Controls.Add(retry);footer.Controls.Add(diagnostics);
+            retry=Button("Переподключиться",Reconnect,true);
+            diagnostics=Button("Диагностика",()=>{if(!Busy)diagnose?.Invoke();});
+            changeNetwork=Button("Сменить сеть",()=>{
+                if(offline && !Busy && rebind!=null && rebind())Reconnect();
+            });
+            recovery=Row(retry,changeNetwork,diagnostics);
+            recovery.Dock=DockStyle.Bottom;recovery.Visible=false;
+            footer.Controls.Add(notice);
             Controls.Add(footer);
+            Controls.Add(recovery);
             Controls.Add(header);
             ready=Button("Готов",()=>Act(State.League.Seats.First(x=>x.Club==State.Club).Ready?"cancel":"ready"),true);
             var bar=Row(ready);
@@ -80,7 +88,7 @@ namespace HockeyOffice
             var market=Page("Состав и рынок");
             market.Controls.Add(roster);
             AttachIce31(market);
-            market.Controls.Add(Row(Button("Предложить контракт",Offer,true),Button("Выбрать вратаря",()=>PlayerAction("goalie")),
+            market.Controls.Add(Row(Button("Предложить контракт",Offer,true),Button("Действия ▾",()=>OpenMenu23(roster)),Button("Выбрать вратаря",()=>PlayerAction("goalie")),
                 Button("Вратарь по решению штаба",()=>Act("goalie"))));
             market.Controls.Add(Row(Label("Зарплата"),wage,Label("Лет"),years,role,Button("Обсудить роль",()=>Offer42(true)),Label("Клубу"),fee,Label("млн ₽")));
             market.Controls.Add(Row(filter,search,Button("Карточка",Card),scout,Button("Изучить",()=>PlayerAction("scout",scout.SelectedIndex)),
@@ -91,7 +99,7 @@ namespace HockeyOffice
             var proposals=Page("Заявки");
             proposals.Controls.Add(bids);
             proposals.Controls.Add(Row(Button("Принять",()=>Respond("accept"),true),Button("Отклонить",()=>Respond("reject")),
-                Button("Отозвать",()=>Respond("recall"))));
+                Button("Отозвать",()=>Respond("recall")),Button("Встречные условия",CounterOffer23),Button("Состав сделки",BidDetails23)));
             proposals.Controls.Add(Label("Мои переговоры и входящие предложения. Суммы в млн ₽.").DockTop());
             var tactics=Page("Управление");
             tactics.Controls.Add(Row(help,Button("Сохранить выбор",()=>Act("help",null,0,help.Checked))));
@@ -103,7 +111,7 @@ namespace HockeyOffice
             var split=new SplitContainer { Orientation=Orientation.Horizontal,Dock=DockStyle.Fill,Height=400,SplitterDistance=176 };
             split.Panel1.Controls.Add(inbox);split.Panel2.Controls.Add(letter);
             messages.Controls.Add(split);
-            messages.Controls.Add(Row(Button("Отметить прочитанным",ReadMail),Button("Принять обмен",()=>Swap(true)),Button("Отказаться",()=>Swap(false))));
+            messages.Controls.Add(Row(Button("Ответить игроку",Reply23,true),Button("Отметить прочитанным",ReadMail),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
             inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
             var matches=Page("Матчи");
             matches.Controls.Add(games);
@@ -113,7 +121,10 @@ namespace HockeyOffice
             standings.Controls.Add(table);
             standings.Controls.Add(Row(Label("Сезон"),season,Button("Статистика и тренеры",ShowSeason,true)));
             Page("Журнал").Controls.Add(history);
-            body.Enabled=false;
+            SportPages23();
+            ClubPages23();
+            Tabs.Multiline=true;
+            body.Enabled=false; // authentication first
             poll.Tick+=(a,b)=>{if(!Busy && !offline) Fetch(new Query { Kind="sync" });};
             Shown+=(a,b)=>Fetch(new Query { Kind="sync" });
             FormClosing+=(a,b)=>{if(Busy && pending!=null)b.Cancel=true;};
@@ -163,11 +174,12 @@ namespace HockeyOffice
         {
             if(State==null)return;
             int k=filter.SelectedIndex;
-            var list=State.League.Players.Where(p=> k==0 ? p.Team==State.Club : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club : true)
+            var list=State.League.Players.Where(p=> k==0 ? p.Team==State.Club : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club :
+                k==4?p.Listed:k==5?State.Sport.Watched.Contains(p.Id):k==6?State.Sport.Own.TryGetValue(p.Id,out var own) && own.Unhappy:true)
                 .Where(p=> (p.Name+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
                 .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
-            Fill(roster,list.Select(p=>Item(p,p.Name,p.Position,Team(p.Team),p.Rating,p.Age,p.Team<0?"—":p.Wage==0?"н/д":p.Wage.ToString(),
-                p.Id==State.Goalie?"Стартовый":p.Back>State.League.Day?"До "+Date(p.Back):"")),x=>((PlayerRow)x).Id);
+            Fill(roster,list.Select(p=>Item(p,(p.Jersey>0?"№"+p.Jersey+"  ":"")+p.Name,p.Position,Team(p.Team),p.Rating,p.Age,p.Team<0?"—":p.Wage==0?"н/д":p.Wage.ToString(),
+                Status23(p))),x=>((PlayerRow)x).Id);
             Selected31();
         }
         void DrawGames()
@@ -204,11 +216,13 @@ namespace HockeyOffice
                 if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
                 if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;price.SelectedIndex=v.Price;help.Checked=v.Help; }
                 DrawPlayers();DrawGames();
+                RenderSport23();
+                ClubRender23(v);
                 Fill(table,v.League.Table.Select((t,i)=>Item(t,i+1,Team(t.Club),t.Played,t.Wins,t.Goals+"–"+t.Against,t.Points)),x=>((RankRow)x).Club.ToString());
                 Fill(inbox,v.Mail.Select(m=>Item(m,Date(m.Day),m.From,m.Subject,m.Read?"":"Новое")),x=>((Letter)x).Index.ToString());
                 letter.Text=(Selected(inbox) as Letter)?.Body??"";
-                Fill(bids,v.Offers.Select(b=>Item(b,NameOf(b.Player),Team(b.Buyer),Team(b.Seller),
-                    b.Buyer==v.Club?b.Salary.ToString():"—",b.Buyer==v.Club?b.Term.ToString():"—",
+                Fill(bids,v.Offers.Select(b=>Item(b,BidName23(b),Team(b.Buyer),Team(b.Seller),
+                    b.Take==null && b.Buyer==v.Club?b.Salary.ToString():"—",b.Take==null && b.Buyer==v.Club?b.Term.ToString():"—",
                     b.Fee,Date(b.Until))),x=>((BidInfo)x).Id);
                 Tabs.TabPages[1].Text="Заявки ("+v.Offers.Length+")";
                 Tabs.TabPages[3].Text="Входящие ("+v.Mail.Count(x=>!x.Read)+")";
@@ -229,6 +243,7 @@ namespace HockeyOffice
         {
             if(Busy || IsDisposed)return;
             Busy=true;poll.Stop();
+            if(offline)retry.Enabled=diagnostics.Enabled=changeNetwork.Enabled=false;
             if(q.Kind=="act")pending=q;
             bool interaction=q.Kind!="sync"||State==null;
             if(interaction) { body.Enabled=false;UseWaitCursor=true;Info("Хост обрабатывает запрос…"); }
@@ -243,18 +258,31 @@ namespace HockeyOffice
                     throw new InvalidOperationException("Разные версии представления клуба.");
                 if(r.Lobby!=null)throw new InvalidOperationException("Участник не зарегистрирован.");
                 bool recovered=offline;
-                offline=false;retry.Visible=diagnostics.Visible=false;pending=null;
+                offline=false;recovery.Visible=false;pending=null;
                 online=r.Online??new string[0];
                 if(r.View!=null)Render(r.View);
                 if(recovered)Selected31();
                 Presence();
-                if(!r.Result.Ok || q.Kind=="act") Info((r.Result.Repeat?"Решение уже учтено. ":"")+r.Result.Text,!r.Result.Ok);
+                if(!r.Result.Ok || q.Kind=="act")
+                {
+                    Info((r.Result.Repeat?"Решение уже учтено. ":"")+r.Result.Text,!r.Result.Ok);
+                    if(q.Kind=="quote" || q.Kind=="act" && (q.Command.Kind=="offer" || q.Command.Kind=="renew" ||
+                        q.Command.Kind=="feedback" || q.Command.Kind=="package" || q.Command.Kind=="line"))
+                        MessageBox.Show(this,r.Result.Text,"Ответ клуба",MessageBoxButtons.OK,
+                            r.Result.Ok?MessageBoxIcon.Information:MessageBoxIcon.Warning);
+                }
+                else if(q.Kind=="quote")ConfirmQuote23(q.Command,r);
                 else if(recovered)Info("Связь восстановлена. Журнал и клуб обновлены.");
                 else if(q.Kind=="card")
                 {
                     Info("Карточка клуба · только доступные вам сведения.");
                     if(r.Card==null || r.Card.Id!=q.Target)Info("Игрок уже недоступен.",true);
                     else if(q.Command!=null)ConfirmOffer42(q.Command,r.Card);
+                    else if(cardCallback23!=null)
+                    {
+                        var show=cardCallback23; var card=r.Card;
+                        BeginInvoke(new Action(()=>{if(!IsDisposed && !offline)show(card);}));
+                    }
                     else ShowCard(r.Card);
                 }
                 else if(q.Kind=="compare")
@@ -277,18 +305,22 @@ namespace HockeyOffice
             {
                 if(IsDisposed)return;
                 ClearViews31();
-                offline=true;retry.Visible=true;
+                offline=true;
                 guestFailure?.Invoke(e);
                 diagnostics.Visible=diagnose!=null;
+                changeNetwork.Visible=rebind!=null;
+                recovery.Visible=true;
                 string problem=diagnose==null?e.Message:LanFault.Map(e).Message;
                 Info("Пауза. "+problem+(pending==null?"":" При возврате сверим решение с хостом."),true);
             }
             finally
             {
+                cardCallback23=null;
                 Busy=false;
                 if(!IsDisposed && !Disposing)
                 {
                     UseWaitCursor=false;
+                    retry.Enabled=diagnostics.Enabled=changeNetwork.Enabled=true;
                     body.Enabled=!offline && State!=null;
                     if(!offline && State!=null && (!hotseat || feed.Count<State.Total))poll.Start();
                 }
@@ -300,7 +332,7 @@ namespace HockeyOffice
         }
         void Act(string kind,string target=null,int k=0,bool confirm=false)
         {
-            if(Busy || offline)return;
+            if(Busy || offline || State==null)return;
             var o=Order.Make(State,kind,target);o.Option=k;o.Confirm=confirm;
             Fetch(new Query { Kind="act",Command=o });
         }
@@ -318,7 +350,7 @@ namespace HockeyOffice
         void Offer42(bool discussion)
         {
             var p=Selected(roster) as PlayerRow;
-            if(p==null || Busy)return;
+            if(p==null || Busy || offline)return;
             if (discussion && p.Team!=State.Club) { Info("Выберите игрока своего клуба.",true); return; }
             var o=Order.Make(State,discussion?"role":p.Team==State.Club?"renew":"offer",p.Id);
             o.Seller=p.Team;o.Amount=(int)wage.Value;o.Years=(int)years.Value;o.Role=o.Option=role.SelectedIndex;
@@ -327,7 +359,7 @@ namespace HockeyOffice
         }
         void ConfirmOffer42(Order o,CardInfo cardInfo)
         {
-            var p=State.League.Players.FirstOrDefault(x=>x.Id==o.Target);
+            var p=Person23(o.Target);
             if (p==null || string.IsNullOrEmpty(cardInfo.Request)) { Info("Условия недоступны.",true); return; }
             string msg=p.Name+" · "+Hockey.Roles[o.Role]+"\r\n"+
                 (o.Kind=="role" ? Career.RoleTerms42(p.Position,o.Role) : "Зарплата "+o.Amount+" млн ₽/сезон · "+o.Years+" г. · клубу "+o.Fee+" млн ₽")+
@@ -347,8 +379,9 @@ namespace HockeyOffice
         {
             var bid=Selected(bids) as BidInfo;
             if(bid==null)return;
-            if(kind=="accept" && MessageBox.Show(this,"Продать игрока "+NameOf(bid.Player)+" за "+bid.Fee+" млн ₽?",
-                "Подтвердите переход",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+            if((kind=="recall")!=(bid.Sender23==State.Club)){Info("Проверьте, кому передано решение.",true);return;}
+            if(kind=="accept" && MessageBox.Show(this,BidText23(bid)+"\r\nПринять условия?",
+                "Подтвердите переход",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             if(kind=="recall" && bid.Seller<0)Act("withdraw",bid.Player);else Act(kind,bid.Id);
         }
         void Swap(bool accept)
@@ -375,7 +408,7 @@ namespace HockeyOffice
         }
         void ShowCard(CardInfo x)
         {
-            var p=State.League.Players.FirstOrDefault(y=>y.Id==x.Id);
+            var p=Person23(x.Id);
             if(p==null)return;
             Display31(p,x);
         }

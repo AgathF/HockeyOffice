@@ -10,6 +10,8 @@ namespace HockeyOffice
         void SettlePackage42(PackageQuote42 q, Decision41 receipt, Player[] group)
         {
             var undo = new Stack<Action>();
+            // In a room MovePlayer also touches private commitments and the transfer journal.
+            // Session.Handle reloads the durable world if a settlement fails.
             int departures = Departures41.Count;
             int transactions = Transactions41.Count;
             foreach (int team in new[]{Club,q.Partner})

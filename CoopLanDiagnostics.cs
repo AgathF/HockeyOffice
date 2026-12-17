@@ -36,6 +36,7 @@ namespace HockeyOffice
                 case "closed":return "Хост прекратил приём. Попросите его снова открыть партию.";
                 case "format":return "Приглашение повреждено или неполное. Скопируйте всю строку HO2 из окна хоста.";
                 case "denied":return "Приглашение недействительно. Попросите хоста скопировать приглашение именно вашего места.";
+                case "seat":return "Это приглашение другого места или хоста. Попросите новый HO2 для своего места в прежней партии.";
                 case "version":return "Версии игры или режима несовместимы. Используйте один архив и вкладку «Войти в LAN».";
                 case "full":return "Партия заполнена. Для возврата нужен HO2 вашего места. Для нового участника нужна свободная позиция.";
                 case "pin":return "Подлинность хоста не подтверждена. Секрет не отправлен. Сверьте приглашение лично с хостом.";
@@ -96,6 +97,11 @@ namespace HockeyOffice
         internal LanAdapter Resolve(LanRoutes routes)
         {
             return PipeRoom==null?routes.To(Address):LanAdapter.Pipes;
+        }
+        internal void CheckReturn(string pin,string token)
+        {
+            // A new endpoint cannot change the certificate or the seat secret.
+            if(Address==null || Pin!=pin || Token!=token)throw new LanFault("seat");
         }
     }
 

@@ -1,0 +1,146 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using static HockeyOffice.ClubUi;
+
+namespace HockeyOffice
+{
+    internal sealed partial class CoopDesk
+    {
+        void Negotiate23(PlayerRow p,bool discussion)=>Inspect23(p,card=>{
+            bool own=p.Team==State.Club;
+            var kind=discussion?"role":own?"renew":"offer";
+            var prior=State.Offers.FirstOrDefault(b=>b.Player==p.Id && b.Buyer==State.Club && b.Take==null);
+            if(prior==null && card.LastSalary>0 && card.LastYears>=1 && card.LastYears<=4)
+                prior=new BidInfo { Salary=card.LastSalary,Term=card.LastYears,Fee=card.LastFee,Role=card.LastRole };
+            var salary=Number(1,250,Math.Min(250,Math.Max(1,prior?.Salary??(p.Wage>0?p.Wage:(int)wage.Value))));
+            var term=Number(1,4,prior?.Term??(int)years.Value);
+            var price=Number(0,10000,prior?.Fee??(int)fee.Value);
+            var promise=Choice(Hockey.Roles,230);promise.SelectedIndex=prior?.Role??role.SelectedIndex;
+            var note=TextArea();
+            void Terms()
+            {
+                note.Text=Career.RoleTerms42(p.Position,promise.SelectedIndex)+"\r\n\r\n"+
+                    card.Contract+"\r\n"+card.Request+"\r\n"+card.Talk;
+            }
+            promise.SelectedIndexChanged+=(s,e)=>Terms();Terms();
+            var panel=new Panel();panel.Controls.Add(note);
+            if(!discussion)
+            {
+                var money=Row(ClubUi.Label("Оклад, млн ₽/год"),salary,ClubUi.Label("Сезонов"),term);
+                if(!own && p.Team>=0)money.Controls.AddRange(new Control[]{ClubUi.Label("Клубу, млн ₽"),price});
+                panel.Controls.Add(money);
+            }
+            panel.Controls.Add(Row(ClubUi.Label("Обещание по договору"),promise));
+            if(!Edit23("Переговоры · "+p.Name,panel,"Получить предварительный ответ",710,435))return;
+            var o=Order.Make(State,kind,p.Id);
+            o.Seller=p.Team;o.Amount=(int)salary.Value;o.Years=(int)term.Value;o.Role=o.Option=promise.SelectedIndex;
+            o.Fee=p.Team<0 || own?0:(int)price.Value;
+            Fetch(new Query{Kind="card",Target=p.Id,Command=o});
+        });
+
+        void Release23(PlayerRow p)
+        {
+            var basis=Choice(new[]{"Инициатива клуба","Соглашение сторон"},230);
+            var percent=Number(0,100,100);percent.Enabled=false;
+            basis.SelectedIndexChanged+=(s,e)=>percent.Enabled=basis.SelectedIndex==1;
+            var panel=Stack23(Row(basis),Row(ClubUi.Label("Доля пособия по соглашению, %"),percent),
+                Row(ClubUi.Label("Хост рассчитает пособие и проверит лимиты до подтверждения.")));
+            if(!Edit23("Расторжение · "+p.Name,panel,"Рассчитать",610,260))return;
+            var o=Order.Make(State,"release",p.Id);o.Role=basis.SelectedIndex;o.Option=(int)percent.Value;Quote23(o);
+        }
+
+        void Sell23(PlayerRow p)
+        {
+            var clubs=Hockey.Teams.Where(i=>!State.League.Seats.Any(s=>s.Club==i)).ToArray();
+            if(clubs.Length==0)return;
+            var club=Choice(clubs.Select(Team),300);
+            if(!Edit23("Продажа · "+p.Name,Stack23(Row(ClubUi.Label("Покупатель"),club),
+                Row(ClubUi.Label("Клуб ИИ оценит договор и потребность в игроке."))),"Узнать цену",570,190))return;
+            var o=Order.Make(State,"sell",p.Id);o.Seller=clubs[club.SelectedIndex];Quote23(o);
+        }
+
+        string BidName23(BidInfo b)
+        {
+            string item=b.Take==null ? NameOf(b.Player) : "Обмен "+b.Take.Length+" ⇄ "+b.Give.Length;
+            return (b.Sender23==State.Club?"↑ ":"↓ ")+(b.Counter?"Встречное · ":"")+item;
+        }
+        string BidText23(BidInfo b)
+        {
+            string content;
+            if(b.Take!=null)
+            {
+                bool direct=State.Club==b.Buyer;
+                content="Получаем · "+string.Join(", ",(direct?b.Take:b.Give).Select(NameOf))+
+                    "\r\nОтдаём · "+string.Join(", ",(direct?b.Give:b.Take).Select(NameOf))+
+                    "\r\n"+Career.Payment42(direct?b.Fee:-b.Fee)+". Договоры остаются в силе.";
+            }
+            else content=NameOf(b.Player)+" → "+Team(b.Buyer)+"\r\nКомпенсация "+b.Fee+" млн ₽"+
+                (b.Buyer==State.Club?"\r\nОклад "+b.Salary+" млн ₽ за сезон · "+b.Term+" г. · "+Hockey.Roles[b.Role]:"");
+            return content+"\r\nДо "+Date(b.Until)+(b.Sender23==State.Club?" · ожидаем ответа":" · ваше решение");
+        }
+        void BidDetails23()
+        {
+            if(Selected(bids) is BidInfo b)MessageBox.Show(this,BidText23(b),"Заявка");
+        }
+        void CounterOffer23()
+        {
+            if(!(Selected(bids) is BidInfo b))return;
+            if(b.Sender23==State.Club)
+            {
+                if(b.Take==null && Person23(b.Player)!=null)Negotiate23(Person23(b.Player),false);
+                else Info("Дождитесь ответа или отзовите заявку.");
+                return;
+            }
+            if(b.Take!=null){PackageDialog23(b.Buyer,null,b);return;}
+            var price=Number(0,10000,b.Fee);
+            if(!Edit23("Встречная цена",Stack23(Row(ClubUi.Label(BidText23(b))),Row(ClubUi.Label("Клубу, млн ₽"),price)),
+                "Предложить",610,285))return;
+            var o=Order.Make(State,"counter",b.Id);o.Fee=(int)price.Value;Send23(o);
+        }
+
+        void MailCounter23()
+        {
+            var m=Selected(inbox) as Letter;
+            if(m==null || !m.Exchange){Info("Выберите действующее предложение клуба.",true);return;}
+            int team=Array.IndexOf(Hockey.OpeningClubs,m.From);
+            if(team<0){Info("Не удалось определить клуб.",true);return;}
+            PackageDialog23(team,null,new BidInfo{Id=m.Key23,Give=m.Take??new[]{m.Offered},Take=m.Give??new[]{m.Player},Fee=-m.Payment});
+        }
+
+        void PackageDialog23(int partner,string wanted,BidInfo reply=null)
+        {
+            var box=new TableLayoutPanel{ColumnCount=2,RowCount=3,Padding=new Padding(5)};
+            box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
+            box.RowStyles.Add(new RowStyle(SizeType.AutoSize));box.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+            box.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            ListView Side(int team,string label,int col,string[] selected)
+            {
+                var list=Table("Хоккеист|230","Амплуа|125","Рейт.|70","Оклад|72");
+                list.CheckBoxes=true;
+                foreach(var p in State.League.Players.Where(x=>x.Team==team).OrderByDescending(x=>x.Rating))
+                {
+                    var item=Item(p,p.Name,p.Position,p.Rating,p.Wage>0?p.Wage.ToString():"н/д");
+                    list.Items.Add(item);
+                    item.Checked=selected.Contains(p.Id);
+                }
+                box.Controls.Add(ClubUi.Label(label+" · "+Team(team),10,true),col,0);
+                box.Controls.Add(list,col,1);
+                return list;
+            }
+            var take=Side(partner,"Получаем",0,reply?.Give??new[]{wanted});
+            var give=Side(State.Club,"Отдаём",1,reply?.Take??Array.Empty<string>());
+            var cost=Number(-10000,10000,reply==null?0:-reply.Fee);
+            var bar=Row(ClubUi.Label("Доплата, млн ₽"),cost,ClubUi.Label("Плюс — платим мы. Минус — платит другой клуб."));
+            box.Controls.Add(bar,0,2);box.SetColumnSpan(bar,2);
+            string[] Ids(ListView list)=>list.CheckedItems.Cast<ListViewItem>().Select(row=>((PlayerRow)row.Tag).Id).ToArray();
+            var o=Order.Make(State,"package");o.Seller=partner;o.Ref23=reply?.Id;
+            if(!Edit23("Обмен с сохранением договоров",box,"Проверить условия",1060,620,()=>{
+                o.Take=Ids(take);o.Give=Ids(give);o.Fee=(int)cost.Value;
+                return o.Take.Length>0 && o.Give.Length>0 && o.Take.Length<=40 && o.Give.Length<=40;
+            }))return;
+            Quote23(o);
+        }
+    }
+}

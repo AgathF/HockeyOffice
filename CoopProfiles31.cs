@@ -52,11 +52,17 @@ namespace HockeyOffice
         }
         void Compare31(string id,CardInfo[] cards)
         {
-            var p=State.League.Players.FirstOrDefault(x=>x.Id==id);
+            var p=Person23(id);
             if(p==null || !cards.Any(x=>x.Id==id))return;
             comparison31?.Close();
             var f=new SkillWindow31(p,k=>Act("focus",id,k));
-            f.Populate(State.League.Players,cards);
+            var visible=cards.ToDictionary(x=>x.Id);
+            f.Home=State.Club;
+            f.StateLine=k=>visible[k].Health23; f.Money=k=>visible[k].Salary23;
+            f.Stats=k=>visible[k].Stats23; f.Contract=k=>visible[k].Promise23;
+            f.Scout.Visible=p.Team!=State.Club;
+            f.Scout.Text="Назначить скаута"; f.ScoutClick=()=>Scout23(p);
+            f.Populate(People23(),cards);
             comparison31=f; f.FormClosed+=(s,e)=>comparison31=null;
             f.Show(this);
         }
@@ -76,13 +82,25 @@ namespace HockeyOffice
             var report=string.Join("\r\n",roles.Select(r=>r.Name+"    "+Visible31.Display(Visible31.RoleBand(x,r))));
             var groups=String.Join("\r\n\r\n",Skills31.For(goalie).GroupBy(k=>k.Group)
                 .Select(g=>g.Key+"\r\n"+String.Join("\r\n",g.Select(d=>d.Name+"    "+x.Skills[d.Key]))));
-            view.Present(heading,heading+"\r\n"+x.Observed+"\r\n"+x.Contract+
+            view.Present(heading,heading+"\r\n"+x.Health23+"\r\n"+x.Stats23+"\r\n"+x.Observed+"\r\n"+x.Contract+
                 "\r\nОценка потенциала   "+x.Forecast+"\r\nСовместимость   "+x.Fit+
-                "\r\n\r\nРоли  ·  прежняя модель, низкая уверенность\r\n"+report+
-                "\r\n\r\n"+groups+"\r\n\r\n"+x.Scout+"\r\n"+x.Request+"\r\n"+x.Talk);
+                "\r\n\r\nОценки специализаций по видимым навыкам\r\n"+report+
+                "\r\n\r\n"+groups+"\r\n\r\n"+x.Scout+"\r\n"+x.Request+"\r\n"+x.Talk+"\r\n"+x.Opinion23+"\r\n"+x.Form23+"\r\n"+x.Relations23);
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
-            more.Dock=DockStyle.Bottom;
-            f.Controls.Add(view); f.Controls.Add(more);
+            var tools=Row(more);
+            if(p.Team!=State.Club)
+            {
+                tools.Controls.Add(ClubUi.Button("Назначить скаута",()=>Scout23(p)));
+                tools.Controls.Add(ClubUi.Button("Наблюдение ±",()=>Watch23(p)));
+                tools.Controls.Add(ClubUi.Button("Отчёт",()=>Report23(p)));
+            }
+            else if(State.Sport.Own.ContainsKey(p.Id))
+            {
+                tools.Controls.Add(ClubUi.Button("Тактическая задача",()=>TacticDialog23(p)));
+                tools.Controls.Add(ClubUi.Button("Обсудить форму",()=>Feedback23(p)));
+            }
+            tools.Dock=DockStyle.Bottom;
+            f.Controls.Add(view); f.Controls.Add(tools);
             f.Shown+=(s,e)=>{ text.Select(0,0); text.ScrollToCaret(); };
             openCard31=f;
             f.FormClosed+=(s,e)=>{view.Map.ClearProfile();openCard31=null;};

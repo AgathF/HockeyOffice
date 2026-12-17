@@ -25,8 +25,8 @@ namespace HockeyOffice
             picker=new LanPicker(routes,routes==LanRoutes.Windows?LanPreference.Last():null);
             var create=Page("Создать LAN");
             var start=Button("Открыть партию",()=>Guard(CreateHost),true);
-            start.Enabled=picker.Selected!=null;
-            picker.Items.SelectedIndexChanged+=(a,b)=>start.Enabled=picker.Selected!=null;
+            picker.SelectionChanged=()=>start.Enabled=picker.Selected!=null;
+            picker.SelectionChanged();
             create.Controls.Add(Row(start,Button("Диагностика подключения",()=>{
                 using(var f=new LanDiagnosticWindow(routes,picker.Selected,(int)picker.Port.Value,false))f.ShowDialog(this);
             })));
@@ -40,10 +40,10 @@ namespace HockeyOffice
 
             var join=Page("Войти в LAN");
             invite.Name="HO2";
-            invite.TextChanged+=(a,b)=>Preview();
+            invite.TextChanged+=(a,b)=>{if(Tabs.Enabled)Preview();};
             connect=Button("Подключиться",Join,true);
             join.Controls.Add(Row(Note("При повторном входе используйте HO2 своего места. Если хост сменил адрес или порт, попросите его заново скопировать приглашение.")));
-            join.Controls.Add(Row(connect,Button("Диагностика подключения",GuestDiagnostics),Button("Обновить адаптеры",Preview)));
+            join.Controls.Add(Row(connect,Button("Диагностика подключения",()=>GuestDiagnostics(this)),Button("Обновить адаптеры",Preview)));
             join.Controls.Add(Row(localPath));
             join.Controls.Add(Row(destination));
             join.Controls.Add(Row(invite,Button("Вставить",()=>{
@@ -80,9 +80,27 @@ namespace HockeyOffice
             }
             connect.Enabled=preview!=null;
         }
-        void GuestDiagnostics()
+        void GuestDiagnostics(Form owner)
         {
-            using(var f=new LanDiagnosticWindow(routes,preview,0,false,target,lastError,true))f.ShowDialog(this);
+            using(var f=new LanDiagnosticWindow(routes,preview,0,false,target,lastError,true))f.ShowDialog(owner);
+        }
+        bool ChangeNetwork(CoopDesk desk,LanPeer peer)
+        {
+            using(var f=new LanRecovery(routes,target,peer))
+            {
+                if(f.ShowDialog(desk)!=DialogResult.OK)return false;
+                // Keep the lobby in sync without resolving to a different
+                // interface after the user has confirmed this one.
+                invite.Text=f.ConfirmedText;
+                target=f.Confirmed;
+                preview=peer.Binding;
+                lastError=null;
+                localPath.Text="На этом ПК  ·  "+preview;
+                destination.Text="Хост  ·  "+target.Location;
+                destination.ForeColor=Mint;
+                connect.Enabled=true;
+                return true;
+            }
         }
 
         void CreateHost()
@@ -166,7 +184,12 @@ namespace HockeyOffice
             status.Text="";
             using(var f=new CoopDesk(peer.Call,false,false,null))
             {
-                if(!peer.IsInternet)f.GuestNetwork(()=>GuestDiagnostics(),e=>lastError=LanFault.Map(e));
+                if(!peer.IsInternet)
+                {
+                    Func<bool> change=null;
+                    if(target.Address!=null)change=()=>ChangeNetwork(f,peer);
+                    f.GuestNetwork(()=>GuestDiagnostics(f),e=>lastError=LanFault.Map(e),change);
+                }
                 f.ShowDialog(this);
             }
         }

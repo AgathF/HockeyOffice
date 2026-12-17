@@ -138,8 +138,8 @@ namespace HockeyOffice
         internal PackageQuote42 Quote42(int partner, Player[] take, Player[] give, int fee)
         {
             var q=new PackageQuote42 {Partner=partner, Take=take, Give=give, Fee=fee, Day=Day};
-            if (Room!=null || partner<0 || !Offices7.Contains(partner) || Managed(partner))
-                q.Issue="Выберите другой клуб КХЛ в одиночной карьере.";
+            if (partner<0 || !Offices7.Contains(partner) || partner==Club)
+                q.Issue="Выберите другой клуб КХЛ.";
             else if(Desk73(partner,Club))q.Issue="Для ВХЛ откройте «Рынок лиг» и согласуйте оба контракта.";
             else if (!WindowG41(Date)) q.Issue="Окно обменов закрыто до 1 июня.";
             else if (take==null || give==null || take.Length==0 || give.Length==0)
@@ -152,6 +152,13 @@ namespace HockeyOffice
             if (q.Issue!=null) return q;
             q.Us=Side42(Club,give,take,fee);
             q.Them=Side42(partner,take,give,-fee);
+            // A manager negotiates the price. Both registrations and the signed payment still have to pass.
+            if(Managed(partner))
+            {
+                q.Minimum=fee;
+                q.Issue=q.Us.Issue ?? (q.Them.Issue==null ? null : "Второй клуб не может зарегистрировать сделку.");
+                return q;
+            }
             double uncertainty=(100-FinanceSkill(partner))*.0018;
             double error=uncertainty*(Health.Risk(partner+"/"+SeasonYear+"/"+take.OrderBy(p=>p.Id).First().Id)-50)/50;
             q.Minimum=(int)Math.Ceiling(q.Them.Required*(1+error))+take.Max(p=>RivalPremium(p,Club));
@@ -179,7 +186,7 @@ namespace HockeyOffice
                     Resolve(m,"Состав изменился");
         }
 
-        internal string Execute42(PackageQuote42 offer, ClubMessage letter=null)
+        internal string Execute42(PackageQuote42 offer, ClubMessage letter=null, TransferRequest consent23=null)
         {
             lock (Transactions41)
             {
@@ -188,6 +195,8 @@ namespace HockeyOffice
                     || letter.Sender!=History5.Club(offer.Partner))) return "Срок предложения истёк.";
                 var q=Quote42(offer.Partner,offer.Take,offer.Give,offer.Fee);
                 if (q.Issue!=null) return q.Issue;
+                if (Managed(q.Partner) && (consent23==null || !Room.Requests.Contains(consent23) ||
+                    !consent23.Matches23(q,Club,Day))) return "Нет согласия второго клуба.";
                 if (!q.Accepted) return q.Them.Need+" Встречные условия · "+Payment42(q.Minimum)+".";
                 if (offer.Us==null || !offer.Accepted || q.Us.After.Cap!=offer.Us.After.Cap || q.Us.Money!=offer.Us.Money ||
                     q.Us.After.Payroll!=offer.Us.After.Payroll) return "Условия изменились. Проверьте расчёт.";
@@ -197,7 +206,7 @@ namespace HockeyOffice
                 PackageAssets5(record,q.Take.Skip(1).Concat(q.Give.Skip(1)).Select(Asset).ToArray());
                 var group=q.Take.Concat(q.Give).ToArray();
                 try { SettlePackage42(q,record,group); }
-                catch (InvalidOperationException e) { return e.Message; }
+                catch (InvalidOperationException e) when (Room==null) { return e.Message; }
                 if (letter!=null) Resolve(letter,"Обмен принят");
                 ClearNegotiations42(group);
                 foreach (var p in group)
@@ -238,7 +247,7 @@ namespace HockeyOffice
 
         internal bool OfferPackage42()
         {
-            if (Room!=null || !WindowG41(Date) || Inbox.Any(m=>m.Package42!=null && Day-m.Day<=5)) return false;
+            if (!WindowG41(Date) || Inbox.Any(m=>m.Package42!=null && Day-m.Day<=5)) return false;
             var own=Players.Where(p=>p.Team==Club && Available42(p,Club) && p.ReturnDay<=Day).ToList();
             foreach (int t in Offices7.Where(i=>!Managed(i) && !Desk73(i,Club)).OrderBy(i=>(i+Day/14)%Accounts.Length))
             {
