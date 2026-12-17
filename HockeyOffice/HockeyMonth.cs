@@ -193,7 +193,7 @@ namespace HockeyOffice
 				}
 				foreach (Player item3 in c.Players.Where((Player x) => x.Team == team && x.ReturnDay > c.Day))
 				{
-					Add(item3.ReturnDay, "Допуск • " + item3.Name);
+					Add(c.Earliest63(item3), "Прогноз • " + item3.Name+" "+c.Return63(item3));
 				}
 				foreach (Report item4 in c.Reports.Where((Report x) => x.ReadyDay > c.Day))
 				{

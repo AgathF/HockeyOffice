@@ -85,6 +85,7 @@ namespace HockeyOffice
             if (Money(team)<delta*1000000L) return "Не хватает средств. Для перехода нужны ещё "+delta+" млн ₽.";
             Post(team,new ClubEntry {Day=Day,Investment=delta*1000000L,Description="Академия · развитие игроков, сезон "+SeasonName(SeasonYear)});
             SchoolSpent41[team]=amount;
+            Changed62(team);
             return "Школа получила "+delta+" млн ₽. Вложения действуют до 31 июля "+(SeasonYear+1)+".";
         }
         void SchoolYear41() {
@@ -105,6 +106,7 @@ namespace HockeyOffice
             Log(result); return result;
         }
         void AcademyYear41() {
+            Mature63();
             foreach(var p in Youth41) AgeSeason33(p);
             int ours=0;
             foreach(var p in Youth41.Where(q=>q.AgeIn(SeasonYear)>20).OrderByDescending(q=>q.Overall).ToArray()){

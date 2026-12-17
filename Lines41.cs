@@ -58,7 +58,7 @@ namespace HockeyOffice
             if (wanted.Any(p => p.Position != (defence ? "Защитник" : "Нападающий")))
                 return defence ? "В пару входят только защитники." : "В тройку входят только нападающие.";
             var injured = wanted.FirstOrDefault(p => p.ReturnDay > Day);
-            if (injured != null) return injured.Name + " восстанавливается до " + DateOf(injured.ReturnDay) + ".";
+            if (injured != null) return injured.Name + " · ожидаемый допуск " + Return63(injured) + ".";
             var original = defence ? selected.Defenders : selected.Forwards;
             if (first + width > original.Length) return "Для этого номера не хватает доступных хоккеистов.";
             bool quota = ForeignQuota.Applies(Club);

@@ -10,7 +10,7 @@ namespace HockeyOffice
     {
         internal string ConditionV2(Player p)
         {
-            string health=p.ReturnDay>Day?"Вне заявки до "+DateOf(p.ReturnDay):p.Retired?"Завершил карьеру":"Допущен к игре";
+            string health=p.ReturnDay>Day?"Вне заявки до "+Return63(p):p.Retired?"Завершил карьеру":"Допущен к игре";
             return health+(p.Team==Club?"   ·   Форма  "+FormNames[p.FormTier()]+"   ·   Усталость  "+p.Fatigue.ToString("0")+"/100":
                 "   ·   Форма и усталость неизвестны");
         }
@@ -51,7 +51,7 @@ namespace HockeyOffice
             }
             if(goalie)risks.Add("У вратарей короткая серия хуже отражает устойчивый уровень.");
             if(p.AgeIn(SeasonYear)<22)risks.Add("Темп роста молодого игрока может измениться.");
-            if(p.ReturnDay>Day)risks.Add("Недоступен до "+DateOf(p.ReturnDay)+".");
+            if(p.ReturnDay>Day)risks.Add("Недоступен до "+Return63(p)+".");
             if(primary.Length==0)risks.Add("Точная позиция не подтверждена. Сравнение по амплуа.");
             if(ahead>=need)risks.Add("За место придётся конкурировать с полной группой игроков.");
             if(risks.Count==0)risks.Add("По открытым данным явных ограничений нет.");

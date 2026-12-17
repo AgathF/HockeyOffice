@@ -6,6 +6,15 @@ namespace HockeyOffice
 	{
 		public Commerce6 Retail6;
 
+		public Facilities63 Site63 = new Facilities63();
+
+		internal ClubAccount Preview63()
+		{
+			var copy = (ClubAccount)MemberwiseClone();
+			copy.Site63 = Site63.Copy();
+			return copy;
+		}
+
 		public double Loyalty = 55.0;
 
 		public double ReferencePrice;

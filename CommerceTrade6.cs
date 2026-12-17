@@ -11,7 +11,7 @@ namespace HockeyOffice
         {
             var next=c.HomeDates6(t).FirstOrDefault();
             var arena=Arena.All[t];
-            Title(arena.Name+"   ·   "+arena.City+"   /   "+Num(c.Capacity(t))+" мест");
+            Title(c.ArenaName63(t)+"   ·   "+arena.City+"   /   "+Num(c.Capacity(t))+" мест");
             TextLine("Оценка рынка "+Num(Market6.Population(t))+" тыс. жителей   •   лояльность "+a.Loyalty.ToString("N0")+
                 "/100   •   точки питания "+a.Shops+" доп.   •   доля оператора "+c.Share(t)+"%",Muted);
             var ticket=Number("Цена билета",a.Ticket,200,10000,50);

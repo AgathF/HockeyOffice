@@ -73,7 +73,7 @@ namespace HockeyOffice
             double baseDemand=.23*arena.Demand*(.78+.004*a.Loyalty)*Market6.Factor(t);
             double seats=baseDemand*(.55+discount*.034)*Math.Exp(1-ticket/(double)arena.Ticket)
                 *(1+.025*Market6.Reach(Interest6(t,Day)));
-            return (int)(Capacity(t)*Math.Min(.48,seats));
+            return (int)Math.Min(Capacity(t)*.48,arena.Seats*seats);
         }
 
         internal Summary6 SummaryAt6(int t,int from,int until)

@@ -200,12 +200,12 @@ namespace HockeyOffice
             p.Rhythm = Math.Min(100, p.Rhythm + (100-p.Rhythm)*.155*Exposure(p.Position,minutes));
         }
 
-        internal static int MatchRisk(Player p, int day)
+        internal static int MatchRisk(Player p, int day, double monitor=0)
         {
             var log = p.Progress33;
             if (log == null || log.LastGame != day) return p.InjuryRisk;
             double extra = (log.Consecutive ? 7 : 0) + Math.Max(0,log.Acute-1.6)*4
-                + Math.Max(0,p.Fatigue-60)*.28 + (p.RehabDays > 0 ? 6 : 0);
+                + Math.Max(0,p.Fatigue-60)*.28 + (p.RehabDays > 0 ? Math.Max(2,6-2*monitor) : 0);
             return Math.Min(100, p.InjuryRisk + (int)Math.Round(Math.Min(22,extra)));
         }
         internal static double PracticeRisk(Player p, int load)
@@ -216,7 +216,7 @@ namespace HockeyOffice
         }
 
         // One recovery per calendar day. Old saves have no retrospective load debt.
-        internal static void Recover(Player p, int year, int day, int load, int medicine, int camp, bool played)
+        internal static void Recover(Player p, int year, int day, int load, int medicine, int camp, bool played, double recoveryRoom=0, double gym=0)
         {
             var log = p.Log33(year);
             if (log.LastRest >= day) return;
@@ -227,7 +227,7 @@ namespace HockeyOffice
             bool goalie = p.Position=="Вратарь";
             double recovery = p.Profile31 == null ? p.NaturalFitness : p.Profile31.Points[goalie ? 23 : 29];
             double factor = Clamp(1 + .004*(recovery-72) + .002*(p.NaturalFitness-72)
-                + .025*medicine - .016*Math.Max(0,p.AgeIn(year)-30) - .023*p.RecoveryLoss
+                + .025*medicine + .032*recoveryRoom - .016*Math.Max(0,p.AgeIn(year)-30) - .023*p.RecoveryLoss
                 - .015*Math.Min(10,Math.Abs(p.ClockGap)) - .02*Math.Max(0,log.Acute-2), .58, 1.22);
             double clearance = (played ? 7 : load==0 ? 18 : load==1 ? 14 : load==2 ? 11 : 6) + camp*.8;
             double work = load==3 ? 12 : load==2 ? 7 : load==1 ? 2 : 0;
@@ -237,6 +237,7 @@ namespace HockeyOffice
             {
                 double target = p.ReturnDay>day ? 24 : load==3 ? 64 : load==2 ? 53 : load==1 ? 43 : 32;
                 double response = load==3 ? .075 : load==0 ? .038 : .05;
+                if(load>0 && target>p.Rhythm) response*=1+.09*gym;
                 p.Rhythm = Clamp(p.Rhythm + (target-p.Rhythm)*response,0,100);
             }
         }

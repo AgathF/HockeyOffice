@@ -18,12 +18,12 @@ namespace HockeyOffice
         {
             int m=Fixture.Start.AddDays(day).Month;
             double season=m==12?1.55:m==8?1.25:m==6||m==7 ? .54 : 1;
-            return (int)(Capacity(t)*Arena.All[t].Demand*Market6.Factor(t)*(.16+.002*Accounts[t].Loyalty)
+            return (int)(Arena.All[t].Seats*Arena.All[t].Demand*Market6.Factor(t)*(.16+.002*Accounts[t].Loyalty)
                 *(.65+ProfileFor(t).Media*.005)*season);
         }
 
         // Named products compete for one share of a finite pool per channel.
-        internal List<Sale6> Basket6(int t,int day,int audience,bool web,bool supplied=false,Item6 extra=null)
+        internal List<Sale6> Basket6(int t,int day,int audience,bool web,bool supplied=false,Item6 extra=null,ClubAccount venue=null)
         {
             var shop=Shop6(t);
             var catalog=extra==null?shop.Items:shop.Items.Where(x=>x.PlayerId!=extra.PlayerId).Concat(new[]{extra}).ToList();
@@ -32,6 +32,7 @@ namespace HockeyOffice
             var items=catalog.Where(x=>x.Kind!=1 || active.Contains(x) || x.Stock>0 || (x.Active && x.Manual)).ToList();
             double heat=Market6.Reach(Interest6(t,day)+(extra==null?0:Market6.Weight(extra,day)));
             double buyers=audience*(web ? .047 : .032)*(1+.12*heat)*(.78+.004*Accounts[t].Loyalty);
+            if(!web) buyers*=1+.15*Gain63((venue??Accounts[t]).Site63.Level[Plan63.Store]);
             double[] shares=web?new[]{.19,.34,.21,.13,.13}:new[]{.16,.22,.19,.22,.21};
             double names=items.Where(x=>x.Kind==1).Sum(x=>NameWeight6(x,day));
             var lines=new List<Sale6>();
@@ -156,9 +157,10 @@ namespace HockeyOffice
             if(e.Merch>0 || e.Detail6.Lost>0) Post(t,e);
         }
         ClubEntry Arena6(int t,int opponent,int day,int stage,int price,Tuple<int,long,long> gate,
-            ClubAccount a,bool won,bool preview)
+            ClubAccount a,bool won,bool preview,int seats63=0)
         {
-            int crowd=gate.Item1,capacity=Capacity(t);
+            var site=seats63==0 ? Accounts[t] : a;
+            int crowd=gate.Item1,capacity=seats63==0 ? Available63(t,day) : seats63;
             var profile=ProfileFor(t);
             double throughput=.83+.002*profile.Media+.11*a.Shops;
             var r=new Receipt6 {FoodLimit=(int)(capacity*.31*throughput),DrinkLimit=(int)(capacity*.46*throughput)};
@@ -170,14 +172,19 @@ namespace HockeyOffice
             r.ParkCost=45L*cars;
             var e=new ClubEntry {
                 Day=day,Opponent=opponent,Price=price,Crowd=crowd,Capacity=capacity,Detail6=r,
-                Description=StageName(stage)+" · "+Hockey.Clubs[opponent],Tickets=gate.Item2,Rent=MatchRent(t),
+                Description=StageName(stage)+" · "+Hockey.Clubs[opponent],Tickets=gate.Item2,Rent=RentAt63(t,site),
                 Food=(long)a.Food*r.FoodUnits,Drinks=(long)a.Drink*r.Cups,Parking=(long)a.ParkingFee*cars,
-                Costs=540000L+capacity*(profile.Rights==0?130L:55L)+crowd*76L+r.FoodCost+r.DrinkCost+r.ParkCost+a.Shops*45000L,
+                Costs=540000L+capacity*(Rights63(t,site)==0?130L:55L)+crowd*76L+r.FoodCost+r.DrinkCost+r.ParkCost+a.Shops*45000L,
                 Partners=(Shop6(t).LegacyArenaUntil>=SeasonYear?SponsorFee(a.Sponsor,crowd,won):0L)+SponsorVariable(t,crowd,won)
             };
-            long operatorBase=gate.Item3+e.Food+e.Drinks+e.Parking-r.FoodCost-r.DrinkCost-r.ParkCost;
-            e.Settlement=Math.Max(0L,operatorBase)*Share(t)/100;
-            var lines=Basket6(t,day,crowd,false);
+            // VIP service and local boards are separate from base tickets and season sponsors.
+            long boxes=(long)(Math.Min(crowd*.016,capacity*.012)*Gain63(site.Site63.Level[Plan63.Box])*a.Ticket*1.45);
+            long boards=(long)(crowd*18*Gain63(site.Site63.Level[Plan63.Boards]));
+            e.Tickets+=boxes;
+            e.Partners+=boards;
+            long operatorBase=gate.Item3+boxes+boards+e.Food+e.Drinks+e.Parking-r.FoodCost-r.DrinkCost-r.ParkCost;
+            e.Settlement=Math.Max(0L,operatorBase)*ShareAt63(t,site)/100;
+            var lines=Basket6(t,day,crowd,false,venue:site);
             if(preview && Shop6(t).AutoStock)
                 foreach(var line in lines.Where(x=>x.Item.Active && !x.Item.Manual && x.Item.Markdown==0 && x.Item.Retail>x.Item.Unit+85))
                     line.Quantity=line.Demand;

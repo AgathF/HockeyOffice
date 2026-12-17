@@ -42,7 +42,7 @@ namespace HockeyOffice
             int days = KhlRules41.Days(year);
             DateTime end = KhlRules41.End(year);
             long salary = AnnualWages(team) + delta;
-            long fixedCosts = AnnualStaff(team)/12 + AnnualOperations(team)/12 + MonthlyUpkeep(team);
+            long fixedCosts = AnnualStaff(team)/12 + AnnualOperations(team)/12;
             long income = MonthlyGuaranteed(team);
             long due = a.Accrued;
             int elapsed = (Date-KhlRules41.Start(year)).Days+1;
@@ -52,7 +52,7 @@ namespace HockeyOffice
             var gates = a.Journal.Where(e => e.Capacity > 0).Reverse().Take(8).ToArray();
             int seats = a.PassYear == year ? a.PassCount : PassDemand(team,a.Discount);
             long gate = gates.Length == 0
-                ? (long)(a.Ticket * Math.Max(0, Capacity(team)-seats) * .78) - MatchRent(team)
+                ? (long)(a.Ticket * Math.Max(0, Math.Min(Arena.All[team].Seats,Capacity(team))-seats) * .78) - MatchRent(team)
                 : (long)gates.Average(e => e.Net);
             var schedule = Schedule(year);
             int index = 0;
@@ -82,6 +82,8 @@ namespace HockeyOffice
                 if (date.Month == 8 && date.Day == 25 && a.PassYear != year)
                     plan.Flow(date,PassSales(team,a.Discount));
                 int day = (date-Fixture.Start).Days;
+                long capital=Due63(team,day);
+                if(capital!=0) plan.Flow(date,-capital);
                 while (index < schedule.Length && schedule[index].Day == day)
                 {
                     var game = schedule[index++];
@@ -98,12 +100,13 @@ namespace HockeyOffice
                     plan.Flow(date,-part);
                 }
                 if (date.AddDays(1).Month == date.Month) continue;
+                long month=fixedCosts+FutureUpkeep63(team,day);
                 long principal = Math.Min(5000000L,plan.Debt);
-                long service = principal + plan.Debt/100 + Math.Max(0,-(plan.End+income-fixedCosts))*18/1000;
+                long service = principal + plan.Debt/100 + Math.Max(0,-(plan.End+income-month))*18/1000;
                 plan.LoanService += service;
                 plan.Payroll += due;
                 plan.Charges += due*14/100;
-                plan.Flow(date,income-fixedCosts-service-due-due*14/100);
+                plan.Flow(date,income-month-service-due-due*14/100);
                 plan.Debt -= principal;
                 due = 0;
             }
@@ -265,7 +268,7 @@ namespace HockeyOffice
             {
                 int role=CredibleRole42(p,t);
                 int offer=Demand41(p,t,2,role,false);
-                if(offer>MarketWage(p)*1.15 || Issue41(t,p,null,offer,2,automated:true)!=null)continue;
+                if((Room==null && !Managed(t) && !FitsRoster62(t,p)) || offer>MarketWage(p)*1.15 || Issue41(t,p,null,offer,2,automated:true)!=null)continue;
                 SubmitFreeAgentOffer(p,t,offer,2,role,0,true);
                 if(AgentOffers.Any(o=>o.Club==t))break;
             }
@@ -293,6 +296,7 @@ namespace HockeyOffice
             d.End=p.ContractEnd41+p.NextTerm41;
             ConfirmPublic5(d,p);
             Transactions41.Add(d);
+            Changed62(d.Seller); Changed62(d.Buyer);
         }
         void PayFee41(Decision41 d)
         {

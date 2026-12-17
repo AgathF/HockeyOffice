@@ -24,6 +24,7 @@ namespace HockeyOffice
                 double idle=Math.Max(0,p.Progress33.Rust-(p.Position=="Вратарь" ? 12 : 6));
                 credit*=Math.Max(.35,1-.10*idle);
             }
+            if (!match) credit*=Practice63(p);
             if (match) p.MinutesCredit += credit;
             else p.PracticeProgress += credit;
             double threshold = match ? 105 : 24;
@@ -33,7 +34,7 @@ namespace HockeyOffice
 
             var log = p.Log33(SeasonYear);
             int seed = unchecked(BargainingSeed + Day*113 + (match ? 31 : 71));
-            bool focus = p.TrainingFocus >= 0 && Development33.Sample(p.Id,seed,"focus") < (match ? .23 : .54);
+            bool focus = p.TrainingFocus >= 0 && Development33.Sample(p.Id,seed,"focus") < (match ? .23 : .54+.068*Active63(p.Team,Plan63.Video));
             int first = focus ? p.TrainingFocus : (int)(Development33.Sample(p.Id,seed,"channel")*6);
             first = CoachedSkill41(TeachingStaff41(p.Team),p,first,SeasonYear);
             int cap = Math.Min(99,p.Ceiling+3);
@@ -71,7 +72,7 @@ namespace HockeyOffice
         {
             if (minutes<=0 || p.ReturnDay>Day || p.Overall>=p.Ceiling || p.Retired) return;
             double school = p.AgeIn(SeasonYear)<23 && (league==League33.Mhl || league==League33.Vhl)
-                ? SchoolBoost41(p.Team) : 1;
+                ? SchoolBoost41(p.Team)*Junior63(p) : 1;
             double staff = FarmSpeed41(TeachingGrade41(TeachingStaff41(p.Team),p));
             double role = Development33.Exposure(p.Position,minutes);
             double challenge = Development33.Challenge(p.Overall,opposition);
@@ -108,10 +109,10 @@ namespace HockeyOffice
                 p.RehabDays=Injuries.LastOrDefault(x=>x.PlayerId==p.Id && x.ReturnDay==Day)?.Reconditioning ?? 0;
             bool healthy=p.ReturnDay<=Day && p.WaiverUntil==0;
             int load=healthy ? (p.LastFarmGame>=0 && p.LastFarmGame==Day-1 ? 0 : 1) : 0;
-            if(healthy && p.Team>=0 && load>0) load=Work418(p,load);
+            if(healthy && p.Team>=0 && load>0) load=SafeLoad63(p,Work418(p,load));
             if(p.RehabDays>0) load=Math.Min(1,load);
             p.Acclimate();
-            Development33.Recover(p,SeasonYear,Day,load,Medicine33(p),0,false);
+            Recover63(p,load,0,false);
             p.ConditionBody(false,!healthy,load);
             // Reserve practice is a modest baseline. The school bonus is only for minutes.
             if (load>0 && Day%7!=6 && p.AssignedDay<Day)

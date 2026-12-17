@@ -22,7 +22,7 @@ namespace HockeyOffice
             if(observer==Club)
             {
                 s.VisiblePotential=Potential(p);
-                if(owner || p.Known || Best(p)?.Scan31!=null)
+                if(owner || p.Known || LeadingV2(p,true)!=null)
                 {
                     var card=View31(p);
                     foreach(var skill in card.Skills) s.Observed[skill.Key]=skill.Value;
@@ -30,11 +30,11 @@ namespace HockeyOffice
                 }
                 return;
             }
-            if(!owner && !p.Known)return;
-            int width=owner ? StaffPotentialSpan(p) : 16;
-            s.VisiblePotential=Range(Math.Max(s.Overall,Low(p.Ceiling,width)),High(p.Ceiling,width));
+            if(!owner && !Observed62(p,observer))return;
+            // AI projection uses age, public overall and observed playing time only.
             if(p.Profile31==null)return;
-            var view=ScoutSlice31.Make(p,Day,observer,owner?StaffSkillSpan(p):8);
+            var view=Observation62(p,observer);
+            if(view==null)return;
             foreach(var d in p.Profile31.Keys) s.Observed[d.Key]=Range(view.Min[d.Index],view.Max[d.Index]);
             if(owner)s.Positions=PublicPositions32.Recommend(p,PublicPositions32.Recorded(this,p));
         }
