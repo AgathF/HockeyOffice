@@ -103,7 +103,7 @@ namespace HockeyOffice
             var split=new SplitContainer { Orientation=Orientation.Horizontal,Dock=DockStyle.Fill,Height=400,SplitterDistance=176 };
             split.Panel1.Controls.Add(inbox);split.Panel2.Controls.Add(letter);
             messages.Controls.Add(split);
-            messages.Controls.Add(Row(Button("Отметить прочитанным",ReadMail),Button("Принять обмен",()=>Swap(true)),Button("Отказаться",()=>Swap(false))));
+            messages.Controls.Add(Row(Button("Отметить прочитанным",ReadMail),Button("Ответить штабу",ClubMail23),Button("Принять обмен",()=>Swap(true)),Button("Отказаться",()=>Swap(false))));
             inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
             var matches=Page("Матчи");
             matches.Controls.Add(games);
@@ -113,6 +113,7 @@ namespace HockeyOffice
             standings.Controls.Add(table);
             standings.Controls.Add(Row(Label("Сезон"),season,Button("Статистика и тренеры",ShowSeason,true)));
             Page("Журнал").Controls.Add(history);
+            AttachClub23();
             body.Enabled=false;
             poll.Tick+=(a,b)=>{if(!Busy && !offline) Fetch(new Query { Kind="sync" });};
             Shown+=(a,b)=>Fetch(new Query { Kind="sync" });
@@ -180,6 +181,7 @@ namespace HockeyOffice
         void Render(Overview v)
         {
             long previousVersion=State?.League.Version??-1;
+            int previousPrice=State?.Price??-1;
             bool first=State==null;
             bool next=first||State.League.Day!=v.League.Day;
             bool change=next || State.Next!=v.Next || State.Total!=v.Total;
@@ -202,7 +204,8 @@ namespace HockeyOffice
                 int chosen=scout.SelectedIndex;
                 scout.Items.Clear();scout.Items.AddRange(v.Scouts);scout.SelectedIndex=Math.Max(0,chosen);
                 if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
-                if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;price.SelectedIndex=v.Price;help.Checked=v.Help; }
+                if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;help.Checked=v.Help; }
+                if(next || v.Price!=previousPrice) price.SelectedIndex=v.Price;
                 DrawPlayers();DrawGames();
                 Fill(table,v.League.Table.Select((t,i)=>Item(t,i+1,Team(t.Club),t.Played,t.Wins,t.Goals+"–"+t.Against,t.Points)),x=>((RankRow)x).Club.ToString());
                 Fill(inbox,v.Mail.Select(m=>Item(m,Date(m.Day),m.From,m.Subject,m.Read?"":"Новое")),x=>((Letter)x).Index.ToString());
@@ -214,6 +217,7 @@ namespace HockeyOffice
                 Tabs.TabPages[3].Text="Входящие ("+v.Mail.Count(x=>!x.Read)+")";
             }
             history.Text=string.Join("\r\n",feed.Select((e,i)=>(i+1)+"   "+e).Reverse().Take(2500));
+            if(next || change || previousVersion!=v.League.Version) SyncClub23(v);
             if(next)Info("Выберите игрока. В поле рядом с фильтром можно искать по имени, амплуа и клубу. После решений нажмите «Готов».");
         }
         void Presence()
@@ -231,7 +235,7 @@ namespace HockeyOffice
             Busy=true;poll.Stop();
             if(q.Kind=="act")pending=q;
             bool interaction=q.Kind!="sync"||State==null;
-            if(interaction) { body.Enabled=false;UseWaitCursor=true;Info("Хост обрабатывает запрос…"); }
+            if(interaction) { body.Enabled=false;UseWaitCursor=true;if(q.Kind!="club23")Info("Хост обрабатывает запрос…"); }
             try
             {
                 q.After=feed.Count;
@@ -246,6 +250,7 @@ namespace HockeyOffice
                 offline=false;retry.Visible=diagnostics.Visible=false;pending=null;
                 online=r.Online??new string[0];
                 if(r.View!=null)Render(r.View);
+                ResultClub23(q,r);
                 if(recovered)Selected31();
                 Presence();
                 if(!r.Result.Ok || q.Kind=="act") Info((r.Result.Repeat?"Решение уже учтено. ":"")+r.Result.Text,!r.Result.Ok);
@@ -291,6 +296,7 @@ namespace HockeyOffice
                     UseWaitCursor=false;
                     body.Enabled=!offline && State!=null;
                     if(!offline && State!=null && (!hotseat || feed.Count<State.Total))poll.Start();
+                    PumpClub23();
                 }
             }
         }

@@ -42,9 +42,9 @@ namespace HockeyOffice
 
     internal static class IpQuery
     {
-        static readonly string[] Kinds={"join","sync","card","compare","game","season","act"};
+        static readonly string[] Kinds={"join","sync","card","compare","game","season","club23","act"};
         static readonly string[] Orders={"ready","cancel","skip","offer","withdraw","accept","reject",
-            "recall","renew","exchange","goalie","style","load","price","help","scout","hire","read","focus"};
+            "recall","renew","exchange","goalie","style","load","price","help","scout","hire","read","focus","club23"};
         static InvalidDataException Bad() {return new InvalidDataException("Некорректный запрос.");}
 
         // Count field separators outside strings. A duplicate property would

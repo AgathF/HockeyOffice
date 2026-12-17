@@ -53,11 +53,14 @@ namespace HockeyOffice
 
     // One instance of Career runs the simulation. The primary desk stays in the
     // original fields so that the solo XML layout and hot paths are unchanged.
-    public sealed class ManagerDesk
+    public sealed partial class ManagerDesk
     {
         public int Style, LastStyleDay = -10;
         public bool Help;
         public string Goalie;
+        public string Promotion23;
+        public int PromotionUntil23=-1, LastRequest23=-7;
+        public LineAgreement Forwards23, Backs23;
         public List<Talk> Talks = new List<Talk>();
         public List<Talk> Swaps = new List<Talk>();
         public List<Report> Reports = new List<Report>();
@@ -69,6 +72,8 @@ namespace HockeyOffice
         internal void Capture(Career c)
         {
             Style = c.Style; LastStyleDay = c.LastStyleDay; Help = c.DelegateDepth;
+            Promotion23=c.CoachPick; PromotionUntil23=c.CoachPickUntil; LastRequest23=c.LastLineRequest;
+            Forwards23=c.ForwardLine; Backs23=c.DefencePair;
             Goalie = c.NextStartingGoalie; Talks = c.Talks; Swaps = c.SwapTalks;
             Reports = c.Reports; Scouts = c.Scouts; Mail = c.Inbox;
             Dates = c.MatchDays; Badges = c.Badges;
@@ -76,6 +81,8 @@ namespace HockeyOffice
         internal void Apply(Career c, int club)
         {
             c.Club = club; c.Style = Style; c.LastStyleDay = LastStyleDay;
+            c.CoachPick=Promotion23; c.CoachPickUntil=PromotionUntil23; c.LastLineRequest=LastRequest23;
+            c.ForwardLine=Forwards23; c.DefencePair=Backs23;
             c.DelegateDepth = Help; c.NextStartingGoalie = Goalie;
             c.Talks = Talks; c.SwapTalks = Swaps; c.Reports = Reports;
             c.Scouts = Scouts; c.Inbox = Mail; c.MatchDays = Dates; c.Badges = Badges;

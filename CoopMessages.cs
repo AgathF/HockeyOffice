@@ -189,7 +189,7 @@ namespace HockeyOffice
                 Seats=Seats(c.Room),
                 Players=c.Players.Where(p => !p.Retired && !p.InSystem && !p.Relief).Select(p => new PlayerRow {
                     Id=p.Id, Name=p.Name, Team=p.Team, Position=p.Position, Age=p.AgeIn(c.SeasonYear),
-                    Wage=p.Team < 0 || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
+                    Wage=p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
                 Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
                     .Select(Summary).Reverse().ToArray(),
                 Table=c.Standings().Select(t => new RankRow { Club=t.Club, Played=t.Played,

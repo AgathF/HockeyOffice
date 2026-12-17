@@ -39,6 +39,7 @@ namespace HockeyOffice
         public CardInfo Card;
         public CardInfo[] Comparison;
         public SeasonData Year;
+        public ClubPage23 Club23;
         public string[] Online;
     }
 
@@ -85,7 +86,7 @@ namespace HockeyOffice
             {
                 if (File.Exists(s.file)) throw new IOException("Такая партия уже существует.");
                 if (!Hockey.Teams.Contains(people[0].Club)) throw new ArgumentException("Выберите клуб.");
-                s.game=Career.NewOffice31(people[0].Club,seed);
+                s.game=Career.NewOffice31(people[0].Club,seed,forming23:true);
                 s.game.Room=new RoomData { Id=Wire.NewId(), Format=1, Capacity=capacity, Lan=lan,
                     ClubOrder=Wire.Hash(string.Join("|",Hockey.OpeningClubs)) };
                 for(int i=0; i<people.Length; i++)
@@ -128,6 +129,7 @@ namespace HockeyOffice
                 d.Members.Select(m=>m.Slot).Distinct().Count()!=d.Members.Count ||
                 (d.Lan && !Direct && d.Invitations.Count!=d.Capacity-1))
                 throw new InvalidDataException("Партия другого формата или нарушены права на клубы.");
+            game.PrepareClub23();
         }
         void Register(int slot, Registration p, string token)
         {
@@ -148,6 +150,7 @@ namespace HockeyOffice
                     Subject="План на сборы", Body="Оцените состав, выберите игровую систему и стартового вратаря." });
             }
             Data.Members.Add(m);
+            game.PrepareClub23();
             Publish(name+" берёт «"+Hockey.OpeningClubs[m.Club]+"».");
         }
         internal Authority Enter(int slot, string pin)
@@ -227,6 +230,7 @@ namespace HockeyOffice
                     switch(q.Kind)
                     {
                         case "act": r.Result=Execute(m,q.Command); break;
+                        case "club23": r.Result=ReadClub23(m,q,r); break;
                         case "card":
                             r.Card=Projection.Card(game,m,q.Target);
                             // A read-only preview uses the same private card and existing order fields.
@@ -336,6 +340,7 @@ namespace HockeyOffice
                 int start=game.Day;
                 int transfers=Data.Transfers.Count;
                 var mail=Data.Members.ToDictionary(m=>m.Club,m=>Mailbox(m).Count);
+                game.ResolveStaff23();
                 game.Advance();
                 if (game.Day!=start+1) throw new InvalidOperationException("Ошибка перехода даты.");
                 Publish("Начался новый день.");
@@ -367,6 +372,7 @@ namespace HockeyOffice
             int k=o.Option;
             switch(o.Kind)
             {
+                case "club23": return ManageClub23(m,o);
                 case "offer":
                     var reason=game.BuyingIssue(p,m.Club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
                     if (reason!=null) return Answer.No(reason);
