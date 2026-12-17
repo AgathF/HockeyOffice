@@ -1,8 +1,10 @@
-# HockeyOffice 0.42 RC1 · G2.1.1 · Hamachi и Radmin VPN
+# HockeyOffice 0.42.0-rc1-g211.2 · Hamachi и Radmin VPN
 
 Распакуйте Windows ZIP и запустите **Start-G211.cmd** на обоих ПК. Хост выбирает «Создать LAN», свой адаптер и TCP 41531. Гость вставляет личный HO2 на вкладке «Войти в LAN». Испытания двух ПК через каждый VPN ещё не проводились.
 
-[Быстрый старт](G211.txt) · [Hamachi](docs/G211/Hamachi.md) · [Radmin VPN](docs/G211/Radmin.md) · [Диагностика](docs/G211/Diagnostics.md) · [Аудит совместной карьеры](docs/G211/Audit.md) · [Техническое описание](docs/G211/Network.md) · [Сборка и проверки](docs/GOAL-STATUS.md)
+Если связь оборвалась и адрес поменялся, в гостевом кабинете нажмите **Сменить сеть**. [Окно на паузе](docs/G211/Pause.png) · [Подтверждение новых адресов](docs/G211/Recovery.png).
+
+[Быстрый старт](G211.txt) · [Hamachi](docs/G211/Hamachi.md) · [Radmin VPN](docs/G211/Radmin.md) · [Диагностика](docs/G211/Diagnostics.md) · [Аудит совместной карьеры](docs/G211/Audit.md) · [Техническое описание](docs/G211/Network.md) · [Сборка и проверки](docs/G211/GOAL-STATUS.md)
 
 ### Материалы исходных этапов
 
