@@ -135,7 +135,7 @@ internal static class Lan211Checks
             b.Save(Path.Combine(folder,name+".png"),System.Drawing.Imaging.ImageFormat.Png);
         }
     }
-    static void Screens(string folder)
+    static void Screens(string folder,string profile)
     {
         var routes=new LanRoutes(()=>active,p=>p.GetAddressBytes()[0]==25?7:9);
         using(var lobby=new CoopLobby(routes))
@@ -159,6 +159,19 @@ internal static class Lan211Checks
         }
         using(var f=new LanDiagnosticWindow(routes,rad,0,false,new LanInvite(Code("26.14.9.8")),new LanFault("timeout"),true))
         {f.Show();Snap(f,folder,"Diagnostics");f.Close();}
+        using(var room=Session.Create(Path.Combine(profile,"preview.hcoop"),3,true,CoopChecks.People(1),42191))
+        {
+            var guest=room.Identify(room.Codes()[0]);
+            room.Handle(guest,new Query{Kind="join",Name="Менеджер 2",Club=1});
+            room.Left(guest);
+            using(var f=new LanAccess(room,ham,41531,routes))
+            {
+                f.Show();
+                Check(f.Controls.Find("Скопировать HO2",true).Length==2 &&
+                    f.Controls.Find("Скопировать HO2",true).All(button=>!button.Enabled),"no invites when closed");
+                Snap(f,folder,"Invitations");f.Close();
+            }
+        }
     }
     [STAThread] public static void Main(string[] args)
     {
@@ -169,8 +182,8 @@ internal static class Lan211Checks
         Application.SetCompatibleTextRenderingDefault(false);
         try
         {
-            Routes();Screens(folder);
-            if(args.Length<2)Seats(profile);
+            if(args.Length==1){Routes();Seats(profile);}
+            Screens(folder,profile);
             Console.WriteLine("PASS G2.1.1 "+checks+" checks, offline fixtures only");
         }
         catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}

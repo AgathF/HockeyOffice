@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.42.0-rc1-g7.1</Version>
+    <Version>0.42.0-rc1-g211.1</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>
@@ -41,7 +41,7 @@
     <EmbeddedResource Include="PublicPositions32.csv" LogicalName="PublicPositions32.csv" Condition="Exists('PublicPositions32.csv')" />
     <EmbeddedResource Include="artifacts/OpeningSides32.dat" LogicalName="OpeningSides32.dat" Condition="Exists('artifacts/OpeningSides32.dat')" />
     <!-- The standalone compiler and ZIP builder use this same list. Keep patterns relative. -->
-    <GameFiles Include="KHL_2026-08-01_research.json;README.md;Lines-Guide.txt;G3-Guide.txt;G5.md;docs/GOAL-STATUS.md;docs/ContractsRolesV2.md;G6.md;docs/PlayerActions.md;docs/Scouting-v2.md;docs/TacticalRoles.md;docs/TacticsResearch.md;Start-G7.cmd;Demo-G7.cmd;docs/G7/G7-Licensing.png;docs/G7/G7-Transition.png;docs/G7/G7-Season.png;docs/G7.md;docs/G7-Research.md;docs/GoaliePlay42.md;G2-Guide.md;Start-Coop.cmd;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
+    <GameFiles Include="KHL_2026-08-01_research.json;README.md;Lines-Guide.txt;G3-Guide.txt;G5.md;docs/GOAL-STATUS.md;docs/ContractsRolesV2.md;G6.md;docs/PlayerActions.md;docs/Scouting-v2.md;docs/TacticalRoles.md;docs/TacticsResearch.md;Start-G7.cmd;Demo-G7.cmd;docs/G7/G7-Licensing.png;docs/G7/G7-Transition.png;docs/G7/G7-Season.png;docs/G7.md;docs/G7-Research.md;docs/GoaliePlay42.md;G2-Guide.md;Start-Coop.cmd;Start-G211.cmd;G211.txt;docs/G211/*.md;docs/G211/*.png;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
     <GameFiles Include="CoachReview.md" Condition="Exists('CoachReview.md')"/>
     <GameFiles Include="Sound/click.mp3;Sound/close.mp3;Sound/goal.mp3;Sound/shot.mp3;Sound/sign.mp3;Sound/whistle.mp3"/>
     <GameFiles Include="AwardArt/*.jpg;Portraits/*.jpg;changes/*.md;docs/Balance-0.39.md;docs/Balance-0.40.md;docs/Calibration41.md;docs/Economy-0.30.md;docs/History.md;docs/Office-0.32.md;docs/Season-0.31.md;docs/Validation-0.29.md;docs/Validation.md;docs/Balance-0.39.csv;docs/Balance-0.40.csv;docs/Calibration41.csv;docs/Checks-0.41.txt;docs/HockeyOffice-Report-0.41.html;docs/LeaguePay41.csv;docs/Preliminary-0.41.csv;docs/VhlMigration.csv;docs/YouthSources41.csv;docs/clubs.csv;docs/pay-research.csv;docs/playoff-data.csv;docs/seasons.csv"/>
