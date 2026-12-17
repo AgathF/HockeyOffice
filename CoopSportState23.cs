@@ -118,18 +118,7 @@ namespace HockeyOffice
         internal static string LetterKey23(ClubMessage l,int i) =>
             Wire.Hash(Wire.Json().Serialize(new object[]{i,l.Day,l.Sender,l.Subject,l.Resolution,l.PlayerId,l.OfferedId,l.Body,
                 l.Package42?.Take,l.Package42?.Give,l.Package42?.Fee}));
-        internal static string[] Replies23(ClubMessage l)
-        {
-            if(String.IsNullOrEmpty(l.Resolution))
-                switch(l.Subject)
-                {
-                    case "Обещанная роль": return new[]{"Обсудить с тренером","Поддержать выбор тренера"};
-                    case "Взаимопонимание в звене": return new[]{"Совместная тренировка"};
-                    case "Разговор о работе с тренером":
-                        return new[]{"Согласовать пробу на три матча","Поддержать решение штаба","Отстранить главного тренера"};
-                }
-            return Array.Empty<string>();
-        }
+        internal static string[] Replies23(ClubMessage l) => Career.Replies232(l,false);
         internal static CardInfo Compare23(Career c,Player p)
         {
             var card=c.View31(p);

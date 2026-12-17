@@ -78,10 +78,7 @@ namespace HockeyOffice
                     var mail=game.Inbox[index];
                     var options=Projection.Replies23(mail);
                     if(k<0 || k>=options.Length)return invalid;
-                    reply=game.Respond(mail,options[k]);
-                    if(String.IsNullOrEmpty(reply) || String.IsNullOrEmpty(mail.Resolution))return Answer.No(reply??"Обращение закрыто.");
-                    mail.Seen=true;
-                    return Answer.Yes(reply);
+                    return ClubAnswer232(game.Reply232(game.Owner232(m),mail,options[k],true));
                 case "mentor":
                     var mentor=game.Players.Find(x=>x.Id==o.Arg && x.Team==club && !x.Relief && !x.Retired && !x.InSystem);
                     if(!own || !game.CanMentor(mentor,p))return Answer.No("Проверьте возраст и занятость наставника и ученика.");

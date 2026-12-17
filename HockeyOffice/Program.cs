@@ -25,7 +25,7 @@ namespace HockeyOffice
                     if(args.Length==1 && args[0]=="--g7-demo")Demo7.Install();
                     if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                         Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
-                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC2"));
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC2-G232-Club"));
                     Application.Run(new Office());
                 }
 			}

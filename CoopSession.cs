@@ -413,9 +413,7 @@ namespace HockeyOffice
                     game.PracticePlan[m.Club]=k;
                     return Answer.Yes("Нагрузка — "+(k<0?"решает тренер":Career.Loads[k])+".");
                 case "price":
-                    if(k<0 || k>=Career.PricePlans.Length) return Answer.No("Неизвестный режим.");
-                    game.Accounts[m.Club].PricePlan=k;
-                    return Answer.Yes("Цены — "+Career.PricePlans[k]+".");
+                    return ClubAnswer232(game.Strategy232(game.Owner232(m),k,true));
                 case "help":
                     game.DelegateDepth=o.Confirm;
                     return Answer.Yes("Помощь при комплектации "+(o.Confirm?"включена.":"выключена."));
@@ -444,7 +442,7 @@ namespace HockeyOffice
                 case "read":
                     if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
                         return Answer.No("Обновите список входящих.");
-                    game.Inbox[k].Seen=true; return Answer.Yes("Прочитано · "+game.Inbox[k].Subject);
+                    return ClubAnswer232(game.Seen232(game.Owner232(m),game.Inbox[k],true));
                 default:
                     var answer=SportAction23(m,o,p);
                     if(answer==null)ClubAction23(m,o,ref answer);

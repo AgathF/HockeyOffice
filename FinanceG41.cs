@@ -304,6 +304,9 @@ namespace HockeyOffice
             ConfirmPublic5(d,p);
             Transactions41.Add(d);
             Changed62(d.Seller); Changed62(d.Buyer);
+            // Maintain named stock at the confirmed roster change, never while rendering a form.
+            if(d.Seller>=0 && Managed(d.Seller) && Accounts[d.Seller].Retail6!=null)RefreshShop6(d.Seller);
+            if(d.Buyer>=0 && d.Buyer!=d.Seller && Managed(d.Buyer) && Accounts[d.Buyer].Retail6!=null)RefreshShop6(d.Buyer);
         }
         void PayFee41(Decision41 d)
         {
