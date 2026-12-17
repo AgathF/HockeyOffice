@@ -12,7 +12,7 @@ namespace HockeyOffice
     internal sealed partial class CoopLobby
     {
         readonly TextBox hostName=Field(),hostPin=Field(124,40,true),invite=Field(570,256,true);
-        readonly ComboBox hostClub=Choice(Hockey.Clubs,176),capacity=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},158);
+        readonly ComboBox hostClub=Choice(Hockey.OpeningClubs,176),capacity=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},158);
         readonly NumericUpDown port=Number(1024,65535,41531);
         ComboBox addresses;
         IPAddress[] options;

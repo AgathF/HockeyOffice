@@ -54,7 +54,7 @@ namespace HockeyOffice
             long gate = gates.Length == 0
                 ? (long)(a.Ticket * Math.Max(0, Capacity(team)-seats) * .78) - MatchRent(team)
                 : (long)gates.Average(e => e.Net);
-            var schedule = Schedule(year);
+            var schedule = Fixtures7(team,year);
             int index = 0;
             while (index < schedule.Length && schedule[index].Day <= Day) index++;
             var players = ContractsOf41(team);
@@ -98,7 +98,7 @@ namespace HockeyOffice
                     plan.Flow(date,-part);
                 }
                 if (date.AddDays(1).Month == date.Month) continue;
-                long principal = Math.Min(5000000L,plan.Debt);
+                long principal = Math.Min(Principal7(team),plan.Debt);
                 long service = principal + plan.Debt/100 + Math.Max(0,-(plan.End+income-fixedCosts))*18/1000;
                 plan.LoanService += service;
                 plan.Payroll += due;
@@ -118,12 +118,12 @@ namespace HockeyOffice
             var min=Minimum41(t);
             long next=FutureCap41(t,y+1);
             long reg=Limits41(t,registered:true).Cap;
-            return "Потолок "+Amount41(now.Cap)+" / "+SalaryCap+" млн ₽ · свободно "+Amount41(SalaryCap*Million41-now.Cap)
+            return (Lower7(t)?"ВХЛ · внутренний лимит расходов клуба, без обязательного пола.\r\n":"")+"Потолок "+Amount41(now.Cap)+" / "+SalaryCap+" млн ₽ · свободно "+Amount41(SalaryCap*Million41-now.Cap)
                 +" · после заявки "+Amount41(SalaryCap*Million41-reg)
                 +(PartialHistory41==y ? "\r\nЧасть сезона без нового журнала. Итоговый взнос отключён." : "")
                 +"\r\nЗарплаты основы "+Amount41(now.Floor)+" млн ₽ · "+(min>0 ? "минимум до 25.01 включительно "+Amount41(min) :
-                Date<Registration41(t,y) ? "заявка "+Registration41(t,y).ToString("dd.MM")+" · минимум "+Amount41(SalaryFloor*900000L) : "промежуточный контроль завершён")
-                +" · итоговый пол "+SalaryFloor+" (зачтено "+Amount41(FinalFloor41(t))+")"
+                Date<Registration41(t,y) ? "заявка "+Registration41(t,y).ToString("dd.MM")+" · минимум "+Amount41(Floor7(t)*900000L) : "промежуточный контроль завершён")
+                +" · итоговый пол "+Floor7(t)+" (зачтено "+Amount41(FinalFloor41(t))+")"
                 +"\r\nПрогноз на 31.05."+ (y+1)+" с учётом долга "+Amount41(plan.End)+" млн ₽ · минимум "+Amount41(plan.Low)+" на "+plan.LowDate.ToString("dd.MM")
                 +"\r\nСледующий сезон · под потолком уже "+Amount41(next)+" из "+KhlRules41.Ceiling(y+1)+" млн ₽"
                 +(min>now.Floor ? "\r\nДо промежуточного минимума не хватает "+Amount41(min-now.Floor)+" млн ₽." : "")
@@ -186,7 +186,7 @@ namespace HockeyOffice
                     var plan=Forecast41(t,delta,fee+signing,replacingBid:add.Id);
                     long bids=plan.Bids;
                     if(plan.Low-bids<0 && (delta>0 || fee+signing>0) && plan.Low<Forecast41(t).Low &&
-                        Limits41(t).Floor>=SalaryFloor*Million41 && Players.Count(x=>x.Team==t && x.Position==add.Position)>=RoleSlots(add.Position))
+                        Limits41(t).Floor>=Floor7(t)*Million41 && Players.Count(x=>x.Team==t && x.Position==add.Position)>=RoleSlots(add.Position))
                         return "Штаб прогнозирует дефицит "+Amount41(bids-plan.Low)+" млн ₽.";
                 }
             }

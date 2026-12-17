@@ -293,9 +293,9 @@ namespace HockeyOffice
             var mode = Choice(new[] { "Клубы · спецбригады", "Тройки нападения", "Пары защитников", "Полевые игроки", "Вратари" });
             var season = Choice(new[] { Career.SeasonName(game.SeasonYear) });
             var stage = Choice(new[] { "Регулярный чемпионат", "Плей-офф" });
-            var team = Choice(Hockey.Clubs);
+            var team = Choice(game.OfficeNames7());
             var span = Choice(new[] { "Весь этап", "Последние 10 игр", "Последние 5 игр" });
-            team.SelectedIndex = game.Club;
+            team.SelectedIndex = Array.IndexOf(game.Offices7.ToArray(),game.Club);
             foreach (var box in new[] { mode, season, stage, team, span })
             {
                 box.Width = box.Items.Cast<string>().Max(s => TextRenderer.MeasureText(s, Font).Width) + 35;
@@ -344,7 +344,7 @@ namespace HockeyOffice
                 object tag = grid.SelectedItems[0].Tag;
                 if (tag is int)
                 {
-                    team.SelectedIndex = (int)tag;
+                    team.SelectedItem = Hockey.Clubs[(int)tag];
                     mode.SelectedIndex = 1;
                 }
                 var ids = tag as string[];
@@ -364,7 +364,7 @@ namespace HockeyOffice
                         if (now) season.SelectedIndex = 0;
                     }
                     int year = game.SeasonYear - Math.Max(0, season.SelectedIndex);
-                    int view = mode.SelectedIndex, clubId = team.SelectedIndex;
+                    int view = mode.SelectedIndex, clubId = game.Offices7.ElementAt(team.SelectedIndex);
                     bool cup = stage.SelectedIndex == 1;
                     int count = new[] { 0, 10, 5 }[span.SelectedIndex];
                     team.Enabled = view != 0;
@@ -405,7 +405,7 @@ namespace HockeyOffice
                         if (count == 0 && n > 0)
                             note += "   Лига за 60 минут — " + avg.ToString("F2") + " шайбы за игру. Овертаймов — "
                                 + details.Count(m => m.OvertimeSeconds > 0) + " из " + n + ".";
-                        var rows = Enumerable.Range(0, Hockey.Clubs.Length).Select(t => game.TeamStats41(t, year, cup, count))
+                        var rows = game.Khl7(year).Select(t => game.TeamStats41(t, year, cup, count))
                             .Where(a => a.Games != 0).OrderByDescending(a => a.GoalsPP / (double)Math.Max(1, a.Chances));
                         foreach (var a in rows)
                         {

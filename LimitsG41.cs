@@ -98,7 +98,7 @@ namespace HockeyOffice
             return Fixture.Start.AddDays(Schedule(year)[0].Day-2);
         }
         internal bool Registered41(int team) {return Date>=Registration41(team,FinanceYear41);}
-        internal long Minimum41(int team) {return KhlRules41.Minimum(Date,Registration41(team,FinanceYear41));}
+        internal long Minimum41(int team) {return Lower7(team)?0:KhlRules41.Minimum(Date,Registration41(team,FinanceYear41));}
         static string Key41(int team,string id) {return team+"/"+id;}
         PayLine41 Line41(int team,Player p,bool create=false)
         {
@@ -121,7 +121,7 @@ namespace HockeyOffice
             if(LastAccrual41>=Day)return;
             int y=FinanceYear41, days=KhlRules41.Days(y), d=(Date-KhlRules41.Start(y)).Days;
             if(SeasonPay41.Count>0 && SeasonPay41[0].Year!=y){SeasonPay41.Clear();payIndex41=null;}
-            foreach(int team in Hockey.Teams)
+            foreach(int team in Offices7)
                 Accounts[team].Accrued+=Portion41(OtherPayroll[team]*Million41,d,days);
             foreach(var p in Players.Concat(Farm))
             {
@@ -310,7 +310,7 @@ namespace HockeyOffice
         }
         internal void CheckFinanceDay41()
         {
-            foreach(int t in Hockey.Teams)
+            foreach(int t in Khl7())
             {
                 int year=FinanceYear41;
                 var row=FloorChecks41.LastOrDefault(x=>x.Team==t && x.Year==year);

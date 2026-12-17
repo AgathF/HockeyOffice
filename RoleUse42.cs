@@ -47,7 +47,7 @@ namespace HockeyOffice
         static int Target42(Player p,int role) => (p.Position=="Защитник" ? Defence42 : Forward42)[role]*60;
         static int Misses42(Player p) => p.Usage42?.Club==p.Team ? p.Usage42.Misses : 0;
         internal static bool Refuses42(Player p) => Misses42(p)>=2;
-        internal static bool WantsTrade42(Player p) => Misses42(p)>=3;
+        internal static bool WantsTrade42(Player p) => Misses42(p)>=3 || (p.Team>=0 && p.LeagueRequest7==p.Team+1);
 
         internal static string RoleTerms42(string position,int role)
         {

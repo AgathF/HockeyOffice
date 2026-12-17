@@ -4,6 +4,8 @@ namespace HockeyOffice
 	{
 		internal int Club;
 
+		internal bool West;
+
 		internal int Played;
 
 		internal int Points;

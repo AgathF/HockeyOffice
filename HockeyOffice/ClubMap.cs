@@ -13,7 +13,8 @@ namespace HockeyOffice
 				select point.Split(',') into p
 				select new PointF((float)LeagueData.Number(p[0]), (float)LeagueData.Number(p[1]))).ToArray()).ToArray();
 
-		private readonly RectangleF[] targets = new RectangleF[Hockey.Clubs.Length];
+		private readonly RectangleF[] targets;
+		private readonly int[] ids;
 
 		private readonly ToolTip hint = new ToolTip();
 
@@ -23,8 +24,10 @@ namespace HockeyOffice
 
 		internal int Selected;
 
-		internal ClubMap()
+		internal ClubMap(int[] clubs=null)
 		{
+			ids=clubs??Registry7.Opening;
+			targets=new RectangleF[ids.Length];
 			Dock = DockStyle.Fill;
 			DoubleBuffered = true;
 			base.ResizeRedraw = true;
@@ -65,7 +68,7 @@ namespace HockeyOffice
 			{
 				for (int num2 = 0; num2 < targets.Length; num2++)
 				{
-					string[] array2 = LeagueData.Teams[num2];
+					string[] array2 = Registry7.Locations[ids[num2]];
 					PointF pos;
 					PointF pt = (pos = point(LeagueData.Number(array2[3]), LeagueData.Number(array2[2])));
 					for (int num3 = 0; num3 < 240; num3++)
@@ -118,7 +121,7 @@ namespace HockeyOffice
 			{
 				hover = num;
 				Cursor = ((num < 0) ? Cursors.Default : Cursors.Hand);
-				hint.SetToolTip(this, (num < 0) ? "" : (Hockey.Clubs[num] + " · " + Arena.All[num].City));
+				hint.SetToolTip(this, (num < 0) ? "" : (Hockey.Clubs[ids[num]] + " · " + Arena.All[ids[num]].City));
 			}
 		}
 

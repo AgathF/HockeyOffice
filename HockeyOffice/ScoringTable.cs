@@ -27,7 +27,7 @@ namespace HockeyOffice
 
 		private readonly ComboBox phase = Filter("Регулярный чемпионат", "Плей-офф");
 
-		private readonly ComboBox club = Filter(new string[1] { "Все клубы" }.Concat(Hockey.Clubs).ToArray());
+		private readonly ComboBox club = Filter(new string[1] { "Все клубы" }.Concat(Hockey.OpeningClubs).ToArray());
 
 		private IEnumerable<PeriodGame> season;
 
@@ -63,9 +63,17 @@ namespace HockeyOffice
 			base.Controls.Add(flowLayoutPanel);
 		}
 
-		internal void ShowSeason(IEnumerable<PeriodGame> matches)
+		internal void ShowSeason(IEnumerable<PeriodGame> matches,int[] teams=null)
 		{
-			season = matches;
+			if(teams!=null && !club.Items.Cast<string>().Skip(1).SequenceEqual(teams.Select(t=>Hockey.Clubs[t])))
+            {
+                string chosen=club.Text;
+                season=null;
+                club.Items.Clear();club.Items.Add("Все клубы");
+                club.Items.AddRange(teams.Select(t=>Hockey.Clubs[t]).ToArray());
+                club.SelectedIndex=System.Math.Max(0,club.Items.IndexOf(chosen));
+            }
+            season = matches;
 			DrawRows();
 		}
 
@@ -77,7 +85,7 @@ namespace HockeyOffice
 			}
 			bool goalie = position.SelectedIndex == 3;
 			var enumerable = from x in season.Where((PeriodGame m) => m.Period == 3 && !m.Forfeit && ((phase.SelectedIndex != 0) ? (m.Stage >= 2) : (m.Stage == 1))).SelectMany((PeriodGame m) => from p in m.Squad
-					where p.Played && p.Goalie == goalie && (club.SelectedIndex == 0 || m.TeamAt(p.Side) == club.SelectedIndex - 1) && (position.SelectedIndex != 1 || !p.Defender) && (position.SelectedIndex != 2 || p.Defender)
+					where p.Played && p.Goalie == goalie && (club.SelectedIndex == 0 || Hockey.Clubs[m.TeamAt(p.Side)] == club.Text) && (position.SelectedIndex != 1 || !p.Defender) && (position.SelectedIndex != 2 || p.Defender)
 					select new
 					{
 						Player = p,

@@ -89,13 +89,14 @@ namespace HockeyOffice
         {
             if (p == null || string.IsNullOrEmpty(p.Id) || p.Retired || p.AgeIn(SeasonYear) < 18 ||
                 p.Attributes == null || p.Attributes.Length != 6 || !FarmRoles.Contains(p.Position) ||
-                team < -1 || team >= Hockey.Clubs.Length || FindPro(p.Id) != null) return false;
-            if (affiliate > 0 && !Affiliate.All.Any(a => a.Id == affiliate && a.Parent == team)) return false;
+                team < -1 || (team>=0 && !Offices7.Contains(team)) || FindPro(p.Id) != null) return false;
+            if (affiliate > 0 && !Farms7().Any(a => a.Id == affiliate && a.Parent == team)) return false;
             if (affiliate <= 0)
             {
                 affiliate = team >= 0 ? ReserveClub(team) :
-                    VhlSource41.IndependentClubs.OrderBy(a => Independent41.Count(x => x.AffiliateId == a && x.Position == p.Position))
-                    .ThenBy(a => Independent41.Count(x => x.AffiliateId == a)).First();
+                    Independent7().OrderBy(a => Independent41.Count(x => x.AffiliateId == a && x.Position == p.Position))
+                    .ThenBy(a => Independent41.Count(x => x.AffiliateId == a)).FirstOrDefault();
+                if(team<0 && affiliate<=0)return false;
             }
             p.Team = team;
             p.VhlClass41 = p.AgeIn(SeasonYear) < 21 ? -SeasonYear : SeasonYear;
@@ -143,6 +144,11 @@ namespace HockeyOffice
             var results = VhlGames.Where(g => g.Year == year).ToArray();
             foreach (var g in results) yield return g;
             if (year != SeasonYear || year == LegacyVhlYear41) yield break;
+            if(FieldFor7(year)?.Custom==true)
+            {
+                foreach(var g in LowerCalendar7(year))if(g.Day>=Day && g.Day>LastVhlDay41)yield return g;
+                yield break;
+            }
             foreach (var row in VhlSource41.Dates)
             {
                 VhlGame game = VhlFixture41(row,year);
@@ -151,6 +157,12 @@ namespace HockeyOffice
         }
         private void RegularVhl41(int day)
         {
+            var season=FieldFor7();
+            if(season?.Custom==true)
+            {
+                foreach(var f in season.Lower.Where(x=>x.Day==day))FarmGame(Registry7.VId(f.Home),Registry7.VId(f.Away),0);
+                return;
+            }
             foreach (var row in VhlSource41.ByDay[day])
             {
                 VhlGame g = VhlFixture41(row,SeasonYear);
@@ -166,7 +178,7 @@ namespace HockeyOffice
             int offset = day - VhlRounds41[stage-1];
             if (offset > 12 || offset % 2 != 0) return;
             VhlGame[] past = VhlGames.Where(m => m.Year == SeasonYear).ToArray();
-            if (past.Count(g => g.Stage == 0) != 870) return;
+            if (past.Count(g => g.Stage == 0) != (FieldFor7()?.Custom==true?FieldFor7().Lower.Count:VhlSource41.Dates.Length)) return;
             var wins = past.ToLookup(m => m.Stage, m => m.Winner);
             var seeds = VhlTable(SeasonYear).Take(16).Select(r => r.Id)
                 .Where(t => stage == 1 || wins[stage-1].Count(w => w == t) == 4).ToArray();
@@ -176,6 +188,7 @@ namespace HockeyOffice
                 int a = seeds[i], b = seeds[seeds.Length-i-1];
                 if (wins[stage].Count(w => w == a) == 4 || wins[stage].Count(w => w == b) == 4) continue;
                 bool away = offset == 4 || offset == 6 || offset == 10;
+                if(Reserved7(Registry7.VSlot(away?b:a)))away=!away;
                 FarmGame(away ? b : a, away ? a : b, stage);
             }
         }
@@ -339,7 +352,7 @@ namespace HockeyOffice
                 var counts = Independent41.Where(p => p.Position == FarmRoles[role])
                                           .ToLookup(p => p.AffiliateId);
                 for (int depth = 1; depth <= IndependentDepth41[role]; depth++)
-                    foreach (var id in VhlSource41.IndependentClubs)
+                    foreach (var id in Independent7())
                         if (counts[id].Count() < depth) vacancies[role].Add(id);
             }
             int ours = 0, moved = 0;
@@ -347,6 +360,7 @@ namespace HockeyOffice
             {
                 int pos = Array.IndexOf(FarmRoles,p.Position);
                 int destination = vacancies[pos].FirstOrDefault();
+                if (destination<=0 && FieldFor7()?.Custom==true) continue;
                 if (destination > 0) vacancies[pos].RemoveAt(0);
                 if (p.Team == Club)
                 {

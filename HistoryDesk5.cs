@@ -91,8 +91,8 @@ namespace HockeyOffice
                 day.Text=History5.Date(c.Day)+"   /   "+History5.Club(c.Club)+"   /   "+(c.HistoryStart5<0?"Архив до G5 неполный":"События этой карьеры");
                 people=History5.People(c);
                 moves=History5.Moves(c).Reverse().OrderByDescending(x=>x.Day).ToList();
-                Fill(clubs,new[]{"Все клубы"}.Concat(Hockey.Clubs).Concat(moves.SelectMany(x=>new[]{x.FromLeague!=null?x.From:null,x.ToLeague!=null?x.To:null})
-                    .Where(x=>x!=null && x!="—" && !Hockey.Clubs.Contains(x)).Distinct().OrderBy(x=>x)),true);
+                Fill(clubs,new[]{"Все клубы"}.Concat(c.Offices7.Select(t=>Hockey.Clubs[t])).Concat(moves.SelectMany(x=>new[]{x.FromLeague!=null?x.From:null,x.ToLeague!=null?x.To:null})
+                    .Where(x=>x!=null && x!="—" && !c.Offices7.Any(t=>Hockey.Clubs[t]==x)).Distinct().OrderBy(x=>x)),true);
                 if(firstTeam>=0 && !initialized)clubs.SelectedItem=History5.Club(firstTeam);
                 Fill(actors,new[]{"Все менеджеры"}.Concat(moves.Select(x=>x.Actor).Distinct().OrderBy(x=>x)),true);
                 Fill(kinds,new[]{"Все операции","Покупка","Продажа","Между лигами","обмен","пакетный обмен","расторжение","продление","свободный агент","фарм","вызов","отказы","список отказов"}.Concat(moves.Select(x=>x.Kind).OrderBy(x=>x)).Distinct(),true);
@@ -129,7 +129,7 @@ namespace HockeyOffice
                     find.Text=id??"";
                 }
                 if(index==2 && id!=null){selectedId=id;search.Text="";scope.SelectedIndex=0;}
-                if(index==3 && team>=0)clubPick.SelectedIndex=Array.IndexOf(Hockey.Clubs,History5.Club(team));
+                if(index==3 && team>=0)clubPick.SelectedItem=History5.Club(team);
                 tabs.SelectedIndex=index;
             }
             finally {updating=false;}

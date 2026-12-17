@@ -59,7 +59,7 @@ namespace HockeyOffice
             {
                 var page=new TabPage(cup?"Плей-офф":"Регулярка");
                 var list=Table("Хоккеист|195","Клуб|168","И|52","Г|50","П|50","О|50","Бр.|60","Штр.|63","Лёд|85","Сейвы|82","Проп.|70");
-                var choices=Choice(new[]{"Все клубы"}.Concat(Hockey.Clubs),220);
+                var choices=Choice(new[]{"Все клубы"}.Concat(Hockey.OpeningClubs),220);
                 Action update=()=>Fill(list,s.Players.Where(p=>p.Cup==cup && (choices.SelectedIndex==0 || p.Club==choices.SelectedIndex-1))
                     .Select(x=>Item(x,x.Name,Team(x.Club),x.Games,x.Goals,x.Assists,x.Goals+x.Assists,x.Shots,x.Penalty,
                         MatchPlayer.Clock(x.Ice),x.Saves,x.Against)),x=>((StatRow)x).Id+"@"+((StatRow)x).Club);

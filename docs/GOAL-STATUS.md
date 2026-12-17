@@ -1,3 +1,9 @@
+# 0.42 RC1 · G7.1 · 17 декабря 2026 года
+
+[Лицензирование и переходы между КХЛ и ВХЛ](G7.md) · [источники и оговорки](G7-Research.md) · [ветка G7](https://github.com/AgathF/HockeyOffice/tree/experiment/g7-league-transitions).
+
+Одиночный эксперимент на GK1. Настройка выключена по умолчанию. В Demo-G7.cmd переход можно проверить за один игровой день. Адресные сценарии пройдены, полная приёмка и объединение с G6.2 и инфраструктурой остаются отдельными этапами.
+
 # 0.42 RC1 · A1 · 16 декабря 2026 года
 
 Экспериментальная Windows-сборка для одиночной карьеры. Рабочая папка F:\KHL\Work-PlayerActions, ветка [experiment/integration-player-actions](https://github.com/AgathF/HockeyOffice/tree/experiment/integration-player-actions). [Меню, формулы, источники и интеграция со скаутингом](PlayerActions.md).

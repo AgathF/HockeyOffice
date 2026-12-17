@@ -60,7 +60,7 @@ namespace HockeyOffice
             if (now.Cap>ceiling || side.After.Cap>ceiling) return "Не хватает места под потолком при регистрации.";
             if (side.After.Floor<Minimum41(t) && side.After.Floor<baseline.Floor)
                 return "Зарплаты опустятся ниже 90% пола.";
-            if (!Managed(t) && side.After.Floor<SalaryFloor*Million41 && side.After.Floor<baseline.Floor)
+            if (!Managed(t) && side.After.Floor<Floor7(t)*Million41 && side.After.Floor<baseline.Floor)
                 return "Клуб хочет сохранить запас до годового пола. Добавьте договор с большей зарплатой.";
             int end = joining.Max(p=>p.ContractEnd41+p.NextTerm41);
             for (int year=FinanceYear41+1; year<end; year++)
@@ -138,7 +138,7 @@ namespace HockeyOffice
         internal PackageQuote42 Quote42(int partner, Player[] take, Player[] give, int fee)
         {
             var q=new PackageQuote42 {Partner=partner, Take=take, Give=give, Fee=fee, Day=Day};
-            if (Room!=null || partner<0 || partner>=Hockey.Clubs.Length || Managed(partner))
+            if (Room!=null || partner<0 || !Offices7.Contains(partner) || Managed(partner))
                 q.Issue="Выберите другой клуб КХЛ в одиночной карьере.";
             else if (!WindowG41(Date)) q.Issue="Окно обменов закрыто до 1 июня.";
             else if (take==null || give==null || take.Length==0 || give.Length==0)
@@ -239,7 +239,7 @@ namespace HockeyOffice
         {
             if (Room!=null || !WindowG41(Date) || Inbox.Any(m=>m.Package42!=null && Day-m.Day<=5)) return false;
             var own=Players.Where(p=>p.Team==Club && Available42(p,Club) && p.ReturnDay<=Day).ToList();
-            foreach (int t in Hockey.Teams.Where(i=>!Managed(i)).OrderBy(i=>(i+Day/14)%Hockey.Clubs.Length))
+            foreach (int t in Offices7.Where(i=>!Managed(i)).OrderBy(i=>(i+Day/14)%Accounts.Length))
             {
                 var theirs=Players.Where(p=>p.Team==t && Available42(p,t) && p.ReturnDay<=Day).ToList();
                 var depth=theirs.GroupBy(p=>p.Position).Where(g=>g.Count()>RoleSlots(g.Key)+1)

@@ -25,6 +25,7 @@ namespace HockeyOffice
             {
                 var table=VhlTable(year);
                 int place=Array.FindIndex(table,x=>x.Id==id);
+                if(place<0)return null;
                 var t=table[place];
                 var row=new Feeder5{League=league,Id=id,Name=Affiliate.NameOf(id),Games=t.Games,For=t.For,Against=t.Against,
                     Wins=t.Wins,Points=t.Points,Rank=place+1,Division="—"};
@@ -54,12 +55,13 @@ namespace HockeyOffice
         void OpenMinor(Feeder5 t)
         {
             if(t==null)return;
-            updating=true;clubPick.SelectedIndex=Hockey.Clubs.Length+Array.IndexOf(minors,t);updating=false;
+            updating=true;clubPick.SelectedIndex=c.OfficeNames7().Length+Array.IndexOf(minors,t);updating=false;
             Navigate(3,0);
         }
         void FeederRow(SortableTable grid,int y,Feeder5 club)
         {
             var t=c.MinorClub5(club.League,club.Id,y);
+            if(t==null)return;
             var deals=moves.Where(x=>x.Year==y && x.Has(t)).ToList();
             var players=c.Stats5(y).Rows.Where(x=>x.League==t.League && x.Team==t.Id && x.Games>0);
             var details=new List<string>{t.Label+"   /   "+Career.SeasonName(y)+(t.League==History5.M?"   /   Место в дивизионе":""),

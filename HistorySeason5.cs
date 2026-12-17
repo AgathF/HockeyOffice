@@ -42,7 +42,8 @@ namespace HockeyOffice
         }
         internal static string Results(YearStats5 stats,int team)
         {
-            var row=stats.Table.First(x=>x.Club==team);
+            var row=stats.Table.FirstOrDefault(x=>x.Club==team);
+            if(row==null)return Club(team)+" · ВХЛ";
             return stats.Clubs[team]+" · "+(row.Played==0?"нет игр регулярки":Rank(stats,team)+" место, "+row.Points+" очк.")+
                 " · "+Round(stats,team);
         }
@@ -52,7 +53,7 @@ namespace HockeyOffice
         }
         internal static int Conference(YearStats5 stats,int team)
         {
-            return stats.Table.TakeWhile(x=>x.Club!=team).Count(x=>Fixture.West.Contains(team)==Fixture.West.Contains(x.Club))+1;
+            return stats.Table.TakeWhile(x=>x.Club!=team).Count(x=>stats.Table.First(r=>r.Club==team).West==x.West)+1;
         }
         internal static string Millions(long value){return (value/1000000.0).ToString("0.##");}
         internal static string MainMoves(Career c,int year,int day)
@@ -68,7 +69,7 @@ namespace HockeyOffice
             if(season.First>=0)lines.Add("Регулярный чемпионат   ·   "+season.Name(season.First));
             foreach(bool west in new[]{true,false})
             {
-                var leaders=stats.Table.Where(r=>r.Played>0 && Fixture.West.Contains(r.Club)==west).Take(3);
+                var leaders=stats.Table.Where(r=>r.Played>0 && r.West==west).Take(3);
                 lines.Add((west?"Запад":"Восток")+"   ·   "+string.Join("   /   ",leaders.Select(r=>season.Name(r.Club)+" "+r.Points)));
             }
             if(team>=0)lines.Add("\r\nВаш клуб   ·   "+Results(stats,team));
@@ -88,7 +89,8 @@ namespace HockeyOffice
             lines.AddRange(achievements.Select(r=>(r.Stage==1?"РЧ":"ПО")+" · "+r.Title+" · "+r.Name+" · "+r.Result));
             string market=MainMoves(c,season.Year,season.Day);
             if(market!="")lines.Add("\r\nКрупные переходы\r\n"+market);
-            if(team>=0)lines.Add("\r\n"+season.Clubs.First(x=>x.Team==team).Limits);
+            if(team>=0 && season.Clubs.Any(x=>x.Team==team))lines.Add("\r\n"+season.Clubs.First(x=>x.Team==team).Limits);
+            if(c.SeasonNews7(season.Year)!=null)lines.Add("\r\nДопуск на следующий сезон · "+c.SeasonNews7(season.Year));
             return string.Join("\r\n",lines);
         }
     }
@@ -150,7 +152,7 @@ namespace HockeyOffice
             int champion=final.Champion(),runner=champion==final.Home?final.Away:final.Home;
             var s=new Season5 {Year=SeasonYear,Day=Day,League=History5.K,Champion=champion,Runner=runner,
                 First=stats.Table.FirstOrDefault(r=>r.Played>0)?.Club??-1,Score=final.Wins(champion)+":"+final.Wins(runner)};
-            foreach(int t in Hockey.Teams)
+            foreach(int t in Khl7())
             {
                 var budget=Limits41(t);
                 s.Clubs.Add(new Club5 {Team=t,Name=History5.Club(t),Rank=History5.Rank(stats,t),Conference=History5.Conference(stats,t),
@@ -158,6 +160,7 @@ namespace HockeyOffice
             }
             Awards5.Grant(this,stats,s);
             ForManagers(()=>{
+                if(Lower7(Club))return;
                 var club=s.Clubs.First(x=>x.Team==Club);
                 club.Owner=Badges.Key;
                 club.Limits=LimitReport5(Club,SeasonYear);

@@ -228,7 +228,7 @@ namespace HockeyOffice
                                 "Вернуть в основную команду на действующем контракте?",()=>game.Recall(x)));
                         if (main && !p.Relief && (p.CanGoDirect || game.OpenWaiverDate) &&
                             game.Players.Count(x=>x.Team==clubId && x.Position==p.Position && x.ReturnDay<=day)>1)
-                            foreach (var a in Affiliate.All.Where(a=>game.FarmSlot(clubId,a.Id)))
+                            foreach (var a in game.Farms7().Where(a=>game.FarmSlot(clubId,a.Id)))
                                 Add(management,(p.CanGoDirect?"В фарм · ":"Через отказы · ")+a.Name+"…",x=>
                                     ConfirmAction42(x,"Перевести в «"+a.Name+"»? Зарплата остаётся в бюджете."+
                                     (x.CanGoDirect?"":"\r\nВ течение 48 часов другой клуб может забрать игрока без компенсации."),

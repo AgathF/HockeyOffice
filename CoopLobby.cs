@@ -13,7 +13,7 @@ namespace HockeyOffice
         internal static readonly Color Ink=Color.FromArgb(21,46,68), Blue=Color.FromArgb(17,91,130),
             Mint=Color.FromArgb(0,116,100), Paper=Color.FromArgb(242,246,249);
         internal static string Date(int d) { return Fixture.Start.AddDays(d).ToString("dd.MM.yyyy"); }
-        internal static string Team(int i) { return i<0 ? "Свободный агент" : Hockey.Clubs[i]; }
+        internal static string Team(int i) { return i<0 ? "Свободный агент" : Hockey.OpeningClubs[i]; }
         internal static void Style(Form f,string title,int w,int h)
         {
             f.Text=title+"  ·  HockeyOffice "+Application.ProductVersion;
@@ -99,7 +99,7 @@ namespace HockeyOffice
             for(int i=0;i<4;i++)
             {
                 Names[i]=ClubUi.Field(145); Names[i].Text="Менеджер "+(i+1);
-                Clubs[i]=ClubUi.Choice(Hockey.Clubs,185); Clubs[i].SelectedIndex=i; Pins[i]=ClubUi.Field(104,40,true);
+                Clubs[i]=ClubUi.Choice(Hockey.OpeningClubs,185); Clubs[i].SelectedIndex=i; Pins[i]=ClubUi.Field(104,40,true);
                 entries[i]=ClubUi.Row(ClubUi.Label((i+1).ToString(),11,true),Names[i],Clubs[i],ClubUi.Label("Код"),Pins[i]);
                 entries[i].AutoSize=true;entries[i].WrapContents=false;
                 list.Controls.Add(entries[i]);

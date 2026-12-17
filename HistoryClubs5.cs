@@ -20,6 +20,11 @@ namespace HockeyOffice
             var s=c.Closed5(y);
             var team=s?.Clubs.FirstOrDefault(x=>x.Team==t);
             var stats=c.Stats5(y);
+            if(c.Lower7(t,y))
+            {
+                FeederRow(grid,y,new Feeder5{Id=Registry7.VId(t),League=History5.V,Name=History5.Club(t)});
+                return null;
+            }
             var table=stats.Table.First(x=>x.Club==t);
             var leaders=stats.Rows.Where(x=>x.Team==t && x.League==History5.K && x.Stage==1 && !x.Goalie && x.Points>0)
                 .OrderByDescending(x=>x.Points).ThenByDescending(x=>x.Goals).Take(3);
@@ -61,7 +66,7 @@ namespace HockeyOffice
             }
             details.AddRange(deals.Take(5).Select(d=>History5.Date(d.Day)+"   ·   "+d.Kind+"   ·   "+d.Side(false)+"   ·   "+d.Route));
             var item=new Result5{Team=t,Year=y,Text=string.Join("\r\n",details)};
-            string conf=Fixture.West.Contains(t)?"Запад":"Восток";
+            string conf=c.West7(t,y)?"Запад":"Восток";
             Row(grid,item,Career.SeasonName(y),stats.Clubs[t],table.Played==0?"—":(team?.Rank??History5.Rank(stats,t)).ToString(),
                 conf+(table.Played>0?" · "+(team?.Conference??History5.Conference(stats,t)):""),table.Played,wins,table.Played-wins,table.For+":"+table.Against,
                 table.Points,History5.Round(stats,t),deals.Count,cap,trophies);
@@ -78,13 +83,14 @@ namespace HockeyOffice
             string achievements="";
             if(!manager)
             {
-                Fill(clubPick,Hockey.Clubs.Concat(minors.Select(x=>x.Label)));clubPick.SelectedIndex=firstTeam>=0?firstTeam:c.Club;
-                top.Controls.AddRange(new Control[]{Caption("Клуб"),clubPick,Button5("Карточка КХЛ",()=>{if(clubPick.SelectedIndex<Hockey.Clubs.Length)OpenClub(clubPick.SelectedIndex);else MessageBox.Show(this,"Составы доступны в разделах резерва и академии.");})});
+                Fill(clubPick,c.OfficeNames7().Concat(minors.Select(x=>x.Label)));clubPick.SelectedItem=Hockey.Clubs[firstTeam>=0?firstTeam:c.Club];
+                top.Controls.AddRange(new Control[]{Caption("Клуб"),clubPick,Button5("Карточка клуба",()=>{if(clubPick.SelectedIndex>=0 && clubPick.SelectedIndex<c.Offices7.Count())OpenClub(c.Offices7.ElementAt(clubPick.SelectedIndex));else MessageBox.Show(this,"Составы доступны в разделах резерва и академии.");})});
                 Listen(clubPick);
             }
             var page=Page(manager?"Менеджер":"Клубы",()=>{
-                int club=manager?c.Club:clubPick.SelectedIndex;
-                var minor=club>=Hockey.Clubs.Length?minors[club-Hockey.Clubs.Length]:null;
+                int pick=clubPick.SelectedIndex;
+                var minor=!manager && pick>=c.Offices7.Count()?minors[pick-c.Offices7.Count()]:null;
+                int club=manager||minor!=null||pick<0?c.Club:c.Offices7.ElementAt(pick);
                 heading.Text=manager?"Моя карьера    /    "+History5.Club(c.Club)+"    /    "+c.Badges.Earned.Count+" достижений":
                     (minor?.Label??History5.Club(club))+"    /    История сезонов";
                 achievements=manager?"\r\n\r\nДостижения за карьеру   ·   "+string.Join(", ",c.Badges.Earned.Select(i=>Career.Awards[i-1][1]).DefaultIfEmpty("—")):"";
@@ -93,9 +99,11 @@ namespace HockeyOffice
                     foreach(int y in SelectedYears)
                     {
                         if(minor!=null){FeederRow(grid,y,minor);continue;}
+                        if(!c.Offices7.Contains(club))continue;
                         var owner=c.Closed5(y)?.Clubs.FirstOrDefault(x=>x.Owner==c.Badges.Key);
-                        if(manager && owner==null && y!=c.SeasonYear)continue;
-                        TeamRow(grid,y,manager?owner?.Team??club:club,manager);
+                        if(manager && owner==null && y!=c.SeasonYear && c.FieldFor7(y)==null)continue;
+                        int past=c.FieldFor7(y)?.Manager??-1;
+                    TeamRow(grid,y,manager?owner?.Team??(past>=0?past:club):club,manager);
                     }
                 });
                 status.Text="В и П включают овертайм и буллиты. Зачёт под потолком в млн ₽. Сделки включают все зарегистрированные операции клуба. Двойной щелчок — итоги.";

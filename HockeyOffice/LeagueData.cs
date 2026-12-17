@@ -38,9 +38,9 @@ namespace HockeyOffice
 		internal static double Distance(int team, int other)
 		{
 			double num = Math.PI / 180.0;
-			double num2 = Number(Teams[team][2]) * num;
-			double num3 = Number(Teams[other][2]) * num;
-			double d = (Number(Teams[team][3]) - Number(Teams[other][3])) * num;
+			double num2 = Number(Registry7.Locations[team][2]) * num;
+			double num3 = Number(Registry7.Locations[other][2]) * num;
+			double d = (Number(Registry7.Locations[team][3]) - Number(Registry7.Locations[other][3])) * num;
 			return 6371.0 * Math.Acos(Math.Min(1.0, Math.Max(-1.0, Math.Sin(num2) * Math.Sin(num3) + Math.Cos(num2) * Math.Cos(num3) * Math.Cos(d))));
 		}
 

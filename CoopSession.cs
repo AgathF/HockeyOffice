@@ -87,7 +87,7 @@ namespace HockeyOffice
                 if (!Hockey.Teams.Contains(people[0].Club)) throw new ArgumentException("Выберите клуб.");
                 s.game=Career.NewOffice31(people[0].Club,seed);
                 s.game.Room=new RoomData { Id=Wire.NewId(), Format=1, Capacity=capacity, Lan=lan,
-                    ClubOrder=Wire.Hash(string.Join("|",Hockey.Clubs)) };
+                    ClubOrder=Wire.Hash(string.Join("|",Hockey.OpeningClubs)) };
                 for(int i=0; i<people.Length; i++)
                 {
                     if (people.Take(i).Any(x=>x.Pin==people[i].Pin)) throw new ArgumentException("Выберите разные личные коды.");
@@ -121,7 +121,7 @@ namespace HockeyOffice
             if (d==null || !ValidRoom(d) || d.Capacity<2 || d.Capacity>4 ||
                 d.Members.Count<1 || d.Members.Count>d.Capacity || (!d.Lan && d.Members.Count!=d.Capacity) ||
                 d.Members[0].Slot!=0 || game.Club!=d.Members[0].Club ||
-                d.ClubOrder!=Wire.Hash(string.Join("|",Hockey.Clubs)) ||
+                d.ClubOrder!=Wire.Hash(string.Join("|",Hockey.OpeningClubs)) ||
                 d.Members.Any(m=>m.Slot<0 || m.Slot>=d.Capacity || !Hockey.Teams.Contains(m.Club) ||
                     (m.Slot>0 && m.Private==null) || string.IsNullOrEmpty(m.Credential)) ||
                 d.Members.Select(m=>m.Club).Distinct().Count()!=d.Members.Count ||
@@ -148,7 +148,7 @@ namespace HockeyOffice
                     Subject="План на сборы", Body="Оцените состав, выберите игровую систему и стартового вратаря." });
             }
             Data.Members.Add(m);
-            Publish(name+" берёт «"+Hockey.Clubs[m.Club]+"».");
+            Publish(name+" берёт «"+Hockey.OpeningClubs[m.Club]+"».");
         }
         internal Authority Enter(int slot, string pin)
         {
@@ -337,12 +337,12 @@ namespace HockeyOffice
                 if (game.Day!=start+1) throw new InvalidOperationException("Ошибка перехода даты.");
                 Publish("Начался новый день.");
                 foreach (var g in game.MatchesOn(game.Day))
-                    Publish(Hockey.Clubs[g.Home]+"   "+g.Score[0]+" : "+g.Score[1]+"   "+Hockey.Clubs[g.Visitors]+
+                    Publish(Hockey.OpeningClubs[g.Home]+"   "+g.Score[0]+" : "+g.Score[1]+"   "+Hockey.OpeningClubs[g.Visitors]+
                         (g.Forfeit ? " · технический результат" : ""));
                 foreach(var t in Data.Transfers.Skip(transfers))
                 {
                     var p=game.Players.Find(x=>x.Id==t.Player);
-                    Publish((p?.Name ?? t.Player)+" переходит в «"+Hockey.Clubs[t.Buyer]+"» · № "+t.Id.Substring(0,8));
+                    Publish((p?.Name ?? t.Player)+" переходит в «"+Hockey.OpeningClubs[t.Buyer]+"» · № "+t.Id.Substring(0,8));
                 }
                 foreach (var r in Data.Requests.ToArray())
                     if (r.Until<game.Day || !game.Players.Any(p=>p.Id==r.Player && p.Team==r.Seller))
@@ -369,7 +369,7 @@ namespace HockeyOffice
                     if (reason!=null) return Answer.No(reason);
                     if (game.Managed(o.Seller)) return Propose(m,o,p);
                     string reply=game.Offer(p,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
-                    if (p.Team==m.Club) Publish(p.Name+" переходит в «"+Hockey.Clubs[m.Club]+"» · № "+Data.Transfers.Last().Id.Substring(0,8));
+                    if (p.Team==m.Club) Publish(p.Name+" переходит в «"+Hockey.OpeningClubs[m.Club]+"» · № "+Data.Transfers.Last().Id.Substring(0,8));
                     return Answer.Yes(p.Name+" · "+reply);
                 case "withdraw":
                     if (p==null || !game.AgentOffers.Any(b=>b.Club==m.Club && b.PlayerId==p.Id))
@@ -429,7 +429,7 @@ namespace HockeyOffice
                     int previous=Data.Transfers.Count;
                     string result=game.Respond(mail,o.Confirm?"Принять обмен":"Отказаться");
                     mail.Seen=true;
-                    if(Data.Transfers.Count>previous) Publish("Обмен между «"+Hockey.Clubs[m.Club]+"» и «"+mail.Sender+"».");
+                    if(Data.Transfers.Count>previous) Publish("Обмен между «"+Hockey.OpeningClubs[m.Club]+"» и «"+mail.Sender+"».");
                     return Answer.Yes(result);
                 case "read":
                     if(k<0 || k>=game.Inbox.Count) return Answer.No("Письмо недоступно.");
@@ -449,7 +449,7 @@ namespace HockeyOffice
             Data.Requests.Add(r);
             var seller=Data.Members.Find(x=>x.Club==p.Team);
             string body="За "+p.Name+" предлагают "+r.Fee+" млн ₽ до "+game.DateOf(r.Until)+". Ответьте на вкладке «Заявки».";
-            Mailbox(seller).Add(new ClubMessage { Day=game.Day, Sender=Hockey.Clubs[r.Buyer], Subject="Предложение о покупке", Body=body });
+            Mailbox(seller).Add(new ClubMessage { Day=game.Day, Sender=Hockey.OpeningClubs[r.Buyer], Subject="Предложение о покупке", Body=body });
             Personal(seller,body);
             return Answer.Yes(p.Name+" · предложение передано менеджеру.");
         }
@@ -478,7 +478,7 @@ namespace HockeyOffice
             game.CompleteRequest(r,p);
             foreach(var deal in Data.Requests.Where(x=>x.Player==r.Player).ToArray())
                 CloseBid(deal,deal==r?"Сделка завершена.":"Игрок перешёл в другой клуб.");
-            Publish(p.Name+" переходит из «"+Hockey.Clubs[r.Seller]+"» в «"+Hockey.Clubs[r.Buyer]+"».");
+            Publish(p.Name+" переходит из «"+Hockey.OpeningClubs[r.Seller]+"» в «"+Hockey.OpeningClubs[r.Buyer]+"».");
             return Answer.Yes("Сделка № "+r.Id.Substring(0,8)+" · "+p.Name+".");
         }
 

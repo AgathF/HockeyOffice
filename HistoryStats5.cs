@@ -140,7 +140,7 @@ namespace HockeyOffice
         {
             Year=year;Size=c.Games.Count;Day=c.Day;Juniors=c.JuniorGames41.Count;Minors=c.VhlGames.Count;
             var saved=c.Seasons5.FirstOrDefault(x=>x.Year==year && x.League==History5.K);
-            Clubs=Hockey.Teams.ToDictionary(t=>t,t=>saved?.Clubs.FirstOrDefault(x=>x.Team==t)?.Name??History5.Club(t));
+            Clubs=c.Khl7(year).ToDictionary(t=>t,t=>saved?.Clubs.FirstOrDefault(x=>x.Team==t)?.Name??History5.Club(t));
             Table=c.Standings(year);
             Series=c.Bracket(year);
             var people=History5.People(c);

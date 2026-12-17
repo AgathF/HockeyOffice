@@ -5,8 +5,8 @@ namespace HockeyOffice
 {
 	internal static class Calibration
 	{
-		private static readonly double[][] Data = (from row in LeagueData.ReadRows("TeamCalibration.csv")
-			select row.Skip(1).Select(LeagueData.Number).ToArray()).ToArray();
+		private static readonly double[][] Data = Registry7.Calibration((from row in LeagueData.ReadRows("TeamCalibration.csv")
+			select row.Skip(1).Select(LeagueData.Number).ToArray()).ToArray());
 
 		internal static double TiedPace
 		{
