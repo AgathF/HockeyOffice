@@ -30,7 +30,7 @@ namespace HockeyOffice
         }
         internal int Window63(Player p)
         {
-            if(Room!=null || p.ReturnDay<=Day+1) return 1;
+            if(p.ReturnDay<=Day+1) return 1;
             double lab=p.Team==Club ? Active63(Club,Plan63.Lab):0;
             return Math.Min(p.ReturnDay-Day,Math.Max(2,8-(int)Math.Round(3*lab)));
         }
@@ -67,7 +67,7 @@ namespace HockeyOffice
         }
         void Mature63()
         {
-            if(Room!=null || Accounts==null) return;
+            if(Accounts==null) return;
             foreach(int t in Offices7)
             {
                 var f=SiteData63(t);

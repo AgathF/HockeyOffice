@@ -13,12 +13,12 @@ namespace HockeyOffice
     public partial class Career
     {
         internal static readonly string[] Answers62={"Согласиться","Отложить на 14 дней","Отказаться"};
-        internal bool IsRequest62(ClubMessage m) => Room==null && m?.Subject=="Запрос на усиление" &&
+        internal bool IsRequest62(ClubMessage m) => m?.Subject=="Запрос на усиление" &&
             !string.IsNullOrEmpty(m.CoachAtIssue);
         int Dialogue62()
         {
             var a=Offices62.Find(o=>o.Team==Club);
-            return Room==null && a?.Coach==HeadName(Club) ? a.Dialogue : 0;
+            return a?.Coach==HeadName(Club) ? a.Dialogue : 0;
         }
 
         IEnumerable<Advice62> AdviceFor62(Snapshot62 s)

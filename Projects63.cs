@@ -34,13 +34,14 @@ namespace HockeyOffice
         }
         internal string StartWork(int team,int type)
         {
+            if(!MaySpend23(team)) return "Нет полномочий на строительство.";
             string issue=ProjectLimit(team,type);
             if(issue!="") return issue;
             var a=Accounts[team]; var f=a.Site63;
             f.Price=ProjectPrice(team,type)*Million41;
             f.Paid=Advance63(team,type); f.PaidStages=1;
             f.Start=f.LastOrder=Day;
-            f.Closed=Room==null ? Closed63(team,type) : 0;
+            f.Closed=Closed63(team,type);
             a.Work=type;
             a.Completion=Day+ProjectDays(team,type);
             Post(team,new ClubEntry { Day=Day,Description=Projects[type]+(f.Paid<f.Price?" · аванс":""),Investment=f.Paid });
@@ -83,7 +84,7 @@ namespace HockeyOffice
             a.Work=-1;
             f.Closed=0;
             SiteChanged63(team);
-            if(team==Club) Unlock(42);
+            if(Managed(team)) AsManager(team,()=>Unlock(42));
             MailTo(team,"Инфраструктура","Объект готов",Projects[k]+" · "+DateOf(Day)+". "+Plan63.All[k].Effect,Day);
         }
 
