@@ -18,6 +18,14 @@ namespace HockeyOffice
         readonly Label header=Banner("Открываем клуб…"), people=Label("",10,true), money=Label("");
         readonly TextBox notice=TextArea();
         readonly Button ready, retry;
+        readonly Button diagnostics;
+        internal LanAccess HostNetwork;
+        Action<Exception> guestFailure;
+        Action diagnose;
+        internal void GuestNetwork(Action inspect,Action<Exception> failure)
+        {
+            diagnose=inspect;guestFailure=failure;
+        }
         readonly NumericUpDown days=Number(1,31,1);
         internal readonly ListView roster=Table("Хоккеист|235","Амплуа|126","Клуб|174","Рейт.|70","Лет|65","Зарплата|80","Статус|148"),
             bids=Table("Игрок|200","Покупатель|153","Продавец|153","Зарплата|85","Лет|54","Выплата|98","До|112"),
@@ -49,7 +57,8 @@ namespace HockeyOffice
             Controls.Add(body);
             var footer=new Panel { Height=64,Dock=DockStyle.Bottom,Padding=new Padding(7,4,7,5) };
             retry=Button("Переподключиться",Reconnect,true);retry.Dock=DockStyle.Right;retry.Visible=false;
-            footer.Controls.Add(notice);footer.Controls.Add(retry);
+            diagnostics=Button("Диагностика",()=>diagnose?.Invoke());diagnostics.Dock=DockStyle.Right;diagnostics.Visible=false;
+            footer.Controls.Add(notice);footer.Controls.Add(retry);footer.Controls.Add(diagnostics);
             Controls.Add(footer);
             Controls.Add(header);
             ready=Button("Готов",()=>Act(State.League.Seats.First(x=>x.Club==State.Club).Ready?"cancel":"ready"),true);
@@ -213,6 +222,7 @@ namespace HockeyOffice
             people.Text=string.Join("      ",State.League.Seats.Select(x=>x.Name+"  ·  "+Team(x.Club)+
                 (x.Ready?" ✓":" …")+(!hotseat&&!online.Contains(x.Name)?" (нет связи)":"")))+
                 (State.League.Seats.Length<State.League.Capacity?"     Ждём ещё "+(State.League.Capacity-State.League.Seats.Length):"");
+            if(HostNetwork!=null)people.Text+="\r\n"+HostNetwork.Summary;
         }
         void Info(string text,bool error=false) { notice.ForeColor=error?Color.Firebrick:Ink;notice.Text=text; }
         internal async void Fetch(Query q)
@@ -233,7 +243,7 @@ namespace HockeyOffice
                     throw new InvalidOperationException("Разные версии представления клуба.");
                 if(r.Lobby!=null)throw new InvalidOperationException("Участник не зарегистрирован.");
                 bool recovered=offline;
-                offline=false;retry.Visible=false;pending=null;
+                offline=false;retry.Visible=diagnostics.Visible=false;pending=null;
                 online=r.Online??new string[0];
                 if(r.View!=null)Render(r.View);
                 if(recovered)Selected31();
@@ -268,7 +278,10 @@ namespace HockeyOffice
                 if(IsDisposed)return;
                 ClearViews31();
                 offline=true;retry.Visible=true;
-                Info("Пауза. "+e.Message+(pending==null?"":" После подключения решение будет проверено повторно."),true);
+                guestFailure?.Invoke(e);
+                diagnostics.Visible=diagnose!=null;
+                string problem=diagnose==null?e.Message:LanFault.Map(e).Message;
+                Info("Пауза. "+problem+(pending==null?"":" При возврате сверим решение с хостом."),true);
             }
             finally
             {

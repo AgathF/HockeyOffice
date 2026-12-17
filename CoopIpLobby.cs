@@ -33,7 +33,7 @@ namespace HockeyOffice
         }
         void InternetTab()
         {
-            var page=Page("Игра через интернет");
+            var page=Page("Прямой IP");
             page.Name="IP";
             back=AccessButton("Вернуться",()=>ConnectInternet(true));
             forget=AccessButton("Забыть место",()=>{
@@ -48,7 +48,7 @@ namespace HockeyOffice
             page.Controls.Add(Row(Button("Создать партию",NewInternet,true),
                 Note("Приём выключен. Для существующей партии откройте «Продолжить».",495)));
             page.Controls.Add(Row(Label("Хост",12,true),Note("Выберите клуб и выдайте каждому гостю отдельное приглашение.",580)));
-            var warning=Note("При прямом подключении хост и гость видят IP друг друга. Играйте только с теми, кому доверяете.");
+            var warning=Note("Прямое подключение по IP. Хост и гость видят IP друг друга. Для Hamachi и Radmin VPN используйте вкладки LAN.");
             warning.ForeColor=Color.FromArgb(126,65,20);
             page.Controls.Add(Row(warning));
             page.Enter+=(a,b)=>LoadKeys();
@@ -127,7 +127,8 @@ namespace HockeyOffice
     {
         readonly Session room;
         readonly ComboBox bind;
-        readonly NumericUpDown port=Number(1024,65535,41532);
+        readonly LanPicker picker;
+        readonly NumericUpDown port;
         readonly Button toggle;
         readonly Button[] actions,revoke;
         readonly Label[] rows;
@@ -138,13 +139,10 @@ namespace HockeyOffice
         internal IpAccess(Session s)
         {
             room=s;
-            Style(this,"Доступ по IP",820,545);
+            Style(this,"Доступ по IP",880,610);
             MinimumSize=new Size(650,460);AutoScroll=true;
-            var addresses=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up)
-                .SelectMany(n=>n.GetIPProperties().UnicastAddresses.Select(a=>a.Address))
-                .Where(a=>a.AddressFamily==AddressFamily.InterNetwork && !IPAddress.IsLoopback(a))
-                .Concat(new[]{IPAddress.Loopback}).Distinct().Select(a=>a.ToString());
-            bind=Choice(addresses,163);
+            picker=new LanPicker(LanRoutes.Windows,LanPreference.Last(true),true);
+            bind=picker.Items;port=picker.Port;port.Value=41532;
             toggle=Button("Открыть приём",Toggle,true);
             bind.SelectedIndexChanged+=(a,b)=>RefreshAccess();
             actions=new Button[room.Capacity];
@@ -165,7 +163,8 @@ namespace HockeyOffice
             var host=room.Roster().First(x=>x.Slot==0);
             Controls.Add(Row(Label("Участники",11,true),Label("Хост  ·  "+host.Name+" / "+Team(host.Club))));
             Controls.Add(Row(CoopLobby.Note("Сообщите гостю доступный извне IPv4 и порт отдельно. Адрес интерфейса за роутером может отличаться. Игра не меняет настройки доступа.")));
-            Controls.Add(Row(Label("Интерфейс"),bind,Label("TCP"),port,toggle));
+            Controls.Add(Row(Label("TCP"),port,toggle));
+            Controls.Add(Row(bind,picker.Refresh));
             Controls.Add(Row(state));
             Controls.Add(Row(CoopLobby.Note("После открытия хост и гость видят IP друг друга. Передавайте приглашения только лично. Выход из кабинета отключит гостей.")));
             Controls.Add(Banner("Закрытая партия   /   "+s.Model.Room.Id.Substring(0,8)));
@@ -179,7 +178,13 @@ namespace HockeyOffice
             if(server!=null)Stop();
             else
             {
-                try {server=new LanHost(room,IpErrors.Address(bind.Text,(int)port.Value),(int)port.Value,true);}
+                try
+                {
+                    var selected=picker.Require();
+                    server=new LanHost(room,selected.Ip,(int)port.Value,true);
+                    LanPreference.Save(selected,true);
+                }
+                catch(LanFault e){notice.Text=e.Message;}
                 catch(SocketException e)
                 {
                     notice.Text=e.SocketErrorCode==SocketError.AddressAlreadyInUse?"Этот порт уже занят. Выберите другой.":IpErrors.Map(e).Message;
@@ -197,10 +202,11 @@ namespace HockeyOffice
             if(room.Closed)return;
             bool open=server!=null;
             state.Text=open?"Приём открыт   ·   "+server.Endpoint:"Приём закрыт";
-            if(bind.Text=="127.0.0.1")state.Text+="   ·   Только на этом ПК";
+            if(picker.Selected?.LocalPC==true)state.Text+="   ·   Только на этом ПК";
             state.ForeColor=open?Mint:Ink;
             toggle.Text=open?"Закрыть приём":"Открыть приём";
-            port.Enabled=bind.Enabled=!open;
+            port.Enabled=bind.Enabled=picker.Refresh.Enabled=!open;
+            toggle.Enabled=open || picker.Selected!=null;
             var roster=room.Roster();
             for(int i=1;i<room.Capacity;i++)
             {
