@@ -39,6 +39,7 @@ namespace HockeyOffice
         public CardInfo Card;
         public CardInfo[] Comparison;
         public SeasonData Year;
+        public ClubPage23 Club23;
         public string[] Online;
         public string Preview;
     }
@@ -86,7 +87,7 @@ namespace HockeyOffice
             {
                 if (File.Exists(s.file)) throw new IOException("Такая партия уже существует.");
                 if (!Hockey.Teams.Contains(people[0].Club)) throw new ArgumentException("Выберите клуб.");
-                s.game=Career.NewOffice31(people[0].Club,seed);
+                s.game=Career.NewOffice31(people[0].Club,seed,forming23:true);
                 s.game.Room=new RoomData { Id=Wire.NewId(), Format=1, Capacity=capacity, Lan=lan,
                     ClubOrder=Wire.Hash(string.Join("|",Hockey.OpeningClubs)) };
                 for(int i=0; i<people.Length; i++)
@@ -129,6 +130,7 @@ namespace HockeyOffice
                 d.Members.Select(m=>m.Slot).Distinct().Count()!=d.Members.Count ||
                 (d.Lan && !Direct && d.Invitations.Count!=d.Capacity-1))
                 throw new InvalidDataException("Партия другого формата или нарушены права на клубы.");
+            game.PrepareClub23();
         }
         void Register(int slot, Registration p, string token)
         {
@@ -149,6 +151,7 @@ namespace HockeyOffice
                     Subject="План на сборы", Body="Оцените состав, выберите игровую систему и стартового вратаря." });
             }
             Data.Members.Add(m);
+            game.PrepareClub23();
             Publish(name+" берёт «"+Hockey.OpeningClubs[m.Club]+"».");
         }
         internal Authority Enter(int slot, string pin)
@@ -234,6 +237,7 @@ namespace HockeyOffice
                         case "quote":
                             game.AsManager(m.Club,()=>r.Result=Preview23(m,q.Command,r));
                             break;
+                        case "club23": r.Result=ReadClub23(m,q,r); break;
                         case "card":
                             r.Card=Projection.Card(game,m,q.Target);
                             if(q.Command!=null)
@@ -335,6 +339,7 @@ namespace HockeyOffice
                 int start=game.Day;
                 int transfers=Data.Transfers.Count;
                 var mail=Data.Members.ToDictionary(m=>m.Club,m=>Mailbox(m).Count);
+                game.ResolveStaff23();
                 game.Advance();
                 if (game.Day!=start+1) throw new InvalidOperationException("Ошибка перехода даты.");
                 Publish("Начался новый день.");
@@ -426,7 +431,8 @@ namespace HockeyOffice
                     string issue=game.AssignmentIssue(p,scout);
                     return issue==null ? Answer.Yes(game.Assign(p,scout)) : Answer.No(issue);
                 case "exchange":
-                    if(k<0 || k>=game.Inbox.Count)return Answer.No("Письмо недоступно.");
+                    if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
+                        return Answer.No("Обновите список входящих.");
                     var mail=game.Inbox[k];
                     if(mail.Subject!="Предложение обмена" || !string.IsNullOrEmpty(mail.Resolution))
                         return Answer.No("Предложение недоступно.");
@@ -436,7 +442,8 @@ namespace HockeyOffice
                     if(Data.Transfers.Count>previous) Publish("Обмен между «"+Hockey.OpeningClubs[m.Club]+"» и «"+mail.Sender+"».");
                     return Answer.Yes(result);
                 case "read":
-                    if(k<0 || k>=game.Inbox.Count) return Answer.No("Письмо недоступно.");
+                    if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
+                        return Answer.No("Обновите список входящих.");
                     game.Inbox[k].Seen=true; return Answer.Yes("Прочитано · "+game.Inbox[k].Subject);
                 default:
                     var answer=SportAction23(m,o,p);

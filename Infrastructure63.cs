@@ -168,7 +168,7 @@ namespace HockeyOffice
             if(k<0 || k>=Projects.Length) return "Неизвестный проект";
             var a=Accounts[t]; var f=a.Site63; var p=Plan63.All[k];
             if(a.Work>=0) return "Стройка до "+DateOf(a.Completion);
-            if(k>=5 && Room!=null) return "Для одиночной карьеры";
+            if(Room!=null && Managed(t) && Club!=t) return "Управлять объектом может только свой клуб.";
             if(k==Plan63.Lease && f.Venue==1) return "Предел улучшений";
             if(k==0 && Building(t).Condition>=99.99) return "Ремонт не нужен";
             if(p.Limit>0 && Stage63(t,k)>=p.Limit) return "Предел улучшений";

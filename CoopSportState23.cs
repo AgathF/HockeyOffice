@@ -116,7 +116,8 @@ namespace HockeyOffice
         internal static Player Visible23(Career c,int team,string id) => Pool23(c,team).FirstOrDefault(x=>x.Id==id);
 
         internal static string LetterKey23(ClubMessage l,int i) =>
-            Wire.Hash(Wire.Json().Serialize(new object[]{i,l.Day,l.Sender,l.Subject,l.PlayerId,l.OfferedId,l.Body}));
+            Wire.Hash(Wire.Json().Serialize(new object[]{i,l.Day,l.Sender,l.Subject,l.Resolution,l.PlayerId,l.OfferedId,l.Body,
+                l.Package42?.Take,l.Package42?.Give,l.Package42?.Fee}));
         internal static string[] Replies23(ClubMessage l)
         {
             if(String.IsNullOrEmpty(l.Resolution))

@@ -1,6 +1,6 @@
 # G2.1.1 · Выбор сети и восстановление
 
-**G2.3** объединяет [RC2 LAN](https://github.com/AgathF/HockeyOffice/commit/c317ecbf8ab9900cfad9c76ebe148ebb14d59731) и [G211.2](https://github.com/AgathF/HockeyOffice/commit/86799ea058d9dd4c46b8a3a83baabab883472ac1) с [восстановлением](https://github.com/AgathF/HockeyOffice/commit/92296047596b8d4c560ea8b89bed28be5a794a31). Для расширенных команд и видимости обновлён протокол. Нужна одна версия приложения на всех ПК. Приветствие LAN — HO2.4.4.4. Внешняя проверка на двух ПК отложена.
+**G2.3** объединяет [RC2 LAN](https://github.com/AgathF/HockeyOffice/commit/c317ecbf8ab9900cfad9c76ebe148ebb14d59731) и [G211.2](https://github.com/AgathF/HockeyOffice/commit/86799ea058d9dd4c46b8a3a83baabab883472ac1) с [восстановлением](https://github.com/AgathF/HockeyOffice/commit/92296047596b8d4c560ea8b89bed28be5a794a31). Для расширенных команд и видимости обновлён протокол. Нужна одна версия приложения на всех ПК. Приветствие LAN — HO2.4.5.4. Прямой IP использует HO21.1.4.5.4. Внешняя проверка на двух ПК отложена.
 
 ## Как проверяется путь
 

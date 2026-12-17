@@ -35,7 +35,7 @@ namespace HockeyOffice
                     key=new IpTicket(ticket.Room,1,ticket.Pin,Wire.Token(),true);
                     guest=s.Admit(ticket.Proof(key),out status);
                     var migrated=IpTicket.Parse(key.Encode().Replace(IpTicket.Hello,"HO21.1.3.3.3"),true);
-                    Check(migrated.Secret==key.Secret,"protected return key preserved");
+                    Check(migrated.Secret==key.Secret && IpTicket.Parse(key.Encode().Replace(IpTicket.Hello,"HO21.1.4.4.4"),true).Secret==key.Secret,"protected return key preserved");
                 }
                 else guest=s.Identify(s.Model.Room.Invitations.Single());
                 var joined=s.Handle(guest,WireRound(new Query{Kind="join",Name="Гость",Club=1}));
@@ -55,6 +55,7 @@ namespace HockeyOffice
                     "lost acknowledgement and stale connection");
                 var renew=Act(s,next,"renew",player.Id);renew.Seller=1;renew.Amount=75;renew.Years=1;
                 Check(s.Handle(next,WireRound(new Query{Kind="card",Target=player.Id,Command=renew})).Result.Ok,"renew draft");
+                Denied(new Query{Kind="act",Command=renew});
                 renew.Confirm=true;Commit(s,next,renew);
                 Check(player.NextWage41==75,"renew accepted");
                 Console.WriteLine("PASS "+(direct?"direct":"LAN")+" authority, preview, confirm, lost ACK, replaced identity and renewal (in process)");
@@ -66,7 +67,7 @@ namespace HockeyOffice
             var c=s.Model;
             var target=c.Players.Where(x=>x.Team==3 && c.Available42(x,3) && x.Position=="Нападающий")
                 .OrderBy(x=>x.Overall).First();
-            var low=Act(s,b,"offer",target.Id);low.Amount=1;low.Seller=3;low.Years=2;low.Role=1;
+            var low=Act(s,b,"offer",target.Id);low.Amount=1;low.Seller=3;low.Years=2;low.Role=1;low.Confirm=true;
             Commit(s,b,low);
             var card=s.Handle(b,new Query{Kind="card",Target=target.Id}).Card;
             Check(card.LastSalary==1 && !String.IsNullOrEmpty(card.Talk) &&
@@ -124,6 +125,24 @@ namespace HockeyOffice
                 var player=c.Players.Single(p=>p.Id==own);
                 var other=c.Players.First(x=>x.Team==3 && !x.Known && !x.Retired && !x.InSystem);
                 var json=Wire.Json();
+                if(part=="inbox")
+                {
+                    var item=new ClubMessage{Day=c.Day,Subject="Предложение обмена",Sender=Hockey.Clubs[3],Body="draft",PlayerId=own,OfferedId=other.Id};
+                    c.Desk(1).Mail.Add(item);
+                    var letter=See(s,b).Mail.First();
+                    var read=Act(s,b,"read",letter.Key23,letter.Index);
+                    var exchange=Act(s,b,"exchange",letter.Key23,letter.Index);exchange.Confirm=true;
+                    item.Body="changed";
+                    Commit(s,b,read,false);Commit(s,b,exchange,false);
+                    Check(!item.Seen && item.Resolution==null,"stale mail");
+                    read.Target=See(s,b).Mail.First().Key23;Commit(s,b,read);
+                    Check(item.Seen && Send(s,b,read).Repeat,"mail receipt");
+                    var offer=Act(s,b,"offer",other.Id);offer.Amount=55;offer.Seller=other.Team;offer.Years=2;
+                    Denied(new Query{Kind="act",Command=offer});
+                    Check(s.Handle(b,WireRound(new Query{Kind="card",Target=other.Id,Command=offer})).Result.Ok,"preview draft");
+                    Console.WriteLine("PASS replaced letter blocked, read receipt, draft cannot commit");
+                    return;
+                }
                 if(part=="extra")
                 {
                     var sheet=Act(s,b,"friendly");sheet.Confirm=true;sheet.Take=new[]{home.Sport.Forwards.First()};Commit(s,b,sheet,false);
@@ -201,7 +220,7 @@ namespace HockeyOffice
                 player.Role=null;player.Usage42=null;
                 Commit(s,b,role);
                 Check(player.Role==Hockey.Roles[0] && player.Order42(0)==tasks[0].Key,"role separate");
-                var renew=Act(s,b,"renew",own);renew.Seller=1;renew.Amount=1;renew.Years=2;
+                var renew=Act(s,b,"renew",own);renew.Seller=1;renew.Amount=1;renew.Years=2;renew.Confirm=true;
                 Commit(s,b,renew);
                 Check(player.Cooldown41>c.Day || player.NextWage41==1,"renewal agent decision");
                 saved=Act(s,b,"intensity",own,2);Commit(s,b,saved);
@@ -224,7 +243,7 @@ namespace HockeyOffice
             var seller=c.Players.Where(p=>p.Team==0 && p.Position!="Вратарь" && !p.InSystem && !p.Relief && !p.Retired)
                 .OrderBy(x=>x.Wage).First(p=>c.BuyingIssue(p,1,0,85,2,2,12,0)==null);
             var offer=Act(s,b,"offer",seller.Id);
-            offer.Seller=0;offer.Amount=85;offer.Years=2;offer.Role=2;offer.Fee=12;
+            offer.Seller=0;offer.Amount=85;offer.Years=2;offer.Role=2;offer.Fee=12;offer.Confirm=true;
             Commit(s,b,offer);
             var bid=See(s,a).Offers.Single();
             Check(bid.Salary==0 && bid.Term==0 && See(s,z).Offers.Length==0,"offer private");
@@ -242,7 +261,7 @@ namespace HockeyOffice
             package.Take=take.Select(p=>p.Id).ToArray();package.Give=give.Select(p=>p.Id).ToArray();
             package.Seller=0;package.Fee=3;
             var quote=s.Handle(b,WireRound(new Query{Kind="quote",Command=package}));
-            Check(quote.Result.Ok,"preview "+quote.Result.Text);
+            Check(quote.Result.Ok && !quote.Preview.Contains("Под потолком"),"private preview "+quote.Result.Text);
             package.Confirm=true;
             var original=package.Take[0];package.Take[0]=package.Take[1];Commit(s,b,package,false);package.Take[0]=original;
             Commit(s,b,package);
@@ -269,7 +288,7 @@ namespace HockeyOffice
                 .OrderBy(x=>x.Overall).First();
             foreach(var who in new[]{b,z})
             {
-                var o=Act(s,who,"offer",free.Id);o.Amount=45;o.Seller=-1;o.Years=2;o.Role=1;
+                var o=Act(s,who,"offer",free.Id);o.Amount=45;o.Seller=-1;o.Years=2;o.Role=1;o.Confirm=true;
                 Commit(s,who,o);
             }
             Check(c.AgentOffers.Count(o=>o.PlayerId==free.Id && c.Managed(o.Club))==2 &&
@@ -376,7 +395,7 @@ namespace HockeyOffice
                 Environment.SetEnvironmentVariable("HOCKEY_HOME",dir);
                 Environment.SetEnvironmentVariable("HOCKEY_OPENING31",null);
                 Application.EnableVisualStyles();
-                foreach(string part in args.Length>0?args:new[]{"sport","trade","roster","ui","direct","lan","ai","extra"})
+                foreach(string part in args.Length>0?args:new[]{"sport","trade","roster","ui","direct","lan","ai","extra","inbox"})
                     Run(Path.Combine(dir,part+".hcoop"),part);
                 return 0;
             }

@@ -113,7 +113,7 @@ internal static class CoopChecks
                 .OrderBy(x=>x.Wage).FirstOrDefault(p=>c.BuyingIssue(p,1,0,85,2,2,12,0)==null);
             Check(seller!=null,"seller");
             var offer=Act(s,b,"offer",seller.Id);
-            offer.Seller=0;offer.Amount=85;offer.Years=2;offer.Role=2;offer.Fee=12;
+            offer.Seller=0;offer.Amount=85;offer.Years=2;offer.Role=2;offer.Fee=12;offer.Confirm=true;
             Send(s,b,offer);
             Check(seller.Team==0 && See(s,a).Offers.Single().Salary==0 && See(s,s.Enter(2,"6102")).Offers.Length==0,"seller consent/privacy");
             var accept=Act(s,a,"accept",See(s,a).Offers.Single().Id);

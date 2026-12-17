@@ -40,9 +40,10 @@ namespace HockeyOffice
                 Add(k,o=>Only(o,"t"));
             Add("goalie",o=>Only(o,o.Target==null?"":"t"));
             Add("help",o=>Only(o,"c"));
-            foreach(string k in new[]{"hire","price","load","style","read","unline"})
+            foreach(string k in new[]{"hire","price","load","style","unline"})
                 Add(k,o=>Only(o,"o"));
-            Add("exchange",o=>Only(o,"oc"));
+            Add("read",o=>Only(o,"to") && o.Target.Length==44);
+            Add("exchange",o=>Only(o,"toc") && o.Target.Length==44);
             foreach(string k in new[]{"scout","focus","number","intensity","feedback","reply","down"})
                 Add(k,o=>Only(o,"to"));
             foreach(string k in new[]{"watch","list","claim"}) Add(k,o=>Only(o,"tc"));
@@ -63,6 +64,7 @@ namespace HockeyOffice
 
         internal static bool Valid(Query q)
         {
+            if(q?.Kind=="club23") return ClubRead23(q);
             if(q==null || q.After<0 || q.Version< -1 || (q.Name!=null && (!Token(q.Name) || q.Name.Length>24)) ||
                 (q.Kind!="join" && (q.Name!=null || q.Club!=0)) || (q.Kind!="season" && q.Year!=0)) return false;
             var o=q.Command;
@@ -81,7 +83,9 @@ namespace HockeyOffice
                     (o.Kind=="offer" || o.Kind=="renew" || o.Kind=="role")));
                 case "quote": return q.Target==null && o!=null && !o.Confirm &&
                     (o.Kind=="package" || o.Kind=="release" || o.Kind=="sell");
-                case "act": return q.Target==null && o!=null;
+                case "act": return q.Target==null && o!=null && (o.Confirm ||
+                    (o.Kind!="offer" && o.Kind!="renew" && o.Kind!="role" &&
+                     o.Kind!="release" && o.Kind!="package" && o.Kind!="sell"));
                 default: return false;
             }
         }

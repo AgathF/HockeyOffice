@@ -99,13 +99,13 @@ namespace HockeyOffice
         internal string Rescue73(int t)
         {
             var a=Accounts[t];
-            if(!World73 || Room!=null || t!=Club && Managed(t) || a.RescueYear73==SeasonYear || Money(t)>=0 && a.Unpaid73==0)
+            if((!World73 && Room==null) || !MaySpend23(t) || t!=Club && Managed(t) || a.RescueYear73==SeasonYear || Money(t)>=0 && a.Unpaid73==0)
                 return "Экстренная поддержка доступна один раз за сезон при дефиците или задержке выплат.";
             long relief=Math.Min(60*Million,Math.Max(0,-Money(t))+a.Unpaid73+5*Million);
             a.RescueYear73=SeasonYear;
             Post(t,new ClubEntry{Day=Day,Founder=relief,Rescue73=relief,Description="Экстренная помощь учредителя"});
             PayDue73(t,false);
-            return "Получено "+Amount41(relief)+" млн ₽. Комиссия учитывает повторную зависимость от помощи.";
+            return "Получено "+Amount41(relief)+" млн ₽."+(Room==null?" Комиссия учитывает повторную зависимость от помощи.":"");
         }
 
         internal void Notice73()

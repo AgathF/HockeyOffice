@@ -111,7 +111,7 @@ namespace HockeyOffice
             var split=new SplitContainer { Orientation=Orientation.Horizontal,Dock=DockStyle.Fill,Height=400,SplitterDistance=176 };
             split.Panel1.Controls.Add(inbox);split.Panel2.Controls.Add(letter);
             messages.Controls.Add(split);
-            messages.Controls.Add(Row(Button("Ответить игроку",Reply23,true),Button("Отметить прочитанным",ReadMail),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
+            messages.Controls.Add(Row(Button("Ответить игроку",Reply23,true),Button("Ответить штабу",ClubMail23),Button("Отметить прочитанным",ReadMail),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
             inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
             var matches=Page("Матчи");
             matches.Controls.Add(games);
@@ -192,6 +192,7 @@ namespace HockeyOffice
         void Render(Overview v)
         {
             long previousVersion=State?.League.Version??-1;
+            int previousPrice=State?.Price??-1;
             bool first=State==null;
             bool next=first||State.League.Day!=v.League.Day;
             bool change=next || State.Next!=v.Next || State.Total!=v.Total;
@@ -214,7 +215,8 @@ namespace HockeyOffice
                 int chosen=scout.SelectedIndex;
                 scout.Items.Clear();scout.Items.AddRange(v.Scouts);scout.SelectedIndex=Math.Max(0,chosen);
                 if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
-                if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;price.SelectedIndex=v.Price;help.Checked=v.Help; }
+                if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;help.Checked=v.Help; }
+                if(next || v.Price!=previousPrice) price.SelectedIndex=v.Price;
                 DrawPlayers();DrawGames();
                 RenderSport23();
                 ClubRender23(v);
@@ -246,7 +248,7 @@ namespace HockeyOffice
             if(offline)retry.Enabled=diagnostics.Enabled=changeNetwork.Enabled=false;
             if(q.Kind=="act")pending=q;
             bool interaction=q.Kind!="sync"||State==null;
-            if(interaction) { body.Enabled=false;UseWaitCursor=true;Info("Хост обрабатывает запрос…"); }
+            if(interaction) { body.Enabled=false;UseWaitCursor=true;if(q.Kind!="club23")Info("Хост обрабатывает запрос…"); }
             try
             {
                 q.After=feed.Count;
@@ -261,6 +263,7 @@ namespace HockeyOffice
                 offline=false;recovery.Visible=false;pending=null;
                 online=r.Online??new string[0];
                 if(r.View!=null)Render(r.View);
+                ResultClub23(q,r);
                 if(recovered)Selected31();
                 Presence();
                 if(!r.Result.Ok || q.Kind=="act")
@@ -323,6 +326,7 @@ namespace HockeyOffice
                     retry.Enabled=diagnostics.Enabled=changeNetwork.Enabled=true;
                     body.Enabled=!offline && State!=null;
                     if(!offline && State!=null && (!hotseat || feed.Count<State.Total))poll.Start();
+                    PumpClub23();
                 }
             }
         }
@@ -389,12 +393,12 @@ namespace HockeyOffice
             var m=Selected(inbox) as Letter;
             if(m==null || !m.Exchange){Info("Выберите действующее предложение обмена от клуба ИИ.",true);return;}
             if(MessageBox.Show(this,m.Body,accept?"Подтвердите обмен":"Отказаться от обмена?",MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes) Act("exchange",null,m.Index,accept);
+                MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes) Act("exchange",m.Key23,m.Index,accept);
         }
         void ReadMail()
         {
             var m=Selected(inbox) as Letter;
-            if(m!=null && !m.Read) Act("read",null,m.Index);
+            if(m!=null && !m.Read) Act("read",m.Key23,m.Index);
         }
         void Watch()
         {

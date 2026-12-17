@@ -75,7 +75,7 @@ namespace HockeyOffice
 
         void Changed62(int t,bool urgent=false)
         {
-            if(t<0 || Room!=null) return;
+            if(t<0) return;
             board62=null;
             snapshots62.Remove(t);
             if(urgent && !Managed(t)) Office62(t).Urgent=true;

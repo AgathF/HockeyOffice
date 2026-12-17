@@ -125,7 +125,7 @@ namespace HockeyOffice
                 {
                 long other=Portion41(OtherPayroll[team]*Million41,d,days);
                 Accounts[team].Accrued+=other;
-                if(World73)Accounts[team].Accrued73+=other;
+                if(World73 || Room!=null)Accounts[team].Accrued73+=other;
             }
             foreach(var p in Players.Concat(Farm))
             {
@@ -135,7 +135,7 @@ namespace HockeyOffice
                 var pkg=Package41.Read(p,p.InSystem);
                 long cash=Portion41(pkg.Club,d,days);
                 Accounts[team].Accrued+=cash;
-                if(World73)Accounts[team].Accrued73+=cash;
+                if(World73 || Room!=null)Accounts[team].Accrued73+=cash;
                 line.Cost+=cash;line.LastDay=Day;
                 if(!p.InSystem || p.ShortUntil>Day)
                 {

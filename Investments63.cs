@@ -7,7 +7,7 @@ namespace HockeyOffice
     {
         void ReviewWorks63(int t)
         {
-            if(Room!=null || Managed(t)) return;
+            if(Managed(t)) return;
             var a=Accounts[t]; var f=a.Site63;
             if(a.Work>=0 || Day-f.LastReview<60 || Day-f.LastOrder<235) return;
             int offset=Health.Risk("work/"+BargainingSeed+"/"+t);
@@ -17,7 +17,7 @@ namespace HockeyOffice
 
         internal int Decide63(int t)
         {
-            if(Room!=null || Managed(t) || Accounts[t].Work>=0 || SiteData63(t).LastReview==Day) return -1;
+            if(Managed(t) || Accounts[t].Work>=0 || SiteData63(t).LastReview==Day) return -1;
             var a=Accounts[t]; var f=a.Site63;
             f.LastReview=Day;
             var plan=Office62(t); var gm=plan.Manager;

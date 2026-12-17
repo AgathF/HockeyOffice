@@ -102,9 +102,9 @@ namespace HockeyOffice
             r.Lines=null;
         }
 
-        internal string Order6(int t,Item6 item,int units)
+        internal string Order6(int t,Item6 item,int units,bool department=false)
         {
-            if(Room!=null || item==null || !Shop6(t).Items.Contains(item) || !item.Active)
+            if((!MaySpend23(t) && !(department && Shop6(t).AutoStock)) || item==null || !Shop6(t).Items.Contains(item) || !item.Active)
                 return "Повторный тираж недоступен.";
             if(units<=0 || units>10000 || item.Stock+units>50000) return "Проверьте размер партии и остаток.";
             long cost=(long)units*item.Unit;
@@ -141,7 +141,7 @@ namespace HockeyOffice
                 int target=(int)Math.Ceiling(cover*(s.Demand+games*gate[x]));
                 int units=(int)Math.Min(Math.Min(10000,target-x.Stock),budget/x.Unit);
                 if(units<=0) continue;
-                Order6(t,x,units);
+                Order6(t,x,units,true);
                 budget-=(long)units*x.Unit;
             }
         }

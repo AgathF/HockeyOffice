@@ -247,7 +247,7 @@ internal static class LanSeries
     }
     static Order Bid(int i,int amount)
     {
-        var o=New(i,"offer","free-verba");o.Amount=amount;o.Years=2;o.Role=1;o.Bonus=i==1?7:2;o.Seller=-1;
+        var o=New(i,"offer","free-verba");o.Amount=amount;o.Years=2;o.Role=1;o.Confirm=true;o.Seller=-1;
         return o;
     }
     static Order Skip(int n)
@@ -304,7 +304,7 @@ internal static class LanSeries
             Apply(0,New(0,"skip",null,2),false);
             Apply(1,Bid(1,900),false);
             var pay=New(1,"offer",views[1].League.Players.First(x=>x.Team==3 && x.Position=="Нападающий").Id);
-            pay.Seller=3;pay.Amount=20;pay.Fee=400;pay.Years=2;
+            pay.Seller=3;pay.Amount=20;pay.Fee=400;pay.Years=2;pay.Confirm=true;
             Check(Apply(1,pay,false).Result.Text.Contains("бюджет"),"cash gate");
             var stale=New(1,"price",null,2);
             Apply(1,New(1,"ready"));
@@ -497,7 +497,7 @@ internal static class LanSeries
             var seller=guest.Call(new Query{Kind="join",Name="Seller",Club=0}).View;
             var buyer=host.Call(new Query{Kind="sync"}).View;
             var proposal=Order.Make(buyer,"offer","nedop");
-            proposal.Seller=0;proposal.Amount=85;proposal.Years=2;proposal.Role=2;proposal.Fee=12;
+            proposal.Seller=0;proposal.Amount=85;proposal.Years=2;proposal.Role=2;proposal.Fee=12;proposal.Confirm=true;
             Check(host.Call(Command(proposal)).Result.Ok,"bilateral offer");
             seller=guest.Call(new Query{Kind="sync"}).View;
             var accept=Order.Make(seller,"accept",seller.Offers.Single().Id);

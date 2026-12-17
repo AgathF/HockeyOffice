@@ -59,9 +59,9 @@ namespace HockeyOffice
                 }
             }
         }
-        internal string Sign6(int t,Sponsor6 quote)
+        internal string Sign6(int t,Sponsor6 quote,bool department=false)
         {
-            if(Room!=null || quote==null) return "Предложение недоступно.";
+            if((!MaySpend23(t) && !(department && Shop6(t).DelegateDeals)) || quote==null) return "Предложение недоступно.";
             var d=Offers6(t).FirstOrDefault(x=>x.Slot==quote.Slot && x.Name==quote.Name && x.Target==quote.Target
                 && x.Annual==quote.Annual && x.Until==quote.Until && x.Start==quote.Start);
             if(d==null) return "Условия изменились или место уже занято.";
@@ -85,7 +85,7 @@ namespace HockeyOffice
         {
             var a=Accounts[t];
             long general=PartnerBase(t,a.Agreement)/12;
-            if(Room!=null || a.Retail6==null) return general;
+            if(a.Retail6==null) return general;
             return general+a.Retail6.Deals.Where(x=>x.Slot!=0 && x.Covers(SeasonYear) && x.Start<=Day).Sum(x=>x.Annual/12);
         }
         void CloseSponsors6(int t,Commerce6 shop)
@@ -120,7 +120,7 @@ namespace HockeyOffice
             {
                 var best=group.OrderByDescending(x=>x.Annual*(1-risk*Math.Max(0,Math.Min(1,(x.Target-fill+7)/14)))
                     *(1+.012*(x.Term-1))).First();
-                Sign6(t,best);
+                Sign6(t,best,true);
                 var other=group.FirstOrDefault(x=>x!=best);
                 if(other!=null) Shop6(t).Note(best.Location+" · выбор "+best.Name+" при ожидаемых "+fill.ToString("N0")+
                     "% мест. Альтернатива "+other.Name+" требует "+other.Target+"%, ставка "+Amount41(other.Annual)+" млн ₽.");
@@ -128,7 +128,6 @@ namespace HockeyOffice
         }
         void CommerceDay6(int t)
         {
-            if(Room!=null) return;
             var a=Accounts[t];
             var shop=Shop6(t);
             RefreshShop6(t);
