@@ -116,12 +116,12 @@ namespace HockeyOffice
             hireNow.Click+=(a,b)=>{
                 var s=selected();
                 if(s!=null && game==desk && game.Club==club && game.EmployedThrough(s)<=game.Day)
-                    Change(()=>game.Hire(s));
+                    HireScout231(s);
             };
             assignNow.Click+=(a,b)=>{
                 var s=selected();
                 if(game!=desk || game.Club!=club || game.AssignmentIssue(player,s)!=null){describe();return;}
-                Change(()=>game.Assign(player,s));
+                Scout231(s,player);
                 if(game.PendingV2(player)!=null)f.Close();
             };
             f.Shown+=(a,b)=>fill();

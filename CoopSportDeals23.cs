@@ -34,10 +34,8 @@ namespace HockeyOffice
             }
             panel.Controls.Add(Row(ClubUi.Label("Обещание по договору"),promise));
             if(!Edit23("Переговоры · "+p.Name,panel,"Получить предварительный ответ",710,435))return;
-            var o=Order.Make(State,kind,p.Id);
-            o.Seller=p.Team;o.Amount=(int)salary.Value;o.Years=(int)term.Value;o.Role=o.Option=promise.SelectedIndex;
-            o.Fee=p.Team<0 || own?0:(int)price.Value;
-            Fetch(new Query{Kind="card",Target=p.Id,Command=o});
+            Preview231(Order.Make(State,kind,p.Id).Terms(p.Team,(int)salary.Value,
+                (int)term.Value,promise.SelectedIndex,(int)price.Value));
         });
 
         void Release23(PlayerRow p)
@@ -53,7 +51,7 @@ namespace HockeyOffice
 
         void Sell23(PlayerRow p)
         {
-            var clubs=Hockey.Teams.Where(i=>!State.League.Seats.Any(s=>s.Club==i)).ToArray();
+            var clubs=State.Sport.Buyers;
             if(clubs.Length==0)return;
             var club=Choice(clubs.Select(Team),300);
             if(!Edit23("Продажа · "+p.Name,Stack23(Row(ClubUi.Label("Покупатель"),club),
@@ -137,7 +135,7 @@ namespace HockeyOffice
             string[] Ids(ListView list)=>list.CheckedItems.Cast<ListViewItem>().Select(row=>((PlayerRow)row.Tag).Id).ToArray();
             var o=Order.Make(State,"package");o.Seller=partner;o.Ref23=reply?.Id;
             if(!Edit23("Обмен с сохранением договоров",box,"Проверить условия",1060,620,()=>{
-                o.Take=Ids(take);o.Give=Ids(give);o.Fee=(int)cost.Value;
+                o.Trade(partner,Ids(take),Ids(give),(int)cost.Value,reply?.Id);
                 return o.Take.Length>0 && o.Give.Length>0 && o.Take.Length<=40 && o.Give.Length<=40;
             }))return;
             Quote23(o);

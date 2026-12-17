@@ -88,6 +88,9 @@ namespace HockeyOffice
 
         static void Run(string path,string part)
         {
+            if(part=="unified"){Parity231(path);return;}
+            if(part=="soloUi"){SoloUi231(Path.GetDirectoryName(path));return;}
+            if(part=="vhl"){Vhl231(Path.GetDirectoryName(path));return;}
             if(part=="legacy")
             {
                 string baseline=Environment.GetEnvironmentVariable("HOCKEY_TEST_RC2_EXE");

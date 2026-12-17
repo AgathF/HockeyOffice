@@ -27,7 +27,7 @@ namespace HockeyOffice
             if(t<0 || p.Profile31==null) return false;
             if(p.Team==t || p.Known) return true;
             if(t==Club) return LeadingV2(p,true)!=null;
-            if(Managed(t) || Room!=null) return false;
+            if(Managed(t)) return false;
             Production41 record;
             return p.Team<0 || ListedByAi62(p) || regular41.TryGetValue(p.Id,out record) && record.Games>=6;
         }
@@ -62,7 +62,7 @@ namespace HockeyOffice
 
         double TrainingEstimate62(int t,Player p)
         {
-            if(p.Team==t || Room!=null || Managed(t)) return CoachDevelopment(t,p);
+            if(p.Team==t || Managed(t)) return CoachDevelopment(t,p);
             // Rival commitments and individual training instructions are not observable.
             var staff=TeachingStaff41(t);
             var r=staff.Ratings;

@@ -460,7 +460,7 @@ namespace HockeyOffice
 			button2.Click += delegate
 			{
 				Player p = roster[pick.SelectedIndex];
-				note.Text = Change(() => game.Session(p));
+				note.Text = Decide231(NewOrder231("psychology",p));
 				pick.Items[pick.SelectedIndex] = p.Name + "  ·  настроение " + p.Morale.ToString("F1") + "/100";
 			};
 			form2.Controls.Add(button2);
@@ -1343,7 +1343,7 @@ namespace HockeyOffice
 			list.Columns.Add("Возможность перехода", 270);
 			foreach (ClubBid item in from t in game.Offices7
 				where t != game.Club
-				select game.BuyingPrice(p, t) into b
+				select Decision231.SalePrice(game,p,t) into b
 				orderby b.Available descending, b.Value descending
 				select b)
 			{
@@ -1373,7 +1373,10 @@ namespace HockeyOffice
 				ClubBid bid = (ClubBid)list.SelectedItems[0].Tag;
 				if (MessageBox.Show(f, "Продать " + p.Name + " в " + Hockey.Clubs[bid.Buyer] + " за " + bid.Value + (game.Cross73(game.Club,bid.Buyer)?" млн ₽ при согласии игрока на новый контракт?\r\n":" млн ₽ с сохранением контракта?\r\n")+game.Preview41(null,p,0,0,0,-bid.Value), "Продажа игрока", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
 				{
-					Change(() => game.SellTo(p, bid.Buyer));
+                    var decision=NewOrder231("sell",p,confirm:true);
+                    decision.Seller=bid.Buyer;
+                    decision.Fee=bid.Value;
+                    Decide231(decision);
 					f.Close();
 				}
 			};
@@ -1715,7 +1718,7 @@ namespace HockeyOffice
 			Place(tabPage3, style, 23, 320, 205, 30);
 			ActionAt(tabPage3, "Обсудить смену стиля", 247, 316, 238, delegate
 			{
-				string text = Change(() => game.AskStyle(style.SelectedIndex));
+				string text = Decide231(NewOrder231("style",option:style.SelectedIndex));
 				MessageBox.Show(this, text, "Ответ тренера");
 			});
 			ActionAt(tabPage3, "Встреча с психологом", 530, 316, 245, delegate
@@ -1759,14 +1762,7 @@ namespace HockeyOffice
 			Place(inbox, mailCategory, 15, 17, 277, 30);
 			ActionAt(inbox, "Прочитать все", 303, 13, 245, delegate
 			{
-				Change(delegate
-				{
-					foreach (ClubMessage item in game.Inbox)
-					{
-						item.Seen = true;
-					}
-					return "Все сообщения отмечены прочитанными.";
-				});
+                Decide231(NewOrder231("readAll"));
 			});
 			mailCategory.SelectedIndexChanged += delegate
 			{
@@ -1783,7 +1779,7 @@ namespace HockeyOffice
 				if ((msg == null || !response.Visible || !(response.Text == "Отстранить главного тренера") || MessageBox.Show(this, "Расторгнуть контракт с " + msg.CoachAtIssue + "? До нового назначения командой будет управлять и. о.", "Смена тренера", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes) && msg != null)
 				{
 					if (msg.Package42!=null) OpenPackage42(msg);
-                    else Change(() => game.Respond(msg, (msg.Subject == "Предложение обмена") ? "Принять обмен" : (response.Visible ? response.Text : AnswerFor(msg))));
+                    else Answer231(msg,msg.Subject=="Предложение обмена" ? "Принять обмен" : (response.Visible?response.Text:AnswerFor(msg)));
 				}
 			});
 			decline = ActionAt(inbox, "Отказаться", 794, 344, 155, delegate
@@ -1791,7 +1787,7 @@ namespace HockeyOffice
 				ClubMessage msg = SelectedLetter;
 				if (msg != null && msg.Subject == "Предложение обмена")
 				{
-					Change(() => game.Respond(msg, "Отказаться"));
+					Answer231(msg,"Отказаться");
 				}
 			});
 			decline.Visible = false;
@@ -1856,7 +1852,7 @@ namespace HockeyOffice
 				Player p = SelectedFrom(lines);
 				if (p != null)
 				{
-					lineReply.Text = Change(() => game.DiscussLine(p));
+					lineReply.Text = Decide231(NewOrder231("discuss",p));
 				}
 			});
 			ActionAt(tactics, "Вероятности матча", 586, 427, 201, delegate
@@ -1887,7 +1883,7 @@ namespace HockeyOffice
 			Place(scouting, taskDetails, 265, 213, 690, 59);
 			assign = ActionAt(scouting, "Поручить наблюдение", 265, 278, 205, delegate
 			{
-				scoutReply.Text = Change(() => game.Assign(scoutTarget, CurrentScout));
+				scoutReply.Text = Scout231(CurrentScout,scoutTarget);
 			});
 			Place(scouting, scoutReply, 16, 316, 925, 36);
 			Place(scouting, activeTitle, 16, 355, 930, 25);
@@ -2233,13 +2229,10 @@ namespace HockeyOffice
 			{
 				if (game.Day == day && !game.MatchesOn(day).Any())
 				{
-					Change(delegate
-					{
-						game.SaveFriendlyLineup(from int i in list.CheckedIndices
-							where squad[i].Team == game.Club
-							select squad[i].Id);
-						return "";
-					});
+                    var order=NewOrder231("friendly",confirm:true);
+                    var ids=list.CheckedIndices.Cast<int>().Select(i=>squad[i].Id).ToArray();
+                    order.Take=ids.Length==0?null:ids;
+                    Decide231(order);
 				}
 				dialog.Close();
 			};
@@ -2431,8 +2424,13 @@ namespace HockeyOffice
 				team.Visible = player.Team >= 0;
 				team.Text = ((player.Team < 0) ? "" : ("Карточка клуба · " + Hockey.Clubs[player.Team]));
 				SeasonReview seasonReview = SeasonReview.For(player.Id);
-				UpdatePositions(content.Map, player);
-				content.Present(PlayerHeading41(player), CardText(player) + "\r\n" + ((player.Team == game.Club) ? ("\r\n" + game.RoleCard42(player)+"\r\n\r\n" + player.BodyReport() + "\r\n\r\n") : "") + PositionStats.Current(game, player) + "\r\n" + ((player.Position == "Вратарь") ? "" : ("Отбор (55% силовая борьба, 45% оборона) " + string.Join("–", game.FilterBand(player, "Отбор")) + "\r\n")) + game.StyleAdvice(player) + "\r\n" + (player.Team==game.Club || !player.Id.StartsWith("free")?PlayerModel.Report(player):"") + "\r\n" + ((seasonReview == null) ? "" : (seasonReview.Note() + "\r\n")) + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string s, int i) => s + "   · " + Hockey.StyleKeys(player.Position, i) + "   · совместимость " + game.VisibleFit(player, i) + "   · освоение " + game.FamiliarityText(player, i) + ((i == game.Style) ? "   · текущая система" : "")).ToArray()) + ((player.Team == game.Club) ? ("\r\n\r\n" + game.ObservationSummary(player) + "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.") : "") + "\r\n\r\nФинансовые условия\r\n" + ((player.Team == game.Club) ? (game.MarketSummary(player) + "\r\n\r\nДинамика сезона\r\n" + game.Progress(player).Detail(game)) : game.ReportTerms(player)));
+                var profile=Projection.Visible23(game,game.Club,player.Id)==player
+                    ? Projection.PlayerCard231(game,player) : null;
+                if(profile==null)UpdatePositions(content.Map,player);
+                else content.Map.SetVisible(profile,player.Position);
+				content.Present(PlayerHeading41(player), CardText(player) + "\r\n" +
+                    (profile==null ? PositionStats.Current(game,player) : SportPresentation231.Details(profile))+
+                    (player.Team==game.Club ? "\r\n"+player.BodyReport():"") + "\r\n" + ((player.Position == "Вратарь") ? "" : ("Отбор (55% силовая борьба, 45% оборона) " + string.Join("–", game.FilterBand(player, "Отбор")) + "\r\n")) + game.StyleAdvice(player) + "\r\n" + (player.Team==game.Club || !player.Id.StartsWith("free")?PlayerModel.Report(player):"") + "\r\n" + ((seasonReview == null) ? "" : (seasonReview.Note() + "\r\n")) + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string s, int i) => s + "   · " + Hockey.StyleKeys(player.Position, i) + "   · совместимость " + game.VisibleFit(player, i) + "   · освоение " + game.FamiliarityText(player, i) + ((i == game.Style) ? "   · текущая система" : "")).ToArray()) + ((player.Team == game.Club) ? ("\r\n\r\n" + game.ObservationSummary(player) + "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.") : "") + "\r\n\r\nФинансовые условия\r\n" + ((player.Team == game.Club) ? (game.MarketSummary(player) + "\r\n\r\nДинамика сезона\r\n" + game.Progress(player).Detail(game)) : game.ReportTerms(player)));
 			};
 			action();
 			Button button = new Button();
@@ -2475,7 +2473,7 @@ namespace HockeyOffice
                 action+=()=>discuss.Enabled=player.Team==game.Club && !player.Retired && !player.InSystem;
                 discuss.Enabled=!player.InSystem;
                 actions.Add(discuss);
-                if (game.Room==null && !player.InSystem)
+                if (!player.InSystem)
                 {
                     var release=new Button {Text="Расторгнуть",ForeColor=Color.Firebrick};
                     release.Click+=(s,e)=>OpenRelease42(player);
@@ -2506,11 +2504,7 @@ namespace HockeyOffice
 		{
 			if (p != null)
 			{
-				Change(delegate
-				{
-					game.ToggleInterest(p);
-					return "";
-				});
+                Decide231(NewOrder231("watch",p,confirm:!game.Watchlist.Contains(p.Id)));
 			}
 		}
 
@@ -2672,22 +2666,7 @@ namespace HockeyOffice
 			return null;
 		}
 
-		private static string AnswerFor(ClubMessage m)
-		{
-			if (m.Subject == "Взаимопонимание в звене")
-			{
-				return "Совместная тренировка";
-			}
-			if (m.Subject == "После подписания")
-			{
-				return "Подтверждаю роль";
-			}
-			if (m.Subject == "Запрос на усиление")
-			{
-				return "Принято в работу";
-			}
-			return "Принято к сведению";
-		}
+        private string AnswerFor(ClubMessage m)=>Projection.Replies23(game,m).FirstOrDefault()??"Принято к сведению";
 
 		private void ShowLetter()
 		{
@@ -2705,7 +2684,7 @@ namespace HockeyOffice
 				if (flag3)
 				{
 					response.Items.Clear();
-					response.Items.AddRange(game.IsRequest62(selectedLetter) ? Career.Answers62 : (selectedLetter.Subject == "Разговор о работе с тренером") ? new string[3] { "Согласовать пробу на три матча", "Поддержать решение штаба", "Отстранить главного тренера" } : new string[2] { "Обсудить с тренером", "Поддержать выбор тренера" });
+					response.Items.AddRange(Projection.Replies23(game,selectedLetter));
 					response.SelectedIndex = 0;
 				}
 				answer.Text = (flag ? (selectedLetter.Package42==null ? "Принять обмен" : "Обсудить пакет") : (flag3 ? "Ответить" : ((selectedLetter == null) ? "Принять к сведению" : AnswerFor(selectedLetter))));
@@ -3110,7 +3089,7 @@ namespace HockeyOffice
 			string text = game.OfferStatus(selected);
             if (role.SelectedIndex<0) return;
             int amount=(int)wage.Value, duration=(int)years.Value;
-            terms.Text=game.OfferPreview42(selected,amount,duration,role.SelectedIndex,selected.Team<0 ? 0 : (int)fee.Value)
+            terms.Text=Estimate231(Contract231(selected,"offer",amount,duration,role.SelectedIndex,(int)fee.Value))
                 +(text.Length==0 ? "" : "\r\n"+text);
 		}
 
@@ -3214,12 +3193,7 @@ namespace HockeyOffice
 				{
 					string id = (string)grid.SelectedItems[0].Tag;
 					bool startInFarm = reserve.Visible && reserve.Checked;
-					Change(delegate
-					{
-						string text = game.PickRookie(id);
-						Affiliate affiliate = game.Farms7().FirstOrDefault((Affiliate x) => game.FarmSlot(game.Club, x.Id));
-						return (!startInFarm || !(game.DraftPick == id) || affiliate == null) ? text : game.SendDown(game.FindPro(id), affiliate.Id);
-					});
+                    Decide231(Order.Local(game,"draft",id).With(confirm:startInFarm));
 				}
 			};
 			f.Shown += delegate
@@ -3316,7 +3290,7 @@ namespace HockeyOffice
 			assign.Click += delegate
 			{
 				Player p = roster[select.SelectedIndex];
-				string text = Change(() => game.LinkMentor(options[mentors.SelectedIndex], p));
+				string text = Decide231(NewOrder231("mentor",p,arg:options[mentors.SelectedIndex].Id));
 				choices();
 				paint();
 				report.AppendText("\r\n" + text);
@@ -4043,11 +4017,7 @@ namespace HockeyOffice
 					}
 					else
 					{
-						Change(delegate
-						{
-							game.DelegateDepth = delegateDepth.Checked;
-							return "Настройки сохранены.";
-						});
+                        Decide231(NewOrder231("help",confirm:delegateDepth.Checked));
 					}
 				}
 			};
@@ -4521,7 +4491,9 @@ namespace HockeyOffice
 				if (p != null && (view != 0 || p.CanGoDirect || MessageBox.Show(f, p.Name + " · " + (shortLoan ? "Если через 21 день вы не вернёте игрока, он автоматически попадёт на отказы." : "Другие клубы смогут забрать хоккеиста без компенсации в течение 48 часов.") + " Продолжить?", "Список отказов", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
 				{
 					int page = view;
-					string text = Change(() => (page != 0) ? ((page != 1) ? game.Claim(p) : game.Recall(p)) : game.SendDown(p, destination(), shortLoan));
+                    var order=page==0 ? NewOrder231(shortLoan?"rehab":"down",p,destination()) :
+                        page==1 ? NewOrder231("promote",p) : NewOrder231("claim",p,confirm:!p.Claims.Contains(game.Club));
+                    string text=Decide231(order);
 					render();
 					info.Text = text + "\r\n" + info.Text;
 				}
@@ -5028,7 +5000,8 @@ namespace HockeyOffice
 				Player p = Selected;
 				if (p != null)
 				{
-					ConfirmAction42(p, "Отправить предложение? Зарплата "+wage.Value+" млн ₽ в год, срок "+years.Value+" г., роль «"+role.Text+"»."+(p.Team<0?"":" Клубу "+fee.Value+" млн ₽."), () => game.Offer(p, (int)wage.Value, (int)years.Value, role.SelectedIndex, (int)fee.Value));
+                    var order=Contract231(p,"offer",(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value);
+                    Confirm231(p,DeskCommands231.OfferText(order),order.Confirmed());
 				}
 			};
 			reply.Multiline = true;
@@ -5351,7 +5324,7 @@ namespace HockeyOffice
 			int num2 = Array.FindIndex(theirs, (Player x) => x.Id == msg.OfferedId);
 			if (num < 0 || num2 < 0 || game.Day > msg.Day + 5)
 			{
-				Change(() => game.CounterTrade(msg, null, null, 0));
+				Decide231(Mail231(msg,"expiredSwap"));
 				return;
 			}
 			Form form = new Form();
@@ -5399,7 +5372,8 @@ namespace HockeyOffice
 			});
 			send.Click += delegate
 			{
-				note.Text = Change(() => game.CounterTrade(msg, theirs[get.SelectedIndex], ours[give.SelectedIndex], ((payer.SelectedIndex == 0) ? 1 : (-1)) * (int)amount.Value));
+                note.Text=Decide231(Package231(seller,new[]{theirs[get.SelectedIndex]},new[]{ours[give.SelectedIndex]},
+                    (payer.SelectedIndex==0?1:-1)*(int)amount.Value,msg).Confirmed());
 				if (!string.IsNullOrEmpty(msg.Resolution))
 				{
 					send.Enabled = false;
@@ -6304,7 +6278,7 @@ namespace HockeyOffice
 				if (list.SelectedItems.Count != 0)
 				{
 					ScoutProfile x = (ScoutProfile)list.SelectedItems[0].Tag;
-					note.Text = Change(() => game.Hire(x));
+					note.Text=HireScout231(x);
 					specialists.SelectedItem = x;
 					fill();
 				}
@@ -6989,20 +6963,10 @@ namespace HockeyOffice
 		{
 			if (p.Team == game.Club && p.TrainingFocus != index)
 			{
-				int trainingFocus = p.TrainingFocus;
-				var oldKey = p.Profile31?.Focus;
-				p.LegacyFocus31(index);
-				try
-				{
-					Saves.Write(game, activeSave);
-				}
-				catch (Exception ex)
-				{
-					p.TrainingFocus = trainingFocus;
-					if (p.Profile31 != null) p.Profile31.Focus = oldKey;
-					MessageBox.Show(this, ex.Message, "Не удалось изменить тренировку");
-				}
-				RefreshDesks();
+                if(p.Profile31==null || index< -1 || index>=6)return;
+                string key=Skills31.Main(p.Profile31.Goalie,index);
+                int focus=key==null?-1:Array.FindIndex(p.Profile31.Keys,d=>d.Key==key);
+                Training231(p,NewOrder231("focus",p,focus));
 			}
 		}
 
@@ -8391,10 +8355,7 @@ namespace HockeyOffice
 			{
 				if (!updatingGoalies)
 				{
-					game.NextStartingGoalie = ((goalie.SelectedIndex > 0) ? keepers[goalie.SelectedIndex - 1].Id : null);
-					Saves.Write(game, activeSave);
-					RefreshAll((Selected == null) ? null : Selected.Id);
-					RefreshDesks();
+                    Decide231(NewOrder231("goalie",goalie.SelectedIndex>0?keepers[goalie.SelectedIndex-1]:null));
 				}
 			};
 			advance.Click += delegate
@@ -8453,11 +8414,7 @@ namespace HockeyOffice
 			{
 				if (!showingPlan && game != null && plan.SelectedIndex >= 0)
 				{
-					Change(delegate
-					{
-						game.PracticePlan[game.Club] = plan.SelectedIndex - 1;
-						return "";
-					});
+                    Decide231(NewOrder231("load",option:plan.SelectedIndex-1));
 				}
 			};
 		}
@@ -8541,60 +8498,14 @@ namespace HockeyOffice
 			portrait.AccessibleName = p.Name;
 		}
 
-		private void EditNumber(Player p)
-		{
-			if (p == null)
-			{
-				return;
-			}
-			Form dlg = new Form
-			{
-				Text = "Номер · " + p.Name,
-				Font = Font,
-				ClientSize = new Size(400, 135),
-				StartPosition = FormStartPosition.CenterParent
-			};
-			NumericUpDown value = new NumericUpDown
-			{
-				Minimum = 1m,
-				Maximum = 99m,
-				Value = Math.Max(1, p.Jersey)
-			};
-			value.SetBounds(14, 12, 90, 30);
-			dlg.Controls.Add(value);
-			Label note = new Label
-			{
-				Text = "Номер в клубе от 1 до 99."
-			};
-			note.SetBounds(14, 60, 370, 60);
-			dlg.Controls.Add(note);
-			Button button = new Button();
-			button.Text = "Изменить номер";
-			button.AutoSize = true;
-			Button button2 = button;
-			button2.SetBounds(120, 10, 160, 32);
-			dlg.Controls.Add(button2);
-			dlg.AcceptButton = button2;
-			button2.Click += delegate
-			{
-				string text = Change(() => game.ChangeNumber(p, (int)value.Value));
-				if (p.Jersey == (int)value.Value)
-				{
-					dlg.Close();
-				}
-				else
-				{
-					note.Text = text;
-				}
-			};
-			ShowDesk(dlg, delegate
-			{
-				if (p.Team != game.Club)
-				{
-					dlg.Close();
-				}
-			});
-		}
+        private void EditNumber(Player p)
+        {
+            if(p==null || p.Team!=game.Club)return;
+            var order=NewOrder231("number",p);
+            SportPresentation231.Number(this,new PlayerRow{Id=p.Id,Name=p.Name,Jersey=p.Jersey},
+                game.Players.Where(x=>x.Team==game.Club && x!=p).Select(x=>x.Jersey),
+                n=>Decide231(order.With(n)));
+        }
 
 		private void ConsultHead()
 		{
@@ -9399,7 +9310,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			m.Seen = true;
+            if(!Decision231.Local(game,Mail231(m,"read")).Ok)return;
 			foreach (ListViewItem selectedItem in letters.SelectedItems)
 			{
 				if (selectedItem.Tag == m)

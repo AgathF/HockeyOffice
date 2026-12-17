@@ -10,7 +10,7 @@ namespace HockeyOffice
         // Modify the club's valuation, never the league's cap or the public market wage.
         double Preference62(int t,Player p,EconomicFactors41 f,double play)
         {
-            if(t<0 || Room!=null || Managed(t)) return 0;
+            if(t<0 || Managed(t)) return 0;
             var state=Office62(t);
             var g=state.Manager;
             double premium=(g.Stars-50)*.0015*Math.Max(0,f.Rating-80)/8+
@@ -109,7 +109,7 @@ namespace HockeyOffice
             return kept<need+1 || age<=23 && a.Manager.Youth>=60;
         }
 
-        internal bool ListedByAi62(Player p) => Room==null && p!=null && p.Team>=0 && !Managed(p.Team) &&
+        internal bool ListedByAi62(Player p) => p!=null && p.Team>=0 && !Managed(p.Team) &&
             p.ListedBy42==p.Team && p.ListedUntil42>Day && WindowG41(Date) && !p.Retired && !p.InSystem;
 
         internal Player ListAsset62(Snapshot62 s)

@@ -1,0 +1,132 @@
+using System;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    // Presenters create the same payload. Only the transport binds a room/sequence.
+    internal static class DeskCommands231
+    {
+        internal static string Notice(Answer a)=>(a.Repeat?"Решение уже учтено. ":"")+a.Text;
+
+        internal static Query Request(Order order,bool preview=false)
+        {
+            var route=preview?Rules23.Find(order)?.Route:"act";
+            if(route==null)throw new InvalidOperationException("Для этого решения нет предварительного расчёта.");
+            return new Query{Kind=route,Command=order,Target=route=="card"?order.Target:null};
+        }
+
+        internal static bool Confirm(IWin32Window owner,string title,string text)=>
+            MessageBox.Show(owner,text,title,MessageBoxButtons.YesNo,MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+
+        internal static string OfferText(Order order,string preview=null)
+        {
+            string terms=Hockey.Roles[order.Role]+" · "+order.Amount+" млн ₽ в год на "+order.Years+" г."+
+                (order.Seller>=0 && order.Kind=="offer" ? " Клубу "+order.Fee+" млн ₽." : "");
+            return (String.IsNullOrEmpty(preview)?"":preview+"\r\n\r\n")+terms+"\r\nОтправить предложение?";
+        }
+
+        internal static void PlayerAction(Form owner,string key,string name,PlayerOptions231 options,Action<string,bool> send)
+        {
+            bool flag=false;
+            string question=null;
+            switch(key)
+            {
+                case "coachRoles":question=CoachQuestion;break;
+                case "list":
+                    flag=(options & PlayerOptions231.InList)==0;
+                    question=flag?"Предложить игрока другим клубам на 28 дней? Вы сами решите, принимать ли предложения.":"Снять с обмена?";break;
+                case "graduate":question="Перевести воспитанника в резерв клуба?";break;
+                case "withdraw":question="Отозвать предложение?";break;
+                case "watch":flag=(options & PlayerOptions231.Watch)==0;break;
+                case "goalie":case "psychology":case "discuss":break;
+                default:throw new ArgumentException(key);
+            }
+            if(question==null || Confirm(owner,name,question))send(key,flag);
+        }
+
+        internal static string[] Feedback=>new[]{"Похвалить за форму","Поддержать после спада","Вместе разобрать спад"};
+        internal const string CoachRoles="Вернуть все роли тренеру";
+        internal const string CoachQuestion="Передать тренеру выбор тактики в равных составах, большинстве и меньшинстве? Обещанная роль по контракту сохранится.";
+    }
+
+    internal sealed partial class CoopDesk
+    {
+        void Preview231(Order order)=>Fetch(DeskCommands231.Request(order,true));
+    }
+
+    internal partial class Office
+    {
+        Order NewOrder231(string kind,Player p=null,int option=0,bool confirm=false,string arg=null)=>
+            Order.Local(game,kind,p?.Id).With(option,confirm,arg);
+
+        string Decide231(Order order,Reviewed231 review=null)
+        {
+            var result=Decision231.Local(game,order,review);
+            string notice=DeskCommands231.Notice(result);
+            if(result.Ok && !result.Repeat)return Change(()=>notice);
+            reply.Text=notice;
+            return notice;
+        }
+
+        void Training231(Player player,Order order)
+        {
+            if(game==null || Resolve42(player.Id)!=player)return;
+            var result=Decision231.SaveTraining(game,player,order,()=>Saves.Write(game,activeSave));
+            if(!result.Ok)MessageBox.Show(this,result.Text,"Тренировка и тактика");
+            else if(order.Kind=="tactic")RefreshAll(player.Id);
+            RefreshDesks();
+        }
+
+        Order Contract231(Player p,string kind,int amount,int duration,int promise,int price=0)=>
+            Order.Local(game,kind,p.Id).Terms(p.Team,amount,duration,promise,price);
+
+        string Estimate231(Order order)
+        {
+            var estimate=Decision231.Estimate(game,order);
+            return estimate.Result.Ok ? estimate.Card.Request : estimate.Result.Text;
+        }
+
+        string HireScout231(ScoutProfile scout)=>
+            Decide231(NewOrder231("hire",option:Array.IndexOf(ScoutProfile.Market,scout)));
+        string Scout231(ScoutProfile scout,Player p)=>
+            Decide231(NewOrder231("scout",p,Array.IndexOf(ScoutProfile.Market,scout)));
+
+        Order Mail231(ClubMessage letter,string kind,int? choice=null,bool accept=false)
+        {
+            int index=game.Inbox.IndexOf(letter);
+            return Order.Local(game,kind,Projection.LetterKey23(letter,index)).With(choice??index,accept);
+        }
+
+        string Answer231(ClubMessage letter,string choice)
+        {
+            if(letter.Subject=="Предложение обмена")
+                return Decide231(Mail231(letter,"exchange",accept:choice=="Принять обмен"));
+            return Decide231(Mail231(letter,"reply",Array.IndexOf(Projection.Replies23(game,letter),choice)));
+        }
+
+        Order Package231(int seller,Player[] take,Player[] give,int payment,ClubMessage mail=null)
+        {
+            string key=mail==null?null:Projection.LetterKey23(mail,game.Inbox.IndexOf(mail));
+            return Order.Local(game,"package").Trade(seller,take.Select(p=>p.Id).ToArray(),
+                give.Select(p=>p.Id).ToArray(),payment,key);
+        }
+
+        void Confirm231(Player p,string message,Order order)
+        {
+            if(!DeskCommands231.Confirm(this,"Подтверждение",p.Name+"\r\n\r\n"+message))return;
+            string text=Decide231(order);
+            if(!String.IsNullOrEmpty(text))MessageBox.Show(this,text,p.Name);
+        }
+    }
+
+    internal sealed partial class Order
+    {
+        internal Order Confirmed()
+        {
+            Confirm=true;
+            return this;
+        }
+    }
+}

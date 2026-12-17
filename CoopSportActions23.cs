@@ -3,144 +3,342 @@ using System.Linq;
 
 namespace HockeyOffice
 {
-    internal sealed partial class Session
+    internal sealed partial class Decision231
     {
-        partial void ClubAction23(Manager m,Order o,ref Answer answer);
-
-        Answer SportAction23(Manager m,Order o,Player p)
+        internal Answer CoachRoles()
         {
-            int club=m.Club,k=o.Option;
-            bool own=p!=null && p.Team==club;
-            Answer invalid=Answer.No("Решение недоступно. Проверьте игрока, клуб и дату.");
-            string reply;
-            switch(o.Kind)
+            return own && game.ReturnRolesToCoach231(p) ?
+                Answer.Yes(p.Name+" · все тактические роли снова выбирает тренер.") :
+                Answer.No("Нет назначенных ролей или игрок недоступен.");
+        }
+
+        internal Answer ReadAll()
+        {
+            foreach(var item in game.Inbox)item.Seen=true;
+            return Answer.Yes("Все сообщения отмечены прочитанными.");
+        }
+
+        internal Answer Number()
+        {
+            if(!own || k<1 || k>99)return invalid;
+            var reply=game.ChangeNumber(p,k);
+            return p.Jersey==k ? Answer.Yes(p.Name+" · № "+k) : Answer.No(reply);
+        }
+
+        internal Answer Tactic()
+        {
+            if(!own || !game.SetOrder42(p,k,o.Arg))return invalid;
+            return Answer.Yes(p.Name+" · "+new[]{"Равные составы","Большинство","Меньшинство"}[k]+
+                " · "+(Tactic42.Find(p.Position,o.Arg)?.Title??"выбор тренера"));
+        }
+
+        internal Answer Line()
+        {
+            bool defence=o.Role==1;
+            if(game.CurrentAgreement(defence)!=null)return Answer.No("Дождитесь следующего разговора со штабом.");
+            var issue=game.CheckDraft32(game.ClubSelection(),defence,k,o.Take);
+            return issue==null ? Answer.Yes(game.ProposeLine(defence,k,o.Take)) : Answer.No(issue);
+        }
+
+        internal Answer Unline()
+        {
+            if(k<0 || k>1 || game.CurrentAgreement(k==1)?.Accepted!=true)return invalid;
+            return Answer.Yes(game.WithdrawLine(k==1));
+        }
+
+        internal Answer AutoUnits()
+        {
+            return Answer.Yes(game.Agree418(null));
+        }
+
+        internal Answer Units()
+        {
+            var proposal=Career.Defaults418(game.Style);
+            int at=0;
+            for(int i=0;i<proposal.Length;i++)
             {
-                case "number":
-                    if(!own || k<1 || k>99)return invalid;
-                    reply=game.ChangeNumber(p,k);
-                    return p.Jersey==k ? Answer.Yes(p.Name+" · № "+k) : Answer.No(reply);
-                case "tactic":
-                    if(!own || !game.SetOrder42(p,k,o.Arg))return invalid;
-                    return Answer.Yes(p.Name+" · "+new[]{"Равные составы","Большинство","Меньшинство"}[k]+
-                        " · "+(Tactic42.Find(p.Position,o.Arg)?.Title??"выбор тренера"));
-                case "line":
-                    bool defence=o.Role==1;
-                    if(game.CurrentAgreement(defence)!=null)return Answer.No("Дождитесь следующего разговора со штабом.");
-                    var issue=game.CheckDraft32(game.ClubSelection(),defence,k,o.Take);
-                    return issue==null ? Answer.Yes(game.ProposeLine(defence,k,o.Take)) : Answer.No(issue);
-                case "unline":
-                    if(k<0 || k>1 || game.CurrentAgreement(k==1)?.Accepted!=true)return invalid;
-                    return Answer.Yes(game.WithdrawLine(k==1));
-                case "autoUnits":return Answer.Yes(game.Agree418(null));
-                case "units":
-                    var proposal=Career.Defaults418(game.Style);
-                    int at=0;
-                    for(int i=0;i<proposal.Length;i++)
-                    {
-                        var unit=proposal[i];
-                        int flags=o.Arg[i]-'0';
-                        unit.Alternate=(flags&1)!=0;
-                        unit.TwoBack=i>=2 || (flags&2)!=0;
-                        unit.Pins=(1<<unit.Ids.Length)-1;
-                        Array.Copy(o.Take,at,unit.Ids,0,unit.Ids.Length);
-                        at+=unit.Ids.Length;
-                    }
-                    var previous=game.Special418;
-                    reply=game.Agree418(proposal);
-                    return previous==game.Special418 ? Answer.No(reply) : Answer.Yes(reply);
-                case "intensity":
-                    var training=Projection.Visible23(game,club,o.Target);
-                    if(training==null || training.Team!=club || k< -1 || k>3)return invalid;
-                    return Answer.Yes(game.Prescribe418(training,k));
-                case "friendly":
-                    var ids=o.Take??Array.Empty<string>();
-                    if(game.PendingFixtures || game.MatchesOn(game.Day).Any() || ids.Distinct().Count()!=ids.Length ||
-                        ids.Any(id=>!game.Players.Any(x=>x.Team==club && x.Id==id && !x.Retired && x.ReturnDay<=game.Day)))
-                        return invalid;
-                    game.SaveFriendlyLineup(ids);
-                    return Answer.Yes(ids.Length==0?"Протокол очищен.":"Учтено участников контрольного матча · "+ids.Length);
-                case "psychology":
-                    if(!own || p.Morale>=50 || game.Staff[club].LastSession==game.Day)return Answer.No("Нужен игрок с настроением ниже 50 и свободное время психолога.");
-                    return Answer.Yes(game.Session(p));
-                case "discuss":
-                    if(!own)return invalid;
-                    return Answer.Yes(game.DiscussLine(p));
-                case "feedback":
-                    if(!own || k<0 || k>2)return invalid;
-                    var review=game.ReviewForm42(p);
-                    if(review.Block!=null)return Answer.No(review.Block);
-                    return Answer.Yes(game.DiscussForm42(p,(Feedback42)k));
-                case "reply":
-                    int index=-1;
-                    for(int i=0;i<game.Inbox.Count;i++)
-                        if(Projection.LetterKey23(game.Inbox[i],i)==o.Target){index=i;break;}
-                    if(index<0)return invalid;
-                    var mail=game.Inbox[index];
-                    var options=Projection.Replies23(mail);
-                    if(k<0 || k>=options.Length)return invalid;
-                    reply=game.Respond(mail,options[k]);
-                    if(String.IsNullOrEmpty(reply) || String.IsNullOrEmpty(mail.Resolution))return Answer.No(reply??"Обращение закрыто.");
-                    mail.Seen=true;
-                    return Answer.Yes(reply);
-                case "mentor":
-                    var mentor=game.Players.Find(x=>x.Id==o.Arg && x.Team==club && !x.Relief && !x.Retired && !x.InSystem);
-                    if(!own || !game.CanMentor(mentor,p))return Answer.No("Проверьте возраст и занятость наставника и ученика.");
-                    reply=game.LinkMentor(mentor,p);
-                    return game.Mentoring.Any(x=>x.Club==club && x.Student==p.Id && x.Mentor==o.Arg)
-                        ? Answer.Yes(reply) : Answer.No(reply);
-                case "unmentor":
-                    if(!own || !game.Mentoring.Any(x=>x.Club==club && x.Student==p.Id))return invalid;
-                    return Answer.Yes(game.UnlinkMentor42(p.Id));
-                case "watch":
-                    if(p==null || o.Confirm && own || game.Watchlist.Contains(p.Id)==o.Confirm)return invalid;
-                    game.ToggleInterest(p);
-                    return Answer.Yes(p.Name+(o.Confirm?" · добавлен в список наблюдения":" · наблюдение снято"));
-                case "list":
-                    if(!own || game.Listed42(p)==o.Confirm)return invalid;
-                    reply=game.ListForTrade42(p,o.Confirm);
-                    return game.Listed42(p)==o.Confirm ? Answer.Yes(reply) : Answer.No(reply);
-                case "down": case "rehab":
-                    if(!own || p.LastFarmGame==game.Day || !game.FarmSlot(club,k))return invalid;
-                    reply=game.SendDown(p,k,o.Kind=="rehab");
-                    return game.Farm.Contains(p)?Answer.Yes(reply):Answer.No(reply);
-                case "promote":
-                    var call=game.Farm.Find(x=>x.Id==o.Target && x.Team==club && !x.Retired);
-                    if(call==null)return invalid;
-                    reply=game.Recall(call);
-                    return game.Players.Contains(call)?Answer.Yes(reply):Answer.No(reply);
-                case "graduate":
-                    var child=game.Youth41.Find(x=>x.Id==o.Target && x.Team==club && !x.Retired);
-                    if(child==null)return invalid;
-                    reply=game.Graduate41(child);
-                    return game.Farm.Contains(child)?Answer.Yes(reply):Answer.No(reply);
-                case "claim":
-                    var listed=game.Farm.Find(x=>x.Id==o.Target && x.Team!=club && x.WaiverUntil>game.Day);
-                    if(listed==null || listed.Claims.Contains(club)==o.Confirm)return invalid;
-                    reply=game.Claim(listed);
-                    return listed.Claims.Contains(club)==o.Confirm ? Answer.Yes(reply):Answer.No(reply);
-                case "draft":
-                    if(game.DraftYear==game.SeasonYear || !game.ProspectClass().Any(x=>x.Id==o.Target))return invalid;
-                    reply=game.PickRookie(o.Target);
-                    return game.DraftPick==o.Target?Answer.Yes(reply):Answer.No(reply);
-                case "release":
-                    if(!own || !o.Confirm)return invalid;
-                    var quote=game.ReleaseTerms42(p,o.Role==1,k);
-                    if(quote.Issue!=null)return Answer.No(quote.Issue);
-                    reply=game.Release42(quote);
-                    if(p.Team==club)return Answer.No(reply);
-                    if(game.NextStartingGoalie==p.Id)game.NextStartingGoalie=null;
-                    return Answer.Yes(reply);
-                case "sell":
-                    if(!own || !o.Confirm || !Hockey.Teams.Contains(o.Seller) || game.Managed(o.Seller) ||
-                        !game.Available42(p,club))return invalid;
-                    var bid=game.BuyingPrice(p,o.Seller);
-                    if(!bid.Available || bid.Value!=o.Fee)return Answer.No("Изменились условия покупки.");
-                    reply=game.SellTo(p,o.Seller);
-                    return p.Team==o.Seller?Answer.Yes(reply):Answer.No(reply);
-                case "package":return OfferPackage23(m,o);
-                case "counter":return Counter23(m,o);
-                default:return null;
+                var unit=proposal[i];
+                int flags=o.Arg[i]-'0';
+                unit.Alternate=(flags&1)!=0;
+                unit.TwoBack=i>=2 || (flags&2)!=0;
+                unit.Pins=0;
+                for(int j=0;j<unit.Ids.Length;j++)
+                    if(o.Ref23==null || o.Ref23[at+j]=='1')unit.Pins|=1<<j;
+                Array.Copy(o.Take,at,unit.Ids,0,unit.Ids.Length);
+                at+=unit.Ids.Length;
             }
+            var previous=game.Special418;
+            var reply=game.Agree418(proposal);
+            return previous==game.Special418 ? Answer.No(reply) : Answer.Yes(reply);
+        }
+
+        internal Answer Intensity()
+        {
+            var training=Projection.Visible23(game,club,o.Target);
+            if(training==null || training.Team!=club || k< -1 || k>3)return invalid;
+            return Answer.Yes(game.Prescribe418(training,k));
+        }
+
+        internal Answer Friendly()
+        {
+            var ids=o.Take??Array.Empty<string>();
+            if(game.PendingFixtures || game.MatchesOn(game.Day).Any() || ids.Distinct().Count()!=ids.Length ||
+                ids.Any(id=>!game.Players.Any(x=>x.Team==club && x.Id==id && !x.Retired && x.ReturnDay<=game.Day)))
+                return invalid;
+            game.SaveFriendlyLineup(ids);
+            return Answer.Yes(ids.Length==0?"Протокол очищен.":"Учтено участников контрольного матча · "+ids.Length);
+        }
+
+        internal Answer Psychology()
+        {
+            if(!own || p.Morale>=50 || game.Staff[club].LastSession==game.Day)return Answer.No("Нужен игрок с настроением ниже 50 и свободное время психолога.");
+            return Answer.Yes(game.Session(p));
+        }
+
+        internal Answer Discuss()
+        {
+            if(!own)return invalid;
+            return Answer.Yes(game.DiscussLine(p));
+        }
+
+        internal Answer Feedback()
+        {
+            if(!own || k<0 || k>2)return invalid;
+            var review=game.ReviewForm42(p);
+            if(review.Block!=null)return Answer.No(review.Block);
+            return Answer.Yes(game.DiscussForm42(p,(Feedback42)k));
+        }
+
+        internal Answer Reply()
+        {
+            int index=-1;
+            for(int i=0;i<game.Inbox.Count;i++)
+                if(Projection.LetterKey23(game.Inbox[i],i)==o.Target){index=i;break;}
+            if(index<0)return invalid;
+            var mail=game.Inbox[index];
+            var options=Projection.Replies23(game,mail);
+            if(k<0 || k>=options.Length)return invalid;
+            var reply=game.Respond(mail,options[k]);
+            if(String.IsNullOrEmpty(reply) || String.IsNullOrEmpty(mail.Resolution))return Answer.No(reply??"Обращение закрыто.");
+            mail.Seen=true;
+            return Answer.Yes(reply);
+        }
+
+        internal Answer Mentor()
+        {
+            var mentor=game.Players.Find(x=>x.Id==o.Arg && x.Team==club && !x.Relief && !x.Retired && !x.InSystem);
+            if(!own || !game.CanMentor(mentor,p))return Answer.No("Проверьте возраст и занятость наставника и ученика.");
+            var reply=game.LinkMentor(mentor,p);
+            return game.Mentoring.Any(x=>x.Club==club && x.Student==p.Id && x.Mentor==o.Arg)
+                ? Answer.Yes(reply) : Answer.No(reply);
+        }
+
+        internal Answer Unmentor()
+        {
+            if(!own || !game.Mentoring.Any(x=>x.Club==club && x.Student==p.Id))return invalid;
+            return Answer.Yes(game.UnlinkMentor42(p.Id));
+        }
+
+        internal Answer Watch()
+        {
+            if(p==null || o.Confirm && own || game.Watchlist.Contains(p.Id)==o.Confirm)return invalid;
+            game.ToggleInterest(p);
+            return Answer.Yes(p.Name+(o.Confirm?" · добавлен в список наблюдения":" · наблюдение снято"));
+        }
+
+        internal Answer List()
+        {
+            if(!own || game.Listed42(p)==o.Confirm)return invalid;
+            var reply=game.ListForTrade42(p,o.Confirm);
+            return game.Listed42(p)==o.Confirm ? Answer.Yes(reply) : Answer.No(reply);
+        }
+
+        internal Answer Down()
+        {
+
+            if(!own || p.LastFarmGame==game.Day || !game.FarmSlot(club,k))return invalid;
+            var reply=game.SendDown(p,k,o.Kind=="rehab");
+            return game.Farm.Contains(p)?Answer.Yes(reply):Answer.No(reply);
+        }
+
+        internal Answer Promote()
+        {
+            var call=game.Farm.Find(x=>x.Id==o.Target && x.Team==club && !x.Retired);
+            if(call==null)return invalid;
+            var reply=game.Recall(call);
+            return game.Players.Contains(call)?Answer.Yes(reply):Answer.No(reply);
+        }
+
+        internal Answer Graduate()
+        {
+            var child=game.Youth41.Find(x=>x.Id==o.Target && x.Team==club && !x.Retired);
+            if(child==null)return invalid;
+            var reply=game.Graduate41(child);
+            return game.Farm.Contains(child)?Answer.Yes(reply):Answer.No(reply);
+        }
+
+        internal Answer Claim()
+        {
+            var listed=game.Farm.Find(x=>x.Id==o.Target && x.Team!=club && x.WaiverUntil>game.Day);
+            if(listed==null || listed.Claims.Contains(club)==o.Confirm)return invalid;
+            var reply=game.Claim(listed);
+            return listed.Claims.Contains(club)==o.Confirm ? Answer.Yes(reply):Answer.No(reply);
+        }
+
+        internal Answer Draft()
+        {
+            if(game.DraftYear==game.SeasonYear || !game.ProspectClass().Any(x=>x.Id==o.Target))return invalid;
+            var reply=game.PickRookie(o.Target);
+            if(game.DraftPick!=o.Target)return Answer.No(reply);
+            if(o.Confirm)
+            {
+                var affiliate=game.Farms7().FirstOrDefault(x=>game.FarmSlot(club,x.Id));
+                if(affiliate!=null)reply+="\r\n"+game.SendDown(game.FindPro(o.Target),affiliate.Id);
+            }
+            return Answer.Yes(reply);
+        }
+
+        internal Answer Release()
+        {
+            if(!own || !o.Confirm)return invalid;
+            var quote=reviewed?.Release??ReleaseTerms(game,p,o.Role==1,k);
+            if(quote.Player!=p || quote.Mutual!=(o.Role==1) || quote.Percent!=k || quote.Day!=game.Day)return invalid;
+            if(quote.Issue!=null)return Answer.No(quote.Issue);
+            var reply=game.Release42(quote);
+            if(p.Team==club)return Answer.No(reply);
+            if(game.NextStartingGoalie==p.Id)game.NextStartingGoalie=null;
+            return Answer.Yes(reply);
+        }
+
+        internal Answer Sell()
+        {
+            if(!own || !o.Confirm)return invalid;
+            var bid=SalePrice(game,p,o.Seller);
+            if(!bid.Available || bid.Value!=o.Fee)return Answer.No("Изменились условия покупки.");
+            var reply=game.SellTo(p,o.Seller);
+            return p.Team==o.Seller?Answer.Yes(reply):Answer.No(reply);
+        }
+
+        internal Answer Offer()
+        {
+            var reason=game.BuyingIssue(p,club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
+            if (reason!=null) return Answer.No(reason);
+            if (game.Managed(o.Seller)) return people==null?invalid:people.Propose(p);
+            string reply=game.Offer(p,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
+            return Answer.Yes(p.Name+" · "+reply);
+        }
+
+        internal Answer Withdraw()
+        {
+            if (p==null || !game.AgentOffers.Any(b=>b.Club==club && b.PlayerId==p.Id))
+                return Answer.No("Действующей заявки нет.");
+            return Answer.Yes(p.Name+" · "+game.Withdraw(p));
+        }
+
+        internal Answer Role()
+        {
+            if (p==null || p.Team!=club || p.Team!=o.Seller || !o.Confirm) return Answer.No("Подтвердите роль игрока своего клуба.");
+            bool accepted;
+            string decision=game.RoleAnswer42(p,o.Role,true,out accepted);
+            return accepted ? Answer.Yes(decision) : Answer.No(decision);
+        }
+
+        internal Answer Renew()
+        {
+            var p=Projection.Visible23(game,club,o.Target);
+            if (p==null || p.Team!=club || p.Team!=o.Seller || o.Role!=k || p.JuniorRights ||
+                p.Cooldown41>game.Day || Career.Refuses42(p) || p.NextWage41>0 || k<0 || k>2 || o.Amount<1 ||
+                o.Amount>250 || o.Years<1 || o.Years>4 || o.Amount>game.FutureRoom41(p,o.Years))
+                return Answer.No("Проверьте клуб, зарплату, повторное продление и будущий лимит.");
+            return Answer.Yes(game.Renew41(p,o.Years,o.Amount,k));
+        }
+
+        internal Answer Goalie()
+        {
+            if (o.Target!=null && (p==null || p.Team!=club || p.Position!="Вратарь" || p.ReturnDay>game.Day))
+                return Answer.No("Выберите доступного вратаря своего клуба.");
+            game.NextStartingGoalie=o.Target;
+            return Answer.Yes("Вратарь на следующий матч — "+(p?.Name ?? "выбор тренера")+".");
+        }
+
+        internal Answer Focus()
+        {
+            var p=Projection.Visible23(game,club,o.Target);
+            if (p==null || p.Team!=club || p.Profile31==null || k< -1 || k>=p.Profile31.Keys.Length)
+                return Answer.No("Выберите навык игрока своего клуба.");
+            p.Focus31(k<0 ? null : p.Profile31.Keys[k].Key);
+            return Answer.Yes("Тренировки · "+p.Name+" · "+(k<0?"решение штаба":p.Profile31.Keys[k].Name));
+        }
+
+        internal Answer Style()
+        {
+            if (k<0 || k>=Hockey.Styles.Length) return Answer.No("Неизвестный стиль.");
+            return Answer.Yes(game.AskStyle(k));
+        }
+
+        internal Answer Load()
+        {
+            if(k< -1 || k>=Career.Loads.Length) return Answer.No("Проверьте нагрузку.");
+            game.PracticePlan[club]=k;
+            return Answer.Yes("Нагрузка — "+(k<0?"решает тренер":Career.Loads[k])+".");
+        }
+
+        internal Answer Price()
+        {
+            if(k<0 || k>=Career.PricePlans.Length) return Answer.No("Неизвестный режим.");
+            game.Accounts[club].PricePlan=k;
+            return Answer.Yes("Цены — "+Career.PricePlans[k]+".");
+        }
+
+        internal Answer Help()
+        {
+            game.DelegateDepth=o.Confirm;
+            return Answer.Yes("Помощь при комплектации "+(o.Confirm?"включена.":"выключена."));
+        }
+
+        internal Answer Scout()
+        {
+
+            if (k<0 || k>=ScoutProfile.Market.Length) return Answer.No("Выберите скаута.");
+            var scout=ScoutProfile.Market[k];
+            if (o.Kind=="hire")
+            {
+                if (game.Cash[club]<scout.Price || game.EmployedThrough(scout)>game.Day)
+                    return Answer.No("Скаут уже нанят или не хватает денег.");
+                return Answer.Yes(game.Hire(scout));
+            }
+            if(p==null)return invalid;
+            string issue=game.AssignmentIssue(p,scout);
+            return issue==null ? Answer.Yes(game.Assign(p,scout)) : Answer.No(issue);
+        }
+
+        internal Answer ExpiredSwap()
+        {
+            if(k<0 || k>=game.Inbox.Count)return invalid;
+            var letter=game.Inbox[k];
+            if(Projection.LetterKey23(letter,k)!=o.Target || letter.Subject!="Предложение обмена" ||
+                !String.IsNullOrEmpty(letter.Resolution))return invalid;
+            string result=game.CounterTrade(letter,null,null,0);
+            return String.IsNullOrEmpty(letter.Resolution)?Answer.No(result):Answer.Yes(result);
+        }
+
+        internal Answer Exchange()
+        {
+            if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
+                return Answer.No("Обновите список входящих.");
+            var mail=game.Inbox[k];
+            if(mail.Subject!="Предложение обмена" || !string.IsNullOrEmpty(mail.Resolution))
+                return Answer.No("Предложение недоступно.");
+            string result=game.Respond(mail,o.Confirm?"Принять обмен":"Отказаться");
+            mail.Seen=true;
+            return Answer.Yes(result);
+        }
+
+        internal Answer Read()
+        {
+            if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
+                return Answer.No("Обновите список входящих.");
+            game.Inbox[k].Seen=true; return Answer.Yes("Прочитано · "+game.Inbox[k].Subject);
         }
     }
 }

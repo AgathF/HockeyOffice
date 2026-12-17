@@ -293,50 +293,21 @@ namespace HockeyOffice
         void OpenAttributes(Player p)
         {
             if(p==null) return;
-            var f=new SkillWindow31(Summary31(p),k=>{
-                if(p.Team!=game.Club || p.Profile31==null || p.Retired)return;
-                string old=p.Profile31.Focus;
-                p.Focus31(k<0?null:p.Profile31.Keys[k].Key);
-                try { Saves.Write(game,activeSave); }
-                catch(Exception ex) { p.Focus31(old);MessageBox.Show(this,ex.Message,"Тренировка не изменена"); }
-                RefreshDesks();
-            },()=>OpenLegacyAttributes(p));
+            var f=new SkillWindow31(Summary31(p),k=>Training231(p,NewOrder231("focus",p,k)),()=>OpenLegacyAttributes(p));
             BindPlayerActions42(f.Ranking);
             f.Tag=p.Id;
-            var origin=game;
-            int team=game.Club;
-            f.InstallTactics42((phase,key)=>{
-                if(origin!=game || team!=game.Club || !game.CanOrder42(p)) return;
-                var before=p.Instructions42;
-                game.SetOrder42(p,phase,key);
-                try { Saves.Write(game,activeSave); }
-                catch(Exception ex) { p.Instructions42=before;MessageBox.Show(this,ex.Message,"Не удалось сохранить задание"); }
-                RefreshAll(p.Id); RefreshDesks();
-            });
-            f.ApplyIntensity418=k=>{
-                int old=p.Intensity418;
-                if(p.Team!=game.Club || p.Retired)return;
-                game.Prescribe418(p,k);
-                try { Saves.Write(game,activeSave); }
-                catch(Exception ex) { p.Intensity418=old;MessageBox.Show(this,ex.Message,"Нагрузка не изменена"); }
-                RefreshDesks();
-            };
+            f.InstallTactics42((phase,key)=>Training231(p,NewOrder231("tactic",p,phase,arg:key)));
+            f.ApplyIntensity418=k=>Training231(p,NewOrder231("intensity",p,k));
             Action refresh=()=>{
                 var group=game.Everyone31().Where(x=>x==p || (!x.Retired && (x.Position=="Вратарь")==(p.Position=="Вратарь") &&
                     (x.Team==game.Club || game.Players.Contains(x) || game.Reports.Any(r=>r.PlayerId==x.Id)))).ToList();
                 if(!group.Contains(p))group.Add(p);
                 var roster=group.ToDictionary(x=>x.Id);
-                f.Home=game.Club;
-                f.Money=key=>game.VisibleWage41(roster[key]);
-                f.Stats=key=>PositionStats.Current(game,roster[key]);
-                f.StateLine=key=>game.ConditionV2(roster[key]);
                 f.ClubName=key=>game.ClubNameV2(roster[key]);
-                f.Contract=key=>roster[key].Team==game.Club && !string.IsNullOrEmpty(roster[key].Role)?
-                    roster[key].Role:roster[key].Team==game.Club?"не согласована":roster[key].Team<0?"без договора":"нет сведений";
-                f.Scout.Text=game.ScoutCaptionV2(p);
-                f.Scout.Visible=p.Team!=game.Club && !p.Retired;
-                f.ScoutClick=()=>PlayerScoutActionV2(p);
-                f.Populate(group.Select(x=>{var row=Summary31(x);row.Age=x.AgeIn(game.SeasonYear);return row;}),group.Select(game.View31));
+                SportPresentation231.Compare(f,game.Club,
+                    group.Select(x=>{var row=Summary31(x);row.Age=x.AgeIn(game.SeasonYear);return row;}),
+                    group.Select(x=>Projection.Compare23(game,x)),()=>PlayerScoutActionV2(p),
+                    p.Team!=game.Club && !p.Retired,game.ScoutCaptionV2(p));
                 if(!f.IsDisposed) { f.RefreshGrowth33(game,p); f.Tactical.Refresh42(game,p,game.View31(p)); }
             };
             refresh();ShowDesk(f,refresh);

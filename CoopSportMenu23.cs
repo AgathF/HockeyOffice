@@ -63,61 +63,56 @@ namespace HockeyOffice
             }
             Add("Открыть профиль",()=>Inspect23(p));
             Add("Характеристики и сравнение",()=>Compare23(p));
-            if(reserve!=null)
+            Divider();
+            v.Own.TryGetValue(p.Id,out var own);
+            void Open(string key)
             {
-                if(reserve.Youth)Add("Перевести из МХЛ в резерв…",()=>ConfirmPlayer23(p,"Перевести в резерв?","graduate"));
-                else
+                switch(key)
                 {
-                    if(reserve.Until==0)Add("Вызвать в основу…",()=>ConfirmPlayer23(p,
-                        reserve.Rights?"Заключить первый договор при вызове? Зарплата "+p.Wage+" млн ₽ в год.":"Вернуть в основной состав?","promote"));
-                    if(!reserve.Rights)Add("Продлить договор…",()=>Negotiate23(p,false));
+                    case "tactic": TacticDialog23(p);break;
+                    case "number":
+                        poll.Stop();
+                        try
+                        {
+                            SportPresentation231.Number(this,p,state.League.Players.Where(x=>x.Team==state.Club &&
+                                x.Id!=p.Id).Select(x=>x.Jersey),n=>Act("number",p.Id,n));
+                        }
+                        finally { if(!Busy && !IsDisposed && !offline && !hotseat)poll.Start(); }
+                        break;
+                    case "renew": case "offer": case "role": Negotiate23(p,key=="role");break;
+                    case "praise": case "feedback": Feedback23(p,key=="praise"?0:2);break;
+                    case "focus": Compare23(p);break;
+                    case "mentor": Mentor23(p);break;
+                    case "unmentor": ConfirmPlayer23(p,"Снять наставника · "+NameOf(own.Mentor)+"?","unmentor");break;
+                    case "sell": Sell23(p);break;
+                    case "release": Release23(p);break;
+                    case "promote": ConfirmPlayer23(p,reserve.Rights?
+                        "Заключить первый договор при вызове? Зарплата "+p.Wage+" млн ₽ в год.":"Вернуть в основной состав?","promote");break;
+                    case "package": PackageDialog23(p.Team,p.Id);break;
+                    default:
+                        DeskCommands231.PlayerAction(this,key,p.Name,p.Actions,(kind,flag)=>{
+                            if(State==state)Act(kind,p.Id,0,flag);
+                            else Info("Обновите меню игрока.",true);
+                        });
+                        break;
                 }
-                return menu;
             }
-            if(v.Own.TryGetValue(p.Id,out var own))
+            SportPresentation231.Menu(p.Actions,Add,Add,Add,Open);
+            if(own!=null)
             {
-                Divider();
-                Add("Тактическая задача…",()=>TacticDialog23(p));
-                Add("Обсудить место в составе",()=>Act("discuss",p.Id));
-                if(p.Position=="Вратарь")Add("В старт на следующий матч",()=>Act("goalie",p.Id));
-                Add("Изменить игровой номер…",()=>{
-                    var number=Number(1,99,Math.Max(1,Math.Min(99,p.Jersey)));
-                    var names=String.Join(", ",state.League.Players.Where(x=>x.Team==state.Club && x.Id!=p.Id)
-                        .OrderBy(x=>x.Jersey).Select(x=>x.Jersey));
-                    if(Edit23(p.Name,Stack23(Row(ClubUi.Label("Игровой номер"),number),
-                        Row(ClubUi.Label("Заняты · "+names))),"Назначить",590,230))
-                        Act("number",p.Id,(int)number.Value);
-                });
-                Add("Похвалить или обсудить форму…",()=>Feedback23(p));
-                Add("Встреча с психологом",()=>Act("psychology",p.Id));
                 Add("Нагрузка на тренировках…",()=>{
                     var loadBox=Choice(Career.Loads418,245);loadBox.SelectedIndex=own.Intensity+1;
                     if(Edit23(p.Name,Stack23(Row(ClubUi.Label("Индивидуальная нагрузка"),loadBox)),"Назначить",560,190))
                         Act("intensity",p.Id,loadBox.SelectedIndex-1);
                 });
-                if(own.Mentor!=null)Add("Снять наставника · "+NameOf(own.Mentor),()=>Act("unmentor",p.Id));
-                else if(p.Age<=24) Add("Назначить наставника…",()=>Mentor23(p));
-                Divider();
-                Add("Продлить договор…",()=>Negotiate23(p,false));
-                Add("Обсудить роль по контракту…",()=>Negotiate23(p,true));
-                Add(p.Listed?"Снять с обмена":"Выставить на обмен…",()=>ConfirmPlayer23(p,
-                    p.Listed?"Снять игрока с обмена?":"Открыть приём предложений на 28 дней?","list",0,!p.Listed));
-                Add("Предложить клубу ИИ…",()=>Sell23(p));
-                if(v.Farms.Length>0)Add("Перевести в фарм…",()=>Down23(p,own));
-                Add("Расторгнуть договор…",()=>Release23(p));
+                if(v.Farms.Length>0 && (p.Actions & PlayerOptions231.Farm)!=0)Add("Перевести в фарм…",()=>Down23(p,own));
             }
-            else
+            else if(reserve==null)
             {
-                Divider();
                 Add("Назначить скаута…",()=>Scout23(p));
                 Add("Отчёт и рекомендации",()=>Report23(p));
-                Add(v.Watched.Contains(p.Id)?"Снять с наблюдения":"В список наблюдения",()=>Watch23(p));
-                Divider();
-                Add(p.Team<0?"Предложить контракт…":"Переговоры о переходе…",()=>Negotiate23(p,false));
-                if(p.Team>=0)Add("Предложить обмен…",()=>PackageDialog23(p.Team,p.Id));
-                var existing=state.Offers.FirstOrDefault(x=>x.Buyer==state.Club && x.Player==p.Id && x.Take==null);
-                if(existing!=null && !existing.Counter)Add("Отозвать предложение",()=>Act(existing.Seller<0?"withdraw":"recall",
-                    existing.Seller<0?p.Id:existing.Id));
+                var existing=state.Offers.FirstOrDefault(b=>b.Buyer==state.Club && b.Player==p.Id && b.Take==null && b.Seller>=0);
+                if(existing!=null && !existing.Counter)Add("Отозвать предложение",()=>Act("recall",existing.Id));
             }
             return menu;
         }
@@ -154,8 +149,9 @@ namespace HockeyOffice
             }
         }
 
-        void Feedback23(PlayerRow p)=>Inspect23(p,card=>{
-            var topic=Choice(new[]{"Похвалить за форму","Поддержать при спаде","Обсудить выступления"},270);
+        void Feedback23(PlayerRow p,int selected=0)=>Inspect23(p,card=>{
+            var topic=Choice(DeskCommands231.Feedback,270);
+            topic.SelectedIndex=selected;
             var text=TextArea();text.Text=card.Health23+"\r\n"+card.Form23+"\r\n\r\n"+card.Relations23;
             var panel=new Panel();panel.Controls.Add(text);panel.Controls.Add(Row(topic));
             if(Edit23("Разговор · "+p.Name,panel,"Поговорить",650,430))

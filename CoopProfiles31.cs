@@ -56,13 +56,7 @@ namespace HockeyOffice
             if(p==null || !cards.Any(x=>x.Id==id))return;
             comparison31?.Close();
             var f=new SkillWindow31(p,k=>Act("focus",id,k));
-            var visible=cards.ToDictionary(x=>x.Id);
-            f.Home=State.Club;
-            f.StateLine=k=>visible[k].Health23; f.Money=k=>visible[k].Salary23;
-            f.Stats=k=>visible[k].Stats23; f.Contract=k=>visible[k].Promise23;
-            f.Scout.Visible=p.Team!=State.Club;
-            f.Scout.Text="Назначить скаута"; f.ScoutClick=()=>Scout23(p);
-            f.Populate(People23(),cards);
+            SportPresentation231.Compare(f,State.Club,People23(),cards,()=>Scout23(p),p.Team!=State.Club,"Назначить скаута");
             comparison31=f; f.FormClosed+=(s,e)=>comparison31=null;
             f.Show(this);
         }
@@ -82,10 +76,8 @@ namespace HockeyOffice
             var report=string.Join("\r\n",roles.Select(r=>r.Name+"    "+Visible31.Display(Visible31.RoleBand(x,r))));
             var groups=String.Join("\r\n\r\n",Skills31.For(goalie).GroupBy(k=>k.Group)
                 .Select(g=>g.Key+"\r\n"+String.Join("\r\n",g.Select(d=>d.Name+"    "+x.Skills[d.Key]))));
-            view.Present(heading,heading+"\r\n"+x.Health23+"\r\n"+x.Stats23+"\r\n"+x.Observed+"\r\n"+x.Contract+
-                "\r\nОценка потенциала   "+x.Forecast+"\r\nСовместимость   "+x.Fit+
-                "\r\n\r\nОценки специализаций по видимым навыкам\r\n"+report+
-                "\r\n\r\n"+groups+"\r\n\r\n"+x.Scout+"\r\n"+x.Request+"\r\n"+x.Talk+"\r\n"+x.Opinion23+"\r\n"+x.Form23+"\r\n"+x.Relations23);
+            view.Present(heading,heading+"\r\n"+SportPresentation231.Summary(x)+
+                "\r\n\r\nОценки специализаций по видимым навыкам\r\n"+report+"\r\n\r\n"+groups);
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
             var tools=Row(more);
             if(p.Team!=State.Club)

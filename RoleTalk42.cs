@@ -149,13 +149,13 @@ namespace HockeyOffice
             Action refresh=()=>{
                 usage.Text=game.RoleCard42(p);
                 terms.Text=game.RolePitch42(p,choice.SelectedIndex);
-                bool allowed;
-                response.Text=game.RoleAnswer42(p,choice.SelectedIndex,false,out allowed);
-                ok.Enabled=allowed;
+                var preview=Decision231.Estimate(game,Contract231(p,"role",1,1,choice.SelectedIndex));
+                response.Text=preview.Card?.Request??preview.Result.Text;
+                ok.Enabled=preview.Result.Ok;
             };
             choice.SelectedIndexChanged+=(s,e)=>refresh();
             ok.Click+=(s,e)=>{
-                string result=Change(()=>game.RoleAnswer42(p,choice.SelectedIndex,true,out _));
+                string result=Decide231(Contract231(p,"role",1,1,choice.SelectedIndex).Confirmed());
                 refresh();
                 response.Text=result;
             };

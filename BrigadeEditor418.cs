@@ -110,9 +110,9 @@ namespace HockeyOffice
             Place(sheet,stats,16,540,918,50);
             ButtonAt(sheet,"Подбор тренера",16,185,()=>{draft=game.Pick418(pool,game.Style,draft,true); RefreshDraft("Штаб подобрал все четыре состава с учётом закреплений.");});
             ButtonAt(sheet,"Вернуть заявку",211,172,()=>Reload("Восстановлены текущие составы."));
-            ButtonAt(sheet,"Отозвать планы",393,191,()=>Reload(change(()=>game.Agree418(null))));
+            ButtonAt(sheet,"Отозвать планы",393,191,()=>Reload(change(()=>DeskCommands231.Notice(Decision231.Local(game,Order.Local(game,"autoUnits"))))));
             ButtonAt(sheet,"Предложить все четыре состава",595,339,()=> {
-                string message=change(()=>game.Agree418(draft)); RefreshDraft(message);
+                string message=change(()=>DeskCommands231.Notice(Decision231.Local(game,Order.Local(game,"units").Brigades(draft)))); RefreshDraft(message);
             },true);
             Place(sheet,response,16,642,924,41); response.ForeColor=teal;
             unit.SelectedIndexChanged+=(s,e)=>{if(!loading)RefreshDraft();};

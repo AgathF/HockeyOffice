@@ -31,7 +31,7 @@ namespace HockeyOffice
 
         private void OpenSwap(Player target)
         {
-            if (game.Room!=null) { OpenSingleSwap419(target); return; }
+
             if(target!=null && game.Desk73(target.Team,game.Club)){OfferDesk73(target);return;}
             if (target==null || target.Team<0 || target.Team==game.Club)
             {
@@ -147,7 +147,7 @@ namespace HockeyOffice
                 var incoming=Picks(theirs);
                 left.Text=Summary(outgoing);
                 right.Text=Summary(incoming);
-                current=game.Quote42(partner,incoming,outgoing,(int)cash.Value*(payer.SelectedIndex==0 ? 1 : -1));
+                current=Decision231.Package23(game,partner,incoming.Select(p=>p.Id).ToArray(),outgoing.Select(p=>p.Id).ToArray(),(int)cash.Value*(payer.SelectedIndex==0 ? 1 : -1));
                 var q=current;
                 if (q.Us==null) { advice.Text=q.Issue; return; }
                 bool hidden=incoming.Any(p=>game.PrivatePay41(p));
@@ -185,7 +185,7 @@ namespace HockeyOffice
                 {
                     int ask=q.Minimum+Math.Max(1,Math.Abs(q.Minimum)/12);
                     string reason=q.Them.Need;
-                    if (Math.Abs(ask)<=10000 && game.Quote42(partner,q.Take,q.Give,ask).Accepted)
+                    if (Math.Abs(ask)<=10000 && Decision231.Package23(game,partner,q.Take.Select(x=>x.Id).ToArray(),q.Give.Select(x=>x.Id).ToArray(),ask).Accepted)
                     {
                         counterFee=ask;
                         counterOffer.Enabled=true;
@@ -197,7 +197,7 @@ namespace HockeyOffice
                 }
                 if (MessageBox.Show(dialog,"Провести обмен?\r\n"+left.Text+"\r\n⇄\r\n"+right.Text+"\r\n"+Career.Payment42(q.Fee),
                     "Подтверждение",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-                string result=Change(()=>game.Execute42(q,letter));
+                string result=Decide231(Package231(partner,q.Take,q.Give,q.Fee,letter).Confirmed(),new Reviewed231{Package=q});
                 if (q.Take.All(p=>p.Team==game.Club)) dialog.Close();
                 else advice.Text=result;
             };
@@ -233,7 +233,7 @@ namespace HockeyOffice
             {
                 bool mutual=mode.SelectedIndex==1;
                 percent.Enabled=mutual;
-                var q=game.ReleaseTerms42(player,mutual,(int)percent.Value);
+                var q=Decision231.ReleaseTerms(game,player,mutual,(int)percent.Value);
                 quote=q;
                 confirm.Enabled=q.Issue==null && q.Team==game.Club;
                 agent.Enabled=mutual && q.Ask>0 && q.Ask<=100;
@@ -260,7 +260,9 @@ namespace HockeyOffice
                 var offer=quote;
                 if (MessageBox.Show(dialog,offer.Terms+"\r\nРасторгнуть договор с игроком "+player.Name+"?",
                     "Подтверждение",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-                string result=Change(()=>game.Release42(offer));
+                var decision=NewOrder231("release",player,offer.Percent,true);
+                decision.Role=offer.Mutual?1:0;
+                string result=Decide231(decision,new Reviewed231{Release=offer});
                 if (player.Team<0) dialog.Close();
                 else details.Text=result;
             };

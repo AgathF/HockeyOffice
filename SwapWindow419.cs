@@ -69,7 +69,7 @@ namespace HockeyOffice
             cash.ValueChanged+=(s,e)=>refresh();
             submit.Click+=(s,e)=>{
                 if(!submit.Enabled)return;
-                status.Text=Change(()=>target.Team!=owner ? "Игрок сменил клуб." : game.ProposeSwap(target,own[pick.SelectedIndex],(int)cash.Value));
+                status.Text=target.Team!=owner ? "Игрок сменил клуб." : Decide231(Package231(owner,new[]{target},new[]{own[pick.SelectedIndex]},(int)cash.Value).Confirmed());
                 if(target.Team==game.Club)dialog.Close();else refresh();
             };
             refresh();ShowDesk(dialog,refresh);

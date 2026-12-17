@@ -1,5 +1,6 @@
 using System;
 using System.Xml.Serialization;
+using System.Linq;
 
 namespace HockeyOffice
 {
@@ -27,6 +28,14 @@ namespace HockeyOffice
         internal bool CanOrder42(Player p)
         {
             return p!=null && p.Team==Club && !p.InSystem && !p.Retired && Players.Contains(p);
+        }
+
+        // Reset all three contexts together. The promised contractual role stays intact.
+        internal bool ReturnRolesToCoach231(Player p)
+        {
+            if(!CanOrder42(p) || p.Relief || !Enumerable.Range(0,3).Any(i=>p.Order42(i)!=null))return false;
+            p.Instructions42=null;
+            return true;
         }
 
         internal bool SetOrder42(Player p,int phase,string key)

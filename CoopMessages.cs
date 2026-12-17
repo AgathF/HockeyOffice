@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 4, Fields = 5, Visibility = 4;
+        internal const int Protocol = 5, Fields = 6, Visibility = 4;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
@@ -206,9 +206,11 @@ namespace HockeyOffice
         {
             var v = new Overview { League=Public(c), Next=m.Receipts.Count+1, Club=m.Club };
             c.AsManager(m.Club, () => {
-                var scanned=new HashSet<string>(c.Reports.Where(r=>r.Scan31!=null).Select(r=>r.PlayerId));
+                var rows=v.League.Players.ToDictionary(x=>x.Id);
+                var scanned=new HashSet<string>(c.Reports.Where(r=>r.Scan31!=null && r.Scan31.Club==m.Club).Select(r=>r.PlayerId));
                 foreach(var p in c.Players.Where(x=>!x.Retired && !x.InSystem && !x.Relief))
                 {
+                    rows[p.Id].Actions=Actions231(c,p);
                     string visible;
                     if(p.Team==m.Club || scanned.Contains(p.Id))
                     {
@@ -238,7 +240,7 @@ namespace HockeyOffice
                         : c.EmployedThrough(s) > c.Day ? "до " + c.DateOf(c.EmployedThrough(s))
                         : "найм " + s.Price + " млн");
                 }).ToArray();
-                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
+                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(c,x), Player=x.PlayerId, Key23=LetterKey23(x,i),
                     Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
                     Subject=x.Subject, Body=x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution), Read=x.Seen,
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();
@@ -257,18 +259,8 @@ namespace HockeyOffice
         {
             Player p=Visible23(c,m.Club,id);
             if (p==null) return null;
-            var result=new CardInfo { Id=id };
-            c.AsManager(m.Club, () => {
-                result.Forecast=c.Potential(p);
-                result.Fit=c.VisibleFit(p);
-                if (p.Team!=m.Club && !c.Managed(p.Team)) result.Request=c.AskingTerms(p,2,1);
-                result.Contract=p.Team==m.Club ? c.DealText41(p)+"\r\n"+c.RoleCard42(p) : c.ContractText41(p);
-                result.Talk=c.Talks.LastOrDefault(t => t.PlayerId==id && t.Seller==p.Team)?.LastReply;
-                var report=c.Reports.LastOrDefault(r => r.PlayerId==id);
-                if (report != null) result.Scout=report.FinalTerms ?? report.PreliminaryTerms ?? "Задание выполняется";
-                c.Fill31(p,result);
-                FillSport23(c,p,result);
-            });
+            CardInfo result=null;
+            c.AsManager(m.Club,()=>result=PlayerCard231(c,p));
             return result;
         }
         internal static BroadcastData Replay(Career c, string id)

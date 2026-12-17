@@ -233,7 +233,7 @@ namespace HockeyOffice
             actions.Click+=delegate {
                 var p=pick();
                 if(p==null || restriction(p)!="" || !game.Youth41.Contains(p)) return;
-                string result=Change(()=>game.Graduate41(p));
+                string result=Decide231(NewOrder231("graduate",p));
                 render();
                 info.Text=result+"\r\n"+info.Text;
             };

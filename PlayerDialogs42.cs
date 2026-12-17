@@ -44,7 +44,7 @@ namespace HockeyOffice
             var top=Heading42(p.Name+"    /    "+p.Position+"    ·    "+game.Date.ToString("dd.MM.yyyy"));
             var report=new TextBox { ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,
                 BackColor=Color.White,ForeColor=ink,BorderStyle=BorderStyle.None,Dock=DockStyle.Fill,TabStop=false };
-            var topics=Choice(new[]{"Похвалить за форму","Поддержать после спада","Вместе разобрать спад"});
+            var topics=Choice(DeskCommands231.Feedback);
             topics.Dock=DockStyle.Fill;
             topics.SelectedIndex=(int)initial;
             var preview=new Label {Dock=DockStyle.Fill,ForeColor=ink,TextAlign=ContentAlignment.MiddleLeft};
@@ -86,7 +86,7 @@ namespace HockeyOffice
             topics.SelectedIndexChanged+=(s,e)=>refresh();
             ok.Click+=(s,e)=>{
                 if (game.Day!=day || Resolve42(p.Id)!=p) { dialog.Close(); return; }
-                result=Change(()=>game.DiscussForm42(p,(Feedback42)topics.SelectedIndex));
+                result=Decide231(NewOrder231("feedback",p,topics.SelectedIndex));
                 response.Text=result;
                 ok.Enabled=topics.Enabled=false;
             };
@@ -98,8 +98,8 @@ namespace HockeyOffice
         {
             var pair=game.Mentoring.FirstOrDefault(m=>m.Club==game.Club && m.Student==p.Id);
             if (pair==null) return;
-            ConfirmAction42(p,"Снять наставника "+Resolve42(pair.Mentor)?.Name+"? Совместных занятий · "+pair.Sessions+
-                ". Прогресс сохранится.",()=>game.UnlinkMentor42(p.Id));
+            Confirm231(p,"Снять наставника "+Resolve42(pair.Mentor)?.Name+"? Совместных занятий · "+pair.Sessions+
+                ". Прогресс сохранится.",NewOrder231("unmentor",p));
         }
 
         private void MentorWindow42(Player pupil)
@@ -167,7 +167,7 @@ namespace HockeyOffice
             ok.Click+=(s,e)=>{
                 var m=pick();
                 if (!available(m)) { draw();return; }
-                string result=Change(()=>game.LinkMentor(m,pupil));
+                string result=Decide231(NewOrder231("mentor",pupil,arg:m.Id));
                 if (!f.IsDisposed) note.Text=result;
                 else MessageBox.Show(this,result,pupil.Name);
             };

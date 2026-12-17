@@ -192,13 +192,13 @@ namespace HockeyOffice
                 var ids = Chosen.ToArray();
                 int number = Index + 1;
                 feedback = previousResult = null;
-                change(() => game.ProposeLine(defence, number, ids));
+                change(()=>DeskCommands231.Notice(Decision231.Local(game,Order.Local(game,"line").Pair(defence,number,ids))));
                 foreach (var group in pins) Array.Clear(group, 0, width);
                 Reload(true);
             };
             withdraw.Click += (s, e) => {
                 seen = null;
-                previousResult = change(() => game.WithdrawLine(defence));
+                previousResult = change(()=>DeskCommands231.Notice(Decision231.Local(game,Order.Local(game,"unline").With(defence?1:0))));
                 Array.Clear(drafts, 0, count);
                 feedback = null;
                 Reload(true);

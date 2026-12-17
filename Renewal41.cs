@@ -41,7 +41,7 @@ namespace HockeyOffice {
                 "Влияют результаты, возраст, срок, роль и доверие."+
                 "\r\nДоверие к владельцу "+p.TrustOwner+"  ·  к тренеру "+p.TrustCoach+"  ·  мораль "+Math.Round(p.Morale)+
                 "\r\nНовая роль действует с начала продления. Ниже 82% запроса — пауза на неделю.";
-            quote.Text=game.OfferPreview42(p,(int)cash.Value,(int)years.Value,role.SelectedIndex,0)+
+            quote.Text=Estimate231(Contract231(p,"renew",(int)cash.Value,(int)years.Value,role.SelectedIndex))+
                 "\r\nС 01.06."+p.ContractEnd41+" по 31.05."+(p.ContractEnd41+(int)years.Value)+".";
             ok.Enabled=match.Enabled=p.NextWage41<=0 && game.Day>=p.Cooldown41 && !Career.Refuses42(p);
             if(p.NextWage41>0)quote.Text="Продление уже подписано. Условия указаны выше.";
@@ -49,7 +49,7 @@ namespace HockeyOffice {
         };
         match.Click+=(s,e)=>cash.Value=Math.Min(250,ask());
         cash.ValueChanged+=(s,e)=>refresh();years.ValueChanged+=(s,e)=>refresh();role.SelectedIndexChanged+=(s,e)=>refresh();
-        ok.Click+=(s,e)=>{result.Text=Change(()=>game.Renew41(p,(int)years.Value,(int)cash.Value,role.SelectedIndex));refresh();};
+        ok.Click+=(s,e)=>{result.Text=Decide231(Contract231(p,"renew",(int)cash.Value,(int)years.Value,role.SelectedIndex).Confirmed());refresh();};
         head.TabStop=false;quote.TabStop=false;f.ActiveControl=years;
         refresh();cash.Value=Math.Min(250,ask());ShowDesk(f,refresh);
     }

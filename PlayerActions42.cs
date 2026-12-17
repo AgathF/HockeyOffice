@@ -174,69 +174,58 @@ namespace HockeyOffice
             if(game.World73 && !own && team>=0 && game.Block73(p,team)==null)
                 Add(items,game.Rights73(p)?"Приобрести права…":"Покупка или обмен…",OfferDesk73);
             Add(items,"История и статистика",x=>HistoryWindow5(2,id:x.Id));
-            bool window=Career.WindowG41(game.Date);
-            if (own && !p.Retired)
-            {
+            var available=Projection.Actions231(game,p);
+            if(own && !p.Retired || !own && main && !p.Retired && !p.Relief)
                 items.Add(new ToolStripSeparator());
-                if (game.CanOrder42(p)) Add(items,"Тактическая роль…",x=>OpenTactics42(x));
-                if (main) Add(items,"Изменить игровой номер",EditNumber);
-                if (!p.Relief && !p.JuniorRights && p.NextWage41<=0 && p.Cooldown41<=day &&
-                    !Career.Refuses42(p) && (main || game.Farm.Contains(p)))
-                    Add(items,"Продлить контракт…",OpenRenewal41);
-                if (main && !p.Relief && !p.JuniorRights)
+            ToolStripItemCollection growth=null,management=null;
+            void Main(string name,Action action)=>Add(items,name,x=>action());
+            void Growth(string name,Action action)=>Add(growth??(growth=Group("Развитие")),name,x=>action());
+            void Market(string name,Action action)
+            {
+                if(!own){Main(name,action);return;}
+                Add(management??(management=Group("Состав и переходы")),name,x=>action());
+            }
+            void Open(string key)
+            {
+                switch(key)
                 {
-                    Add(items,"Обсудить роль по контракту…",OpenRole42);
-                    if (game.Room==null)
-                    {
-                        Add(items,"Похвалить за игровую форму…",x=>TalkWindow42(x,Feedback42.Praise));
-                        Add(items,"Обсудить выступления…",x=>TalkWindow42(x,Feedback42.Review));
-                    }
+                    case "tactic": OpenTactics42(p);break;
+                    case "number": EditNumber(p);break;
+                    case "renew": OpenRenewal41(p);break;
+                    case "role": OpenRole42(p);break;
+                    case "praise": TalkWindow42(p,Feedback42.Praise);break;
+                    case "feedback": TalkWindow42(p,Feedback42.Review);break;
+                    case "focus":
+                        OpenAttributes(p);
+                        var skills=Desks.LastOrDefault() as SkillWindow31;
+                        if(skills!=null && skills.FocusChoice.Enabled)skills.FocusChoice.Focus();
+                        break;
+                    case "mentor": MentorWindow42(p);break;
+                    case "unmentor": RemoveMentor42(p);break;
+                    case "sell": OpenClubBids(p);break;
+                    case "release": OpenRelease42(p);break;
+                    case "package": OpenSwap(p);break;
+                    case "offer": ApproachPlayer(p);Activate();break;
+                    case "promote":
+                        Confirm231(p,p.JuniorRights?"Вызов оформит первый договор на "+p.Years+" сезона, "+p.Wage+
+                            " млн ₽ в год. Продолжить?":"Вернуть в основную команду на действующем контракте?",NewOrder231(key,p));break;
+                    default:
+                        DeskCommands231.PlayerAction(this,key,p.Name,available,
+                            (kind,flag)=>Decide231(NewOrder231(kind,p,confirm:flag)));break;
                 }
-                var growth=Group("Развитие");
-                Add(growth,"Индивидуальная тренировка",x=>{
-                    OpenAttributes(x);
-                    var skills=Desks.LastOrDefault() as SkillWindow31;
-                    if (skills!=null && skills.FocusChoice.Enabled) skills.FocusChoice.Focus();
-                });
-                if (main)
-                {
-                    var pair=game.Mentoring.FirstOrDefault(m=>m.Student==id && m.Club==clubId);
-                    if (pair!=null) Add(growth,"Снять наставника…",RemoveMentor42);
-                    else if (p.BirthYear>0 && game.Date.Year-p.BirthYear<=23 && !p.Relief)
-                        Add(growth,"Назначить наставника…",MentorWindow42);
-                    Add(growth,"Отношения в команде",x=>OpenRoom(x.Id));
-                }
-                if (main || game.Farm.Contains(p) || game.Youth41.Contains(p))
-                {
-                    var management=Group("Состав и переходы");
-                    Add(management,"Управление составом",FocusRoster42);
-                    if (main && game.Room==null && (game.Listed42(p) ||
-                        (window && p.ReturnDay<=day && game.Available42(p,clubId))))
-                    {
-                        bool listed=game.Listed42(p);
-                        Add(management,listed?"Снять с обмена…":"Выставить на обмен…",x=>
-                            ConfirmAction42(x,listed?"Снять с обмена?":"Предложить игрока другим клубам на 28 дней? Вы сами решите, принимать ли предложения.",
-                                ()=>game.ListForTrade42(x,!listed)));
-                        if (window) Add(management,"Предложения клубов о покупке…",OpenClubBids);
-                    }
-                    if (p.ReturnDay<=day && p.LastFarmGame!=day)
-                    {
-                        if (game.Youth41.Contains(p) && p.AgeIn(game.SeasonYear)>=18)
-                            Add(management,"Перевести из МХЛ в резерв…",x=>ConfirmAction42(x,
-                                "Перевести воспитанника в резерв клуба?",()=>game.Graduate41(x)));
-                        if (game.Farm.Contains(p) && p.WaiverUntil==0 && game.CanRegister(clubId,p))
-                            Add(management,"Вызвать в основу…",x=>ConfirmAction42(x,
-                                x.JuniorRights?"Вызов оформит первый договор на "+x.Years+" сезона, "+x.Wage+" млн ₽ в год. Продолжить?":
-                                "Вернуть в основную команду на действующем контракте?",()=>game.Recall(x)));
-                        if (main && !p.Relief && (p.CanGoDirect || game.OpenWaiverDate) &&
-                            game.Players.Count(x=>x.Team==clubId && x.Position==p.Position && x.ReturnDay<=day)>1)
-                            foreach (var a in game.Farms7().Where(a=>game.FarmSlot(clubId,a.Id)))
-                                Add(management,(p.CanGoDirect?"В фарм · ":"Через отказы · ")+a.Name+"…",x=>
-                                    ConfirmAction42(x,"Перевести в «"+a.Name+"»? Зарплата остаётся в бюджете."+
-                                    (x.CanGoDirect?"":"\r\nВ течение 48 часов другой клуб может забрать игрока без компенсации."),
-                                    ()=>game.SendDown(x,a.Id)));
-                    }
-                }
+            }
+            SportPresentation231.Menu(available,Main,Growth,Market,Open);
+            if(own && !p.Retired)
+            {
+                if(main)Growth("Отношения в команде",()=>OpenRoom(id));
+                if(main || game.Farm.Contains(p) || game.Youth41.Contains(p))
+                    Market("Управление составом",()=>FocusRoster42(p));
+                if((available & PlayerOptions231.Farm)!=0 && (p.CanGoDirect || game.OpenWaiverDate))
+                    foreach(var a in game.Farms7().Where(a=>game.FarmSlot(clubId,a.Id)))
+                        Market((p.CanGoDirect?"В фарм · ":"Через отказы · ")+a.Name+"…",()=>
+                            Confirm231(p,"Перевести в «"+a.Name+"»? Зарплата остаётся в бюджете."+
+                                (p.CanGoDirect?"":"\r\nВ течение 48 часов другой клуб может забрать игрока без компенсации."),
+                                NewOrder231("down",p,a.Id)));
             }
             else if (main && !p.Retired && !p.Relief)
             {
@@ -244,10 +233,6 @@ namespace HockeyOffice
                 Add(items,game.ScoutCaptionV2(p)+"…",x=>{
                     if (ScoutPicker42!=null) ScoutPicker42(x);
                     else { OpenScouts(pages,x); Activate(); }
-                });
-                bool watched=game.Watchlist.Contains(id);
-                Add(items,watched?"Убрать из списка наблюдения":"Добавить в список наблюдения",x=>{
-                    if (game.Watchlist.Contains(id)==watched) Mark(x);
                 });
                 Add(items,"Совет тренера",x=>MessageBox.Show(this,game.CoachOpinion(x),x.Name));
                 if (!p.InSystem && !p.JuniorRights)
@@ -259,13 +244,6 @@ namespace HockeyOffice
                         reply.Text=game.AskingTerms(x,(int)years.Value,role.SelectedIndex);
                         MessageBox.Show(this,reply.Text,x.Name+" · условия");
                     });
-                    if (!free && window && game.Available42(p,team)) Add(items,"Предложить обмен…",OpenSwap);
-                    int due=game.AgentOffers.Where(o=>o.PlayerId==id).Select(o=>o.Due).DefaultIfEmpty(day+2).First();
-                    if (window && (free ? Career.WindowG41(Fixture.Start.AddDays(due)) : !game.Cooling41(p)) &&
-                        game.CanRegister(clubId,p) && !game.Talks.Any(t=>t.PlayerId==id && t.BlockedUntil>day))
-                        Add(items,free?"Предложить контракт…":"Переговоры о переходе…",x=>{ApproachPlayer(x);Activate();});
-                    if (game.AgentOffers.Any(o=>o.Club==clubId && o.PlayerId==id))
-                        Add(items,"Отозвать предложение…",x=>ConfirmAction42(x,"Отозвать предложение?",()=>game.Withdraw(x)));
                 }
             }
             if (marketButton) Add(items,"Список отказов",x=>OpenFarm(2));
@@ -274,13 +252,7 @@ namespace HockeyOffice
             menu.Show(source,at);
         }
 
-        private void ConfirmAction42(Player p,string question,Func<string> execute)
-        {
-            if (MessageBox.Show(this,p.Name+"\r\n\r\n"+question,"Подтверждение",MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-            string result=Change(execute);
-            if (!String.IsNullOrEmpty(result)) MessageBox.Show(this,result,p.Name);
-        }
+
 
         private void FocusRoster42(Player p)
         {

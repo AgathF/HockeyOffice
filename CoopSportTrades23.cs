@@ -11,81 +11,8 @@ namespace HockeyOffice
                 o.Revision==Data.Version && o.Number==m.Receipts.Count+1 && !m.Receipts.Any(r=>r.Id==o.Id);
         }
 
-        Answer PreviewContract23(Manager m, Order draft, CardInfo card)
+        Answer ProposePackage231(Manager m,Order o,PackageQuote42 q)
         {
-            var p=Projection.Visible23(game,m.Club,draft.Target);
-            if(card==null || p==null || p.Team!=draft.Seller || (draft.Kind=="offer")!=(p.Team!=m.Club) ||
-               draft.Kind!="renew" && !game.Players.Contains(p) || p.JuniorRights ||
-               draft.Kind=="renew" && draft.Role!=draft.Option || p.Team<0 && draft.Fee!=0)
-                return Answer.No("Проверьте вид переговоров, клуб и игрока.");
-            bool allowed;
-            card.Request=draft.Kind=="role" ? game.RoleAnswer42(p,draft.Role,false,out allowed)
-                : game.OfferPreview42(p,draft.Amount,draft.Years,draft.Role,draft.Fee);
-            return Answer.Yes("Предварительный ответ. Раунд не потрачен.");
-        }
-
-        PackageQuote42 Package23(int partner,string[] take,string[] give,int fee)
-        {
-            Player Resolve(string id) => game.Players.Find(x=>x.Id==id);
-            return game.Quote42(partner,take.Select(Resolve).ToArray(),give.Select(Resolve).ToArray(),fee);
-        }
-
-        Answer Preview23(Manager m,Order o,Response response)
-        {
-            if(o.Kind=="package")
-            {
-                var q=Package23(o.Seller,o.Take,o.Give,o.Fee);
-                if(q.Issue!=null) return Answer.No(q.Issue);
-                string their=game.Managed(q.Partner) ? "Окончательное решение примет второй менеджер." :
-                    q.Accepted ? "Клуб согласен." : q.Them.Need+" Встречные условия · "+Career.Payment42(q.Minimum);
-                response.Preview="Получаем · "+string.Join(", ",q.Take.Select(p=>p.Name))+
-                    "\r\nОтдаём · "+string.Join(", ",q.Give.Select(p=>p.Name))+"\r\n"+Career.Payment42(q.Fee)+
-                    "\r\nНаша касса после обмена · "+Career.Amount41(q.Us.Money)+" млн ₽.\r\n"+
-                    (game.Managed(q.Partner) ? "Условия регистрации соблюдены." :
-                        "Под потолком · "+Career.Amount41(game.SalaryCap*1000000L-q.Us.After.Cap)+" млн ₽.")+"\r\n"+their;
-                return q.Accepted ? Answer.Yes("Предварительный расчёт.") : Answer.No(response.Preview);
-            }
-            var who=game.Players.Find(p=>p.Id==o.Target && p.Team==m.Club && !p.Relief && !p.Retired);
-            if(who==null)return Answer.No("Хоккеист недоступен.");
-            if(o.Kind=="sell")
-            {
-                if(!Hockey.Teams.Contains(o.Seller) || game.Managed(o.Seller) || !game.Available42(who,m.Club))
-                    return Answer.No("Выберите клуб ИИ и доступного игрока.");
-                var bid=game.BuyingPrice(who,o.Seller);
-                if(!bid.Available)return Answer.No(bid.Reason);
-                response.Preview=who.Name+" → "+Hockey.Clubs[o.Seller]+" · "+bid.Value+" млн ₽. Договор сохраняется.";
-                // A quoted fee must travel back in the confirmed command. Never mutate the client's draft.
-                response.Sale23=bid.Value;
-            }
-            else
-            {
-                var release=game.ReleaseTerms42(who,o.Role==1,o.Option);
-                if(release.Issue!=null)return Answer.No(release.Issue);
-                response.Preview=who.Name+" · "+release.Terms+"\r\nК выплате сейчас "+Career.Amount41(release.Now)+
-                    " млн ₽. Остаток в кассе "+Career.Amount41(release.Cash)+" млн ₽.";
-            }
-            return Answer.Yes("Предварительный расчёт.");
-        }
-
-        Answer OfferPackage23(Manager m,Order o)
-        {
-            if(!o.Confirm)return Answer.No("Подтвердите состав обмена.");
-            var q=Package23(o.Seller,o.Take,o.Give,o.Fee);
-            if(q.Issue!=null)return Answer.No(q.Issue);
-            if(!game.Managed(q.Partner))
-            {
-                ClubMessage letter=null;
-                if(o.Ref23!=null)
-                {
-                    letter=game.Inbox.Where((x,i)=>x.Subject=="Предложение обмена" && String.IsNullOrEmpty(x.Resolution) &&
-                        game.Day<=x.Day+5 && x.Sender==Hockey.Clubs[q.Partner] && Projection.LetterKey23(x,i)==o.Ref23).FirstOrDefault();
-                    if(letter==null)return Answer.No("Проверьте исходную заявку.");
-                    if(letter.Package42==null && q.Take.Length==1 && q.Give.Length==1)
-                        return Answer.Yes(game.CounterTrade(letter,q.Take[0],q.Give[0],q.Fee));
-                }
-                string result=game.Execute42(q,letter);
-                return q.Take.All(x=>x.Team==m.Club) ? Answer.Yes(result) : Answer.No(result);
-            }
             if(o.Ref23!=null)
             {
                 var old=Data.Requests.Find(r=>r.Id==o.Ref23 && r.Bundle23!=null && r.Buyer==q.Partner &&
@@ -111,7 +38,7 @@ namespace HockeyOffice
 
         Answer AcceptPackage23(TransferRequest r)
         {
-            var q=Package23(r.Buyer,r.Bundle23.Give,r.Bundle23.Take,-r.Bundle23.Fee);
+            var q=Decision231.Package23(game,r.Buyer,r.Bundle23.Give,r.Bundle23.Take,-r.Bundle23.Fee);
             if(q.Issue!=null)return Answer.No(q.Issue);
             var reply=game.Execute42(q,consent23:r);
             if(!q.Take.All(x=>x.Team==r.Seller))return Answer.No(reply);
@@ -149,10 +76,18 @@ namespace HockeyOffice
         void AfterSport23(Order o,long before,int moved)
         {
             // Do not announce private negotiations, reports or assignments to the rest of the room.
-            bool roster=moved!=Data.Transfers.Count || o.Kind=="down" || o.Kind=="rehab" || o.Kind=="promote" ||
-                o.Kind=="graduate" || o.Kind=="release" || o.Kind=="draft";
-            if(roster) Expire23();
-            if(Data.Version==before && (roster || o.Kind=="list" || o.Kind=="number"))Data.Version++;
+            var impact=Rules23.Find(o).Impact;
+            bool movedPlayers=moved!=Data.Transfers.Count;
+            if(movedPlayers || impact==Impact231.Roster)Expire23();
+            if(Data.Version==before && movedPlayers && o.Kind=="offer")
+            {
+                var transfer=Data.Transfers.Last();
+                var player=game.FindPro(transfer.Player);
+                Publish((player?.Name??transfer.Player)+" переходит в «"+Hockey.Clubs[transfer.Buyer]+"» · № "+transfer.Id.Substring(0,8));
+            }
+            if(Data.Version==before && movedPlayers && o.Kind=="exchange")
+                Publish("Обмен между «"+Hockey.Clubs[o.Club]+"» и «"+game.Inbox[o.Option].Sender+"».");
+            if(Data.Version==before && (movedPlayers || impact!=Impact231.Private))Data.Version++;
         }
     }
 

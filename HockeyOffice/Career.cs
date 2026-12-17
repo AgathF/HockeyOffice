@@ -1414,7 +1414,7 @@ namespace HockeyOffice
             if(!CanRegister(buyer,p))result.Reason=Registration73(buyer,p)??"В основной команде уже есть вратарь-легионер.";
             else if(p.Position=="Вратарь" && Players.Count(x=>x.Team==p.Team && x.Position==p.Position)==1)result.Reason="Последний вратарь клуба";
             else if(result.Value<=0)result.Reason=decision.Required>=0?"Расходы выше ценности игрока.":"Нужен резерв бюджета";
-            else if(decision.Depth>=-.8 && !future || Room==null && !Managed(buyer) && !FitsRoster62(buyer,p))result.Reason="Позиция укомплектована";
+            else if(decision.Depth>=-.8 && !future || !Managed(buyer) && !FitsRoster62(buyer,p))result.Reason="Позиция укомплектована";
             else result.Reason=Issue41(p.Team,null,p) ?? PublicReason419(Issue41(buyer,p,fee:result.Value,automated:true));
             return result;
 		}
@@ -4047,7 +4047,7 @@ namespace HockeyOffice
 		{
 			return (from o in offers
 				where CanRegister(o.Club,p) && (!o.Automatic41 || o.Role<=CredibleRole42(p,o.Club))
-				&& (Room!=null || Managed(o.Club) || FitsRoster62(o.Club,p)) && o.Wage>=MinimumOffer41(p,o.Club,o.Years,o.Role)
+				&& (Managed(o.Club) || FitsRoster62(o.Club,p)) && o.Wage>=MinimumOffer41(p,o.Club,o.Years,o.Role)
 				&& Issue41(o.Club,p,null,o.Wage,o.Years,o.Signing,automated:o.Automatic41)==null
 				&& (Managed(o.Club) || Limits41(o.Club,p,null,o.Wage,o.Signing,true).Cap<=AiLimit41(o.Club)*Million41)
 				select EvaluateOffer(p, o) into v
@@ -4102,7 +4102,7 @@ namespace HockeyOffice
 			{
 				return "В основной команде уже есть вратарь-легионер. Допускается только один.";
 			}
-			int deadline=AgentOffers.Where(o=>o.PlayerId==p.Id).Select(o=>o.Due).DefaultIfEmpty(Day+2).First();
+			int deadline=BidDeadline231(p,buyer);
 			if(!WindowG41(Fixture.Start.AddDays(deadline)))return "Решение агента придётся на закрытый период регистрации.";
 			string reason=Issue41(buyer,p,null,wage,years,signing,automated:automatic);
 			if(reason!=null)return reason;

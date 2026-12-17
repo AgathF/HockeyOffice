@@ -91,11 +91,11 @@ namespace HockeyOffice
     internal sealed class SportView23
     {
         public string[] Watched, Forwards, Defenders, Keepers, Agreements, Destinations, Friendly;
-        public int[] Farms;
+        public int[] Farms,Buyers;
         public Reserve23[] Reserve;
         public Observation23[] Reports;
         public string[] Units;
-        public string Shapes;
+        public string Shapes,Pins;
         public Dictionary<string,PersonalPlayer23> Own=new Dictionary<string,PersonalPlayer23>();
     }
     internal sealed class PersonalPlayer23
@@ -115,20 +115,30 @@ namespace HockeyOffice
         }
         internal static Player Visible23(Career c,int team,string id) => Pool23(c,team).FirstOrDefault(x=>x.Id==id);
 
-        internal static string LetterKey23(ClubMessage l,int i) =>
-            Wire.Hash(Wire.Json().Serialize(new object[]{i,l.Day,l.Sender,l.Subject,l.Resolution,l.PlayerId,l.OfferedId,l.Body,
-                l.Package42?.Take,l.Package42?.Give,l.Package42?.Fee}));
-        internal static string[] Replies23(ClubMessage l)
+        // Stable key for the visible letter, independent of JSON property order.
+        internal static string LetterKey23(ClubMessage l,int i)
         {
-            if(String.IsNullOrEmpty(l.Resolution))
-                switch(l.Subject)
-                {
+            string Field(string value)=>value==null?"-":value.Length+"#"+value;
+            string List(string[] ids)=>ids==null?"-":ids.Length+"#"+String.Concat(ids.Select(Field));
+            return Wire.Hash(i+"|"+l.Day+"|"+Field(l.Sender)+Field(l.Subject)+Field(l.Resolution)+
+                Field(l.PlayerId)+Field(l.OfferedId)+Field(l.Body)+Field(l.CoachAtIssue)+
+                List(l.Package42?.Take)+List(l.Package42?.Give)+l.Package42?.Fee);
+        }
+
+        internal static string[] Replies23(Career c,ClubMessage l)
+        {
+            if(!String.IsNullOrEmpty(l.Resolution) || l.Subject=="Предложение обмена")return Array.Empty<string>();
+            if(c.IsRequest62(l))return Career.Answers62.ToArray();
+            switch(l.Subject)
+            {
                     case "Обещанная роль": return new[]{"Обсудить с тренером","Поддержать выбор тренера"};
                     case "Взаимопонимание в звене": return new[]{"Совместная тренировка"};
                     case "Разговор о работе с тренером":
                         return new[]{"Согласовать пробу на три матча","Поддержать решение штаба","Отстранить главного тренера"};
-                }
-            return Array.Empty<string>();
+                case "После подписания": return new[]{"Подтверждаю роль"};
+                case "Запрос на усиление": return new[]{"Принято в работу"};
+                default: return new[]{"Принято к сведению"};
+            }
         }
         internal static CardInfo Compare23(Career c,Player p)
         {
@@ -195,6 +205,8 @@ namespace HockeyOffice
                 Agreements=new[]{c.LineStatus(false,squad),c.LineStatus(true,squad)},
                 Units=units.SelectMany(u=>u.Ids).ToArray(),
                 Shapes=string.Concat(units.Select(u=>((u.Alternate?1:0)+(u.TwoBack?2:0)).ToString())),
+                Pins=Order.Pins231(units),
+                Buyers=c.Khl7().Where(t=>!c.Managed(t)).ToArray(),
                 Farms=farms.Select(a=>a.Id).ToArray(),
                 Destinations=farms.Select(a=>a.Name+" · "+c.Farm.Count(x=>x.AffiliateId==a.Id && !x.JuniorRights)+"/"+a.Limit).ToArray(),
                 Reports=c.Reports.Where(r=>r.Scan31==null || r.Scan31.Club==c.Club).Select(r=>new Observation23 {
@@ -215,7 +227,7 @@ namespace HockeyOffice
             {
                 return new Reserve23{ Group=label,Youth=youth,Prospect=prospect,Until=p.WaiverUntil,
                     Claimed=p.Claims!=null && p.Claims.Contains(c.Club),Rights=p.JuniorRights,
-                    Person=new PlayerRow{Id=p.Id,Name=p.Name,Position=p.Position,Age=p.AgeIn(c.SeasonYear),
+                    Person=new PlayerRow{Id=p.Id,Name=p.Name,Position=p.Position,Actions=Actions231(c,p),Age=p.AgeIn(c.SeasonYear),
                         Team=p.Team,Rating=p.Overall,Back=p.ReturnDay,Wage=prospect || p.Team==c.Club?p.Wage:0} };
             }
             var reserves=c.Farm.Where(p=>!p.Retired && (p.Team==c.Club || p.WaiverUntil>c.Day))

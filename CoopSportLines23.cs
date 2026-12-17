@@ -61,8 +61,8 @@ namespace HockeyOffice
             rows.Add(Row(ClubUi.Label(v.Agreements[defence?1:0])));
             if(!Edit23("Сочетание на семь дней",Stack23(rows.ToArray()),"Предложить тренеру",660,370,
                 ()=>picks.All(box=>box.SelectedIndex>=0) && picks.Select(box=>box.SelectedIndex).Distinct().Count()==width))return;
-            var o=Order.Make(State,"line");o.Option=n.SelectedIndex+1;o.Role=defence?1:0;
-            o.Take=picks.Select(box=>people[box.SelectedIndex].Id).ToArray();Send23(o);
+            Send23(Order.Make(State,"line").Pair(defence,n.SelectedIndex+1,
+                picks.Select(box=>people[box.SelectedIndex].Id).ToArray()));
         }
 
         void Reset23()
@@ -95,6 +95,7 @@ namespace HockeyOffice
             var tabs=new TabControl{Dock=DockStyle.Fill};
             var ids=v.Units.ToArray();
             var shapes=v.Shapes.ToCharArray();
+            var pins=v.Pins.ToCharArray();
             for(int i=0;i<4;i++)
             {
                 int group=i,start=i==0?0:i==1?5:i==2?10:14;
@@ -121,7 +122,9 @@ namespace HockeyOffice
                         if(choose.SelectedIndex<0)ids[slot]=null;
                         choose.SelectedIndexChanged+=(s,e)=>ids[slot]=choose.SelectedIndex>=0?pool[choose.SelectedIndex]:null;
                         var label=ClubUi.Label(template.Role(j));label.MinimumSize=new Size(152,22);
-                        rows.Add(Row(label,choose));
+                    var pin=new CheckBox{Text="Закрепить",Checked=pins[slot]=='1',AutoSize=true};
+                    pin.CheckedChanged+=(s,e)=>pins[slot]=pin.Checked?'1':'0';
+                    rows.Add(Row(label,choose,pin));
                     }
                     var body=Stack23(rows.ToArray());body.Dock=DockStyle.Fill;fields.Controls.Add(body);
                 }
@@ -131,7 +134,7 @@ namespace HockeyOffice
             }
             if(!Edit23("Большинство и меньшинство",tabs,"Передать штабу четыре состава",710,475,
                 ()=>ids.All(x=>!String.IsNullOrEmpty(x))))return;
-            var o=Order.Make(State,"units");o.Arg=new string(shapes);o.Take=ids;Send23(o);
+            var o=Order.Make(State,"units");o.Arg=new string(shapes);o.Ref23=new string(pins);o.Take=ids;Send23(o);
         }
     }
 }

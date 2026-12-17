@@ -152,8 +152,8 @@ namespace HockeyOffice
         }
         void Compare23(PlayerRow p)=>Fetch(new Query{Kind="compare",Target=p.Id});
         void Watch23(PlayerRow p)=>Act("watch",p.Id,0,!State.Sport.Watched.Contains(p.Id));
-        void Send23(Order o)=>Fetch(new Query{Kind="act",Command=o});
-        void Quote23(Order o)=>Fetch(new Query{Kind="quote",Command=o});
+        void Send23(Order o)=>Fetch(DeskCommands231.Request(o));
+        void Quote23(Order o)=>Preview231(o);
         void ConfirmQuote23(Order o,Response r)
         {
             if(MessageBox.Show(this,r.Preview+"\r\n\r\nПодтвердить решение?","Условия сделки",MessageBoxButtons.YesNo,
@@ -207,7 +207,7 @@ namespace HockeyOffice
             var options=Choice(mail.Choices,370);
             var text=TextArea();text.Text=mail.Body;
             var panel=new Panel();panel.Controls.Add(text);panel.Controls.Add(Row(options));
-            if(Edit23(mail.Subject,panel,"Ответить") && (options.SelectedIndex!=2 ||
+            if(Edit23(mail.Subject,panel,"Ответить") && (options.Text!="Отстранить главного тренера" ||
                 MessageBox.Show(this,"Расторгнуть договор главного тренера?","Подтвердите",MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes))
                 Act("reply",mail.Key23,options.SelectedIndex);

@@ -201,6 +201,11 @@ namespace HockeyOffice
             }
             return null;
         }
+        // Until the manager joins the auction, quoting a rival's earlier deadline
+        // would reveal a competing bid near the end of the registration window.
+        internal int BidDeadline231(Player p,int buyer) =>
+            AgentOffers.Where(o=>o.PlayerId==p.Id && o.Club==buyer).Select(o=>o.Due).DefaultIfEmpty(Day+2).First();
+
         internal string BidIssue41(Player p,int buyer,int wage,int years,int bonus,int fee=0)
         {
             if(p.Team>=0)
@@ -210,7 +215,7 @@ namespace HockeyOffice
                 string seller=Issue41(p.Team,null,p);
                 if(seller!=null)return "Клуб продавца не может зарегистрировать переход.";
             }
-            if(p.Team<0 && !WindowG41(Fixture.Start.AddDays(AgentOffers.Where(o=>o.PlayerId==p.Id).Select(o=>o.Due).DefaultIfEmpty(Day+2).First())))
+            if(p.Team<0 && !WindowG41(Fixture.Start.AddDays(BidDeadline231(p,buyer))))
                 return "Решение агента придётся на закрытый период регистрации.";
             return Issue41(buyer,p,null,wage,years,bonus,fee);
         }

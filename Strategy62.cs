@@ -235,7 +235,7 @@ namespace HockeyOffice
         ClubPlan419 StrategyWeights62(int t,ClubPlan419 basePlan)
         {
             var state=Offices62.Find(x=>x.Team==t);
-            if(Room!=null || state?.Manager==null || state.Since<0 || Managed(t)) return basePlan;
+            if(state?.Manager==null || state.Since<0 || Managed(t)) return basePlan;
             var g=state.Manager;
             var d=state.Course;
             double win=d==Direction62.Cup ? .93 : d==Direction62.Playoffs ? .67 : d==Direction62.Stable ? .45 : .17;

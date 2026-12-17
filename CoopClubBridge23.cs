@@ -11,7 +11,7 @@ namespace HockeyOffice
         {
             Add("club23",o=>Only(o,"tswyrfoc") && o.Confirm &&
                 ClubBoard23.Writable.Contains(o.Target.Split('/')[0]) &&
-                o.Target.IndexOf('/')>0 && !o.Target.EndsWith("/",StringComparison.Ordinal));
+                o.Target.IndexOf('/')>0 && !o.Target.EndsWith("/",StringComparison.Ordinal),d=>d.Club(),audience:Audience231.Participants);
         }
 
         static bool ClubRead23(Query q)
@@ -27,13 +27,6 @@ namespace HockeyOffice
         }
     }
 
-    internal sealed partial class Session
-    {
-        partial void ClubAction23(Manager m,Order o,ref Answer answer)
-        {
-            if(o.Kind=="club23")answer=ManageClub23(m,o);
-        }
-    }
 
     internal sealed partial class CoopDesk
     {

@@ -174,7 +174,7 @@ namespace HockeyOffice
                     response.Text=a.Reason??("Условия согласованы. После регистрации в кассе останется "+
                         Career.Amount41(game.Money(buyer)-(long)fee.Value*1000000)+" млн ₽. "+(rights?"Контракт не заключается.":"Оклад гарантирован. Премий нет."));
                 };
-                initial();agree.Click+=(o,x)=>{if(agree.Enabled){string result=Change(()=>game.CloseDeal73(current()));
+                initial();agree.Click+=(o,x)=>{if(agree.Enabled){string result=Decide231(NewOrder231("leagueTrade",confirm:true),new Reviewed231{League=current()});
                     if(p.Team==buyer){f.Close();MessageBox.Show(this,result,"Центр регистрации");}else{response.Text=result;agree.Enabled=false;}}};
                 f.ShowDialog(this);
             }

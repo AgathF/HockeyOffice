@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    [Flags]
+    internal enum PlayerOptions231
+    {
+        None=0, Main=1, Renew=2, Contract=4, Mentor=8, Unmentor=16, Tactics=32,
+        ResetRoles=64, Goalie=128, List=256, Sell=512, Promote=1024, Graduate=2048, Farm=4096,
+        Scout=8192, Offer=16384, Swap=32768, Withdraw=65536, Watch=131072, InList=262144,
+        Free=524288, Train=1048576
+    }
+
+    internal sealed partial class PlayerRow { public PlayerOptions231 Actions; }
+
+    internal static partial class Projection
+    {
+        // This is a hint for drawing the menu. The executor always checks current rights again.
+        internal static PlayerOptions231 Actions231(Career c,Player p)
+        {
+            if(p==null || p.Retired || p.Relief)return PlayerOptions231.None;
+            var options=PlayerOptions231.None;
+            bool main=!p.InSystem && c.Players.Contains(p);
+            bool window=Career.WindowG41(c.Date);
+            if(p.Team!=c.Club)
+            {
+                if(!main)return options;
+                options|=PlayerOptions231.Scout;
+                if(c.Watchlist.Contains(p.Id))options|=PlayerOptions231.Watch;
+                if(p.Team<0)options|=PlayerOptions231.Free;
+                if(p.JuniorRights)return options;
+                if(p.Team>=0 && window && (c.Managed(p.Team) || c.Available42(p,p.Team)))
+                    options|=PlayerOptions231.Swap;
+                int due=c.BidDeadline231(p,c.Club);
+                if(window && (p.Team<0?Career.WindowG41(Fixture.Start.AddDays(due)):c.Managed(p.Team) || !c.Cooling41(p)) &&
+                    c.CanRegister(c.Club,p) && !c.Talks.Any(t=>t.PlayerId==p.Id && t.BlockedUntil>c.Day))
+                    options|=PlayerOptions231.Offer;
+                if(c.AgentOffers.Any(o=>o.Club==c.Club && o.PlayerId==p.Id))options|=PlayerOptions231.Withdraw;
+                return options;
+            }
+            bool farm=c.Farm.Contains(p);
+            if(p.Profile31!=null)options|=PlayerOptions231.Train;
+            if(!p.JuniorRights && p.NextWage41<=0 && p.Cooldown41<=c.Day && !Career.Refuses42(p) && (main||farm))
+                options|=PlayerOptions231.Renew;
+            if(p.ReturnDay<=c.Day && p.LastFarmGame!=c.Day)
+            {
+                if(c.Youth41.Contains(p) && p.AgeIn(c.SeasonYear)>=18)options|=PlayerOptions231.Graduate;
+                if(farm && p.WaiverUntil==0 && c.CanRegister(c.Club,p))options|=PlayerOptions231.Promote;
+                if(main && ((p.CanGoDirect || c.OpenWaiverDate) && c.Players.Count(x=>x.Team==c.Club &&
+                    x.Position==p.Position && x.ReturnDay<=c.Day)>1 || c.RehabLoan(p)))options|=PlayerOptions231.Farm;
+            }
+            if(!main)return options;
+            options|=PlayerOptions231.Main;
+            if(c.CanOrder42(p))
+            {
+                options|=PlayerOptions231.Tactics;
+                if(Enumerable.Range(0,3).Any(i=>p.Order42(i)!=null))options|=PlayerOptions231.ResetRoles;
+            }
+            if(!p.JuniorRights)options|=PlayerOptions231.Contract;
+            if(p.Position=="Вратарь" && p.ReturnDay<=c.Day)options|=PlayerOptions231.Goalie;
+            if(c.Mentoring.Any(m=>m.Student==p.Id && m.Club==c.Club))options|=PlayerOptions231.Unmentor;
+            else if(p.BirthYear>0 && c.Date.Year-p.BirthYear<=23)options|=PlayerOptions231.Mentor;
+            if(c.Listed42(p))options|=PlayerOptions231.InList|PlayerOptions231.List;
+            if(window && p.ReturnDay<=c.Day && c.Available42(p,c.Club))options|=PlayerOptions231.List;
+            if(window && (options & PlayerOptions231.List)!=0)options|=PlayerOptions231.Sell;
+            return options;
+        }
+
+        internal static CardInfo PlayerCard231(Career c,Player p)
+        {
+            var result=c.View31(p);
+            result.Forecast=c.Potential(p);
+            result.Fit=c.VisibleFit(p);
+            if(p.Team!=c.Club && !c.Managed(p.Team))result.Request=c.AskingTerms(p,2,1);
+            result.Contract=p.Team==c.Club ? c.DealText41(p)+"\r\n"+c.RoleCard42(p) : c.ContractText41(p);
+            result.Talk=c.Talks.LastOrDefault(t=>t.PlayerId==p.Id && t.Seller==p.Team)?.LastReply;
+            var report=c.Reports.LastOrDefault(r=>r.PlayerId==p.Id && (r.Scan31==null || r.Scan31.Club==c.Club));
+            if(report!=null)result.Scout=report.FinalTerms??report.PreliminaryTerms??"Задание выполняется";
+            FillSport23(c,p,result);
+            return result;
+        }
+    }
+
+    // All controls in this presenter consume projections and callbacks only.
+    internal static class SportPresentation231
+    {
+        internal static void Menu(PlayerOptions231 options,Action<string,Action> add,
+            Action<string,Action> growth,Action<string,Action> market,Action<string> open)
+        {
+            bool Has(PlayerOptions231 flag)=>(options & flag)!=0;
+            void Entry(PlayerOptions231 flag,string text,string key,Action<string,Action> section)
+            {
+                if(Has(flag))section(text,()=>open(key));
+            }
+            Entry(PlayerOptions231.Tactics,"Тактическая роль…","tactic",add);
+            Entry(PlayerOptions231.ResetRoles,DeskCommands231.CoachRoles,"coachRoles",add);
+            Entry(PlayerOptions231.Main,"Изменить игровой номер","number",add);
+            Entry(PlayerOptions231.Renew,"Продлить контракт…","renew",add);
+            Entry(PlayerOptions231.Contract,"Обсудить роль по контракту…","role",add);
+            Entry(PlayerOptions231.Contract,"Похвалить за игровую форму…","praise",add);
+            Entry(PlayerOptions231.Contract,"Обсудить выступления…","feedback",add);
+            Entry(PlayerOptions231.Main,"Обсудить место в составе","discuss",add);
+            Entry(PlayerOptions231.Goalie,"В старт на следующий матч","goalie",add);
+            Entry(PlayerOptions231.Train,"Индивидуальная тренировка","focus",growth);
+            Entry(PlayerOptions231.Main,"Встреча с психологом","psychology",growth);
+            Entry(PlayerOptions231.Mentor,"Назначить наставника…","mentor",growth);
+            Entry(PlayerOptions231.Unmentor,"Снять наставника…","unmentor",growth);
+            Entry(PlayerOptions231.List,Has(PlayerOptions231.InList)?"Снять с обмена…":"Выставить на обмен…","list",market);
+            Entry(PlayerOptions231.Sell,"Предложения клубов о покупке…","sell",market);
+            Entry(PlayerOptions231.Graduate,"Перевести из МХЛ в резерв…","graduate",market);
+            Entry(PlayerOptions231.Promote,"Вызвать в основу…","promote",market);
+            Entry(PlayerOptions231.Contract,"Расторгнуть договор…","release",market);
+            Entry(PlayerOptions231.Scout,Has(PlayerOptions231.Watch)?"Убрать из списка наблюдения":"Добавить в список наблюдения","watch",add);
+            Entry(PlayerOptions231.Swap,"Предложить обмен…","package",market);
+            Entry(PlayerOptions231.Offer,Has(PlayerOptions231.Free)?"Предложить контракт…":"Переговоры о переходе…","offer",market);
+            Entry(PlayerOptions231.Withdraw,"Отозвать предложение…","withdraw",market);
+        }
+
+        internal static void Compare(SkillWindow31 f,int club,IEnumerable<PlayerRow> players,
+            IEnumerable<CardInfo> cards,Action scout,bool canScout,string label)
+        {
+            var visible=cards.ToDictionary(x=>x.Id);
+            f.Home=club;
+            f.StateLine=k=>visible[k].Health23; f.Money=k=>visible[k].Salary23;
+            f.Stats=k=>visible[k].Stats23; f.Contract=k=>visible[k].Promise23;
+            f.Scout.Visible=canScout;f.Scout.Text=label; f.ScoutClick=scout;
+            f.Populate(players,visible.Values);
+        }
+
+        internal static string Details(CardInfo card)=>String.Join("\r\n",new[]{card.Stats23,card.Form23,card.Relations23,
+            card.Opinion23,card.Scout,card.Talk,card.Request}.Where(s=>!String.IsNullOrWhiteSpace(s)));
+
+        internal static string Summary(CardInfo card)
+        {
+            return String.Join("\r\n",new[]{card.Health23,card.Observed,card.Contract,
+                "Оценка потенциала   "+card.Forecast,"Совместимость   "+card.Fit,
+                Details(card)}
+                .Where(s=>!String.IsNullOrWhiteSpace(s)));
+        }
+
+        internal static void Number(Form owner,PlayerRow player,IEnumerable<int> unavailable,Action<int> submit)
+        {
+            var taken=new HashSet<int>(unavailable);
+            using(var f=new Form{Text="Номер · "+player.Name,Font=owner.Font,StartPosition=FormStartPosition.CenterParent,
+                ClientSize=new Size(490,200),MinimumSize=new Size(410,225),MaximizeBox=false,MinimizeBox=false})
+            {
+                var value=ClubUi.Number(1,99,Math.Max(1,Math.Min(99,player.Jersey)));
+                var ok=ClubUi.Button("Назначить",()=>f.DialogResult=DialogResult.OK,true);
+                var cancel=ClubUi.Button("Отмена",()=>f.DialogResult=DialogResult.Cancel);
+                var text=new Label{Dock=DockStyle.Fill,Padding=new Padding(14,12,12,8),AutoEllipsis=true};
+                void Update()
+                {
+                    bool busy=taken.Contains((int)value.Value);
+                    ok.Enabled=!busy;
+                    text.ForeColor=busy?Color.Firebrick:SystemColors.ControlText;
+                    text.Text=(busy?"Этот номер уже занят.":"Выберите номер от 1 до 99.")+
+                        "\r\n\r\nЗаняты · "+String.Join(", ",taken.OrderBy(x=>x));
+                }
+                f.Controls.Add(text);
+                f.Controls.Add(ClubUi.Row(ClubUi.Label("Игровой номер"),value,ok,cancel));
+                f.AcceptButton=ok; f.CancelButton=cancel;
+                value.ValueChanged+=(s,e)=>Update(); Update();
+                if(f.ShowDialog(owner)==DialogResult.OK)submit((int)value.Value);
+            }
+        }
+    }
+}

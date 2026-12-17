@@ -235,13 +235,13 @@ namespace HockeyOffice
                     {
                         case "act": r.Result=Execute(m,q.Command); break;
                         case "quote":
-                            game.AsManager(m.Club,()=>r.Result=Preview23(m,q.Command,r));
+                        r.Result=Decide231(m,q.Command,r);
                             break;
                         case "club23": r.Result=ReadClub23(m,q,r); break;
                         case "card":
                             r.Card=Projection.Card(game,m,q.Target);
                             if(q.Command!=null)
-                                game.AsManager(m.Club,()=>r.Result=PreviewContract23(m,q.Command,r.Card));
+                            r.Result=Decide231(m,q.Command,r);
                             break;
                         case "compare":
                             var selected=Projection.Visible23(game,m.Club,q.Target);
@@ -318,7 +318,7 @@ namespace HockeyOffice
                 default:
                     long before=Data.Version;
                     int moved=Data.Transfers.Count;
-                    game.AsManager(m.Club,()=> result=Manage(m,o));
+                    result=Decide231(m,o);
                     if(result?.Ok==true) AfterSport23(o,before,moved);
                     if (result==null) return Answer.No("Неизвестное действие.");
                     if (!result.Ok) return result;
@@ -363,94 +363,6 @@ namespace HockeyOffice
             return member.Club==game.Club ? game.Inbox : member.Private.Mail;
         }
 
-        Answer Manage(Manager m, Order o)
-        {
-            var p=game.Players.Find(x=>x.Id==o.Target && !x.Retired && !x.InSystem && !x.Relief);
-            int k=o.Option;
-            switch(o.Kind)
-            {
-                case "offer":
-                    var reason=game.BuyingIssue(p,m.Club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
-                    if (reason!=null) return Answer.No(reason);
-                    if (game.Managed(o.Seller)) return Propose(m,o,p);
-                    // The single-player agent owns the rounds, counters and cooling period.
-                    string reply=game.Offer(p,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
-                    if (p.Team==m.Club) Publish(p.Name+" переходит в «"+Hockey.OpeningClubs[m.Club]+"» · № "+Data.Transfers.Last().Id.Substring(0,8));
-                    return Answer.Yes(p.Name+" · "+reply);
-                case "withdraw":
-                    if (p==null || !game.AgentOffers.Any(b=>b.Club==m.Club && b.PlayerId==p.Id))
-                        return Answer.No("Действующей заявки нет.");
-                    return Answer.Yes(p.Name+" · "+game.Withdraw(p));
-                case "accept": case "reject": case "recall": return Respond(m,o);
-                case "role":
-                    if (p==null || p.Team!=m.Club || p.Team!=o.Seller || !o.Confirm) return Answer.No("Подтвердите роль игрока своего клуба.");
-                    bool accepted;
-                    string decision=game.RoleAnswer42(p,o.Role,true,out accepted);
-                    return accepted ? Answer.Yes(decision) : Answer.No(decision);
-                case "renew":
-                    p=Projection.Visible23(game,m.Club,o.Target);
-                    if (p==null || p.Team!=m.Club || p.Team!=o.Seller || o.Role!=k || p.JuniorRights ||
-                        p.Cooldown41>game.Day || Career.Refuses42(p) || p.NextWage41>0 || k<0 || k>2 || o.Amount<1 ||
-                        o.Amount>250 || o.Years<1 || o.Years>4 || o.Amount>game.FutureRoom41(p,o.Years))
-                        return Answer.No("Проверьте клуб, зарплату, повторное продление и будущий лимит.");
-                    return Answer.Yes(game.Renew41(p,o.Years,o.Amount,k));
-                case "goalie":
-                    if (o.Target!=null && (p==null || p.Team!=m.Club || p.Position!="Вратарь" || p.ReturnDay>game.Day))
-                        return Answer.No("Выберите доступного вратаря своего клуба.");
-                    game.NextStartingGoalie=o.Target;
-                    return Answer.Yes("Вратарь на следующий матч — "+(p?.Name ?? "выбор тренера")+".");
-                case "focus":
-                    p=Projection.Visible23(game,m.Club,o.Target);
-                    if (p==null || p.Team!=m.Club || p.Profile31==null || k< -1 || k>=p.Profile31.Keys.Length)
-                        return Answer.No("Выберите навык игрока своего клуба.");
-                    p.Focus31(k<0 ? null : p.Profile31.Keys[k].Key);
-                    return Answer.Yes("Тренировки · "+p.Name+" · "+(k<0?"решение штаба":p.Profile31.Keys[k].Name));
-                case "style":
-                    if (k<0 || k>=Hockey.Styles.Length) return Answer.No("Неизвестный стиль.");
-                    return Answer.Yes(game.AskStyle(k));
-                case "load":
-                    if(k< -1 || k>=Career.Loads.Length) return Answer.No("Проверьте нагрузку.");
-                    game.PracticePlan[m.Club]=k;
-                    return Answer.Yes("Нагрузка — "+(k<0?"решает тренер":Career.Loads[k])+".");
-                case "price":
-                    if(k<0 || k>=Career.PricePlans.Length) return Answer.No("Неизвестный режим.");
-                    game.Accounts[m.Club].PricePlan=k;
-                    return Answer.Yes("Цены — "+Career.PricePlans[k]+".");
-                case "help":
-                    game.DelegateDepth=o.Confirm;
-                    return Answer.Yes("Помощь при комплектации "+(o.Confirm?"включена.":"выключена."));
-                case "scout": case "hire":
-                    if (k<0 || k>=ScoutProfile.Market.Length) return Answer.No("Выберите скаута.");
-                    var scout=ScoutProfile.Market[k];
-                    if (o.Kind=="hire")
-                    {
-                        if (game.Cash[m.Club]<scout.Price || game.EmployedThrough(scout)>game.Day)
-                            return Answer.No("Скаут уже нанят или не хватает денег.");
-                        return Answer.Yes(game.Hire(scout));
-                    }
-                    string issue=game.AssignmentIssue(p,scout);
-                    return issue==null ? Answer.Yes(game.Assign(p,scout)) : Answer.No(issue);
-                case "exchange":
-                    if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
-                        return Answer.No("Обновите список входящих.");
-                    var mail=game.Inbox[k];
-                    if(mail.Subject!="Предложение обмена" || !string.IsNullOrEmpty(mail.Resolution))
-                        return Answer.No("Предложение недоступно.");
-                    int previous=Data.Transfers.Count;
-                    string result=game.Respond(mail,o.Confirm?"Принять обмен":"Отказаться");
-                    mail.Seen=true;
-                    if(Data.Transfers.Count>previous) Publish("Обмен между «"+Hockey.OpeningClubs[m.Club]+"» и «"+mail.Sender+"».");
-                    return Answer.Yes(result);
-                case "read":
-                    if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
-                        return Answer.No("Обновите список входящих.");
-                    game.Inbox[k].Seen=true; return Answer.Yes("Прочитано · "+game.Inbox[k].Subject);
-                default:
-                    var answer=SportAction23(m,o,p);
-                    if(answer==null)ClubAction23(m,o,ref answer);
-                    return answer;
-            }
-        }
 
         Answer Propose(Manager m, Order o, Player p)
         {
