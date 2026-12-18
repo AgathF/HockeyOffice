@@ -1,0 +1,164 @@
+as_of,comparison,delta,effective_n,lower95,max_season,metric,min_season,pairs,panel,players,reference,source,subgroup,support,unweighted,upper95
+2026-08-01,NHL,-0.555247,15.918,-0.786968,2025,assists_per60,2021,17,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.548003,-0.323527
+2026-08-01,NHL,0.218239,14.918,-0.071365,2025,blocks_per60,2021,16,adjacent,15,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,0.212843,0.507843
+2026-08-01,NHL,-0.51179,15.918,-0.764208,2025,goals_per60,2021,17,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.516616,-0.259371
+2026-08-01,NHL,1.540963,14.918,0.426396,2025,hits_per60,2021,16,adjacent,15,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,1.671427,2.655531
+2026-08-01,NHL,-1.067037,15.918,-1.464621,2025,points_per60,2021,17,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-1.064619,-0.669454
+2026-08-01,NHL,-0.756931,10.0,-1.199832,2025,points_per60_adjusted,2023,11,adjacent,10,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.756931,-0.31403
+2026-08-01,NHL,-0.848859,10.0,-1.341052,2025,points_per60_known_context,2023,11,adjacent,10,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.848859,-0.356665
+2026-08-01,NHL,-0.36425,32.961,-0.446231,2025,points_per_game,2014,43,adjacent,33,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.364408,-0.282268
+2026-08-01,NHL,-0.284332,15.918,-0.390918,2025,ppg_rate,2021,17,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.2831,-0.177746
+2026-08-01,NHL,-0.146869,15.918,-0.192508,2025,ppg_usage,2021,17,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.147358,-0.101231
+2026-08-01,NHL,-0.431202,15.918,-0.555473,2025,ppg_with_toi,2021,17,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-0.430458,-0.30693
+2026-08-01,NHL,-2.528582,14.918,-3.094134,2025,shots_per60,2021,16,adjacent,15,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-2.5233,-1.963031
+2026-08-01,NHL,-4.692274,15.918,-6.0991,2025,toi,2021,17,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,23+,descriptive,-4.790797,-3.285448
+2026-08-01,NHL,-0.170399,6.0,,2025,points_per_game,2015,9,adjacent,6,KHL,NHL-Opening-v2 / ScaleTransitions,D,limited,-0.170399,
+2026-08-01,NHL,-0.51697,20.917,-0.707254,2025,assists_per60,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.511981,-0.326685
+2026-08-01,NHL,0.27275,18.918,0.037607,2025,blocks_per60,2020,21,adjacent,19,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,0.267654,0.507893
+2026-08-01,NHL,-0.492167,20.917,-0.685248,2025,goals_per60,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.496116,-0.299087
+2026-08-01,NHL,1.187063,18.918,0.311827,2025,hits_per60,2020,21,adjacent,19,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,1.295484,2.062299
+2026-08-01,NHL,-1.009137,20.917,-1.316761,2025,points_per60,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-1.008097,-0.701513
+2026-08-01,NHL,-0.772028,11.0,-1.1471,2025,points_per60_adjusted,2023,12,adjacent,11,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.772028,-0.396955
+2026-08-01,NHL,-0.854242,11.0,-1.279056,2025,points_per60_known_context,2023,12,adjacent,11,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.854242,-0.429428
+2026-08-01,NHL,-0.333801,35.961,-0.411411,2025,points_per_game,2013,47,adjacent,36,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.334115,-0.256191
+2026-08-01,NHL,-0.257715,20.917,-0.341593,2025,ppg_rate,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.257145,-0.173836
+2026-08-01,NHL,-0.107137,20.917,-0.156066,2025,ppg_usage,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.10806,-0.058207
+2026-08-01,NHL,-0.364852,20.917,-0.472359,2025,ppg_with_toi,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-0.365205,-0.257344
+2026-08-01,NHL,-2.540367,18.918,-3.268766,2025,shots_per60,2020,21,adjacent,19,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-2.536015,-1.811968
+2026-08-01,NHL,-3.500848,20.917,-4.961577,2025,toi,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,F,descriptive,-3.592432,-2.040118
+2026-08-01,NHL,-3.071394,5.603,,2025,sv_pct,2019,6,adjacent,6,KHL,NHL-Opening-v2 / ScaleTransitions,G,limited,-2.923033,
+2026-08-01,NHL,-0.484797,22.917,-0.664034,2025,assists_per60,2020,25,adjacent,23,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.480649,-0.305559
+2026-08-01,NHL,0.229903,20.917,-0.036815,2025,blocks_per60,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,0.225887,0.496622
+2026-08-01,NHL,-0.453029,22.917,-0.637909,2025,goals_per60,2020,25,adjacent,23,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.45713,-0.268149
+2026-08-01,NHL,1.271807,20.917,0.434959,2025,hits_per60,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,1.368727,2.108655
+2026-08-01,NHL,-0.937825,22.917,-1.236357,2025,points_per60,2020,25,adjacent,23,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.937779,-0.639294
+2026-08-01,NHL,-0.673432,13.0,-1.021783,2025,points_per60_adjusted,2023,14,adjacent,13,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.673432,-0.32508
+2026-08-01,NHL,-0.753502,13.0,-1.140391,2025,points_per60_known_context,2023,14,adjacent,13,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.753502,-0.366614
+2026-08-01,NHL,-0.310346,41.961,-0.380745,2025,points_per_game,2013,56,adjacent,42,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.310727,-0.239947
+2026-08-01,NHL,-0.241616,22.917,-0.322059,2025,ppg_rate,2020,25,adjacent,23,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.241299,-0.161173
+2026-08-01,NHL,-0.10585,22.917,-0.151378,2025,ppg_usage,2020,25,adjacent,23,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.106709,-0.060322
+2026-08-01,NHL,-0.347466,22.917,-0.450529,2025,ppg_with_toi,2020,25,adjacent,23,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.348009,-0.244402
+2026-08-01,NHL,-2.431121,20.917,-3.104048,2025,shots_per60,2020,23,adjacent,21,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-2.428698,-1.758193
+2026-08-01,NHL,-3.541944,22.917,-4.904071,2025,toi,2020,25,adjacent,23,KHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-3.625044,-2.179817
+2026-08-01,NHL,-0.375508,8.0,,2025,assists_per60,2020,8,adjacent,8,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.375605,
+2026-08-01,NHL,0.195264,7.0,,2025,blocks_per60,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,0.195121,
+2026-08-01,NHL,-0.366034,8.0,,2025,goals_per60,2020,8,adjacent,8,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.366097,
+2026-08-01,NHL,0.814838,7.0,,2025,hits_per60,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,0.815001,
+2026-08-01,NHL,-0.741542,8.0,,2025,points_per60,2020,8,adjacent,8,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.741702,
+2026-08-01,NHL,-0.395102,3.0,,2025,points_per60_adjusted,2023,3,adjacent,3,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.395102,
+2026-08-01,NHL,-0.435649,3.0,,2025,points_per60_known_context,2023,3,adjacent,3,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.435649,
+2026-08-01,NHL,-0.167693,12.87,-0.233609,2025,points_per_game,2013,13,adjacent,13,KHL,NHL-Opening-v2 / ScaleTransitions,U23,descriptive,-0.177134,-0.101778
+2026-08-01,NHL,-0.16775,8.0,,2025,ppg_rate,2020,8,adjacent,8,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.167786,
+2026-08-01,NHL,-0.030479,8.0,,2025,ppg_usage,2020,8,adjacent,8,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.030499,
+2026-08-01,NHL,-0.198229,8.0,,2025,ppg_with_toi,2020,8,adjacent,8,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.198284,
+2026-08-01,NHL,-2.22737,7.0,,2025,shots_per60,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-2.22736,
+2026-08-01,NHL,-1.507589,8.0,,2025,toi,2020,8,adjacent,8,KHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-1.50814,
+2026-08-01,NHL,-0.469812,15.918,-0.668005,2025,assists_per60,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-0.464122,-0.271618
+2026-08-01,NHL,0.220362,14.918,-0.131856,2025,blocks_per60,2020,17,adjacent,15,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,0.214925,0.57258
+2026-08-01,NHL,-0.516251,15.918,-0.751974,2025,goals_per60,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-0.520996,-0.280529
+2026-08-01,NHL,1.657626,14.918,0.702594,2025,hits_per60,2020,17,adjacent,15,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,1.785826,2.612659
+2026-08-01,NHL,-0.986063,15.918,-1.358001,2025,points_per60,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-0.985118,-0.614125
+2026-08-01,NHL,-0.642931,9.0,,2025,points_per60_adjusted,2023,10,adjacent,9,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,limited,-0.642931,
+2026-08-01,NHL,-0.690157,9.0,,2025,points_per60_known_context,2023,10,adjacent,9,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,limited,-0.690157,
+2026-08-01,NHL,-0.395341,15.962,-0.520867,2025,points_per_game,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-0.395278,-0.269814
+2026-08-01,NHL,-0.251759,15.918,-0.35029,2025,ppg_rate,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-0.25112,-0.153228
+2026-08-01,NHL,-0.144081,15.918,-0.198257,2025,ppg_usage,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-0.14462,-0.089905
+2026-08-01,NHL,-0.39584,15.918,-0.522163,2025,ppg_with_toi,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-0.39574,-0.269517
+2026-08-01,NHL,-2.692996,14.918,-3.437981,2025,shots_per60,2020,17,adjacent,15,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-2.684522,-1.948011
+2026-08-01,NHL,-4.784334,15.918,-6.385152,2025,toi,2020,18,adjacent,16,KHL,NHL-Opening-v2 / ScaleTransitions,changed_usage,descriptive,-4.881182,-3.183517
+2026-08-01,NHL,-0.518425,7.0,,2025,assists_per60,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.518425,
+2026-08-01,NHL,0.253294,6.0,,2025,blocks_per60,2020,6,adjacent,6,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,0.253294,
+2026-08-01,NHL,-0.31115,7.0,,2025,goals_per60,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.31115,
+2026-08-01,NHL,0.32598,6.0,,2025,hits_per60,2020,6,adjacent,6,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,0.32598,
+2026-08-01,NHL,-0.829574,7.0,,2025,points_per60,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.829574,
+2026-08-01,NHL,-0.742058,4.0,,2025,points_per60_adjusted,2023,4,adjacent,4,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.742058,
+2026-08-01,NHL,-0.896031,4.0,,2025,points_per60_known_context,2023,4,adjacent,4,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.896031,
+2026-08-01,NHL,-0.238909,7.0,,2025,points_per_game,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.238909,
+2026-08-01,NHL,-0.218854,7.0,,2025,ppg_rate,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.218854,
+2026-08-01,NHL,-0.020055,7.0,,2025,ppg_usage,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.020055,
+2026-08-01,NHL,-0.238909,7.0,,2025,ppg_with_toi,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.238909,
+2026-08-01,NHL,-1.78914,6.0,,2025,shots_per60,2020,6,adjacent,6,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-1.78914,
+2026-08-01,NHL,-0.753871,7.0,,2025,toi,2020,7,adjacent,7,KHL,NHL-Opening-v2 / ScaleTransitions,similar_usage,limited,-0.753871,
+2026-08-01,KHL,-0.316813,8.786,,2022,points_per_game,2014,9,adjacent,9,VHL,NHL-Opening-v2 / ScaleTransitions,F,limited,-0.286801,
+2026-08-01,KHL,-0.574533,4.619,,2019,sv_pct,2015,7,adjacent,5,VHL,NHL-Opening-v2 / ScaleTransitions,G,limited,-0.677254,
+2026-08-01,KHL,-0.301701,10.606,-0.556372,2022,points_per_game,2014,12,adjacent,11,VHL,NHL-Opening-v2 / ScaleTransitions,S,descriptive,-0.291977,-0.047031
+2026-08-01,KHL,-0.335694,9.621,,2022,points_per_game,2014,11,adjacent,10,VHL,NHL-Opening-v2 / ScaleTransitions,U23,limited,-0.320012,
+2026-08-01,KHL,-0.013912,25.294,-0.298592,2025,assists_per60,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.033203,0.270768
+2026-08-01,KHL,1.651347,25.294,1.09879,2025,blocks_per60,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,1.842141,2.203904
+2026-08-01,KHL,-0.259734,25.294,-0.474986,2025,goals_per60,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.261634,-0.044482
+2026-08-01,KHL,1.442096,25.294,0.406809,2025,hits_per60,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,1.587796,2.477384
+2026-08-01,KHL,-0.273646,25.294,-0.676196,2025,points_per60,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.294838,0.128904
+2026-08-01,KHL,-0.486727,17.895,-0.859814,2025,points_per60_adjusted,2025,20,same,20,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.506152,-0.113641
+2026-08-01,KHL,-0.512946,17.895,-0.896989,2025,points_per60_known_context,2025,20,same,20,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.532629,-0.128903
+2026-08-01,KHL,-0.194875,22.841,-0.303997,2025,points_per_game,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.194582,-0.085753
+2026-08-01,KHL,-0.06843,25.294,-0.172787,2025,ppg_rate,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.07373,0.035928
+2026-08-01,KHL,-0.125486,25.294,-0.161093,2025,ppg_usage,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.120852,-0.089878
+2026-08-01,KHL,-0.193915,25.294,-0.297809,2025,ppg_with_toi,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-0.194582,-0.090021
+2026-08-01,KHL,-1.716361,25.294,-2.286788,2025,shots_per60,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-1.646594,-1.145935
+2026-08-01,KHL,-5.28727,25.294,-6.271787,2025,toi,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,23+,descriptive,-5.273563,-4.302753
+2026-08-01,KHL,-0.221165,14.835,-0.461823,2025,assists_per60,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.213661,0.019493
+2026-08-01,KHL,2.355441,14.835,1.515728,2025,blocks_per60,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,2.385256,3.195153
+2026-08-01,KHL,-0.019978,14.835,-0.19835,2025,goals_per60,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,0.033083,0.158395
+2026-08-01,KHL,0.513792,14.835,-0.476065,2025,hits_per60,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,0.589662,1.503649
+2026-08-01,KHL,-0.241143,14.835,-0.498089,2025,points_per60,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.180578,0.015804
+2026-08-01,KHL,-0.327105,10.621,-0.60314,2025,points_per60_adjusted,2025,12,same,12,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.337826,-0.051071
+2026-08-01,KHL,-0.338003,10.621,-0.61309,2025,points_per60_known_context,2025,12,same,12,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.348695,-0.062915
+2026-08-01,KHL,-0.128016,14.681,-0.197789,2025,points_per_game,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.118152,-0.058243
+2026-08-01,KHL,-0.061315,14.835,-0.128195,2025,ppg_rate,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.047483,0.005565
+2026-08-01,KHL,-0.070323,14.835,-0.093216,2025,ppg_usage,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.070669,-0.047431
+2026-08-01,KHL,-0.131638,14.835,-0.206851,2025,ppg_with_toi,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.118152,-0.056426
+2026-08-01,KHL,-1.304579,14.835,-2.139277,2025,shots_per60,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-0.913706,-0.469881
+2026-08-01,KHL,-5.773858,14.835,-7.487985,2025,toi,2025,17,same,17,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,D,descriptive,-5.636275,-4.059732
+2026-08-01,KHL,-0.122604,32.385,-0.362984,2025,assists_per60,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.117726,0.117776
+2026-08-01,KHL,1.018653,32.385,0.65743,2025,blocks_per60,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,1.049116,1.379877
+2026-08-01,KHL,-0.424225,32.385,-0.61709,2025,goals_per60,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.368327,-0.231361
+2026-08-01,KHL,2.255745,32.385,1.007483,2025,hits_per60,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,2.385957,3.504007
+2026-08-01,KHL,-0.54683,32.385,-0.902214,2025,points_per60,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.486053,-0.191445
+2026-08-01,KHL,-0.662222,26.115,-0.964689,2025,points_per60_adjusted,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.562389,-0.359755
+2026-08-01,KHL,-0.680031,26.115,-0.988893,2025,points_per60_known_context,2025,29,same,29,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.578686,-0.371169
+2026-08-01,KHL,-0.270977,30.856,-0.355389,2025,points_per_game,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.277616,-0.186564
+2026-08-01,KHL,-0.129072,32.385,-0.216598,2025,ppg_rate,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.120249,-0.041546
+2026-08-01,KHL,-0.160142,32.385,-0.187611,2025,ppg_usage,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.157368,-0.132673
+2026-08-01,KHL,-0.289214,32.385,-0.374954,2025,ppg_with_toi,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-0.277616,-0.203475
+2026-08-01,KHL,-1.813215,32.385,-2.395128,2025,shots_per60,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-1.968657,-1.231302
+2026-08-01,KHL,-5.777715,32.385,-6.522826,2025,toi,2025,37,same,37,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,F,descriptive,-5.835586,-5.032605
+2026-08-01,KHL,-2.67134,3.974,,2025,sv_pct,2025,5,same,5,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,G,limited,-2.958182,
+2026-08-01,KHL,-0.153212,47.218,-0.334245,2025,assists_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.147928,0.027821
+2026-08-01,KHL,1.433784,47.218,1.035353,2025,blocks_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,1.469753,1.832215
+2026-08-01,KHL,-0.298689,47.218,-0.450835,2025,goals_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.241957,-0.146543
+2026-08-01,KHL,1.714793,47.218,0.783167,2025,hits_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,1.820456,2.646419
+2026-08-01,KHL,-0.451901,47.218,-0.710864,2025,points_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.389885,-0.192937
+2026-08-01,KHL,-0.563604,36.731,-0.797732,2025,points_per60_adjusted,2025,41,same,41,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.496663,-0.329475
+2026-08-01,KHL,-0.579379,36.731,-0.817803,2025,points_per60_known_context,2025,41,same,41,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.511372,-0.340955
+2026-08-01,KHL,-0.228656,45.393,-0.293517,2025,points_per_game,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.227414,-0.163795
+2026-08-01,KHL,-0.108031,47.218,-0.171946,2025,ppg_rate,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.097341,-0.044115
+2026-08-01,KHL,-0.13225,47.218,-0.155891,2025,ppg_usage,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.130073,-0.108608
+2026-08-01,KHL,-0.24028,47.218,-0.306629,2025,ppg_with_toi,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-0.227414,-0.173932
+2026-08-01,KHL,-1.655261,47.218,-2.125623,2025,shots_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-1.636543,-1.1849
+2026-08-01,KHL,-5.776517,47.218,-6.506802,2025,toi,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,S,descriptive,-5.77284,-5.046233
+2026-08-01,KHL,-0.324676,21.976,-0.494292,2025,assists_per60,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.281008,-0.15506
+2026-08-01,KHL,1.165984,21.976,0.575514,2025,blocks_per60,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,1.037782,1.756455
+2026-08-01,KHL,-0.346639,21.976,-0.558748,2025,goals_per60,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.219132,-0.134529
+2026-08-01,KHL,2.050456,21.976,0.39502,2025,hits_per60,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,2.090343,3.705892
+2026-08-01,KHL,-0.671315,21.976,-0.927686,2025,points_per60,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.50014,-0.414944
+2026-08-01,KHL,-0.644488,18.943,-0.918808,2025,points_per60_adjusted,2025,21,same,21,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.487627,-0.370169
+2026-08-01,KHL,-0.649275,18.943,-0.92516,2025,points_per60_known_context,2025,21,same,21,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.491127,-0.37339
+2026-08-01,KHL,-0.262682,22.552,-0.331583,2025,points_per_game,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.265501,-0.193781
+2026-08-01,KHL,-0.156775,21.976,-0.210055,2025,ppg_rate,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.12473,-0.103496
+2026-08-01,KHL,-0.140576,21.976,-0.170779,2025,ppg_usage,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.14077,-0.110372
+2026-08-01,KHL,-0.297351,21.976,-0.363457,2025,ppg_with_toi,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-0.265501,-0.231245
+2026-08-01,KHL,-1.580053,21.976,-2.370764,2025,shots_per60,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-1.624883,-0.789342
+2026-08-01,KHL,-6.378733,21.976,-7.442434,2025,toi,2025,25,same,25,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,U23,descriptive,-6.352,-5.315032
+2026-08-01,KHL,-0.153212,47.218,-0.334245,2025,assists_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.147928,0.027821
+2026-08-01,KHL,1.433784,47.218,1.035353,2025,blocks_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,1.469753,1.832215
+2026-08-01,KHL,-0.298689,47.218,-0.450835,2025,goals_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.241957,-0.146543
+2026-08-01,KHL,1.714793,47.218,0.783167,2025,hits_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,1.820456,2.646419
+2026-08-01,KHL,-0.451901,47.218,-0.710864,2025,points_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.389885,-0.192937
+2026-08-01,KHL,-0.563604,36.731,-0.797732,2025,points_per60_adjusted,2025,41,same,41,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.496663,-0.329475
+2026-08-01,KHL,-0.579379,36.731,-0.817803,2025,points_per60_known_context,2025,41,same,41,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.511372,-0.340955
+2026-08-01,KHL,-0.228656,45.393,-0.293517,2025,points_per_game,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.227414,-0.163795
+2026-08-01,KHL,-0.108031,47.218,-0.171946,2025,ppg_rate,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.097341,-0.044115
+2026-08-01,KHL,-0.13225,47.218,-0.155891,2025,ppg_usage,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.130073,-0.108608
+2026-08-01,KHL,-0.24028,47.218,-0.306629,2025,ppg_with_toi,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-0.227414,-0.173932
+2026-08-01,KHL,-1.655261,47.218,-2.125623,2025,shots_per60,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-1.636543,-1.1849
+2026-08-01,KHL,-5.776517,47.218,-6.506802,2025,toi,2025,54,same,54,VHL,G31 observations S25 + NHL-Opening-v2 / ScaleProfiles K25,changed_usage,descriptive,-5.77284,-5.046233

@@ -1,0 +1,7 @@
+local/
+__pycache__/
+*.pyc
+*.parquet
+*.xlsx
+*.sqlite
+*.pkl

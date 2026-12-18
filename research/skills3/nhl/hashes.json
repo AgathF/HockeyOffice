@@ -1,0 +1,18 @@
+{
+  "Research-NHL-v1/research/nhl/local/NHL-Opening-v1/exports/csv/InputFiles.csv": "a96c39af92ff8e3452241ba2fd1d37573d0296836e0e96d9bb2055f55f7ed923",
+  "Research-NHL-v1/research/nhl/local/NHL-Opening-v1/exports/csv/SeasonStats.csv": "1d6b10ed5094aa51c772be8e3cf88740099a9e74f2c6f25e85d64ba203efa08a",
+  "Research-NHL-v1/research/nhl/local/NHL-Opening-v1/exports/csv/AdvancedStats.csv": "81b70fce7bb7ac59e6d07ddc44caa5795877d6e9c466ba1b59b50afaa34c5e52",
+  "Research-NHL-v1/research/nhl/local/NHL-Opening-v1/exports/csv/GoalieStats.csv": "a17b535756870cae7e3a261085e75b11d2bda6367206abb3fc05dea892f3f6f3",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/Players.csv": "3a49ce821f16a807795471bc2324f28c246ffd051fef6de224cc7e325cbe197d",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/Roster.csv": "53d33533c4e9fa3f0aa01b4b43e003cfd364e1736d49e8953ae0c3d49d52a881",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/Contracts.csv": "a5567bf05a98f87aa52e3e960beb681ff56ac7bc744083cd26ae0abd0c71fa47",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/PlayerIdentities.csv": "ceb683f629971af3ce031f7e1691f34eb21d62de8cc373c734e3aaed800fdec2",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/TrackingStats.csv": "6ecc5212e610601734e400aa9e6a6fceed90d923cf1fdbf8950a27c0a6b29d50",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/SkillEvents.csv": "3315ecb0f515f2f4cb5b247bbf0bb0395d83706522af9d5f1ebe9ea4422515e5",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/Version.csv": "8526f5edfc05a22000324d24e9a8b9d534d370802135ef35989bdff741f386b3",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/SkillCoverage.csv": "e1f73caa5ffb342ada661e8a6baa5a7bbbb16973edc10224c1e9126354846a0f",
+  "Research-NHL-v2/research/nhl/local/NHL-Opening-v2/exports/csv/V2Inputs.csv": "f2a7272831e7ccf9712cee9972cbe4c0ff5481a3b6bb9021f62af8fe46773e24",
+  "Research-NHL-v1/research/nhl/local/box24g.csv": "648981af12362f4c3b06e45cc20531eaee4a68fc8a8afa36a7e7e0b3c4fe9a91",
+  "Research-NHL-v2/research/nhl/local/skills/box25.csv": "af23fcd0a5557443fc12b2a4b564e01d0785f83be2c4dac4cda5704db4d52564",
+  "Research-NHL-v2/research/nhl/local/skills/pbp25.csv": "ebdfa0ea9f2f01bfca93ed113fb6ab480610ca2fbbcb672deb4c07242655c206"
+}
