@@ -52,7 +52,7 @@ namespace HockeyOffice
                 if(r.Year<from || r.Year>=from+years) continue;
                 double amount=wage>0 ? wage : WageAt41(p,r.Year);
                 double saved=leaving==null?0:WageAt41(leaving,r.Year);
-                double forecastShare=renewal ? Math.Min(r.Replacements,Math.Max(p.Wage,MarketWage(p))) : 0;
+                double forecastShare=renewal ? Math.Min(r.Replacements,Math.Max(p.Wage,LeagueWage42(p,s.Team))) : 0;
                 double extra=amount-saved-forecastShare;
                 if(extra<=0 || s.Shallow>0 && !renewal && amount<=12) continue;
                 if(r.Space-extra< -buffer && g.Risk<70 || r.FreeCash< -150 && extra>8+g.Risk*.30) return false;

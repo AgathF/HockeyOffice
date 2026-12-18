@@ -51,7 +51,7 @@ namespace HockeyOffice
                 bool forced=a.Urgent || Deadline62 && (Day+t)%5==0;
                 int cycle=14-a.Manager.Activity/12;
                 if(Day==a.LastMarket || (!forced && (Day+5*t)%cycle!=0)) continue;
-                if(!WindowG41(Date))
+                if(!RegistrationWindow42(t,Date))
                 {
                     if(a.Urgent)
                     {
@@ -124,7 +124,7 @@ namespace HockeyOffice
                 Youth41.Count(q=>q.AffiliateId==p.AffiliateId && q.Position==p.Position)>RoleSlots(p.Position)+1);
             return s.Reserve.Where(p=>Day-p.AssignedDay>=7 || s.Shallow>0).Concat(school)
                 .Where(p=>p.WaiverUntil==0 && p.LastFarmGame!=Day && FitsRoster62(t,p) &&
-                    PreferCall33(p,s.Roster.Where(q=>q.Position==p.Position && q.ReturnDay<=Day).ToArray(),SeasonYear,out _))
+                    PreferCall33(p,s.Roster.Where(q=>q.Position==p.Position && q.ReturnDay<=Day).OrderByDescending(q=>Candidate33(q)).ToArray(),SeasonYear,out _))
                 .OrderByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
         }
 
@@ -149,7 +149,7 @@ namespace HockeyOffice
         bool Compete62(int t,Player p,int wage)
         {
 
-            if(!FitsRoster62(t,p) || AgentOffers.Any(o=>o.Club==t)) return false;
+            if(!FitsRoster62(t,p) || AgentOffers.Any(o=>o.Club==t) || !RegistrationWindow42(t,Date.AddDays(1))) return false;
             var s=SnapshotFor62(t);
             return Sustainable62(s,p,wage,2) && Merit62(s,p,wage,out _)>Stay62(s).Value;
         }
@@ -184,7 +184,7 @@ namespace HockeyOffice
                 .OrderByDescending(p=>p.Overall+NeedFit62(s,p)+ScoutDeviation(p,t)+
                     (s.Roster.Count(x=>x.Position==p.Position && x.ReturnDay<=Day)<RoleSlots(p.Position)?12:0))
                 .ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
-            if(WindowG41(Date.AddDays(2)))
+            if(RegistrationWindow42(t,Date.AddDays(2)))
                 foreach(var p in board.Where(x=>x.Team<0).Take(3))
                 {
                     var bid=Free62(s,p);
@@ -245,7 +245,7 @@ namespace HockeyOffice
         internal bool Execute62(int t,Move62 move)
         {
             var p=move.Add;
-            if(p==null || Managed(t) || !WindowG41(Date)) return false;
+            if(p==null || Managed(t) || !RegistrationWindow42(t,Date)) return false;
             if(p.Team==t)
             {
                 if(!FitsRoster62(t,p)) return false;

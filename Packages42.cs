@@ -51,6 +51,7 @@ namespace HockeyOffice
         {
             int t = side.Team;
             var roster = Players.Where(p=>p.Team==t && !p.Retired && !p.Relief).Except(leaving).Concat(joining).ToArray();
+            if (fee>0 && Accounts[t].Unpaid73>0)return "Сначала погасите задержанные зарплаты.";
             if (FarmRoles.Any(pos=>!roster.Any(p=>p.Position==pos))) return "В составе не останется игроков одного из амплуа.";
             if (ForeignQuota.Applies(t) && roster.Count(p=>p.Position=="Вратарь" && IsForeign(p))>1)
                 return ForeignQuota.KeeperWarning;
@@ -124,7 +125,7 @@ namespace HockeyOffice
                     depth=Alternative419(team,key,null,group.ToArray(),score,depth,scale,out option,leaving,joining);
                     if (depth>worst)
                     {
-                        side.Need="Нужна замена на позиции «"+Role419(key,Map419(key,Club))+"».";
+                        side.Need="Нужна замена на позиции «"+Role419(key,Map419(key,team))+"».";
                         if (option!=null) side.Need+=" Частично поможет "+option+".";
                         worst=depth;
                     }
@@ -150,6 +151,8 @@ namespace HockeyOffice
             else if (take.Concat(give).Select(p=>p.Id).Distinct().Count()!=take.Length+give.Length)
                 q.Issue="Игрок указан дважды.";
             if (q.Issue!=null) return q;
+            q.Issue=Protection42(partner,take,give);
+            if(q.Issue!=null)return q;
             q.Us=Side42(Club,give,take,fee);
             q.Them=Side42(partner,take,give,-fee);
             // A manager negotiates the price. Both registrations and the signed payment still have to pass.
@@ -186,7 +189,7 @@ namespace HockeyOffice
                     Resolve(m,"Состав изменился");
         }
 
-        internal string Execute42(PackageQuote42 offer, ClubMessage letter=null, TransferRequest consent23=null)
+        internal string Execute42(PackageQuote42 offer, ClubMessage letter=null, LeagueBid24 approved42=null)
         {
             lock (Transactions41)
             {
@@ -195,11 +198,13 @@ namespace HockeyOffice
                     || letter.Sender!=History5.Club(offer.Partner))) return "Срок предложения истёк.";
                 var q=Quote42(offer.Partner,offer.Take,offer.Give,offer.Fee);
                 if (q.Issue!=null) return q.Issue;
-                if (Managed(q.Partner) && (consent23==null || !Room.Requests.Contains(consent23) ||
-                    !consent23.Matches23(q,Club,Day))) return "Нет согласия второго клуба.";
+                if (Room!=null && approved42!=null && (!LeagueBids24.Contains(approved42) ||
+                    !approved42.Covers42(q,Club) || approved42.Until<Day))return "Условия заявки больше не действуют.";
+                if (Managed(q.Partner) && approved42==null) return "Нет согласия второго клуба.";
                 if (!q.Accepted) return q.Them.Need+" Встречные условия · "+Payment42(q.Minimum)+".";
                 if (offer.Us==null || !offer.Accepted || q.Us.After.Cap!=offer.Us.After.Cap || q.Us.Money!=offer.Us.Money ||
                     q.Us.After.Payroll!=offer.Us.After.Payroll) return "Условия изменились. Проверьте расчёт.";
+                if(Room!=null && approved42==null)return QueueExchange42(q,letter).Text;
                 var record=Begin41("обмен",q.Take[0],Club,q.Fee,other:q.Give[0]);
                 if (Transactions41.Any(x=>x.Id==record.Id)) return "Обмен уже зарегистрирован.";
                 Asset5 Asset(Player p) => new Asset5 { Player=p.Id, Name=p.Name, Reverse=p.Team==Club, Kind="игрок" };

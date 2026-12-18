@@ -776,7 +776,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC2 · КХЛ и ВХЛ · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC3 · Баланс КХЛ и ВХЛ · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name, bool dynamicLeagues=false)
@@ -1129,7 +1129,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC2 · КХЛ и ВХЛ · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC3 · Баланс КХЛ и ВХЛ · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1458,7 +1458,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис 0.42 RC2 · КХЛ и ВХЛ";
+			Text = "Клубный офис 0.42 RC3 · Баланс КХЛ и ВХЛ";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);

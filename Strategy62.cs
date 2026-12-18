@@ -148,14 +148,14 @@ namespace HockeyOffice
                         .OrderByDescending(p=>p.Overall).Take(vacancies+open.Count(p=>p.AgeIn(y)>=32)).ToArray();
                     r.Graduates+=ready.Length;
                     int covered=ready.Length;
-                    double replacement=pos=="Вратарь"?16:12;
+                    double replacement=Lower7(t) ? (pos=="Вратарь"?5:4) : (pos=="Вратарь"?16:12);
                     r.Replacements+=ready.Sum(p=>p.JuniorRights?Math.Max(3,p.Wage):0);
                     foreach(var p in open.OrderByDescending(p=>p.AgeIn(y)))
                     {
                         int age=p.AgeIn(y);
                         if(age>=32 && covered>0) { covered--; continue; }
                         double growth=age<=24 ? 1+.08*i : age>=(Keeper42(p)?34:32) ? 1-.08*i : 1;
-                        r.Replacements+=Math.Max(3,(age>=35 ? replacement : Math.Max(p.Wage,MarketWage(p))*growth)*r.Ceiling/SalaryCap);
+                        r.Replacements+=Math.Max(3,(age>=35 ? replacement : Math.Max(p.Wage,LeagueWage42(p,t))*growth)*r.Ceiling/Cap73(t,s.Year));
                     }
                     r.Replacements+=replacement*Math.Max(0,vacancies-covered);
                 }

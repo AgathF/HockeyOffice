@@ -67,10 +67,10 @@ namespace HockeyOffice
             var c=s.Model;
             var target=c.Players.Where(x=>x.Team==3 && c.Available42(x,3) && x.Position=="Нападающий")
                 .OrderBy(x=>x.Overall).First();
-            var low=Act(s,b,"offer",target.Id);low.Amount=1;low.Seller=3;low.Years=2;low.Role=1;low.Confirm=true;
+            var low=Act(s,b,"offer",target.Id);low.Amount=3;low.Seller=3;low.Years=2;low.Role=1;low.Confirm=true;
             Commit(s,b,low);
             var card=s.Handle(b,new Query{Kind="card",Target=target.Id}).Card;
-            Check(card.LastSalary==1 && !String.IsNullOrEmpty(card.Talk) &&
+            Check(card.LastSalary==3 && !String.IsNullOrEmpty(card.Talk) &&
                 s.Handle(a,new Query{Kind="card",Target=target.Id}).Card.Talk==null,"AI counter kept private");
             var give=c.Players.Where(x=>c.Available42(x,1) && x.Position==target.Position).OrderByDescending(x=>x.Overall).First();
             var exchange=Act(s,b,"package");
@@ -82,7 +82,9 @@ namespace HockeyOffice
             var quote=s.Handle(b,WireRound(new Query{Kind="quote",Command=exchange}));
             Check(quote.Result.Ok && target.Team==3,"AI quote "+quote.Result.Text);
             exchange.Confirm=true;Commit(s,b,exchange);
-            Check(target.Team==1 && give.Team==3 && Send(s,b,exchange).Repeat,"AI exchange");
+            Check(target.Team==3 && give.Team==1 && Send(s,b,exchange).Repeat,"AI exchange awaits day close");
+            c.SettleLeague24();
+            Check(target.Team==1 && give.Team==3,"AI exchange");
             Console.WriteLine("PASS private AI counter, AI package preview, acceptance and duplicate");
         }
 
@@ -254,7 +256,10 @@ namespace HockeyOffice
             Commit(s,a,Act(s,a,"accept",bid.Id),false);
             var accept=Act(s,b,"accept",See(s,b).Offers.Single().Id);
             int before=c.Cash[1];Commit(s,b,accept);
-            Check(c.Cash[1]==before-13 && seller.Team==1 && Send(s,b,accept).Repeat,"counter fee once");
+            Check(c.Cash[1]==before && seller.Team==0 && Send(s,b,accept).Repeat,"counter staged without payment");
+            c.SettleLeague24();
+            c.SettleLeague24();
+            Check(c.Cash[1]==before-13 && seller.Team==1,"counter fee once");
             Console.WriteLine("PASS human sale, counter, old ID rejected, salary hidden, one payment");
 
             Player[] Pair(int club) => c.Players.Where(p=>c.Available42(p,club) && p.Position=="Нападающий")
@@ -283,6 +288,8 @@ namespace HockeyOffice
             Check(take.All(x=>x.Team==0) && give.All(x=>x.Team==1) && c.Transactions41.Count==old,"no partial settlement");
             c.Cash[1]=money;
             Commit(s,b,yes);
+            Check(c.Cash[1]==money && take.All(x=>x.Team==0),"package waits for day close");
+            c.SettleLeague24();
             Check(take.All(x=>x.Team==1) && give.All(x=>x.Team==0) && c.Cash[1]==money-4 &&
                 Send(s,b,yes).Repeat && c.Transactions41.Count==old+1 && c.Desk(1)!=null,"2x2 single settlement");
             Console.WriteLine("PASS 2x2 counter, participant scope, budget recheck and atomic settlement");

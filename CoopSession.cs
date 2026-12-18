@@ -401,16 +401,7 @@ namespace HockeyOffice
                 CloseBid(r,o.Kind=="recall" ? "Отправитель отозвал заявку." : "Получатель отклонил заявку.");
                 return Answer.Yes("Заявка закрыта.");
             }
-            if(r.Bundle23!=null) return AcceptPackage23(r);
-            var p=game.Players.Find(x=>x.Id==r.Player);
-            var issue=game.BuyingIssue(p,r.Buyer,r.Seller,r.Salary,r.Term,r.Role,r.Fee,r.Bonus) ??
-                      game.PlayerConsent(r,p);
-            if (issue!=null) return Answer.No("Условия перехода уже не выполняются. Попросите новую заявку.");
-            game.CompleteRequest(r,p);
-            foreach(var deal in Data.Requests.Where(x=>x.Includes23(r.Player)).ToArray())
-                CloseBid(deal,deal==r?"Сделка завершена.":"Игрок перешёл в другой клуб.");
-            Publish(p.Name+" переходит из «"+Hockey.Clubs[r.Seller]+"» в «"+Hockey.Clubs[r.Buyer]+"».");
-            return Answer.Yes("Сделка № "+r.Id.Substring(0,8)+" · "+p.Name+".");
+            return game.QueueDomestic42(r);
         }
 
         public void Dispose()

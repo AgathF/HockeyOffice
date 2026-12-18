@@ -216,6 +216,8 @@ namespace HockeyOffice
             if(!own || !o.Confirm)return invalid;
             var bid=SalePrice(game,p,o.Seller);
             if(!bid.Available || bid.Value!=o.Fee)return Answer.No("Изменились условия покупки.");
+            if(game.Room!=null)return game.QueueDomestic42(new TransferRequest{Player=p.Id,Buyer=o.Seller,Seller=club,
+                Fee=bid.Value,Until=game.Day},sale:true);
             var reply=game.SellTo(p,o.Seller);
             return p.Team==o.Seller?Answer.Yes(reply):Answer.No(reply);
         }
@@ -226,6 +228,8 @@ namespace HockeyOffice
             var reason=game.BuyingIssue(p,club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
             if (reason!=null) return Answer.No(reason);
             if (game.Managed(o.Seller)) return people==null?invalid:people.Propose(p);
+            if(p.Team>=0 && game.LeagueBids24.Any(x=>x.Buyer==club && x.Take.Any(a=>a.Id==p.Id)))
+                return Answer.No("Уже есть согласованная заявка. Сначала отзовите её.");
             string reply=game.Offer(p,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
             return Answer.Yes(p.Name+" · "+reply);
         }

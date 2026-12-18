@@ -142,6 +142,8 @@ namespace HockeyOffice
         }
 
         // Art. 39. The clock is daily, so the end of 25 January is inclusive.
+        internal bool RegistrationWindow42(int team,DateTime date) =>
+            date<=(Lower7(team) ? new DateTime(KhlRules41.Year(date)+1,2,1) : new DateTime(KhlRules41.Year(date)+1,1,25));
         internal static bool WindowG41(DateTime date)
         {
             return date<=new DateTime(KhlRules41.Year(date)+1,1,25);
@@ -159,8 +161,8 @@ namespace HockeyOffice
             int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true)
         {
             signing=ContractPolicy42.Signing(signing);
-            if(add!=null && add!=drop && add.Team!=t && !WindowG41(Date) && !(Lower7(t) && Date<=new DateTime(FinanceYear41+1,2,1)))
-                return "Период переходов и дозаявок завершён 25 января. Открытие 1 июня.";
+            if(add!=null && add!=drop && add.Team!=t && !RegistrationWindow42(t,Date))
+                return "Период переходов и дозаявок завершён "+(Lower7(t)?"1 февраля":"25 января")+". Открытие 1 июня.";
             if(World73 && add!=null && !sendDown && add.Team!=t)
             {
                 string blocked=Registration73(t,add,drop);
@@ -215,7 +217,8 @@ namespace HockeyOffice
                 string seller=Issue41(p.Team,null,p);
                 if(seller!=null)return "Клуб продавца не может зарегистрировать переход.";
             }
-            if(p.Team<0 && !WindowG41(Fixture.Start.AddDays(BidDeadline231(p,buyer))))
+            if(fee>0 && Accounts[buyer].Unpaid73>0)return "Сначала погасите задержанные зарплаты.";
+            if(p.Team<0 && !RegistrationWindow42(buyer,Fixture.Start.AddDays(BidDeadline231(p,buyer))))
                 return "Решение агента придётся на закрытый период регистрации.";
             return Issue41(buyer,p,null,wage,years,bonus,fee);
         }
@@ -265,6 +268,8 @@ namespace HockeyOffice
         {
             if(a==null || b==null || a.Team<0 || b.Team<0 || a.Team==b.Team)return "Проверьте составы.";
             if(Cross73(a.Team,b.Team))return "Нужны два согласованных перехода через рынок лиг.";
+            string depth=Protection42(a.Team,new[]{a},new[]{b})??Protection42(b.Team,new[]{b},new[]{a});
+            if(depth!=null)return depth;
             if(Cooling41(a)||Cooling41(b))return "Клубы не обсуждают повторный переход в первые 28 дней.";
             var own=Issue41(b.Team,a,b,fee:fee,checkPlan:checkPlan);
             if(own!=null)return b.Team==Club && PrivatePay41(a) ? "Наш клуб · "+PublicReason419(own) : own;

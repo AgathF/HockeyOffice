@@ -36,17 +36,6 @@ namespace HockeyOffice
             Personal(recipient,body);
         }
 
-        Answer AcceptPackage23(TransferRequest r)
-        {
-            var q=Decision231.Package23(game,r.Buyer,r.Bundle23.Give,r.Bundle23.Take,-r.Bundle23.Fee);
-            if(q.Issue!=null)return Answer.No(q.Issue);
-            var reply=game.Execute42(q,consent23:r);
-            if(!q.Take.All(x=>x.Team==r.Seller))return Answer.No(reply);
-            CloseBid(r,"Обмен зарегистрирован.");
-            Publish("Обмен между «"+Hockey.Clubs[r.Buyer]+"» и «"+Hockey.Clubs[r.Seller]+"».");
-            return Answer.Yes(reply);
-        }
-
         Answer Counter23(Manager m,Order o)
         {
             var r=Data.Requests.Find(x=>x.Id==o.Target && x.Recipient23==m.Club && x.Bundle23==null && x.Until>=game.Day);

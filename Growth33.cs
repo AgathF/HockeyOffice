@@ -24,7 +24,6 @@ namespace HockeyOffice
                 double idle=Math.Max(0,p.Progress33.Rust-(p.Position=="Вратарь" ? 12 : 6));
                 credit*=Math.Max(.35,1-.10*idle);
             }
-            if (!match) credit*=Practice63(p);
             if (match) p.MinutesCredit += credit;
             else p.PracticeProgress += credit;
             double threshold = match ? 105 : 24;
@@ -72,16 +71,17 @@ namespace HockeyOffice
         {
             if (minutes<=0 || p.ReturnDay>Day || p.Overall>=p.Ceiling || p.Retired) return;
             double school = p.AgeIn(SeasonYear)<23 && (league==League33.Mhl || league==League33.Vhl)
-                ? SchoolBoost41(p.Team)*Junior63(p) : 1;
+                ? SchoolBoost41(p.Team)+Junior63(p)-1 : 1;
             double staff = FarmSpeed41(TeachingGrade41(TeachingStaff41(p.Team),p));
             double role = Development33.Exposure(p.Position,minutes);
             double challenge = Development33.Challenge(p.Overall,opposition);
             double normalization = league==League33.Mhl ? 19 : league==League33.Vhl ? 18 : 20;
-            Earn33(p,true, normalization * role * challenge * staff * school);
+            Earn33(p,true, normalization * role * challenge * Development33.Teaching42(staff,facility:school));
         }
 
         private void LoadAndLearn33(Player p,double minutes,League33 level,double opposition,double effort=1)
         {
+            if(minutes<=0 || p.Progress33?.LastGame==Day || p.ReturnDay>Day || p.Retired)return;
             Development33.GameLoad(p,SeasonYear,Day,minutes,level,effort);
             Development33.Opportunity(p,SeasonYear,Day,minutes);
             IceGrowth33(p,minutes,level,opposition);
@@ -118,7 +118,7 @@ namespace HockeyOffice
             if (load>0 && Day%7!=6 && p.AssignedDay<Day)
             {
                 p.Log33(SeasonYear).Practices++;
-                Earn33(p,false,(load==1?.29:load==2?.58:.83)*PracticeSpeed41(staff,p));
+                Earn33(p,false,(load==1?.29:load==2?.58:.83)*Development33.Teaching42(PracticeSpeed41(staff,p),facility:Practice63(p)));
             }
         }
 

@@ -131,13 +131,19 @@ namespace HockeyOffice
                         file.Rented=true;
                     },-45*Million41);
                 }
-                if(kind=="pay" && (file.Overdue>0 || file.WageArrears>0))
+                if(kind=="pay")
                 {
-                    long cost=file.Overdue+Math.Max(0,file.WageArrears);
+                    // The license file is a snapshot. Wage debt is paid only through the payroll ledger.
+                    long wages=World73 ? a.Unpaid73 : Math.Max(0,file.WageArrears);
+                    long other=Math.Max(0,file.Overdue);
+                    long cost=other+wages;
+                    if(cost==0)return Denied232("Задолженность уже погашена.");
                     if(Money(t)<cost)return Denied232("Не хватает средств на погашение.");
                     return Plan232("Задолженность погашена.",()=>{
-                        Post(t,new ClubEntry{Day=Day,Settlement=cost,Description="Погашение подтверждённой просрочки"});
-                        file.Overdue=0; file.WageArrears=0;
+                        if(World73 && wages>0)PayDue73(t,false);
+                        long remaining=World73 ? other : cost;
+                        if(remaining>0)Post(t,new ClubEntry{Day=Day,Settlement=remaining,Description="Погашение подтверждённой просрочки"});
+                        file.Overdue=0;file.WageArrears=World73?a.Unpaid73:0;
                     },-cost);
                 }
                 return Denied232("Решение уже использовано или не требуется.");

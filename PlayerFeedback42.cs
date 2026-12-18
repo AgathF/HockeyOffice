@@ -123,7 +123,7 @@ namespace HockeyOffice
             double current=recent.Average(x=>x.Score(p));
             // Shrink a short personal sample towards a comparable workload at this level.
             double normal=(past.Sum(x=>x.Score(p))+4*(goalie?0:.14))/(past.Length+4);
-            double delta=current-normal+.04*(p.FormTier()-2);
+            double delta=current-normal+1.6*(Development33.Form(p.Rhythm)-1);
             int against=recent.Sum(x=>x.P.EvenGoalsAgainst);
             bool solid=def && recent.Sum(x=>x.P.EvenSeconds)>=n*600 && against*4<=n &&
                        recent.Sum(x=>x.P.Minutes)<=n && delta>=-.06;

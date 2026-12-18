@@ -49,12 +49,6 @@ namespace HockeyOffice
         internal int Sender23 => Counter23 ? Seller : Buyer;
         internal int Recipient23 => Counter23 ? Buyer : Seller;
         internal bool Includes23(string id) => Bundle23==null ? Player==id : Bundle23.Ids.Contains(id);
-        internal bool Matches23(PackageQuote42 q,int club,int day)
-        {
-            return Bundle23!=null && day<=Until && Seller==club && Buyer==q.Partner &&
-                q.Fee==-Bundle23.Fee && q.Give.Select(x=>x.Id).SequenceEqual(Bundle23.Take) &&
-                q.Take.Select(x=>x.Id).SequenceEqual(Bundle23.Give);
-        }
     }
 
     internal sealed partial class Overview { public SportView23 Sport; }

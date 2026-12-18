@@ -206,9 +206,9 @@ namespace HockeyOffice
             if (p.Team == team && p.Overall >= p.Ceiling) return line + " · рост пока ограничен потенциалом.";
             double score = TeachingGrade41(t, p);
             if (p.Team == team && p.InSystem)
-                return line + (p.AgeIn(SeasonYear) > 26 ? " · рост за минуты недоступен." :
+                return line + (p.AgeIn(SeasonYear) > 26 ? " · с возрастом темп роста за минуты снижается." :
                     "\r\nПодготовка в резерве " + score.ToString("F0") + "/100 · " + focus + ".");
-            double practice = PracticeSpeed41(t, p) * (1 + GroupEffect(HeadCard(team), p, Date.Year) * 0.009);
+            double practice = Development33.Teaching42(PracticeSpeed41(t,p),GroupEffect(HeadCard(team),p,SeasonYear)*.009,facility:Practice63(p));
             return line + " · темп занятий " + RateText41(practice) +
                 (p.AgeIn(SeasonYear) <= 26 ? "\r\nПрофиль занятий · " + focus + "." : ".");
         }

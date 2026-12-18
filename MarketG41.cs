@@ -41,8 +41,8 @@ namespace HockeyOffice
         {
             double injury=Math.Min(.115, Injuries.Where(x=>x.PlayerId==p.Id && x.Day>=Day-480)
                 .Sum(x=>Math.Max(0,Math.Min(Day,x.ReturnDay)-x.Day))*.0014);
-            double demand=Math.Min(.085,AgentOffers.Count(o=>o.PlayerId==p.Id)*.017);
-            return demand-injury;
+            // The offers are sealed. Price the player once, compare actual bids at closing.
+            return -injury;
         }
 
         // Valuation sees the same bands as scouting. Registration and settlement always use the ledger.
@@ -100,11 +100,13 @@ namespace HockeyOffice
         {
             return (int)Math.Ceiling(Assess419(lost.Team,lost,incoming).Required);
         }
+        internal double LeagueWage42(Player p,int club) =>
+            MarketWage(p)*(World73 && Lower7(club) ? (p.Overall>=81?.90:.68) : 1);
+
         internal int Demand41(Player p,int buyer,int years,int role,bool renewal)
         {
             var f=Observe41(p,buyer);
-            double fair=MarketWage(p);
-            if(World73 && Lower7(buyer))fair*=p.Overall>=81?.90:.68;
+            double fair=LeagueWage42(p,buyer);
             // Pay for years of control, not a scout’s confidential ceiling.
             double projection=Measurements.Bound((25-f.Age)/6.0,0,1)*Math.Min(.26,.035*(years-1)+.08*f.Practice);
             fair*=1+projection;
@@ -131,13 +133,12 @@ namespace HockeyOffice
         }
         internal int MinimumOffer41(Player p,int buyer,int years,int role)
         {
-            double fraction=Measurements.Bound(.82+(p.Overall-72)*.007+
-                .018*AgentOffers.Count(o=>o.PlayerId==p.Id && o.Club!=buyer),.80,.985);
+            double fraction=Measurements.Bound(.82+(p.Overall-72)*.007,.80,.985);
             int yearsLeft=Math.Max(1,p.ContractEnd41-FinanceYear41);
             double retained=p.Team<0 ? 0 : Enumerable.Range(0,yearsLeft).Sum(i=>(double)WageAt41(p,FinanceYear41+i));
             int protectedWage=p.Team<0 ? 1 : Math.Max(p.Wage,(int)Math.Ceiling(retained/years));
             return Math.Max(protectedWage,
-                (int)Math.Ceiling(Math.Max(MarketWage(p)*fraction,Demand41(p,buyer,years,role,false)*.87)));
+                (int)Math.Ceiling(Math.Max(LeagueWage42(p,buyer)*fraction,Demand41(p,buyer,years,role,false)*.87)));
         }
         internal string ScoutMoney41(Player p,int span)
         {

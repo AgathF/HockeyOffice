@@ -87,7 +87,8 @@ namespace HockeyOffice
                 Apply(s,a,Bid(s,a,r));
                 Apply(s,b,Start(s,b,"accept",View(s,b).Offers.Single(x=>x.Player==right).Id));
                 Apply(s,extra,Bid(s,extra,new Proposal73{Seller=U,Buyer=1,Take=rights,Rights=true,Fee=r.Fee+2}));
-                Apply(s,b,Start(s,b,"accept",View(s,b).Offers.First(x=>x.Player==right && x.Buyer==1).Id));
+                Apply(s,b,Start(s,b,"accept",View(s,b).Offers.First(x=>x.Player==right && x.Buyer==1).Id),false);
+                Check(c.LeagueBids24.Single(x=>x.Rights && x.Approved).Buyer==0,"seller chose lower fee, second acceptance blocked");
                 Check(d.Take.Team==U && returnDeal.Take.Team==0 && rights.Team==U,"no premature settlement");
             }
             using(var s=Session.Load(Path24("mixed")))
@@ -98,7 +99,7 @@ namespace HockeyOffice
                 Check(c.Day==1 && c.Room.Members.All(m=>!m.Ready) && c.LeagueBids24.Count==0,"single date, readiness reset");
                 Check(c.Players.Single(x=>x.Id==target).Team==0 && c.Players.Single(x=>x.Id==back).Team==U,"VHL to KHL and KHL to VHL");
                 var winner=c.Farm.Single(x=>x.Id==right);
-                Check(winner.Team==1 && !winner.Signed && winner.JuniorRights && c.Transactions41.Count(t=>t.Player==right)==1,"one winning bid, rights only");
+                Check(winner.Team==0 && !winner.Signed && winner.JuniorRights && c.Transactions41.Count(t=>t.Player==right)==1,"one winning bid, rights only");
             }
         }
         static void Two()

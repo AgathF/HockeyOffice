@@ -58,7 +58,7 @@ namespace HockeyOffice
         {
             int likely=CredibleRole42(p,Club);
             return RoleTerms42(p.Position,role)+"\r\nПриоритет — "+PlayerPriority(p)+". По составу — «"+Hockey.Roles[likely]+"»."+
-                (role>likely ? " Агент сомневается, что хватит времени." : "");
+                (role>likely ? " Выше в ротации уже есть игроки или действующие обещания. Более громкая роль сама по себе не убедит агента." : "");
         }
 
         internal string RoleCard42(Player p)

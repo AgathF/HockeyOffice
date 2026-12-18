@@ -62,7 +62,7 @@ namespace HockeyOffice
             if(p==null || p.Retired || p.Relief)return PlayerOptions231.None;
             var options=PlayerOptions231.None;
             bool main=!p.InSystem && c.Players.Contains(p);
-            bool window=Career.WindowG41(c.Date);
+            bool window=c.RegistrationWindow42(c.Club,c.Date);
             if(p.Team!=c.Club)
             {
                 if(!main)return options;
@@ -73,7 +73,7 @@ namespace HockeyOffice
                 if(p.Team>=0 && window && (c.Managed(p.Team) || c.Available42(p,p.Team)))
                     options|=PlayerOptions231.Swap;
                 int due=c.BidDeadline231(p,c.Club);
-                if(window && (p.Team<0?Career.WindowG41(Fixture.Start.AddDays(due)):c.Managed(p.Team) || !c.Cooling41(p)) &&
+                if(window && (p.Team<0?c.RegistrationWindow42(c.Club,Fixture.Start.AddDays(due)):c.Managed(p.Team) || !c.Cooling41(p)) &&
                     c.CanRegister(c.Club,p) && !c.Talks.Any(t=>t.PlayerId==p.Id && t.BlockedUntil>c.Day))
                     options|=PlayerOptions231.Offer;
                 if(c.AgentOffers.Any(o=>o.Club==c.Club && o.PlayerId==p.Id))options|=PlayerOptions231.Withdraw;

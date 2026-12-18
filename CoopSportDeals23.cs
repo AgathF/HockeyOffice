@@ -62,7 +62,7 @@ namespace HockeyOffice
         string BidName23(BidInfo b)
         {
             string item=b.Details24!=null?(b.Approved24?"К регистрации · ":"Рынок лиг · ")+NameOf(b.Player):b.Take==null ? NameOf(b.Player) : "Обмен "+b.Take.Length+" ⇄ "+b.Give.Length;
-            return (b.Sender23==State.Club?"↑ ":"↓ ")+(b.Counter?"Встречное · ":"")+item;
+            return (b.Sender23==State.Club?"↑ ":"↓ ")+(b.Counter && !b.Approved24?"Встречное · ":"")+item;
         }
         string BidText23(BidInfo b)
         {
@@ -86,13 +86,14 @@ namespace HockeyOffice
         void CounterOffer23()
         {
             if(!(Selected(bids) is BidInfo b))return;
+            if(b.Approved24){Info(b.Sender23==State.Club?"Чтобы изменить условия, сначала отзовите заявку.":"Оба клуба согласовали условия. Регистрация при смене дня.");return;}
             if(b.Sender23==State.Club)
             {
                 if(b.Take==null && Person23(b.Player)!=null)Negotiate23(Person23(b.Player),false);
                 else Info("Дождитесь ответа или отзовите заявку.");
                 return;
             }
-            if(b.Approved24){Info("Заявка уже согласована.");return;}
+
             if(b.Take!=null && b.Details24==null){PackageDialog23(b.Buyer,null,b);return;}
             var price=Number(0,10000,b.Fee);
             if(!Edit23("Встречная цена",Stack23(Row(ClubUi.Label(BidText23(b))),Row(ClubUi.Label("Клубу, млн ₽"),price)),

@@ -21,7 +21,8 @@ namespace HockeyOffice
             {
                 var a=Office62(t);
                 bool minor=Lower7(t);
-                var own=pool.Where(p=>p.Team==t).ToArray();
+                // A player unavailable for a transfer still occupies a roster slot.
+                var own=Players.Where(p=>p.Team==t && !p.Retired && !p.InSystem && !p.Relief && p.ReturnDay<=Day).ToArray();
                 var hurt=Players.Where(p=>p.Team==t && p.ReturnDay>Day+12).Select(p=>p.Position).ToArray();
                 if((Day/10+t)%4!=0 && hurt.Length==0)continue;
                 if(Transactions41.Count(d=>d.Buyer==t && d.Day>=August(SeasonYear) && d.Seller>=0 && d.Kind=="переход" && Cross73(t,d.Seller))>=2)continue;
@@ -52,7 +53,8 @@ namespace HockeyOffice
                 if(choice==null)continue;
                 var bid=Draft73(choice,t);
                 bid.Fee+=Math.Min(5,Math.Max(0,(int)best/3));
-                if(bid.Fee>Money(t)/Million*.23 || bid.Wage+Payroll(t)>AiLimit41(t))continue;
+                if(bid.Fee>Money(t)/Million*.23 || bid.Wage+Payroll(t)>AiLimit41(t) ||
+                    !Sustainable62(SnapshotFor62(t),choice,bid.Wage,bid.Years))continue;
                 offers.Add(Tuple.Create(best,bid));
             }
             var completed=new HashSet<int>();

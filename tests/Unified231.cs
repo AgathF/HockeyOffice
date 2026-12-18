@@ -15,7 +15,7 @@ namespace HockeyOffice
             // No socket. Migrate only the return credential inside a locally stored key.
             var roomId=Wire.NewId();
             var ticket=new IpTicket(roomId,1,new string('X',43),Wire.Token(),true);
-            foreach(string prefix in new[]{"HO21.1.4.5.4","HO21.1.5.6.4","HO21.1.6.7.4"})
+            foreach(string prefix in new[]{"HO21.1.4.5.4","HO21.1.5.6.4","HO21.1.6.7.4","HO21.1.6.8.5"})
             {
                 string old=ticket.Encode().Replace(IpTicket.Hello,prefix);
                 Check(IpTicket.Parse(old,true).Encode()==ticket.Encode(),"legacy return key");

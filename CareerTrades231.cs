@@ -62,7 +62,9 @@ namespace HockeyOffice
             {
                 var bid=SalePrice(game,who,o.Seller);
                 if(!bid.Available)return Answer.No(bid.Reason);
-                response.Preview=who.Name+" → "+Hockey.Clubs[o.Seller]+" · "+bid.Value+" млн ₽. Договор сохраняется.";
+                response.Preview=who.Name+" → "+Hockey.Clubs[o.Seller]+" · "+bid.Value+" млн ₽."+
+                    (game.Desk73(club,o.Seller)?" Клуб и игрок должны согласовать договор.":" Договор сохраняется.")+
+                    (game.Room==null?"":" Проверка и регистрация при смене дня.");
                 // Confirm the displayed fee without mutating the draft.
                 response.Sale23=bid.Value;
             }
@@ -95,6 +97,7 @@ namespace HockeyOffice
                 var submitted=reviewed?.Package??q;
                 if(submitted.Partner!=q.Partner || submitted.Fee!=q.Fee || submitted.Day!=q.Day ||
                     !submitted.Take.SequenceEqual(q.Take) || !submitted.Give.SequenceEqual(q.Give))return invalid;
+                if(game.Room!=null)return game.QueueExchange42(q,letter);
                 string result=game.Execute42(submitted,letter);
                 return q.Take.All(x=>x.Team==club) ? Answer.Yes(result) : Answer.No(result);
             }

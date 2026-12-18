@@ -156,6 +156,15 @@ namespace HockeyOffice
             double amount = Math.Max(0, -Rate(p, year, key));
             return (int)Math.Floor(amount + Sample(p.Id, year, key));
         }
+        // Independent improvements share a baseline. No extra productivity for the
+        // cross-products of coaches, facilities, mentoring and the training camp.
+        internal static double Teaching42(double rate,double group=0,double mentor=1,double camp=0,double facility=1)
+        {
+            double total=rate-1+group+(mentor-1)+camp+(facility-1);
+            // Preserve a single strong coach. Additional advantages have diminishing returns.
+            return total<=.4 ? Math.Max(.45,1+total) : 1.4+.4*(1-Math.Exp(-2.5*(total-.4)));
+        }
+
         internal static double Trainability(Player p, int year)
         {
             double age = p.AgeIn(year) - p.PeakAge;
@@ -240,7 +249,8 @@ namespace HockeyOffice
             if (!played)
             {
                 double target = p.ReturnDay>day ? 24 : load==3 ? 64 : load==2 ? 53 : load==1 ? 43 : 32;
-                double response = load==3 ? .075 : load==0 ? .038 : .05;
+                // The same healthy player should not retain more rhythm by skipping a light drill.
+                double response = load==3 ? .075 : p.ReturnDay>day ? .038 : .05;
                 if(load>0 && target>p.Rhythm) response*=1+.09*gym;
                 p.Rhythm = Clamp(p.Rhythm + (target-p.Rhythm)*response,0,100);
             }

@@ -72,6 +72,9 @@ namespace HockeyOffice
         string Consent73(Player p,int buyer,int wage,int years,int role,int ask)
         {
             if(!Cross73(p.Team,buyer) && wage==p.Wage && years==p.ContractEnd41-FinanceYear41)return null;
+            long guaranteed=(long)p.Wage*Math.Max(1,p.ContractEnd41-FinanceYear41);
+            if((long)wage*years<guaranteed && !WantsTrade42(p) && role<=Promised42(p))
+                return p.Name+" не готов терять гарантированный доход действующего договора. Увеличьте срок или оклад.";
             if(Lower7(buyer) && !Lower7(p.Team) && p.Overall>=81 && (role<2 || wage<p.Wage*1.50 ||
                 p.Overall>=85 && p.AgeIn(SeasonYear)<33 && !WantsTrade42(p)))
                 return p.Name+" отказывается уходить из КХЛ. Приоритет — уровень соревнований и место в основе.";
@@ -91,15 +94,26 @@ namespace HockeyOffice
             return .8*p.Overall+.2*skills+Math.Max(-3,Math.Min(3,form))-
                 (Lower7(p.Team)&&!Lower7(observer)?2.4:0);
         }
-        internal int Price73(Player p,int observer)
+        internal int Price73(Player p,int observer,Leg24 incoming=null)
         {
-            if(Rights73(p))return Math.Max(1,(p.Overall-62)/2);
+            if(Rights73(p))
+            {
+                var outlook=Observe41(p,observer);
+                double interest=Plan419(observer).Youth;
+                return Math.Max(1,(int)Math.Ceiling((p.Overall-62)*.55+
+                    outlook.ExpectedGain*(.7+interest)+Math.Max(0,p.Overall-73)*.75));
+            }
             double level=Ready73(p,observer);
-            int age=p.AgeIn(SeasonYear),left=Math.Max(1,p.ContractEnd41-FinanceYear41);
+            int age=p.AgeIn(SeasonYear),left=Math.Max(1,incoming?.Years??(p.ContractEnd41-FinanceYear41));
             double basePrice=Math.Max(1,(level-60)*.85+(left-1)*1.8+Math.Max(0,25-age)*.9-Math.Max(0,age-30)*1.4);
-            bool key=Players.Count(x=>x.Team==p.Team && !x.Retired && x.Overall>p.Overall)<4;
-            double willingness=ListedByAi62(p)||Listed42(p)?.64:key?1.65:1;
-            double surplus=Math.Max(-5,Math.Min(12,(level-68)*1.6-ExpectedCost419(p,observer,FinanceYear41)));
+            // The former club's reluctance to sell is not a benefit to the new employer.
+            bool key=incoming==null && Players.Count(x=>x.Team==p.Team && !x.Retired && !x.Relief && !x.InSystem && x.Overall>p.Overall)<4;
+            double willingness=incoming!=null ? 1 : ListedByAi62(p)||Listed42(p)?.64:key?1.65:1;
+            double control=left==1 ? .40+.60*Remaining419() : 1;
+            basePrice=basePrice*control+Observe41(p,observer).ExpectedGain*(.5+Plan419(observer).Youth)*control;
+            // A costly incoming contract is charged for its full term in LeaguePrice42.
+            double surplus=incoming==null ? Measurements.Bound((level-68)*1.6-ExpectedCost419(p,observer,FinanceYear41),-5,12) :
+                Measurements.Bound(LeagueWage42(p,observer)-incoming.Wage,0,12);
             return (int)Math.Ceiling(Math.Max(1,(basePrice+.55*surplus)*willingness*(Lower7(p.Team)?1:1.55)));
         }
 
@@ -109,10 +123,11 @@ namespace HockeyOffice
             bool rights=Rights73(p),cross=Cross73(seller,buyer);
             int years=rights?0:cross?2:Math.Max(1,p.ContractEnd41-FinanceYear41);
             int other=q==null?0:cross?2:Math.Max(1,q.ContractEnd41-FinanceYear41);
-            return new Proposal73{Buyer=buyer,Seller=seller,Take=p,Give=q,Rights=rights,
+            var offer=new Proposal73{Buyer=buyer,Seller=seller,Take=p,Give=q,Rights=rights,
                 Role=role,Years=years,Wage=rights?0:cross?Wage73(p,buyer,years,role):p.Wage,
-                ReturnYears=other,ReturnRole=back,ReturnWage=q==null?0:cross?Wage73(q,seller,other,back):q.Wage,
-                Fee=Math.Max(0,Price73(p,seller)-(q==null?0:Price73(q,seller)))};
+                ReturnYears=other,ReturnRole=back,ReturnWage=q==null?0:cross?Wage73(q,seller,other,back):q.Wage};
+            offer.Fee=LeaguePrice42(ValueBid42(offer));
+            return offer;
         }
         bool Thin73(int team,Player p,Player back)
         {
@@ -136,18 +151,16 @@ namespace HockeyOffice
             if(d.Rights!=Rights73(p) || q!=null && (d.Rights || Rights73(q)))
                 return a.Stop("Права приобретаются отдельным соглашением.");
             if(Money(t)<d.Fee*Million || Accounts[t].Unpaid73>0)return a.Stop("Нет средств или не погашена зарплатная задолженность.");
-            a.Fee=Math.Max(0,Price73(p,s)-(q==null?0:Price73(q,s)));
+            var package=ValueBid42(d);
+            a.Fee=LeaguePrice42(package);
             if(!d.Rights)
             {
                 if(Thin73(s,p,q) || q!=null && Thin73(t,q,p))return a.Stop("Отказ клуба · нужен игрок взамен на дефицитную позицию.");
-                if(Cross73(s,t) && Lower7(s) && q==null && Transactions41.Count(x=>x.Seller==s && x.Day>=August(SeasonYear) && x.Kind=="переход" && !Lower7(x.Buyer))>=3)
-                    return a.Stop("Клуб ВХЛ сохраняет глубину. Предложите игрока взамен.");
-                if(!Managed(s) && !ListedByAi62(p) && p.Overall>=80 && Players.Count(x=>x.Team==s && x.Overall>p.Overall)<2 &&
-                    (q==null || Ready73(q,s)<p.Overall-3) && Money(s)>0)
-                    return a.Stop("Клуб отказал · лидер остаётся до подбора равноценной замены.");
+                string sellerIssue=SellerIssue42(package);
+                if(sellerIssue!=null)return a.Stop(sellerIssue);
             }
             if(s==Club && !ai && !Managed(t) && (q!=null || d.Fee>BuyingPrice(p,t).Value))return a.Stop("Покупатель не подтверждает такую цену.");
-            if(d.Fee<a.Fee && !Managed(s))return a.Stop("Встречное предложение клуба · "+a.Fee+" млн ₽ компенсации с учётом обмена.");
+            if(d.Fee<a.Fee && !Managed(s))return a.Stop("Клуб просит "+a.Fee+" млн ₽ с учётом глубины состава, срока договора и ценности замены.");
             if(d.Rights)return a;
             bool terms(int w,int y,int r)=>w>=1 && w<=250 && y>=1 && y<=4 && r>=0 && r<=2;
             if(!terms(d.Wage,d.Years,d.Role) || q!=null && !terms(d.ReturnWage,d.ReturnYears,d.ReturnRole))return a.Stop("Проверьте срок, роль и оклад.");
