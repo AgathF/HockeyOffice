@@ -11,7 +11,7 @@ namespace HockeyOffice
         {
             var auto=Switch("Делегировать договоры",book.DelegateDeals);
             Row(Caption("Гарантии в месяц   "+Money(c.PartnerMonth6(t)),Teal,true),auto,
-                Btn("Сохранить режим",()=>Commit(delegate {book.DelegateDeals=auto.Checked;return "Управление договорами сохранено.";})));
+                Btn("Сохранить режим",()=>Commit(()=>Decision231.ClubLocal(c,"partners/auto",auto.Checked?1:0))));
             TextLine("Отдел выбирает свободные места с 25 августа и затем в начале месяца. Гарантия поступает в конце каждого месяца, включая месяц подписания. Прежние договоры сохраняют свои условия.",Muted);
             var active=book.Deals.Where(x=>x.Until>=c.SeasonYear).OrderBy(x=>x.Slot).ThenBy(x=>x.From).ToArray();
             if(a.Agreement>=0 && !active.Any(x=>x.Slot==0 && x.Covers(c.SeasonYear)))
@@ -45,7 +45,7 @@ namespace HockeyOffice
                     var d=offers[table.CurrentRow.Index];
                     if(MessageBox.Show(this,d.Name+" · "+d.Location+"\r\nС "+c.DateOf(d.Start)+" по июль "+(d.Until+1)+
                         ". Гарантия "+Money(d.Annual)+" в год. Загрузка не менее "+d.Target+"%. Заключить договор?",
-                        "Коммерческое соглашение",MessageBoxButtons.YesNo)==DialogResult.Yes) Commit(()=>c.Sign6(t,d));
+                        "Коммерческое соглашение",MessageBoxButtons.YesNo)==DialogResult.Yes) Commit(()=>Decision231.ClubLocal(c,"partners/"+ClubBoard23.SponsorKey231(d)));
                 },true);
                 var explain=Caption("",Ink,true);
                 Row(sign,explain);
@@ -66,7 +66,7 @@ namespace HockeyOffice
         void Purchase()
         {
             Title("Окупится ли переход до конца сезона?");
-            var pool=c.Players.Where(p=>!p.Retired && !p.InSystem && !p.JuniorRights && p.Team!=t && p.Team<Hockey.Clubs.Length)
+            var pool=c.Players.Where(p=>Career.ImpactCandidate232(p,t))
                 .Select(p=>new{Player=p,Fame=c.Fame6(p,t)}).OrderByDescending(x=>x.Fame).ThenBy(x=>x.Player.Name).ToArray();
             if(pool.Length==0) {TextLine("Нет доступных кандидатов для оценки.",Muted);return;}
             var search=new TextBox {Width=178,AccessibleName="Поиск хоккеиста",Margin=new Padding(3,5,8,2)};
@@ -86,7 +86,8 @@ namespace HockeyOffice
                 if(choice.SelectedIndex<0) {info.Text="Совпадений нет.";return;}
                 var candidate=filtered[choice.SelectedIndex];
                 var p=candidate.Player;
-                var cases=c.Evaluate6(t,p,(int)wage.Value,(int)fee.Value);
+                var cases=c.Impact232(actor,p,(int)wage.Value,(int)fee.Value);
+                if(cases==null){info.Text="Проверьте игрока и условия.";return;}
                 var first=cases[0];
                 info.Text=p.Name+"   •   известность "+candidate.Fame+"/100   •   всплеск +"+
                     Market6.Heat(candidate.Fame,0).ToString("N0")+"   •   суммы в млн ₽";

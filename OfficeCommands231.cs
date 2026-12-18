@@ -103,7 +103,7 @@ namespace HockeyOffice
         {
             if(letter.Subject=="Предложение обмена")
                 return Decide231(Mail231(letter,"exchange",accept:choice=="Принять обмен"));
-            return Decide231(Mail231(letter,"reply",Array.IndexOf(Projection.Replies23(game,letter),choice)));
+            return Decide231(Mail231(letter,"reply",Array.IndexOf(Projection.Replies23(letter),choice)));
         }
 
         Order Package231(int seller,Player[] take,Player[] give,int payment,ClubMessage mail=null)

@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace HockeyOffice
+{
+    // Saved with the host's career. A competing salary never belongs in the seller's page.
+    public sealed class StaffBid23
+    {
+        public string Id,Name,Previous;
+        public int Team,Day,Role,Salary,Fee,Seller,Until;
+        public int PreviousUntil=-1;
+        public bool Accepted;
+    }
+
+    public partial class Career
+    {
+        public List<StaffBid23> StaffBids23=new List<StaffBid23>();
+        public bool ShouldSerializeStaffBids23()=>Room!=null && StaffBids23.Count>0;
+        internal const int StaffMax232=500, FeeMax232=2000;
+        internal StaffContract Post23(int team,int role)=>StaffDeals.FirstOrDefault(x=>x.Club==team && x.Role==role);
+        internal int Exit23(StaffContract contract)=>Severance62(contract);
+        internal int Request23(StaffCandidate p,StaffContract deal)=>
+            Math.Max(1,deal==null && p.Origin!=null?RequestedStaffSalary(p):p.Price);
+        internal int Fee23(StaffCandidate p,StaffContract deal)=>
+            deal!=null?AskFee(p,deal):p.Origin==null?0:OutsideFee(p);
+        internal int Renewal232(StaffContract d)=>Math.Max(1,Math.Max(d.Salary,NamedStaff41(d.Name)?.Price??0));
+
+        internal ClubResult232 Contract232(ClubActor232 actor,StaffContract d,bool renew,bool apply)
+        {
+            return Decide232(actor,apply,t=>{
+                bool expiry=actor.Automatic && renew && d!=null && d.Until==Day;
+                if(d==null || d.Club!=t || Post23(t,d.Role)!=d || d.Until<=Day && !expiry)
+                    return Denied232("Договор уже не действует.");
+                if(renew && d.Until>Day+365)return Denied232("Продление доступно в последний год.");
+                int cost=renew?Renewal232(d):Severance62(d);
+                if(cost>0 && cost*Million41>Money(t))return Denied232("На счёте недостаточно денег.");
+                int end=renew?d.Until+365:Day;
+                string note=(renew?"Продление до "+DateOf(end):"Расторжение")+" · "+d.Name;
+                return Plan232(note+" · "+cost+" млн ₽.",()=>{
+                    if(renew){d.Until=end; d.Salary=cost;}
+                    else RemoveStaff232(d);
+                    if(cost>0)Post(t,new ClubEntry{Day=Day,StaffCost=cost*Million41,Description=note});
+                },-cost*Million41,end);
+            });
+        }
+
+        void RemoveStaff232(StaffContract d)
+        {
+            EndStaffContract(d);
+            SetStaffValue(d.Role,d.Club,d.Previous);
+            if(d.Role==0 && d.Club==Club)
+                foreach(var m in Inbox.Where(x=>IsRequest62(x) && x.CoachAtIssue==d.Name && string.IsNullOrEmpty(x.Resolution)))
+                    Resolve(m,"Главный тренер сменился.");
+            Changed62(d.Club,true);
+        }
+
+        internal bool CanApproach(StaffCandidate p,int team)
+        {
+            int num = MovePremium(p);
+            if (num == 0)
+            {
+                return true;
+            }
+            int num2 = BargainingSeed;
+            string name = p.Name;
+            foreach (char c in name)
+            {
+                num2 = num2 * 31 + c;
+            }
+            num2 = num2 * 31 + team * 101 + Day / 90;
+            int window = 90 * (Day / 90);
+            PeriodGame[] array = (from g in Games
+                where g.Stage > 0 && g.Period == 3 && g.Day < window && (g.Home == team || g.Visitors == team)
+                orderby g.Day descending
+                select g).Take(12).ToArray();
+            int num3 = ((array.Length >= 6) ? ((int)Math.Round(20.0 * (array.Average((PeriodGame g) => (g.Score[(g.Home != team) ? 1 : 0] <= g.Score[(g.Home == team) ? 1 : 0]) ? 0.0 : 1.0) - 0.5))) : 0);
+            return new Random(num2).Next(100) >= ((num == 80) ? 80 : 35) - num3;
+        }
+
+        internal string StaffAvailability232(int t,StaffCandidate p,StaffContract source)
+        {
+            if(p==null || p.Role<0 || p.Role>=StaffCandidate.Roles.Length || !PeopleMarket.Contains(p) ||
+               StaffDeals.FirstOrDefault(x=>x.Name==p.Name)!=source ||
+               source!=null && (source.Club==t || source.Until<=Day || source.Role!=p.Role))
+                return "Специалист недоступен. Обновите рынок.";
+            if(source==null && p.Origin!=null && !CanApproach(p,t))
+                return "Агент отклонил переезд. Новый контакт с "+DateOf(90*(Day/90+1))+".";
+            return null;
+        }
+
+        internal ClubResult232 Hire232(ClubActor232 actor,StaffCandidate p,StaffContract source,int salary,int fee,bool apply)
+        {
+            return Decide232(actor,apply,t=>Appointment232(actor,p,source,salary,fee,null));
+        }
+
+        // Submission, direct appointment and final settlement share the very same quote.
+        ClubPlan232 Appointment232(ClubActor232 actor,StaffCandidate p,StaffContract source,int salary,int fee,StaffBid23 bid)
+        {
+            int t=actor.Team;
+            string issue=StaffAvailability232(t,p,source);
+            if(issue!=null)return Denied232(issue);
+            var old=Post23(t,p.Role);
+            if(bid!=null)
+            {
+                if(!StaffBids23.Contains(bid) || bid.Team!=t || bid.Day!=Day || bid.Name!=p.Name ||
+                   bid.Role!=p.Role || bid.Seller!=(source?.Club??-1) || bid.Until!=(source?.Until??-1) ||
+                   bid.Previous!=old?.Name || bid.PreviousUntil>=0 && bid.PreviousUntil!=old?.Until)
+                    return Denied232("Условия заявки изменились.");
+            }
+            else if(StaffBids23.Any(x=>x.Team==t && x.Role==p.Role))
+                return Denied232("Отзовите прежнюю заявку на эту должность в разделе «Штаб».");
+
+            int ask=Request23(p,source),buyout=Fee23(p,source);
+            if(salary<ask)return Denied232("Встречный запрос · "+ask+" млн ₽ в год.");
+            if(salary>Math.Max(ask,StaffMax232) || fee<0 || fee>FeeMax232)
+                return Denied232("Проверьте размер оклада и компенсации.");
+            bool consent=source!=null && Managed(source.Club);
+            if(source==null && fee!=buyout || source!=null && !consent && fee<Math.Ceiling(.84*buyout))
+                return Denied232("Компенсация недостаточна. Ориентир клуба "+buyout+" млн ₽.");
+            bool pending=actor.Member!=null && bid==null;
+            if(consent && !pending && (bid==null || !bid.Accepted))
+                return Denied232("Нет согласия владельца на переход.");
+            int exit=Severance62(old),total=salary+fee+exit;
+            long cost=total*Million41;
+            if(Money(t)<cost)return Denied232("На договор, компенсации и замену нужно "+total+" млн ₽.");
+            if(pending)
+                return Plan232(p.Name+" · заявка до конца дня. При успехе будет списано "+total+" млн ₽.",()=>{
+                    StaffBids23.Add(new StaffBid23 { Id=Guid.NewGuid().ToString("N"),Team=t,Day=Day,Name=p.Name,Role=p.Role,
+                        Previous=old?.Name,PreviousUntil=old?.Until??-1,Salary=salary,Fee=fee,Seller=source?.Club??-1,Until=source?.Until??-1 });
+                    if(consent) MailTo(source.Club,"Кадровая служба","Запрос на переход специалиста",
+                        Hockey.Clubs[t]+" предлагает "+fee+" млн ₽ за "+p.Name+". До перехода дня откройте «Мой клуб» → «Штаб». Без согласия перехода не будет.",Day);
+                },until:Day+365,cost:cost,pending:true);
+
+            return Plan232(p.Name+" · до "+DateOf(Day+365)+" · оклад "+salary+" млн ₽, выкуп "+fee+
+                " млн ₽, замена "+exit+" млн ₽.",()=>{
+                if(source!=null)
+                {
+                    if(consent) AsManager(source.Club,()=>RemoveStaff232(source));
+                    else RemoveStaff232(source);
+                    if(fee>0)Post(source.Club,new ClubEntry{Day=Day,Other=fee*Million41,Description="Компенсация за "+p.Name});
+                    MailTo(source.Club,"Кадровая служба","Переход согласован",
+                        p.Name+" · "+Hockey.Clubs[t]+" · получено "+fee+" млн ₽.",Day);
+                }
+                if(fee>0)Post(t,new ClubEntry{Day=Day,StaffCost=fee*Million41,Description="Компенсация за "+p.Name});
+                if(old!=null)RemoveStaff232(old);
+                Post(t,new ClubEntry{Day=Day,StaffCost=(salary+exit)*Million41,
+                    Description="Штаб · "+p.Name+" · контракт "+salary+" млн ₽, компенсация "+exit+" млн ₽"});
+                if(p.Origin!=null && !ReleasedOutside.Contains(p.Name))ReleasedOutside.Add(p.Name);
+                StaffDeals.Add(new StaffContract{Name=p.Name,Club=t,Role=p.Role,Salary=salary,Until=Day+365,Previous=p.Role==5?60:70});
+                if(p.Role==0)
+                {
+                    HeadMoves++;
+                    Accounts[t].LastBoardReview=Day;
+                    Office62(t).Urgent=true;
+                }
+                else if(p.Role<5){StaffMoves++; SetStaffValue(p.Role,t,Grade(p));}
+                Trace62(t,"штаб · "+p.Name+" · контракт "+salary+" · компенсация "+exit);
+                Log("Клуб «"+Hockey.Clubs[t]+"» · "+StaffCandidate.Roles[p.Role]+" · "+p.Name+
+                    (old==null?".":" сменяет специалиста "+old.Name+"."));
+            },-cost,Day+365);
+        }
+
+        internal ClubResult232 AnswerBid232(ClubActor232 actor,StaffBid23 bid,bool? accept,bool apply)
+        {
+            return Decide232(actor,apply,t=>{
+                if(actor.Member==null || bid==null || !StaffBids23.Contains(bid) || bid.Day!=Day ||
+                   (accept.HasValue ? t!=bid.Seller : t!=bid.Team))
+                    return Denied232("Заявка недоступна.");
+                if(!accept.HasValue)return Plan232("Заявка отозвана · "+bid.Name,()=>StaffBids23.Remove(bid));
+                if(accept.Value)
+                {
+                    var source=Post23(t,bid.Role);
+                    if(source?.Name!=bid.Name || source.Until!=bid.Until || source.Until<=Day)
+                        return Denied232("Договор изменился.");
+                    return Plan232(bid.Name+" · переход разрешён.",()=>bid.Accepted=true);
+                }
+                return Plan232(bid.Name+" · отказ.",()=>{
+                    StaffBids23.Remove(bid);
+                    MailTo(bid.Team,"Кадровая служба","Переход отклонён",bid.Name+" остаётся в клубе.",Day);
+                });
+            });
+        }
+
+        internal void ResolveStaff23()
+        {
+            lock(Transactions41)
+            {
+                if(Room==null)return;
+                foreach(var group in StaffBids23.GroupBy(x=>x.Name).OrderBy(g=>g.Key,StringComparer.Ordinal))
+                {
+                    var p=PeopleMarket.FirstOrDefault(x=>x.Name==group.Key);
+                    bool taken=false;
+                    foreach(var b in group.Where(x=>Room.Members.Any(m=>m.Club==x.Team)).OrderByDescending(x=>x.Salary)
+                        .ThenByDescending(x=>p!=null && p.Role==0?p.StyleRating(SystemFor(x.Team)):0)
+                        .ThenBy(x=>Health.Risk(BargainingSeed+"/"+Day+"/"+x.Name+"/"+x.Team)).ThenBy(x=>x.Team))
+                    {
+                        bool ok=false;
+                        if(!taken)AsManager(b.Team,()=>{
+                            var actor=Owner232(Room.Members.First(x=>x.Club==b.Team));
+                            var source=StaffDeals.FirstOrDefault(x=>x.Name==b.Name);
+                            ok=Decide232(actor,true,t=>Appointment232(actor,p,source,b.Salary,b.Fee,b),settlement:true).Applied;
+                        });
+                        MailTo(b.Team,"Кадровая служба",ok?"Назначение в штабе":"Заявка не прошла",b.Name+
+                            (ok?" · оклад за год "+b.Salary+" млн ₽. Договор заключён до "+DateOf(Day+365)+".":
+                            taken?" · выбран другой клуб. Средства не списаны.":" · нет согласия, изменился состав штаба или не хватает средств. Списаний нет."),Day);
+                        taken|=ok;
+                    }
+                }
+                StaffBids23.Clear();
+            }
+        }
+    }
+}

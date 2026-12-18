@@ -32,22 +32,7 @@ namespace HockeyOffice
             int after=day-f.Start;
             return after>=150*f.PaidStages && after<=600 && after%150==0 ? f.Price/5 : 0;
         }
-        internal string StartWork(int team,int type)
-        {
-            if(!MaySpend23(team)) return "Нет полномочий на строительство.";
-            string issue=ProjectLimit(team,type);
-            if(issue!="") return issue;
-            var a=Accounts[team]; var f=a.Site63;
-            f.Price=ProjectPrice(team,type)*Million41;
-            f.Paid=Advance63(team,type); f.PaidStages=1;
-            f.Start=f.LastOrder=Day;
-            f.Closed=Closed63(team,type);
-            a.Work=type;
-            a.Completion=Day+ProjectDays(team,type);
-            Post(team,new ClubEntry { Day=Day,Description=Projects[type]+(f.Paid<f.Price?" · аванс":""),Investment=f.Paid });
-            SiteChanged63(team);
-            return "Оплачено "+(f.Paid/1e6).ToString("N2")+" млн ₽. Ввод "+DateOf(a.Completion)+".";
-        }
+        internal string StartWork(int team,int type) => Project232(Legacy232(team),type,true).Text;
 
         void SiteChanged63(int team)
         {
@@ -56,6 +41,11 @@ namespace HockeyOffice
         }
 
         internal void CompleteWorks(int team)
+        {
+            lock(Transactions41) SettleWork232(team);
+        }
+
+        void SettleWork232(int team)
         {
             var a=Accounts[team];
             if(a.Work<0) return;

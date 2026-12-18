@@ -62,7 +62,7 @@ namespace HockeyOffice
                         " · нагрузка "+exposure.ToString("N1")+" млн ₽ за 3 года";
                 }
             }
-            if(pick>=0) StartWork(t,pick);
+            if(pick>=0 && !Project232(Computer232(t),pick,true).Applied) return -1;
             Trace62(t,"Инфраструктура · "+reason);
             return pick;
         }

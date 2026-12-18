@@ -9,7 +9,8 @@ namespace HockeyOffice
     {
         internal Func<Player,Answer> Propose;
         internal Func<PackageQuote42,Answer> ProposePackage;
-        internal Func<Answer> Respond, Counter, Club;
+        internal Func<Answer> Respond, Counter;
+        internal Manager Member;
     }
 
     // Optional source documents of a local dialog. Never part of Order or Response.
@@ -57,7 +58,7 @@ namespace HockeyOffice
 
         internal static Answer Hosted(Career c,Manager actor,Order order,Participants231 participants,Response preview)
         {
-            if(c.Room==null || participants==null || !c.Room.Members.Contains(actor) || actor.Ready)return invalid;
+            if(c.Room==null || participants?.Member!=actor || actor==null || !c.Room.Members.Contains(actor) || actor.Ready)return invalid;
             return Run(c,actor.Club,order,participants,preview,null);
         }
 
@@ -114,7 +115,6 @@ namespace HockeyOffice
             return interleague.Take.Team==club ? Answer.Yes(result) : Answer.No(result);
         }
 
-        internal Answer Club()=>people.Club();
         internal Answer Respond()=>people.Respond();
         internal Answer Counter()=>people.Counter();
     }
@@ -169,7 +169,7 @@ namespace HockeyOffice
         {
             var parties=new Participants231 {
                 Propose=p=>Propose(m,o,p), ProposePackage=q=>ProposePackage231(m,o,q),
-                Respond=()=>Respond(m,o), Counter=()=>Counter23(m,o), Club=()=>ManageClub23(m,o)
+                Respond=()=>Respond(m,o), Counter=()=>Counter23(m,o), Member=m
             };
             Answer result=null;
             game.AsManager(m.Club,()=>result=Decision231.Hosted(game,m,o,parties,preview));

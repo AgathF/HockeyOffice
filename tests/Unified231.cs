@@ -12,6 +12,18 @@ namespace HockeyOffice
     {
         static void Parity231(string path)
         {
+            // No socket. Migrate only the return credential inside a locally stored key.
+            var roomId=Wire.NewId();
+            var ticket=new IpTicket(roomId,1,new string('X',43),Wire.Token(),true);
+            foreach(string prefix in new[]{"HO21.1.4.5.4","HO21.1.5.6.4"})
+            {
+                string old=ticket.Encode().Replace(IpTicket.Hello,prefix);
+                Check(IpTicket.Parse(old,true).Encode()==ticket.Encode(),"legacy return key");
+                bool blocked=false;
+                try { IpTicket.Parse(old.Replace("|R|","|I|")); }
+                catch(IpErrors ex){blocked=ex.Code=="version";}
+                Check(blocked,"old invitation rejected");
+            }
             Order replay=null;
             string id=null,other=null,contract=null;
             string soloPath=path+".xml";
@@ -89,7 +101,14 @@ namespace HockeyOffice
                 Check(!Decision231.Local(local,foreign).Ok,"spoofed club");
                 var forged=Order.Make(view,"leagueTrade").Confirmed();
                 Denied(DeskCommands231.Request(forged));
-                var json=Wire.Json().Serialize(room.Handle(b,new Query{Kind="card",Target=id}));
+                var ownCard=room.Handle(a,new Query{Kind="card",Target=id}).Card;
+                var localCard=Projection.PlayerCard231(local,twin);
+                var otherCard=room.Handle(b,new Query{Kind="card",Target=id});
+                Check(ownCard.Notes231.Styles.SequenceEqual(localCard.Notes231.Styles) &&
+                    ownCard.Notes231.Body==localCard.Notes231.Body && ownCard.Notes231.Body!=null &&
+                    ownCard.Notes231.Observation!=null && otherCard.Card.Notes231.Body==null &&
+                    otherCard.Card.Notes231.Season==null && otherCard.Card.Notes231.Observation==null,"profile visibility by manager");
+                var json=Wire.Json().Serialize(otherCard);
                 Check(!json.Contains("\"Ceiling\"") && !json.Contains("\"Credential\"") &&
                     !json.Contains("\"Instructions42\"") && !json.Contains("\"BargainingSeed\""),"no private state");
                 Saves.Write(local,soloPath);

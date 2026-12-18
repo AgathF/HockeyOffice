@@ -85,7 +85,7 @@ namespace HockeyOffice
 
         internal IEnumerable<Tuple<Fixture,int>> HomeDates6(int t)
         {
-            foreach(var f in Schedule(SeasonYear).Where(f=>f.Home==t &&
+            foreach(var f in Fixtures7(t,SeasonYear).Where(f=>f.Home==t &&
                 (f.Day>Day || (f.Day==Day && PendingFixtures)) && f.Day>Accounts[t].LastGate))
                 yield return Tuple.Create(f,1);
             foreach(var s in Series.Where(s=>s.Champion()<0 && s.Venue()==t && s.NextDay()>=Day && s.NextDay()>Accounts[t].LastGate))
@@ -96,7 +96,7 @@ namespace HockeyOffice
         {
             demand=demand??DemandFor(t,f.Away,f.Day);
             if(price==0) price=MatchPrice(t,f.Away,f.Day,stage,-1,demand);
-            if(terms!=null) demand.Reserved6=PassCount6(t,terms.Ticket,terms.Discount);
+            if(terms!=null) demand.Reserved6=terms.PassYear==SeasonYear?terms.PassCount:PassCount6(t,terms.Ticket,terms.Discount);
             return Gate(t,f.Away,f.Day,stage,false,terms,testPrice:price,demand:demand);
         }
         internal int WebDate6(int t) => Shop6(t).LastWeek<0 ? Day+1 : Math.Max(Day+1,Shop6(t).LastWeek+7);

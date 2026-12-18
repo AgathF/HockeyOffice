@@ -847,30 +847,8 @@ namespace HockeyOffice
 			return Market6.Reach(Interest6(team, day));
 		}
 
-		internal double Commercial(Player p, int team)
-		{
-			Arena arena = Arena.All[team];
-			if (Room == null) return QuickValue6(p, team);
-			return Star(p) * 34.0 * (double)arena.Seats * ((double)arena.Ticket * 0.023 * (1.4 - 0.7 * arena.Demand) + 14.0) / 1000000.0;
-		}
-
-		internal string Promote()
-		{
-			ClubAccount clubAccount = Accounts[Club];
-			if (clubAccount.Campaign > 0 || Money(Club) < 3000000)
-			{
-				return "Проверьте баланс и срок кампании.";
-			}
-			clubAccount.Campaign = 3;
-			Post(Club, new ClubEntry
-			{
-				Day = Day,
-				Costs = 3000000L,
-				Detail6 = new Receipt6 { Campaign = true },
-				Description = "Реклама • три домашних матча"
-			});
-			return "Запущена реклама ближайших трёх домашних матчей.";
-		}
+		internal double Commercial(Player p, int team) => QuickValue6(p,team);
+		internal string Promote() => Campaign232(Local232(),true).Text;
 
 		private void AfterGate(int i, ClubEntry e, bool won)
 		{
@@ -1081,17 +1059,7 @@ namespace HockeyOffice
 			return false;
 		}
 
-		internal string SignLease(int option)
-		{
-			if (!CanLease(Club) || option < 0 || option > 2)
-			{
-				return "Соглашение уже действует.";
-			}
-			Accounts[Club].Lease = option;
-			Accounts[Club].LeaseSeason = SeasonYear;
-			Changed62(Club);
-			return "Условия закреплены до конца сезона.";
-		}
+		internal string SignLease(int option) => Lease232(Local232(),option,true).Text;
 
 		internal long PartnerBase(int i, int kind)
 		{
@@ -1129,18 +1097,7 @@ namespace HockeyOffice
 			return PartnerAdd(i, Accounts[i].Agreement, crowd, won);
 		}
 
-		internal string ContractPartner(int i, int kind)
-		{
-			ClubAccount clubAccount = Accounts[i];
-			if (clubAccount.Agreement >= 0 || kind < 0 || kind > 2)
-			{
-				return "Контракт уже подписан.";
-			}
-			clubAccount.Guaranteed = PartnerBase(i, kind);
-			clubAccount.Agreement = kind;
-			clubAccount.ThroughSeason = SeasonYear + ((kind != 1) ? 1 : 2);
-			return "Генеральный партнёр до июля " + (clubAccount.ThroughSeason + 1) + " г.";
-		}
+		internal string ContractPartner(int i, int kind) => LegacyPartner232(Legacy232(i),kind,true).Text;
 
 		internal static long Fare(int i, double km, int option)
 		{
@@ -1195,7 +1152,7 @@ namespace HockeyOffice
 
 		internal long PassSales(int i, int discount)
 		{
-			return (long)PassDemand(i, discount) * HomeCount7(i) * Accounts[i].Ticket * (100 - discount) / 100;
+			return PassRevenue232(i,Accounts[i].Ticket,discount,PassDemand(i,discount));
 		}
 
 		internal void IssuePasses(int i)
@@ -1214,30 +1171,14 @@ namespace HockeyOffice
 			}
 		}
 
-		internal string Borrow()
-		{
-			ClubAccount clubAccount = Accounts[Club];
-			if (clubAccount.Debt > 0)
-			{
-				return "Сначала погасите действующий кредит.";
-			}
-			clubAccount.Debt = 120000000L;
-			clubAccount.DebtMonths = 24;
-			Changed62(Club);
-			Post(Club, new ClubEntry
-			{
-				Day = Day,
-				DebtFlow = clubAccount.Debt,
-				Description = "Кредит на 24 месяца"
-			});
-			return "Получено 120 млн ₽. В месяц 5 млн ₽ и 1% остатка.";
-		}
+		internal string Borrow() => Borrow232(Local232(),true).Text;
 
 		internal bool EventAllowed(int i)
 		{
 			ClubAccount clubAccount = Accounts[i];
 			ClubProfile clubProfile = ProfileFor(i);
-			if (Rights63(i) > 1 || clubAccount.Site63.Closed > 0 || clubAccount.Work == 0 || clubAccount.Work == 3 || clubAccount.EventMonth == DayMonth())
+			if (Rights63(i) > 1 || Building(i).Site63.Closed > 0 || Building(i).Work == 0 || Building(i).Work == 3 ||
+				Offices7.Any(t=>VenueOwner(t)==VenueOwner(i) && Accounts[t].EventMonth==DayMonth()))
 			{
 				return false;
 			}
@@ -1257,26 +1198,7 @@ namespace HockeyOffice
 			return Date.Year * 12 + Date.Month;
 		}
 
-		internal string HoldEvent()
-		{
-			if (!EventAllowed(Club))
-			{
-				return "В ближайшие даты арена недоступна.";
-			}
-			ClubAccount clubAccount = Accounts[Club];
-			clubAccount.EventMonth = DayMonth();
-			ClubAccount clubAccount2 = Building(Club);
-			long events = (long)((double)(Capacity(Club) * ((Rights63(Club) == 0) ? 390 : 265)) * clubAccount2.Condition / 100.0);
-			ClubEntry clubEntry = new ClubEntry();
-			clubEntry.Day = Day;
-			clubEntry.Events = events;
-			clubEntry.Costs = 800000 + Capacity(Club) * 52;
-			clubEntry.Description = "Концерт • доля организатора";
-			ClubEntry clubEntry2 = clubEntry;
-			Post(Club, clubEntry2);
-			clubAccount2.Condition = Math.Max(30.0, clubAccount2.Condition - 0.95);
-			return "Концерт проведён. Результат " + clubEntry2.Net.ToString("N0") + " ₽.";
-		}
+		internal string HoldEvent() => Concert232(Local232(),true).Text;
 
 		internal static int August(int year)
 		{
@@ -1479,7 +1401,7 @@ namespace HockeyOffice
 				}
 				clubAccount.LastDay = Day;
                 if((World73 || Room!=null) && clubAccount.Unpaid73>0)PayDue73(i,false);
-                if((World73 || Room!=null) && !Managed(i) && clubAccount.OverdraftDays>=30)Rescue73(i);
+                if((World73 || Room!=null) && !Managed(i) && clubAccount.OverdraftDays>=30)Support232(Computer232(i),true);
                 if (Date.Day == 1) PayDeferred42(i);
 				if (num == 0)
 				{
@@ -1503,19 +1425,12 @@ namespace HockeyOffice
 						ClubEntry[] array = clubAccount.Journal.Where((ClubEntry e) => e.Capacity > 0).Reverse().Take(15)
 							.ToArray();
 						double trade = ((array.Length > 0) ? array.Average((ClubEntry e) => 0.5 * (double)(e.Food + e.Drinks + e.Parking) + 0.1 * (double)e.Tickets) : ((double)Capacity(i) * Arena.All[i].Demand * (150.0 + 0.1 * (double)Arena.All[i].Ticket)));
-						clubAccount.Lease = (from k in Enumerable.Range(0, 3)
+						int option = (from k in Enumerable.Range(0, LeasePlans.Length)
 							orderby (double)MatchRent(i, k) + trade * (double)Share(i, k) / 100.0
 							select k).First();
-						clubAccount.LeaseSeason = SeasonYear;
+						Lease232(Computer232(i),option,true);
 					}
-					if (Money(i) < 135000000)
-					{
-						clubAccount.Transport = 1;
-					}
-					else
-					{
-						clubAccount.Transport = 0;
-					}
+					Travel232(Computer232(i),Money(i)<135000000?1:0,true);
 				}
 				if (num == 7)
 				{
@@ -1529,7 +1444,7 @@ namespace HockeyOffice
 				{
 					if (Money(i) < (long)(Reserve(i) * 2) * 1000000L)
 					{
-						clubAccount.Transport = 1;
+						Travel232(Computer232(i),1,true);
 					}
 
 				}
@@ -1695,7 +1610,7 @@ namespace HockeyOffice
 				orderby g.Count() descending
 				select g.Key).DefaultIfEmpty(i).First();
 			int num4 = August(SeasonYear + 1);
-			Fixture[] source = (from f in Schedule(SeasonYear)
+			Fixture[] source = (from f in Fixtures7(i,SeasonYear)
 				where f.Home == i || f.Away == i
 				select f).ToArray();
 			int d;
@@ -1731,7 +1646,7 @@ namespace HockeyOffice
 					array[4] -= (long)(num2 * 1.14) + AnnualStaff(i) / 12 + AnnualOperations(i) / 12;
 					num2 = 0.0;
 					array[5] -= FutureUpkeep63(i,d);
-					long num9 = Math.Min(5000000L, num);
+					long num9 = Math.Min(Principal7(i), num);
 					array[7] -= num9 + num / 100;
 					num -= num9;
 				}
@@ -1991,7 +1906,7 @@ namespace HockeyOffice
 		}
 
 		internal string ProjectLimit(int team, int type) => Limit63(team,type);
-		internal string Invest(int type) => StartWork(Club,type);
+		internal string Invest(int type) => Project232(Local232(),type,true).Text;
 
 		internal CoachCard HeadCard(int team)
 		{
@@ -2948,6 +2863,7 @@ namespace HockeyOffice
 
 		internal string ReplyComplaint(ClubMessage m, string choice)
 		{
+			if(choice=="Отстранить главного тренера")return Reply232(Local232(),m,choice,true).Text;
 			Player player = Players.Find((Player x) => x.Id == m.PlayerId && x.Team == Club);
 			if (player == null || HeadName(Club) != m.CoachAtIssue)
 			{
@@ -2958,20 +2874,6 @@ namespace HockeyOffice
 				DressingBond dressingBond = Bond(player.Id, CoachKey(m.CoachAtIssue), true);
 				switch (choice)
 				{
-				case "Отстранить главного тренера":
-				{
-					StaffContract staffContract = StaffDeals.FirstOrDefault((StaffContract d) => d.Club == Club && d.Role == 0 && d.Name == m.CoachAtIssue);
-					if (staffContract == null || !Inbox.Contains(m) || m.Subject != "Разговор о работе с тренером" || !string.IsNullOrEmpty(m.Resolution))
-					{
-						return "Нет действующего обращения к главному тренеру.";
-					}
-					choice = "По обращению " + player.Name + " отстранён " + staffContract.Name + ". Контракт расторгнут. Назначьте нового главного тренера на рынке штаба.";
-					Resolve(m, choice);
-					EndStaffContract(staffContract);
-					Log(choice);
-					Unlock(74);
-					return choice;
-				}
 				case "Согласовать пробу на три матча":
 					dressingBond.ReviewGames = 3;
 					dressingBond.GoodGames = 0;
@@ -3054,28 +2956,7 @@ namespace HockeyOffice
 			return 0;
 		}
 
-		internal bool CanApproach(StaffCandidate p)
-		{
-			int num = MovePremium(p);
-			if (num == 0)
-			{
-				return true;
-			}
-			int num2 = BargainingSeed;
-			string name = p.Name;
-			foreach (char c in name)
-			{
-				num2 = num2 * 31 + c;
-			}
-			num2 = num2 * 31 + Club * 101 + Day / 90;
-			int window = 90 * (Day / 90);
-			PeriodGame[] array = (from g in Games
-				where g.Stage > 0 && g.Period == 3 && g.Day < window && (g.Home == Club || g.Visitors == Club)
-				orderby g.Day descending
-				select g).Take(12).ToArray();
-			int num3 = ((array.Length >= 6) ? ((int)Math.Round(20.0 * (array.Average((PeriodGame g) => (g.Score[(g.Home != Club) ? 1 : 0] <= g.Score[(g.Home == Club) ? 1 : 0]) ? 0.0 : 1.0) - 0.5))) : 0);
-			return new Random(num2).Next(100) >= ((num == 80) ? 80 : 35) - num3;
-		}
+		internal bool CanApproach(StaffCandidate p) => CanApproach(p,Club);
 
 		internal int RequestedStaffSalary(StaffCandidate p)
 		{
@@ -3090,45 +2971,8 @@ namespace HockeyOffice
 
 		internal string HireOutside(StaffCandidate p, int salary)
 		{
-			if (p == null || p.Origin == null || !Candidates.Contains(p) || StaffDeals.Any((StaffContract d) => d.Name == p.Name))
-			{
-				return "Специалист недоступен.";
-			}
-			if (!CanApproach(p))
-			{
-				return ExternalTerms(p);
-			}
-			if (salary < RequestedStaffSalary(p))
-			{
-				return "Встречный запрос — " + RequestedStaffSalary(p) + " млн ₽ в год.";
-			}
-			int num = OutsideFee(p);
-			if ((long)salary + (long)num > Cash[Club])
-			{
-				return "Клубу не хватает средств на оклад и компенсацию.";
-			}
-			StaffContract staffContract = StaffDeals.FirstOrDefault((StaffContract d) => d.Club == Club && d.Role == 0);
-			if (staffContract != null)
-			{
-				EndStaffContract(staffContract);
-			}
-			Cash[Club] -= salary + num;
-			StaffDeals.Add(new StaffContract
-			{
-				Name = p.Name,
-				Role = 0,
-				Club = Club,
-				Previous = 70,
-				Salary = salary,
-				Until = Day + 365
-			});
-			if (!ReleasedOutside.Contains(p.Name))
-			{
-				ReleasedOutside.Add(p.Name);
-			}
-			string text = p.Name + " возглавил " + Hockey.Clubs[Club] + ". Оклад " + salary + " млн ₽, компенсация " + num + " млн ₽.";
-			Log(text);
-			return text;
+			if(p==null || p.Origin==null)return "Специалист недоступен.";
+			return Hire232(Local232(),p,null,salary,Fee23(p,null),true).Text;
 		}
 
 		internal void FillGaps()
@@ -4881,7 +4725,7 @@ namespace HockeyOffice
 		public string ReportTerms(Player p)
 		{
 			Report report = (from r in Reports
-				where r.PlayerId == p.Id && (r.FinalTerms != null || r.PreliminaryTerms != null)
+				where r.PlayerId == p.Id && (r.Scan31==null || r.Scan31.Club==Club) && (r.FinalTerms != null || r.PreliminaryTerms != null)
 				orderby (r.FinalTerms == null) ? (r.Span * 2) : r.Span, r.ReadyDay descending
 				select r).FirstOrDefault();
 			if (report == null)
@@ -5264,7 +5108,7 @@ namespace HockeyOffice
 			{
 				return "";
 			}
-			if (IsRequest62(m)) return Reply62(m,choice);
+			if (IsRequest62(m)) return Reply232(Local232(),m,choice,true).Text;
 			if (m.Subject == "Взаимопонимание в звене" && choice == "Совместная тренировка" && Players.Any((Player p) => p.Id == m.PlayerId && p.Team == Club) && Players.Any((Player p) => p.Id == m.OfferedId && p.Team == Club))
 			{
 				NoteBond(Bond(m.PlayerId, m.OfferedId, true), 3, "Партнёры вместе отработали розыгрыш");
@@ -6612,16 +6456,7 @@ namespace HockeyOffice
 					select p).FirstOrDefault();
 				if (staffCandidate != null)
 				{
-					Cash[team] -= staffCandidate.Price;
-					StaffDeals.Add(new StaffContract
-					{
-						Name = staffCandidate.Name,
-						Role = 5,
-						Club = team,
-						Previous = 60,
-						Until = Day + 365,
-						Salary = staffCandidate.Price
-					});
+					Hire232(Computer232(team),staffCandidate,null,Request23(staffCandidate,null),Fee23(staffCandidate,null),true);
 				}
 			}
 		}
@@ -7420,30 +7255,7 @@ namespace HockeyOffice
 					select p).FirstOrDefault();
 				if (staffCandidate != null)
 				{
-					int weakness = staffCandidate.Role;
-					StaffContract staffContract = StaffDeals.FirstOrDefault((StaffContract d) => d.Club == t && d.Role == weakness);
-					if (staffContract != null)
-					{
-						EndStaffContract(staffContract);
-					}
-					Post(t, new ClubEntry
-					{
-						Day = Day,
-						StaffCost = (long)staffCandidate.Price * 1000000L,
-						Description = "Усиление штаба · " + staffCandidate.Name
-					});
-					StaffDeals.Add(new StaffContract
-					{
-						Name = staffCandidate.Name,
-						Club = t,
-						Role = weakness,
-						Previous = 70,
-						Salary = staffCandidate.Price,
-						Until = Day + 365
-					});
-					SetStaffValue(weakness, t, Grade(staffCandidate));
-					StaffMoves++;
-					Log(Hockey.Clubs[t] + " · " + StaffCandidate.Roles[weakness] + " · " + staffCandidate.Name);
+					Hire232(Computer232(t),staffCandidate,null,Request23(staffCandidate,null),Fee23(staffCandidate,null),true);
 				}
 			}
 		}
@@ -7554,38 +7366,8 @@ namespace HockeyOffice
 
 		internal string SignStaff(StaffCandidate candidate)
 		{
-			if (candidate == null || !PeopleMarket.Contains(candidate) || StaffDeals.Any((StaffContract d) => d.Name == candidate.Name))
-			{
-				return "Этот специалист недоступен.";
-			}
-			if (candidate.Origin != null)
-			{
-				return HireOutside(candidate, RequestedStaffSalary(candidate));
-			}
-			if (Cash[Club] < candidate.Price)
-			{
-				return "Клубу не хватает средств на контракт.";
-			}
-			StaffContract staffContract = StaffDeals.FirstOrDefault((StaffContract d) => d.Role == candidate.Role && d.Club == Club);
-			int previous = 70;
-			if (staffContract != null)
-			{
-				EndStaffContract(staffContract);
-			}
-			Cash[Club] -= candidate.Price;
-			StaffDeals.Add(new StaffContract
-			{
-				Name = candidate.Name,
-				Role = candidate.Role,
-				Club = Club,
-				Until = Day + 365,
-				Previous = previous,
-				Salary = candidate.Price
-			});
-			SetStaffValue(candidate.Role, Club, Grade(candidate));
-			string text = candidate.Name + " возглавляет направление «" + StaffCandidate.Roles[candidate.Role] + "» до " + DateOf(Day + 365) + ".";
-			Log(text);
-			return text;
+			if(candidate==null)return "Специалист недоступен.";
+			return Hire232(Local232(),candidate,null,Request23(candidate,null),Fee23(candidate,null),true).Text;
 		}
 
 		private void ExpireStaff()
@@ -7594,11 +7376,6 @@ namespace HockeyOffice
 			StaffContract[] array = StaffDeals.Where((StaffContract x) => x.Until <= Day).ToArray();
 			foreach (StaffContract staffContract in array)
 			{
-				if (!Managed(staffContract.Club) && staffContract.Role >= 1 && staffContract.Role <= 4)
-				{
-					staffContract.Until = August(SeasonYear + 1);
-					continue;
-				}
 				SetStaffValue(staffContract.Role, staffContract.Club, staffContract.Previous);
 				if(Managed(staffContract.Club)) AsManager(staffContract.Club,()=> {
 					EndStaffContract(staffContract);
@@ -7645,46 +7422,9 @@ namespace HockeyOffice
 
 		internal string TransferStaff(StaffCandidate p, int seller, int fee, int salary)
 		{
-			StaffContract staffContract = StaffDeals.FirstOrDefault((StaffContract d) => d.Club == seller && d.Name == p.Name && d.Until > Day);
-			if (staffContract == null || seller == Club || fee < 0 || salary < 1)
-			{
-				return "Специалист недоступен для этого перехода.";
-			}
-			int num = AskFee(p, staffContract);
-			if (fee < (int)Math.Ceiling((double)num * 0.84))
-			{
-				return Hockey.Clubs[seller] + " отклоняет предложение. Встречная цена " + Math.Max((int)Math.Ceiling((double)num * 0.84), num - (int)Math.Ceiling((double)fee * 0.1)) + " млн ₽.";
-			}
-			if (salary < p.Price)
-			{
-				return p.Name + " согласует переход за " + p.Price + " млн ₽ в год.";
-			}
-			if ((long)fee + (long)salary > Cash[Club])
-			{
-				return "Клубу не хватает средств на компенсацию и контракт.";
-			}
-			EndStaffContract(staffContract);
-			SetStaffValue(p.Role, seller, 70);
-			StaffContract staffContract2 = StaffDeals.FirstOrDefault((StaffContract d) => d.Club == Club && d.Role == p.Role);
-			if (staffContract2 != null)
-			{
-				EndStaffContract(staffContract2);
-			}
-			Cash[Club] -= fee + salary;
-			Cash[seller] += fee;
-			StaffDeals.Add(new StaffContract
-			{
-				Name = p.Name,
-				Role = p.Role,
-				Club = Club,
-				Previous = 70,
-				Until = Day + 365,
-				Salary = salary
-			});
-			SetStaffValue(p.Role, Club, Grade(p));
-			string text = p.Name + " переходит из клуба «" + Hockey.Clubs[seller] + "» в «" + Hockey.Clubs[Club] + "». Компенсация " + fee + " млн ₽, оклад " + salary + " млн ₽ за год.";
-			Log(text);
-			return text;
+			var source=StaffDeals.FirstOrDefault(d=>d.Club==seller && d.Name==p?.Name);
+			if(source==null)return "Специалист недоступен для этого перехода.";
+			return Hire232(Local232(),p,source,salary,fee,true).Text;
 		}
 
 		internal VhlLine[] VhlTable(int year)

@@ -55,6 +55,7 @@ namespace HockeyOffice
             var next=prior?.Private??new ManagerDesk{Style=ClubStyle(t)};
             next.Badges=Badges;
             next.Apply(this,t);
+            if(prior==null)TakeOffice232(t);
             Stored7.Remove(prior);
             DraftYear=prior?.PickYear??0;DraftPick=prior?.Pick;Watchlist=prior?.Watch??new List<string>();
             StarterScoutGranted=Scouts.Count!=0;GrantStarterScout();

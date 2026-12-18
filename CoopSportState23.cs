@@ -125,16 +125,13 @@ namespace HockeyOffice
                 List(l.Package42?.Take)+List(l.Package42?.Give)+l.Package42?.Fee);
         }
 
-        internal static string[] Replies23(Career c,ClubMessage l)
+        internal static string[] Replies23(ClubMessage l)
         {
             if(!String.IsNullOrEmpty(l.Resolution) || l.Subject=="Предложение обмена")return Array.Empty<string>();
-            if(c.IsRequest62(l))return Career.Answers62.ToArray();
+            var available=Career.Replies232(l);
+            if(available.Length>0)return available;
             switch(l.Subject)
             {
-                    case "Обещанная роль": return new[]{"Обсудить с тренером","Поддержать выбор тренера"};
-                    case "Взаимопонимание в звене": return new[]{"Совместная тренировка"};
-                    case "Разговор о работе с тренером":
-                        return new[]{"Согласовать пробу на три матча","Поддержать решение штаба","Отстранить главного тренера"};
                 case "После подписания": return new[]{"Подтверждаю роль"};
                 case "Запрос на усиление": return new[]{"Принято в работу"};
                 default: return new[]{"Принято к сведению"};

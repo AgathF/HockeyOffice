@@ -5,6 +5,10 @@ namespace HockeyOffice
 {
     internal sealed partial class ClubBoard23
     {
+        internal static string ItemKey231(Item6 x)=>"item-"+Id(x.Kind+"/"+x.PlayerId);
+        internal static string SponsorKey231(Sponsor6 d)=>
+            "deal-"+Id(d.Slot+"|"+d.Name+"|"+d.Start+"|"+d.Until+"|"+d.Target+"|"+d.Annual);
+
         void Budget()
         {
             long cash=c.Money(t);
@@ -22,21 +26,21 @@ namespace HockeyOffice
             Row("График доступен в разделе «Арена».","Строительство",Rub(c.Outstanding63(t)),"Осталось выплатить");
             var loan=Row("120 млн ₽ на 24 месяца. В месяц 5 млн ₽ основного долга и 1% остатка. Овердрафт 1,8% в месяц.",
                 "Кредит",Rub(a.Debt),a.Debt>0?a.DebtMonths+" мес. до погашения":"Можно оформить");
-            if(a.Debt==0)Offer(loan,"loan","Взять 120 млн ₽",v=>Ok(c.Borrow()));
+            if(c.Borrow232(actor,false).Ok)Offer(loan,"loan","Взять 120 млн ₽",(v,apply)=>c.Borrow232(actor,apply));
             var due=Row(c.PayInfo73(t)+"\r\nПосле пополнения счёта долг гасится автоматически при обработке дня.",
                 "Просрочка зарплаты",Rub(a.Unpaid73),"Дней в минусе "+a.OverdraftDays);
-            if(a.Unpaid73>0 && cash>0)Offer(due,"due","Погасить из кассы",v=>{c.PayDue73(t,false);return Ok(c.PayInfo73(t));});
-            bool available=a.RescueYear73!=c.SeasonYear && (cash<0 || a.Unpaid73>0);
+            if(c.Arrears232(actor,false).Ok)Offer(due,"due","Погасить из кассы",(v,apply)=>c.Arrears232(actor,apply));
+            bool available=c.Support232(actor,false).Ok;
             var help=Row("При дефиците или задержке выплат. Помощь поступает в кассу, затем погашается долг игрокам.",
                 "Помощь учредителя","до 60 млн",available?"Доступна":a.RescueYear73==c.SeasonYear?"Получена в этом сезоне":"Нет оснований");
-            if(available)Offer(help,"rescue","Запросить помощь",v=>Ok(c.Rescue73(t)));
+            if(available)Offer(help,"rescue","Запросить помощь",(v,apply)=>c.Support232(actor,apply));
             var ride=Row("Экономичный маршрут дешевле, но игроки сильнее устают. Прямой рейс улучшает восстановление.",
                 "Поездки и отели","",Career.TransportOptions[a.Transport]);
-            Offer(ride,"ride","Сохранить маршрут",v=>{a.Transport=v[0];return Ok(Career.TransportOptions[a.Transport]);},
+            Offer(ride,"ride","Сохранить маршрут",(v,apply)=>c.Travel232(actor,v[0],apply),
                 Choice("Режим поездок",a.Transport,Career.TransportOptions));
             var camp=Row(string.Join("\r\n",Career.Camps.Select((x,i)=>x+" · "+Rub(c.CampCost(t,i)))),
                 "Сборы 8–21 августа",Rub(c.CampCost(t,a.CampMode)),Career.Camps[a.CampMode]);
-            if(a.CampYear!=c.SeasonYear)Offer(camp,"camp","Выбрать сборы",v=>{a.CampMode=v[0];return Ok(Career.Camps[a.CampMode]);},
+            if(c.Camp232(actor,a.CampMode,false).Ok)Offer(camp,"camp","Выбрать сборы",(v,apply)=>c.Camp232(actor,v[0],apply),
                 Choice("Программа",a.CampMode,Career.Camps));
         }
 
@@ -46,8 +50,9 @@ namespace HockeyOffice
             Title("Под потолком "+Mil(limit.Cap)+" / "+c.Cap73(t)+"   ·   зачтено в пол "+Mil(c.FinalFloor41(t))+" / "+c.Floor7(t)+" млн ₽",
                 "Игрок|Амплуа|Договор до|Оклад, млн ₽|Состав");
             Row(c.BudgetText41(t),"Лимиты и обязательства","","",Mil(c.AnnualWages(t)),"За год");
-            foreach(var p in c.Payroll23().OrderByDescending(x=>x.Wage).ThenBy(x=>x.Name))
-                Row(c.DealText41(p),p.Name,p.Position,c.ContractText41(p),p.Wage,p.InSystem?"Резерв":"Основной");
+            foreach(var p in c.Payroll232(actor))
+                Row(Join(p.Details,"За счёт клуба "+Rub(p.ClubShare)+" · в потолке до общей льготы "+Rub(p.Cap)),
+                    p.Name,p.Position,p.Until,Mil(p.Guarantee),p.Reserve?"Резерв":"Основной");
         }
 
         void Flow()
@@ -72,10 +77,11 @@ namespace HockeyOffice
         {
             Title("30 дней и три сезона   ·   млн ₽   ·   прогноз без новых сделок, займов и неназначенных матчей",
                 "Статья|Базовый|Спрос −20%|Спрос +15%");
-            var normal=c.Outlook(1); var low=c.Outlook(.8); var high=c.Outlook(1.15);
-            string[] lines={"Сейчас на счёте","Поддержка и партнёры","Абонементы","Домашние матчи","Зарплаты, сервис","Содержание арены","Поездки, отели и сборы","Обслуживание кредита","Остаток через 30 дней"};
+            var forecast=c.Forecast232(actor);
+            var lines=Career.ForecastLabels232;
+            string budget=c.BudgetText41(t);
             for(int i=0;i<lines.Length;i++)
-                Row(c.BudgetText41(t),lines[i],Mil(normal[i]),Mil(low[i]),Mil(high[i]));
+                Row(budget,lines[i],Mil(forecast[0][i]),Mil(forecast[1][i]),Mil(forecast[2][i]));
             foreach(var h in c.SnapshotFor62(t,c.Standings()).Horizon)
                 Row(Join("Оценка на сезон, млн ₽. Доходы "+h.Income.ToString("N1")+" · расходы на работу клуба "+h.Operations.ToString("N1"),
                     "Штаб "+h.Staff.ToString("N1")+" · долги "+h.DebtService.ToString("N1")+" · истекает договоров "+h.Expiring,
@@ -119,16 +125,14 @@ namespace HockeyOffice
             var prices=Row(Join("Прежние продажи сохраняют цену. Скидка на абонемент фиксируется после продажи.",
                 c.AdvisorNote(next?.Item1,next?.Item2??1,out suggestion)),
                 "Цены и режим",a.Ticket+" ₽",Career.PricePlans[a.PricePlan],"","");
-            Offer(prices,"rates","Сохранить цены",v=>{
-                a.Ticket=v[0];a.Food=v[1];a.Drink=v[2];a.ParkingFee=v[3];a.PricePlan=v[4];
-                if(open)a.Discount=v[5];
-                return Ok("Билет "+a.Ticket+" ₽ · "+Career.PricePlans[a.PricePlan]+" · питание "+a.Food+" / "+a.Drink+" ₽.");
-            },Num("Билет, ₽",a.Ticket,200,10000),Num("Еда, ₽",a.Food,100,1500),Num("Напиток, ₽",a.Drink,50,1000),
-                Num("Парковка, ₽",a.ParkingFee,50,3000),Choice("Режим",a.PricePlan,Career.PricePlans),
-                Num("Скидка, %",a.Discount,open?0:a.Discount,open?35:a.Discount));
-            Row("Продажа 25 августа. Абонементы учитываются отдельно от разовых билетов.","Абонементы",a.Discount+"%",
-                open?c.PassDemand(t,a.Discount).ToString():"—",open?"—":a.PassCount.ToString(),
-                Rub(open?c.PassSales(t,a.Discount):a.Journal.Where(e=>e.Day>=Career.August(c.SeasonYear)).Sum(e=>e.Passes)));
+            Offer(prices,"rates","Сохранить цены",(v,apply)=>
+                c.Prices232(actor,new Rates232(v[0],v[1],v[2],v[3],v[4],v[5]),apply),
+                Num("Билет, ₽",a.Ticket,Rates232.TicketMin,Rates232.TicketMax),Num("Еда, ₽",a.Food,Rates232.FoodMin,Rates232.FoodMax),
+                Num("Напиток, ₽",a.Drink,Rates232.DrinkMin,Rates232.DrinkMax),Num("Парковка, ₽",a.ParkingFee,Rates232.ParkingMin,Rates232.ParkingMax),
+                Choice("Режим",a.PricePlan,Career.PricePlans),Num("Скидка, %",a.Discount,open?0:a.Discount,open?Rates232.DiscountMax:a.Discount));
+            var passes=c.GateForecast232(actor,Rates232.From(a),false);
+            if(passes!=null)Row("Продажа 25 августа. Абонементы учитываются отдельно от разовых билетов.","Абонементы",a.Discount+"%",
+                open?passes.Passes.ToString():"—",open?"—":passes.Passes.ToString(),Rub(passes.Sales));
             var what=Row("Проверка выбранных цен до сохранения. Фактическая цена при динамическом спросе может измениться.",
                 "Пробный расчёт",a.Ticket+" ₽");
             what.Key="quote/gate";what.Submit="Рассчитать";
@@ -145,7 +149,7 @@ namespace HockeyOffice
             }
             var auto=Row("Отдел сможет пересматривать цены билетов, питания и товаров. Ручные позиции защищены.",
                 "Делегировать цены",Yes(book.DelegatePrices),"","","");
-            Offer(auto,"auto","Сохранить режим",v=>{book.DelegatePrices=v[0]==1;return Ok("Делегирование цен · "+Yes(book.DelegatePrices));},
+            Offer(auto,"auto","Сохранить режим",(v,apply)=>c.Delegate232(actor,Delegation232.Prices,v[0]==1,apply),
                 Flag("Цены ведёт отдел",book.DelegatePrices));
             foreach(var pair in c.HomeDates6(t).Take(6))
             {
@@ -160,38 +164,24 @@ namespace HockeyOffice
         {
             var shop=c.Shop6(t);
             int day=c.WebDate6(t);
-            var web=c.Basket6(t,day,c.AudienceWeb6(t,day),true,true).ToDictionary(x=>x.Item);
-            var next=c.HomeDates6(t).FirstOrDefault();
-            var gate=next==null?null:c.Preview6(t,next.Item1,next.Item2).Detail6.Lines.ToDictionary(x=>x.Item);
             Title("Склад "+Rub(c.StockValue6(t))+"   ·   спрос на арене и онлайн в штуках   ·   онлайн "+Date(day),
                 "Ассортимент|Цена, ₽|Себест.|Остаток|Арена|Онлайн|Дефицит");
             var auto=Row("Еженедельное пополнение в пределах бюджета. Ручные и уценённые товары отдел не заказывает.",
                 "Автозаказ",Yes(shop.AutoStock));
-            Offer(auto,"auto","Сохранить режим",v=>{shop.AutoStock=v[0]==1;return Ok("Автозаказ · "+Yes(shop.AutoStock));},Flag("Автозаказ",shop.AutoStock));
-            foreach(var x in shop.Items.Where(z=>z.Active || z.Stock>0 || z.Months.Any(m=>m.Key>=c.SeasonYear*100+8))
-                .OrderBy(z=>z.Kind==1?10:z.Kind).ThenByDescending(z=>z.Fame))
+            Offer(auto,"auto","Сохранить режим",(v,apply)=>c.Delegate232(actor,Delegation232.Stock,v[0]==1,apply),Flag("Автозаказ",shop.AutoStock));
+            foreach(var product in c.Products232(actor))
             {
-                var period=x.Months.Where(m=>m.Key>=c.SeasonYear*100+8).ToList();
-                int home=period.Sum(m=>m.Arena),online=period.Sum(m=>m.Online);
+                var x=product.Item;
                 var r=Row(Join(Market6.Names[x.Kind]+" · скидка "+x.Markdown+"% · вручную "+Yes(x.Manual)+
                     (x.Kind==1?" · известность "+x.Fame:""),
-                    "Продано на арене "+home+" · маржа "+Rub(period.Sum(m=>m.SalesGate)-(long)home*x.Unit)+
-                    " · онлайн "+online+" · маржа "+Rub(period.Sum(m=>m.SalesWeb)-(long)online*(x.Unit+85)),
+                    "Продано на арене "+product.Arena+" · маржа "+Rub(product.GateMargin)+
+                    " · онлайн "+product.Online+" · маржа "+Rub(product.WebMargin),
                     x.Active?"Ноль штук меняет только условия. Оплата заказа сразу из кассы.":"Игрок ушёл. Доступна распродажа остатков."),
                     x.Label+(x.Active?"":" · ушёл"),x.Retail,x.Unit,x.Stock,
-                    gate!=null && gate.ContainsKey(x)?gate[x].Demand:0,web.ContainsKey(x)?web[x].Demand:0,period.Sum(m=>m.LostGate+m.LostWeb));
-                Offer(r,"item-"+Id(x.Kind+"/"+x.PlayerId),"Применить",v=>{
-                    int count=v[2];
-                    if(count>0 && (!x.Active || x.Stock+count>50000 || (long)count*x.Unit>c.Money(t) ||
-                       (x.Kind==1 && !c.Players.Any(p=>p.Id==x.PlayerId && p.Team==t && !p.InSystem && !p.Retired))))
-                        return No("Заказ отменён. Проверьте остаток, деньги и состав.");
-                    int before=x.Stock;
-                    string result=count==0?"Условия продажи сохранены.":c.Order6(t,x,count);
-                    if(x.Stock!=before+count)return No(result);
-                    x.Price=v[0];x.Markdown=v[1];x.Manual=v[3]==1;
-                    if(x.Kind==0)a.Shirt=x.Price;
-                    return Ok(x.Label+" · "+result);
-                },Num("Цена, ₽",x.Price,x.Kind==0?1000:100,x.Kind==0?15000:30000),Num("Уценка, %",x.Markdown,0,80),
+                    product.ArenaDemand,product.WebDemand,product.Lost);
+                Offer(r,ItemKey231(x),"Применить",
+                    (v,apply)=>c.Merchandise232(actor,x,v[0],v[1],v[2],v[3]==1,apply),
+                    Num("Цена, ₽",x.Price,Career.MinRetail232(x.Kind),Career.MaxRetail232(x.Kind)),Num("Уценка, %",x.Markdown,0,80),
                     Num("Заказ, шт.",0,0,x.Active?10000:0),Flag("Только вручную",x.Manual));
             }
         }
@@ -203,9 +193,9 @@ namespace HockeyOffice
                 "Место|Партнёр|До июля|В год, ₽|Цель|Статус");
             var auto=Row("С 25 августа отдел сможет выбирать договоры для свободных мест.",
                 "Делегировать договоры",Yes(shop.DelegateDeals));
-            Offer(auto,"auto","Сохранить режим",v=>{shop.DelegateDeals=v[0]==1;return Ok("Договоры ведёт отдел · "+Yes(shop.DelegateDeals));},Flag("Делегировать",shop.DelegateDeals));
+            Offer(auto,"auto","Сохранить режим",(v,apply)=>c.Delegate232(actor,Delegation232.Sponsors,v[0]==1,apply),Flag("Делегировать",shop.DelegateDeals));
             var promo=Row("Стоимость 3 млн ₽. Реклама ближайших трёх домашних матчей.","Реклама клуба","Осталось игр",a.Campaign);
-            if(a.Campaign==0 && c.Money(t)>=3000000)Offer(promo,"promo","Запустить за 3 млн ₽",v=>Ok(c.Promote()));
+            if(c.Campaign232(actor,false).Ok)Offer(promo,"promo","Запустить за 3 млн ₽",(v,apply)=>c.Campaign232(actor,apply));
             foreach(var d in c.Offers6(t).Concat(shop.Deals.AsEnumerable().Reverse()))
             {
                 bool offered=!shop.Deals.Contains(d);
@@ -215,8 +205,8 @@ namespace HockeyOffice
                     "При недоборе посещаемости возврат 22% гарантии за месяцы договора. Начисленный возврат "+Rub(d.Fine)+"."),
                     d.Location,d.Name,d.Until+1,Rub(d.Annual),d.Target+"%",offered?"Предложение":d.Missed?"Невыполнение":
                     d.From>c.SeasonYear?"На продление":d.Until<c.SeasonYear?"Завершён":"Подписан");
-                if(offered)Offer(r,"deal-"+Id(d.Slot+"|"+d.Name+"|"+d.Start+"|"+d.Until+"|"+d.Target+"|"+d.Annual),
-                    "Подписать",v=>{int n=shop.Deals.Count;string msg=c.Sign6(t,d);return shop.Deals.Count>n?Ok(msg):No(msg);});
+                if(offered)Offer(r,SponsorKey231(d),
+                    "Подписать",(v,apply)=>c.Sponsor232(actor,d,apply));
             }
             if(a.Agreement>=0 && !shop.Deals.Any(d=>d.Slot==0 && d.Covers(c.SeasonYear)))
                 Row("Обязательства до перехода на новые договоры.","Генеральный","Прежний договор",a.ThroughSeason+1,Rub(a.Guaranteed));

@@ -79,15 +79,7 @@ namespace HockeyOffice
         internal double SchoolBoost41(int team){
             return team<0?1:1+Math.Sqrt(SchoolSpent41[team]/30.0)*.32;
         }
-        internal string Invest41(int team,int amount) {
-            if(!SchoolLevels41.Contains(amount)||amount<=SchoolSpent41[team])return "Выберите более высокий уровень. Вложения действуют до конца сезона.";
-            int delta=amount-SchoolSpent41[team];
-            if (Money(team)<delta*1000000L) return "Не хватает средств. Для перехода нужны ещё "+delta+" млн ₽.";
-            Post(team,new ClubEntry {Day=Day,Investment=delta*1000000L,Description="Академия · развитие игроков, сезон "+SeasonName(SeasonYear)});
-            SchoolSpent41[team]=amount;
-            Changed62(team);
-            return "Школа получила "+delta+" млн ₽. Вложения действуют до 31 июля "+(SeasonYear+1)+".";
-        }
+        internal string Invest41(int team,int amount) => Academy232(Legacy232(team),amount,true).Text;
         void SchoolYear41() {
             SchoolSpent41=new int[Accounts.Length];
             if(!Forming23) FundSchools23();
@@ -95,7 +87,7 @@ namespace HockeyOffice
         void FundSchools23() {
             foreach(int team in Offices7.Where(t=>!Managed(t))){
                 int cash=Cash[team]-ProtectedFunds(team);
-                if(cash>=45) Invest41(team,cash>265 && FinanceSkill(team)>70?30:cash>110?15:6);
+                if(cash>=45) Academy232(Computer232(team),cash>265 && FinanceSkill(team)>70?30:cash>110?15:6,true);
             }
         }
         internal string Graduate41(Player p){
@@ -144,7 +136,7 @@ namespace HockeyOffice
                 go.Enabled=choice.Enabled=choice.Items.Count>0;
                 if(go.Enabled)choice.SelectedIndex=0;else result.Text="Максимальный уровень до конца сезона.";
             };
-            go.Click+=delegate{int ix=choice.SelectedIndex;if(ix<0)return;int n=Career.SchoolLevels41.Where(x=>x>game.SchoolSpent41[game.Club]).ElementAt(ix); result.Text=Change(()=>game.Invest41(game.Club,n));};
+            go.Click+=delegate{int ix=choice.SelectedIndex;if(ix<0)return;int n=Career.SchoolLevels41.Where(x=>x>game.SchoolSpent41[game.Club]).ElementAt(ix); result.Text=Decide231(Order.ClubLocal231(game,"health/school-"+n));};
             panel.Controls.Add(note,0,0);panel.Controls.Add(choice,0,1);panel.Controls.Add(go,0,2);panel.Controls.Add(result,0,3);f.Controls.Add(panel);refresh();ShowDesk(f,refresh);
         }
     }

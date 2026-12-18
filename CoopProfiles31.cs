@@ -79,7 +79,9 @@ namespace HockeyOffice
             view.Present(heading,heading+"\r\n"+SportPresentation231.Summary(x)+
                 "\r\n\r\nОценки специализаций по видимым навыкам\r\n"+report+"\r\n\r\n"+groups);
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
-            var tools=Row(more);
+            var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};
+            SportPresentation231.BindContract(price,text);
+            var tools=Row(more,price);
             if(p.Team!=State.Club)
             {
                 tools.Controls.Add(ClubUi.Button("Назначить скаута",()=>Scout23(p)));

@@ -11,7 +11,7 @@ namespace HockeyOffice
     // In-process host only. No listener, client, VPN or user saves.
     internal static class CheckClub23
     {
-        static ClubPage23 Read(Session s,Authority who,string key,string text="")
+        internal static ClubPage23 Read(Session s,Authority who,string key,string text="")
         {
             var c=s.Model;
             var q=new Query{Kind="club23",Target=key+"/0",Year=c.SeasonYear,Club=c.Room.Members[who.Slot].Club,Name=string.IsNullOrEmpty(text)?null:text,
@@ -21,7 +21,7 @@ namespace HockeyOffice
             Check(response.Result.Ok && response.Club23!=null,key+" "+response.Result.Text);
             return json.Deserialize<Response>(json.Serialize(response)).Club23;
         }
-        static Order Choose(Session s,Authority who,ClubRow23 row,params int[] values)
+        internal static Order Choose(Session s,Authority who,ClubRow23 row,params int[] values)
         {
             Check(row.Key!=null,"Missing action "+row.Cells[0]);
             var o=Act(s,who,"club23",row.Key);

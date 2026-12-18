@@ -103,7 +103,8 @@ namespace HockeyOffice
             var a=Accounts[t];
             if(a.Retail6!=null) return a.Retail6;
             // Do not pay anything or infer historical inventory when loading a pre-G6 career.
-            var book=new Commerce6 {Since=Day,LegacyArenaUntil=a.Started?SeasonYear:-1};
+            var book=new Commerce6 {Since=Day,LegacyArenaUntil=a.Started?SeasonYear:-1,
+                AutoStock=!Managed(t),DelegateDeals=!Managed(t)};
             foreach(int k in new[]{0,2,3,4}) book.Items.Add(new Item6 {Kind=k,Label=Market6.Names[k],
                 Price=k==0?a.Shirt:Market6.Prices[k]});
             a.Retail6=book;
@@ -149,12 +150,13 @@ namespace HockeyOffice
             if(Games.Count==0 || Games[Games.Count-1].Period==3) ReadNewMarketResults();
             var players=Players.Where(p=>p.Team==t && !p.Retired && !p.InSystem && !p.JuniorRights)
                 .GroupBy(p=>p.Id).ToDictionary(g=>g.Key,g=>g.First());
+            bool markdown=shop.AutoStock && (!Managed(t) || shop.DelegatePrices);
             var named=shop.Items.Where(x=>x.Kind==1).ToDictionary(x=>x.PlayerId);
             foreach(var x in named.Values)
             {
                 if(players.ContainsKey(x.PlayerId) || !x.Active) continue;
                 x.Left=Day;
-                if(shop.AutoStock && !x.Manual) x.Markdown=35;
+                if(markdown && !x.Manual) SetRetail232(Accounts[t],x,x.Price,35);
                 if(x.Stock>0) shop.Note(DateOf(Day)+" · "+x.Label+" ушёл. На складе "+x.Stock+" шт.");
             }
             foreach(var p in players.Values)
@@ -170,7 +172,7 @@ namespace HockeyOffice
                 {
                     if(p.ClubEntryDay>item.Left && Day-item.Left>14) item.Arrived=p.ClubEntryDay;
                     item.Left=-1;
-                    if(!item.Manual) item.Markdown=0;
+                    if(markdown && !item.Manual) SetRetail232(Accounts[t],item,item.Price,0);
                 }
                 item.Fame=Fame6(p,t,item);
                 item.UnavailableUntil=p.ReturnDay;

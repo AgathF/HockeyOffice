@@ -102,7 +102,7 @@ namespace HockeyOffice
             foreach(string k in new[]{"accept","reject","recall"})
                 Add(k,o=>Only(o,"t"),d=>d.Respond(),audience:Audience231.Participants);
             Add("counter",o=>Only(o,"tf") && o.Fee>=0 && Money(o.Fee),d=>d.Counter(),audience:Audience231.Participants);
-            Add("price",o=>Only(o,"o"),d=>d.Price(),audience:Audience231.Participants);
+            Add("price",o=>Only(o,"o"),d=>d.Price());
             // The second contract and sporting rights exist only with the G7.3 league registry.
             Add("leagueTrade",o=>Only(o,"c") && o.Confirm,d=>d.LeagueTrade(),Impact231.Roster,Audience231.LocalLeague);
             RegisterClub23();

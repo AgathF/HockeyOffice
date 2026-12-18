@@ -14,8 +14,7 @@ namespace HockeyOffice
 
         internal Answer ReadAll()
         {
-            foreach(var item in game.Inbox)item.Seen=true;
-            return Answer.Yes("Все сообщения отмечены прочитанными.");
+            return ClubAnswer231(game.SeenAll231(Actor));
         }
 
         internal Answer Number()
@@ -116,8 +115,10 @@ namespace HockeyOffice
                 if(Projection.LetterKey23(game.Inbox[i],i)==o.Target){index=i;break;}
             if(index<0)return invalid;
             var mail=game.Inbox[index];
-            var options=Projection.Replies23(game,mail);
+            var options=Projection.Replies23(mail);
             if(k<0 || k>=options.Length)return invalid;
+            if(Career.Replies232(mail).Length>0)
+                return ClubAnswer231(game.Reply232(Actor,mail,options[k],true),options[k]=="Отстранить главного тренера");
             var reply=game.Respond(mail,options[k]);
             if(String.IsNullOrEmpty(reply) || String.IsNullOrEmpty(mail.Resolution))return Answer.No(reply??"Обращение закрыто.");
             mail.Seen=true;
@@ -283,12 +284,7 @@ namespace HockeyOffice
             return Answer.Yes("Нагрузка — "+(k<0?"решает тренер":Career.Loads[k])+".");
         }
 
-        internal Answer Price()
-        {
-            if(k<0 || k>=Career.PricePlans.Length) return Answer.No("Неизвестный режим.");
-            game.Accounts[club].PricePlan=k;
-            return Answer.Yes("Цены — "+Career.PricePlans[k]+".");
-        }
+        internal Answer Price()=>ClubAnswer231(game.Strategy232(Actor,k,true));
 
         internal Answer Help()
         {
@@ -338,7 +334,7 @@ namespace HockeyOffice
         {
             if(k<0 || k>=game.Inbox.Count || Projection.LetterKey23(game.Inbox[k],k)!=o.Target)
                 return Answer.No("Обновите список входящих.");
-            game.Inbox[k].Seen=true; return Answer.Yes("Прочитано · "+game.Inbox[k].Subject);
+            return ClubAnswer231(game.Seen232(Actor,game.Inbox[k],true));
         }
     }
 }

@@ -9,9 +9,15 @@ namespace HockeyOffice
     {
         static partial void RegisterClub23()
         {
-            Add("club23",o=>Only(o,"tswyrfoc") && o.Confirm &&
+            Add("club23",o=>Only(o,"tswyrfoc") &&
                 ClubBoard23.Writable.Contains(o.Target.Split('/')[0]) &&
-                o.Target.IndexOf('/')>0 && !o.Target.EndsWith("/",StringComparison.Ordinal),d=>d.Club(),audience:Audience231.Participants);
+                o.Target.IndexOf('/')>0 && !o.Target.EndsWith("/",StringComparison.Ordinal),d=>d.Club(),
+                route:"quote",preview:(d,r)=>d.PreviewClub(r));
+            Add("rates",o=>Only(o,"swyrfoca") && o.Confirm && Token(o.Arg) &&
+                (o.Arg=="manual" || o.Arg=="auto" || o.Arg.All(x=>x>='0' && x<='9') && int.TryParse(o.Arg,out _)),
+                d=>d.Rates());
+            Add("affiliation",o=>Only(o,"owyc") && o.Years>=1 && o.Years<=3 && o.Amount>=1 && o.Amount<=40,
+                d=>d.Affiliation(),Impact231.Roster,Audience231.LocalLeague);
         }
 
         static bool ClubRead23(Query q)

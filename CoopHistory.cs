@@ -61,7 +61,7 @@ namespace HockeyOffice
                             p.Name,p.League,p.TeamName,p.StageName,p.Games,p.Goals,p.Assists,p.Goalie?p.Rate:p.Points.ToString(),p.PM);
                     break;
                 case "career":
-                    Title(manager.Name+"   ·   "+Hockey.Clubs[t]+"   ·   достижений "+c.Badges.Earned.Count,
+                    Title((actor.Member?.Name??"Моя карьера")+"   ·   "+Hockey.Clubs[t]+"   ·   достижений "+c.Badges.Earned.Count,
                         "Сезон|Достижение / итог|Клуб");
                     foreach(int y in c.Years5())
                     {
@@ -82,7 +82,12 @@ namespace HockeyOffice
                         "Источник|Событие");
                     foreach(var m in c.Inbox.AsEnumerable().Reverse().Take(40))
                         Row(Join(m.Body,m.Resolution),Date(m.Day)+" · "+m.Sender,m.Subject);
-                    foreach(var text in manager.Feed.AsEnumerable().Reverse())Row(text,"Журнал",text);
+                    if(actor.Member!=null)foreach(var text in actor.Member.Feed.AsEnumerable().Reverse())Row(text,"Журнал",text);
+                    foreach(int season in c.Years5().OrderByDescending(x=>x).Take(5))
+                    {
+                        var closed=c.Closed5(season);
+                        if(closed!=null)Row(History5.Summary(c,c.Stats5(season),closed,-1),Career.SeasonName(season),closed.Headline);
+                    }
                     break;
             }
         }

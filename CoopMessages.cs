@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 5, Fields = 6, Visibility = 4;
+        internal const int Protocol = 6, Fields = 7, Visibility = 4;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
@@ -240,7 +240,7 @@ namespace HockeyOffice
                         : c.EmployedThrough(s) > c.Day ? "до " + c.DateOf(c.EmployedThrough(s))
                         : "найм " + s.Price + " млн");
                 }).ToArray();
-                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(c,x), Player=x.PlayerId, Key23=LetterKey23(x,i),
+                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
                     Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
                     Subject=x.Subject, Body=x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution), Read=x.Seen,
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();

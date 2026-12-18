@@ -17,8 +17,42 @@ namespace HockeyOffice
 
     internal sealed partial class PlayerRow { public PlayerOptions231 Actions; }
 
+    // Only the requested profile includes these notes. A comparison may contain hundreds of players.
+    internal sealed class ProfileNotes231
+    {
+        public string Body, Checking, Advice, Sources, Review, Observation, Financial, Season;
+        public string[] Styles;
+    }
+
+    internal sealed partial class CardInfo { public ProfileNotes231 Notes231; }
+
     internal static partial class Projection
     {
+        internal static ProfileNotes231 ProfileNotes(Career c,Player p)
+        {
+            bool ours=p.Team==c.Club;
+            var notes=new ProfileNotes231 {
+                Advice=c.StyleAdvice(p),
+                Checking=p.Position=="Вратарь"?null:string.Join("–",c.FilterBand(p,"Отбор")),
+                Sources=ours || !p.Id.StartsWith("free",StringComparison.Ordinal) ? PlayerModel.Report(p):null,
+                Review=SeasonReview.For(p.Id)?.Note(),
+                Styles=Hockey.Styles.Select((style,i)=>style+"   · "+Hockey.StyleKeys(p.Position,i)+
+                    "   · совместимость "+c.VisibleFit(p,i)+"   · освоение "+c.FamiliarityText(p,i)+
+                    (i==c.Style?"   · текущая система":"")).ToArray()
+            };
+            if(ours)
+            {
+                notes.Body=p.BodyReport();
+                notes.Observation=c.ObservationSummary(p);
+                notes.Financial=c.MarketSummary(p);
+                // Progress normally captures a missing opening snapshot. A profile read
+                // must never start a new observation period in the authoritative world.
+                if(!p.Retired && p.Opening?.Year==c.SeasonYear)notes.Season=c.Progress(p)?.Detail(c);
+            }
+            else notes.Financial=c.ReportTerms(p);
+            return notes;
+        }
+
         // This is a hint for drawing the menu. The executor always checks current rights again.
         internal static PlayerOptions231 Actions231(Career c,Player p)
         {
@@ -81,6 +115,7 @@ namespace HockeyOffice
             var report=c.Reports.LastOrDefault(r=>r.PlayerId==p.Id && (r.Scan31==null || r.Scan31.Club==c.Club));
             if(report!=null)result.Scout=report.FinalTerms??report.PreliminaryTerms??"Задание выполняется";
             FillSport23(c,p,result);
+            result.Notes231=ProfileNotes(c,p);
             return result;
         }
     }
@@ -131,8 +166,35 @@ namespace HockeyOffice
             f.Populate(players,visible.Values);
         }
 
-        internal static string Details(CardInfo card)=>String.Join("\r\n",new[]{card.Stats23,card.Form23,card.Relations23,
-            card.Opinion23,card.Scout,card.Talk,card.Request}.Where(s=>!String.IsNullOrWhiteSpace(s)));
+        internal static string Details(CardInfo card)
+        {
+            var n=card.Notes231;
+            var parts=new List<string> {card.Stats23,card.Form23,card.Relations23,card.Opinion23,card.Scout,card.Talk,card.Request};
+            if(n!=null)
+            {
+                parts.Add(n.Body);
+                if(n.Checking!=null)parts.Add("Отбор (55% силовая борьба, 45% оборона) "+n.Checking);
+                parts.Add(n.Advice);
+                parts.Add(n.Sources);
+                parts.Add(n.Review);
+                if(n.Styles!=null)parts.AddRange(n.Styles);
+                if(n.Observation!=null)parts.Add("\r\n"+n.Observation+
+                    "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.");
+                parts.Add("\r\nФинансовые условия\r\n"+n.Financial);
+                if(n.Season!=null)parts.Add("\r\nДинамика сезона\r\n"+n.Season);
+            }
+            return string.Join("\r\n",parts.Where(s=>!string.IsNullOrWhiteSpace(s)));
+        }
+
+        internal static void BindContract(Button button,TextBox body)
+        {
+            button.Click+=(s,e)=>{
+                int index=body.Text.LastIndexOf("Финансовые условия",StringComparison.Ordinal);
+                int target=button.Text=="К профилю" || index<0?0:index;
+                body.Select(target,0);body.ScrollToCaret();body.Focus();
+                button.Text=target>0?"К профилю":"Цена и контракт";
+            };
+        }
 
         internal static string Summary(CardInfo card)
         {

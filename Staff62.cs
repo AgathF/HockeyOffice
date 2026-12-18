@@ -68,51 +68,27 @@ namespace HockeyOffice
                 s.Low>=cost && (s.Horizon[1].FreeCash>=0 || cost<=s.Balance*.12);
         }
 
-        void ChangeStaff62(Snapshot62 s,StaffContract old,StaffCandidate next,int charge)
+        bool Appoint62(Snapshot62 s,StaffCandidate next)
         {
-            int t=s.Team;
-            int exit=Severance62(old);
-            if(old!=null) EndStaffContract(old);
-            if(charge+exit>0)
-                Post(t,new ClubEntry {Day=Day,StaffCost=(charge+exit)*Million41,
-                    Description="Штаб · "+next.Name+" · контракт "+charge+" млн ₽, компенсация "+exit+" млн ₽"});
-            if(next.Origin!=null && !ReleasedOutside.Contains(next.Name)) ReleasedOutside.Add(next.Name);
-            StaffDeals.Add(new StaffContract {Name=next.Name,Club=t,Role=next.Role,Salary=charge,Until=Day+365,Previous=70});
-            if(next.Role==0)
-            {
-                HeadMoves++;
-                Accounts[t].LastBoardReview=Day;
-                Office62(t).Urgent=true;
-            }
-            else { StaffMoves++; SetStaffValue(next.Role,t,Grade(next)); }
-            s.Low-=charge+exit;
-            Changed62(t);
-            Trace62(t,"штаб · "+next.Name+" · контракт "+charge+" · компенсация "+exit);
-            Log("Клуб «"+Hockey.Clubs[t]+"» · "+StaffCandidate.Roles[next.Role]+" · "+next.Name+
-                (old==null?".":" сменяет специалиста "+old.Name+"."));
+            var result=Hire232(Computer232(s.Team),next,null,Request23(next,null),Fee23(next,null),true);
+            if(!result.Applied)return false;
+            s.Low-=result.Cost/1e6;
+            return true;
         }
 
         void Retain62(Snapshot62 s,StaffContract d)
         {
-            if(d==null || d.Until>Day) return;
+            if(d==null || d.Until>Day || Managed(s.Team))return;
             int t=s.Team;
-            if(d.Salary>0 && (!CanPayStaff62(s,d.Salary) ||
-                Office62(t).Course==Direction62.Recovery && d.Role>0 && StaffValue(d.Role,t)<84))
+            int price=Renewal232(d);
+            if(CanPayStaff62(s,price) && !(Office62(t).Course==Direction62.Recovery && d.Role>0 && StaffValue(d.Role,t)<84))
             {
-                EndStaffContract(d);
-                SetStaffValue(d.Role,t,d.Previous);
-                Log(Hockey.Clubs[t]+" · истёк договор "+d.Name+". Обязанности принимает штатный специалист.");
-                Trace62(t,"не продлён договор · экономия "+d.Salary+" млн · "+d.Name);
-                Changed62(t);
-                return;
+                var result=Contract232(Computer232(t),d,true,true);
+                if(result.Applied){s.Low-=result.Cost/1e6;return;}
             }
-            if(d.Salary>0)
-            {
-                Post(t,new ClubEntry{Day=Day,StaffCost=d.Salary*Million41,Description="Продление штаба · "+d.Name});
-                s.Low-=d.Salary;
-            }
-            d.Until=Day+365;
-            Changed62(t);
+            RemoveStaff232(d);
+            Log(Hockey.Clubs[t]+" · истёк договор "+d.Name+". Обязанности принимает штатный специалист.");
+            Trace62(t,"не продлён договор · экономия "+price+" млн · "+d.Name);
         }
 
         internal bool HeadReview62(Snapshot62 s,bool review)
@@ -147,7 +123,7 @@ namespace HockeyOffice
             int exit=Severance62(current);
             double incumbent=BenchScore62(s,Head(t));
             var best=PeopleMarket.Where(p=>p.Role==0 && (p.Origin==null || MarketOrigin(p)=="Свободен") &&
-                    !StaffDeals.Any(d=>d.Name==p.Name) && CanPayStaff62(s,p.Price+exit))
+                    !StaffDeals.Any(d=>d.Name==p.Name) && CanPayStaff62(s,Request23(p,null)+Fee23(p,null)+exit))
                 .Select(p=>new { Candidate=p, Score=BenchScore62(s,p)-(.06+.001*a.Manager.Thrift)*(p.Price+exit) })
                 .OrderByDescending(x=>x.Score).FirstOrDefault();
             double threshold=incumbent+(expired?2:1)-Math.Min(9,Math.Max(0,results-bar)*.8);
@@ -157,7 +133,7 @@ namespace HockeyOffice
                 Retain62(s,current);
                 return false;
             }
-            ChangeStaff62(s,current,best.Candidate,best.Candidate.Price);
+            if(!Appoint62(s,best.Candidate)){Retain62(s,current);return false;}
             a.Warnings=0;
             return true;
         }
@@ -191,7 +167,7 @@ namespace HockeyOffice
             double priority=Department62(s,role);
             double price=.20+a.Manager.Thrift*.003;
             var candidate=PeopleMarket.Where(p=>p.Role==role && !p.Name.Contains(" · ") &&
-                    !StaffDeals.Any(d=>d.Name==p.Name) && CanPayStaff62(s,exit+p.Price))
+                    !StaffDeals.Any(d=>d.Name==p.Name) && CanPayStaff62(s,exit+Request23(p,null)+Fee23(p,null)))
                 .Select(p=>new { Person=p, Gain=Grade(p)-StaffValue(role,t)+Math.Min(4,.45*priority)+
                     Focus62(s,p)-price*(exit+p.Price-(expired?current?.Salary??0:0)) })
                 .OrderByDescending(x=>x.Gain).FirstOrDefault();
@@ -200,7 +176,7 @@ namespace HockeyOffice
                 Retain62(s,current);
                 return;
             }
-            ChangeStaff62(s,current,candidate.Person,candidate.Person.Price);
+            if(!Appoint62(s,candidate.Person)){Retain62(s,current);return;}
             a.StaffDay=Day;
         }
     }

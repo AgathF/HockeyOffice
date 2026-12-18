@@ -202,7 +202,7 @@ namespace HockeyOffice
             return v;
         }
 
-        long Principal7(int team)
+        internal long Principal7(int team)
         {
             bool spread=Leagues!=null && Leagues.Files.Any(f=>f.Team==team && f.Rescheduled && f.Year>=SeasonYear-1);
             return spread?2500000L:5000000L;
@@ -220,40 +220,9 @@ namespace HockeyOffice
                 f.Wants=!f.Wants;
                 return f.Wants?"Заявка на вступление в КХЛ подана.":"Клуб отказался от повышения.";
             }
-            if(kind=="economy" && !f.Economy)
-            {
-                f.Economy=true;b.CampMode=0;b.Transport=1;b.PricePlan=2;
-                return "Выбраны своя база, экономичный проезд и тариф на максимальную выручку.";
-            }
-            if(kind=="loan")return Borrow();
-            if(kind=="reschedule" && b.Debt>0 && !Leagues.Files.Any(x=>x.Team==Club && x.Rescheduled))
-            {
-                if(Money(Club)<2*Million)return "Недостаточно денег на комиссию.";
-                Post(Club,new ClubEntry{Day=Day,Costs=2*Million,Description="Перенос платежей по кредиту"});
-                f.Rescheduled=true;b.DebtMonths=(int)Math.Ceiling(b.Debt/2500000.0);
-                return "Основной платёж снижен до 2,5 млн ₽ на текущий и следующий сезоны. Проценты и весь долг сохранены.";
-            }
-            if(kind=="rent" && !f.Rented)
-            {
-                if(Money(Club)<45*Million)return "Для аренды нужно 45 млн ₽.";
-                Post(Club,new ClubEntry{Day=Day,Rent=45*Million,Description="Запасная арена · "+SeasonName(SeasonYear+1)});
-                f.Rented=true;
-                return "Запасная арена на "+Seats7(Club)+" мест закреплена на следующий сезон.";
-            }
-            if(kind=="pay" && World73 && b.Unpaid73>0)
-            {
-                PayDue73(Club,false);
-                return PayInfo73(Club);
-            }
-            if(kind=="pay" && (f.Overdue>0 || f.WageArrears>0))
-            {
-                long cost=f.Overdue+Math.Max(0,f.WageArrears);
-                if(Money(Club)<cost)return "Не хватает средств на погашение.";
-                Post(Club,new ClubEntry{Day=Day,Settlement=cost,Description="Погашение подтверждённой просрочки"});
-                f.Overdue=0;f.WageArrears=0;
-                return "Задолженность погашена.";
-            }
-            return "Решение уже использовано или не требуется.";
+            if(kind=="loan")return Borrow232(Local232(),true).Text;
+            if(kind=="pay" && b.Unpaid73>0)return Arrears232(Local232(),true).Text;
+            return Relief232(Local232(),f,kind,true).Text;
         }
     }
 }

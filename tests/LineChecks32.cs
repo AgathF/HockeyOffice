@@ -245,7 +245,9 @@ internal static class LineChecks32
         var coach = Career.Candidates.First(x => x.Role == 0 && x.Native == 1 - team);
         c.Cash[team] = 100000;
         string old = c.HeadName(team);
-        string result = c.TransferStaff(coach, 1 - team, 5000, Math.Max(1, coach.Price));
+        c.TransferStaff(coach, 1 - team, Career.FeeMax232 + 1, Math.Max(1, coach.Price));
+        Require(c.HeadName(team) == old, "reject excessive compensation");
+        string result = c.TransferStaff(coach, 1 - team, Career.FeeMax232, Math.Max(1, coach.Price));
         Require(c.HeadName(team) != old && c.ForwardLine == null && c.DefencePair == null, "staff replacement " + result);
         Console.WriteLine("PASS day / save / order / expiry / injury / return / transfer / coach {0}", team);
     }
