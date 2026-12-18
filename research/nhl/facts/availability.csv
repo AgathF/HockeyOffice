@@ -1,0 +1,4 @@
+nhl_id,club,event_date,event_kind,expected_absence_min_months,expected_absence_max_months,published_at,retrieved_at,source_url
+8484144,CHI,2026-07-02,injury,4,4,2026-07-08,2026-12-18,https://www.nhl.com/news/connor-bedard-injury-status-update-july-8-2026
+8478873,ANA,2026-06-09,surgery,5,6,2026-06-18,2026-12-18,https://www.nhl.com/news/troy-terry-to-miss-beginning-of-2026-2027-season-for-anaheim
+8482093,CAR,2026-06-26,announcement,4,6,2026-06-27,2026-12-18,https://www.nhl.com/news/seth-jarvis-to-miss-beginning-of-2026-2027-season-for-hurricanes-after-shoulder-surgery

@@ -1,0 +1,1491 @@
+﻿layer;table;field;parquet_type;key_part;rows;present;nulls;definition;source
+normalized;Leagues;league;STRING;1;9;9;0;league;scope
+normalized;Leagues;name;STRING;0;9;9;0;name;scope
+normalized;Leagues;kind;STRING;0;9;9;0;kind;scope
+normalized;Leagues;target;INT32;0;9;9;0;target;scope
+normalized;Clubs;club;STRING;0;32;32;0;Код клуба в контексте таблицы;clubs
+normalized;Clubs;nhl_team_id;INT32;0;32;32;0;nhl team id;clubs
+normalized;Clubs;name_en;STRING;0;32;32;0;name en;clubs
+normalized;Clubs;name_ru;STRING;0;32;32;0;name ru;clubs
+normalized;Clubs;city;STRING;0;32;32;0;city;clubs
+normalized;Clubs;region;STRING;0;32;32;0;region;clubs
+normalized;Clubs;country;STRING;0;32;32;0;country;clubs
+normalized;Clubs;conference;STRING;0;32;32;0;conference;clubs
+normalized;Clubs;division;STRING;0;32;32;0;division;clubs
+normalized;Clubs;founded_year;INT32;0;32;32;0;founded year;clubs
+normalized;Clubs;nhl_debut;INT32;0;32;32;0;nhl debut;clubs
+normalized;Clubs;colors_ru;STRING;0;32;32;0;colors ru;clubs
+normalized;Clubs;stanley_cups;INT32;0;32;32;0;stanley cups;clubs
+normalized;Clubs;cup_final_appearances;INT32;0;32;32;0;cup final appearances;clubs
+normalized;Clubs;source_url;STRING;0;32;32;0;Ссылка на источник;clubs
+normalized;Clubs;event_date;DATE;0;32;32;0;Дата события или наблюдаемого состояния;clubs
+normalized;Clubs;published_at;DATE;0;32;0;32;Дата публикации источника, если известна;clubs
+normalized;Clubs;retrieved_at;DATE;0;32;32;0;Дата получения данных;clubs
+normalized;Clubs;org_id;STRING;1;32;32;0;Постоянный ID организации;clubs
+normalized;Arenas;club;STRING;1;32;32;0;Код клуба в контексте таблицы;arenas
+normalized;Arenas;arena;STRING;0;32;32;0;arena;arenas
+normalized;Arenas;opened;INT32;0;32;32;0;opened;arenas
+normalized;Arenas;hockey_capacity;INT32;0;32;32;0;hockey capacity;arenas
+normalized;Arenas;capacity_basis;STRING;0;32;32;0;capacity basis;arenas
+normalized;Arenas;latitude;DOUBLE;0;32;32;0;latitude;arenas
+normalized;Arenas;longitude;DOUBLE;0;32;32;0;longitude;arenas
+normalized;Arenas;time_zone;STRING;0;32;32;0;time zone;arenas
+normalized;Arenas;source_url;STRING;0;32;32;0;Ссылка на источник;arenas
+normalized;Arenas;event_date;DATE;0;32;32;0;Дата события или наблюдаемого состояния;arenas
+normalized;Arenas;published_at;DATE;0;32;0;32;Дата публикации источника, если известна;arenas
+normalized;Arenas;retrieved_at;DATE;0;32;32;0;Дата получения данных;arenas
+normalized;Arenas;full_view_reference_20252026;INT32;0;32;1;31;full view reference 20252026;arenas
+normalized;Arenas;full_view_source_url;STRING;0;32;1;31;full view source url;arenas
+normalized;Arenas;full_view_published_at;DATE;0;32;1;31;full view published at;arenas
+normalized;Affiliates;club;STRING;1;32;32;0;Код клуба в контексте таблицы;affiliations
+normalized;Affiliates;ahl;STRING;0;32;32;0;ahl;affiliations
+normalized;Affiliates;ahl_source_url;STRING;0;32;32;0;ahl source url;affiliations
+normalized;Affiliates;ahl_published_at;DATE;0;32;1;31;ahl published at;affiliations
+normalized;Affiliates;echl;STRING;0;32;28;4;echl;affiliations
+normalized;Affiliates;echl_evidence;STRING;0;32;32;0;echl evidence;affiliations
+normalized;Affiliates;source_url;STRING;0;32;28;4;Ссылка на источник;affiliations
+normalized;Affiliates;event_date;DATE;0;32;28;4;Дата события или наблюдаемого состояния;affiliations
+normalized;Affiliates;published_at;DATE;0;32;28;4;Дата публикации источника, если известна;affiliations
+normalized;Affiliates;retrieved_at;DATE;0;32;32;0;Дата получения данных;affiliations
+normalized;Owners;club;STRING;1;32;32;0;Код клуба в контексте таблицы;owners
+normalized;Owners;principal_owner_or_group;STRING;0;32;32;0;principal owner or group;owners
+normalized;Owners;organization;STRING;0;32;32;0;Установленная организация НХЛ;owners
+normalized;Owners;source_url;STRING;0;32;32;0;Ссылка на источник;owners
+normalized;Owners;event_date;DATE;0;32;32;0;Дата события или наблюдаемого состояния;owners
+normalized;Owners;published_at;DATE;0;32;5;27;Дата публикации источника, если известна;owners
+normalized;Owners;retrieved_at;DATE;0;32;32;0;Дата получения данных;owners
+normalized;Owners;evidence_scope;STRING;0;32;32;0;evidence scope;owners
+normalized;ClubHistory;club;STRING;0;52;52;0;Код клуба в контексте таблицы;club_history
+normalized;ClubHistory;from_year;INT32;0;52;52;0;from year;club_history
+normalized;ClubHistory;until_year_exclusive;INT32;0;52;20;32;until year exclusive;club_history
+normalized;ClubHistory;league;STRING;0;52;52;0;league;club_history
+normalized;ClubHistory;name_en;STRING;0;52;52;0;name en;club_history
+normalized;ClubHistory;change;STRING;0;52;52;0;change;club_history
+normalized;ClubHistory;nhl_team_id;INT32;0;52;36;16;nhl team id;club_history
+normalized;ClubHistory;source_url;STRING;0;52;52;0;Ссылка на источник;club_history
+normalized;ClubHistory;event_date;DATE;0;52;2;50;Дата события или наблюдаемого состояния;club_history
+normalized;ClubHistory;published_at;DATE;0;52;2;50;Дата публикации источника, если известна;club_history
+normalized;ClubHistory;retrieved_at;DATE;0;52;52;0;Дата получения данных;club_history
+normalized;Results;club;STRING;1;96;96;0;Код клуба в контексте таблицы;results
+normalized;Results;season;INT32;1;96;96;0;Сезон, два года YYYYyyyy;results
+normalized;Results;gp;INT32;0;96;96;0;Матчи;results
+normalized;Results;wins;INT32;0;96;96;0;wins;results
+normalized;Results;losses;INT32;0;96;96;0;losses;results
+normalized;Results;ot_losses;INT32;0;96;96;0;ot losses;results
+normalized;Results;regulation_wins;INT32;0;96;96;0;regulation wins;results
+normalized;Results;goals_for;INT32;0;96;96;0;goals for;results
+normalized;Results;goals_against;INT32;0;96;96;0;goals against;results
+normalized;Results;points;INT32;0;96;96;0;points;results
+normalized;Results;playoff_qualified;INT32;0;96;96;0;playoff qualified;results
+normalized;Results;playoff_series_won;INT32;0;96;96;0;playoff series won;results
+normalized;Results;playoff_wins;INT32;0;96;96;0;playoff wins;results
+normalized;Results;playoff_losses;INT32;0;96;96;0;playoff losses;results
+normalized;Results;source_url;STRING;0;96;96;0;Ссылка на источник;results
+normalized;Results;event_date;DATE;0;96;96;0;Дата события или наблюдаемого состояния;results
+normalized;Results;published_at;DATE;0;96;0;96;Дата публикации источника, если известна;results
+normalized;Results;retrieved_at;DATE;0;96;96;0;Дата получения данных;results
+normalized;Attendance;club;STRING;1;96;96;0;Код клуба в контексте таблицы;attendance
+normalized;Attendance;season;INT32;1;96;96;0;Сезон, два года YYYYyyyy;attendance
+normalized;Attendance;designated_home_gp;INT32;0;96;96;0;designated home gp;attendance
+normalized;Attendance;attendance_total;INT32;0;96;96;0;attendance total;attendance
+normalized;Attendance;attendance_per_game;DOUBLE;0;96;96;0;attendance per game;attendance
+normalized;Attendance;median;INT32;0;96;96;0;median;attendance
+normalized;Attendance;p10;INT32;0;96;96;0;p10;attendance
+normalized;Attendance;p90;INT32;0;96;96;0;p90;attendance
+normalized;Attendance;games_crosschecked;INT32;0;96;96;0;games crosschecked;attendance
+normalized;Attendance;source_url;STRING;0;96;96;0;Ссылка на источник;attendance
+normalized;Attendance;event_date;DATE;0;96;96;0;Дата события или наблюдаемого состояния;attendance
+normalized;Attendance;published_at;DATE;0;96;0;96;Дата публикации источника, если известна;attendance
+normalized;Attendance;retrieved_at;DATE;0;96;96;0;Дата получения данных;attendance
+normalized;Players;nhl_id;INT32;1;2328;2328;0;ID игрока НХЛ;players
+normalized;Players;first_name;STRING;0;2328;2328;0;first name;players
+normalized;Players;last_name;STRING;0;2328;2328;0;last name;players
+normalized;Players;birth_date;DATE;0;2328;2328;0;birth date;players
+normalized;Players;position;STRING;0;2328;2328;0;position;players
+normalized;Players;shoots_catches;STRING;0;2328;2328;0;L или R для хвата полевого либо ловушки вратаря;players
+normalized;Players;birth_city;STRING;0;2328;1177;1151;birth city;players
+normalized;Players;birth_region;STRING;0;2328;774;1554;birth region;players
+normalized;Players;birth_country;STRING;0;2328;1425;903;Страна рождения;players
+normalized;Players;nationality_reported;STRING;0;2328;1266;1062;Страна, указанная источником;players
+normalized;Players;citizenship;STRING;0;2328;0;2328;Гражданство только при прямом подтверждении;players
+normalized;Players;height_cm;INT32;0;2328;1733;595;Рост в см;players
+normalized;Players;weight_kg;INT32;0;2328;1733;595;Вес в кг;players
+normalized;Players;jersey_last;INT32;0;2328;1292;1036;Последний известный номер до старта;players
+normalized;Players;draft_year;INT32;0;2328;1983;345;draft year;players
+normalized;Players;draft_club;STRING;0;2328;1926;402;Выбравший клуб;players
+normalized;Players;draft_round;INT32;0;2328;1983;345;draft round;players
+normalized;Players;draft_pick;INT32;0;2328;1983;345;draft pick;players
+normalized;Players;bio_source;STRING;0;2328;2328;0;bio source;players
+normalized;Players;hand_source;STRING;0;2328;2328;0;Источник хвата или ловушки;players
+normalized;Players;age;INT32;0;2328;2328;0;age;players
+normalized;Players;history_evidence;STRING;0;2328;2328;0;history evidence;players
+normalized;Players;person_id;STRING;0;2328;2328;0;Постоянный ключ человека HockeyOffice;players
+normalized;Players;name_ru;STRING;0;2328;2328;0;name ru;players
+normalized;Players;name_method;STRING;0;2328;2328;0;Способ получения русского имени;players
+normalized;Players;identity_status;STRING;0;2328;2328;0;identity status;players
+normalized;Players;confidence;STRING;0;2328;2328;0;Доверие в пределах конкретной методики;players
+normalized;Players;as_of;DATE;0;2328;2328;0;Дата среза;players
+normalized;Players;bio_source_url;STRING;0;2328;1328;1000;bio source url;players
+normalized;Players;bio_published_at;DATE;0;2328;1328;1000;bio published at;players
+normalized;Players;bio_retrieved_at;DATE;0;2328;1328;1000;bio retrieved at;players
+normalized;Players;last_game_date;DATE;0;2328;1038;1290;last game date;players
+normalized;Players;nationality_source;STRING;0;2328;209;2119;nationality source;players
+normalized;Players;draft_source;STRING;0;2328;60;2268;draft source;players
+normalized;Players;ahl_id;INT32;0;2328;41;2287;ahl id;players
+normalized;Players;measurement_source;STRING;0;2328;370;1958;measurement source;players
+normalized;Players;alternate_position_observed;STRING;0;2328;3;2325;alternate position observed;players
+normalized;Players;measurement_url;STRING;0;2328;369;1959;measurement url;players
+normalized;Players;measurement_credit;STRING;0;2328;297;2031;measurement credit;players
+normalized;Players;measurement_published_at;DATE;0;2328;297;2031;measurement published at;players
+normalized;PlayerIdentities;nhl_id;INT32;1;2328;2328;0;ID игрока НХЛ;bridge
+normalized;PlayerIdentities;existing_id;STRING;0;2328;173;2155;Уже известный ID игры;bridge
+normalized;PlayerIdentities;name_ru;STRING;0;2328;2328;0;name ru;bridge
+normalized;PlayerIdentities;status;STRING;0;2328;2328;0;status;bridge
+normalized;PlayerIdentities;name_method;STRING;0;2328;2328;0;Способ получения русского имени;bridge
+normalized;PlayerIdentities;candidate_ids;STRING;0;2328;2;2326;candidate ids;bridge
+normalized;PlayerIdentities;match_reason;STRING;0;2328;2328;0;match reason;bridge
+normalized;PlayerIdentities;source_url;STRING;0;2328;175;2153;Ссылка на источник;bridge
+normalized;IdentityEvidence;nhl_id;INT32;1;173;173;0;ID игрока НХЛ;crosswalk
+normalized;IdentityEvidence;existing_id;STRING;0;173;173;0;Уже известный ID игры;crosswalk
+normalized;IdentityEvidence;name_ru;STRING;0;173;173;0;name ru;crosswalk
+normalized;IdentityEvidence;first_name;STRING;0;173;173;0;first name;crosswalk
+normalized;IdentityEvidence;last_name;STRING;0;173;173;0;last name;crosswalk
+normalized;IdentityEvidence;birth_date;DATE;0;173;173;0;birth date;crosswalk
+normalized;IdentityEvidence;position;STRING;0;173;173;0;position;crosswalk
+normalized;IdentityEvidence;pool;STRING;0;173;173;0;pool;crosswalk
+normalized;IdentityEvidence;evidence;STRING;0;173;173;0;evidence;crosswalk
+normalized;IdentityEvidence;source_url;STRING;0;173;173;0;Ссылка на источник;crosswalk
+normalized;IdentityEvidence;birth_source_url;STRING;0;173;173;0;birth source url;crosswalk
+normalized;IdentityEvidence;event_date;DATE;0;173;173;0;Дата события или наблюдаемого состояния;crosswalk
+normalized;IdentityEvidence;published_at;DATE;0;173;0;173;Дата публикации источника, если известна;crosswalk
+normalized;IdentityEvidence;retrieved_at;DATE;0;173;173;0;Дата получения данных;crosswalk
+normalized;IdentityEvidence;dob_check_url;STRING;0;173;173;0;dob check url;crosswalk
+normalized;Aliases;alias_id;STRING;1;85;85;0;alias id;aliases
+normalized;Aliases;existing_id;STRING;0;85;85;0;Уже известный ID игры;aliases
+normalized;Aliases;basis;STRING;0;85;85;0;basis;aliases
+normalized;Aliases;status;STRING;0;85;85;0;status;aliases
+normalized;Aliases;source_url;STRING;0;85;85;0;Ссылка на источник;aliases
+normalized;Aliases;secondary_url;STRING;0;85;1;84;secondary url;aliases
+normalized;Aliases;event_date;DATE;0;85;1;84;Дата события или наблюдаемого состояния;aliases
+normalized;Aliases;published_at;DATE;0;85;0;85;Дата публикации источника, если известна;aliases
+normalized;Aliases;retrieved_at;DATE;0;85;85;0;Дата получения данных;aliases
+normalized;PlayerHistory;nhl_id;INT32;1;7101;7101;0;ID игрока НХЛ;team_splits
+normalized;PlayerHistory;season;INT32;1;7101;7101;0;Сезон, два года YYYYyyyy;team_splits
+normalized;PlayerHistory;game_type;INT32;1;7101;7101;0;2 регулярный сезон, 3 плей-офф;team_splits
+normalized;PlayerHistory;club;STRING;1;7101;7101;0;Код клуба в контексте таблицы;team_splits
+normalized;PlayerHistory;gp;INT32;0;7101;7101;0;Матчи;team_splits
+normalized;PlayerHistory;goals;INT32;0;7101;6976;125;goals;team_splits
+normalized;PlayerHistory;assists;INT32;0;7101;6976;125;assists;team_splits
+normalized;PlayerHistory;shots;INT32;0;7101;6472;629;shots;team_splits
+normalized;PlayerHistory;pim;INT32;0;7101;6936;165;pim;team_splits
+normalized;PlayerHistory;toi_seconds;INT32;0;7101;7101;0;Ледовое время, секунды;team_splits
+normalized;PlayerHistory;source;STRING;0;7101;7101;0;Файл либо основание;team_splits
+normalized;PlayerHistory;goals_against;INT32;0;7101;629;6472;goals against;team_splits
+normalized;PlayerHistory;saves;INT32;0;7101;629;6472;saves;team_splits
+normalized;PlayerHistory;shots_against;INT32;0;7101;629;6472;shots against;team_splits
+normalized;PlayerHistory;wins;INT32;0;7101;623;6478;wins;team_splits
+normalized;PlayerHistory;starts;INT32;0;7101;629;6472;starts;team_splits
+normalized;PlayerHistory;shutouts;INT32;0;7101;629;6472;shutouts;team_splits
+normalized;PlayerHistory;club_entry;INT32;1;7101;7101;0;club entry;team_splits
+normalized;PlayerHistory;league;STRING;0;7101;7101;0;league;team_splits
+normalized;PlayerHistory;event_period;STRING;0;7101;7101;0;event period;team_splits
+normalized;PlayerHistory;retrieved_at;DATE;0;7101;7101;0;Дата получения данных;team_splits
+normalized;PlayerHistory;published_at;DATE;0;7101;7101;0;Дата публикации источника, если известна;team_splits
+normalized;PlayerHistory;pp_goals;INT32;0;7101;6472;629;pp goals;team_splits
+normalized;PlayerHistory;sh_goals;INT32;0;7101;5102;1999;sh goals;team_splits
+normalized;PlayerHistory;gw_goals;INT32;0;7101;5102;1999;gw goals;team_splits
+normalized;PlayerHistory;plus_minus;INT32;0;7101;6472;629;plus minus;team_splits
+normalized;PlayerHistory;hits;INT32;0;7101;1370;5731;hits;team_splits
+normalized;PlayerHistory;blocks;INT32;0;7101;1370;5731;blocks;team_splits
+normalized;PlayerHistory;giveaways;INT32;0;7101;1370;5731;giveaways;team_splits
+normalized;PlayerHistory;takeaways;INT32;0;7101;1370;5731;takeaways;team_splits
+normalized;PlayerHistory;shifts;INT32;0;7101;1370;5731;shifts;team_splits
+normalized;PlayerHistory;first_game;DATE;0;7101;1495;5606;first game;team_splits
+normalized;PlayerHistory;last_game;DATE;0;7101;1495;5606;last game;team_splits
+normalized;PlayerHistory;evenStrength_sa;INT32;0;7101;125;6976;evenStrength sa;team_splits
+normalized;PlayerHistory;evenStrength_saves;INT32;0;7101;125;6976;evenStrength saves;team_splits
+normalized;PlayerHistory;powerPlay_sa;INT32;0;7101;125;6976;Броски при численном преимуществе атакующей стороны;team_splits
+normalized;PlayerHistory;powerPlay_saves;INT32;0;7101;125;6976;powerPlay saves;team_splits
+normalized;PlayerHistory;shorthanded_sa;INT32;0;7101;125;6976;shorthanded sa;team_splits
+normalized;PlayerHistory;shorthanded_saves;INT32;0;7101;125;6976;shorthanded saves;team_splits
+normalized;PlayerHistory;alternate_toi_seconds;INT32;0;7101;14;7087;alternate toi seconds;team_splits
+normalized;PlayerHistory;toi_source;STRING;0;7101;14;7087;toi source;team_splits
+normalized;Contracts;nhl_id;INT32;1;1126;1126;0;ID игрока НХЛ;deals
+normalized;Contracts;player_name;STRING;0;1126;1126;0;player name;deals
+normalized;Contracts;club;STRING;0;1126;1126;0;Код клуба в контексте таблицы;deals
+normalized;Contracts;signing_club;STRING;0;1126;1126;0;signing club;deals
+normalized;Contracts;contract_type;STRING;0;1126;1125;1;contract type;deals
+normalized;Contracts;start_season;INT32;0;1126;1126;0;start season;deals
+normalized;Contracts;end_season;INT32;0;1126;1126;0;end season;deals
+normalized;Contracts;season;INT32;0;1126;1126;0;Сезон, два года YYYYyyyy;deals
+normalized;Contracts;currency;STRING;0;1126;1126;0;currency;deals
+normalized;Contracts;aav_usd;INT32;0;1126;600;526;Среднегодовая стоимость в USD;deals
+normalized;Contracts;cap_hit_usd;INT32;0;1126;462;664;Нагрузка на потолок, USD;deals
+normalized;Contracts;cash_usd;INT32;0;1126;163;963;Оклад и бонус за подписание по договору, USD;deals
+normalized;Contracts;base_usd;INT32;0;1126;465;661;base, USD;deals
+normalized;Contracts;signing_bonus_usd;INT32;0;1126;161;965;signing bonus, USD;deals
+normalized;Contracts;performance_bonus_usd;INT32;0;1126;47;1079;performance bonus, USD;deals
+normalized;Contracts;minor_salary_usd;INT32;0;1126;243;883;minor salary, USD;deals
+normalized;Contracts;one_way;INT32;0;1126;344;782;one way;deals
+normalized;Contracts;clauses;STRING;0;1126;51;1075;clauses;deals
+normalized;Contracts;expiry_status;STRING;0;1126;41;1085;expiry status;deals
+normalized;Contracts;status;STRING;0;1126;1126;0;status;deals
+normalized;Contracts;confidence;STRING;0;1126;1126;0;Доверие в пределах конкретной методики;deals
+normalized;Contracts;flags;STRING;0;1126;1031;95;flags;deals
+normalized;Contracts;tiers;STRING;0;1126;1126;0;tiers;deals
+normalized;Contracts;event_date;DATE;0;1126;91;1035;Дата события или наблюдаемого состояния;deals
+normalized;Contracts;published_at;DATE;0;1126;1126;0;Дата публикации источника, если известна;deals
+normalized;Contracts;retrieved_at;DATE;0;1126;1126;0;Дата получения данных;deals
+normalized;Contracts;source_url;STRING;0;1126;1126;0;Ссылка на источник;deals
+normalized;Contracts;other_sources;STRING;0;1126;710;416;other sources;deals
+normalized;Contracts;other_publications;STRING;0;1126;654;472;other publications;deals
+normalized;Contracts;signed_date;DATE;0;1126;91;1035;signed date;deals
+normalized;Contracts;expiry_date;DATE;0;1126;199;927;expiry date;deals
+normalized;Contracts;nominal_end_date;DATE;0;1126;1126;0;nominal end date;deals
+normalized;Contracts;organization_status;STRING;0;1126;1126;0;organization status;deals
+normalized;Contracts;financial_status;STRING;0;1126;1126;0;financial status;deals
+normalized;Contracts;expiry_basis;STRING;0;1126;199;927;expiry basis;deals
+normalized;ContractYears;nhl_id;INT32;1;3779;3779;0;ID игрока НХЛ;contracts_years
+normalized;ContractYears;season;INT32;1;3779;3779;0;Сезон, два года YYYYyyyy;contracts_years
+normalized;ContractYears;snapshot_club;STRING;0;3779;3779;0;snapshot club;contracts_years
+normalized;ContractYears;signing_club;STRING;0;3779;3779;0;signing club;contracts_years
+normalized;ContractYears;currency;STRING;0;3779;3779;0;currency;contracts_years
+normalized;ContractYears;organization_status;STRING;0;3779;3779;0;organization status;contracts_years
+normalized;ContractYears;financial_status_at_snapshot;STRING;0;3779;3779;0;financial status at snapshot;contracts_years
+normalized;ContractYears;aav_usd;INT32;0;3779;2402;1377;Среднегодовая стоимость в USD;contracts_years
+normalized;ContractYears;cap_hit_usd;INT32;0;3779;1263;2516;Нагрузка на потолок, USD;contracts_years
+normalized;ContractYears;base_usd;INT32;0;3779;1092;2687;base, USD;contracts_years
+normalized;ContractYears;signing_bonus_usd;INT32;0;3779;429;3350;signing bonus, USD;contracts_years
+normalized;ContractYears;performance_bonus_usd;INT32;0;3779;91;3688;performance bonus, USD;contracts_years
+normalized;ContractYears;minor_salary_usd;INT32;0;3779;391;3388;minor salary, USD;contracts_years
+normalized;ContractYears;cash_usd;INT32;0;3779;452;3327;Оклад и бонус за подписание по договору, USD;contracts_years
+normalized;ContractYears;paid_usd;INT32;0;3779;1;3778;Подтверждённая выплата, USD;contracts_years
+normalized;ContractYears;one_way;INT32;0;3779;532;3247;one way;contracts_years
+normalized;ContractYears;bonus_exception;STRING;0;3779;83;3696;bonus exception;contracts_years
+normalized;ContractYears;performance_gp_trigger;INT32;0;3779;1;3778;performance gp trigger;contracts_years
+normalized;ContractYears;clauses;STRING;0;3779;268;3511;clauses;contracts_years
+normalized;ContractYears;trade_list_size;INT32;0;3779;159;3620;trade list size;contracts_years
+normalized;ContractYears;retaining_club;STRING;0;3779;26;3753;retaining club;contracts_years
+normalized;ContractYears;retained_pct;DOUBLE;0;3779;26;3753;retained pct;contracts_years
+normalized;ContractYears;retained_cap_usd;INT32;0;3779;26;3753;retained cap, USD;contracts_years
+normalized;ContractYears;retention_basis;STRING;0;3779;26;3753;retention basis;contracts_years
+normalized;ContractYears;retention_event_date;DATE;0;3779;26;3753;retention event date;contracts_years
+normalized;ContractYears;retention_published_at;DATE;0;3779;26;3753;retention published at;contracts_years
+normalized;ContractYears;retention_source_url;STRING;0;3779;26;3753;retention source url;contracts_years
+normalized;ContractYears;retention_amount_url;STRING;0;3779;17;3762;retention amount url;contracts_years
+normalized;ContractYears;retention_amount_published_at;DATE;0;3779;17;3762;retention amount published at;contracts_years
+normalized;ContractYears;retrieved_at;DATE;0;3779;3779;0;Дата получения данных;contracts_years
+normalized;Payments;nhl_id;INT32;0;1;1;0;ID игрока НХЛ;contracts_payments
+normalized;Payments;season;INT32;0;1;1;0;Сезон, два года YYYYyyyy;contracts_payments
+normalized;Payments;club;STRING;0;1;1;0;Код клуба в контексте таблицы;contracts_payments
+normalized;Payments;kind;STRING;0;1;1;0;kind;contracts_payments
+normalized;Payments;paid_usd;INT32;0;1;1;0;Подтверждённая выплата, USD;contracts_payments
+normalized;Payments;event_date;DATE;0;1;1;0;Дата события или наблюдаемого состояния;contracts_payments
+normalized;Payments;published_at;DATE;0;1;1;0;Дата публикации источника, если известна;contracts_payments
+normalized;Payments;retrieved_at;DATE;0;1;1;0;Дата получения данных;contracts_payments
+normalized;Payments;source_url;STRING;0;1;1;0;Ссылка на источник;contracts_payments
+normalized;Payments;secondary_url;STRING;0;1;1;0;secondary url;contracts_payments
+normalized;Payments;secondary_published_at;DATE;0;1;1;0;secondary published at;contracts_payments
+normalized;Payments;confidence;STRING;0;1;1;0;Доверие в пределах конкретной методики;contracts_payments
+normalized;PlayerRights;nhl_id;INT32;1;30;30;0;ID игрока НХЛ;contracts_rights
+normalized;PlayerRights;player_name;STRING;0;30;30;0;player name;contracts_rights
+normalized;PlayerRights;prior_club;STRING;0;30;30;0;prior club;contracts_rights
+normalized;PlayerRights;rights_club;STRING;0;30;5;25;Документированный правообладатель;contracts_rights
+normalized;PlayerRights;rights_status;STRING;0;30;30;0;rights status;contracts_rights
+normalized;PlayerRights;offer_sheet_eligible;INT32;0;30;5;25;offer sheet eligible;contracts_rights
+normalized;PlayerRights;arbitration_eligible;INT32;0;30;5;25;arbitration eligible;contracts_rights
+normalized;PlayerRights;as_of;DATE;0;30;30;0;Дата среза;contracts_rights
+normalized;PlayerRights;event_date;DATE;0;30;30;0;Дата события или наблюдаемого состояния;contracts_rights
+normalized;PlayerRights;published_at;DATE;0;30;30;0;Дата публикации источника, если известна;contracts_rights
+normalized;PlayerRights;retrieved_at;DATE;0;30;30;0;Дата получения данных;contracts_rights
+normalized;PlayerRights;source_url;STRING;0;30;30;0;Ссылка на источник;contracts_rights
+normalized;PlayerRights;secondary_url;STRING;0;30;30;0;secondary url;contracts_rights
+normalized;PlayerRights;secondary_published_at;DATE;0;30;30;0;secondary published at;contracts_rights
+normalized;PlayerRights;confidence;STRING;0;30;30;0;Доверие в пределах конкретной методики;contracts_rights
+normalized;PlayerRights;status;STRING;0;30;30;0;status;contracts_rights
+normalized;PlayerRights;qualifying_offer;INT32;0;30;5;25;qualifying offer;contracts_rights
+normalized;PlayerRights;qualifying_offer_usd;INT32;0;30;1;29;qualifying offer, USD;contracts_rights
+normalized;PlayerRights;qo_basis;STRING;0;30;1;29;qo basis;contracts_rights
+normalized;PlayerRights;qo_source_url;STRING;0;30;1;29;qo source url;contracts_rights
+normalized;PlayerRights;qo_published_at;DATE;0;30;1;29;qo published at;contracts_rights
+normalized;Transactions;nhl_id;INT32;0;279;279;0;ID игрока НХЛ;contracts_transfers
+normalized;Transactions;player_name;STRING;0;279;279;0;player name;contracts_transfers
+normalized;Transactions;former_club;STRING;0;279;279;0;former club;contracts_transfers
+normalized;Transactions;club;STRING;0;279;279;0;Код клуба в контексте таблицы;contracts_transfers
+normalized;Transactions;event_date;DATE;0;279;279;0;Дата события или наблюдаемого состояния;contracts_transfers
+normalized;Transactions;published_at;DATE;0;279;1;278;Дата публикации источника, если известна;contracts_transfers
+normalized;Transactions;retrieved_at;DATE;0;279;279;0;Дата получения данных;contracts_transfers
+normalized;Transactions;source_url;STRING;0;279;279;0;Ссылка на источник;contracts_transfers
+normalized;Transactions;confidence;STRING;0;279;279;0;Доверие в пределах конкретной методики;contracts_transfers
+normalized;RightsTransactions;nhl_id;INT32;0;31;31;0;ID игрока НХЛ;draft_prospect_trades
+normalized;RightsTransactions;person_id;STRING;0;31;31;0;Постоянный ключ человека HockeyOffice;draft_prospect_trades
+normalized;RightsTransactions;from_club;STRING;0;31;31;0;from club;draft_prospect_trades
+normalized;RightsTransactions;to_club;STRING;0;31;31;0;to club;draft_prospect_trades
+normalized;RightsTransactions;event_type;STRING;0;31;31;0;event type;draft_prospect_trades
+normalized;RightsTransactions;event_date;DATE;0;31;31;0;Дата события или наблюдаемого состояния;draft_prospect_trades
+normalized;RightsTransactions;published_at;DATE;0;31;31;0;Дата публикации источника, если известна;draft_prospect_trades
+normalized;RightsTransactions;retrieved_at;DATE;0;31;31;0;Дата получения данных;draft_prospect_trades
+normalized;RightsTransactions;source_url;STRING;0;31;31;0;Ссылка на источник;draft_prospect_trades
+normalized;RightsTransactions;tracker_url;STRING;0;31;31;0;tracker url;draft_prospect_trades
+normalized;RightsTransactions;tracker_published_at;DATE;0;31;31;0;tracker published at;draft_prospect_trades
+normalized;ContractRules;rule;STRING;0;49;49;0;rule;contracts_rules
+normalized;ContractRules;scope;STRING;0;49;49;0;scope;contracts_rules
+normalized;ContractRules;valid_from;DATE;0;49;18;31;valid from;contracts_rules
+normalized;ContractRules;valid_through;DATE;0;49;18;31;valid through;contracts_rules
+normalized;ContractRules;season;INT32;0;49;32;17;Сезон, два года YYYYyyyy;contracts_rules
+normalized;ContractRules;value;STRING;0;49;48;1;value;contracts_rules
+normalized;ContractRules;unit;STRING;0;49;48;1;unit;contracts_rules
+normalized;ContractRules;reference;STRING;0;49;49;0;reference;contracts_rules
+normalized;ContractRules;explanation_ru;STRING;0;49;49;0;explanation ru;contracts_rules
+normalized;ContractRules;source_url;STRING;0;49;49;0;Ссылка на источник;contracts_rules
+normalized;ContractRules;published_at;DATE;0;49;12;37;Дата публикации источника, если известна;contracts_rules
+normalized;ContractRules;retrieved_at;DATE;0;49;49;0;Дата получения данных;contracts_rules
+normalized;UnmatchedContracts;name_as_reported;STRING;0;70;70;0;name as reported;contracts_unresolved
+normalized;UnmatchedContracts;signing_club;STRING;0;70;70;0;signing club;contracts_unresolved
+normalized;UnmatchedContracts;contract_type;STRING;0;70;70;0;contract type;contracts_unresolved
+normalized;UnmatchedContracts;term_years;INT32;0;70;70;0;term years;contracts_unresolved
+normalized;UnmatchedContracts;event_date;DATE;0;70;0;70;Дата события или наблюдаемого состояния;contracts_unresolved
+normalized;UnmatchedContracts;published_at;DATE;0;70;70;0;Дата публикации источника, если известна;contracts_unresolved
+normalized;UnmatchedContracts;retrieved_at;DATE;0;70;70;0;Дата получения данных;contracts_unresolved
+normalized;UnmatchedContracts;source_url;STRING;0;70;70;0;Ссылка на источник;contracts_unresolved
+normalized;UnmatchedContracts;status;STRING;0;70;70;0;status;contracts_unresolved
+normalized;Draft;year;INT32;1;896;896;0;year;draft
+normalized;Draft;overall;INT32;1;896;896;0;Номер выбора в Draft, общий рейтинг в профиле;draft
+normalized;Draft;round;INT32;0;896;896;0;round;draft
+normalized;Draft;club;STRING;0;896;896;0;Код клуба в контексте таблицы;draft
+normalized;Draft;person_id;STRING;0;896;896;0;Постоянный ключ человека HockeyOffice;draft
+normalized;Draft;nhl_id;INT32;0;896;896;0;ID игрока НХЛ;draft
+normalized;Draft;first_name;STRING;0;896;896;0;first name;draft
+normalized;Draft;last_name;STRING;0;896;896;0;last name;draft
+normalized;Draft;birth_date;DATE;0;896;896;0;birth date;draft
+normalized;Draft;position;STRING;0;896;896;0;position;draft
+normalized;Draft;shoots_catches;STRING;0;896;896;0;L или R для хвата полевого либо ловушки вратаря;draft
+normalized;Draft;event_date;DATE;0;896;896;0;Дата события или наблюдаемого состояния;draft
+normalized;Draft;published_at;DATE;0;896;223;673;Дата публикации источника, если известна;draft
+normalized;Draft;retrieved_at;DATE;0;896;896;0;Дата получения данных;draft
+normalized;Draft;source_url;STRING;0;896;896;0;Ссылка на источник;draft
+normalized;Draft;player_url;STRING;0;896;896;0;player url;draft
+normalized;Draft;birth_source_url;STRING;0;896;896;0;birth source url;draft
+normalized;Draft;birth_source_published_at;DATE;0;896;774;122;birth source published at;draft
+normalized;Draft;hand_override_url;STRING;0;896;8;888;hand override url;draft
+normalized;ForfeitedPicks;year;INT32;1;1;1;0;year;forfeited
+normalized;ForfeitedPicks;overall;INT32;1;1;1;0;Номер выбора в Draft, общий рейтинг в профиле;forfeited
+normalized;ForfeitedPicks;round;INT32;0;1;1;0;round;forfeited
+normalized;ForfeitedPicks;club;STRING;0;1;1;0;Код клуба в контексте таблицы;forfeited
+normalized;ForfeitedPicks;event_date;DATE;0;1;1;0;Дата события или наблюдаемого состояния;forfeited
+normalized;ForfeitedPicks;published_at;DATE;0;1;1;0;Дата публикации источника, если известна;forfeited
+normalized;ForfeitedPicks;retrieved_at;DATE;0;1;1;0;Дата получения данных;forfeited
+normalized;ForfeitedPicks;source_url;STRING;0;1;1;0;Ссылка на источник;forfeited
+normalized;ForfeitedPicks;slot_url;STRING;0;1;1;0;slot url;forfeited
+normalized;DraftSignings;year;INT32;1;79;79;0;year;draft_archive_signings
+normalized;DraftSignings;overall;INT32;1;79;79;0;Номер выбора в Draft, общий рейтинг в профиле;draft_archive_signings
+normalized;DraftSignings;club;STRING;0;79;79;0;Код клуба в контексте таблицы;draft_archive_signings
+normalized;DraftSignings;person_id;STRING;0;79;79;0;Постоянный ключ человека HockeyOffice;draft_archive_signings
+normalized;DraftSignings;nhl_id;INT32;0;79;79;0;ID игрока НХЛ;draft_archive_signings
+normalized;DraftSignings;contract_type;STRING;0;79;79;0;contract type;draft_archive_signings
+normalized;DraftSignings;years;INT32;0;79;79;0;years;draft_archive_signings
+normalized;DraftSignings;reported_nhl_aav_usd;INT32;0;79;13;66;reported nhl aav, USD;draft_archive_signings
+normalized;DraftSignings;reported_cap_hit_usd;INT32;0;79;3;76;reported cap hit, USD;draft_archive_signings
+normalized;DraftSignings;event_date;DATE;0;79;79;0;Дата события или наблюдаемого состояния;draft_archive_signings
+normalized;DraftSignings;published_at;DATE;0;79;79;0;Дата публикации источника, если известна;draft_archive_signings
+normalized;DraftSignings;retrieved_at;DATE;0;79;79;0;Дата получения данных;draft_archive_signings
+normalized;DraftSignings;source_url;STRING;0;79;79;0;Ссылка на источник;draft_archive_signings
+normalized;DraftSignings2026;year;INT32;0;13;13;0;year;elc_2026
+normalized;DraftSignings2026;overall;INT32;0;13;13;0;Номер выбора в Draft, общий рейтинг в профиле;elc_2026
+normalized;DraftSignings2026;club;STRING;0;13;13;0;Код клуба в контексте таблицы;elc_2026
+normalized;DraftSignings2026;person_id;STRING;0;13;13;0;Постоянный ключ человека HockeyOffice;elc_2026
+normalized;DraftSignings2026;nhl_id;INT32;1;13;13;0;ID игрока НХЛ;elc_2026
+normalized;DraftSignings2026;contract_type;STRING;0;13;13;0;contract type;elc_2026
+normalized;DraftSignings2026;years;INT32;0;13;13;0;years;elc_2026
+normalized;DraftSignings2026;reported_nhl_aav_usd;INT32;0;13;2;11;reported nhl aav, USD;elc_2026
+normalized;DraftSignings2026;ahl_pay_usd;INT32;0;13;2;11;ahl pay, USD;elc_2026
+normalized;DraftSignings2026;base_nhl_2026_usd;INT32;0;13;1;12;base nhl 2026, USD;elc_2026
+normalized;DraftSignings2026;base_nhl_2027_usd;INT32;0;13;1;12;base nhl 2027, USD;elc_2026
+normalized;DraftSignings2026;base_nhl_2028_usd;INT32;0;13;1;12;base nhl 2028, USD;elc_2026
+normalized;DraftSignings2026;signing_bonus_total_usd;INT32;0;13;1;12;signing bonus total, USD;elc_2026
+normalized;DraftSignings2026;games_bonus_possible_usd;INT32;0;13;1;12;games bonus possible, USD;elc_2026
+normalized;DraftSignings2026;event_date;DATE;0;13;13;0;Дата события или наблюдаемого состояния;elc_2026
+normalized;DraftSignings2026;published_at;DATE;0;13;13;0;Дата публикации источника, если известна;elc_2026
+normalized;DraftSignings2026;retrieved_at;DATE;0;13;13;0;Дата получения данных;elc_2026
+normalized;DraftSignings2026;source_url;STRING;0;13;13;0;Ссылка на источник;elc_2026
+normalized;Market;nhl_id;INT32;1;8;8;0;ID игрока НХЛ;free_agents
+normalized;Market;existing_id;STRING;0;8;8;0;Уже известный ID игры;free_agents
+normalized;Market;last_club;STRING;0;8;8;0;last club;free_agents
+normalized;Market;reg_gp_20252026;INT32;0;8;8;0;reg gp 20252026;free_agents
+normalized;Market;reg_goals;INT32;0;8;7;1;reg goals;free_agents
+normalized;Market;reg_assists;INT32;0;8;7;1;reg assists;free_agents
+normalized;Market;reg_sv;DOUBLE;0;8;1;7;reg sv;free_agents
+normalized;Market;reg_gaa;DOUBLE;0;8;1;7;reg gaa;free_agents
+normalized;Market;career_reg_gp;INT32;0;8;8;0;career reg gp;free_agents
+normalized;Market;career_reg_g;INT32;0;8;7;1;career reg g;free_agents
+normalized;Market;career_reg_a;INT32;0;8;7;1;career reg a;free_agents
+normalized;Market;career_po_gp;INT32;0;8;8;0;career po gp;free_agents
+normalized;Market;career_po_g;INT32;0;8;7;1;career po g;free_agents
+normalized;Market;career_po_a;INT32;0;8;7;1;career po a;free_agents
+normalized;Market;published_at;DATE;0;8;8;0;Дата публикации источника, если известна;free_agents
+normalized;Market;nhl_status;STRING;0;8;8;0;nhl status;free_agents
+normalized;Market;event_date;DATE;0;8;8;0;Дата события или наблюдаемого состояния;free_agents
+normalized;Market;retrieved_at;DATE;0;8;8;0;Дата получения данных;free_agents
+normalized;Market;source_url;STRING;0;8;8;0;Ссылка на источник;free_agents
+normalized;Market;confirmation_published_at;DATE;0;8;8;0;confirmation published at;free_agents
+normalized;Market;confirmation_url;STRING;0;8;8;0;confirmation url;free_agents
+normalized;Loans;nhl_id;INT32;1;2;2;0;ID игрока НХЛ;loans
+normalized;Loans;existing_id;STRING;0;2;2;0;Уже известный ID игры;loans
+normalized;Loans;club;STRING;0;2;2;0;Код клуба в контексте таблицы;loans
+normalized;Loans;position;STRING;0;2;2;0;position;loans
+normalized;Loans;birth_date;DATE;0;2;2;0;birth date;loans
+normalized;Loans;draft_year;INT32;0;2;2;0;draft year;loans
+normalized;Loans;draft_round;INT32;0;2;2;0;draft round;loans
+normalized;Loans;draft_pick;INT32;0;2;2;0;draft pick;loans
+normalized;Loans;league;STRING;0;2;2;0;league;loans
+normalized;Loans;team;STRING;0;2;1;1;team;loans
+normalized;Loans;placement;STRING;0;2;2;0;placement;loans
+normalized;Loans;season;INT32;0;2;2;0;Сезон, два года YYYYyyyy;loans
+normalized;Loans;start_season;INT32;0;2;2;0;start season;loans
+normalized;Loans;end_season;INT32;0;2;2;0;end season;loans
+normalized;Loans;event_date;DATE;0;2;2;0;Дата события или наблюдаемого состояния;loans
+normalized;Loans;published_at;DATE;0;2;2;0;Дата публикации источника, если известна;loans
+normalized;Loans;retrieved_at;DATE;0;2;2;0;Дата получения данных;loans
+normalized;Loans;source_url;STRING;0;2;2;0;Ссылка на источник;loans
+normalized;Loans;birth_source_url;STRING;0;2;2;0;birth source url;loans
+normalized;Injuries;nhl_id;INT32;1;3;3;0;ID игрока НХЛ;availability
+normalized;Injuries;club;STRING;0;3;3;0;Код клуба в контексте таблицы;availability
+normalized;Injuries;event_date;DATE;0;3;3;0;Дата события или наблюдаемого состояния;availability
+normalized;Injuries;event_kind;STRING;0;3;3;0;event kind;availability
+normalized;Injuries;expected_absence_min_months;INT32;0;3;3;0;expected absence min months;availability
+normalized;Injuries;expected_absence_max_months;INT32;0;3;3;0;expected absence max months;availability
+normalized;Injuries;published_at;DATE;0;3;3;0;Дата публикации источника, если известна;availability
+normalized;Injuries;retrieved_at;DATE;0;3;3;0;Дата получения данных;availability
+normalized;Injuries;source_url;STRING;0;3;3;0;Ссылка на источник;availability
+normalized;Awards;season;INT32;0;43;43;0;Сезон, два года YYYYyyyy;awards
+normalized;Awards;award;STRING;0;43;43;0;award;awards
+normalized;Awards;nhl_id;INT32;0;43;43;0;ID игрока НХЛ;awards
+normalized;Awards;event_date;DATE;0;43;0;43;Дата события или наблюдаемого состояния;awards
+normalized;Awards;event_period;STRING;0;43;43;0;event period;awards
+normalized;Awards;published_at;DATE;0;43;0;43;Дата публикации источника, если известна;awards
+normalized;Awards;retrieved_at;DATE;0;43;43;0;Дата получения данных;awards
+normalized;Awards;source_url;STRING;0;43;43;0;Ссылка на источник;awards
+normalized;AHLAwards;nhl_id;INT32;0;18;18;0;ID игрока НХЛ;ahl_awards
+normalized;AHLAwards;season;INT32;0;18;18;0;Сезон, два года YYYYyyyy;ahl_awards
+normalized;AHLAwards;award;STRING;0;18;18;0;award;ahl_awards
+normalized;AHLAwards;ahl_team;STRING;0;18;18;0;ahl team;ahl_awards
+normalized;AHLAwards;event_date;DATE;0;18;18;0;Дата события или наблюдаемого состояния;ahl_awards
+normalized;AHLAwards;published_at;DATE;0;18;18;0;Дата публикации источника, если известна;ahl_awards
+normalized;AHLAwards;retrieved_at;DATE;0;18;18;0;Дата получения данных;ahl_awards
+normalized;AHLAwards;source_url;STRING;0;18;18;0;Ссылка на источник;ahl_awards
+normalized;StaffHonours;staff_id;STRING;0;27;27;0;Ключ специалиста;staff_honours
+normalized;StaffHonours;award;STRING;0;27;27;0;award;staff_honours
+normalized;StaffHonours;season;INT32;0;27;27;0;Сезон, два года YYYYyyyy;staff_honours
+normalized;StaffHonours;club;STRING;0;27;27;0;Код клуба в контексте таблицы;staff_honours
+normalized;StaffHonours;source_url;STRING;0;27;27;0;Ссылка на источник;staff_honours
+normalized;StaffHonours;event_date;DATE;0;27;3;24;Дата события или наблюдаемого состояния;staff_honours
+normalized;StaffHonours;published_at;DATE;0;27;27;0;Дата публикации источника, если известна;staff_honours
+normalized;StaffHonours;retrieved_at;DATE;0;27;27;0;Дата получения данных;staff_honours
+normalized;StaffHonours;check_url;STRING;0;27;3;24;check url;staff_honours
+normalized;Sources;name;STRING;1;30;30;0;name;sources
+normalized;Sources;source_url;STRING;0;30;30;0;Ссылка на источник;sources
+normalized;Sources;checked_at;DATE;0;30;30;0;checked at;sources
+normalized;Sources;access;STRING;0;30;30;0;access;sources
+normalized;Sources;confidence;STRING;0;30;30;0;Доверие в пределах конкретной методики;sources
+normalized;Sources;fields;STRING;0;30;30;0;fields;sources
+normalized;Sources;usage;STRING;0;30;30;0;usage;sources
+normalized;Sources;redistribution;STRING;0;30;30;0;redistribution;sources
+normalized;SkillDictionary;kind;STRING;0;58;58;0;kind;dictionary
+normalized;SkillDictionary;skill_index;INT32;0;58;58;0;Индекс с нуля по SkillKeys31;dictionary
+normalized;SkillDictionary;skill;STRING;1;58;58;0;skill;dictionary
+normalized;SkillDictionary;name_ru;STRING;0;58;58;0;name ru;dictionary
+normalized;SkillDictionary;category;STRING;0;58;58;0;category;dictionary
+normalized;SkillDictionary;action;STRING;0;58;58;0;action;dictionary
+normalized;SkillDictionary;observation_needed;STRING;0;58;58;0;observation needed;dictionary
+normalized;SkillDictionary;signals;STRING;0;58;58;0;signals;dictionary
+normalized;SkillDictionary;fallback;STRING;0;58;6;52;fallback;dictionary
+normalized;SkillDictionary;roles;STRING;0;58;58;0;roles;dictionary
+normalized;LegacyHands;nhl_id;INT32;1;173;173;0;ID игрока НХЛ;legacy_hands
+normalized;LegacyHands;existing_id;STRING;0;173;173;0;Уже известный ID игры;legacy_hands
+normalized;LegacyHands;hand_type;STRING;0;173;173;0;hand type;legacy_hands
+normalized;LegacyHands;shoots_catches;STRING;0;173;173;0;L или R для хвата полевого либо ловушки вратаря;legacy_hands
+normalized;LegacyHands;source_url;STRING;0;173;173;0;Ссылка на источник;legacy_hands
+normalized;LegacyHands;published_at;DATE;0;173;0;173;Дата публикации источника, если известна;legacy_hands
+normalized;LegacyHands;retrieved_at;DATE;0;173;173;0;Дата получения данных;legacy_hands
+normalized;LegacyHands;confidence;STRING;0;173;173;0;Доверие в пределах конкретной методики;legacy_hands
+normalized;GoalieEvidence;nhl_id;INT32;1;53;53;0;ID игрока НХЛ;keeper_evidence
+normalized;GoalieEvidence;birth_date;DATE;0;53;53;0;birth date;keeper_evidence
+normalized;GoalieEvidence;shoots_catches;STRING;0;53;53;0;L или R для хвата полевого либо ловушки вратаря;keeper_evidence
+normalized;GoalieEvidence;source_url;STRING;0;53;53;0;Ссылка на источник;keeper_evidence
+normalized;GoalieEvidence;secondary_url;STRING;0;53;31;22;secondary url;keeper_evidence
+normalized;GoalieEvidence;event_date;DATE;0;53;53;0;Дата события или наблюдаемого состояния;keeper_evidence
+normalized;GoalieEvidence;published_at;DATE;0;53;6;47;Дата публикации источника, если известна;keeper_evidence
+normalized;GoalieEvidence;retrieved_at;DATE;0;53;53;0;Дата получения данных;keeper_evidence
+normalized;GoalieEvidence;birth_city;STRING;0;53;16;37;birth city;keeper_evidence
+normalized;GoalieEvidence;birth_region;STRING;0;53;13;40;birth region;keeper_evidence
+normalized;GoalieEvidence;birth_country;STRING;0;53;17;36;Страна рождения;keeper_evidence
+normalized;GoalieEvidence;confidence;STRING;0;53;53;0;Доверие в пределах конкретной методики;keeper_evidence
+normalized;GoalieEvidence;note;STRING;0;53;8;45;note;keeper_evidence
+normalized;ReserveBios;nhl_id;INT32;1;58;58;0;ID игрока НХЛ;reserve_bios
+normalized;ReserveBios;first_name;STRING;0;58;58;0;first name;reserve_bios
+normalized;ReserveBios;last_name;STRING;0;58;58;0;last name;reserve_bios
+normalized;ReserveBios;birth_date;DATE;0;58;58;0;birth date;reserve_bios
+normalized;ReserveBios;position;STRING;0;58;58;0;position;reserve_bios
+normalized;ReserveBios;shoots_catches;STRING;0;58;58;0;L или R для хвата полевого либо ловушки вратаря;reserve_bios
+normalized;ReserveBios;source_url;STRING;0;58;58;0;Ссылка на источник;reserve_bios
+normalized;ReserveBios;event_date;DATE;0;58;58;0;Дата события или наблюдаемого состояния;reserve_bios
+normalized;ReserveBios;published_at;DATE;0;58;1;57;Дата публикации источника, если известна;reserve_bios
+normalized;ReserveBios;retrieved_at;DATE;0;58;58;0;Дата получения данных;reserve_bios
+normalized;ReserveBios;id_source_url;STRING;0;58;58;0;id source url;reserve_bios
+normalized;ReserveBios;ahl_id;INT32;0;58;40;18;ahl id;reserve_bios
+normalized;ReserveBios;other_position;STRING;0;58;3;55;other position;reserve_bios
+normalized;ReserveBios;review_note;STRING;0;58;8;50;review note;reserve_bios
+normalized;ReserveBios;confidence;STRING;0;58;58;0;Доверие в пределах конкретной методики;reserve_bios
+normalized;ReserveBios;check_url;STRING;0;58;14;44;check url;reserve_bios
+normalized;ReserveBios;check_published_at;DATE;0;58;4;54;check published at;reserve_bios
+normalized;ReserveBios;height_cm;INT32;0;58;36;22;Рост в см;reserve_bios
+normalized;ReserveBios;weight_kg;INT32;0;58;36;22;Вес в кг;reserve_bios
+normalized;ReserveBios;birth_city;STRING;0;58;52;6;birth city;reserve_bios
+normalized;ReserveBios;birth_region;STRING;0;58;38;20;birth region;reserve_bios
+normalized;ReserveBios;birth_country;STRING;0;58;57;1;Страна рождения;reserve_bios
+normalized;ReserveBios;measurement_period;INT32;0;58;36;22;measurement period;reserve_bios
+normalized;ReserveBios;measurement_url;STRING;0;58;36;22;measurement url;reserve_bios
+normalized;ReserveBiosAlt;nhl_id;INT32;1;31;31;0;ID игрока НХЛ;reserve_bios_2
+normalized;ReserveBiosAlt;first_name;STRING;0;31;31;0;first name;reserve_bios_2
+normalized;ReserveBiosAlt;last_name;STRING;0;31;31;0;last name;reserve_bios_2
+normalized;ReserveBiosAlt;birth_date;DATE;0;31;31;0;birth date;reserve_bios_2
+normalized;ReserveBiosAlt;position;STRING;0;31;31;0;position;reserve_bios_2
+normalized;ReserveBiosAlt;shoots_catches;STRING;0;31;31;0;L или R для хвата полевого либо ловушки вратаря;reserve_bios_2
+normalized;ReserveBiosAlt;source_url;STRING;0;31;31;0;Ссылка на источник;reserve_bios_2
+normalized;ReserveBiosAlt;secondary_url;STRING;0;31;28;3;secondary url;reserve_bios_2
+normalized;ReserveBiosAlt;event_date;DATE;0;31;31;0;Дата события или наблюдаемого состояния;reserve_bios_2
+normalized;ReserveBiosAlt;published_at;DATE;0;31;1;30;Дата публикации источника, если известна;reserve_bios_2
+normalized;ReserveBiosAlt;retrieved_at;DATE;0;31;31;0;Дата получения данных;reserve_bios_2
+normalized;ReserveBiosAlt;birth_city;STRING;0;31;31;0;birth city;reserve_bios_2
+normalized;ReserveBiosAlt;birth_region;STRING;0;31;26;5;birth region;reserve_bios_2
+normalized;ReserveBiosAlt;birth_country;STRING;0;31;31;0;Страна рождения;reserve_bios_2
+normalized;ReserveBiosAlt;confidence;STRING;0;31;31;0;Доверие в пределах конкретной методики;reserve_bios_2
+normalized;DraftMeasurements;nhl_id;INT32;1;346;346;0;ID игрока НХЛ;draft_measurements
+normalized;DraftMeasurements;height_cm;INT32;0;346;346;0;Рост в см;draft_measurements
+normalized;DraftMeasurements;weight_kg;INT32;0;346;346;0;Вес в кг;draft_measurements
+normalized;DraftMeasurements;published_at;DATE;0;346;346;0;Дата публикации источника, если известна;draft_measurements
+normalized;DraftMeasurements;retrieved_at;DATE;0;346;346;0;Дата получения данных;draft_measurements
+normalized;DraftMeasurements;source_url;STRING;0;346;346;0;Ссылка на источник;draft_measurements
+normalized;DraftMeasurements;credit;STRING;0;346;346;0;credit;draft_measurements
+normalized;LegacyMeasurements;nhl_id;INT32;1;72;72;0;ID игрока НХЛ;legacy_measurements
+normalized;LegacyMeasurements;existing_id;STRING;0;72;72;0;Уже известный ID игры;legacy_measurements
+normalized;LegacyMeasurements;height_cm;INT32;0;72;72;0;Рост в см;legacy_measurements
+normalized;LegacyMeasurements;weight_kg;INT32;0;72;72;0;Вес в кг;legacy_measurements
+normalized;LegacyMeasurements;source_url;STRING;0;72;72;0;Ссылка на источник;legacy_measurements
+normalized;LegacyMeasurements;event_date;DATE;0;72;0;72;Дата события или наблюдаемого состояния;legacy_measurements
+normalized;LegacyMeasurements;published_at;DATE;0;72;2;70;Дата публикации источника, если известна;legacy_measurements
+normalized;LegacyMeasurements;retrieved_at;DATE;0;72;72;0;Дата получения данных;legacy_measurements
+normalized;LegacyMeasurements;basis;STRING;0;72;72;0;basis;legacy_measurements
+normalized;LegacyMeasurements;legacy_file;STRING;0;72;72;0;legacy file;legacy_measurements
+normalized;LegacyMeasurements;legacy_url;STRING;0;72;72;0;legacy url;legacy_measurements
+normalized;LegacyMeasurements;check_url;STRING;0;72;72;0;check url;legacy_measurements
+normalized;LegacyMeasurements;season;INT32;0;72;57;15;Сезон, два года YYYYyyyy;legacy_measurements
+normalized;AttendanceReview;club;STRING;0;35;35;0;Код клуба в контексте таблицы;attendance_review
+normalized;AttendanceReview;season;INT32;0;35;35;0;Сезон, два года YYYYyyyy;attendance_review
+normalized;AttendanceReview;visitor;STRING;0;35;35;0;visitor;attendance_review
+normalized;AttendanceReview;event_date;DATE;0;35;35;0;Дата события или наблюдаемого состояния;attendance_review
+normalized;AttendanceReview;reported_home;INT32;0;35;35;0;reported home;attendance_review
+normalized;AttendanceReview;reported_away;INT32;0;35;35;0;reported away;attendance_review
+normalized;AttendanceReview;resolved;INT32;0;35;35;0;resolved;attendance_review
+normalized;AttendanceReview;source_url;STRING;0;35;35;0;Ссылка на источник;attendance_review
+normalized;AttendanceReview;published_at;DATE;0;35;0;35;Дата публикации источника, если известна;attendance_review
+normalized;AttendanceReview;retrieved_at;DATE;0;35;35;0;Дата получения данных;attendance_review
+normalized;LegacyCoachSources;source_url;STRING;0;6;6;0;Ссылка на источник;staff_sources
+normalized;LegacyCoachSources;published_at;DATE;0;6;4;2;Дата публикации источника, если известна;staff_sources
+normalized;LegacyCoachSources;retrieved_at;DATE;0;6;6;0;Дата получения данных;staff_sources
+normalized;LegacyCoachSources;check_state;STRING;0;6;6;0;check state;staff_sources
+normalized;LegacyCoachSources;reliable_for;STRING;0;6;6;0;reliable for;staff_sources
+raw;InputFiles;repo;STRING;0;45;45;0;repo;inputs
+raw;InputFiles;path;STRING;0;45;45;0;path;inputs
+raw;InputFiles;ref;STRING;0;45;45;0;ref;inputs
+raw;InputFiles;sha;STRING;0;45;45;0;sha;inputs
+raw;InputFiles;file;STRING;1;45;45;0;file;inputs
+raw;InputFiles;lines;INT32;0;45;45;0;lines;inputs
+raw;InputFiles;published_at;DATE;0;45;45;0;Дата публикации источника, если известна;inputs
+raw;InputFiles;retrieved_at;DATE;0;45;45;0;Дата получения данных;inputs
+raw;InputFiles;source_url;STRING;0;45;45;0;Ссылка на источник;inputs
+raw;InputFiles;sha256;STRING;0;45;45;0;sha256;inputs
+reports;Version;version;STRING;1;1;1;0;version;metadata
+reports;Version;base_sha;STRING;0;1;1;0;base sha;metadata
+reports;Version;cutoff;DATE;0;1;1;0;cutoff;metadata
+reports;Version;start_season;INT32;0;1;1;0;start season;metadata
+reports;Version;status;STRING;0;1;1;0;status;metadata
+reports;Version;automatic_import;INT32;0;1;1;0;automatic import;metadata
+reports;Version;draft_id_name_checks;INT32;0;1;1;0;draft id name checks;metadata
+reports;Disagreements;nhl_id;INT32;0;498;498;0;ID игрока НХЛ;discrepancies
+reports;Disagreements;season;INT32;0;498;498;0;Сезон, два года YYYYyyyy;discrepancies
+reports;Disagreements;game_type;INT32;0;498;486;12;2 регулярный сезон, 3 плей-офф;discrepancies
+reports;Disagreements;field;STRING;0;498;498;0;field;discrepancies
+reports;Disagreements;retained;STRING;0;498;498;0;retained;discrepancies
+reports;Disagreements;alternate;STRING;0;498;498;0;alternate;discrepancies
+reports;Disagreements;comparison;STRING;0;498;498;0;comparison;discrepancies
+reports;ModelValidation;metric;STRING;0;11;11;0;metric;rate_validation
+reports;ModelValidation;target_season;INT32;0;11;11;0;target season;rate_validation
+reports;ModelValidation;pairs;INT32;0;11;11;0;pairs;rate_validation
+reports;ModelValidation;k;INT32;0;11;11;0;k;rate_validation
+reports;ModelValidation;unit;STRING;0;11;11;0;unit;rate_validation
+reports;ModelValidation;exposure;DOUBLE;0;11;11;0;exposure;rate_validation
+reports;ModelValidation;mae_group;DOUBLE;0;11;11;0;mae group;rate_validation
+reports;ModelValidation;mae_individual;DOUBLE;0;11;11;0;mae individual;rate_validation
+reports;ModelValidation;mae_shrunk;DOUBLE;0;11;11;0;mae shrunk;rate_validation
+game_ready;PlayerPotential;nhl_id;INT32;1;2328;2328;0;ID игрока НХЛ;profiles
+game_ready;PlayerPotential;overall;INT32;0;2328;2328;0;Номер выбора в Draft, общий рейтинг в профиле;profiles
+game_ready;PlayerPotential;potential;INT32;0;2328;2328;0;Скрытая оценка потенциала;profiles
+game_ready;PlayerPotential;age;INT32;0;2328;2328;0;age;profiles
+game_ready;PlayerPotential;prior_basis;STRING;0;2328;2328;0;prior basis;profiles
+game_ready;PlayerPotential;model;STRING;0;2328;2328;0;model;profiles
+game_ready;PlayerPotential;as_of;DATE;0;2328;2328;0;Дата среза;profiles
+game_ready;PlayerPotential;role;STRING;0;2328;2328;0;role;profiles
+game_ready;PlayerPotential;method;STRING;0;2328;2328;0;method;profiles
+game_ready;PlayerPotential;confidence;STRING;0;2328;2328;0;Доверие в пределах конкретной методики;profiles
+game_ready;PlayerPotential;prior_mask;INT64;0;2328;2328;0;Бит i означает исходную групповую оценку для характеристики i;profiles
+game_ready;PlayerPotential;regular_gp;INT32;0;2328;2328;0;regular gp;profiles
+game_ready;PlayerPotential;playoff_gp;INT32;0;2328;2328;0;playoff gp;profiles
+game_ready;PlayerPotential;goalie_discrepancies;INT32;0;2328;2328;0;goalie discrepancies;profiles
+game_ready;PlayerPotential;seasons;STRING;0;2328;1328;1000;seasons;profiles
+game_ready;PlayerPotential;signals;STRING;0;2328;1328;1000;signals;profiles
+game_ready;PlayerPotential;role_F;DOUBLE;0;2328;2052;276;role F;profiles
+game_ready;PlayerPotential;role_D;DOUBLE;0;2328;2052;276;role D;profiles
+game_ready;PlayerPotential;role_G;DOUBLE;0;2328;276;2052;role G;profiles
+game_ready;PlayerPotential;role_C;DOUBLE;0;2328;2052;276;role C;profiles
+game_ready;PlayerPotential;role_captain;DOUBLE;0;2328;2052;276;role captain;profiles
+game_ready;PlayerPotential;role_finisher;DOUBLE;0;2328;2052;276;role finisher;profiles
+game_ready;PlayerPotential;role_forecheck;DOUBLE;0;2328;2052;276;role forecheck;profiles
+game_ready;PlayerPotential;role_G_load;DOUBLE;0;2328;276;2052;role G load;profiles
+game_ready;PlayerPotential;role_G_PK;DOUBLE;0;2328;276;2052;role G PK;profiles
+game_ready;PlayerPotential;role_G_solo;DOUBLE;0;2328;276;2052;role G solo;profiles
+game_ready;PlayerPotential;role_load;DOUBLE;0;2328;2052;276;role load;profiles
+game_ready;PlayerPotential;role_PK;DOUBLE;0;2328;2052;276;role PK;profiles
+game_ready;PlayerPotential;role_point;DOUBLE;0;2328;2052;276;role point;profiles
+game_ready;PlayerPotential;role_PP;DOUBLE;0;2328;2052;276;role PP;profiles
+game_ready;PlayerPotential;role_shootout;DOUBLE;0;2328;2052;276;role shootout;profiles
+game_ready;PlayerPotential;role_shutdown;DOUBLE;0;2328;2052;276;role shutdown;profiles
+game_ready;PlayerPotential;role_transition;DOUBLE;0;2328;2052;276;role transition;profiles
+game_ready;PlayerPotential;role_wing;DOUBLE;0;2328;2052;276;role wing;profiles
+game_ready;PlayerStyle;nhl_id;INT32;1;2328;2328;0;ID игрока НХЛ;extended
+game_ready;PlayerStyle;as_of;DATE;0;2328;2328;0;Дата среза;extended
+game_ready;PlayerStyle;model;STRING;0;2328;2328;0;model;extended
+game_ready;PlayerStyle;position_main;STRING;0;2328;2328;0;position main;extended
+game_ready;PlayerStyle;position_extra;STRING;0;2328;36;2292;position extra;extended
+game_ready;PlayerStyle;position_map;STRING;0;2328;2328;0;position map;extended
+game_ready;PlayerStyle;context_regular_games;INT32;0;2328;1038;1290;context regular games;extended
+game_ready;PlayerStyle;context_playoff_games;INT32;0;2328;1038;1290;context playoff games;extended
+game_ready;PlayerStyle;context_source;STRING;0;2328;1038;1290;context source;extended
+game_ready;PlayerStyle;teammate_overall;DOUBLE;0;2328;1038;1290;teammate overall;extended
+game_ready;PlayerStyle;opponent_overall;DOUBLE;0;2328;1038;1290;opponent overall;extended
+game_ready;PlayerStyle;contribution_model;STRING;0;2328;1038;1290;contribution model;extended
+game_ready;PlayerStyle;effect_per60;DOUBLE;0;2328;1038;1290;effect per60;extended
+game_ready;PlayerStyle;replacement_per60;DOUBLE;0;2328;1038;1290;replacement per60;extended
+game_ready;PlayerStyle;replacement_n;INT32;0;2328;1038;1290;replacement n;extended
+game_ready;PlayerStyle;gar_proxy;DOUBLE;0;2328;1038;1290;Оценка вклада сверх замены в голах;extended
+game_ready;PlayerStyle;war_proxy;DOUBLE;0;2328;1038;1290;Оценка вклада сверх замены в победах;extended
+game_ready;PlayerStyle;confidence;STRING;0;2328;2328;0;Доверие в пределах конкретной методики;extended
+game_ready;PlayerStyle;host_only;INT32;0;2328;2328;0;host only;extended
+game_ready;PlayerStyle;primary_tactic;STRING;0;2328;2328;0;primary tactic;extended
+game_ready;PlayerStyle;secondary_tactic;STRING;0;2328;1186;1142;secondary tactic;extended
+game_ready;PlayerStyle;style_ru;STRING;0;2328;2328;0;style ru;extended
+game_ready;PlayerStyle;primary_evidence_pct;INT32;0;2328;2328;0;primary evidence pct;extended
+game_ready;PlayerStyle;tactic_basis;STRING;0;2328;2328;0;tactic basis;extended
+game_ready;PlayerStyle;strengths;STRING;0;2328;1089;1239;strengths;extended
+game_ready;PlayerStyle;weaknesses;STRING;0;2328;1031;1297;weaknesses;extended
+game_ready;PlayerStyle;tactic_sniper;DOUBLE;0;2328;1332;996;tactic sniper;extended
+game_ready;PlayerStyle;tactic_creator;DOUBLE;0;2328;1332;996;tactic creator;extended
+game_ready;PlayerStyle;tactic_power;DOUBLE;0;2328;1332;996;tactic power;extended
+game_ready;PlayerStyle;tactic_twoWay;DOUBLE;0;2328;1332;996;tactic twoWay;extended
+game_ready;PlayerStyle;tactic_check;DOUBLE;0;2328;1332;996;tactic check;extended
+game_ready;PlayerStyle;tactic_hunt;DOUBLE;0;2328;1332;996;tactic hunt;extended
+game_ready;PlayerStyle;tactic_screen;DOUBLE;0;2328;1332;996;tactic screen;extended
+game_ready;PlayerStyle;tactic_flex;DOUBLE;0;2328;1332;996;tactic flex;extended
+game_ready;PlayerStyle;tactic_attack;DOUBLE;0;2328;720;1608;tactic attack;extended
+game_ready;PlayerStyle;tactic_home;DOUBLE;0;2328;720;1608;tactic home;extended
+game_ready;PlayerStyle;tactic_both;DOUBLE;0;2328;720;1608;tactic both;extended
+game_ready;PlayerStyle;tactic_physical;DOUBLE;0;2328;720;1608;tactic physical;extended
+game_ready;PlayerStyle;tactic_outlet;DOUBLE;0;2328;720;1608;tactic outlet;extended
+game_ready;PlayerStyle;tactic_general;DOUBLE;0;2328;720;1608;tactic general;extended
+game_ready;PlayerStyle;tactic_challenge;DOUBLE;0;2328;276;2052;tactic challenge;extended
+game_ready;PlayerStyle;tactic_deep;DOUBLE;0;2328;276;2052;tactic deep;extended
+game_ready;PlayerStyle;tactic_stick;DOUBLE;0;2328;276;2052;tactic stick;extended
+game_ready;PlayerStyle;tactic_safe;DOUBLE;0;2328;276;2052;tactic safe;extended
+game_ready;PlayerStyle;tactic_balanced;DOUBLE;0;2328;276;2052;tactic balanced;extended
+game_ready;PlayerStyle;deployment;STRING;0;2328;2328;0;deployment;extended
+game_ready;PlayerStyle;avg_minutes;DOUBLE;0;2328;1328;1000;avg minutes;extended
+game_ready;PlayerStyle;offensive_zone_start_pct;DOUBLE;0;2328;1187;1141;offensive zone start pct;extended
+game_ready;PlayerStyle;pp_fit;DOUBLE;0;2328;2052;276;pp fit;extended
+game_ready;PlayerStyle;pk_fit;DOUBLE;0;2328;2328;0;pk fit;extended
+game_ready;PlayerStyle;pp_goals;INT32;0;2328;1196;1132;pp goals;extended
+game_ready;PlayerStyle;pp_goals_seasons;STRING;0;2328;1196;1132;pp goals seasons;extended
+game_ready;PlayerStyle;pp_points;INT32;0;2328;1066;1262;pp points;extended
+game_ready;PlayerStyle;pp_points_seasons;STRING;0;2328;1066;1262;pp points seasons;extended
+game_ready;PlayerStyle;sh_points;INT32;0;2328;1066;1262;sh points;extended
+game_ready;PlayerStyle;sh_points_seasons;STRING;0;2328;1066;1262;sh points seasons;extended
+game_ready;PlayerStyle;goalie_pp_sa;INT32;0;2328;118;2210;goalie pp sa;extended
+game_ready;PlayerStyle;goalie_pp_seasons;STRING;0;2328;118;2210;goalie pp seasons;extended
+game_ready;PlayerStyle;goalie_pp_save_fraction;DOUBLE;0;2328;115;2213;goalie pp save fraction;extended
+game_ready;PlayerStyle;age_stage;STRING;0;2328;2328;0;age stage;extended
+game_ready;PlayerStyle;growth_room;INT32;0;2328;2328;0;growth room;extended
+game_ready;PlayerStyle;development_outlook;STRING;0;2328;2328;0;development outlook;extended
+game_ready;PlayerStyle;projected_1y;INT32;0;2328;2328;0;projected 1y;extended
+game_ready;PlayerStyle;projected_3y;INT32;0;2328;2328;0;projected 3y;extended
+game_ready;PlayerStyle;projected_5y;INT32;0;2328;2328;0;projected 5y;extended
+game_ready;PlayerStyle;stability;INT32;0;2328;2328;0;stability;extended
+game_ready;PlayerStyle;stability_blocks;INT32;0;2328;2328;0;stability blocks;extended
+game_ready;PlayerStyle;stability_sd;DOUBLE;0;2328;730;1598;stability sd;extended
+game_ready;PlayerStyle;stability_basis;STRING;0;2328;2328;0;stability basis;extended
+game_ready;PlayerStyle;injury_tendency;INT32;0;2328;2328;0;injury tendency;extended
+game_ready;PlayerStyle;contact_events_per60;DOUBLE;0;2328;1196;1132;contact events per60;extended
+game_ready;PlayerStyle;injury_basis;STRING;0;2328;2328;0;injury basis;extended
+game_ready;PlayerStyle;injury_confidence;STRING;0;2328;2328;0;injury confidence;extended
+game_ready;PlayerPositions;nhl_id;INT32;1;13968;13968;0;ID игрока НХЛ;positions
+game_ready;PlayerPositions;position;STRING;1;13968;13968;0;position;positions
+game_ready;PlayerPositions;fit;INT32;0;13968;13968;0;Пригодность к позиции, -1 неизвестно, 0–3 степень пригодности;positions
+game_ready;PlayerPositions;confidence;STRING;0;13968;13968;0;Доверие в пределах конкретной методики;positions
+game_ready;PlayerPositions;projected_grade;DOUBLE;0;13968;5712;8256;projected grade;positions
+game_ready;PlayerPositions;grade_basis;STRING;0;13968;5712;8256;grade basis;positions
+game_ready;PlayerPositions;basis;STRING;0;13968;13968;0;basis;positions
+game_ready;PlayerPositions;listed_games_202526;INT32;0;13968;6228;7740;listed games 202526;positions
+game_ready;PlayerPositions;as_of;DATE;0;13968;13968;0;Дата среза;positions
+derived;LegacyCoachAudit;staff_id;STRING;1;32;32;0;Ключ специалиста;coach_audit
+derived;LegacyCoachAudit;club;STRING;0;32;32;0;Код клуба в контексте таблицы;coach_audit
+derived;LegacyCoachAudit;legacy_name;STRING;0;32;32;0;legacy name;coach_audit
+derived;LegacyCoachAudit;legacy_club;STRING;0;32;32;0;legacy club;coach_audit
+derived;LegacyCoachAudit;legacy_pair_match;INT32;0;32;32;0;legacy pair match;coach_audit
+derived;LegacyCoachAudit;legacy_source_count;INT32;0;32;32;0;legacy source count;coach_audit
+derived;LegacyCoachAudit;readable_source_count;INT32;0;32;32;0;readable source count;coach_audit
+derived;LegacyCoachAudit;cup_wins_as_head;INT32;0;32;32;0;cup wins as head;coach_audit
+derived;LegacyCoachAudit;jack_adams;INT32;0;32;32;0;jack adams;coach_audit
+derived;LegacyCoachAudit;assessment_type;STRING;0;32;32;0;assessment type;coach_audit
+derived;LegacyCoachAudit;assessment_confidence;STRING;0;32;32;0;assessment confidence;coach_audit
+derived;LegacyCoachAudit;legacy_base_salary;INT32;0;32;32;0;legacy base salary;coach_audit
+derived;LegacyCoachAudit;legacy_overall;INT32;0;32;32;0;legacy overall;coach_audit
+derived;LegacyCoachAudit;primary_style;STRING;0;32;32;0;primary style;coach_audit
+derived;LegacyCoachAudit;style_tie;INT32;0;32;32;0;style tie;coach_audit
+derived;LegacyCoachAudit;control;INT32;0;32;32;0;control;coach_audit
+derived;LegacyCoachAudit;transition;INT32;0;32;32;0;transition;coach_audit
+derived;LegacyCoachAudit;forecheck;INT32;0;32;32;0;forecheck;coach_audit
+derived;LegacyCoachAudit;neutralZone;INT32;0;32;32;0;neutralZone;coach_audit
+derived;LegacyCoachAudit;adaptability;INT32;0;32;32;0;adaptability;coach_audit
+derived;LegacyCoachAudit;communication;INT32;0;32;32;0;communication;coach_audit
+derived;LegacyCoachAudit;dialogue;INT32;0;32;32;0;dialogue;coach_audit
+derived;LegacyCoachAudit;youth;INT32;0;32;32;0;youth;coach_audit
+derived;LegacyCoachAudit;veterans;INT32;0;32;32;0;veterans;coach_audit
+derived;LegacyCoachAudit;stars;INT32;0;32;32;0;stars;coach_audit
+derived;ClubAssessment;club;STRING;1;32;32;0;Код клуба в контексте таблицы;club_assessment
+derived;ClubAssessment;as_of;DATE;0;32;32;0;Дата среза;club_assessment
+derived;ClubAssessment;played_last_season;INT32;0;32;32;0;played last season;club_assessment
+derived;ClubAssessment;mean_age_last_cohort;DOUBLE;0;32;32;0;mean age last cohort;club_assessment
+derived;ClubAssessment;reported_org;INT32;0;32;32;0;reported org;club_assessment
+derived;ClubAssessment;age_sample;INT32;0;32;32;0;age sample;club_assessment
+derived;ClubAssessment;mean_age_reported_org;DOUBLE;0;32;32;0;mean age reported org;club_assessment
+derived;ClubAssessment;goalies;INT32;0;32;32;0;goalies;club_assessment
+derived;ClubAssessment;defense;INT32;0;32;32;0;defense;club_assessment
+derived;ClubAssessment;forwards;INT32;0;32;32;0;forwards;club_assessment
+derived;ClubAssessment;seasons;INT32;0;32;32;0;seasons;club_assessment
+derived;ClubAssessment;competitive_index;DOUBLE;0;32;32;0;competitive index;club_assessment
+derived;ClubAssessment;strategy;STRING;0;32;32;0;strategy;club_assessment
+derived;ClubAssessment;method;STRING;0;32;32;0;method;club_assessment
+derived;ClubAssessment;confidence;STRING;0;32;32;0;Доверие в пределах конкретной методики;club_assessment
+derived;ClubOverview;club;STRING;1;32;32;0;Код клуба в контексте таблицы;club_book
+derived;ClubOverview;org_id;STRING;0;32;32;0;Постоянный ID организации;club_book
+derived;ClubOverview;name_ru;STRING;0;32;32;0;name ru;club_book
+derived;ClubOverview;name_en;STRING;0;32;32;0;name en;club_book
+derived;ClubOverview;conference;STRING;0;32;32;0;conference;club_book
+derived;ClubOverview;division;STRING;0;32;32;0;division;club_book
+derived;ClubOverview;arena;STRING;0;32;32;0;arena;club_book
+derived;ClubOverview;hockey_capacity;INT32;0;32;32;0;hockey capacity;club_book
+derived;ClubOverview;head_coach;STRING;0;32;32;0;head coach;club_book
+derived;ClubOverview;gm;STRING;0;32;31;1;gm;club_book
+derived;ClubOverview;gm_status;STRING;0;32;32;0;gm status;club_book
+derived;ClubOverview;ahl;STRING;0;32;32;0;ahl;club_book
+derived;ClubOverview;echl;STRING;0;32;28;4;echl;club_book
+derived;ClubOverview;reported_org;INT32;0;32;32;0;reported org;club_book
+derived;ClubOverview;age_sample;INT32;0;32;32;0;age sample;club_book
+derived;ClubOverview;mean_age_reported_org;DOUBLE;0;32;32;0;mean age reported org;club_book
+derived;ClubOverview;mean_age_last_cohort;DOUBLE;0;32;32;0;mean age last cohort;club_book
+derived;ClubOverview;competitive_index;DOUBLE;0;32;32;0;competitive index;club_book
+derived;ClubOverview;strategy;STRING;0;32;32;0;strategy;club_book
+normalized;Staff;club;STRING;0;232;232;0;Код клуба в контексте таблицы;staff/staff.csv + staff/specialists.csv
+normalized;Staff;role;STRING;0;232;232;0;role;staff/staff.csv + staff/specialists.csv
+normalized;Staff;staff_id;STRING;0;232;231;1;Ключ специалиста;staff/staff.csv + staff/specialists.csv
+normalized;Staff;name_en;STRING;0;232;231;1;name en;staff/staff.csv + staff/specialists.csv
+normalized;Staff;name_ru;STRING;0;232;231;1;name ru;staff/staff.csv + staff/specialists.csv
+normalized;Staff;status;STRING;0;232;232;0;status;staff/staff.csv + staff/specialists.csv
+normalized;Staff;level;STRING;0;232;219;13;level;staff/staff.csv + staff/specialists.csv
+normalized;Staff;event_kind;STRING;0;232;232;0;event kind;staff/staff.csv + staff/specialists.csv
+normalized;Staff;event_date;DATE;0;232;232;0;Дата события или наблюдаемого состояния;staff/staff.csv + staff/specialists.csv
+normalized;Staff;published_at;DATE;0;232;228;4;Дата публикации источника, если известна;staff/staff.csv + staff/specialists.csv
+normalized;Staff;retrieved_at;DATE;0;232;232;0;Дата получения данных;staff/staff.csv + staff/specialists.csv
+normalized;Staff;source_url;STRING;0;232;232;0;Ссылка на источник;staff/staff.csv + staff/specialists.csv
+normalized;Staff;confidence;STRING;0;232;232;0;Доверие в пределах конкретной методики;staff/staff.csv + staff/specialists.csv
+normalized;Staff;check_url;STRING;0;232;154;78;check url;staff/staff.csv + staff/specialists.csv
+normalized;Staff;legacy_club_ru;STRING;0;232;32;200;legacy club ru;staff/staff.csv + staff/specialists.csv
+normalized;Staff;check_published_at;DATE;0;232;68;164;check published at;staff/staff.csv + staff/specialists.csv
+normalized;Staff;specialty;STRING;0;232;13;219;specialty;staff/staff.csv + staff/specialists.csv
+normalized;Staff;season;INT32;0;232;13;219;Сезон, два года YYYYyyyy;staff/staff.csv + staff/specialists.csv
+derived;CoachSkills;staff_id;STRING;1;39;39;0;Ключ специалиста;staff/coaches.py
+derived;CoachSkills;as_of;DATE;0;39;39;0;Дата среза;staff/coaches.py
+derived;CoachSkills;assessment_type;STRING;0;39;39;0;assessment type;staff/coaches.py
+derived;CoachSkills;confidence;STRING;0;39;39;0;Доверие в пределах конкретной методики;staff/coaches.py
+derived;CoachSkills;control;INT32;0;39;35;4;control;staff/coaches.py
+derived;CoachSkills;transition;INT32;0;39;33;6;transition;staff/coaches.py
+derived;CoachSkills;forecheck;INT32;0;39;15;24;forecheck;staff/coaches.py
+derived;CoachSkills;neutralZone;INT32;0;39;11;28;neutralZone;staff/coaches.py
+derived;CoachSkills;adaptability;INT32;0;39;9;30;adaptability;staff/coaches.py
+derived;CoachSkills;communication;INT32;0;39;11;28;communication;staff/coaches.py
+derived;CoachSkills;dialogue;INT32;0;39;2;37;dialogue;staff/coaches.py
+derived;CoachSkills;youth;INT32;0;39;20;19;youth;staff/coaches.py
+derived;CoachSkills;veterans;INT32;0;39;30;9;veterans;staff/coaches.py
+derived;CoachSkills;stars;INT32;0;39;21;18;stars;staff/coaches.py
+derived;CoachSkills;player_interaction;INT32;0;39;11;28;player interaction;staff/coaches.py
+derived;CoachSkills;estimated_keys;INT32;0;39;39;0;estimated keys;staff/coaches.py
+normalized;Goalies;nhl_id;INT32;1;276;276;0;ID игрока НХЛ;players
+normalized;Goalies;person_id;STRING;0;276;276;0;Постоянный ключ человека HockeyOffice;players
+normalized;Goalies;catches;STRING;0;276;276;0;catches;players
+normalized;Goalies;source;STRING;0;276;276;0;Файл либо основание;players
+game_ready;PlayerSkills;nhl_id;INT32;1;69768;69768;0;ID игрока НХЛ;model/ratings.py
+game_ready;PlayerSkills;skill;STRING;1;69768;69768;0;skill;model/ratings.py
+game_ready;PlayerSkills;value;INT32;0;69768;69768;0;value;model/ratings.py
+game_ready;PlayerSkills;skill_index;INT32;0;69768;69768;0;Индекс с нуля по SkillKeys31;model/ratings.py
+game_ready;PlayerSkills;method;STRING;0;69768;69768;0;method;model/ratings.py
+game_ready;PlayerSkills;confidence;STRING;0;69768;69768;0;Доверие в пределах конкретной методики;model/ratings.py
+game_ready;PlayerSkills;signal;STRING;0;69768;21081;48687;signal;model/ratings.py
+game_ready;GoalieSkills;nhl_id;INT32;1;6624;6624;0;ID игрока НХЛ;model/ratings.py
+game_ready;GoalieSkills;skill;STRING;1;6624;6624;0;skill;model/ratings.py
+game_ready;GoalieSkills;value;INT32;0;6624;6624;0;value;model/ratings.py
+game_ready;GoalieSkills;skill_index;INT32;0;6624;6624;0;Индекс с нуля по SkillKeys31;model/ratings.py
+game_ready;GoalieSkills;method;STRING;0;6624;6624;0;method;model/ratings.py
+game_ready;GoalieSkills;confidence;STRING;0;6624;6624;0;Доверие в пределах конкретной методики;model/ratings.py
+game_ready;GoalieSkills;signal;STRING;0;6624;396;6228;signal;model/ratings.py
+derived;ShotEstimates;nhl_id;INT32;1;6569;6569;0;ID игрока НХЛ;NHL-Analytics independent family
+derived;ShotEstimates;season;INT32;1;6569;6569;0;Сезон, два года YYYYyyyy;NHL-Analytics independent family
+derived;ShotEstimates;game_type;INT32;1;6569;6569;0;2 регулярный сезон, 3 плей-офф;NHL-Analytics independent family
+derived;ShotEstimates;gp;INT32;0;6569;6569;0;Матчи;NHL-Analytics independent family
+derived;ShotEstimates;source;STRING;0;6569;6569;0;Файл либо основание;NHL-Analytics independent family
+derived;ShotEstimates;published_at;DATE;0;6569;6569;0;Дата публикации источника, если известна;NHL-Analytics independent family
+derived;ShotEstimates;retrieved_at;DATE;0;6569;6569;0;Дата получения данных;NHL-Analytics independent family
+derived;ShotEstimates;xg_against;DOUBLE;0;6569;598;5971;Ожидаемые пропущенные шайбы;NHL-Analytics independent family
+derived;ShotEstimates;gsax;DOUBLE;0;6569;598;5971;xG против минус пропущенные шайбы;NHL-Analytics independent family
+derived;ShotEstimates;high_danger_shots_against;INT32;0;6569;595;5974;high danger shots against;NHL-Analytics independent family
+derived;ShotEstimates;high_danger_goals;INT32;0;6569;595;5974;high danger goals;NHL-Analytics independent family
+derived;ShotEstimates;high_danger_saves;INT32;0;6569;595;5974;high danger saves;NHL-Analytics independent family
+derived;ShotEstimates;high_danger_sv;DOUBLE;0;6569;587;5982;Доля отражённых опасных бросков [0,1];NHL-Analytics independent family
+derived;ShotEstimates;ixg;DOUBLE;0;6569;5971;598;Индивидуальные xG;NHL-Analytics independent family
+derived;ShotEstimates;fenwick_shots;INT32;0;6569;5971;598;fenwick shots;NHL-Analytics independent family
+derived;ShotEstimates;hd_shots;INT32;0;6569;5971;598;hd shots;NHL-Analytics independent family
+derived;ShotEstimates;md_shots;INT32;0;6569;5971;598;md shots;NHL-Analytics independent family
+derived;ShotEstimates;ld_shots;INT32;0;6569;5971;598;ld shots;NHL-Analytics independent family
+derived;ShotEstimates;rebound_shots;INT32;0;6569;5971;598;rebound shots;NHL-Analytics independent family
+derived;ShotEstimates;rush_shots;INT32;0;6569;5971;598;rush shots;NHL-Analytics independent family
+normalized;SeasonStats;nhl_id;INT32;1;6666;6666;0;ID игрока НХЛ;stats
+normalized;SeasonStats;season;INT32;1;6666;6666;0;Сезон, два года YYYYyyyy;stats
+normalized;SeasonStats;game_type;INT32;1;6666;6666;0;2 регулярный сезон, 3 плей-офф;stats
+normalized;SeasonStats;league;STRING;0;6666;6666;0;league;stats
+normalized;SeasonStats;clubs;STRING;0;6666;6666;0;clubs;stats
+normalized;SeasonStats;gp;INT32;0;6666;6666;0;Матчи;stats
+normalized;SeasonStats;toi_seconds;INT32;0;6666;6666;0;Ледовое время, секунды;stats
+normalized;SeasonStats;source;STRING;0;6666;6666;0;Файл либо основание;stats
+normalized;SeasonStats;extra_sources;STRING;0;6666;4903;1763;extra sources;stats
+normalized;SeasonStats;event_period;STRING;0;6666;6666;0;event period;stats
+normalized;SeasonStats;published_at;DATE;0;6666;6666;0;Дата публикации источника, если известна;stats
+normalized;SeasonStats;retrieved_at;DATE;0;6666;6666;0;Дата получения данных;stats
+normalized;SeasonStats;assists;INT32;0;6666;6543;123;assists;stats
+normalized;SeasonStats;assists_60;DOUBLE;0;6666;4057;2609;assists за 60 минут;stats
+normalized;SeasonStats;atoi_seconds;DOUBLE;0;6666;6666;0;Среднее время на игру, секунды;stats
+normalized;SeasonStats;goals;INT32;0;6666;6543;123;goals;stats
+normalized;SeasonStats;goals_60;DOUBLE;0;6666;4057;2609;goals за 60 минут;stats
+normalized;SeasonStats;pim;INT32;0;6666;6508;158;pim;stats
+normalized;SeasonStats;pim_60;DOUBLE;0;6666;4180;2486;pim за 60 минут;stats
+normalized;SeasonStats;points;INT32;0;6666;6543;123;points;stats
+normalized;SeasonStats;points_60;DOUBLE;0;6666;4057;2609;points за 60 минут;stats
+normalized;SeasonStats;blocks;INT32;0;6666;6055;611;blocks;stats
+normalized;SeasonStats;blocks_60;DOUBLE;0;6666;3802;2864;blocks за 60 минут;stats
+normalized;SeasonStats;ev_goals;INT32;0;6666;4772;1894;ev goals;stats
+normalized;SeasonStats;ev_points;INT32;0;6666;4772;1894;ev points;stats
+normalized;SeasonStats;faceoff_losses;INT32;0;6666;2784;3882;faceoff losses;stats
+normalized;SeasonStats;faceoff_wins;INT32;0;6666;4409;2257;faceoff wins;stats
+normalized;SeasonStats;faceoffs;INT32;0;6666;4409;2257;faceoffs;stats
+normalized;SeasonStats;giveaways;INT32;0;6666;6055;611;giveaways;stats
+normalized;SeasonStats;gw_goals;INT32;0;6666;4772;1894;gw goals;stats
+normalized;SeasonStats;hits;INT32;0;6666;6055;611;hits;stats
+normalized;SeasonStats;hits_60;DOUBLE;0;6666;3802;2864;hits за 60 минут;stats
+normalized;SeasonStats;hits_taken;INT32;0;6666;2784;3882;hits taken;stats
+normalized;SeasonStats;major_penalties;INT32;0;6666;2784;3882;major penalties;stats
+normalized;SeasonStats;minor_penalties;INT32;0;6666;2784;3882;minor penalties;stats
+normalized;SeasonStats;ot_goals;INT32;0;6666;4772;1894;ot goals;stats
+normalized;SeasonStats;penalties_drawn;INT32;0;6666;2784;3882;penalties drawn;stats
+normalized;SeasonStats;plus_minus;INT32;0;6666;6059;607;plus minus;stats
+normalized;SeasonStats;pp_goals;INT32;0;6666;6059;607;pp goals;stats
+normalized;SeasonStats;pp_points;INT32;0;6666;4981;1685;pp points;stats
+normalized;SeasonStats;primary_assists;INT32;0;6666;4409;2257;primary assists;stats
+normalized;SeasonStats;primary_assists_60;DOUBLE;0;6666;2784;3882;primary assists за 60 минут;stats
+normalized;SeasonStats;secondary_assists;INT32;0;6666;2784;3882;secondary assists;stats
+normalized;SeasonStats;sh_goals;INT32;0;6666;4772;1894;sh goals;stats
+normalized;SeasonStats;sh_points;INT32;0;6666;4772;1894;sh points;stats
+normalized;SeasonStats;shooting_pct;DOUBLE;0;6666;3670;2996;shooting_pct [0,1];stats
+normalized;SeasonStats;shots;INT32;0;6666;6059;607;shots;stats
+normalized;SeasonStats;shots_60;DOUBLE;0;6666;3802;2864;shots за 60 минут;stats
+normalized;SeasonStats;takeaways;INT32;0;6666;6055;611;takeaways;stats
+normalized;SeasonStats;faceoff_pct;DOUBLE;0;6666;1688;4978;faceoff_pct [0,1];stats
+normalized;SeasonStats;shifts;INT32;0;6666;1287;5379;shifts;stats
+normalized;SeasonStats;xg_family;STRING;0;6666;6666;0;xg family;stats
+normalized;SeasonStats;xg_source;STRING;0;6666;6666;0;xg source;stats
+normalized;SeasonStats;pp_points_source;STRING;0;6666;209;6457;pp points source;stats
+normalized;SeasonStats;pp_points_confidence;STRING;0;6666;209;6457;pp points confidence;stats
+normalized;GoalieStats;nhl_id;INT32;1;607;607;0;ID игрока НХЛ;stats
+normalized;GoalieStats;season;INT32;1;607;607;0;Сезон, два года YYYYyyyy;stats
+normalized;GoalieStats;game_type;INT32;1;607;607;0;2 регулярный сезон, 3 плей-офф;stats
+normalized;GoalieStats;league;STRING;0;607;607;0;league;stats
+normalized;GoalieStats;clubs;STRING;0;607;607;0;clubs;stats
+normalized;GoalieStats;gp;INT32;0;607;607;0;Матчи;stats
+normalized;GoalieStats;toi_seconds;INT32;0;607;607;0;Ледовое время, секунды;stats
+normalized;GoalieStats;source;STRING;0;607;607;0;Файл либо основание;stats
+normalized;GoalieStats;extra_sources;STRING;0;607;494;113;extra sources;stats
+normalized;GoalieStats;event_period;STRING;0;607;607;0;event period;stats
+normalized;GoalieStats;published_at;DATE;0;607;607;0;Дата публикации источника, если известна;stats
+normalized;GoalieStats;retrieved_at;DATE;0;607;607;0;Дата получения данных;stats
+normalized;GoalieStats;sa_balance;INT32;0;607;607;0;Сейвы + пропущенные минус броски, контроль источника;stats
+normalized;GoalieStats;gaa;DOUBLE;0;607;607;0;Пропущенные за 60 минут;stats
+normalized;GoalieStats;goals_against;INT32;0;607;607;0;goals against;stats
+normalized;GoalieStats;gsax;DOUBLE;0;607;607;0;xG против минус пропущенные шайбы;stats
+normalized;GoalieStats;high_danger_saves;INT32;0;607;606;1;high danger saves;stats
+normalized;GoalieStats;high_danger_shots_against;INT32;0;607;606;1;high danger shots against;stats
+normalized;GoalieStats;rebound_attempts_against;INT32;0;607;466;141;Попытки соперника после отскока;stats
+normalized;GoalieStats;rush_attempts_against;INT32;0;607;292;315;rush attempts against;stats
+normalized;GoalieStats;save_pct;DOUBLE;0;607;607;0;Доля отражённых бросков [0,1];stats
+normalized;GoalieStats;saves;INT32;0;607;607;0;saves;stats
+normalized;GoalieStats;shots_against;INT32;0;607;607;0;shots against;stats
+normalized;GoalieStats;shutouts;INT32;0;607;607;0;shutouts;stats
+normalized;GoalieStats;starts;INT32;0;607;607;0;starts;stats
+normalized;GoalieStats;wins;INT32;0;607;601;6;wins;stats
+normalized;GoalieStats;xg_against;DOUBLE;0;607;607;0;Ожидаемые пропущенные шайбы;stats
+normalized;GoalieStats;high_danger_sv;DOUBLE;0;607;598;9;Доля отражённых опасных бросков [0,1];stats
+normalized;GoalieStats;rebound_attempts_per_100_sa;DOUBLE;0;607;466;141;Попытки после отскока на 100 бросков в створ, косвенная оценка;stats
+normalized;GoalieStats;stick_plays;INT32;0;607;0;607;Действия вратаря клюшкой, нет подтверждённых наблюдений;stats
+normalized;GoalieStats;evenStrength_sa;INT32;0;607;253;354;evenStrength sa;stats
+normalized;GoalieStats;evenStrength_saves;INT32;0;607;253;354;evenStrength saves;stats
+normalized;GoalieStats;powerPlay_sa;INT32;0;607;253;354;Броски при численном преимуществе атакующей стороны;stats
+normalized;GoalieStats;powerPlay_saves;INT32;0;607;253;354;powerPlay saves;stats
+normalized;GoalieStats;shorthanded_sa;INT32;0;607;253;354;shorthanded sa;stats
+normalized;GoalieStats;shorthanded_saves;INT32;0;607;253;354;shorthanded saves;stats
+normalized;GoalieStats;pk_save_pct;DOUBLE;0;607;246;361;Доля отражённых в меньшинстве [0,1];stats
+normalized;GoalieStats;xg_family;STRING;0;607;607;0;xg family;stats
+normalized;GoalieStats;xg_source;STRING;0;607;607;0;xg source;stats
+normalized;AdvancedStats;nhl_id;INT32;1;6059;6059;0;ID игрока НХЛ;stats
+normalized;AdvancedStats;season;INT32;1;6059;6059;0;Сезон, два года YYYYyyyy;stats
+normalized;AdvancedStats;game_type;INT32;1;6059;6059;0;2 регулярный сезон, 3 плей-офф;stats
+normalized;AdvancedStats;league;STRING;0;6059;6059;0;league;stats
+normalized;AdvancedStats;clubs;STRING;0;6059;6059;0;clubs;stats
+normalized;AdvancedStats;gp;INT32;0;6059;6059;0;Матчи;stats
+normalized;AdvancedStats;toi_seconds;INT32;0;6059;6059;0;Ледовое время, секунды;stats
+normalized;AdvancedStats;source;STRING;0;6059;6059;0;Файл либо основание;stats
+normalized;AdvancedStats;extra_sources;STRING;0;6059;4409;1650;extra sources;stats
+normalized;AdvancedStats;event_period;STRING;0;6059;6059;0;event period;stats
+normalized;AdvancedStats;published_at;DATE;0;6059;6059;0;Дата публикации источника, если известна;stats
+normalized;AdvancedStats;retrieved_at;DATE;0;6059;6059;0;Дата получения данных;stats
+normalized;AdvancedStats;attempts;INT32;0;6059;2784;3275;attempts;stats
+normalized;AdvancedStats;cf_pct;DOUBLE;0;6059;4409;1650;cf_pct [0,100];stats
+normalized;AdvancedStats;ff_pct;DOUBLE;0;6059;4409;1650;ff_pct [0,100];stats
+normalized;AdvancedStats;hdcf_pct;DOUBLE;0;6059;4398;1661;hdcf_pct [0,100];stats
+normalized;AdvancedStats;high_danger_chances;INT32;0;6059;2784;3275;high danger chances;stats
+normalized;AdvancedStats;ixg;DOUBLE;0;6059;6059;0;Индивидуальные xG;stats
+normalized;AdvancedStats;ixg_60;DOUBLE;0;6059;6006;53;ixg за 60 минут;stats
+normalized;AdvancedStats;offensive_start_pct;DOUBLE;0;6059;4387;1672;offensive_start_pct [0,100];stats
+normalized;AdvancedStats;pdo;DOUBLE;0;6059;4407;1652;pdo;stats
+normalized;AdvancedStats;rebounds_created;INT32;0;6059;2784;3275;rebounds created;stats
+normalized;AdvancedStats;rush_attempts;INT32;0;6059;2784;3275;rush attempts;stats
+normalized;AdvancedStats;scf_pct;DOUBLE;0;6059;4405;1654;scf_pct [0,100];stats
+normalized;AdvancedStats;unblocked_attempts;INT32;0;6059;2784;3275;unblocked attempts;stats
+normalized;AdvancedStats;xga60;DOUBLE;0;6059;4409;1650;xga60;stats
+normalized;AdvancedStats;xgf60;DOUBLE;0;6059;4409;1650;xgf60;stats
+normalized;AdvancedStats;xgf_pct;DOUBLE;0;6059;4409;1650;xgf_pct [0,100];stats
+normalized;AdvancedStats;xg_family;STRING;0;6059;6059;0;xg family;stats
+normalized;AdvancedStats;xg_source;STRING;0;6059;6059;0;xg source;stats
+normalized;InternationalStats;nhl_id;INT32;0;14;14;0;ID игрока НХЛ;facts/international.csv
+normalized;InternationalStats;competition;STRING;0;14;14;0;competition;facts/international.csv
+normalized;InternationalStats;country;STRING;0;14;14;0;country;facts/international.csv
+normalized;InternationalStats;gp;INT32;0;14;10;4;Матчи;facts/international.csv
+normalized;InternationalStats;goals;INT32;0;14;10;4;goals;facts/international.csv
+normalized;InternationalStats;assists;INT32;0;14;10;4;assists;facts/international.csv
+normalized;InternationalStats;toi_seconds;INT32;0;14;4;10;Ледовое время, секунды;facts/international.csv
+normalized;InternationalStats;shots_against;INT32;0;14;4;10;shots against;facts/international.csv
+normalized;InternationalStats;goals_against;INT32;0;14;4;10;goals against;facts/international.csv
+normalized;InternationalStats;shutouts;INT32;0;14;4;10;shutouts;facts/international.csv
+normalized;InternationalStats;event_date;DATE;0;14;14;0;Дата события или наблюдаемого состояния;facts/international.csv
+normalized;InternationalStats;published_at;DATE;0;14;0;14;Дата публикации источника, если известна;facts/international.csv
+normalized;InternationalStats;retrieved_at;DATE;0;14;14;0;Дата получения данных;facts/international.csv
+normalized;InternationalStats;source_url;STRING;0;14;14;0;Ссылка на источник;facts/international.csv
+normalized;TrackingStats;nhl_id;INT32;0;9;9;0;ID игрока НХЛ;facts/tracking.csv
+normalized;TrackingStats;season;INT32;0;9;9;0;Сезон, два года YYYYyyyy;facts/tracking.csv
+normalized;TrackingStats;game_type;INT32;0;9;9;0;2 регулярный сезон, 3 плей-офф;facts/tracking.csv
+normalized;TrackingStats;metric;STRING;0;9;9;0;metric;facts/tracking.csv
+normalized;TrackingStats;value;DOUBLE;0;9;9;0;value;facts/tracking.csv
+normalized;TrackingStats;unit;STRING;0;9;9;0;unit;facts/tracking.csv
+normalized;TrackingStats;event_date;DATE;0;9;5;4;Дата события или наблюдаемого состояния;facts/tracking.csv
+normalized;TrackingStats;published_at;DATE;0;9;2;7;Дата публикации источника, если известна;facts/tracking.csv
+normalized;TrackingStats;retrieved_at;DATE;0;9;9;0;Дата получения данных;facts/tracking.csv
+normalized;TrackingStats;source_url;STRING;0;9;9;0;Ссылка на источник;facts/tracking.csv
+normalized;GoalieDraft;nhl_id;INT32;0;3;3;0;ID игрока НХЛ;facts/goalie_draft.csv
+normalized;GoalieDraft;draft_year;INT32;0;3;3;0;draft year;facts/goalie_draft.csv
+normalized;GoalieDraft;draft_round;INT32;0;3;3;0;draft round;facts/goalie_draft.csv
+normalized;GoalieDraft;draft_pick;INT32;0;3;3;0;draft pick;facts/goalie_draft.csv
+normalized;GoalieDraft;draft_club;STRING;0;3;3;0;Выбравший клуб;facts/goalie_draft.csv
+normalized;GoalieDraft;source_url;STRING;0;3;3;0;Ссылка на источник;facts/goalie_draft.csv
+normalized;GoalieDraft;retrieved_at;DATE;0;3;3;0;Дата получения данных;facts/goalie_draft.csv
+normalized;DistinctPersons;nhl_id;INT32;0;2;2;0;ID игрока НХЛ;facts/distinct.csv
+normalized;DistinctPersons;candidate_id;STRING;0;2;2;0;candidate id;facts/distinct.csv
+normalized;DistinctPersons;birth_date;DATE;0;2;2;0;birth date;facts/distinct.csv
+normalized;DistinctPersons;candidate_birth_date;DATE;0;2;2;0;candidate birth date;facts/distinct.csv
+normalized;DistinctPersons;source_url;STRING;0;2;2;0;Ссылка на источник;facts/distinct.csv
+normalized;DistinctPersons;other_source;STRING;0;2;2;0;other source;facts/distinct.csv
+normalized;DistinctPersons;retrieved_at;DATE;0;2;2;0;Дата получения данных;facts/distinct.csv
+normalized;HandChecks;nhl_id;INT32;0;3;3;0;ID игрока НХЛ;facts/hands.csv
+normalized;HandChecks;shoots_catches;STRING;0;3;3;0;L или R для хвата полевого либо ловушки вратаря;facts/hands.csv
+normalized;HandChecks;event_date;DATE;0;3;0;3;Дата события или наблюдаемого состояния;facts/hands.csv
+normalized;HandChecks;published_at;DATE;0;3;0;3;Дата публикации источника, если известна;facts/hands.csv
+normalized;HandChecks;retrieved_at;DATE;0;3;3;0;Дата получения данных;facts/hands.csv
+normalized;HandChecks;source_url;STRING;0;3;3;0;Ссылка на источник;facts/hands.csv
+normalized;Booth;nhl_id;INT32;0;1;1;0;ID игрока НХЛ;facts/booth.csv
+normalized;Booth;ahl_id;INT32;0;1;1;0;ahl id;facts/booth.csv
+normalized;Booth;height_cm;INT32;0;1;1;0;Рост в см;facts/booth.csv
+normalized;Booth;weight_kg;INT32;0;1;1;0;Вес в кг;facts/booth.csv
+normalized;Booth;birth_city;STRING;0;1;1;0;birth city;facts/booth.csv
+normalized;Booth;birth_region;STRING;0;1;1;0;birth region;facts/booth.csv
+normalized;Booth;birth_country;STRING;0;1;1;0;Страна рождения;facts/booth.csv
+normalized;Booth;season;INT32;0;1;1;0;Сезон, два года YYYYyyyy;facts/booth.csv
+normalized;Booth;event_date;DATE;0;1;0;1;Дата события или наблюдаемого состояния;facts/booth.csv
+normalized;Booth;published_at;DATE;0;1;0;1;Дата публикации источника, если известна;facts/booth.csv
+normalized;Booth;retrieved_at;DATE;0;1;1;0;Дата получения данных;facts/booth.csv
+normalized;Booth;source_url;STRING;0;1;1;0;Ссылка на источник;facts/booth.csv
+derived;EqCareers;nhl_id;INT32;0;315;315;0;ID игрока НХЛ;equivalence/careers.csv
+derived;EqCareers;position;STRING;0;315;315;0;position;equivalence/careers.csv
+derived;EqCareers;birth_date;DATE;0;315;315;0;birth date;equivalence/careers.csv
+derived;EqCareers;source_url;STRING;0;315;315;0;Ссылка на источник;equivalence/careers.csv
+derived;EqCareers;published_at;DATE;0;315;0;315;Дата публикации источника, если известна;equivalence/careers.csv
+derived;EqCareers;retrieved_at;DATE;0;315;315;0;Дата получения данных;equivalence/careers.csv
+derived;EqConflicts;nhl_id;INT32;0;25;25;0;ID игрока НХЛ;equivalence/conflicts.csv
+derived;EqConflicts;league;STRING;0;25;25;0;league;equivalence/conflicts.csv
+derived;EqConflicts;year;INT32;0;25;25;0;year;equivalence/conflicts.csv
+derived;EqConflicts;field;STRING;0;25;25;0;field;equivalence/conflicts.csv
+derived;EqConflicts;observed;DOUBLE;0;25;25;0;observed;equivalence/conflicts.csv
+derived;EqConflicts;primary;DOUBLE;0;25;25;0;primary;equivalence/conflicts.csv
+derived;EqConflicts;source;STRING;0;25;25;0;Файл либо основание;equivalence/conflicts.csv
+derived;EqDistribution;scope;STRING;0;123;123;0;scope;equivalence/distribution.csv
+derived;EqDistribution;league;STRING;0;123;123;0;league;equivalence/distribution.csv
+derived;EqDistribution;position;STRING;0;123;123;0;position;equivalence/distribution.csv
+derived;EqDistribution;age_group;STRING;0;123;123;0;age group;equivalence/distribution.csv
+derived;EqDistribution;signal;STRING;0;123;123;0;signal;equivalence/distribution.csv
+derived;EqDistribution;player_seasons;INT32;0;123;123;0;player seasons;equivalence/distribution.csv
+derived;EqDistribution;players;INT32;0;123;123;0;players;equivalence/distribution.csv
+derived;EqDistribution;mean;DOUBLE;0;123;123;0;mean;equivalence/distribution.csv
+derived;EqDistribution;p10;DOUBLE;0;123;123;0;p10;equivalence/distribution.csv
+derived;EqDistribution;p50;DOUBLE;0;123;123;0;p50;equivalence/distribution.csv
+derived;EqDistribution;p90;DOUBLE;0;123;123;0;p90;equivalence/distribution.csv
+derived;EqDistribution;maximum;DOUBLE;0;123;123;0;maximum;equivalence/distribution.csv
+derived;EqDistribution;above_reference;INT32;0;123;123;0;above reference;equivalence/distribution.csv
+derived;EqDistribution;small_sample;INT32;0;123;123;0;small sample;equivalence/distribution.csv
+derived;EqFactors;group;STRING;0;16;16;0;group;equivalence/factors.csv
+derived;EqFactors;league;STRING;0;16;16;0;league;equivalence/factors.csv
+derived;EqFactors;transitions;INT32;0;16;16;0;transitions;equivalence/factors.csv
+derived;EqFactors;players;INT32;0;16;16;0;players;equivalence/factors.csv
+derived;EqFactors;direct_nhl;INT32;0;16;16;0;direct nhl;equivalence/factors.csv
+derived;EqFactors;method;STRING;0;16;16;0;method;equivalence/factors.csv
+derived;EqFactors;estimate;DOUBLE;0;16;13;3;estimate;equivalence/factors.csv
+derived;EqFactors;bootstrap_p05;DOUBLE;0;16;13;3;bootstrap p05;equivalence/factors.csv
+derived;EqFactors;bootstrap_p95;DOUBLE;0;16;13;3;bootstrap p95;equivalence/factors.csv
+derived;EqFactors;no_context;DOUBLE;0;16;13;3;no context;equivalence/factors.csv
+derived;EqFactors;both_toi;INT32;0;16;16;0;both toi;equivalence/factors.csv
+derived;EqFactors;support;STRING;0;16;16;0;support;equivalence/factors.csv
+derived;EqKhlCohort;existing_id;STRING;0;405;405;0;Уже известный ID игры;equivalence/khl_cohort.csv
+derived;EqKhlCohort;position;STRING;0;405;405;0;position;equivalence/khl_cohort.csv
+derived;EqKhlCohort;age_20250801;INT32;0;405;405;0;age 20250801;equivalence/khl_cohort.csv
+derived;EqMinutes;nhl_id;INT32;0;12;12;0;ID игрока НХЛ;equivalence/minutes.csv
+derived;EqMinutes;year;INT32;0;12;12;0;year;equivalence/minutes.csv
+derived;EqMinutes;league;STRING;0;12;12;0;league;equivalence/minutes.csv
+derived;EqMinutes;gp;INT32;0;12;12;0;Матчи;equivalence/minutes.csv
+derived;EqMinutes;atoi_seconds;INT32;0;12;12;0;Среднее время на игру, секунды;equivalence/minutes.csv
+derived;EqMinutes;source_url;STRING;0;12;12;0;Ссылка на источник;equivalence/minutes.csv
+derived;EqMinutes;published_at;DATE;0;12;1;11;Дата публикации источника, если известна;equivalence/minutes.csv
+derived;EqMinutes;retrieved_at;DATE;0;12;12;0;Дата получения данных;equivalence/minutes.csv
+derived;EqObservations;nhl_id;INT32;0;2647;2647;0;ID игрока НХЛ;equivalence/observations.csv
+derived;EqObservations;year;INT32;0;2647;2647;0;year;equivalence/observations.csv
+derived;EqObservations;league;STRING;0;2647;2647;0;league;equivalence/observations.csv
+derived;EqObservations;gp;INT32;0;2647;2647;0;Матчи;equivalence/observations.csv
+derived;EqObservations;goals;INT32;0;2647;1816;831;goals;equivalence/observations.csv
+derived;EqObservations;assists;INT32;0;2647;1816;831;assists;equivalence/observations.csv
+derived;EqObservations;minutes;INT32;0;2647;831;1816;minutes;equivalence/observations.csv
+derived;EqObservations;save_pct;DOUBLE;0;2647;831;1816;Доля отражённых бросков [0,1];equivalence/observations.csv
+derived;EqPairs;nhl_id;INT32;0;611;611;0;ID игрока НХЛ;equivalence/pairs.csv
+derived;EqPairs;position;STRING;0;611;611;0;position;equivalence/pairs.csv
+derived;EqPairs;age_at_transition;INT32;0;611;611;0;age at transition;equivalence/pairs.csv
+derived;EqPairs;year_from;INT32;0;611;611;0;year from;equivalence/pairs.csv
+derived;EqPairs;year_to;INT32;0;611;611;0;year to;equivalence/pairs.csv
+derived;EqPairs;league_from;STRING;0;611;611;0;league from;equivalence/pairs.csv
+derived;EqPairs;league_to;STRING;0;611;611;0;league to;equivalence/pairs.csv
+derived;EqPairs;gp_from;INT32;0;611;611;0;gp from;equivalence/pairs.csv
+derived;EqPairs;goals_from;INT32;0;611;408;203;goals from;equivalence/pairs.csv
+derived;EqPairs;assists_from;INT32;0;611;408;203;assists from;equivalence/pairs.csv
+derived;EqPairs;sv_from;DOUBLE;0;611;203;408;sv from;equivalence/pairs.csv
+derived;EqPairs;toi_from;DOUBLE;0;611;263;348;toi from;equivalence/pairs.csv
+derived;EqPairs;peer_ratio_from;DOUBLE;0;611;25;586;peer ratio from;equivalence/pairs.csv
+derived;EqPairs;source_from;STRING;0;611;611;0;source from;equivalence/pairs.csv
+derived;EqPairs;gp_to;INT32;0;611;611;0;gp to;equivalence/pairs.csv
+derived;EqPairs;goals_to;INT32;0;611;408;203;goals to;equivalence/pairs.csv
+derived;EqPairs;assists_to;INT32;0;611;408;203;assists to;equivalence/pairs.csv
+derived;EqPairs;sv_to;DOUBLE;0;611;203;408;sv to;equivalence/pairs.csv
+derived;EqPairs;toi_to;DOUBLE;0;611;326;285;toi to;equivalence/pairs.csv
+derived;EqPairs;peer_ratio_to;DOUBLE;0;611;68;543;peer ratio to;equivalence/pairs.csv
+derived;EqPairs;source_to;STRING;0;611;611;0;source to;equivalence/pairs.csv
+derived;EqPairs;weight;DOUBLE;0;611;611;0;weight;equivalence/pairs.csv
+derived;EqPairs;role_minutes_change;DOUBLE;0;611;217;394;role minutes change;equivalence/pairs.csv
+derived;EqReference;position;STRING;0;3;3;0;position;equivalence/reference.csv
+derived;EqReference;mean;DOUBLE;0;3;3;0;mean;equivalence/reference.csv
+derived;EqReference;sd;DOUBLE;0;3;3;0;sd;equivalence/reference.csv
+derived;EqValidation;group;STRING;0;43;43;0;group;equivalence/validation.csv
+derived;EqValidation;league_from;STRING;0;43;43;0;league from;equivalence/validation.csv
+derived;EqValidation;league_to;STRING;0;43;43;0;league to;equivalence/validation.csv
+derived;EqValidation;pairs;INT32;0;43;43;0;pairs;equivalence/validation.csv
+derived;EqValidation;metric;STRING;0;43;43;0;metric;equivalence/validation.csv
+derived;EqValidation;same_league_mae;DOUBLE;0;43;43;0;same league mae;equivalence/validation.csv
+derived;EqValidation;translated_mae;DOUBLE;0;43;43;0;translated mae;equivalence/validation.csv
+derived;DraftModelCombine;dimension;STRING;0;15;15;0;dimension;generations/combine.csv
+derived;DraftModelCombine;bucket;STRING;0;15;15;0;bucket;generations/combine.csv
+derived;DraftModelCombine;selected;INT32;0;15;15;0;selected;generations/combine.csv
+derived;DraftModelCombine;measured;INT32;0;15;15;0;measured;generations/combine.csv
+derived;DraftModelCombine;coverage;DOUBLE;0;15;15;0;coverage;generations/combine.csv
+derived;DraftModelCombine;height_cm_p10;DOUBLE;0;15;15;0;height cm p10;generations/combine.csv
+derived;DraftModelCombine;height_cm_p50;DOUBLE;0;15;15;0;height cm p50;generations/combine.csv
+derived;DraftModelCombine;height_cm_p90;DOUBLE;0;15;15;0;height cm p90;generations/combine.csv
+derived;DraftModelCombine;weight_kg_p10;DOUBLE;0;15;15;0;weight kg p10;generations/combine.csv
+derived;DraftModelCombine;weight_kg_p50;DOUBLE;0;15;15;0;weight kg p50;generations/combine.csv
+derived;DraftModelCombine;weight_kg_p90;DOUBLE;0;15;15;0;weight kg p90;generations/combine.csv
+derived;DraftModelCombine;height_weight_corr;DOUBLE;0;15;14;1;height weight corr;generations/combine.csv
+derived;DraftModelCombine;attribution;STRING;0;15;15;0;attribution;generations/combine.csv
+derived;DraftModelCombine;source_links;STRING;0;15;15;0;source links;generations/combine.csv
+derived;DraftModelDebut;role;STRING;0;21;21;0;role;generations/debut.csv
+derived;DraftModelDebut;seasons_elapsed;INT32;0;21;21;0;seasons elapsed;generations/debut.csv
+derived;DraftModelDebut;still_waiting;INT32;0;21;21;0;still waiting;generations/debut.csv
+derived;DraftModelDebut;first_game;INT32;0;21;21;0;first game;generations/debut.csv
+derived;DraftModelDebut;hazard;DOUBLE;0;21;21;0;hazard;generations/debut.csv
+derived;DraftModelDebut;cumulative;DOUBLE;0;21;21;0;cumulative;generations/debut.csv
+derived;DraftModelDistributions;sample;STRING;0;142;142;0;sample;generations/distributions.csv
+derived;DraftModelDistributions;role;STRING;0;142;142;0;role;generations/distributions.csv
+derived;DraftModelDistributions;field;STRING;0;142;142;0;field;generations/distributions.csv
+derived;DraftModelDistributions;low_inclusive;INT32;0;142;142;0;low inclusive;generations/distributions.csv
+derived;DraftModelDistributions;high_exclusive;INT32;0;142;142;0;high exclusive;generations/distributions.csv
+derived;DraftModelDistributions;observations;INT32;0;142;142;0;observations;generations/distributions.csv
+derived;DraftModelDistributions;denominator;INT32;0;142;142;0;denominator;generations/distributions.csv
+derived;DraftModelDistributions;p;DOUBLE;0;142;142;0;p;generations/distributions.csv
+derived;DraftModelEntry;dimension;STRING;0;81;81;0;dimension;generations/entry.csv
+derived;DraftModelEntry;bucket;STRING;0;81;81;0;bucket;generations/entry.csv
+derived;DraftModelEntry;picks;INT32;0;81;81;0;picks;generations/entry.csv
+derived;DraftModelEntry;reached_by_cutoff;INT32;0;81;81;0;reached by cutoff;generations/entry.csv
+derived;DraftModelEntry;reached_7;INT32;0;81;81;0;reached 7;generations/entry.csv
+derived;DraftModelEntry;p_reach_7;DOUBLE;0;81;81;0;p reach 7;generations/entry.csv
+derived;DraftModelEntry;wilson_low;DOUBLE;0;81;81;0;wilson low;generations/entry.csv
+derived;DraftModelEntry;wilson_high;DOUBLE;0;81;81;0;wilson high;generations/entry.csv
+derived;DraftModelEntry;gp7_mean;DOUBLE;0;81;81;0;gp7 mean;generations/entry.csv
+derived;DraftModelEntry;gp7_median;DOUBLE;0;81;81;0;gp7 median;generations/entry.csv
+derived;DraftModelEntry;gp7_p90;DOUBLE;0;81;81;0;gp7 p90;generations/entry.csv
+derived;DraftModelEntry;p50gp_7;DOUBLE;0;81;81;0;p50gp 7;generations/entry.csv
+derived;DraftModelEntry;p100gp_7;DOUBLE;0;81;81;0;p100gp 7;generations/entry.csv
+derived;DraftModelEntry;p200gp_7;DOUBLE;0;81;81;0;p200gp 7;generations/entry.csv
+derived;DraftModelExitAge;role;STRING;0;98;98;0;role;generations/exit_age.csv
+derived;DraftModelExitAge;absence_years;INT32;0;98;98;0;absence years;generations/exit_age.csv
+derived;DraftModelExitAge;age;INT32;0;98;98;0;age;generations/exit_age.csv
+derived;DraftModelExitAge;player_seasons;INT32;0;98;98;0;player seasons;generations/exit_age.csv
+derived;DraftModelExitAge;exits;INT32;0;98;98;0;exits;generations/exit_age.csv
+derived;DraftModelExitAge;hazard;DOUBLE;0;98;98;0;hazard;generations/exit_age.csv
+derived;DraftModelExitAge;wilson_low;DOUBLE;0;98;98;0;wilson low;generations/exit_age.csv
+derived;DraftModelExitAge;wilson_high;DOUBLE;0;98;98;0;wilson high;generations/exit_age.csv
+derived;DraftModelPeakSummary;role;STRING;0;6;6;0;role;generations/peak_summary.csv
+derived;DraftModelPeakSummary;metric;STRING;0;6;6;0;metric;generations/peak_summary.csv
+derived;DraftModelPeakSummary;observed_span;INT32;0;6;6;0;observed span;generations/peak_summary.csv
+derived;DraftModelPeakSummary;eligible;INT32;0;6;6;0;eligible;generations/peak_summary.csv
+derived;DraftModelPeakSummary;p25;DOUBLE;0;6;6;0;p25;generations/peak_summary.csv
+derived;DraftModelPeakSummary;median;DOUBLE;0;6;6;0;median;generations/peak_summary.csv
+derived;DraftModelPeakSummary;p75;DOUBLE;0;6;6;0;p75;generations/peak_summary.csv
+derived;DraftModelPeakSummary;avg;DOUBLE;0;6;6;0;avg;generations/peak_summary.csv
+derived;DraftModelPeaks;role;STRING;0;60;60;0;role;generations/peaks.csv
+derived;DraftModelPeaks;metric;STRING;0;60;60;0;metric;generations/peaks.csv
+derived;DraftModelPeaks;age;INT32;0;60;60;0;age;generations/peaks.csv
+derived;DraftModelPeaks;n;INT32;0;60;60;0;n;generations/peaks.csv
+derived;DraftModelPeaks;peaks;INT32;0;60;60;0;peaks;generations/peaks.csv
+derived;DraftModelPeaks;p_peak;DOUBLE;0;60;60;0;p peak;generations/peaks.csv
+derived;DraftModelSources;dataset;STRING;0;65;65;0;dataset;generations/sources.csv
+derived;DraftModelSources;event_window;STRING;0;65;65;0;event window;generations/sources.csv
+derived;DraftModelSources;published_at;DATE;0;65;9;56;Дата публикации источника, если известна;generations/sources.csv
+derived;DraftModelSources;retrieved_at;DATE;0;65;65;0;Дата получения данных;generations/sources.csv
+derived;DraftModelSources;source_url;STRING;0;65;65;0;Ссылка на источник;generations/sources.csv
+derived;DraftModelSources;git_blob_sha;STRING;0;65;41;24;git blob sha;generations/sources.csv
+derived;DraftModelSurvival;role;STRING;0;91;91;0;role;generations/survival.csv
+derived;DraftModelSurvival;absence_years;INT32;0;91;91;0;absence years;generations/survival.csv
+derived;DraftModelSurvival;duration;INT32;0;91;91;0;duration;generations/survival.csv
+derived;DraftModelSurvival;at_risk;INT32;0;91;91;0;at risk;generations/survival.csv
+derived;DraftModelSurvival;exits;INT32;0;91;91;0;exits;generations/survival.csv
+derived;DraftModelSurvival;censored;INT32;0;91;91;0;censored;generations/survival.csv
+derived;DraftModelSurvival;hazard;DOUBLE;0;91;91;0;hazard;generations/survival.csv
+derived;DraftModelSurvival;survival;DOUBLE;0;91;91;0;survival;generations/survival.csv
+derived;DraftModelSurvival;p_left;DOUBLE;0;91;91;0;p left;generations/survival.csv
+derived;DraftModelTraits;sample;STRING;0;6;6;0;sample;generations/traits.csv
+derived;DraftModelTraits;role;STRING;0;6;6;0;role;generations/traits.csv
+derived;DraftModelTraits;n;INT32;0;6;6;0;n;generations/traits.csv
+derived;DraftModelTraits;hand_l;INT32;0;6;6;0;hand l;generations/traits.csv
+derived;DraftModelTraits;hand_r;INT32;0;6;6;0;hand r;generations/traits.csv
+derived;DraftModelTraits;p_right;DOUBLE;0;6;6;0;p right;generations/traits.csv
+derived;DraftModelTraits;birth_q1;INT32;0;6;6;0;birth q1;generations/traits.csv
+derived;DraftModelTraits;birth_q2;INT32;0;6;6;0;birth q2;generations/traits.csv
+derived;DraftModelTraits;birth_q3;INT32;0;6;6;0;birth q3;generations/traits.csv
+derived;DraftModelTraits;birth_q4;INT32;0;6;6;0;birth q4;generations/traits.csv
+derived;DraftModelTraits;age_draft_p10;DOUBLE;0;6;6;0;age draft p10;generations/traits.csv
+derived;DraftModelTraits;age_draft_p50;DOUBLE;0;6;6;0;age draft p50;generations/traits.csv
+derived;DraftModelTraits;age_draft_p90;DOUBLE;0;6;6;0;age draft p90;generations/traits.csv
+derived;DraftModelTraits;age_debut_p10;DOUBLE;0;6;3;3;age debut p10;generations/traits.csv
+derived;DraftModelTraits;age_debut_p50;DOUBLE;0;6;3;3;age debut p50;generations/traits.csv
+derived;DraftModelTraits;age_debut_p90;DOUBLE;0;6;3;3;age debut p90;generations/traits.csv
+derived;DraftModelTraits;wait_p10;DOUBLE;0;6;3;3;wait p10;generations/traits.csv
+derived;DraftModelTraits;wait_p50;DOUBLE;0;6;3;3;wait p50;generations/traits.csv
+derived;DraftModelTraits;wait_p90;DOUBLE;0;6;3;3;wait p90;generations/traits.csv
+derived;DraftModelTraits;cm_p10;DOUBLE;0;6;3;3;cm p10;generations/traits.csv
+derived;DraftModelTraits;cm_p50;DOUBLE;0;6;3;3;cm p50;generations/traits.csv
+derived;DraftModelTraits;cm_p90;DOUBLE;0;6;3;3;cm p90;generations/traits.csv
+derived;DraftModelTraits;kg_p10;DOUBLE;0;6;3;3;kg p10;generations/traits.csv
+derived;DraftModelTraits;kg_p50;DOUBLE;0;6;3;3;kg p50;generations/traits.csv
+derived;DraftModelTraits;kg_p90;DOUBLE;0;6;3;3;kg p90;generations/traits.csv
+derived;DraftModelUndrafted;season;STRING;0;52;52;0;Сезон, два года YYYYyyyy;generations/undrafted.csv
+derived;DraftModelUndrafted;role;STRING;0;52;52;0;role;generations/undrafted.csv
+derived;DraftModelUndrafted;player_seasons;INT32;0;52;52;0;player seasons;generations/undrafted.csv
+derived;DraftModelUndrafted;unknown;INT32;0;52;52;0;unknown;generations/undrafted.csv
+derived;DraftModelUndrafted;drafted;INT32;0;52;52;0;drafted;generations/undrafted.csv
+derived;DraftModelUndrafted;no_draft_record;INT32;0;52;52;0;no draft record;generations/undrafted.csv
+derived;DraftModelUndrafted;p_no_record;DOUBLE;0;52;52;0;p no record;generations/undrafted.csv
+derived;DraftModelWorkload;role;STRING;0;104;104;0;role;generations/workload.csv
+derived;DraftModelWorkload;pick_band;STRING;0;104;104;0;pick band;generations/workload.csv
+derived;DraftModelWorkload;level;INT32;0;104;104;0;level;generations/workload.csv
+derived;DraftModelWorkload;min_gp;INT32;0;104;104;0;min gp;generations/workload.csv
+derived;DraftModelWorkload;max_gp;INT32;0;104;78;26;max gp;generations/workload.csv
+derived;DraftModelWorkload;picks;INT32;0;104;104;0;picks;generations/workload.csv
+derived;DraftModelWorkload;observations;INT32;0;104;104;0;observations;generations/workload.csv
+derived;DraftModelWorkload;p;DOUBLE;0;104;104;0;p;generations/workload.csv
+normalized;StaffAhlHead;staff_id;STRING;0;5;5;0;Ключ специалиста;staff/ahl_head.csv
+normalized;StaffAhlHead;club;STRING;0;5;5;0;Код клуба в контексте таблицы;staff/ahl_head.csv
+normalized;StaffAhlHead;season;INT32;0;5;5;0;Сезон, два года YYYYyyyy;staff/ahl_head.csv
+normalized;StaffAhlHead;gp;INT32;0;5;5;0;Матчи;staff/ahl_head.csv
+normalized;StaffAhlHead;wins;INT32;0;5;5;0;wins;staff/ahl_head.csv
+normalized;StaffAhlHead;losses;INT32;0;5;5;0;losses;staff/ahl_head.csv
+normalized;StaffAhlHead;ot_losses;INT32;0;5;5;0;ot losses;staff/ahl_head.csv
+normalized;StaffAhlHead;so_losses;INT32;0;5;5;0;so losses;staff/ahl_head.csv
+normalized;StaffAhlHead;points;INT32;0;5;5;0;points;staff/ahl_head.csv
+normalized;StaffAhlHead;award;STRING;0;5;1;4;award;staff/ahl_head.csv
+normalized;StaffAhlHead;event_date;DATE;0;5;5;0;Дата события или наблюдаемого состояния;staff/ahl_head.csv
+normalized;StaffAhlHead;published_at;DATE;0;5;5;0;Дата публикации источника, если известна;staff/ahl_head.csv
+normalized;StaffAhlHead;retrieved_at;DATE;0;5;5;0;Дата получения данных;staff/ahl_head.csv
+normalized;StaffAhlHead;source_url;STRING;0;5;5;0;Ссылка на источник;staff/ahl_head.csv
+normalized;StaffAhlHead;check_url;STRING;0;5;5;0;check url;staff/ahl_head.csv
+normalized;StaffAhlHead;check_published_at;DATE;0;5;5;0;check published at;staff/ahl_head.csv
+normalized;StaffCareer;staff_id;STRING;0;39;39;0;Ключ специалиста;staff/career.csv
+normalized;StaffCareer;nhl_gp;INT32;0;39;39;0;nhl gp;staff/career.csv
+normalized;StaffCareer;nhl_w;INT32;0;39;39;0;nhl w;staff/career.csv
+normalized;StaffCareer;nhl_l;INT32;0;39;39;0;nhl l;staff/career.csv
+normalized;StaffCareer;nhl_t;INT32;0;39;39;0;nhl t;staff/career.csv
+normalized;StaffCareer;nhl_otl;INT32;0;39;39;0;nhl otl;staff/career.csv
+normalized;StaffCareer;points;INT32;0;39;39;0;points;staff/career.csv
+normalized;StaffCareer;points_pct;DOUBLE;0;39;37;2;points pct;staff/career.csv
+normalized;StaffCareer;playoff_w;INT32;0;39;39;0;playoff w;staff/career.csv
+normalized;StaffCareer;playoff_l;INT32;0;39;39;0;playoff l;staff/career.csv
+normalized;StaffCareer;event_date;DATE;0;39;39;0;Дата события или наблюдаемого состояния;staff/career.csv
+normalized;StaffCareer;source_url;STRING;0;39;39;0;Ссылка на источник;staff/career.csv
+normalized;StaffCareer;published_at;DATE;0;39;0;39;Дата публикации источника, если известна;staff/career.csv
+normalized;StaffCareer;playoff_source_url;STRING;0;39;39;0;playoff source url;staff/career.csv
+normalized;StaffCareer;playoff_published_at;DATE;0;39;4;35;playoff published at;staff/career.csv
+normalized;StaffCareer;retrieved_at;DATE;0;39;39;0;Дата получения данных;staff/career.csv
+normalized;StaffCareer;review_note;STRING;0;39;4;35;review note;staff/career.csv
+normalized;StaffMarket;staff_id;STRING;0;7;7;0;Ключ специалиста;staff/market.csv
+normalized;StaffMarket;name_en;STRING;0;7;7;0;name en;staff/market.csv
+normalized;StaffMarket;name_ru;STRING;0;7;7;0;name ru;staff/market.csv
+normalized;StaffMarket;previous_club;STRING;0;7;7;0;previous club;staff/market.csv
+normalized;StaffMarket;league;STRING;0;7;7;0;league;staff/market.csv
+normalized;StaffMarket;event_date;DATE;0;7;7;0;Дата события или наблюдаемого состояния;staff/market.csv
+normalized;StaffMarket;published_at;DATE;0;7;7;0;Дата публикации источника, если известна;staff/market.csv
+normalized;StaffMarket;retrieved_at;DATE;0;7;7;0;Дата получения данных;staff/market.csv
+normalized;StaffMarket;source_url;STRING;0;7;7;0;Ссылка на источник;staff/market.csv
+normalized;StaffMarket;evidence_status;STRING;0;7;7;0;evidence status;staff/market.csv
+normalized;StaffMarket;check_url;STRING;0;7;3;4;check url;staff/market.csv
+normalized;StaffMarket;check_published_at;DATE;0;7;3;4;check published at;staff/market.csv
+normalized;StaffMarket;as_of;DATE;0;7;7;0;Дата среза;staff/market.csv
+normalized;StaffMarket;hire_clearance;STRING;0;7;7;0;hire clearance;staff/market.csv
+normalized;StaffMarket;auto_hire;INT32;0;7;7;0;auto hire;staff/market.csv
+normalized;StaffMarketHonours;staff_id;STRING;0;8;8;0;Ключ специалиста;staff/market_honours.csv
+normalized;StaffMarketHonours;award;STRING;0;8;8;0;award;staff/market_honours.csv
+normalized;StaffMarketHonours;season;INT32;0;8;8;0;Сезон, два года YYYYyyyy;staff/market_honours.csv
+normalized;StaffMarketHonours;club;STRING;0;8;8;0;Код клуба в контексте таблицы;staff/market_honours.csv
+normalized;StaffMarketHonours;source_url;STRING;0;8;8;0;Ссылка на источник;staff/market_honours.csv
+normalized;StaffMarketHonours;event_date;DATE;0;8;0;8;Дата события или наблюдаемого состояния;staff/market_honours.csv
+normalized;StaffMarketHonours;published_at;DATE;0;8;8;0;Дата публикации источника, если известна;staff/market_honours.csv
+normalized;StaffMarketHonours;retrieved_at;DATE;0;8;8;0;Дата получения данных;staff/market_honours.csv
+normalized;StaffMarketHonours;check_url;STRING;0;8;0;8;check url;staff/market_honours.csv
+normalized;StaffObservations;staff_id;STRING;0;49;49;0;Ключ специалиста;staff/observations.csv
+normalized;StaffObservations;topics;STRING;0;49;49;0;topics;staff/observations.csv
+normalized;StaffObservations;evidence_type;STRING;0;49;49;0;evidence type;staff/observations.csv
+normalized;StaffObservations;summary_ru;STRING;0;49;49;0;summary ru;staff/observations.csv
+normalized;StaffObservations;event_kind;STRING;0;49;49;0;event kind;staff/observations.csv
+normalized;StaffObservations;event_date;DATE;0;49;49;0;Дата события или наблюдаемого состояния;staff/observations.csv
+normalized;StaffObservations;published_at;DATE;0;49;49;0;Дата публикации источника, если известна;staff/observations.csv
+normalized;StaffObservations;retrieved_at;DATE;0;49;49;0;Дата получения данных;staff/observations.csv
+normalized;StaffObservations;source_url;STRING;0;49;49;0;Ссылка на источник;staff/observations.csv
+derived;StaffProfileEvidence;staff_id;STRING;0;429;429;0;Ключ специалиста;staff/profile_evidence.csv
+derived;StaffProfileEvidence;metric;STRING;0;429;429;0;metric;staff/profile_evidence.csv
+derived;StaffProfileEvidence;score;INT32;0;429;198;231;score;staff/profile_evidence.csv
+derived;StaffProfileEvidence;method;STRING;0;429;429;0;method;staff/profile_evidence.csv
+derived;StaffProfileEvidence;players;INT32;0;429;429;0;players;staff/profile_evidence.csv
+derived;StaffProfileEvidence;player_pairs;INT32;0;429;429;0;player pairs;staff/profile_evidence.csv
+derived;StaffProfileEvidence;terms;STRING;0;429;153;276;terms;staff/profile_evidence.csv
+derived;StaffProfileEvidence;effective_n;DOUBLE;0;429;429;0;effective n;staff/profile_evidence.csv
+derived;StaffProfileEvidence;adjusted_z;DOUBLE;0;429;153;276;adjusted z;staff/profile_evidence.csv
+derived;StaffProfileEvidence;shrinkage_weight;DOUBLE;0;429;135;294;shrinkage weight;staff/profile_evidence.csv
+derived;StaffProfileEvidence;reports;INT32;0;429;429;0;reports;staff/profile_evidence.csv
+derived;StaffProfileEvidence;as_of;DATE;0;429;429;0;Дата среза;staff/profile_evidence.csv
+normalized;StaffSpecialists;staff_id;STRING;0;35;35;0;Ключ специалиста;staff/specialists.csv
+normalized;StaffSpecialists;club;STRING;0;35;35;0;Код клуба в контексте таблицы;staff/specialists.csv
+normalized;StaffSpecialists;name_en;STRING;0;35;35;0;name en;staff/specialists.csv
+normalized;StaffSpecialists;name_ru;STRING;0;35;35;0;name ru;staff/specialists.csv
+normalized;StaffSpecialists;specialty;STRING;0;35;35;0;specialty;staff/specialists.csv
+normalized;StaffSpecialists;season;INT32;0;35;35;0;Сезон, два года YYYYyyyy;staff/specialists.csv
+normalized;StaffSpecialists;event_kind;STRING;0;35;35;0;event kind;staff/specialists.csv
+normalized;StaffSpecialists;event_date;DATE;0;35;35;0;Дата события или наблюдаемого состояния;staff/specialists.csv
+normalized;StaffSpecialists;published_at;DATE;0;35;32;3;Дата публикации источника, если известна;staff/specialists.csv
+normalized;StaffSpecialists;retrieved_at;DATE;0;35;35;0;Дата получения данных;staff/specialists.csv
+normalized;StaffSpecialists;source_url;STRING;0;35;35;0;Ссылка на источник;staff/specialists.csv
+normalized;StaffSpecialists;confidence;STRING;0;35;35;0;Доверие в пределах конкретной методики;staff/specialists.csv
+normalized;StaffTerms;staff_id;STRING;0;91;91;0;Ключ специалиста;staff/terms.csv
+normalized;StaffTerms;club;STRING;0;91;91;0;Код клуба в контексте таблицы;staff/terms.csv
+normalized;StaffTerms;season;INT32;0;91;91;0;Сезон, два года YYYYyyyy;staff/terms.csv
+normalized;StaffTerms;gp;INT32;0;91;91;0;Матчи;staff/terms.csv
+normalized;StaffTerms;wins;INT32;0;91;91;0;wins;staff/terms.csv
+normalized;StaffTerms;losses;INT32;0;91;91;0;losses;staff/terms.csv
+normalized;StaffTerms;ot_losses;INT32;0;91;91;0;ot losses;staff/terms.csv
+normalized;StaffTerms;event_date;DATE;0;91;91;0;Дата события или наблюдаемого состояния;staff/terms.csv
+normalized;StaffTerms;published_at;DATE;0;91;0;91;Дата публикации источника, если известна;staff/terms.csv
+normalized;StaffTerms;retrieved_at;DATE;0;91;91;0;Дата получения данных;staff/terms.csv
+normalized;StaffTerms;source_url;STRING;0;91;91;0;Ссылка на источник;staff/terms.csv
+normalized;Coaches;club;STRING;0;39;32;7;Код клуба в контексте таблицы;staff/staff.csv + staff/market.csv
+normalized;Coaches;role;STRING;0;39;39;0;role;staff/staff.csv + staff/market.csv
+normalized;Coaches;staff_id;STRING;1;39;39;0;Ключ специалиста;staff/staff.csv + staff/market.csv
+normalized;Coaches;name_en;STRING;0;39;39;0;name en;staff/staff.csv + staff/market.csv
+normalized;Coaches;name_ru;STRING;0;39;39;0;name ru;staff/staff.csv + staff/market.csv
+normalized;Coaches;status;STRING;0;39;32;7;status;staff/staff.csv + staff/market.csv
+normalized;Coaches;level;STRING;0;39;32;7;level;staff/staff.csv + staff/market.csv
+normalized;Coaches;event_kind;STRING;0;39;32;7;event kind;staff/staff.csv + staff/market.csv
+normalized;Coaches;event_date;DATE;0;39;39;0;Дата события или наблюдаемого состояния;staff/staff.csv + staff/market.csv
+normalized;Coaches;published_at;DATE;0;39;39;0;Дата публикации источника, если известна;staff/staff.csv + staff/market.csv
+normalized;Coaches;retrieved_at;DATE;0;39;39;0;Дата получения данных;staff/staff.csv + staff/market.csv
+normalized;Coaches;source_url;STRING;0;39;39;0;Ссылка на источник;staff/staff.csv + staff/market.csv
+normalized;Coaches;confidence;STRING;0;39;32;7;Доверие в пределах конкретной методики;staff/staff.csv + staff/market.csv
+normalized;Coaches;check_url;STRING;0;39;35;4;check url;staff/staff.csv + staff/market.csv
+normalized;Coaches;legacy_club_ru;STRING;0;39;32;7;legacy club ru;staff/staff.csv + staff/market.csv
+normalized;Coaches;check_published_at;DATE;0;39;35;4;check published at;staff/staff.csv + staff/market.csv
+normalized;Coaches;previous_club;STRING;0;39;7;32;previous club;staff/staff.csv + staff/market.csv
+normalized;Coaches;league;STRING;0;39;7;32;league;staff/staff.csv + staff/market.csv
+normalized;Coaches;evidence_status;STRING;0;39;7;32;evidence status;staff/staff.csv + staff/market.csv
+normalized;Coaches;as_of;DATE;0;39;7;32;Дата среза;staff/staff.csv + staff/market.csv
+normalized;Coaches;hire_clearance;STRING;0;39;7;32;hire clearance;staff/staff.csv + staff/market.csv
+normalized;Coaches;auto_hire;INT32;0;39;7;32;auto hire;staff/staff.csv + staff/market.csv
+normalized;Portraits;asset_id;STRING;1;1333;1333;0;asset id;media/registry.csv + image_references
+normalized;Portraits;kind;STRING;0;1333;1333;0;kind;media/registry.csv + image_references
+normalized;Portraits;nhl_id;INT32;0;1333;1236;97;ID игрока НХЛ;media/registry.csv + image_references
+normalized;Portraits;staff_id;STRING;0;1333;33;1300;Ключ специалиста;media/registry.csv + image_references
+normalized;Portraits;club;STRING;0;1333;97;1236;Код клуба в контексте таблицы;media/registry.csv + image_references
+normalized;Portraits;org_id;STRING;0;1333;97;1236;Постоянный ID организации;media/registry.csv + image_references
+normalized;Portraits;name;STRING;0;1333;137;1196;name;media/registry.csv + image_references
+normalized;Portraits;title;STRING;0;1333;93;1240;title;media/registry.csv + image_references
+normalized;Portraits;source;STRING;0;1333;1333;0;Файл либо основание;media/registry.csv + image_references
+normalized;Portraits;source_url;STRING;0;1333;1333;0;Ссылка на источник;media/registry.csv + image_references
+normalized;Portraits;author;STRING;0;1333;93;1240;author;media/registry.csv + image_references
+normalized;Portraits;license;STRING;0;1333;137;1196;license;media/registry.csv + image_references
+normalized;Portraits;license_url;STRING;0;1333;137;1196;license url;media/registry.csv + image_references
+normalized;Portraits;credit;STRING;0;1333;93;1240;credit;media/registry.csv + image_references
+normalized;Portraits;conditions;STRING;0;1333;137;1196;conditions;media/registry.csv + image_references
+normalized;Portraits;event_date;DATE;0;1333;105;1228;Дата события или наблюдаемого состояния;media/registry.csv + image_references
+normalized;Portraits;published_at;DATE;0;1333;1301;32;Дата публикации источника, если известна;media/registry.csv + image_references
+normalized;Portraits;retrieved_at;DATE;0;1333;1333;0;Дата получения данных;media/registry.csv + image_references
+normalized;Portraits;original_size;STRING;0;1333;93;1240;original size;media/registry.csv + image_references
+normalized;Portraits;asset_status;STRING;0;1333;1333;0;asset status;media/registry.csv + image_references
+normalized;Portraits;review;STRING;0;1333;137;1196;review;media/registry.csv + image_references
+normalized;Portraits;mirror_url;STRING;0;1333;9;1324;mirror url;media/registry.csv + image_references
+normalized;Portraits;mirror_blob_sha1;STRING;0;1333;9;1324;mirror blob sha1;media/registry.csv + image_references
+normalized;Portraits;source_size;STRING;0;1333;9;1324;source size;media/registry.csv + image_references
+normalized;Portraits;source_sha256;STRING;0;1333;9;1324;source sha256;media/registry.csv + image_references
+normalized;Portraits;changes;STRING;0;1333;9;1324;changes;media/registry.csv + image_references
+normalized;Portraits;file_path;STRING;0;1333;9;1324;file path;media/registry.csv + image_references
+normalized;Portraits;output_size;STRING;0;1333;9;1324;output size;media/registry.csv + image_references
+normalized;Portraits;sha256;STRING;0;1333;9;1324;sha256;media/registry.csv + image_references
+normalized;Portraits;season;INT32;0;1333;1196;137;Сезон, два года YYYYyyyy;media/registry.csv + image_references
+normalized;Portraits;rights;STRING;0;1333;1196;137;rights;media/registry.csv + image_references
+normalized;Portraits;redistribute;INT32;0;1333;1196;137;redistribute;media/registry.csv + image_references
+normalized;Portraits;downloaded;INT32;0;1333;1196;137;downloaded;media/registry.csv + image_references
+derived;RatingDistribution;league;STRING;1;307;307;0;league;distribution.py
+derived;RatingDistribution;position;STRING;1;307;307;0;position;distribution.py
+derived;RatingDistribution;age_group;STRING;1;307;307;0;age group;distribution.py
+derived;RatingDistribution;metric;STRING;1;307;307;0;metric;distribution.py
+derived;RatingDistribution;basis;STRING;0;307;307;0;basis;distribution.py
+derived;RatingDistribution;as_of;DATE;0;307;307;0;Дата среза;distribution.py
+derived;RatingDistribution;players;INT32;0;307;307;0;players;distribution.py
+derived;RatingDistribution;avg;DOUBLE;0;307;307;0;avg;distribution.py
+derived;RatingDistribution;p10;DOUBLE;0;307;307;0;p10;distribution.py
+derived;RatingDistribution;p50;DOUBLE;0;307;307;0;p50;distribution.py
+derived;RatingDistribution;p90;DOUBLE;0;307;307;0;p90;distribution.py
+derived;RatingDistribution;small_sample;INT32;0;307;307;0;small sample;distribution.py
+raw;RatingInputs;file;STRING;1;2;2;0;file;G31-v2 strict
+raw;RatingInputs;cutoff;DATE;0;2;2;0;cutoff;G31-v2 strict
+raw;RatingInputs;sha256;STRING;0;2;2;0;sha256;G31-v2 strict
+derived;Roster;nhl_id;INT32;1;2328;2328;0;ID игрока НХЛ;roster_evidence + GP 2025/26
+derived;Roster;as_of;DATE;0;2328;2328;0;Дата среза;roster_evidence + GP 2025/26
+derived;Roster;organization;STRING;0;2328;767;1561;Установленная организация НХЛ;roster_evidence + GP 2025/26
+derived;Roster;contract_status;STRING;0;2328;2328;0;contract status;roster_evidence + GP 2025/26
+derived;Roster;evidence;STRING;0;2328;1142;1186;evidence;roster_evidence + GP 2025/26
+derived;Roster;rights_club;STRING;0;2328;5;2323;Документированный правообладатель;roster_evidence + GP 2025/26
+derived;Roster;assignment;STRING;0;2328;2;2326;assignment;roster_evidence + GP 2025/26
+derived;Roster;actual_team;STRING;0;2328;1;2327;Подтверждённое размещение, когда известно;roster_evidence + GP 2025/26
+derived;Roster;availability;STRING;0;2328;3;2325;availability;roster_evidence + GP 2025/26
+derived;Roster;draft_indicates_rights;INT32;0;2328;2328;0;Всегда 0, драфт сам по себе прав не подтверждает;roster_evidence + GP 2025/26
+derived;Roster;review_required;INT32;0;2328;2328;0;review required;roster_evidence + GP 2025/26
+derived;Roster;auto_import;INT32;0;2328;2328;0;Автозагрузка отключена;roster_evidence + GP 2025/26
+derived;Roster;nhl_gp_202526;INT32;0;2328;1038;1290;nhl gp 202526;roster_evidence + GP 2025/26
+derived;Roster;estimated_group;STRING;0;2328;767;1561;estimated group;roster_evidence + GP 2025/26
+derived;Roster;group_basis;STRING;0;2328;767;1561;group basis;roster_evidence + GP 2025/26
+derived;Roster;estimated_prospect;INT32;0;2328;2328;0;estimated prospect;roster_evidence + GP 2025/26
+derived;Roster;core_complete;INT32;0;2328;2328;0;core complete;roster_evidence + GP 2025/26
+derived;Roster;core_and_finance;INT32;0;2328;2328;0;core and finance;roster_evidence + GP 2025/26
+derived;Prospects;nhl_id;INT32;1;856;856;0;ID игрока НХЛ;draft + GP
+derived;Prospects;person_id;STRING;0;856;856;0;Постоянный ключ человека HockeyOffice;draft + GP
+derived;Prospects;age;INT32;0;856;856;0;age;draft + GP
+derived;Prospects;draft_year;INT32;0;856;856;0;draft year;draft + GP
+derived;Prospects;draft_club;STRING;0;856;856;0;Выбравший клуб;draft + GP
+derived;Prospects;draft_pick;INT32;0;856;856;0;draft pick;draft + GP
+derived;Prospects;nhl_regular_gp_observed;INT32;0;856;856;0;nhl regular gp observed;draft + GP
+derived;Prospects;organization;STRING;0;856;91;765;Установленная организация НХЛ;draft + GP
+derived;Prospects;contract_status;STRING;0;856;856;0;contract status;draft + GP
+derived;Prospects;model;STRING;0;856;856;0;model;draft + GP
+derived;Prospects;confidence;STRING;0;856;856;0;Доверие в пределах конкретной методики;draft + GP
+derived;Prospects;as_of;DATE;0;856;856;0;Дата среза;draft + GP
+reports;MissingData;nhl_id;INT32;1;2328;2328;0;ID игрока НХЛ;package.py
+reports;MissingData;person_id;STRING;0;2328;2328;0;Постоянный ключ человека HockeyOffice;package.py
+reports;MissingData;name_ru;STRING;0;2328;2328;0;name ru;package.py
+reports;MissingData;position;STRING;0;2328;2328;0;position;package.py
+reports;MissingData;organization;STRING;0;2328;767;1561;Установленная организация НХЛ;package.py
+reports;MissingData;hand_review;INT32;0;2328;2328;0;hand review;package.py
+reports;MissingData;position_review;INT32;0;2328;2328;0;position review;package.py
+reports;MissingData;contract_review;INT32;0;2328;2328;0;contract review;package.py
+reports;MissingData;measurements_missing;INT32;0;2328;2328;0;measurements missing;package.py
+reports;MissingData;skills_without_stat_proxy;INT32;0;2328;2328;0;skills without stat proxy;package.py
+reports;MissingData;model;STRING;0;2328;2328;0;model;package.py
+reports;MissingData;issue_count;INT32;0;2328;2328;0;issue count;package.py
+reports;MissingData;issues;STRING;0;2328;2328;0;issues;package.py
+reports;MissingData;strict_complete;INT32;0;2328;2328;0;strict complete;package.py
+reports;SampleChecks;test;STRING;0;6;6;0;test;build.py + package.py
+reports;SampleChecks;nhl_id;INT32;1;6;6;0;ID игрока НХЛ;build.py + package.py
+reports;SampleChecks;person_id;STRING;0;6;6;0;Постоянный ключ человека HockeyOffice;build.py + package.py
+reports;SampleChecks;name;STRING;0;6;6;0;name;build.py + package.py
+reports;SampleChecks;organization;STRING;0;6;6;0;Установленная организация НХЛ;build.py + package.py
+reports;SampleChecks;actual_team;STRING;0;6;1;5;Подтверждённое размещение, когда известно;build.py + package.py
+reports;SampleChecks;gp;INT32;0;6;3;3;Матчи;build.py + package.py
+reports;SampleChecks;slots;INT32;0;6;6;0;slots;build.py + package.py
+reports;SampleChecks;result;STRING;0;6;6;0;result;build.py + package.py

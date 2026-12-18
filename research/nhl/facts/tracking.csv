@@ -1,0 +1,10 @@
+nhl_id,season,game_type,metric,value,unit,event_date,published_at,retrieved_at,source_url
+8479359,20252026,2,max_speed,24.94,mph,2026-03-12,,2026-12-18,https://media.nhl.com/site/vasset/public/attachments/2026/04/19708/16%20Key%20Questions%20Entering%20the%202026%20Stanley%20Cup%20Playoffs.pdf#page=3
+8477492,20252026,2,max_speed,24.78,mph,2026-04-05,,2026-12-18,https://www.nhl.com/nhl-edge/skaters/connor-bedard-8484144/20252026/2/skating-speed
+8482095,20252026,2,max_shot,103.51,mph,2026-01-31,,2026-12-18,https://media.nhl.com/site/vasset/public/attachments/2026/04/19708/16%20Key%20Questions%20Entering%20the%202026%20Stanley%20Cup%20Playoffs.pdf#page=3
+8478402,20252026,2,bursts_22plus,151,count,,,2026-12-18,https://media.nhl.com/site/vasset/public/attachments/2026/04/19708/16%20Key%20Questions%20Entering%20the%202026%20Stanley%20Cup%20Playoffs.pdf#page=3
+8479987,20252026,2,shots_100plus,2,count,,,2026-12-18,https://media.nhl.com/site/vasset/public/attachments/2026/04/19708/16%20Key%20Questions%20Entering%20the%202026%20Stanley%20Cup%20Playoffs.pdf#page=3
+8479359,20252026,2,bursts_22plus,14,count,,,2026-12-18,https://www.nhl.com/nhl-edge/skaters/connor-bedard-8484144/20252026/2/skating-speed
+8477492,20252026,2,bursts_22plus,45,count,,,2026-12-18,https://www.nhl.com/nhl-edge/skaters/connor-bedard-8484144/20252026/2/skating-speed
+8478483,20252026,3,goal_shot,91.44,mph,2026-06-06,2026-06-07,2026-12-18,https://www.nhl.com/news/nhl-edge-stats-carolina-hurricanes-vegas-golden-knights-2026-stanley-cup-final
+8477447,20252026,3,shots_80plus_game3,3,count,2026-06-06,2026-06-07,2026-12-18,https://www.nhl.com/news/nhl-edge-stats-carolina-hurricanes-vegas-golden-knights-2026-stanley-cup-final

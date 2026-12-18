@@ -1,0 +1,7 @@
+nhl_id,season,club,starts,wins,shutouts,goals,assists,pim,event_date,published_at,retrieved_at,source_url
+8478872,20212022,ARI,49,13,1,0,0,0,,,2026-12-18,https://en.wikipedia.org/wiki/2021%E2%80%9322_Arizona_Coyotes_season
+8475809,20212022,ARI,23,10,0,0,0,0,,,2026-12-18,https://en.wikipedia.org/wiki/2021%E2%80%9322_Arizona_Coyotes_season
+8481031,20212022,ARI,3,0,0,0,0,0,,,2026-12-18,https://en.wikipedia.org/wiki/2021%E2%80%9322_Arizona_Coyotes_season
+8478872,20222023,ARI,49,18,3,0,0,2,,,2026-12-18,https://en.wikipedia.org/wiki/2022%E2%80%9323_Arizona_Coyotes_season
+8478971,20222023,ARI,26,6,1,0,0,2,,,2026-12-18,https://en.wikipedia.org/wiki/2022%E2%80%9323_Arizona_Coyotes_season
+8481031,20222023,ARI,7,4,0,0,0,0,,,2026-12-18,https://en.wikipedia.org/wiki/2022%E2%80%9323_Arizona_Coyotes_season

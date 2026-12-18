@@ -1,0 +1,1053 @@
+{
+  "supp": [
+    {
+      "name": "Nathan MacKinnon",
+      "signing_club": "COL",
+      "first": 2023,
+      "term": 8,
+      "aav": 12600000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/avalanche/news/avalanche-signs-mackinnon-to-eight-year-extension-335655152",
+      "published_at": "2022-09-20",
+      "extra_url": ""
+    },
+    {
+      "name": "Auston Matthews",
+      "signing_club": "TOR",
+      "first": 2024,
+      "term": 4,
+      "aav": 13250000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/auston-matthews-signs-four-year-contract-with-toronto-maple-leafs-345653190",
+      "published_at": "2023-08-25",
+      "extra_url": ""
+    },
+    {
+      "name": "David Pastrnak",
+      "signing_club": "BOS",
+      "first": 2023,
+      "term": 8,
+      "aav": 11250000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/bruins/news/bruins-sign-david-pastrnak-to-8-year-contract-extension-341718200",
+      "published_at": "2023-03-02",
+      "extra_url": ""
+    },
+    {
+      "name": "Matthew Tkachuk",
+      "signing_club": "FLA",
+      "first": 2022,
+      "term": 8,
+      "aav": null,
+      "cap": null,
+      "source_url": "https://www.nhl.com/panthers/news/florida-panthers-acquire-forward-matthew-tkachuk-335072148",
+      "published_at": "2022-07-23",
+      "extra_url": ""
+    },
+    {
+      "name": "Sam Reinhart",
+      "signing_club": "FLA",
+      "first": 2024,
+      "term": 8,
+      "aav": null,
+      "cap": null,
+      "source_url": "https://www.nhl.com/panthers/news/florida-panthers-agree-to-terms-with-forward-sam-reinhart-on-an-eight-year-contract-extension",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Jake Guentzel",
+      "signing_club": "TBL",
+      "first": 2024,
+      "term": 7,
+      "aav": 9000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/lightning/news/lightning-sign-forward-jake-guentzel-to-a-seven-year-contract",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Brayden Point",
+      "signing_club": "TBL",
+      "first": 2022,
+      "term": 8,
+      "aav": 9500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/lightning-point-eight-year-76-million-contract-325847528",
+      "published_at": "2021-07-28",
+      "extra_url": ""
+    },
+    {
+      "name": "Dylan Larkin",
+      "signing_club": "DET",
+      "first": 2023,
+      "term": 8,
+      "aav": 8700000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/redwings/news/red-wings-sign-dylan-larkin-to-eight-year-contract-extension-341682418",
+      "published_at": "2023-03-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Seth Jones",
+      "signing_club": "CHI",
+      "first": 2022,
+      "term": 8,
+      "aav": 9500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/blackhawks/news/release-seth-jones-signs-eight-year-extension-through-2030-31-season-325836856",
+      "published_at": "2021-07-28",
+      "extra_url": ""
+    },
+    {
+      "name": "Drew Doughty",
+      "signing_club": "LAK",
+      "first": 2019,
+      "term": 8,
+      "aav": 11000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/kings/news/drew-doughty-signs-historic-8-year-88-million-contract-with-la-kings-299365186",
+      "published_at": "2018-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Tim Stützle",
+      "signing_club": "OTT",
+      "first": 2023,
+      "term": 8,
+      "aav": 8350000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/senators/news/ottawa-senators-sign-forward-tim-stutzle-to-eight-year-contract-extens-335486690",
+      "published_at": "2022-09-07",
+      "extra_url": "",
+      "cash": 9000000
+    },
+    {
+      "name": "Ilya Sorokin",
+      "signing_club": "NYI",
+      "first": 2024,
+      "term": 8,
+      "aav": null,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/islanders-sign-sorokin-345166386",
+      "published_at": "2023-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Mark Stone",
+      "signing_club": "VGK",
+      "first": 2019,
+      "term": 8,
+      "aav": 9500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/goldenknights/news/vgk-sign-forward-mark-stone-to-eight-year-contract-extension-305594716",
+      "published_at": "2019-03-08",
+      "extra_url": ""
+    },
+    {
+      "name": "J.T. Miller",
+      "signing_club": "VAN",
+      "first": 2023,
+      "term": 7,
+      "aav": 8000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canucks/news/canucks-and-jt-miller-agree-to-terms-335456944",
+      "published_at": "2022-09-02",
+      "extra_url": ""
+    },
+    {
+      "name": "Juraj Slafkovský",
+      "signing_club": "MTL",
+      "first": 2025,
+      "term": 8,
+      "aav": 7600000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canadiens/news/eight-year-contract-extension-for-juraj-slafkovsky",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Cole Caufield",
+      "signing_club": "MTL",
+      "first": 2023,
+      "term": 8,
+      "aav": 7850000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canadiens/news/eight-year-contract-extension-for-cole-caufield-344733474",
+      "published_at": "2023-06-05",
+      "extra_url": ""
+    },
+    {
+      "name": "Erik Karlsson",
+      "signing_club": "SJS",
+      "first": 2019,
+      "term": 8,
+      "aav": 11500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/sharks/news/sharks-re-sign-defenseman-erik-karlsson-307872926",
+      "published_at": "2019-06-17",
+      "extra_url": "https://www.nhl.com/news/erik-karlsson-traded-to-pittsburgh-in-3-team-trade-345528364"
+    },
+    {
+      "name": "Jake Sanderson",
+      "signing_club": "OTT",
+      "first": 2024,
+      "term": 8,
+      "aav": 8050000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/senators/news/ottawa-senators-sign-defenceman-jake-sanderson-to-eight-year-contract-extension",
+      "published_at": "2023-09-07",
+      "extra_url": ""
+    },
+    {
+      "name": "Jordan Binnington",
+      "signing_club": "STL",
+      "first": 2021,
+      "term": 6,
+      "aav": 6000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/blues/news/binnington-signs-6-year-36-million-extension-with-blues-322387386",
+      "published_at": "2021-03-12",
+      "extra_url": ""
+    },
+    {
+      "name": "Chris Kreider",
+      "signing_club": "NYR",
+      "first": 2020,
+      "term": 7,
+      "aav": 6500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/rangers-chris-kreider-healed-from-foot-injury-316672032",
+      "published_at": "2020-04-20",
+      "extra_url": ""
+    },
+    {
+      "name": "Steven Stamkos",
+      "signing_club": "NSH",
+      "first": 2024,
+      "term": 4,
+      "aav": 8000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/predators/news/predators-agree-to-terms-with-steven-stamkos-on-four-year-32-million-contract",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Pierre-Luc Dubois",
+      "signing_club": "LAK",
+      "first": 2023,
+      "term": 8,
+      "aav": 8500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/kings/news/kings-acquire-forward-pierre-luc-dubois-from-the-winnipeg-jets-345049086",
+      "published_at": "2023-06-27",
+      "extra_url": "https://www.nhl.com/capitals/news/caps-swap-kuemper-for-dubois"
+    },
+    {
+      "name": "Tyler Seguin",
+      "signing_club": "DAL",
+      "first": 2019,
+      "term": 8,
+      "aav": 9850000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/stars/news/dallas-stars-sign-tyler-seguin-to-eight-year-contract-extension-300091120",
+      "published_at": "2018-09-13",
+      "extra_url": ""
+    },
+    {
+      "name": "Samuel Girard",
+      "signing_club": "COL",
+      "first": 2020,
+      "term": 7,
+      "aav": 5000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/avalanche/news/avalanche-signs-samuel-girard-308401506",
+      "published_at": "2019-07-31",
+      "extra_url": "https://www.nhl.com/penguins/news/penguins-acquire-defenseman-samuel-girard-and-a-2028-second-round-draft-pick-from-the-colorado-avalanche-in-exchange-for-brett-kulak"
+    },
+    {
+      "name": "Elias Lindholm",
+      "signing_club": "BOS",
+      "first": 2024,
+      "term": 7,
+      "aav": 7750000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/bruins/news/bruins-announce-july-1-transactions",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Kris Letang",
+      "signing_club": "PIT",
+      "first": 2022,
+      "term": 6,
+      "aav": 6100000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/penguins/news/penguins-agree-to-terms-kris-letang-six-year-contract-extension-334842348",
+      "published_at": "2022-07-07",
+      "extra_url": ""
+    },
+    {
+      "name": "Zach Hyman",
+      "signing_club": "EDM",
+      "first": 2021,
+      "term": 7,
+      "aav": 5500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/oilers/news/release-oilers-sign-hyman-to-seven-year-contract-325816126",
+      "published_at": "2021-07-28",
+      "extra_url": ""
+    },
+    {
+      "name": "Jared Spurgeon",
+      "signing_club": "MIN",
+      "first": 2020,
+      "term": 7,
+      "aav": 7575000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/wild/news/jared-spurgeon-seven-year-contract-091419-309131756",
+      "published_at": "2019-09-14",
+      "extra_url": ""
+    },
+    {
+      "name": "Ryan O'Reilly",
+      "signing_club": "NSH",
+      "first": 2023,
+      "term": 4,
+      "aav": 4500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/nashville-predators-sign-ryan-oreilly-to-contract-344912990",
+      "published_at": "2023-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Brandon Montour",
+      "signing_club": "SEA",
+      "first": 2024,
+      "term": 7,
+      "aav": 7142857,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/brandon-montour-signs-7-year-contract-with-seattle-kraken",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Matvei Michkov",
+      "signing_club": "PHI",
+      "first": 2024,
+      "term": 3,
+      "aav": null,
+      "cap": 950000,
+      "source_url": "https://www.nhl.com/flyers/news/transaction-analysis-flyers-sign-michkov",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Chandler Stephenson",
+      "signing_club": "SEA",
+      "first": 2024,
+      "term": 7,
+      "aav": 6250000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/kraken/news/seattle-kraken-agree-to-terms-with-forward-chandler-stephenson-on-seven-year-contract",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Nikita Zadorov",
+      "signing_club": "BOS",
+      "first": 2024,
+      "term": 6,
+      "aav": 5000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/bruins/news/bruins-announce-july-1-transactions",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Andrew Copp",
+      "signing_club": "DET",
+      "first": 2022,
+      "term": 5,
+      "aav": 5625000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/redwings/news/red-wings-sign-andrew-copp-to-five-year-contract-334957408",
+      "published_at": "2022-07-13",
+      "extra_url": ""
+    },
+    {
+      "name": "Damon Severson",
+      "signing_club": "NJD",
+      "first": 2023,
+      "term": 8,
+      "aav": 6250000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/bluejackets/news/columbus-blue-jackets-acquire-damon-severson-from-new-jersey-devils-344794084",
+      "published_at": "2023-06-09",
+      "extra_url": ""
+    },
+    {
+      "name": "Josh Norris",
+      "signing_club": "OTT",
+      "first": 2022,
+      "term": 8,
+      "aav": 7950000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/senators-sign-josh-norris-to-eight-year-contract-334788960",
+      "published_at": "2022-07-15",
+      "extra_url": ""
+    },
+    {
+      "name": "J.T. Compher",
+      "signing_club": "DET",
+      "first": 2023,
+      "term": 5,
+      "aav": 5100000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/redwings/news/red-wings-sign-j-t-compher-to-five-year-contract-345171832",
+      "published_at": "2023-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Justin Faulk",
+      "signing_club": "STL",
+      "first": 2020,
+      "term": 7,
+      "aav": 6500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/blues/news/blues-acquire-faulk-in-deal-with-hurricanes-309425306",
+      "published_at": "2019-09-24",
+      "extra_url": ""
+    },
+    {
+      "name": "Jordan Staal",
+      "signing_club": "CAR",
+      "first": 2023,
+      "term": 4,
+      "aav": 2900000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/hurricanes/news/canes-re-sign-staal-to-four-year-contract-344998864",
+      "published_at": "2023-06-25",
+      "extra_url": ""
+    },
+    {
+      "name": "Drake Batherson",
+      "signing_club": "OTT",
+      "first": 2021,
+      "term": 6,
+      "aav": 4975000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/senators/news/senators-agree-to-terms-with-drake-batherson-on-a-six-year-contract-326073424",
+      "published_at": "2021-09-03",
+      "extra_url": "",
+      "cash": 6550000
+    },
+    {
+      "name": "Pavel Zacha",
+      "signing_club": "BOS",
+      "first": 2023,
+      "term": 4,
+      "aav": 4750000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/pavel-zacha-signs-4-year-contract-with-boston-bruins-339962724",
+      "published_at": "2023-01-16",
+      "extra_url": ""
+    },
+    {
+      "name": "William Karlsson",
+      "signing_club": "VGK",
+      "first": 2019,
+      "term": 8,
+      "aav": 5900000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/goldenknights/news/vgk-sign-forward-william-karlsson-to-eight-year-contract-extension-308036836",
+      "published_at": "2019-06-24",
+      "extra_url": ""
+    },
+    {
+      "name": "Artem Zub",
+      "signing_club": "OTT",
+      "first": 2023,
+      "term": 4,
+      "aav": 4600000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/senators/news/senators-sign-defenceman-artem-zub-to-four-year-contract-extension-339044590",
+      "published_at": "2022-12-21",
+      "extra_url": "",
+      "cash": 4800000
+    },
+    {
+      "name": "Scott Mayfield",
+      "signing_club": "NYI",
+      "first": 2023,
+      "term": 7,
+      "aav": null,
+      "cap": null,
+      "source_url": "https://www.nhl.com/islanders/news/islanders-sign-mayfield-345166708",
+      "published_at": "2023-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Shayne Gostisbehere",
+      "signing_club": "CAR",
+      "first": 2024,
+      "term": 3,
+      "aav": 3200000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/hurricanes/news/canes-sign-gostisbehere-to-three-year-contract",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Sean Walker",
+      "signing_club": "CAR",
+      "first": 2024,
+      "term": 5,
+      "aav": 3600000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/hurricanes/news/canes-sign-walker-to-five-year-contract",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Yakov Trenin",
+      "signing_club": "MIN",
+      "first": 2024,
+      "term": 4,
+      "aav": 3500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/wild/news/minnesota-wild-signs-center-yakov-trenin-to-a-four-year-contract-070124",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Evan Rodrigues",
+      "signing_club": "FLA",
+      "first": 2023,
+      "term": 4,
+      "aav": null,
+      "cap": 3075000,
+      "source_url": "https://www.nhl.com/news/evan-rodrigues-signs-four-year-contract-with-florida-panthers-345182468",
+      "published_at": "2023-07-02",
+      "extra_url": "https://www.nhl.com/devils/news/topic/press-releases/rodrigues-boqvist-steeves-release-6-30-26"
+    },
+    {
+      "name": "Joel Edmundson",
+      "signing_club": "LAK",
+      "first": 2024,
+      "term": 4,
+      "aav": 3850000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/kings/news/kings-sign-warren-foegele-joel-edmundson-to-contracts",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Nikita Kucherov",
+      "signing_club": "TBL",
+      "first": 2019,
+      "term": 8,
+      "aav": 9500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/nikita-kucherov-signs-eight-year-extension-with-lightning-299452510",
+      "published_at": "2018-07-10",
+      "extra_url": ""
+    },
+    {
+      "name": "Andrei Vasilevskiy",
+      "signing_club": "TBL",
+      "first": 2020,
+      "term": 8,
+      "aav": 9500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/lightning/news/tampa-bay-lightning-sign-goaltender-andrei-vasilevskiy-to-8-year-exten-308373676",
+      "published_at": "2019-07-29",
+      "extra_url": ""
+    },
+    {
+      "name": "Cale Makar",
+      "signing_club": "COL",
+      "first": 2021,
+      "term": 6,
+      "aav": 9000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/colorado-avalanche-cale-makar-contract-325776806",
+      "published_at": "2021-07-24",
+      "extra_url": ""
+    },
+    {
+      "name": "Aleksander Barkov",
+      "signing_club": "FLA",
+      "first": 2022,
+      "term": 8,
+      "aav": null,
+      "cap": null,
+      "source_url": "https://www.nhl.com/panthers/news/florida-panthers-re-sign-captain-aleksander-barkov-to-an-eight-year-co-326685412",
+      "published_at": "2021-10-08",
+      "extra_url": ""
+    },
+    {
+      "name": "Miro Heiskanen",
+      "signing_club": "DAL",
+      "first": 2021,
+      "term": 8,
+      "aav": 8450000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/stars/news/dallas-stars-sign-defenseman-miro-heiskanen-to-eight-year-contract-ext-325676944",
+      "published_at": "2021-07-17",
+      "extra_url": ""
+    },
+    {
+      "name": "Quinn Hughes",
+      "signing_club": "VAN",
+      "first": 2021,
+      "term": 6,
+      "aav": 7850000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canucks/news/canucks-re-sign-quinn-hughes-and-elias-pettersson-to-multi-year-contra-326548888",
+      "published_at": "2021-10-03",
+      "extra_url": ""
+    },
+    {
+      "name": "Jack Hughes",
+      "signing_club": "NJD",
+      "first": 2022,
+      "term": 8,
+      "aav": 8000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/devils/news/hughes-signs-extension-with-devils-release-328484984",
+      "published_at": "2021-11-30",
+      "extra_url": "",
+      "cash": 8000000
+    },
+    {
+      "name": "Nick Suzuki",
+      "signing_club": "MTL",
+      "first": 2022,
+      "term": 8,
+      "aav": 7875000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canadiens/news/eight-year-contract-extension-for-nick-suzuki-326754204",
+      "published_at": "2021-10-12",
+      "extra_url": ""
+    },
+    {
+      "name": "Connor Hellebuyck",
+      "signing_club": "WPG",
+      "first": 2024,
+      "term": 7,
+      "aav": 8500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/jets/news/jets-sign-scheifele-and-hellebuyck-to-seven-year-contract-extensions",
+      "published_at": "2023-10-09",
+      "extra_url": ""
+    },
+    {
+      "name": "Mark Scheifele",
+      "signing_club": "WPG",
+      "first": 2024,
+      "term": 7,
+      "aav": 8500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/jets/news/jets-sign-scheifele-and-hellebuyck-to-seven-year-contract-extensions",
+      "published_at": "2023-10-09",
+      "extra_url": ""
+    },
+    {
+      "name": "Adam Fox",
+      "signing_club": "NYR",
+      "first": 2022,
+      "term": 7,
+      "aav": 9500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/rangers-fox-agree-to-seven-year-contract-327470086",
+      "published_at": "2021-11-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Brady Tkachuk",
+      "signing_club": "OTT",
+      "first": 2021,
+      "term": 7,
+      "aav": 8214286,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/brady-tkachuk-signing-update-news-status-325807568",
+      "published_at": "2021-10-17",
+      "extra_url": ""
+    },
+    {
+      "name": "Juuse Saros",
+      "signing_club": "NSH",
+      "first": 2025,
+      "term": 8,
+      "aav": 7740000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/nashville-signs-goalie-juuse-saros-to-eight-year-contract",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "William Nylander",
+      "signing_club": "TOR",
+      "first": 2024,
+      "term": 8,
+      "aav": 11500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/mapleleafs/news/maple-leafs-sign-william-nylander-to-eight-year-contract-extension",
+      "published_at": "2024-01-08",
+      "extra_url": ""
+    },
+    {
+      "name": "Roman Josi",
+      "signing_club": "NSH",
+      "first": 2020,
+      "term": 8,
+      "aav": 9059000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/predators/news/predators-sign-captain-roman-josi-to-eight-year-contract-310614320",
+      "published_at": "2019-10-29",
+      "extra_url": ""
+    },
+    {
+      "name": "Elias Pettersson",
+      "signing_club": "VAN",
+      "first": 2024,
+      "term": 8,
+      "aav": 11600000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canucks/news/canucks-agree-to-terms-with-forward-elias-pettersson-on-an-eight-year-contract",
+      "published_at": "2024-03-02",
+      "extra_url": ""
+    },
+    {
+      "name": "Garnet Hathaway",
+      "signing_club": "PHI",
+      "first": 2025,
+      "term": 2,
+      "aav": 2400000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/flyers/news/flyers-re-sign-forward-garnet-hathaway-to-a-two-year-contract",
+      "published_at": "2024-07-01",
+      "extra_url": ""
+    },
+    {
+      "name": "Barclay Goodrow",
+      "signing_club": "NYR",
+      "first": 2021,
+      "term": 6,
+      "aav": 3641667,
+      "cap": null,
+      "source_url": "https://www.nhl.com/sharks/news/barclay-goodrow-claimed-off-waivers-by-san-jose-from-new-york-x8020",
+      "published_at": "2024-06-19",
+      "extra_url": ""
+    },
+    {
+      "name": "Mikhail Sergachev",
+      "signing_club": "TBL",
+      "first": 2023,
+      "term": 8,
+      "aav": 8500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/mikhail-sergachev-signs-eight-year-extension-with-tampa-bay-lightning-334959546",
+      "published_at": "2022-07-13",
+      "extra_url": "https://www.nhl.com/news/mikhail-sergachev-traded-to-utah-from-tampa-bay-lightning"
+    },
+    {
+      "name": "Noah Dobson",
+      "signing_club": "MTL",
+      "first": 2025,
+      "term": 8,
+      "aav": 9500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canadiens/news/topic/draft/canadiens-acquire-defenseman-noah-dobson-from-the-new-york-islanders",
+      "published_at": "2025-06-28",
+      "extra_url": ""
+    },
+    {
+      "name": "Simon Benoit",
+      "signing_club": "TOR",
+      "first": 2024,
+      "term": 3,
+      "aav": 1350000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/mapleleafs/news/maple-leafs-sign-defenceman-simon-benoit-to-three-year-extension",
+      "published_at": "2024-03-29",
+      "extra_url": ""
+    },
+    {
+      "name": "Zach Werenski",
+      "signing_club": "CBJ",
+      "first": 2022,
+      "term": 6,
+      "aav": 9583333,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/blue-jackets-sign-zach-werenski-to-six-year-contract-extension-325875476",
+      "published_at": "2021-07-30",
+      "extra_url": ""
+    },
+    {
+      "name": "Rasmus Dahlin",
+      "signing_club": "BUF",
+      "first": 2024,
+      "term": 8,
+      "aav": 11000000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/rasmus-dahlin-signs-8-year-deal-with-buffalo",
+      "published_at": "2023-10-09",
+      "extra_url": ""
+    },
+    {
+      "name": "Clayton Keller",
+      "signing_club": "ARI",
+      "first": 2020,
+      "term": 8,
+      "aav": null,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/coyotes-sign-keller-to-eight-year-contract-extension-308875912",
+      "published_at": "2019-09-04",
+      "extra_url": ""
+    },
+    {
+      "name": "Jordan Kyrou",
+      "signing_club": "STL",
+      "first": 2023,
+      "term": 8,
+      "aav": 8125000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/blues-jordan-kyrou-signs-eight-year-contract-335539068",
+      "published_at": "2022-09-14",
+      "extra_url": ""
+    },
+    {
+      "name": "Robert Thomas",
+      "signing_club": "STL",
+      "first": 2023,
+      "term": 8,
+      "aav": 8125000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/news/robert-thomas-signs-eight-year-65-million-extension-with-st-louis-blue-334955794",
+      "published_at": "2022-07-13",
+      "extra_url": ""
+    },
+    {
+      "name": "Tage Thompson",
+      "signing_club": "BUF",
+      "first": 2023,
+      "term": 7,
+      "aav": 7142857,
+      "cap": null,
+      "source_url": "https://www.nhl.com/sabres/news/buffalo-sabres-sign-forward-tage-thompson-seven-year-contract-extensio-335423028",
+      "published_at": "2022-08-30",
+      "extra_url": ""
+    },
+    {
+      "name": "Brendan Gallagher",
+      "signing_club": "MTL",
+      "first": 2021,
+      "term": 6,
+      "aav": 6500000,
+      "cap": null,
+      "source_url": "https://www.nhl.com/canadiens/news/canadiens-sign-forward-brendan-gallagher-to-a-six-year-contract-extens-319456122",
+      "published_at": "2020-10-14",
+      "extra_url": "https://www.nhl.com/canadiens/news/topic/personnel-moves/canadiens-trade-forward-brendan-gallagher-to-the-vancouver-canucks-june-29-2026"
+    }
+  ],
+  "extras": {
+    "8474578": [
+      "PIT",
+      "https://www.nhl.com/news/erik-karlsson-traded-to-pittsburgh-in-3-team-trade-345528364"
+    ],
+    "8475311": [
+      "LAK",
+      "https://www.nhl.com/capitals/news/caps-swap-kuemper-for-dubois"
+    ],
+    "8476624": [
+      "SJS",
+      "https://www.nhl.com/sharks/news/barclay-goodrow-claimed-off-waivers-by-san-jose-from-new-york-x8020"
+    ],
+    "8476881": [
+      "VGK",
+      "https://www.nhl.com/goldenknights/news/vegas-golden-knights-acquire-forward-tomas-hertl-from-san-jose-sharks"
+    ],
+    "8476923": [
+      "CBJ",
+      "https://www.nhl.com/bluejackets/news/columbus-blue-jackets-acquire-damon-severson-from-new-jersey-devils-344794084"
+    ],
+    "8478507": [
+      "UTA",
+      "https://www.nhl.com/news/john-marino-signs-eight-year-contract-with-utah-mammoth"
+    ],
+    "8479400": [
+      "WSH",
+      "https://www.nhl.com/capitals/news/caps-swap-kuemper-for-dubois"
+    ],
+    "8479410": [
+      "UTA",
+      "https://www.nhl.com/news/mikhail-sergachev-traded-to-utah-from-tampa-bay-lightning"
+    ],
+    "8481551": [
+      "BUF",
+      "https://www.nhl.com/sabres/team/press/players/2026-27regularseason/ellis"
+    ]
+  },
+  "profiles": [
+    [
+      "Atro Leppanen",
+      "8485509",
+      "https://www.nhl.com/fi/player/atro-leppanen-8485509"
+    ],
+    [
+      "Joshua Kotai",
+      "8486136",
+      "https://www.nhl.com/islanders/player/joshua-kotai-8486136"
+    ],
+    [
+      "Theo Stockselius",
+      "8485358",
+      "https://www.nhl.com/flames/player/theo-stockselius-8485358"
+    ],
+    [
+      "Ilya Pautov",
+      "8485073",
+      "https://www.nhl.com/flyers/player/ilya-pautov-8485073"
+    ],
+    [
+      "Vadim Moroz",
+      "8484399",
+      "https://www.nhl.com/utah/player/vadim-moroz-8484399"
+    ],
+    [
+      "Connor Ungar",
+      "8483083",
+      "https://www.nhl.com/de/player/connor-ungar-8483083"
+    ],
+    [
+      "Daniil Prokhorov",
+      "8485448",
+      "https://www.nhl.com/islanders/player/daniil-prokhorov-8485448"
+    ],
+    [
+      "Ilya Safonov",
+      "8482915",
+      "https://www.nhl.com/canucks/player/ilya-safonov-8482915"
+    ],
+    [
+      "Radim Mrtka",
+      "8485404",
+      "https://www.nhl.com/sabres/player/radim-mrtka-8485404"
+    ],
+    [
+      "Lane Pederson",
+      "8478967",
+      "https://www.nhl.com/fr/player/lane-pederson-8478967"
+    ],
+    [
+      "Tinus Luc Koblar",
+      "8485564",
+      "https://www.nhl.com/fr/player/tinus-luc-koblar-8485564"
+    ],
+    [
+      "Kyle Keyser",
+      "8480356",
+      "https://www.nhl.com/sharks/player/kyle-keyser-8480356"
+    ],
+    [
+      "Ryan Leonard",
+      "8484186",
+      "https://www.nhl.com/capitals/player/ryan-leonard-8484186"
+    ],
+    [
+      "Jack St. Ivany",
+      "8481030",
+      "https://www.nhl.com/es/player/jack-st-ivany-8481030"
+    ],
+    [
+      "David Rittich",
+      "8479496",
+      "https://www.nhl.com/devils/player/david-rittich-8479496"
+    ],
+    [
+      "Dylan Roobroeck",
+      "8484461",
+      "https://www.nhl.com/rangers/player/dylan-roobroeck-8484461"
+    ],
+    [
+      "Tomas Cibulka",
+      "8485163",
+      "https://www.nhl.com/oilers/player/tomas-cibulka-8485163"
+    ],
+    [
+      "Kirill Zarubin",
+      "8485012",
+      "https://www.nhl.com/flames/player/kirill-zarubin-8485012"
+    ],
+    [
+      "Carter George",
+      "8484857",
+      "https://www.nhl.com/kings/player/carter-george-8484857"
+    ],
+    [
+      "Ryan Chesley",
+      "8483430",
+      "https://www.nhl.com/capitals/player/ryan-chesley-8483430"
+    ],
+    [
+      "Dominik Badinka",
+      "8484781",
+      "https://www.nhl.com/hurricanes/player/dominik-badinka-8484781"
+    ],
+    [
+      "Riley Thompson",
+      "8486135",
+      "https://www.nhl.com/kings/player/riley-thompson-8486135"
+    ],
+    [
+      "Joel Blomqvist",
+      "8482446",
+      "https://www.nhl.com/penguins/player/joel-blomqvist-8482446"
+    ],
+    [
+      "Jordan Harris",
+      "8480887",
+      "https://www.nhl.com/bruins/player/jordan-harris-8480887"
+    ],
+    [
+      "Matyas Melovsky",
+      "8484616",
+      "https://www.nhl.com/devils/player/matyas-melovsky-8484616"
+    ],
+    [
+      "Ben Jones",
+      "8480259",
+      "https://www.nhl.com/flames/player/ben-jones-8480259"
+    ],
+    [
+      "Will Smith",
+      "8484227",
+      "https://www.nhl.com/sharks/player/will-smith-8484227"
+    ],
+    [
+      "Zac Funk",
+      "8484757",
+      "https://www.nhl.com/sabres/player/zac-funk-8484757"
+    ],
+    [
+      "Tyler Kopff",
+      "8485470",
+      "https://www.nhl.com/capitals/player/tyler-kopff-8485470"
+    ],
+    [
+      "Vincent Iorio",
+      "8482861",
+      "https://www.nhl.com/player/vincent-iorio-8482861"
+    ]
+  ],
+  "free_crosscheck_ids": [
+    8480196,
+    8482674,
+    8482860,
+    8482863,
+    8483829
+  ],
+  "free_reference": "https://www.nhl.com/news/free-agency-signings-nhl-2026-27"
+}

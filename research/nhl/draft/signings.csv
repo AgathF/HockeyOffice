@@ -1,0 +1,14 @@
+year,overall,club,person_id,nhl_id,contract_type,years,reported_nhl_aav_usd,ahl_pay_usd,base_nhl_2026_usd,base_nhl_2027_usd,base_nhl_2028_usd,signing_bonus_total_usd,games_bonus_possible_usd,event_date,published_at,retrieved_at,source_url
+2026,1,TOR,nhl:8486067,8486067,ELC,3,,,,,,,,2026-07-03,2026-07-03,2026-12-18,https://www.nhl.com/news/gavin-mckenna-signs-entry-level-contract-with-toronto-maple-leafs
+2026,2,SJS,nhl:8486103,8486103,ELC,3,,,,,,,,2026-07-02,2026-07-02,2026-12-18,https://www.nhl.com/sharks/news/sharks-sign-forward-ivar-stenberg-to-an-entry-level-contract
+2026,5,NYR,nhl:8485957,8485957,ELC,3,,,,,,,,2026-07-15,2026-07-15,2026-12-18,https://www.nhl.com/rangers/news/rangers-agree-to-terms-with-alberts-smits
+2026,8,WPG,nhl:8486025,8486025,ELC,3,1075000,,,,,,,2026-07-13,2026-07-13,2026-12-18,https://www.nhl.com/jets/news/jets-sign-forward-viggo-bjorck-to-a-three-year-entry-level-contract
+2026,13,NYI,nhl:8486042,8486042,ELC,3,,,,,,,,2026-07-14,2026-07-14,2026-12-18,https://www.nhl.com/islanders/news/islanders-sign-gustafsson-to-a-three-year-entry-level-contract
+2026,15,ANA,nhl:8486052,8486052,ELC,3,,,,,,,,2026-07-25,2026-07-25,2026-12-18,https://www.nhl.com/ducks/news/ducks-sign-nikita-klepov-to-three-year-entry-level-contract
+2026,18,WSH,nhl:8486104,8486104,ELC,3,1075000,87500,,,,,,2026-07-14,2026-07-14,2026-12-18,https://www.nhl.com/capitals/news/capitals-sign-oliver-suvanto
+2026,19,LAK,nhl:8486047,8486047,ELC,3,,,,,,,,2026-07-15,2026-07-15,2026-12-18,https://www.nhl.com/kings/news/kings-sign-forward-elton-hermansson-to-entry-level-contract
+2026,28,ANA,nhl:8486072,8486072,ELC,3,,,,,,,,2026-07-15,2026-07-15,2026-12-18,https://www.nhl.com/ducks/news/ducks-sign-nordmark-to-three-year-entry-level-contract
+2026,29,VGK,nhl:8486083,8486083,ELC,3,,,,,,,,2026-07-15,2026-07-15,2026-12-18,https://www.nhl.com/goldenknights/news/golden-knights-sign-juho-piiparinen-to-entry-level-contract
+2026,51,CAR,nhl:8486043,8486043,ELC,3,,87500,850000,900000,950000,288000,40000,2026-07-15,2026-07-15,2026-12-18,https://www.nhl.com/hurricanes/news/topic/roster-news/canes-sign-hakansson-to-entry-level-contract
+2026,54,PIT,nhl:8484855,8484855,ELC,3,,,,,,,,2026-07-09,2026-07-09,2026-12-18,https://www.nhl.com/penguins/news/penguins-sign-defenseman-tomas-galvas-to-three-year-entry-level-contract
+2026,90,TBL,nhl:8486241,8486241,ELC,3,,,,,,,,2026-07-03,2026-07-03,2026-12-18,https://www.nhl.com/lightning/news/dev-camp-ends-with-entry-level-deal-for-2026-defensive-draftee-tomas-kralovic

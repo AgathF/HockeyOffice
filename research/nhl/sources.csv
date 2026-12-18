@@ -1,0 +1,31 @@
+name,source_url,checked_at,access,confidence,fields,usage,redistribution
+NHL News,https://www.nhl.com/news,2026-12-18,public,high,appointments and transactions,individual dated confirmations,own summaries and references
+NHL clubs,https://www.nhl.com/bluejackets/news/blue-jackets-sign-goaltender-sergei-ivanov-to-entry-level-contract,2026-12-18,public,high,contracts and assignment,club reports take priority,links only
+NHL Stats,https://www.nhl.com/stats/,2026-12-18,web shell,high,official aggregates,check individual disputed records,permission not established
+NHL EDGE,https://www.nhl.com/nhl-edge/,2026-12-18,web shell,high,tracking and skating,not imported,no redistribution assumed
+NHL web endpoints,https://api-web.nhle.com/v1/roster/TOR/20252026,2026-12-18,unavailable in this environment,high,season roster,not fetched,no bulk reuse permission assumed
+NHL terms,https://www.nhl.com/info/terms-of-service,2026-12-18,public,high,terms,avoid unauthorized extraction and use of photos,do not redistribute NHL content
+NHLPA,https://www.nhlpa.com/cba/,2026-12-18,public,high,CBA and effective periods,direct reference for rules,link to documents
+AHL,https://theahl.com/stats/player-stats,2026-12-18,web shell,high,minor league affiliations players and awards,individual reports only,no bulk rights assumed
+Hockey Reference,https://www.hockey-reference.com/,2026-12-18,homepage blocked / some indexed cards,medium,handedness and history,individual checks only,no redistribution assumed
+MoneyPuck,https://moneypuck.com/data.htm,2026-12-18,available with terms,medium,shots and xG,not imported,noncommercial with credit and special press terms / other uses require inquiry
+Natural Stat Trick,https://www.naturalstattrick.com/,2026-12-18,inaccessible here,medium,on-ice splits,no direct collection,no redistribution assumed
+HockeyViz,https://hockeyviz.com/,2026-12-18,inaccessible here,medium,location and context,not imported,no redistribution assumed
+Evolving Hockey,https://evolving-hockey.com/,2026-12-18,public landing and subscription,medium,models and player value,not imported,no proprietary ratings
+Elite Prospects,https://www.eliteprospects.com/terms,2026-12-18,public terms / premium sections,medium,identity and prospect roles,no bulk import,no commercial database republication
+PuckPedia,https://puckpedia.com/,2026-12-18,inaccessible here,medium,contract terms,no site import / attributed secondary reports may occur in CC0 research,no database republication
+HockeyDB,https://www.hockeydb.com/,2026-12-18,public landing,medium,history,individual checks only,rights reserved
+hockeyR,https://github.com/danmorse314/hockeyR,2026-12-18,public GitHub,reference,play by play and events,R package not required,MIT code not blanket data license
+hockey-scraper,https://github.com/HarryShomer/Hockey-Scraper,2026-12-18,public GitHub,reference,event parsing,not run,GPL-3.0 code
+nhl-api-py,https://github.com/coreyjs/nhl-api-py,2026-12-18,public GitHub,reference,request and response schemas,not run,Apache-2.0 code
+IceAnalytics,https://github.com/andrewderango/IceAnalytics,2026-12-18,public GitHub,medium,historical skater and goalie events and bios,no forecasts or licensed source code imported,GPL-3.0 project / historical extracts local only
+NHL-Analytics,https://github.com/justinjjlee/NHL-Analytics,2026-12-18,public GitHub,medium,box scores and club splits,season 2025-26 rebuilt from games / 2023-24 Arizona missing,MIT code / extracts local only
+NHLPredict,https://github.com/romado33/NHLPredict,2026-12-18,public GitHub,medium,historical season totals and handedness,2025-26 early sample excluded from totals,no explicit data license / local only
+Data Dunkers,https://github.com/Data-Dunkers/data,2026-12-18,public GitHub,low,incomplete reference control,not used for ratings,local comparison only
+nhl-contracts,https://github.com/ehlersio/nhl-contracts,2026-12-18,public GitHub,medium,claims and ID references,filter before cutoff and distinguish candidates,CC0-1.0 data / MIT code / no third party text
+Wikipedia,https://en.wikipedia.org/wiki/2025%E2%80%9326_NHL_season,2026-12-18,public,medium,historical records arena information and awards,cross-check independent facts,original text not copied / CC BY-SA applies to article text
+Wikimedia Commons,https://commons.wikimedia.org/,2026-12-18,public,per file,portrait links,check attribution and personality rights before use,per-file terms
+The Hockey Writers,https://thehockeywriters.com/2023-nhl-combine-heights-and-weights/,2026-12-18,public,medium,combine measurements 2023 to 2026,measurements by Mark Scheig only,credit The Hockey Writers and link each article
+IIHF,https://www.iihf.com/,2026-12-18,public,high,international rosters and measurements,select checks,no bulk redistribution
+NHL Records,https://records.nhl.com/,2026-12-18,public,high,team records and coach results,individual checks,links and original summaries
+Hockey.com,https://www.hockey.com/nhl/draft/2026,2026-12-18,public,medium,draft selections,historical pick checks,individual public facts and original aggregates

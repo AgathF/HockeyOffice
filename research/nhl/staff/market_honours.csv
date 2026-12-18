@@ -1,0 +1,9 @@
+staff_id,award,season,club,source_url,event_date,published_at,retrieved_at,check_url
+staff:nhl:john-tortorella,Stanley_Cup,20032004,TBL,https://www.nhl.com/news/topic/nhl-awards/nhl-stanley-cup-champions-winners-complete-list-287705398,,2026-06-15,2026-12-18,
+staff:nhl:craig-berube,Stanley_Cup,20182019,STL,https://www.nhl.com/news/topic/nhl-awards/nhl-stanley-cup-champions-winners-complete-list-287705398,,2026-06-15,2026-12-18,
+staff:nhl:bruce-cassidy,Stanley_Cup,20222023,VGK,https://www.nhl.com/news/topic/nhl-awards/nhl-stanley-cup-champions-winners-complete-list-287705398,,2026-06-15,2026-12-18,
+staff:nhl:john-tortorella,Jack_Adams,20032004,TBL,https://www.nhl.com/news/topic/nhl-awards/nhl-jack-adams-award-winners-complete-list-287911968,,2026-06-03,2026-12-18,
+staff:nhl:patrick-roy,Jack_Adams,20132014,COL,https://www.nhl.com/news/topic/nhl-awards/nhl-jack-adams-award-winners-complete-list-287911968,,2026-06-03,2026-12-18,
+staff:nhl:john-tortorella,Jack_Adams,20162017,CBJ,https://www.nhl.com/news/topic/nhl-awards/nhl-jack-adams-award-winners-complete-list-287911968,,2026-06-03,2026-12-18,
+staff:nhl:gerard-gallant,Jack_Adams,20172018,VGK,https://www.nhl.com/news/topic/nhl-awards/nhl-jack-adams-award-winners-complete-list-287911968,,2026-06-03,2026-12-18,
+staff:nhl:bruce-cassidy,Jack_Adams,20192020,BOS,https://www.nhl.com/news/topic/nhl-awards/nhl-jack-adams-award-winners-complete-list-287911968,,2026-06-03,2026-12-18,

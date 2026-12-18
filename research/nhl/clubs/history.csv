@@ -1,0 +1,53 @@
+club,from_year,until_year_exclusive,league,name_en,change,nhl_team_id,source_url,event_date,published_at,retrieved_at
+ANA,1993,2006,NHL,Mighty Ducks of Anaheim,origin,,https://en.wikipedia.org/wiki/Anaheim_Ducks,,,2026-12-18
+ANA,2006,,NHL,Anaheim Ducks,rename,24,https://en.wikipedia.org/wiki/Anaheim_Ducks,,,2026-12-18
+BOS,1924,,NHL,Boston Bruins,origin,6,https://en.wikipedia.org/wiki/Boston_Bruins,,,2026-12-18
+BUF,1970,,NHL,Buffalo Sabres,origin,7,https://en.wikipedia.org/wiki/Buffalo_Sabres,,,2026-12-18
+CAR,1972,1979,WHA,New England Whalers,origin,,https://en.wikipedia.org/wiki/Carolina_Hurricanes,,,2026-12-18
+CAR,1979,1997,NHL,Hartford Whalers,league_change,34,https://en.wikipedia.org/wiki/Carolina_Hurricanes,,,2026-12-18
+CAR,1997,,NHL,Carolina Hurricanes,relocation,12,https://en.wikipedia.org/wiki/Carolina_Hurricanes,,,2026-12-18
+CBJ,2000,,NHL,Columbus Blue Jackets,origin,29,https://en.wikipedia.org/wiki/Columbus_Blue_Jackets,,,2026-12-18
+CGY,1972,1980,NHL,Atlanta Flames,origin,,https://en.wikipedia.org/wiki/Calgary_Flames,,,2026-12-18
+CGY,1980,,NHL,Calgary Flames,relocation,20,https://en.wikipedia.org/wiki/Calgary_Flames,,,2026-12-18
+CHI,1926,1986,NHL,Chicago Black Hawks,origin,,https://en.wikipedia.org/wiki/Chicago_Blackhawks,,,2026-12-18
+CHI,1986,,NHL,Chicago Blackhawks,rename,16,https://en.wikipedia.org/wiki/Chicago_Blackhawks,,,2026-12-18
+COL,1972,1979,WHA,Quebec Nordiques,origin,,https://en.wikipedia.org/wiki/Colorado_Avalanche,,,2026-12-18
+COL,1979,1995,NHL,Quebec Nordiques,league_change,,https://en.wikipedia.org/wiki/Colorado_Avalanche,,,2026-12-18
+COL,1995,,NHL,Colorado Avalanche,relocation,21,https://en.wikipedia.org/wiki/Colorado_Avalanche,,,2026-12-18
+DAL,1967,1993,NHL,Minnesota North Stars,origin,31,https://en.wikipedia.org/wiki/Dallas_Stars,,,2026-12-18
+DAL,1993,,NHL,Dallas Stars,relocation,25,https://en.wikipedia.org/wiki/Dallas_Stars,,,2026-12-18
+DET,1926,1930,NHL,Detroit Cougars,origin,,https://en.wikipedia.org/wiki/Detroit_Red_Wings,,,2026-12-18
+DET,1930,1932,NHL,Detroit Falcons,rename,,https://en.wikipedia.org/wiki/Detroit_Red_Wings,,,2026-12-18
+DET,1932,,NHL,Detroit Red Wings,rename,17,https://en.wikipedia.org/wiki/Detroit_Red_Wings,,,2026-12-18
+EDM,1972,1973,WHA,Alberta Oilers,origin,,https://en.wikipedia.org/wiki/Edmonton_Oilers,,,2026-12-18
+EDM,1973,1979,WHA,Edmonton Oilers,rename,,https://en.wikipedia.org/wiki/Edmonton_Oilers,,,2026-12-18
+EDM,1979,,NHL,Edmonton Oilers,league_change,22,https://en.wikipedia.org/wiki/Edmonton_Oilers,,,2026-12-18
+FLA,1993,,NHL,Florida Panthers,origin,13,https://en.wikipedia.org/wiki/Florida_Panthers,,,2026-12-18
+LAK,1967,,NHL,Los Angeles Kings,origin,26,https://en.wikipedia.org/wiki/Los_Angeles_Kings,,,2026-12-18
+MIN,2000,,NHL,Minnesota Wild,origin,30,https://en.wikipedia.org/wiki/Minnesota_Wild,,,2026-12-18
+MTL,1909,1917,NHA,Montreal Canadiens,origin,,https://en.wikipedia.org/wiki/Montreal_Canadiens,,,2026-12-18
+MTL,1917,,NHL,Montreal Canadiens,league_change,8,https://en.wikipedia.org/wiki/Montreal_Canadiens,,,2026-12-18
+NJD,1974,1976,NHL,Kansas City Scouts,origin,,https://en.wikipedia.org/wiki/New_Jersey_Devils,,,2026-12-18
+NJD,1976,1982,NHL,Colorado Rockies,relocation,,https://en.wikipedia.org/wiki/New_Jersey_Devils,,,2026-12-18
+NJD,1982,,NHL,New Jersey Devils,relocation,1,https://en.wikipedia.org/wiki/New_Jersey_Devils,,,2026-12-18
+NSH,1998,,NHL,Nashville Predators,origin,18,https://en.wikipedia.org/wiki/Nashville_Predators,,,2026-12-18
+NYI,1972,,NHL,New York Islanders,origin,2,https://en.wikipedia.org/wiki/New_York_Islanders,,,2026-12-18
+NYR,1926,,NHL,New York Rangers,origin,3,https://en.wikipedia.org/wiki/New_York_Rangers,,,2026-12-18
+OTT,1992,,NHL,Ottawa Senators,origin,9,https://en.wikipedia.org/wiki/Ottawa_Senators,,,2026-12-18
+PHI,1967,,NHL,Philadelphia Flyers,origin,4,https://en.wikipedia.org/wiki/Philadelphia_Flyers,,,2026-12-18
+PIT,1967,,NHL,Pittsburgh Penguins,origin,5,https://en.wikipedia.org/wiki/Pittsburgh_Penguins,,,2026-12-18
+SEA,2021,,NHL,Seattle Kraken,origin,55,https://en.wikipedia.org/wiki/Seattle_Kraken,,,2026-12-18
+SJS,1991,,NHL,San Jose Sharks,origin,28,https://en.wikipedia.org/wiki/San_Jose_Sharks,,,2026-12-18
+STL,1967,,NHL,St. Louis Blues,origin,19,https://en.wikipedia.org/wiki/St._Louis_Blues,,,2026-12-18
+TBL,1992,,NHL,Tampa Bay Lightning,origin,14,https://en.wikipedia.org/wiki/Tampa_Bay_Lightning,,,2026-12-18
+TOR,1917,1918,NHL,Toronto Hockey Club,origin,,https://en.wikipedia.org/wiki/Toronto_Maple_Leafs,,,2026-12-18
+TOR,1918,1919,NHL,Toronto Arenas,rename,,https://en.wikipedia.org/wiki/Toronto_Maple_Leafs,,,2026-12-18
+TOR,1919,1927,NHL,Toronto St. Patricks,rename,,https://en.wikipedia.org/wiki/Toronto_Maple_Leafs,,,2026-12-18
+TOR,1927,,NHL,Toronto Maple Leafs,rename,10,https://en.wikipedia.org/wiki/Toronto_Maple_Leafs,,,2026-12-18
+UTA,2024,2025,NHL,Utah Hockey Club,new_franchise,59,https://www.nhl.com/news/nhl-bog-approves-establishment-of-new-franchise-in-utah,2024-04-18,2024-04-18,2026-12-18
+UTA,2025,,NHL,Utah Mammoth,rename,68,https://www.nhl.com/news/mammoth-unveiled-as-utah-nickname,2025-05-07,2025-05-07,2026-12-18
+VAN,1970,,NHL,Vancouver Canucks,origin,23,https://en.wikipedia.org/wiki/Vancouver_Canucks,,,2026-12-18
+VGK,2017,,NHL,Vegas Golden Knights,origin,54,https://en.wikipedia.org/wiki/Vegas_Golden_Knights,,,2026-12-18
+WPG,1999,2011,NHL,Atlanta Thrashers,origin,11,https://en.wikipedia.org/wiki/Winnipeg_Jets,,,2026-12-18
+WPG,2011,,NHL,Winnipeg Jets,relocation,52,https://en.wikipedia.org/wiki/Winnipeg_Jets,,,2026-12-18
+WSH,1974,,NHL,Washington Capitals,origin,15,https://en.wikipedia.org/wiki/Washington_Capitals,,,2026-12-18

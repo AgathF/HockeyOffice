@@ -1,0 +1,17 @@
+group,league,transitions,players,direct_nhl,method,estimate,bootstrap_p05,bootstrap_p95,no_context,both_toi,support
+S,NHL,287,192,287,smoothed_points_multiplier,1.0,1.0,1.0,1.0,14,reference
+S,KHL,137,89,56,smoothed_points_multiplier,0.569475,0.531029,0.619303,0.528219,14,sample
+S,AHL,313,180,221,smoothed_points_multiplier,0.464506,0.444795,0.487718,0.430096,0,sample
+S,SHL,27,21,7,smoothed_points_multiplier,0.491774,0.414655,0.587416,0.460003,0,limited
+S,Liiga,18,15,3,smoothed_points_multiplier,0.386709,0.314445,0.471608,0.363971,0,limited
+S,VHL,19,14,0,smoothed_points_multiplier,0.380661,0.27977,0.472295,0.354768,0,limited
+S,ECHL,6,5,0,smoothed_points_multiplier,,,,,0,insufficient
+S,MHL,9,8,0,smoothed_points_multiplier,0.204231,0.166273,0.26635,0.19055,0,limited
+G,NHL,124,76,124,sv_percentage_point_shift,-0.0,0.0,0.0,-0.0,124,reference
+G,KHL,26,14,6,sv_percentage_point_shift,-2.764407,-3.32416,-2.318454,-2.764407,26,limited
+G,AHL,182,95,114,sv_percentage_point_shift,-0.732862,-0.969013,-0.496038,-0.732862,182,sample
+G,SHL,12,9,2,sv_percentage_point_shift,-1.954243,-2.792508,-1.035347,-1.954243,12,limited
+G,Liiga,14,14,1,sv_percentage_point_shift,-1.522291,-2.228136,-0.932422,-1.522291,14,limited
+G,VHL,11,7,0,sv_percentage_point_shift,,,,,11,insufficient
+G,ECHL,35,25,1,sv_percentage_point_shift,-1.008582,-1.591646,-0.496624,-1.008582,35,limited
+G,MHL,2,2,0,sv_percentage_point_shift,,,,,2,insufficient

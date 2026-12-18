@@ -1,0 +1,4 @@
+nhl_id,season,club,starts,wins,shutouts,goals,assists,pim,event_date,published_at,retrieved_at,source_url
+8478872,20232024,ARI,33,13,1,0,2,2,2024-04-17,,2026-12-18,https://en.wikipedia.org/wiki/2023%E2%80%9324_Arizona_Coyotes_season
+8478971,20232024,ARI,48,23,6,0,3,0,2024-04-17,,2026-12-18,https://en.wikipedia.org/wiki/2023%E2%80%9324_Arizona_Coyotes_season
+8480191,20232024,ARI,1,0,0,0,0,0,2024-04-17,,2026-12-18,https://en.wikipedia.org/wiki/2023%E2%80%9324_Arizona_Coyotes_season

@@ -1,0 +1,4 @@
+season,official_gp,official_attendance,sample_gp,computed_attendance,delta,games_crosschecked,source_url,event_date,published_at,retrieved_at
+20232024,1312,22873142,1312,22873329,187,11,https://records.nhl.com/history/attendance,2024-04-18,,2026-12-18
+20242025,1312,23014458,1312,23012218,-2240,9,https://records.nhl.com/history/attendance,2025-04-17,,2026-12-18
+20252026,1312,23158522,1312,23156919,-1603,15,https://records.nhl.com/history/attendance,2026-04-16,,2026-12-18

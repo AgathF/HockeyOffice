@@ -1,0 +1,15 @@
+nhl_id,competition,country,gp,goals,assists,toi_seconds,shots_against,goals_against,shutouts,event_date,published_at,retrieved_at,source_url
+8478402,OG2026,CAN,6,2,11,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8484801,OG2026,CAN,6,5,5,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8482078,OG2026,SWE,5,1,8,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8483515,OG2026,SVK,6,4,4,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8480039,OG2026,CZE,5,3,5,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8476469,OG2026,FIN,6,3,5,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8480800,OG2026,USA,6,1,7,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8481559,OG2026,USA,6,4,3,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8477492,OG2026,CAN,6,4,3,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8478414,OG2026,SUI,5,3,4,,,,,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8476945,OG2026,USA,,,,18308,137,6,0,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8477424,OG2026,FIN,,,,21627,167,10,1,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8474593,OG2026,SWE,,,,10971,93,6,0,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
+8476412,OG2026,CAN,,,,18183,109,9,1,2026-02-22,,2026-12-18,https://en.wikipedia.org/wiki/Ice_hockey_at_the_2026_Winter_Olympics_%E2%80%93_Men%27s_tournament#Statistics
