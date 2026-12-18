@@ -1,3 +1,11 @@
+# HockeyOffice · G8.1.2 · NHL-Opening-v2
+
+[Статус исследования v2](v2/delivery/README.md) · [Сравнение с v1](v2/delivery/Coverage.md) · [Порядок интеграции](v2/delivery/SCHEMA.md) · [Публичный архив](NHL-Opening-v2-public-preview.zip)
+
+Промежуточный результат. В архиве находятся отчёты, контрольные списки и инструмент упаковки. Закрытая рабочая база и изображения остаются в локальной Windows-среде. Ниже сохранено описание исходной версии.
+
+---
+
 # HockeyOffice · G8.1 · NHL-Opening-v1
 
 Исследовательская версия на **1 августа 2026 года** для сезона 2026/27. Данные не подключены к игре. Исходная версия 0.42.0-rc2-g23, ветка `experiment/v0.42-g23-sport`, [3ab7ae8](https://github.com/AgathF/HockeyOffice/commit/3ab7ae8fe343ebad6ad515854a901b3bb8772d81). Вся работа ограничена `research/nhl`.
