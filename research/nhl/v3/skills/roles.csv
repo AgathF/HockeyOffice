@@ -1,0 +1,20 @@
+﻿role;key;title;terms
+F;sniper;Снайпер;finishing off_puck reception long_shot decisiveness coordination composure
+F;creator;Плеймейкер;passing hockey_sense creativity reception teamwork dribbling anticipation
+F;power;Силовой форвард;strength puck_battle balance net_front dribbling aggression endurance
+F;twoWay;Двусторонний;teamwork positioning passing stick_check skating off_puck endurance
+F;check;Оборонительный;positioning stick_check anticipation shot_block discipline teamwork concentration
+F;hunt;Прессингующий;acceleration stick_check endurance aggression speed agility discipline
+F;screen;Игрок пятака;net_front puck_battle finishing balance strength anticipation dexterity
+F;flex;Универсал;skating hockey_sense teamwork passing positioning balance reception
+D;attack;Атакующий;long_shot skating off_puck passing acceleration reception creativity
+D;home;Домосед;positioning shot_block stick_check anticipation discipline concentration strength
+D;both;Двусторонний;skating positioning passing stick_check anticipation teamwork recovery
+D;physical;Силовой;strength balance puck_battle stick_check aggression discipline positioning
+D;outlet;Первый пас;passing hockey_sense reception skating composure anticipation dribbling
+D;general;Универсальный;positioning skating teamwork passing stick_check balance coordination
+G;challenge;Выход навстречу;g_angle g_shot_read g_positioning g_reaction g_balance g_lateral g_recovery
+G;deep;Глубокая позиция;g_reaction g_lateral g_post g_pass_read g_flexibility g_pads g_five_hole
+G;stick;Игра клюшкой;g_stick g_behind_net g_communication g_pass_read g_balance g_composure g_reaction
+G;safe;Консервативный;g_puck_freeze g_rebound_control g_concentration g_glove g_blocker g_composure g_balance
+G;balanced;Сбалансированный;g_positioning g_reaction g_shot_read g_rebound_control g_lateral g_communication g_endurance

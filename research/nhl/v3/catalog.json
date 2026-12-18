@@ -1,0 +1,237 @@
+{
+  "OpeningRosterAugust": {
+    "origin": "roster",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "ProjectedSeasonRoster": {
+    "origin": "roster",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "PlayerAvailability": {
+    "origin": "roster",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "AugustClubSummary": {
+    "origin": "roster",
+    "layer": "normalized",
+    "key": "club"
+  },
+  "AugustOrganizationAudit": {
+    "origin": "roster",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "AugustRights": {
+    "origin": "roster",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "AugustTermReviews": {
+    "origin": "roster",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "CapWindows": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "club stage"
+  },
+  "ContractObligations": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "nhl_id season"
+  },
+  "DatedCapRules": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "rule_id"
+  },
+  "EffectiveCapAdjustments": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "adjustment_id"
+  },
+  "FutureExtensions": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "nhl_id season"
+  },
+  "ManagementScenarios": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "club action"
+  },
+  "OffseasonCap": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "club"
+  },
+  "RegularSeasonCap": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "club"
+  },
+  "QualifyingOfferReview": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "RetainedObligations": {
+    "origin": "finance",
+    "layer": "normalized",
+    "key": "nhl_id club"
+  },
+  "HistoricalStatistics": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "stat_id"
+  },
+  "OtherLeagueComparisons": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "nhl_id season game_type league source"
+  },
+  "ObservedCareerTotals": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "nhl_id league game_type"
+  },
+  "NHLClubStints": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "stint_id"
+  },
+  "OtherLeagueStats": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "stat_id"
+  },
+  "SkaterFiveOnFive": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "nhl_id season game_type"
+  },
+  "SkaterFiveOnFiveReview": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "nhl_id season game_type"
+  },
+  "InternationalObservations": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "stat_id"
+  },
+  "StatisticsCoverage": {
+    "origin": "stats",
+    "layer": "normalized",
+    "key": "nhl_id"
+  },
+  "ScaleBenchmarksV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "league season position age_band metric"
+  },
+  "ScaleFactorsV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "league age_band metric"
+  },
+  "ScaleLeagueSamplesV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "league season position metric"
+  },
+  "ScalePanelV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "study_id season_start_from season_start_to"
+  },
+  "ScaleProspectChecksV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "nhl_id league season_start nhl_season_start"
+  },
+  "ScaleRatingsV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "league player_key metric"
+  },
+  "ScaleSharedV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "person_id season league_a league_b metric"
+  },
+  "ScaleValidationV3": {
+    "origin": "scale",
+    "layer": "derived",
+    "key": "metric scope"
+  },
+  "PlayerProfileV3": {
+    "origin": "skills",
+    "layer": "derived",
+    "key": "nhl_id"
+  },
+  "SkillAudit": {
+    "origin": "skills",
+    "layer": "derived",
+    "key": "skill"
+  },
+  "SkillCoverageClub": {
+    "origin": "skills",
+    "layer": "derived",
+    "key": "club"
+  },
+  "SkillEvidence": {
+    "origin": "skills",
+    "layer": "derived",
+    "key": "nhl_id skill"
+  },
+  "SkillSamples": {
+    "origin": "skills",
+    "layer": "derived",
+    "key": "nhl_id skill measurement event_year"
+  },
+  "SkillSignals": {
+    "origin": "skills",
+    "layer": "derived",
+    "key": "nhl_id skill signal season"
+  },
+  "SkillValidation": {
+    "origin": "skills",
+    "layer": "derived",
+    "key": "test role"
+  },
+  "PortraitsV3": {
+    "origin": "staff_media",
+    "layer": "normalized",
+    "key": "asset_id"
+  },
+  "MediaCoverageV3": {
+    "origin": "staff_media",
+    "layer": "normalized",
+    "key": "club"
+  },
+  "CoachSkillsV3": {
+    "origin": "staff_media",
+    "layer": "normalized",
+    "key": "staff_id"
+  },
+  "StaffProfileEvidenceV3": {
+    "origin": "staff_media",
+    "layer": "normalized",
+    "key": "staff_id metric"
+  },
+  "StaffReportsV3": {
+    "origin": "staff_media",
+    "layer": "normalized",
+    "key": "report_id"
+  },
+  "LineupReviewV3": {
+    "origin": "integration",
+    "layer": "derived",
+    "key": "nhl_id"
+  }
+}

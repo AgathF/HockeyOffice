@@ -1,0 +1,26 @@
+nhl_id;player_name;position;birth_date;year;league;club;gp;goals;assists;shots;hits;blocks;atoi_seconds;shots_against;saves;minutes;source;birth_source
+8481014;Alexander Romanov;D;2000-01-06;2019;KHL;CSKA;43;0;7;44;39;30;773;;;;https://hawk.ru/match-center/11857/player/25989/;Players
+8481014;Alexander Romanov;D;2000-01-06;2020;NHL;MTL;54;1;5;71;138;60;1035;;;;https://www.statmuse.com/nhl/player/alexander-romanov-9532/career-stats?seasonYear=2021;Players
+8484958;Maksim Tsyplakov;F;1998-09-19;2023;KHL;Spartak;65;31;16;166;145;44;1065;;;;https://hawk.ru/match-center/13131/player/23933/;Players
+8479553;Maxim Mamin;F;1995-01-13;2020;KHL;CSKA;55;15;20;118;26;13;999;;;;https://hawk.ru/match-center/11857/player/18366/;Players
+8479553;Maxim Mamin;F;1995-01-13;2022;KHL;CSKA;48;13;20;110;22;17;988;;;;https://hawk.ru/match-center/11857/player/18366/;Players
+8480008;Adam Ruzicka;F;1999-05-11;2024;KHL;Spartak;65;26;19;193;14;32;1060;;;;https://hawk.ru/match-center/18083/player/24959/;Players
+8481537;Nikita Okhotiuk;D;2000-12-04;2024;KHL;CSKA;62;2;7;78;111;112;1063;;;;https://hawk.ru/match-center/17734/player/25388/;Players
+8477038;Nikita Gusev;F;1992-07-08;2018;KHL;SKA;62;17;65;194;2;3;952;;;;https://hawk.ru/match-center/18059/player/16006/;Players
+8477038;Nikita Gusev;F;1992-07-08;2019;NHL;NJD;66;13;31;158;12;7;882;;;;https://www.statmuse.com/nhl/player/nikita-gusev-8004/career-stats?seasonYear=2021;Players
+8477038;Nikita Gusev;F;1992-07-08;2020;NHL;NJD|FLA;31;4;6;72;4;1;861;;;;https://www.statmuse.com/nhl/player/nikita-gusev-8004/career-stats?seasonYear=2021;Players
+8477038;Nikita Gusev;F;1992-07-08;2021;KHL;SKA;31;10;25;102;3;8;1166;;;;https://hawk.ru/match-center/18059/player/16006/;Players
+8475195;Anders Nilsson;G;1990-03-19;2014;KHL;Ak Bars;38;;;;;;;997;933;2247.866667;https://hawk.ru/match-center/7964/player/17552/;https://www.nhlpa.com/player/3471/anders-nilsson/
+8475195;Anders Nilsson;G;1990-03-19;2015;NHL;EDM|STL;29;;;;;;;789;711;1501;https://www.statmuse.com/nhl/player/anders-nilsson-5080/career-stats?seasonYear=2012;https://www.nhlpa.com/player/3471/anders-nilsson/
+8475156;Mikko Koskinen;G;1988-07-18;2017;KHL;SKA;29;;;;;;;716;671;1718;https://www.eliteprospects.com/player/12807/mikko-koskinen;https://www.eliteprospects.com/transfer/2013/04/08/mikko-koskinen-in-a-confirmed-transaction-to-blues/582165
+8475156;Mikko Koskinen;G;1988-07-18;2018;NHL;EDM;55;;;;;;;1551;1405;2992;https://www.statmuse.com/nhl/player/mikko-koskinen-3580/career-stats?seasonYear=2011;https://www.eliteprospects.com/transfer/2013/04/08/mikko-koskinen-in-a-confirmed-transaction-to-blues/582165
+8475681;Ben Scrivens;G;1986-09-11;2015;NHL;MTL;15;;;;;;;447;405;822;https://www.statmuse.com/nhl/player/ben-scrivens-6218/career-stats?seasonYear=2016;https://www.nhl.com/fr/player/ben-scrivens-8475681/bio
+8475681;Ben Scrivens;G;1986-09-11;2016;KHL;Dinamo Minsk;55;;;;;;;1495;1372;3232.15;https://hawk.ru/match-center/10941/player/25302/;https://www.nhl.com/fr/player/ben-scrivens-8475681/bio
+8477997;Nikita Tryamkin;D;1994-08-30;2015;KHL;Avtomobilist;53;4;7;80;84;44;1061;;;;https://hawk.ru/match-center/17644/player/17594/;https://www.hockeycanada.ca/team-canada/men/junior/2014/stats/player-profile/2915
+8477997;Nikita Tryamkin;D;1994-08-30;2016;NHL;VAN;66;2;7;65;145;87;1004;;;;https://www.statmuse.com/nhl/player/nikita-tryamkin-7042/career-stats;https://www.hockeycanada.ca/team-canada/men/junior/2014/stats/player-profile/2915
+8477997;Nikita Tryamkin;D;1994-08-30;2017;KHL;Avtomobilist;51;9;16;138;122;77;1272;;;;https://hawk.ru/match-center/17644/player/17594/;https://www.hockeycanada.ca/team-canada/men/junior/2014/stats/player-profile/2915
+8480955;Bogdan Kiselevich;D;1990-02-14;2017;KHL;CSKA;44;0;16;74;34;51;1235;;;;https://hawk.ru/match-center/14942/player/14894/;https://www.nhl.com/jets/news/jets-acquire-bogdan-kiselevich-from-the-florida-panthers-305213784
+8480955;Bogdan Kiselevich;D;1990-02-14;2018;NHL;FLA;32;0;8;14;49;21;891;;;;https://www.quanthockey.com/hockey-stats-nhl/en/profile.php?player=7351;https://www.nhl.com/jets/news/jets-acquire-bogdan-kiselevich-from-the-florida-panthers-305213784
+8480955;Bogdan Kiselevich;D;1990-02-14;2019;KHL;CSKA;56;4;14;56;49;71;1138;;;;https://hawk.ru/match-center/14942/player/14894/;https://www.nhl.com/jets/news/jets-acquire-bogdan-kiselevich-from-the-florida-panthers-305213784
+8480943;Igor Ozhiganov;D;1992-10-13;2017;KHL;CSKA;42;2;7;60;10;21;855;;;;https://hawk.ru/match-center/17701/player/16010/;https://www.nhl.com/fr/player/igor-ozhiganov-8480943/bio
+8480943;Igor Ozhiganov;D;1992-10-13;2018;NHL;TOR;53;3;4;43;57;48;841;;;;https://www.statmuse.com/nhl/player/igor-ozhiganov-9507/career-stats;https://www.nhl.com/fr/player/igor-ozhiganov-8480943/bio
