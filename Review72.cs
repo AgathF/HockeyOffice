@@ -40,7 +40,7 @@ namespace HockeyOffice
 
         internal void Close72(PeriodGame[] matches)
         {
-            if(Room!=null)return;
+            if(Room!=null && !World73)return;
             int y=SeasonYear;
             var top=Standings(y);
             var low=VhlTable(y);

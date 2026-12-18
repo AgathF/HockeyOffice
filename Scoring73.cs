@@ -12,7 +12,7 @@ namespace HockeyOffice
         // No opponent cash, private report, actual ceiling or future performance in the ranking.
         internal void Round73()
         {
-            if(!World73 || Room!=null || LastRound73==Day || !WindowG41(Date) || Day%10!=4)return;
+            if(!World73 || LastRound73==Day || !WindowG41(Date) || Day%10!=4)return;
             LastRound73=Day;
             var offers=new List<Tuple<double,Proposal73>>();
             var pool=Players.Where(p=>p.Team>=0 && !Managed(p.Team) && p.ReturnDay<=Day && !p.Retired && !p.InSystem &&

@@ -17,13 +17,13 @@ namespace HockeyOffice
                 (o.Arg=="manual" || o.Arg=="auto" || o.Arg.All(x=>x>='0' && x<='9') && int.TryParse(o.Arg,out _)),
                 d=>d.Rates());
             Add("affiliation",o=>Only(o,"owyc") && o.Years>=1 && o.Years<=3 && o.Amount>=1 && o.Amount<=40,
-                d=>d.Affiliation(),Impact231.Roster,Audience231.LocalLeague);
+                d=>d.Affiliation(),Impact231.Roster);
         }
 
         static bool ClubRead23(Query q)
         {
             if(q.Command!=null || !Token(q.Target) || q.After<0 || q.Version< -1 ||
-                q.Year<2026 || !Hockey.Teams.Contains(q.Club) ||
+                q.Year<2026 || !Directory24.Has(q.Club) ||
                 q.Name!=null && (!Token(q.Name) || q.Name.Length>24))return false;
             var parts=q.Target.Split('/');
             bool Number(string s)=>s.Length>0 && s.All(x=>x>='0' && x<='9') && int.TryParse(s,out _);

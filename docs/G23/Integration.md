@@ -1,5 +1,7 @@
 # HockeyOffice 0.42.0-rc2-g23 · объединённая версия
 
+> Документ описывает предыдущий этап. Для версии 0.42.0-rc2-g24-leagues см. [сравнение режимов, запуск и изменения G2.4 и G2.5](../G24.md).
+
 [Спортивное управление](https://github.com/AgathF/HockeyOffice/commit/370d997fa0c1f9ae3fcc40ca17e83f9fec586b37) и [клубное управление](https://github.com/AgathF/HockeyOffice/commit/b7e6518d51a0373458f2c965a8c5c8be3b9b2e01) объединены в experiment/v0.42-g23-sport. Спортивный коммит сохраняет обоих родителей, [RC2](https://github.com/AgathF/HockeyOffice/commit/c317ecbf8ab9900cfad9c76ebe148ebb14d59731) и [G211.2](https://github.com/AgathF/HockeyOffice/commit/86799ea058d9dd4c46b8a3a83baabab883472ac1). Новые партии по-прежнему начинаются за клуб КХЛ.
 
 ## Общая обработка

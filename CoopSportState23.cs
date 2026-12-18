@@ -110,7 +110,7 @@ namespace HockeyOffice
     {
         internal static IEnumerable<Player> Pool23(Career c,int team)
         {
-            return c.Players.Where(p=>!p.InSystem).Concat(c.Farm.Where(x=>x.Team==team))
+            return c.Players.Where(p=>!p.InSystem).Concat(c.Farm.Where(x=>x.Team==team || c.Rights73(x) || c.Loan24(x,team) || c.World73 && x.AffiliateId>0 && !x.JuniorRights && x.WaiverUntil==0))
                 .Concat(c.Youth41.Where(x=>x.Team==team)).Where(x=>!x.Retired && !x.Relief);
         }
         internal static Player Visible23(Career c,int team,string id) => Pool23(c,team).FirstOrDefault(x=>x.Id==id);
@@ -195,7 +195,7 @@ namespace HockeyOffice
             }
             var v=new SportView23 {
                 Watched=c.Watchlist.ToArray(),
-                Friendly=c.PendingFixtures || c.MatchesOn(c.Day).Any() ? null : c.Players.Where(x=>x.Team==c.Club &&
+                Friendly=c.PendingFixtures || c.Played24(c.Club) ? null : c.Players.Where(x=>x.Team==c.Club &&
                     x.AppearanceDays.Contains(c.Day)).Select(x=>x.Id).ToArray(),
                 Forwards=squad.Forwards.Select(p=>p.Id).ToArray(), Defenders=squad.Defenders.Select(p=>p.Id).ToArray(),
                 Keepers=squad.Keepers.Select(p=>p.Id).ToArray(),
@@ -203,7 +203,7 @@ namespace HockeyOffice
                 Units=units.SelectMany(u=>u.Ids).ToArray(),
                 Shapes=string.Concat(units.Select(u=>((u.Alternate?1:0)+(u.TwoBack?2:0)).ToString())),
                 Pins=Order.Pins231(units),
-                Buyers=c.Khl7().Where(t=>!c.Managed(t)).ToArray(),
+                Buyers=c.Offices7.Where(t=>!c.Managed(t)).ToArray(),
                 Farms=farms.Select(a=>a.Id).ToArray(),
                 Destinations=farms.Select(a=>a.Name+" · "+c.Farm.Count(x=>x.AffiliateId==a.Id && !x.JuniorRights)+"/"+a.Limit).ToArray(),
                 Reports=c.Reports.Where(r=>r.Scan31==null || r.Scan31.Club==c.Club).Select(r=>new Observation23 {

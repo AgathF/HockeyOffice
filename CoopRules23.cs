@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace HockeyOffice
 {
-    internal enum Audience231 { Both, Participants, LocalLeague, Turn }
+    internal enum Audience231 { Both, Participants, Turn }
     internal enum Impact231 { Private, Public, Roster }
 
     // One registration per decision, including allowed draft route and invalidation.
@@ -104,7 +104,9 @@ namespace HockeyOffice
             Add("counter",o=>Only(o,"tf") && o.Fee>=0 && Money(o.Fee),d=>d.Counter(),audience:Audience231.Participants);
             Add("price",o=>Only(o,"o"),d=>d.Price());
             // The second contract and sporting rights exist only with the G7.3 league registry.
-            Add("leagueTrade",o=>Only(o,"c") && o.Confirm,d=>d.LeagueTrade(),Impact231.Roster,Audience231.LocalLeague);
+            Add("leagueTrade",o=>Only(o,"c") && o.Confirm || LeagueShape24(o),d=>d.LeagueTrade(),Impact231.Private,
+                route:"quote",preview:(d,r)=>d.LeagueTrade(r));
+            Register24();
             RegisterClub23();
         }
 
@@ -114,7 +116,7 @@ namespace HockeyOffice
         internal static bool Allowed(Order o,bool shared,string route)
         {
             var rule=Find(o);
-            if(rule==null || (shared ? rule.Audience==Audience231.LocalLeague :
+            if(rule==null || (shared ? o.Kind=="leagueTrade" && o.Target==null :
                 rule.Audience==Audience231.Participants || rule.Audience==Audience231.Turn))return false;
             if(o.Bonus!=0 || o.Arg!=null && !Token(o.Arg) || o.Ref23!=null && !Token(o.Ref23) ||
                 !Vector(o.Take) || !Vector(o.Give) || !rule.Shape(o))return false;
@@ -131,7 +133,7 @@ namespace HockeyOffice
                 !Allowed(o,true,q.Kind)))return false;
             switch(q.Kind)
             {
-                case "join": return o==null && q.Target==null && Token(q.Name) && Hockey.Teams.Contains(q.Club);
+                case "join": return o==null && q.Target==null && Token(q.Name) && Registry7.Slot(q.Club)>=0;
                 case "sync": case "season": return o==null && q.Target==null;
                 case "game": case "compare": return o==null && Token(q.Target);
                 case "card": return Token(q.Target) && (o==null || o.Target==q.Target);

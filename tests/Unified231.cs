@@ -15,7 +15,7 @@ namespace HockeyOffice
             // No socket. Migrate only the return credential inside a locally stored key.
             var roomId=Wire.NewId();
             var ticket=new IpTicket(roomId,1,new string('X',43),Wire.Token(),true);
-            foreach(string prefix in new[]{"HO21.1.4.5.4","HO21.1.5.6.4"})
+            foreach(string prefix in new[]{"HO21.1.4.5.4","HO21.1.5.6.4","HO21.1.6.7.4"})
             {
                 string old=ticket.Encode().Replace(IpTicket.Hello,prefix);
                 Check(IpTicket.Parse(old,true).Encode()==ticket.Encode(),"legacy return key");
@@ -137,8 +137,9 @@ namespace HockeyOffice
             Saves.Write(c,file);
             var loaded=Saves.Read(file);
             Check(loaded.Club==club && loaded.Lower7(club) && loaded.FindPro(p.Id).Intensity418==2 &&
-                !Rules23.Valid(new Query{Kind="join",Name="VHL",Club=club}),"solo-only VHL restored");
-            Console.WriteLine("PASS solo VHL creation, training and reload, unsupported room join denied");
+                Rules23.Valid(new Query{Kind="join",Name="VHL",Club=Registry7.Keys[club]}) &&
+                !Rules23.Valid(new Query{Kind="join",Name="VHL",Club=club}),"VHL restored, external key required");
+            Console.WriteLine("PASS solo VHL creation, training and reload, join uses key instead of slot");
         }
 
         static void SoloUi231(string folder)

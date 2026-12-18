@@ -61,11 +61,12 @@ namespace HockeyOffice
 
         string BidName23(BidInfo b)
         {
-            string item=b.Take==null ? NameOf(b.Player) : "Обмен "+b.Take.Length+" ⇄ "+b.Give.Length;
+            string item=b.Details24!=null?(b.Approved24?"К регистрации · ":"Рынок лиг · ")+NameOf(b.Player):b.Take==null ? NameOf(b.Player) : "Обмен "+b.Take.Length+" ⇄ "+b.Give.Length;
             return (b.Sender23==State.Club?"↑ ":"↓ ")+(b.Counter?"Встречное · ":"")+item;
         }
         string BidText23(BidInfo b)
         {
+            if(b.Details24!=null)return b.Details24+"\r\nСрок · "+Date(b.Until);
             string content;
             if(b.Take!=null)
             {
@@ -91,7 +92,8 @@ namespace HockeyOffice
                 else Info("Дождитесь ответа или отзовите заявку.");
                 return;
             }
-            if(b.Take!=null){PackageDialog23(b.Buyer,null,b);return;}
+            if(b.Approved24){Info("Заявка уже согласована.");return;}
+            if(b.Take!=null && b.Details24==null){PackageDialog23(b.Buyer,null,b);return;}
             var price=Number(0,10000,b.Fee);
             if(!Edit23("Встречная цена",Stack23(Row(ClubUi.Label(BidText23(b))),Row(ClubUi.Label("Клубу, млн ₽"),price)),
                 "Предложить",610,285))return;
@@ -102,13 +104,14 @@ namespace HockeyOffice
         {
             var m=Selected(inbox) as Letter;
             if(m==null || !m.Exchange){Info("Выберите действующее предложение клуба.",true);return;}
-            int team=Array.IndexOf(Hockey.OpeningClubs,m.From);
+            int team=Array.IndexOf(Hockey.Clubs,m.From);
             if(team<0){Info("Не удалось определить клуб.",true);return;}
             PackageDialog23(team,null,new BidInfo{Id=m.Key23,Give=m.Take??new[]{m.Offered},Take=m.Give??new[]{m.Player},Fee=-m.Payment});
         }
 
         void PackageDialog23(int partner,string wanted,BidInfo reply=null)
         {
+            if(State.Leagues24!=null && (State.Leagues24.Lower.Contains(partner) || State.Leagues24.Lower.Contains(State.Club))){LeagueDialog24(Person23(wanted));return;}
             var box=new TableLayoutPanel{ColumnCount=2,RowCount=3,Padding=new Padding(5)};
             box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
             box.RowStyles.Add(new RowStyle(SizeType.AutoSize));box.RowStyles.Add(new RowStyle(SizeType.Percent,100));

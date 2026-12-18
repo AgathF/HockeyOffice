@@ -20,7 +20,7 @@ namespace HockeyOffice
     // Only the requested profile includes these notes. A comparison may contain hundreds of players.
     internal sealed class ProfileNotes231
     {
-        public string Body, Checking, Advice, Sources, Review, Observation, Financial, Season;
+        public string Body, Checking, Advice, Sources, Review, Observation, Financial, Season, Seasons24;
         public string[] Styles;
     }
 
@@ -32,6 +32,9 @@ namespace HockeyOffice
         {
             bool ours=p.Team==c.Club;
             var notes=new ProfileNotes231 {
+                Seasons24=c.World73?string.Join("\r\n",c.Years5().SelectMany(y=>c.Stats5(y).Rows)
+                    .Where(x=>x.Id==p.Id && x.Games>0).Select(x=>Career.SeasonName(x.Year)+" · "+x.League+" · "+x.TeamName+
+                    " · "+x.StageName+" · "+x.Games+" игр · "+x.Result)):null,
                 Advice=c.StyleAdvice(p),
                 Checking=p.Position=="Вратарь"?null:string.Join("–",c.FilterBand(p,"Отбор")),
                 Sources=ours || !p.Id.StartsWith("free",StringComparison.Ordinal) ? PlayerModel.Report(p):null,
@@ -172,6 +175,7 @@ namespace HockeyOffice
             var parts=new List<string> {card.Stats23,card.Form23,card.Relations23,card.Opinion23,card.Scout,card.Talk,card.Request};
             if(n!=null)
             {
+                if(!string.IsNullOrEmpty(n.Seasons24))parts.Add("\r\nПо клубам и лигам\r\n"+n.Seasons24);
                 parts.Add(n.Body);
                 if(n.Checking!=null)parts.Add("Отбор (55% силовая борьба, 45% оборона) "+n.Checking);
                 parts.Add(n.Advice);

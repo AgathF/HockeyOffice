@@ -123,7 +123,7 @@ namespace HockeyOffice
                 var layout=Look73.Layout(new[]{50,60,55,61,61,0,54});f.Controls.Add(layout);
                 layout.Controls.Add(Look73.Title(p.Name+"     /     "+Hockey.Clubs[owner]+"   →   "+Hockey.Clubs[buyer],15,true),0,0);
                 layout.Controls.Add(Look73.Title(rights?"Только права. Игрок останется в резерве без нового контракта.":
-                    "Сначала согласуйте цену с клубом, затем условия с игроками. Деньги и права перейдут после общего подтверждения. Суммы в млн ₽.",10),0,1);
+                    "Сначала согласуйте цену с клубом, затем условия с игроками. Регистрация при переходе дня. Суммы в млн ₽.",10),0,1);
                 var swap=Choice(new[]{"Без обмена"}.Concat(choices.Select(x=>x.Name+" · "+x.Position)).ToArray());
                 swap.Width=337;swap.SelectedIndex=0;swap.Enabled=!rights;
                 NumericUpDown number(int max,int min=0)=>new NumericUpDown{Width=72,Maximum=max,Minimum=min};
@@ -142,9 +142,19 @@ namespace HockeyOffice
                 var second=line(label("В другой клуб",119),label("Оклад",61),back,label("Срок",50),years,other);
                 first.Enabled=!rights;layout.Controls.Add(first,0,3);layout.Controls.Add(second,0,4);
                 var response=Look73.Title("",11);response.BackColor=Look73.Pale;layout.Controls.Add(response,0,5);
-                var send=Look73.Button("Запросить ответ",true);var agree=Look73.Button("Подписать сделку",true);var cancel=Look73.Button("Отмена");
+                var send=Look73.Button("Запросить ответ",true);var agree=Look73.Button("Подать заявку",true);var cancel=Look73.Button("Отмена");
                 cancel.DialogResult=DialogResult.Cancel;f.CancelButton=cancel;
-                layout.Controls.Add(line(send,agree,cancel),0,6);
+                var package=Look73.Button("Обмен пакетом");
+            package.Visible=!rights && game.Desk73(buyer,owner);
+            package.Click+=(o,x)=>{
+                var order=NewOrder231("leagueTrade",p);order.Seller=owner;
+                if(!CoopDesk.Package24(f,LocalPool24(),order,ClubUi.Number(0,10000,(int)fee.Value)))return;
+                var preview=Decision231.Estimate(game,order);
+                if(!preview.Result.Ok){MessageBox.Show(f,preview.Result.Text,"Согласование пакета");return;}
+                if(!DeskCommands231.Confirm(f,"Регистрация при смене дня",preview.Preview))return;
+                var result=Decide231(order.Confirmed());f.Close();MessageBox.Show(this,result,"Центр регистрации");
+            };
+            layout.Controls.Add(line(send,agree,package,cancel),0,6);
                 Player outgoing()=>swap.SelectedIndex<=0?null:choices[swap.SelectedIndex-1];
                 void reset()
                 {
@@ -175,7 +185,7 @@ namespace HockeyOffice
                         Career.Amount41(game.Money(buyer)-(long)fee.Value*1000000)+" млн ₽. "+(rights?"Контракт не заключается.":"Оклад гарантирован. Премий нет."));
                 };
                 initial();agree.Click+=(o,x)=>{if(agree.Enabled){string result=Decide231(NewOrder231("leagueTrade",confirm:true),new Reviewed231{League=current()});
-                    if(p.Team==buyer){f.Close();MessageBox.Show(this,result,"Центр регистрации");}else{response.Text=result;agree.Enabled=false;}}};
+                    if(p.Team==buyer || game.LeagueBids24.Any(b=>b.Buyer==buyer && b.Take.Any(l=>l.Id==p.Id))){f.Close();MessageBox.Show(this,result,"Центр регистрации");}else{response.Text=result;agree.Enabled=false;}}};
                 f.ShowDialog(this);
             }
         }

@@ -43,7 +43,7 @@ namespace HockeyOffice
             var v=State.Sport;
             var current=defence?v.Defenders:v.Forwards;
             int width=defence?2:3;
-            var people=State.League.Players.Where(p=>p.Team==State.Club && p.Back<=State.League.Day &&
+            var people=State.League.Players.Where(p=>p.Plays24(State.Club) && p.Back<=State.League.Day &&
                 p.Position==(defence?"Защитник":"Нападающий")).OrderByDescending(p=>p.Rating).ToArray();
             var n=Choice(Enumerable.Range(1,defence?3:4).Select(k=>Career.CombinationName(defence,k)));
             var picks=Enumerable.Range(0,width).Select(i=>Choice(people.Select(p=>p.Name+"  ·  "+p.Rating),310)).ToArray();

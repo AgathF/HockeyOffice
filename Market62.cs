@@ -38,7 +38,6 @@ namespace HockeyOffice
         // Stagger searches. Events may trigger a fresh shortlist but never bypass the registrar.
         internal void MarketDay62()
         {
-            if(Room!=null) return;
             Round73();
             foreach(int t in Offices7.Where(x=>!Managed(x)))
             {
@@ -149,7 +148,7 @@ namespace HockeyOffice
         // Also applied to counterbids on the second day of an agent's decision.
         bool Compete62(int t,Player p,int wage)
         {
-            if(Room!=null) return true;
+
             if(!FitsRoster62(t,p) || AgentOffers.Any(o=>o.Club==t)) return false;
             var s=SnapshotFor62(t);
             return Sustainable62(s,p,wage,2) && Merit62(s,p,wage,out _)>Stay62(s).Value;
@@ -262,8 +261,8 @@ namespace HockeyOffice
             {
                 SubmitFreeAgentOffer(p,t,move.Wage,move.Years,move.Role,automatic:true);
                 var offer=AgentOffers.FirstOrDefault(b=>b.Club==t && b.PlayerId==p.Id);
-                if(offer!=null && (Watchlist.Contains(p.Id) || AgentOffers.Any(b=>b.PlayerId==p.Id && b.Club==Club)))
-                    Receive(Hockey.Clubs[t],"Конкуренция за игрока",p.Name+" получил предложение до "+DateOf(offer.Due)+".",Day);
+                if(offer!=null)ForManagers(()=>{if(Watchlist.Contains(p.Id) || AgentOffers.Any(b=>b.PlayerId==p.Id && b.Club==Club))
+                    Receive(Hockey.Clubs[t],"Конкуренция за игрока",p.Name+" получил предложение до "+DateOf(offer.Due)+".",Day);});
                 return offer!=null;
             }
             int seller=p.Team;

@@ -1,5 +1,7 @@
 # Совместная карьера и одиночная RC2 · аудит G2.3
 
+> Документ описывает предыдущий этап. Для версии 0.42.0-rc2-g24-leagues см. [сравнение режимов, запуск и изменения G2.4 и G2.5](../G24.md).
+
 База сравнения — [RC2](https://github.com/AgathF/HockeyOffice/commit/c317ecbf8ab9900cfad9c76ebe148ebb14d59731). Добавлено [восстановление соединения](https://github.com/AgathF/HockeyOffice/commit/92296047596b8d4c560ea8b89bed28be5a794a31) из [G211.2](https://github.com/AgathF/HockeyOffice/commit/86799ea058d9dd4c46b8a3a83baabab883472ac1). [Предыдущий аудит](https://github.com/AgathF/HockeyOffice/blob/86799ea058d9dd4c46b8a3a83baabab883472ac1/docs/G211/Audit.md) сохранён в истории.
 
 Таблица описывает путь от интерфейса менеджера к проверкам хоста. Он общий для одного ПК, LAN, Hamachi, Radmin VPN и прямого IP. Функции сравнивались по действиям, а оформление окон может отличаться. [Проверки на подставных данных](../G23/Sport.md) не подтверждают работу сети между компьютерами.

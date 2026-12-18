@@ -280,7 +280,7 @@ namespace HockeyOffice
             {
                 int role=CredibleRole42(p,t);
                 int offer=Demand41(p,t,2,role,false);
-                if((Room==null && !Managed(t) && !FitsRoster62(t,p)) || offer>MarketWage(p)*1.15 || Issue41(t,p,null,offer,2,automated:true)!=null)continue;
+                if((!Managed(t) && !FitsRoster62(t,p)) || offer>MarketWage(p)*1.15 || Issue41(t,p,null,offer,2,automated:true)!=null)continue;
                 SubmitFreeAgentOffer(p,t,offer,2,role,0,true);
                 if(AgentOffers.Any(o=>o.Club==t))break;
             }

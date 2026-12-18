@@ -60,6 +60,8 @@ namespace HockeyOffice
         string Status23(PlayerRow p)
         {
             if(p.Back>State.League.Day)return "До "+Date(p.Back);
+            if(p.Rights24)return "Спортивные права";
+            if(p.LoanTo24>=0)return "Командирован · "+Team(p.LoanTo24);
             if(p.Listed)return "На обмене";
             if(p.Id==State.Goalie)return "Стартовый";
             if(State.Sport.Own.TryGetValue(p.Id,out var own) && own.Unhappy)return "Недоволен";
@@ -135,7 +137,7 @@ namespace HockeyOffice
         }
 
         IEnumerable<PlayerRow> People23() => State.League.Players.Concat(State.Sport.Reserve
-            .Where(x=>!x.Prospect && x.Person.Team==State.Club).Select(x=>x.Person));
+            .Where(x=>!x.Prospect && x.Person.Team==State.Club && !State.League.Players.Any(p=>p.Id==x.Person.Id)).Select(x=>x.Person));
         PlayerRow Person23(string id) => People23().FirstOrDefault(p=>p.Id==id);
         void ForSelected23(ListView list,Action<PlayerRow> action)
         {
@@ -168,31 +170,32 @@ namespace HockeyOffice
         {
             if(Busy || offline)return false;
             poll.Stop();
-            try
-            {
-                using(var f=new Form())
-                {
-                    Style(f,title,w,h);
-                    f.MinimumSize=new Size(435,235); f.Padding=new Padding(8);
-                    f.AutoScroll=true;
-                    f.Size=new Size(Math.Min(f.Width,Screen.FromControl(this).WorkingArea.Width),
-                        Math.Min(f.Height,Screen.FromControl(this).WorkingArea.Height));
-                    var ok=ClubUi.Button(accept,()=>{
-                        if(valid==null || valid())f.DialogResult=DialogResult.OK;
-                        else MessageBox.Show(f,"Проверьте выбор игроков и заполните все места.","Состав");
-                    },true);
-                    var close=ClubUi.Button("Закрыть",()=>f.DialogResult=DialogResult.Cancel);
-                    var bar=Row(ok,close);bar.Dock=DockStyle.Bottom;
-                    content.Dock=DockStyle.Fill;
-                    f.Controls.Add(content);f.Controls.Add(bar);
-                    f.CancelButton=close;
-                    var accepted=f.ShowDialog(this)==DialogResult.OK;
-                    f.Controls.Remove(content);
-                    BeginInvoke(new Action(content.Dispose));
-                    return accepted;
-                }
-            }
+            try { return Editor24(this,title,content,accept,w,h,valid); }
             finally { if(!IsDisposed && !offline && !hotseat)poll.Start(); }
+        }
+        static bool Editor24(Form owner,string title,Control content,string accept,int w,int h,Func<bool> valid)
+        {
+            using(var f=new Form())
+            {
+                Style(f,title,w,h);
+                f.MinimumSize=new Size(435,235); f.Padding=new Padding(8);
+                f.AutoScroll=true;
+                f.Size=new Size(Math.Min(f.Width,Screen.FromControl(owner).WorkingArea.Width),
+                    Math.Min(f.Height,Screen.FromControl(owner).WorkingArea.Height));
+                var ok=ClubUi.Button(accept,()=>{
+                    if(valid==null || valid())f.DialogResult=DialogResult.OK;
+                    else MessageBox.Show(f,"Проверьте выбор игроков и заполните все места.","Состав");
+                },true);
+                var close=ClubUi.Button("Закрыть",()=>f.DialogResult=DialogResult.Cancel);
+                var bar=Row(ok,close);bar.Dock=DockStyle.Bottom;
+                content.Dock=DockStyle.Fill;
+                f.Controls.Add(content);f.Controls.Add(bar);
+                f.CancelButton=close;
+                var accepted=f.ShowDialog(owner)==DialogResult.OK;
+                f.Controls.Remove(content);
+                owner.BeginInvoke(new Action(content.Dispose));
+                return accepted;
+            }
         }
         static Panel Stack23(params Control[] rows)
         {

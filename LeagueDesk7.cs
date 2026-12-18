@@ -104,7 +104,7 @@ namespace HockeyOffice
             AddPanels73();
             enabled.CheckedChanged+=(o,e)=>{
                 if(loading)return;
-                change(()=>{c.Enable7(enabled.Checked);return c.Dynamic7?"Динамика включена.":"Новые переходы отключены. История сохранена.";});
+                change(()=>Decision231.Local(c,Order.Local(c,"dynamic24").With(enabled.Checked?1:0,true)).Text);
                 Reload();
             };
             year.SelectedIndexChanged+=(o,e)=>{if(!loading)RenderHistory();};
@@ -227,7 +227,7 @@ namespace HockeyOffice
                 string terms=kind=="loan"?"24 месяца, 5 млн ₽ в месяц и 1% остатка.":kind=="reschedule"?
                     "Основной платёж 2,5 млн ₽, проценты сохраняются.":kind=="economy"?
                     "Своя база, экономичный проезд и тариф на выручку.":kind=="rent"?"Оплата сразу за следующий сезон.":"";
-                if(Confirm(label+"? "+terms))feedback.Text=change(()=>c.Relief7(kind));
+                if(Confirm(label+"? "+terms))feedback.Text=change(()=>Decision231.Local(c,Order.Local(c,"license24",kind).Confirmed()).Text);
             },strong));
         }
         static string Money(long x)=>(x/1000000.0).ToString("N1");

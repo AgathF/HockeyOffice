@@ -29,10 +29,9 @@ namespace HockeyOffice
                     .Concat(VhlTable(SeasonYear).Select((x,i)=>new{t=Registry7.VSlot(x.Id),rank=i+1}))
                     .ToDictionary(x=>x.t,x=>x.rank);
                 review.Cases=Khl7().Concat(Vhl7()).Select(t=>Assess7(t,ranks[t])).ToList();
-                var mine=review.Cases.Single(x=>x.Team==Club);
+
                 string phase=new[]{"Предварительная оценка","Срок исправления","Повторная проверка","Решение комиссии"}[review.Stage-1];
-                if(review.Stage==1 && mine.Candidate)
-                    Receive("Комиссия КХЛ","Заявки до 1 марта","В разделе «Лицензирование» подайте заявку до 1 марта включительно. Нужны самостоятельность, состав, финансирование, арена и школа. Решение 15 апреля, предел 24 команды. "+mine.Reason,Day);
+
                 if(review.Stage<=2)
                 {
                     var risks=review.Cases.Where(v=>!v.Candidate && (v.Hard || v.Review72)).ToArray();
@@ -46,9 +45,13 @@ namespace HockeyOffice
                 if(review.Stage==4)Decide7(review);
                 string deadline=review.Stage<=2?"До "+Deadline7.ToString("dd.MM.yyyy")+" подтвердите ресурсы и исправьте замечания.":
                     review.Stage==3?"Совет рассмотрит итоговые документы 15 апреля.":review.Summary;
-                Receive("Финансовая комиссия",phase+" · "+SeasonName(y),mine.Decision+". "+mine.Reason+
+                ForManagers(()=>{
+                    var mine=review.Cases.Single(x=>x.Team==Club);
+                    if(review.Stage==1 && mine.Candidate)Receive("Комиссия КХЛ","Заявки до 1 марта","Подайте заявку в разделе лицензирования. "+mine.Reason,Day);
+                    Receive("Финансовая комиссия",phase+" · "+SeasonName(y),mine.Decision+". "+mine.Reason+
                     ".\r\nПокрытие "+Amount41(mine.Funds)+" / "+Amount41(mine.Plan)+" млн ₽. "+deadline+
                     "\r\nФинансовый директор · "+mine.Advice+"\r\nКарьера → Лицензирование.",Day);
+                });
             }
         }
 
@@ -151,7 +154,7 @@ namespace HockeyOffice
         // rosters stay live until two complete fixture lists have been accepted.
         Field7 Approved7()
         {
-            if(Leagues==null || Room!=null)return null;
+            if(Leagues==null || (Room!=null && !World73))return null;
             var r=Review7Now;
             var next=Dynamic7?r?.Plan:null;
             string issue=null;
@@ -206,7 +209,7 @@ namespace HockeyOffice
                 // transfer to the former partner when its agreement expires.
                 foreach(var p in Farm.Where(p=>p.AffiliateId==link.Id && p.Team==link.Parent && !p.JuniorRights).ToArray())
                 {
-                    p.AffiliateId=-1;
+                    LeaveAffiliate24(p);p.AffiliateId=-1;
                     p.AssignedDay=Day;
                 }
                 Log("Соглашение завершено · "+Hockey.Clubs[link.Parent]+" и "+link.Name+". Командированные вернулись в резерв. Молодёжные права сохранены.");
@@ -227,7 +230,7 @@ namespace HockeyOffice
                     p.LeagueRequest7=t+1;p.Morale=Math.Max(0,p.Morale-4);
                 }
                 if(Managed(t))
-                    Receive("Агенты","Запросы на переход в КХЛ",string.Join(", ",Players.Where(p=>p.Team==t && p.LeagueRequest7==t+1)
+                    MailTo(t,"Агенты","Запросы на переход в КХЛ",string.Join(", ",Players.Where(p=>p.Team==t && p.LeagueRequest7==t+1)
                         .Select(p=>p.Name).DefaultIfEmpty("Пока запросов нет"))+". Действующие контракты сохранены. Рассмотрите предложения на рынке.",Day);
             }
             foreach(var p in Players.Where(p=>incoming.Contains(p.Team)))p.LeagueRequest7=0;
@@ -235,10 +238,10 @@ namespace HockeyOffice
             {
                 PreviousRanks=(PreviousRanks??new int[0]).Intersect(next.K).Concat(incoming).Distinct().ToArray();
                 Log("Новый сезон · "+next.News);
-                Receive("Совет лиги","Состав утверждён · "+SeasonName(SeasonYear),next.News+
-                    "\r\nВаш клуб · "+LeagueName7(Club)+". Управление и все обязательства сохраняются.",Day);
+                ForManagers(()=>Receive("Совет лиги","Состав утверждён · "+SeasonName(SeasonYear),next.News+
+                    "\r\nВаш клуб · "+LeagueName7(Club)+". Управление и все обязательства сохраняются.",Day));
             }
-            if(outgoing.Contains(Club))OfferJobs7();
+            if(Room==null && outgoing.Contains(Club))OfferJobs7();
         }
 
         void OpenOffice7(int t)

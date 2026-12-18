@@ -89,8 +89,10 @@ namespace HockeyOffice
             games.DoubleClick+=(a,b)=>Watch();mine.CheckedChanged+=(a,b)=>DrawGames();
             var standings=Page("Таблица");
             standings.Controls.Add(table);
-            standings.Controls.Add(Row(Label("Сезон"),season,Button("Статистика и тренеры",ShowSeason,true)));
+            standings.Controls.Add(Row(division24,Label("Сезон"),season,Button("Обзор сезона",ShowSeason,true)));
+            division24.SelectedIndexChanged+=(a,b)=>DrawTable24();
             Page("Журнал").Controls.Add(history);
+            Pages24();
             SportPages23();
             ClubPages23();
             Tabs.Multiline=true;
@@ -144,7 +146,7 @@ namespace HockeyOffice
         {
             if(State==null)return;
             int k=filter.SelectedIndex;
-            var list=State.League.Players.Where(p=> k==0 ? p.Team==State.Club : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club :
+            var list=State.League.Players.Where(p=> k==0 ? p.Plays24(State.Club) : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club :
                 k==4?p.Listed:k==5?State.Sport.Watched.Contains(p.Id):k==6?State.Sport.Own.TryGetValue(p.Id,out var own) && own.Unhappy:true)
                 .Where(p=> (p.Name+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
                 .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
@@ -156,7 +158,7 @@ namespace HockeyOffice
         {
             if(State==null)return;
             Fill(games,State.League.Games.Where(g=>!mine.Checked||g.Home==State.Club||g.Away==State.Club)
-                .Select(g=>Item(g,Date(g.Day),Team(g.Home),g.Goals+" : "+g.Against,Team(g.Away),g.Stage==1?"Регулярка":"Плей-офф",
+                .Select(g=>Item(g,Date(g.Day),Team(g.Home),g.Goals+" : "+g.Against,Team(g.Away),g.Stage==0?"Товарищеский":g.Stage==1?"Регулярка":"Плей-офф",
                     g.Forfeit?"Тех. результат":g.Replay?"▶  Повтор":"Сводка")),x=>((GameRow)x).Key);
         }
         void Render(Overview v)
@@ -177,7 +179,7 @@ namespace HockeyOffice
             if(feed.Count!=v.After)throw new InvalidOperationException("Ошибка порядка событий. Подключитесь заново.");
             feed.AddRange(v.Feed);
             var me=v.League.Seats.First(x=>x.Club==v.Club);
-            header.Text=Team(v.Club)+"   /   "+me.Name+"     ·     "+Date(v.League.Day)+(host?"     ·     Хост":"");
+            header.Text=(v.Leagues24?.League??"КХЛ")+"  ·  "+Team(v.Club)+"   /   "+me.Name+"     ·     "+Date(v.League.Day)+(host?"     ·     Хост":"");
             money.Text="Касса "+v.Cash+" млн ₽      Ведомость "+v.Payroll+" / "+v.Cap+" млн ₽      Пол "+v.Floor+"      Далее   "+v.NextGame;
 
             if(change || first || v.League.Version!=previousVersion)
@@ -190,7 +192,10 @@ namespace HockeyOffice
                 DrawPlayers();DrawGames();
                 RenderSport23();
                 ClubRender23(v);
-                Fill(table,v.League.Table.Select((t,i)=>Item(t,i+1,Team(t.Club),t.Played,t.Wins,t.Goals+"–"+t.Against,t.Points)),x=>((RankRow)x).Club.ToString());
+                Render24(v);
+                division24.Visible=v.Leagues24!=null;
+                if(first || next && previousYear24!=v.League.Year)division24.SelectedIndex=v.Leagues24?.Lower.Contains(v.Club)==true?1:0;
+                previousYear24=v.League.Year;DrawTable24();
                 Fill(inbox,v.Mail.Select(m=>Item(m,Date(m.Day),m.From,m.Subject,m.Read?"":"Новое")),x=>((Letter)x).Index.ToString());
                 letter.Text=(Selected(inbox) as Letter)?.Body??"";
                 Fill(bids,v.Offers.Select(b=>Item(b,BidName23(b),Team(b.Buyer),Team(b.Seller),
@@ -303,6 +308,7 @@ namespace HockeyOffice
         {
             var p=Selected(roster) as PlayerRow;
             if(p==null || Busy || offline)return;
+            if(p.Rights24 || p.LoanTo24>=0){LeagueDialog24(p);return;}
             if (discussion && p.Team!=State.Club) { Info("Выберите игрока своего клуба.",true); return; }
             var o=Order.Make(State,discussion?"role":p.Team==State.Club?"renew":"offer",p.Id)
                 .Terms(p.Team,(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value);
@@ -326,6 +332,7 @@ namespace HockeyOffice
         {
             var bid=Selected(bids) as BidInfo;
             if(bid==null)return;
+            if(bid.Approved24 && kind!="recall"){Info("Заявка уже передана на регистрацию.");return;}
             if((kind=="recall")!=(bid.Sender23==State.Club)){Info("Проверьте, кому передано решение.",true);return;}
             if(kind=="accept" && MessageBox.Show(this,BidText23(bid)+"\r\nПринять условия?",
                 "Подтвердите переход",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
@@ -371,7 +378,7 @@ namespace HockeyOffice
             MinimumSize=new Size(660,470);
             var g=b.Game;
             var stats=TextArea();
-            stats.Text=string.Join("\r\n\r\n",new[]{0,1}.Select(i=>Team(i==0?g.Home:g.Away)+"\r\n"+
+            stats.Text=b.Squad.Length==0?"Для этой встречи сохранён только итоговый счёт.":string.Join("\r\n\r\n",new[]{0,1}.Select(i=>Team(i==0?g.Home:g.Away)+"\r\n"+
                 string.Join("\r\n",b.Squad.Where(x=>x.Side==i).OrderByDescending(x=>x.Goals+x.Assists)
                     .Select(x=>x.Name+"    "+(x.Goalie?x.Saves+" сейв.":x.Goals+" + "+x.Assists+"  ·  "+x.Shots+" бр.")+"    "+MatchPlayer.Clock(x.Ice)))));
             if(g.Replay)

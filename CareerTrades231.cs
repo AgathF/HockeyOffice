@@ -12,6 +12,10 @@ namespace HockeyOffice
                o.Kind!="renew" && !game.Players.Contains(p) || p.JuniorRights ||
                o.Kind=="renew" && o.Role!=o.Option || p.Team<0 && o.Fee!=0)
                 return Answer.No("Проверьте вид переговоров, клуб и игрока.");
+            if(o.Kind=="offer" && game.Desk73(club,o.Seller))
+            {
+                var r=new Response();var a=LeagueTrade(r);card.Request=r.Preview??a.Text;return a;
+            }
             bool allowed=true;
             card.Request=o.Kind=="role" ? game.RoleAnswer42(p,o.Role,false,out allowed)
                 : game.OfferPreview42(p,o.Amount,o.Years,o.Role,o.Fee);

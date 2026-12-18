@@ -122,11 +122,11 @@ namespace HockeyOffice
                 if(!Alternative7(home))Building(home).Condition=Math.Max(30,Building(home).Condition-.16);
             }
             if(g.Stage>0 && Offices7.Contains(away))RecordTrip(away,away,home);
-            if(home==Club || away==Club)
+            if(Managed(home) || Managed(away))
             {
                 string score=Hockey.Clubs[home]+"   "+g.A+":"+g.B+(g.Extra?" ОТ":"")+"   "+Hockey.Clubs[away];
                 Log("ВХЛ · "+score);
-                Receive("ВХЛ",g.Stage==0?"Регулярный чемпионат":StageName(g.Stage+1),
+                foreach(int participant in new[]{home,away})MailTo(participant,"ВХЛ",g.Stage==0?"Регулярный чемпионат":StageName(g.Stage+1),
                     score+"\r\nПротоколы и таблица доступны в календаре ВХЛ.",Day);
             }
             if(g.Stage==4 && VhlGames.Count(x=>x.Year==g.Year && x.Stage==4 && x.Winner==g.Winner)==4)

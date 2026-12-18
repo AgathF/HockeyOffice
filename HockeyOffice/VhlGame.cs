@@ -28,6 +28,12 @@ namespace HockeyOffice
 		[XmlAttribute]
 		public bool Extra;
 
+		public string Sheet24;
+        [XmlAttribute] public bool Full24;
+        public bool ShouldSerializeFull24()=>Full24;
+        [XmlAttribute] public bool Forfeit24;
+        public bool ShouldSerializeForfeit24()=>Forfeit24;
+
 		public int Winner
 		{
 			get

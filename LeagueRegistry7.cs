@@ -99,7 +99,7 @@ namespace HockeyOffice
     public partial class Career
     {
         public Leagues7 Leagues;
-        internal bool Dynamic7 => Room==null && Leagues!=null && Leagues.Enabled;
+        internal bool Dynamic7 => (Room==null || World73) && Leagues!=null && Leagues.Enabled;
         internal Field7 FieldFor7(int year=0) => Leagues?.Seasons.LastOrDefault(s=>s.Year==(year==0?SeasonYear:year));
         internal int[] Khl7(int year=0) => FieldFor7(year)?.K ?? Registry7.Opening;
         internal int[] Vhl7(int year=0) => FieldFor7(year)?.V ?? Registry7.Lower;
@@ -126,7 +126,7 @@ namespace HockeyOffice
 
         internal void Enable7(bool enabled)
         {
-            if(Room!=null)throw new InvalidOperationException("Динамический состав доступен в одиночной карьере.");
+            if(Room!=null && !World73)throw new InvalidOperationException("Для динамики нужна новая совместная карьера.");
             if(Leagues==null && !enabled)return;
             if(Leagues==null)Leagues=new Leagues7();
             Leagues.Enabled=enabled;
@@ -138,7 +138,7 @@ namespace HockeyOffice
         internal void CheckRegistry7()
         {
             if(Leagues==null)return;
-            if(Room!=null || Leagues.Seasons.GroupBy(x=>x.Year).Any(g=>g.Count()!=1) ||
+            if((Room!=null && !World73) || (World73 && (FieldFor7()==null || Registry7.Lower.Except(Offices7).Any())) || Leagues.Seasons.GroupBy(x=>x.Year).Any(g=>g.Count()!=1) ||
                 Leagues.Promoted.Distinct().Count()!=Leagues.Promoted.Count ||
                 Leagues.Promoted.Except(Registry7.Lower).Any() || !Offices7.Contains(Club))
                 throw new System.IO.InvalidDataException("Состав лиг G7 несовместим с этой карьерой.");

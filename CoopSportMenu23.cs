@@ -63,6 +63,8 @@ namespace HockeyOffice
             }
             Add("Открыть профиль",()=>Inspect23(p));
             Add("Характеристики и сравнение",()=>Compare23(p));
+            if(state.Leagues24!=null && p.Team!=state.Club && p.Team>=0 && (p.Rights24 || state.Leagues24.Lower.Contains(p.Team) || state.Leagues24.Lower.Contains(state.Club)))
+                Add(p.Rights24?"Приобрести права…":"Рынок лиг · покупка или пакет…",()=>LeagueDialog24(p));
             Divider();
             v.Own.TryGetValue(p.Id,out var own);
             void Open(string key)

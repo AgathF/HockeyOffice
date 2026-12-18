@@ -105,18 +105,8 @@ namespace HockeyOffice
             return result;
         }
 
-        internal Answer LeagueTrade()
-        {
-            var interleague=reviewed?.League;
-            if(interleague==null || interleague.Buyer!=club)return invalid;
-            var check=game.Check73(interleague);
-            if(!check.Accepted)return Answer.No(check.Reason);
-            string result=game.CloseDeal73(interleague);
-            return interleague.Take.Team==club ? Answer.Yes(result) : Answer.No(result);
-        }
-
-        internal Answer Respond()=>people.Respond();
-        internal Answer Counter()=>people.Counter();
+        internal Answer Respond()=>game.LeagueBids24.Any(x=>x.Id==o.Target)?game.Reply24(o):people.Respond();
+        internal Answer Counter()=>game.LeagueBids24.Any(x=>x.Id==o.Target)?game.Reply24(o):people.Counter();
     }
 
     internal sealed partial class Order

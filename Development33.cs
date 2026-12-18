@@ -8,6 +8,9 @@ namespace HockeyOffice
     public sealed class DevelopmentLog33
     {
         [XmlAttribute] public int Power418, Kill418;
+        [XmlAttribute] public int PowerV24,KillV24;
+        public bool ShouldSerializePowerV24()=>PowerV24!=0;
+        public bool ShouldSerializeKillV24()=>KillV24!=0;
         [XmlAttribute] public int Year, SecondsK, SecondsV, SecondsM, Appearances;
         [XmlAttribute] public int Misses, Practices, PracticeGains, IceGains, RustLosses;
         [XmlAttribute] public int LastGame = -1, LastRest = -1, LastChance = -1, LastAge = -1;
@@ -21,6 +24,7 @@ namespace HockeyOffice
                 LastChance>day || LastChance< -1 || LastDay>day || LastDay< -1 ||
                 !(Acute>=0 && Acute<=6) || !(Rust>=0 && Rust<=22) ||
                 LastChannel< -1 || LastChannel>5 || LastCause<0 || LastCause>5 ||
+                PowerV24<0 || KillV24<0 || (long)PowerV24+KillV24>SecondsV ||
                 Power418<0 || Kill418<0 || (long)Power418+Kill418>SecondsK || SecondsK<0 || SecondsM<0 || SecondsV<0 || Appearances<0 || Practices<0 ||
                 Misses<0 || PracticeGains<0 || IceGains<0 || RustLosses<0)
                 throw new System.IO.InvalidDataException("Повреждены данные развития игрока.");
@@ -30,7 +34,7 @@ namespace HockeyOffice
         {
             if (Year == year) return;
             Year = year;
-            Power418 = Kill418 = SecondsK = SecondsV = SecondsM = Appearances = Misses = 0;
+            PowerV24 = KillV24 = Power418 = Kill418 = SecondsK = SecondsV = SecondsM = Appearances = Misses = 0;
             Practices = PracticeGains = IceGains = RustLosses = 0;
             // Do not turn summer into idle fixtures or reset credit on a transfer.
             Rust = 0;

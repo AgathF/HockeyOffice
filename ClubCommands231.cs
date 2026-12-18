@@ -63,9 +63,7 @@ namespace HockeyOffice
         internal Answer Affiliation()
         {
             if(!game.World73 || !game.Lower7(club))return invalid;
-            int? before=game.LinkFor73(club)?.Through;
-            string message=game.Agreement73(k,o.Amount,o.Years,o.Confirm);
-            return game.LinkFor73(club)?.Through!=before?Answer.Yes(message):Answer.No(message);
+            return game.RequestLink24(k,o.Amount,o.Years,o.Confirm);
         }
     }
 }

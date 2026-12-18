@@ -12,7 +12,7 @@ namespace HockeyOffice
         public int Opened73=-1;
         public bool ShouldSerializeOpened73()=>Opened73>=0;
 
-        // Only a new solo world can assign ownership for the undifferentiated
+        // Only a new world can assign ownership for the undifferentiated
         // junior-rights records in VhlReserve. Never reinterpret a saved player's rights.
         void StartWorld73(int selected)
         {
@@ -102,10 +102,10 @@ namespace HockeyOffice
         {
             if(!World73 || Opened73==SeasonYear)return;
             Opened73=SeasonYear;
-            Receive("Совет лиги","Приём заявок на сезон "+SeasonName(SeasonYear+1),
+            ForManagers(()=>Receive("Совет лиги","Приём заявок на сезон "+SeasonName(SeasonYear+1),
                 "Карьера → Лицензирование. "+(Dynamic7?"":"Для участия включите динамический состав до 1 марта. ")+
                 "Заявки принимаются по 1 марта, исправления до 15 марта, решение 15 апреля. Нужны независимость, подтверждённое финансирование, арена, школа и состав. "+
-                "Расширение возможно без исключения, до 24 участников КХЛ. "+(Lower7(Club)?Status73(Club):""),Day);
+                "Расширение возможно без исключения, до 24 участников КХЛ. "+(Lower7(Club)?Status73(Club):""),Day));
         }
 
         internal Link7 LinkFor73(int team)=>FieldFor7()?.Links.FirstOrDefault(x=>x.Affiliate==Registry7.VId(team));
@@ -118,12 +118,12 @@ namespace HockeyOffice
         }
         internal int[] Partners73(int t)=>Khl7().Where(k=>!Farms7().Any(x=>x.Parent==k && x.Id!=Registry7.VId(t)))
             .OrderBy(k=>LeagueData.Distance(t,k)).ToArray();
-        internal string Agreement73(int parent,int limit,int years,bool end)
+        internal string Agreement73(int parent,int limit,int years,bool end,bool preview=false)
         {
-            if(!World73 || !Lower7(Club) || Room!=null)return "Условия меняет менеджер клуба ВХЛ в одиночной карьере RC2.";
+            if(!World73 || !Lower7(Club))return "Условия меняет менеджер клуба ВХЛ.";
             if(Review7Now?.Stage==4)return "Следующий состав уже утверждён. Новые условия доступны 1 августа.";
             var s=FieldFor7();var old=LinkFor73(Club);int id=Registry7.VId(Club);
-            var loans=Farm.Where(p=>p.AffiliateId==id).ToArray();
+            var loans=Farm.Where(p=>p.AffiliateId==id && !p.JuniorRights).ToArray();
             if(end)
             {
                 if(old==null)return "Клуб уже самостоятелен.";
@@ -131,7 +131,7 @@ namespace HockeyOffice
                 if(AnnualSupport(Club)+AdvanceDeduction7(Club)<200*Million || Accounts[Club].Unpaid73>0 || Money(Club)<0 ||
                    own.Count(Keeper42)<2 || own.Count(p=>p.Position=="Защитник")<4 || own.Count(p=>!Keeper42(p))<16)
                     return "Для самостоятельной заявки нужны гарантии 200 млн ₽, отсутствие дефицита и просрочек, два своих вратаря и 16 полевых, включая четырёх защитников.";
-                foreach(var p in loans){p.AffiliateId=-1;p.AssignedDay=Day;}
+                foreach(var p in loans){LeaveAffiliate24(p);p.AffiliateId=-1;p.AssignedDay=Day;}
                 s.Links.Remove(old);File7(Club).Independent=true;
                 Log(Hockey.Clubs[Club]+" прекращает соглашение с клубом «"+Hockey.Clubs[old.Parent]+"». Права сохранены у владельцев.");
                 return "Самостоятельность подтверждена. Командированные возвращены. Можно подать заявку в КХЛ.";
@@ -142,7 +142,8 @@ namespace HockeyOffice
             if(years<1 || years>3 || limit<loans.Length || limit<1 || limit>(old?.Dependent==true?40:10))
                 return "Проверьте срок (1–3 сезона), число занятых мест и лимит 10 для партнёров или 40 для фарма.";
             int min=Math.Min(8,3+years+Health.Risk(parent+"/"+id)%3);
-            if(limit<min)return "Встречное условие клуба «"+Hockey.Clubs[parent]+"» — не менее "+min+" мест.";
+            if(limit<min && !Managed(parent))return "Встречное условие клуба «"+Hockey.Clubs[parent]+"» — не менее "+min+" мест.";
+            if(preview)return null;
             var link=old??new Link7{Parent=parent,Affiliate=id};
             link.Limit=limit;link.Through=Math.Max(SeasonYear,link.Through)+years;
             if(old==null)s.Links.Add(link);

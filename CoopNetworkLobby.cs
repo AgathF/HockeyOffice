@@ -11,7 +11,7 @@ namespace HockeyOffice
     internal sealed partial class CoopLobby
     {
         readonly TextBox hostName=Field(),hostPin=Field(124,40,true),invite=Field(555,256,true);
-        readonly ComboBox hostClub=Choice(Hockey.OpeningClubs,176),capacity=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},158);
+        readonly ComboBox hostClub=Choice(Directory24.Names,210),capacity=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},158);
         readonly Label destination=Label("",11,true),localPath=CoopLobby.Note("");
         readonly LanRoutes routes;
         LanPicker picker;
@@ -106,7 +106,7 @@ namespace HockeyOffice
         void CreateHost()
         {
             var chosen=picker.Require();
-            var owner=new Registration { Name=hostName.Text,Club=hostClub.SelectedIndex,Pin=hostPin.Text };
+            var owner=new Registration { Name=hostName.Text,Club=Directory24.At(hostClub.SelectedIndex),Pin=hostPin.Text };
             using(var s=Session.Create(Fresh("LAN"),capacity.SelectedIndex+2,true,new[]{owner}))
             {
                 hostPin.Clear();
@@ -169,8 +169,9 @@ namespace HockeyOffice
                 {
                     Style(pick,"Выбор клуба",624,235);
                     var name=Field(152);
-                    var ids=Hockey.Teams.Where(i=>r.Lobby.All(x=>x.Club!=i)).ToArray();
-                    var club=Choice(ids.Select(Team),205);
+                    var ids=r.Available24??Array.Empty<int>();
+                    if(ids.Length==0)throw new IOException("Нет свободных клубов.");
+                    var club=Choice(ids.Select(key=>Directory24.Label(Registry7.Slot(key))),220);
                     pick.Controls.Add(Label(r.Result.Text).DockTop());
                     pick.Controls.Add(Row(Label("Имя"),name,club,Button("Войти",()=>pick.DialogResult=DialogResult.OK,true)));
                     pick.Controls.Add(Label("Заняты   "+string.Join(", ",r.Lobby.Select(x=>Team(x.Club)))).DockTop());

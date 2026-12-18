@@ -175,7 +175,7 @@ namespace HockeyOffice
 
     internal sealed class IpTicket
     {
-        // A separate entry protocol. No change to Query, replay, schema or visibility.
+        // Stored return tickets can be upgraded independently of live protocol negotiation.
         internal static readonly string Hello="HO21.1."+Wire.Protocol+"."+Wire.Fields+"."+Wire.Visibility;
         internal readonly string Room,Pin,Secret;
         internal readonly int Slot;
@@ -200,7 +200,7 @@ namespace HockeyOffice
             var f=(raw??"").Trim().Split('|');
             // Migrate the stored, protected return key only. Live handshakes still require this build.
             if(returning && (f[0]=="HO21.1.3.3.3" || f[0]=="HO21.1.4.4.4" ||
-                f[0]=="HO21.1.4.5.4" || f[0]=="HO21.1.5.6.4"))f[0]=Hello;
+                f[0]=="HO21.1.4.5.4" || f[0]=="HO21.1.5.6.4" || f[0]=="HO21.1.6.7.4"))f[0]=Hello;
             if(f[0]!=Hello && f[0].StartsWith("HO",StringComparison.Ordinal))throw IpErrors.Refused("version");
             if(f.Length!=6 || f[0]!=Hello || !Guid.TryParseExact(f[1],"N",out _) ||
                 !SlotValid(f[2]) || !Safe(f[3],43) || f[4]!=(returning?"R":"I") || !TokenValid(f[5]))

@@ -123,7 +123,7 @@ namespace HockeyOffice
         internal Answer73 Check73(Proposal73 d,bool ai=false)
         {
             var a=new Answer73();
-            if(d==null || !World73 || Room!=null || d.Buyer==d.Seller || !Offices7.Contains(d.Buyer) ||
+            if(d==null || !World73 || d.Buyer==d.Seller || !Offices7.Contains(d.Buyer) ||
                 !Offices7.Contains(d.Seller) || d.Fee<0 || d.Fee>10000 ||
                 (ai?(Managed(d.Buyer)||Managed(d.Seller)):(d.Buyer!=Club && d.Seller!=Club)))
                 return a.Stop("Нет полномочий на сделку.");
@@ -142,12 +142,12 @@ namespace HockeyOffice
                 if(Thin73(s,p,q) || q!=null && Thin73(t,q,p))return a.Stop("Отказ клуба · нужен игрок взамен на дефицитную позицию.");
                 if(Cross73(s,t) && Lower7(s) && q==null && Transactions41.Count(x=>x.Seller==s && x.Day>=August(SeasonYear) && x.Kind=="переход" && !Lower7(x.Buyer))>=3)
                     return a.Stop("Клуб ВХЛ сохраняет глубину. Предложите игрока взамен.");
-                if(s!=Club && !ListedByAi62(p) && p.Overall>=80 && Players.Count(x=>x.Team==s && x.Overall>p.Overall)<2 &&
+                if(!Managed(s) && !ListedByAi62(p) && p.Overall>=80 && Players.Count(x=>x.Team==s && x.Overall>p.Overall)<2 &&
                     (q==null || Ready73(q,s)<p.Overall-3) && Money(s)>0)
                     return a.Stop("Клуб отказал · лидер остаётся до подбора равноценной замены.");
             }
-            if(s==Club && !ai && (q!=null || d.Fee>BuyingPrice(p,t).Value))return a.Stop("Покупатель не подтверждает такую цену.");
-            if(d.Fee<a.Fee && s!=Club)return a.Stop("Встречное предложение клуба · "+a.Fee+" млн ₽ компенсации с учётом обмена.");
+            if(s==Club && !ai && !Managed(t) && (q!=null || d.Fee>BuyingPrice(p,t).Value))return a.Stop("Покупатель не подтверждает такую цену.");
+            if(d.Fee<a.Fee && !Managed(s))return a.Stop("Встречное предложение клуба · "+a.Fee+" млн ₽ компенсации с учётом обмена.");
             if(d.Rights)return a;
             bool terms(int w,int y,int r)=>w>=1 && w<=250 && y>=1 && y<=4 && r>=0 && r<=2;
             if(!terms(d.Wage,d.Years,d.Role) || q!=null && !terms(d.ReturnWage,d.ReturnYears,d.ReturnRole))return a.Stop("Проверьте срок, роль и оклад.");
@@ -172,9 +172,12 @@ namespace HockeyOffice
             p.Role=Hockey.Roles[role];StartContract41(p);p.ClubEntryDay=Day;p.ReviewFrom=Day;
             p.LeagueRequest7=0;p.AppearanceDays.Clear();
         }
-        internal string CloseDeal73(Proposal73 d,bool ai=false)
+        internal string CloseDeal73(Proposal73 d,bool ai=false,LeagueBid24 approval=null)
         {
-            // Validate both registrations, both consents and both budgets first.
+            // A managed counterparty always requires a confirmed, host-held bid.
+            if(d!=null && !ai && (d.Buyer!=Club && Managed(d.Buyer) || d.Seller!=Club && Managed(d.Seller)) &&
+                (approval==null || !LeagueBids24.Contains(approval) || !approval.Approved || !approval.Matches(d)))
+                return "Требуется согласие второго менеджера.";
             var answer=Check73(d,ai);
             if(!answer.Accepted)return answer.Reason;
             int t=d.Buyer,s=d.Seller;var p=d.Take;var q=d.Give;
@@ -202,7 +205,7 @@ namespace HockeyOffice
             string message="Зарегистрировано · "+Hockey.Clubs[t]+" получает "+(d.Rights?"права на ":"")+p.Name+
                 " из «"+Hockey.Clubs[s]+"»"+(q==null?"":" в обмен на "+q.Name)+". Компенсация "+d.Fee+" млн ₽.";
             Log(message);
-            if(!ai)Receive("Центр регистрации","Сделка "+record.Id,message+" "+record.Public5.Conditions,Day);
+            if(!ai)foreach(int team in new[]{s,t})MailTo(team,"Центр регистрации","Сделка "+record.Id,message+" "+record.Public5.Conditions,Day);
             return message;
         }
     }

@@ -228,7 +228,7 @@ namespace HockeyOffice
         // Single projection for registration, UI and execution. Drop and add may
         // denote the same player when moving between the first and second teams.
         internal Limit41 Limits41(int team,Player add=null,Player drop=null,int wage=0,int bonus=0,
-            bool? registered=null,bool sendDown=false,bool rehab=false,Player[] leaving=null,Player[] joining=null)
+            bool? registered=null,bool sendDown=false,bool rehab=false,Player[] leaving=null,Player[] joining=null,Func<Player,int> agreed24=null)
         {
             bool active=registered ?? Registered41(team);
             int y=FinanceYear41;
@@ -262,7 +262,7 @@ namespace HockeyOffice
                     v.EligibleAd += departure.Qualified;
                 }
             if (joining!=null)
-                foreach (var p in joining) AddLine41(ref v,p,false,active,team,0);
+                foreach (var p in joining) AddLine41(ref v,p,false,active,team,agreed24?.Invoke(p)??0);
             if(drop!=null && drop!=add && !drop.JuniorRights)
             {
                 var d=DepartureFor41(drop);

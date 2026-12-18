@@ -55,7 +55,7 @@ namespace HockeyOffice
             a.Independent=parent==null || parent.Parent<0;
             int roll=Health.Risk("application/"+BargainingSeed+"/"+Registry7.Keys[team]+"/"+SeasonYear);
             bool senior=Offices7.Contains(team);
-            a.Wants=team!=Club && (roll-15)*100/71<(senior?82:60);
+            a.Wants=!Managed(team) && (roll-15)*100/71<(senior?82:60);
             if(!senior)
             {
                 var region=Registry7.Region(team);
@@ -72,7 +72,7 @@ namespace HockeyOffice
                 a.Base=Math.Min(100,65+Accounts[team].Medics*3+SchoolSpent41[team]/3+(int)(site.Training*15));
                 a.Venue=Rights63(team)<=1 || Accounts[team].Lease>=0;
                 // Existing tenants can renew their fallback arena for the same price.
-                if(Alternative7(team) && team!=Club && Money(team)>60*Million) a.OfferedSeats=Seats7(team);
+                if(Alternative7(team) && !Managed(team) && Money(team)>60*Million) a.OfferedSeats=Seats7(team);
             }
             if(World73 && senior)
             {
@@ -208,21 +208,6 @@ namespace HockeyOffice
             return spread?2500000L:5000000L;
         }
 
-        internal string Relief7(string kind)
-        {
-            if(!Dynamic7 || Review7Now?.Stage==4 || Review7Now==null && Date>new DateTime(SeasonYear+1,3,1))return "Приём документов завершён.";
-            var f=File7(Club);
-            var b=Accounts[Club];
-            if(kind=="bid" && Lower7(Club))
-            {
-                if(Date>new DateTime(SeasonYear+1,3,1))return "Приём заявок завершён 1 марта.";
-                if(!f.Wants && !f.Independent)return "Сначала урегулируйте зависимость и прекратите соглашение.";
-                f.Wants=!f.Wants;
-                return f.Wants?"Заявка на вступление в КХЛ подана.":"Клуб отказался от повышения.";
-            }
-            if(kind=="loan")return Borrow232(Local232(),true).Text;
-            if(kind=="pay" && b.Unpaid73>0)return Arrears232(Local232(),true).Text;
-            return Relief232(Local232(),f,kind,true).Text;
-        }
+        internal string Relief7(string kind)=>Decision231.Local(this,Order.Local(this,"license24",kind).Confirmed()).Text;
     }
 }

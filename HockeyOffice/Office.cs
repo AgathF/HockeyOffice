@@ -607,6 +607,7 @@ namespace HockeyOffice
 			int width = Math.Max(315, economyBody.Width / 2 - 58);
 			Heading(flowLayoutPanel, "01    Цели и бюджет • " + Career.SeasonName(game.SeasonYear));
             flowLayoutPanel.Controls.Add(ClubUi.Button("Лицензирование и состав лиг",()=>OpenLicensing7(),true));
+            if(game.World73)flowLayoutPanel.Controls.Add(ClubUi.Button("Обзор КХЛ и ВХЛ",Overview24));
 			flowLayoutPanel.Controls.Add(Line(clubProfile.Source + "\r\nЦель — топ-" + clubProfile.Target + " регулярки. Доверие " + b.Trust + "/100.\r\nУчредители и регион   " + Rubles(game.AnnualSupport(i)) + " в год\r\nИгроки   " + Rubles(game.AnnualWages(i)) + " в год • начислено к выплате " + Rubles(b.Accrued) + "\r\nАппарат клуба   " + Rubles(game.AnnualStaff(i)) + " в год\r\nБаза и обеспечение   " + Rubles(game.AnnualOperations(i)) + " в год\r\nСодержание   " + Rubles(game.MonthlyUpkeep(i)) + " в месяц", width));
 			if (!string.IsNullOrEmpty(b.Review))
 			{

@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 6, Fields = 7, Visibility = 4;
+        internal const int Protocol = 6, Fields = 8, Visibility = 5;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
@@ -67,7 +67,7 @@ namespace HockeyOffice
 
     internal sealed class SeatInfo
     {
-        public int Slot, Club;
+        public int Slot, Club, ClubKey24;
         public bool Ready;
         public string Id, Name;
     }
@@ -86,7 +86,7 @@ namespace HockeyOffice
     {
         public int Day, Home, Away, Goals, Against, Stage;
         public string Key;
-        public bool Forfeit, Replay;
+        public bool Forfeit, Replay, Future24, Full24;
     }
     internal sealed class RankRow
     {
@@ -100,6 +100,7 @@ namespace HockeyOffice
         public SeatInfo[] Seats;
         public PlayerRow[] Players;
         public GameRow[] Games;
+        public RankRow[] Lower24;
         public RankRow[] Table;
     }
     internal sealed partial class BidInfo
@@ -175,7 +176,7 @@ namespace HockeyOffice
         static partial void ClubView23(Career c, Manager m, Overview v);
         internal static SeatInfo[] Seats(RoomData room)
         {
-            return room.Members.Select(m => new SeatInfo { Id=m.Id, Slot=m.Slot, Club=m.Club, Name=m.Name, Ready=m.Ready }).ToArray();
+            return room.Members.Select(m => new SeatInfo { Id=m.Id, Slot=m.Slot, Club=m.Club, ClubKey24=Registry7.Keys[m.Club], Name=m.Name, Ready=m.Ready }).ToArray();
         }
         internal static string GameId(PeriodGame g)
         {
@@ -192,12 +193,13 @@ namespace HockeyOffice
             return new LeagueView { Schema=Wire.Fields, Policy=Wire.Visibility, Day=c.Day,
                 Year=c.SeasonYear, Capacity=c.Room.Capacity, Version=c.Room.Version, Room=c.Room.Id,
                 Seats=Seats(c.Room),
-                Players=c.Players.Where(p => !p.Retired && !p.InSystem && !p.Relief).Select(p => new PlayerRow {
-                    Id=p.Id, Name=p.Name, Team=p.Team, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
+                Players=c.PublicPool24().Select(p => new PlayerRow {
+                    Id=p.Id, Name=p.Name, Team=p.Team, Rights24=c.Rights73(p), LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
                     Listed=p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>c.Day && p.ClubEntryDay<=p.ListedUntil42-28,
-                    Wage=p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
+                    Wage=c.Farm.Contains(p) || p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
                 Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
-                    .Select(Summary).Reverse().ToArray(),
+                    .Select(Summary).Concat(c.World73?c.VhlGames.Where(g=>g.Year==c.SeasonYear).Select(LowerGame24):Enumerable.Empty<GameRow>()).OrderByDescending(g=>g.Day).ToArray(),
+                Lower24=c.World73?LowerRank24(c,c.SeasonYear):null,
                 Table=c.Standings().Select(t => new RankRow { Club=t.Club, Played=t.Played,
                     Points=t.Points, Goals=t.For, Against=t.Against, Wins=t.Wins+t.Overtime+t.Shootouts }).ToArray()
             };
@@ -208,7 +210,7 @@ namespace HockeyOffice
             c.AsManager(m.Club, () => {
                 var rows=v.League.Players.ToDictionary(x=>x.Id);
                 var scanned=new HashSet<string>(c.Reports.Where(r=>r.Scan31!=null && r.Scan31.Club==m.Club).Select(r=>r.PlayerId));
-                foreach(var p in c.Players.Where(x=>!x.Retired && !x.InSystem && !x.Relief))
+                foreach(var p in c.PublicPool24())
                 {
                     rows[p.Id].Actions=Actions231(c,p);
                     string visible;
@@ -220,15 +222,16 @@ namespace HockeyOffice
                     else visible="??????"+PublicPositions32.Hand(c,p);
                     if(visible!="???????") v.Ice.Add(p.Id,visible);
                 }
-                var ownPay=c.Players.Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
+                var ownPay=c.PublicPool24().Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
                 foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))row.Wage=ownPay[row.Id];
                 v.Sport=Sport23(c);
+                v.Leagues24=Board24(c,m);
                 ClubView23(c,m,v);
-                v.Payroll=c.Payroll(m.Club); v.Cap=c.SalaryCap; v.Floor=c.SalaryFloor;
+                v.Payroll=c.Payroll(m.Club); v.Cap=c.Cap73(m.Club); v.Floor=c.Floor7(m.Club);
                 v.Cash=c.Cash[m.Club]; v.Style=c.Style; v.Load=c.PracticePlan[m.Club];
                 v.Help=c.DelegateDepth; v.Price=c.Accounts[m.Club].PricePlan;
                 v.Goalie=c.NextStartingGoalie;
-                var f=c.NextStop(m.Club);
+                var f=c.NextClubGame();
                 v.NextGame=f == null ? "Ожидаем календарь" : c.DateOf(f.Day) + "   " +
                     Hockey.Clubs[f.Home] + " — " + Hockey.Clubs[f.Away];
                 v.After=after < 0 || after > m.Feed.Count ? 0 : after;
@@ -251,7 +254,7 @@ namespace HockeyOffice
                     new BidInfo { Id=r.Id, Player=r.Player, Buyer=r.Buyer, Seller=r.Seller, Fee=r.Fee,
                         Counter=r.Counter23, Take=r.Bundle23?.Take.ToArray(), Give=r.Bundle23?.Give.ToArray(),
                         Salary=r.Buyer==m.Club ? r.Salary : 0, Bonus=r.Buyer==m.Club ? ContractPolicy42.Signing(r.Bonus) : 0,
-                        Term=r.Buyer==m.Club ? r.Term : 0, Role=r.Buyer==m.Club ? r.Role : -1, Until=r.Until })).ToArray();
+                        Term=r.Buyer==m.Club ? r.Term : 0, Role=r.Buyer==m.Club ? r.Role : -1, Until=r.Until })).Concat(c.LeagueBids24.Where(x=>x.Has(m.Club)).Select(x=>x.View(c,m.Club))).ToArray();
             });
             return v;
         }
@@ -265,12 +268,14 @@ namespace HockeyOffice
         }
         internal static BroadcastData Replay(Career c, string id)
         {
+            if(id!=null && id.StartsWith("v/"))
+            {
+                var low=c.VhlGames.LastOrDefault(x=>Key24(x)==id);
+                return low==null?null:new BroadcastData{Game=LowerGame24(low),Squad=Sheets24.Unpack(low.Sheet24)};
+            }
             var g = c.Games.LastOrDefault(x => x.Period==3 && GameId(x)==id);
             if (g==null) return null;
-            var b=new BroadcastData { Game=Summary(g), Squad=g.Squad.Select(p => new PublicSkater {
-                Id=p.Id, Name=p.Name, Side=p.Side, Jersey=p.Jersey, Goalie=p.Goalie, Goals=p.Goals,
-                Assists=p.Assists, Shots=p.Shots, Saves=p.Saves, Against=p.Against, Ice=p.IceSeconds
-            }).ToArray() };
+            var b=new BroadcastData { Game=Summary(g), Squad=Squad24(g) };
             if (!b.Game.Replay) return b;
             try
             {
@@ -278,12 +283,16 @@ namespace HockeyOffice
                 b.Tracks=Convert.ToBase64String(g.PositionFrames);
                 b.Decisions=PublicMatch321.From(g);
                 b.Shots=g.ShotLog.Select(s=>new PublicShot { Side=s.Side, Second=s.Second, Shooter=s.Shooter,
-                    X=s.X, Y=s.Y, Goal=s.Goal, Chance=s.Chance, Frozen=s.Frozen }).ToArray();
-                b.Box=g.BoxVisits.Select(s=>new PublicPenalty { Player=s.Player, Side=s.Side,
-                    Start=s.Start, Released=s.Released }).ToArray();
+                    X=s.X, Y=s.Y, Chance=s.Chance, Goal=s.Goal, Frozen=s.Frozen }).ToArray();
+                b.Box=g.BoxVisits.Select(s=>new PublicPenalty { Start=s.Start, Released=s.Released, Side=s.Side,
+                    Player=s.Player }).ToArray();
+                return b;
             }
             finally { g.ParkReplay(); }
-            return b;
         }
+        internal static PublicSkater[] Squad24(PeriodGame g)=>(g.SummaryOnly?g.SummaryRoster():g.Squad).Select(p => new PublicSkater {
+                Id=p.Id, Name=p.Name, Side=p.Side, Jersey=p.Jersey, Goalie=p.Goalie, Goals=p.Goals,
+                Assists=p.Assists, Shots=p.Shots, Saves=p.Saves, Against=p.Against, Ice=p.IceSeconds
+        }).ToArray();
     }
 }

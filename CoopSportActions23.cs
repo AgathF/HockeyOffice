@@ -81,7 +81,7 @@ namespace HockeyOffice
         internal Answer Friendly()
         {
             var ids=o.Take??Array.Empty<string>();
-            if(game.PendingFixtures || game.MatchesOn(game.Day).Any() || ids.Distinct().Count()!=ids.Length ||
+            if(game.PendingFixtures || game.Played24(club) || ids.Distinct().Count()!=ids.Length ||
                 ids.Any(id=>!game.Players.Any(x=>x.Team==club && x.Id==id && !x.Retired && x.ReturnDay<=game.Day)))
                 return invalid;
             game.SaveFriendlyLineup(ids);
@@ -222,6 +222,7 @@ namespace HockeyOffice
 
         internal Answer Offer()
         {
+            if(game.Desk73(club,o.Seller))return LeagueTrade();
             var reason=game.BuyingIssue(p,club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
             if (reason!=null) return Answer.No(reason);
             if (game.Managed(o.Seller)) return people==null?invalid:people.Propose(p);
@@ -256,7 +257,8 @@ namespace HockeyOffice
 
         internal Answer Goalie()
         {
-            if (o.Target!=null && (p==null || p.Team!=club || p.Position!="Вратарь" || p.ReturnDay>game.Day))
+            var selected=Projection.Visible23(game,club,o.Target);
+            if (o.Target!=null && (selected==null || !(p!=null && p.Team==club || game.Loan24(selected,club)) || selected.Position!="Вратарь" || selected.ReturnDay>game.Day))
                 return Answer.No("Выберите доступного вратаря своего клуба.");
             game.NextStartingGoalie=o.Target;
             return Answer.Yes("Вратарь на следующий матч — "+(p?.Name ?? "выбор тренера")+".");

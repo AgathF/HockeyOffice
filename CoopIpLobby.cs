@@ -92,7 +92,7 @@ namespace HockeyOffice
                 Style(f,"Новая партия по IP",670,315);f.AutoScroll=true;
                 var name=Field(145);name.Text="Хост";
                 var pin=Field(160,40,true);
-                var club=Choice(Hockey.OpeningClubs,205);
+                var club=Choice(Directory24.Names,218);
                 var total=Choice(new[]{"2 менеджера","3 менеджера","4 менеджера"},175);
                 f.Controls.Add(Row(Button("Создать без подключения",()=>f.DialogResult=DialogResult.OK,true),Button("Отмена",f.Close)));
                 f.Controls.Add(Row(Label("Всего с хостом"),total));
@@ -101,7 +101,7 @@ namespace HockeyOffice
                 f.Controls.Add(Banner("Карьера сохраняется у хоста"));
                 if(f.ShowDialog(this)!=DialogResult.OK)return;
                 Guard(()=>{
-                    var owner=new Registration {Name=name.Text,Pin=pin.Text,Club=club.SelectedIndex};
+                    var owner=new Registration {Name=name.Text,Pin=pin.Text,Club=Directory24.At(club.SelectedIndex)};
                     using(var s=Session.Create(Fresh("IP"),total.SelectedIndex+2,true,new[]{owner},direct:true))
                         PlayInternet(s,s.Enter(0,owner.Pin));
                 });

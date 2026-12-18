@@ -208,7 +208,7 @@ namespace HockeyOffice
             people.TryGetValue(id,out p);
             return new Line5{Year=Year,League=league,Id=id,Name=name,Role=role,Team=team,Age=p?.BirthYear>0?Year-p.BirthYear:0,
                 TeamName=league==History5.V?Affiliate.NameOf(team):History5.School(team),Stage=stage==0?1:2,Games=games,
-                Seconds=mins*60,Goals=goals,Assists=assists,Saves=shots-against,Against=against,
+                Seconds=mins*60,Goals=goals,Assists=assists,Shots=role=="Вратарь"?0:shots,Saves=role=="Вратарь"?shots-against:0,Against=against,
                 GoalieGames=log?.Games??0,Starts=log?.Games??0,Wins=log?.Wins??0,Shutouts=log?.Clean??0};
         }
         internal IEnumerable<Line5> Leaders(int stage)

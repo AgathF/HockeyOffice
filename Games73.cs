@@ -25,24 +25,36 @@ namespace HockeyOffice
                 yield return p;
             }
         }
-        internal string Registration73(int t,Player add,Player drop=null)
+        internal string Registration73(int t,Player add,Player drop=null,bool loan=false)
         {
             if(!World73 || !Lower7(t) || add==null)return null;
-            var pool=LowerRoster7(Registry7.VId(t)).Where(p=>p!=drop && p!=add && !p.JuniorRights).ToArray();
-            if(pool.Length>=42 || pool.Count(p=>p.Team==t)>=32)return "ВХЛ · заняты места в заявке (32 своих, 42 с командированными).";
-            if(IsForeign(add) && (Keeper42(add)||pool.Count(IsForeign)>=5))return "ВХЛ · до пяти легионеров, вратарь-легионер недоступен.";
+            return RosterLimits24(t,LowerRoster7(Registry7.VId(t)).Where(p=>p!=drop && p!=add && !p.JuniorRights).ToArray(),new[]{add},loan);
+        }
+        internal string RosterLimits24(int t,Player[] existing,Player[] incoming,bool loan=false)
+        {
+            if(existing.Length+incoming.Length>42 || existing.Count(p=>p.Team==t)+(loan?0:incoming.Length)>32)
+                return "ВХЛ · заняты места в заявке (32 своих, 42 с командированными).";
+            int foreign=incoming.Count(IsForeign);
+            if(foreign>0 && (incoming.Any(p=>Keeper42(p) && IsForeign(p)) || existing.Count(IsForeign)+foreign>5))
+                return "ВХЛ · до пяти легионеров, вратарь-легионер недоступен.";
             foreach(int age in new[]{25,29})
-                if(add.AgeIn(SeasonYear)>=age && pool.Count(p=>p.AgeIn(SeasonYear)>=age)>=(age==25?17:7))
+            {
+                int count=incoming.Count(p=>p.AgeIn(SeasonYear)>=age);
+                if(count>0 && existing.Count(p=>p.AgeIn(SeasonYear)>=age)+count>(age==25?17:7))
                     return "ВХЛ · исчерпан лимит для возраста "+age+"+.";
+            }
             return null;
         }
-        VhlGame pending73;
+        readonly List<VhlGame> pending73=new List<VhlGame>();
         async Task LowerEvening73(OfficialViewer viewer)
         {
-            pending73=null;
+            pending73.Clear();
             FarmEvening();
-            var card=pending73;pending73=null;
-            if(card==null)return;
+            foreach(var item in pending73)await PlayLower24(item,viewer);
+            pending73.Clear();
+        }
+        async Task PlayLower24(VhlGame card,OfficialViewer viewer)
+        {
             int home=Registry7.VSlot(card.Home),away=Registry7.VSlot(card.Away);
             bool[] ready=new[]{home,away}.Select(t=>{
                 var pool=Eligible73(t).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && p.AssignedDay<Day);
@@ -50,13 +62,17 @@ namespace HockeyOffice
             }).ToArray();
             if(!ready.All(x=>x))
             {
-                card.A=ready[0]?5:0;card.B=ready[1]?5:0;
+                card.Forfeit24=true;card.A=ready[0]?5:0;card.B=ready[1]?5:0;
                 Log("ВХЛ · технический результат. Проверьте допуск и здоровых вратарей.");
             }
             else
             {
                 Func<string,PeriodGame> lineup=id=>{
-                    var gks=new Player[2];gks[home==Club?0:1]=Eligible73(Club).FirstOrDefault(p=>p.Id==id && Keeper42(p));
+                    var gks=new[]{home,away}.Select(t=>{
+                        if(!Managed(t))return null;
+                        string pick=t==Club?id:Desk(t).Goalie;
+                        return Eligible73(t).FirstOrDefault(p=>p.Id==pick && Keeper42(p) && p.ReturnDay<=Day);
+                    }).ToArray();
                     var m=CreateMatch(home,away,new[]{SystemFor(home),SystemFor(away)},gks,true,
                         BargainingSeed+Day*13007+card.Home*173+card.Away);
                     m.Stage=card.Stage+1;
@@ -67,6 +83,8 @@ namespace HockeyOffice
                 while(game.NextPeriod()){}
                 card.A=game.Score[0];card.B=game.Score[1];card.Extra=game.Regulation[0]==game.Regulation[1];
                 FinishPlayedMatch(game);
+                card.Full24=true;card.Sheet24=Sheets24.Pack(Projection.Squad24(game));
+                if(Room!=null)FinishManagerGame(game);
                 foreach(var sk in game.Squad.Where(s=>s.Played || s.IceSeconds>0))
                 {
                     int t=game.TeamAt(sk.Side);
@@ -80,10 +98,9 @@ namespace HockeyOffice
                     }
                     else v.Shots+=sk.Shots;
                     p.LastFarmGame=Day;
-                    if(p.Team!=t)LoadAndLearn33(p,sk.IceSeconds/60.0,League33.Vhl,69,sk.WorkFactor42);
                 }
             }
-            NextStartingGoalie=null;
+            if(home==Club || away==Club)NextStartingGoalie=null;
             VhlGames.Add(card);
             FinishLower7(card);
         }

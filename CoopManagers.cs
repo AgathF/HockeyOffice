@@ -38,6 +38,8 @@ namespace HockeyOffice
     {
         public string Id, Name, Credential;
         public int Club, Slot;
+        public int ClubKey24=-1;
+        public bool ShouldSerializeClubKey24()=>ClubKey24>=0;
         public bool Ready;
         public ManagerDesk Private;
         public List<Receipt> Receipts = new List<Receipt>();
@@ -153,6 +155,8 @@ namespace HockeyOffice
         {
             if (!Managed(team)) return null;
             string id = team == Club ? NextStartingGoalie : Desk(team).Goalie;
+            if(World73 && Lower7(team))return Eligible73(team).FirstOrDefault(p=>p.Id==id && Keeper42(p) &&
+                p.ReturnDay<=Day && p.AssignedDay<Day && p.LastFarmGame!=Day);
             return Players.FirstOrDefault(p => p.Team == team && p.Position == "Вратарь" &&
                    !p.Retired && !p.InSystem && p.ReturnDay <= Day && p.Id == id);
         }
