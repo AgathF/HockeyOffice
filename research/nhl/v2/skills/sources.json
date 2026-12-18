@@ -1,0 +1,120 @@
+[
+  {
+    "repo": "justinjjlee/NHL-Analytics",
+    "ref": "284cd9b7beace4c5a2a9ad4c6231d06f4bac2fad",
+    "path": "latest/play/2025_playbyplay.csv",
+    "file": "pbp25.csv",
+    "sha256": "ebdfa0ea9f2f01bfca93ed113fb6ab480610ca2fbbcb672deb4c07242655c206",
+    "blob": "4cd36c866ed70a73e26daf856462df74202675b5",
+    "source_url": "https://github.com/justinjjlee/NHL-Analytics/blob/284cd9b7beace4c5a2a9ad4c6231d06f4bac2fad/latest/play/2025_playbyplay.csv"
+  },
+  {
+    "repo": "justinjjlee/NHL-Analytics",
+    "ref": "284cd9b7beace4c5a2a9ad4c6231d06f4bac2fad",
+    "path": "latest/box/2025_box_player.csv",
+    "file": "box25.csv",
+    "sha256": "af23fcd0a5557443fc12b2a4b564e01d0785f83be2c4dac4cda5704db4d52564",
+    "blob": "f3cd6bc5750ac8f05bf582cf9c626c819fc543cb",
+    "source_url": "https://github.com/justinjjlee/NHL-Analytics/blob/284cd9b7beace4c5a2a9ad4c6231d06f4bac2fad/latest/box/2025_box_player.csv"
+  },
+  {
+    "repo": "gavinpastreich/dynasty-puck",
+    "ref": "e8a12059941b96070c041c31b25dee3f7921c808",
+    "pinned_at": "2026-12-16",
+    "path": "tools/research/edge_hist.json.gz",
+    "file": "edge_hist.json.gz",
+    "sha256": "b74ce4b0f41dd07811d0f3d9fdd500f724f7117a94643aa627dc5010ac48cdc1",
+    "blob": "013897f9eafbedcf8b184550d77db150cb172b99",
+    "source_url": "https://github.com/gavinpastreich/dynasty-puck/blob/e8a12059941b96070c041c31b25dee3f7921c808/tools/research/edge_hist.json.gz"
+  },
+  {
+    "repo": "NateKolbSportScience/NHL-Skating-Load",
+    "ref": "cbdb10059fe7bafdea8be0dc942662b7eae2311d",
+    "pinned_at": "2026-12-15",
+    "path": "data/edge_snapshot_20252026.json",
+    "file": "edge_snapshot_20252026.json",
+    "sha256": "27178692d5ccc583b86e6defd39907ebedc26e76cd63d7ccac0e3d01b620eb0b",
+    "blob": "1004c39cea146f1f6c96eefdf6c435a7c5b320da",
+    "source_url": "https://github.com/NateKolbSportScience/NHL-Skating-Load/blob/cbdb10059fe7bafdea8be0dc942662b7eae2311d/data/edge_snapshot_20252026.json"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Goalies/goalie_shot_location_data.csv",
+    "file": "goalie_shot_location_data.csv",
+    "sha256": "c429e0c6a2efe4894e1af7bdc850225c0db2c350e969d5596942492e9dc05ef7",
+    "blob": "bf3e9ac7d74876577aa02c30a69d345ce6e2b45e",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Goalies/goalie_shot_location_data.csv"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Goalies/goalie_5v5_details.csv",
+    "file": "goalie_5v5_details.csv",
+    "sha256": "5ece26b4dffa5bac5415cfa70f41d159ba878ef581289a7087489d648f609ec9",
+    "blob": "e2f48a03bcd5b009a9b9a7bf9a10ffa23de9323a",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Goalies/goalie_5v5_details.csv"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Goalies/goalie_detail_data.csv",
+    "file": "goalie_detail_data.csv",
+    "sha256": "cd13f7f6fc9e1ee01befc5cbaa00d2b0c50b22dd39c848fa69a236a6286c1381",
+    "blob": "78c12608f4868eceddba0b63eec9b9891f7e1dbf",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Goalies/goalie_detail_data.csv"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Skaters/skating_speed_data.csv",
+    "file": "skating_speed_data.csv",
+    "sha256": "61d5e0aab14d9b4d5235070bd74893d9764eb0ff1706b154d334b03cab23e2d4",
+    "blob": "dbe28808edad5b5610b0bbe940f79085bcf55a06",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Skaters/skating_speed_data.csv"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Skaters/max_skating_speed_burst.csv",
+    "file": "max_skating_speed_burst.csv",
+    "sha256": "afeb3fd3648afb2258c68247dfa77638f5b16b268ebcb36d1753bdf50f268fcc",
+    "blob": "74778f9512c43ba801e6836eb307fc8d82f70b7a",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Skaters/max_skating_speed_burst.csv"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Skaters/max_shot_speed.csv",
+    "file": "max_shot_speed.csv",
+    "sha256": "4711c01b55623dee78dffac450ebf394dc0a5a4f3f87a59da55b2ec321c34b60",
+    "blob": "08dfd6fff1c17600e593eb4a6ae5232e9317a85b",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Skaters/max_shot_speed.csv"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Skaters/zone_start_data.csv",
+    "file": "zone_start_data.csv",
+    "sha256": "222d787661e59b724ef5db586732e96b9da05224a02a39ca630c9e93d0326ba5",
+    "blob": "85e8a569e27476455357408a2e82107909ffd615",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Skaters/zone_start_data.csv"
+  },
+  {
+    "repo": "akobe4/NHL-Stats",
+    "ref": "69b6af135e5987cf7790a05d8694025c4d2a6c70",
+    "pinned_at": "2026-08-11",
+    "path": "2025-2026/nhl_edge/Data/csv/Skaters/shot_location_data.csv",
+    "file": "shot_location_data.csv",
+    "sha256": "93450800dd3d2157add1043ccdd679d1406f3aaef407aa203cfad676e6d1e415",
+    "blob": "617d17630f47c6bafb51f43de2aa956a860b3b1a",
+    "source_url": "https://github.com/akobe4/NHL-Stats/blob/69b6af135e5987cf7790a05d8694025c4d2a6c70/2025-2026/nhl_edge/Data/csv/Skaters/shot_location_data.csv"
+  }
+]

@@ -1,0 +1,26 @@
+nhl_id;decision;actual_team;published_at;source_url
+8471734;retired;;2026-04-14;https://www.nhl.com/news/jonathan-quick-announces-he-will-retire-after-19-nhl-seasons
+8471817;late_only;;2026-09-16;https://www.nhl.com/news/ryan-reaves-retires-from-nhl-after-16-seasons
+8475149;foreign;Ферьестад;2026-06-05;https://www.nhl.com/sv/news/marcus-johansson-fortsatter-karriaren-i-shl-med-farjestad
+8475714;late_only;;2026-08-31;https://www.brynas.se/article/juhatkm-1ekad/view
+8475784;termination;;2026-02-17;https://www.nhl.com/fr/news/sharks-le-contrat-de-jeff-skinner-est-resilie
+8477494;buyout;;2026-07-01;https://frontend.d3.nhle.com/blues/news/blues-buy-out-drouin-s-contract
+8477947;foreign;Берн;2026-04-29;https://www.scb.ch/news/news/artikel/sonny-milano-wechselt-zum-sc-bern/
+8477979;late_only;;2026-08-16;https://www.khl.ru/news/2026/08/16/564127.html
+8478905;foreign;Спартак;2026-07-02;https://www.khl.ru/news/2026/07/02/563555.html
+8479022;foreign;Берн;2026-07-13;https://www.scb.ch/news/news/artikel/rodrigo-abols-stoesst-zum-scb/
+8480144;foreign;Литвинов;2026-07-07;https://hcvl.cz/article/12291-David-Kampf-se-vraci-z-NHL-podepsal-s-Vervou-smlouvu-na-tri-sezony
+8480823;foreign;Салават Юлаев;2026-07-02;https://www.khl.ru/news/2026/07/02/563555.html
+8480884;late_only;;2026-08-12;https://www.khl.ru/news/2026/08/12/564027.html
+8481031;foreign;Авангард;2026-07-20;https://www.khl.ru/news/2026/07/20/563775.html
+8481178;foreign;ЦСКА;2026-07-01;https://cska-hockey.com/news/general/egor_zamula_podpisal_kontrakt_s_tsska/
+8481585;foreign;Авангард;2026-07-01;https://www.khl.ru/news/2026/07/01/563538.html
+8481594;foreign;Трактор;2026-07-24;https://chel.aif.ru/sport/hockey/6252075
+8482101;foreign;Автомобилист;2026-07-12;https://www.khl.ru/news/2026/07/12/563672.html
+8482411;foreign;Барыс;2026-07-23;https://www.khl.ru/news/2026/07/23/563825.html
+8482624;late_only;;2026-08-07;https://www.khl.ru/news/2026/08/07/563986.html
+8482947;foreign;СКА;2026-07-03;https://www.khl.ru/news/2026/07/03/563569.html
+8474053;step_away;;2025-04-15;https://www.nhl.com/sharks/news/sharks-captain-logan-couture-to-step-away-from-professional-hockey
+8474565;step_away;;2025-07-02;https://www.nhl.com/news/topic/catching-up-with/alex-pietrangelo-stepping-away-from-golden-knights
+8476792;injury_review;;2025-05-06;https://www.nhl.com/news/torey-krug-likely-won-t-play-in-nhl-again-st-louis-gm-doug-armstrong-says
+8473575;recovery_review;;2026-09-02;https://www.nhl.com/news/semyon-varlamov-ready-for-new-york-islanders-camp-almost-a-miracle

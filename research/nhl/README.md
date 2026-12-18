@@ -1,3 +1,7 @@
+# HockeyOffice · G8.1.2 · NHL-Opening-v2 · закрытие поставки
+
+[Результат и воспроизведение](v2/delivery/README.md) · [Итоговые показатели](v2/delivery/Comparison.csv). Дальше сохранены исходное описание промежуточного коммита и инструкция v1. Публичный preview относится к промежуточной сборке.
+
 # HockeyOffice · G8.1.2 · NHL-Opening-v2
 
 [Статус исследования v2](v2/delivery/README.md) · [Сравнение с v1](v2/delivery/Coverage.md) · [Порядок интеграции](v2/delivery/SCHEMA.md) · [Публичный архив](NHL-Opening-v2-public-preview.zip)
