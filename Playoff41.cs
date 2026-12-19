@@ -335,6 +335,12 @@ namespace HockeyOffice
                         Margin = new Padding(8, 8, 14, 4) };
                     link.LinkClicked += delegate { OpenProfile(p, f); };
                     links.Controls.Add(link);
+                    if(ids.Length==1)
+                    {
+                        var seasons=new Button{Text="Статистика по сезонам",AutoSize=true};
+                        seasons.Click+=(s,e)=>OpenPlayerHistory(p);
+                        links.Controls.Add(seasons);
+                    }
                 }
             };
             grid.SelectedIndexChanged += delegate { if (!updating) showLinks(); };

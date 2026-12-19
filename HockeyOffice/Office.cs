@@ -2359,7 +2359,9 @@ namespace HockeyOffice
             var price41=new Button{Text="Цена и контракт",Dock=DockStyle.Fill,BackColor=Color.FromArgb(229,240,250),FlatStyle=FlatStyle.Flat};
             SportPresentation231.BindContract(price41,body);
             top41.Controls.Add(team,0,0);top41.Controls.Add(price41,1,0);
-            var actions = new List<Button> { button2, button4 };
+            var seasons51=new Button{Text="Статистика по сезонам",Name="PlayerSeasons51"};
+            seasons51.Click+=(s,e)=>OpenPlayerHistory(player);
+            var actions = new List<Button> { seasons51, button2, button4 };
             if (player.Team==game.Club&&!player.Retired&&!player.JuniorRights&&!player.Relief){
                 var renewal=new Button{Text=player.NextWage41>0?"Условия продления":"Продлить контракт",Dock=DockStyle.Bottom,Height=35,BackColor=Color.FromArgb(16,77,125),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
                 renewal.Click+=(s,e)=>OpenRenewal41(player);
@@ -3921,7 +3923,7 @@ namespace HockeyOffice
 			Button act = func("Отправить в ВХЛ");
 			Button brief = func("После травмы · 21 день");
 			Button profile = func("Карточка игрока");
-			Button history = func("История игрока");
+			Button history = func("Статистика по сезонам");
 			Button school = func("Выпускники");
 			Button academy=func("МХЛ и академия"); academy.Click+=(s,e)=>OpenAcademy41();
 			Button market = func("Рынок штаба");
@@ -6827,207 +6829,9 @@ namespace HockeyOffice
 
 		private void OpenPlayerHistory(Player p)
 		{
-			if (p == null)
-			{
-				return;
-			}
-			Form form = new Form();
-			form.Text = p.Name + " · история и статистика";
-			form.ClientSize = new Size(910, 480);
-			form.MinimumSize = new Size(600, 360);
-			form.StartPosition = FormStartPosition.CenterParent;
-			form.Font = Font;
-			Form form2 = form;
-			SortableTable table = new SortableTable
-			{
-				Dock = DockStyle.Fill
-			};
-			SetupTable(table);
-			bool flag = p.Position == "Вратарь";
-			string[] array = new string[5] { "Сезон", "Клуб", "Лига", "Этап", "И" }.Concat(flag ? new string[6] { "Бр", "ОБ", "ПШ", "%ОБ", "КН", "Время" } : new string[5] { "Г", "П", "О", "Бр", "Штр" }).ToArray();
-			for (int i = 0; i < array.Length; i++)
-			{
-				ListView.ColumnHeaderCollection columns = table.Columns;
-				string text = array[i];
-				int width;
-				switch (i)
-				{
-				default:
-					width = 65;
-					break;
-				case 2:
-				case 3:
-					width = 90;
-					break;
-				case 1:
-					width = 148;
-					break;
-				case 0:
-					width = 94;
-					break;
-				}
-				columns.Add(text, width);
-			}
-			TextBox note = new TextBox
-			{
-				Multiline = true,
-				ReadOnly = true,
-				Dock = DockStyle.Bottom,
-				Height = 65,
-				BackColor = Color.White
-			};
-			Label label = new Label();
-			label.Dock = DockStyle.Top;
-			label.Height = 46;
-			label.Padding = new Padding(6);
-			label.Text = PositionStats.Current(game, p);
-			Label label2 = label;
-			string[][] array2 = PositionStats.History[p.Id].ToArray();
-			List<ListViewItem> list = new List<ListViewItem>();
-			if (flag)
-			{
-				string[][] array3 = array2;
-				foreach (string[] array4 in array3)
-				{
-					int num = int.Parse(array4[5]);
-					int num2 = int.Parse(array4[6]);
-					list.Add(new ListViewItem(new string[5]
-					{
-						array4[1],
-						array4[2],
-						"КХЛ",
-						array4[3],
-						array4[4]
-					}.Concat(PositionStats.Keeper(num, num2, num - num2, int.Parse(array4[7]))).ToArray())
-					{
-						Tag = array4[8]
-					});
-				}
-			}
-			foreach (string[] r in HockeyHistory.Rows(p.Id))
-			{
-				if (!flag || !(r[3] == "КХЛ") || !array2.Any((string[] x) => x[1] == r[1] && x[3] == r[4] && x[2] == r[2]))
-				{
-					string[] second = (flag ? new string[6]
-					{
-						"—",
-						"—",
-						r[9],
-						"—",
-						"—",
-						"—"
-					} : new string[5]
-					{
-						r[6],
-						r[7],
-						(r[6] != "" && r[7] != "") ? (int.Parse(r[6]) + int.Parse(r[7])).ToString() : "",
-						"—",
-						r[8]
-					});
-					list.Add(new ListViewItem((from v in r.Skip(1).Take(5).Concat(second)
-						select (!(v == "")) ? v : "—").ToArray())
-					{
-						Tag = r[10]
-					});
-				}
-			}
-			string[] value;
-			if (!flag && !list.Any((ListViewItem row) => row.Text == "2025/2026" && row.SubItems[2].Text == "КХЛ" && row.SubItems[3].Text == "РЧ") && Career.PreviousRegular.TryGetValue(p.Id, out value))
-			{
-				list.Add(new ListViewItem(new string[10]
-				{
-					"2025/2026",
-					value[2],
-					"КХЛ",
-					"РЧ",
-					value[7],
-					value[5],
-					value[6],
-					value[4],
-					"—",
-					"—"
-				})
-				{
-					Tag = value[8]
-				});
-			}
-			foreach (VhlStat item in game.VhlStats.Where((VhlStat s) => s.Id == p.Id))
-			{
-				string[] second2 = (flag ? new string[5]
-				{
-					(item.Shots - item.Against).ToString(),
-					item.SaveRate,
-					item.Against.ToString(),
-					(60.0 * (double)item.Against / (double)Math.Max(1, item.Minutes)).ToString("F2"),
-					item.Minutes + " мин"
-				} : new string[5]
-				{
-					item.Goals.ToString(),
-					item.Assists.ToString(),
-					(item.Goals + item.Assists).ToString(),
-					"—",
-					"—"
-				});
-				list.Add(new ListViewItem(new string[5]
-				{
-					Career.SeasonName(item.Year),
-					Affiliate.NameOf(item.Team),
-					"ВХЛ",
-					(item.Stage == 0) ? "РЧ" : "ПО",
-					item.Games.ToString()
-				}.Concat(second2).ToArray())
-				{
-					Tag = "Карьера ВХЛ · игровое время " + item.Minutes + " мин"
-				});
-			}
-			var enumerable = from m in game.Games
-				where m.Period == 3 && !m.Forfeit
-				from sk in m.AppearancesG1(p.Id)
-				let date = Fixture.Start.AddDays(m.Day)
-				group sk by new
-				{
-					Year = ((date.Month >= 8) ? date.Year : (date.Year - 1)),
-					Team = m.TeamAt(sk.Side),
-					Stage = Math.Min(2, m.Stage)
-				};
-			foreach (var item2 in enumerable)
-			{
-				int num3 = item2.Sum((MatchPlayer x) => x.Against);
-				int num4 = item2.Sum((MatchPlayer x) => x.Saves);
-				string[] second3 = (flag ? PositionStats.Keeper(num4 + num3, num4, num3, item2.All((MatchPlayer x) => x.IceSeconds > 0) ? item2.Sum((MatchPlayer x) => x.IceSeconds) : 0) : new int[5]
-				{
-					item2.Sum((MatchPlayer x) => x.Goals),
-					item2.Sum((MatchPlayer x) => x.Assists),
-					item2.Sum((MatchPlayer x) => x.Goals + x.Assists),
-					item2.Sum((MatchPlayer x) => x.Shots),
-					item2.Sum((MatchPlayer x) => x.Minutes)
-				}.Select((int n) => n.ToString()).ToArray());
-				list.Add(new ListViewItem(new string[5]
-				{
-					item2.Key.Year + "/" + (item2.Key.Year + 1),
-					Hockey.Clubs[item2.Key.Team],
-					"Карьера",
-					(item2.Key.Stage == 0) ? "Контрольные" : ((item2.Key.Stage == 1) ? "РЧ" : "ПО"),
-					item2.Count().ToString()
-				}.Concat(second3).ToArray())
-				{
-					Tag = "Матчи этой карьеры · ББ " + MatchPlayer.Clock(item2.Sum((MatchPlayer x) => x.PowerSeconds)) + " · БМ " + MatchPlayer.Clock(item2.Sum((MatchPlayer x) => x.KillSeconds)) + " · решающие буллиты " + item2.Count((MatchPlayer x) => x.WinningShootout) + (flag ? "" : (" · силовые " + item2.Sum((MatchPlayer x) => x.BodyChecks) + " · штраф за игру " + item2.Average((MatchPlayer x) => x.Minutes).ToString("F2") + " мин"))
-				});
-			}
-			table.Items.AddRange((from row in list
-				orderby row.Text descending, row.SubItems[3].Text == "ПО"
-				select row).ToArray());
-			string guide = (flag ? "ОБ — отражённые броски, %ОБ — их доля в процентах. КН — пропущенные шайбы за 60 минут игры. " : "Г — голы, П — передачи, О — очки, Бр — броски в створ. ") + "Прочерк — нет данных. Выберите строку для источника.";
-			note.Text = guide;
-			table.SelectedIndexChanged += delegate
-			{
-				note.Text = guide + ((table.SelectedItems.Count == 0) ? "" : ("\r\n" + table.SelectedItems[0].Tag));
-			};
-			label2.Height = 68;
-			label2.Text = label2.Text + "\r\n" + LeagueAssessment.Basis(p) + ((p.FaceoffRating > 0) ? (" · вбрасывания " + game.VisibleAttribute(p, p.FaceoffRating)) : "");
-			form2.Controls.Add(table);
-			form2.Controls.Add(label2);
-			form2.Controls.Add(note);
+			if (p == null) return;
+			var form2=new SeasonDesk51(p.Name,p.Position,Font);
+			form2.Present(Projection.Seasons51(game,p));
 			var timeline=new Button{Text="Карьера, награды и переходы",Dock=DockStyle.Bottom,Height=34};
 			timeline.Click+=(s,e)=>HistoryWindow5(2,id:p.Id);
 			form2.Controls.Add(timeline);
@@ -7039,7 +6843,7 @@ namespace HockeyOffice
 					DropDownStyle = ComboBoxStyle.DropDownList
 				};
 				focus.Items.Add("Индивидуальная тренировка · выбор штаба");
-				string[] array5 = (flag ? Hockey.GoalieSkills : Hockey.Skills);
+				string[] array5 = (p.Position == "Вратарь" ? Hockey.GoalieSkills : Hockey.Skills);
 				foreach (string text2 in array5)
 				{
 					focus.Items.Add("Индивидуальная тренировка · " + text2);
@@ -7052,13 +6856,14 @@ namespace HockeyOffice
 				form2.Controls.Add(focus);
 				ShowDesk(form2, delegate
 				{
+					form2.Present(Projection.Seasons51(game,p));
 					focus.Enabled = p.Team == game.Club;
 					focus.SelectedIndex = p.TrainingFocus + 1;
 				});
 			}
 			else
 			{
-				ShowDesk(form2);
+				ShowDesk(form2,()=>form2.Present(Projection.Seasons51(game,p)));
 			}
 		}
 

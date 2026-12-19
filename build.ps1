@@ -62,6 +62,10 @@ function Invoke-HockeyBuild {
     if (Test-Path -LiteralPath $pack) {
         Copy-Item -LiteralPath $pack -Destination $dir -Force
     }
+    $history = Join-Path $PSScriptRoot 'artifacts/History51.gz'
+    if (Test-Path -LiteralPath $history) {
+        Copy-Item -LiteralPath $history -Destination $dir -Force
+    }
     $product = (Get-Item -LiteralPath (Join-Path $dir $target)).VersionInfo
     if ($product.FileVersion -ne $fileVersion) { throw 'VERSION must match Build41.cs' }
     Write-Host "$target $($product.ProductVersion) $Entry -> $dir"
@@ -87,7 +91,7 @@ function New-HockeyPackage {
     [void]$reader.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills342.gz")))
     $exe = @('HockeyOffice.exe')
     if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
-    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills342.gz') + $gameFiles)
+    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills342.gz','History51.gz') + $gameFiles)
     Write-HockeyArchive $dir 'Guest' ($exe + @('Start-G342-Coop.cmd','VERSION','THIRD_PARTY_NOTICES.md'))
 }
 
@@ -116,6 +120,7 @@ try {
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }
     if ($Package -and !(Test-Path 'artifacts/Skills342.gz')) { throw 'Private host data required. See docs/G342.md.' }
+    if ($Package -and (!(Test-Path 'artifacts/History51.gz') -or (Get-FileHash 'artifacts/History51.gz').Hash -ne '32D4EDCF96FA59EE5733E84C5D0405E0DDC36AB1450A373D4F04714E05247B1F')) { throw 'Missing or unexpected host history. See docs/G51.md.' }
     $sides = 'artifacts/OpeningSides32.dat'
     if ($Package -and !(Test-Path -LiteralPath $sides)) { throw 'Opening v2 requires locally prepared grants (see docs/OpeningV2/README.md)' }
     if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }

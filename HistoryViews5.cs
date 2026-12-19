@@ -137,7 +137,7 @@ namespace HockeyOffice
                 facts.AddRange(history.Select(d=>History5.Date(d.Day)+"   ·   "+d.Kind+"   ·   "+d.Route));
                 note.Text=facts.Count==0?"Переходов, наград и оценок штаба за выбранный период нет.":string.Join("\r\n",facts);
                 if(person!=null && !person.Retired && !c.Youth41.Contains(person))tools.Controls.Add(Button5("Карточка",()=>OpenPlayer(person),true));
-                if(person!=null && !c.Youth41.Contains(person))tools.Controls.Add(Button5("До старта и контрольные матчи",()=>Legacy(person)));
+                if(person!=null)tools.Controls.Add(Button5("Статистика по сезонам",()=>Legacy(person)));
                 tools.Controls.Add(Button5("Все переходы игрока",()=>Navigate(0,0,id:selectedId)));
                 status.Text=goalie?"Победа — у последнего игравшего вратаря победителя. Сухой матч — один вратарь без пропущенных шайб. Прочерк — нет данных.":
                     "ГБ и ГМ — голы в большинстве и меньшинстве. О/60 — очки за 60 минут. Прочерк — нет данных. Двойной щелчок открывает историю клуба.";

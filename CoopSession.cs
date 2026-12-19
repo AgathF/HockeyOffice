@@ -245,6 +245,11 @@ namespace HockeyOffice
                             if(q.Command!=null)
                             r.Result=Decide231(m,q.Command,r);
                             break;
+                        case "seasons51":
+                            var subject=Projection.Visible23(game,m.Club,q.Target);
+                            if(subject==null)return Fail("Выберите доступного игрока.");
+                            r.Seasons51=Projection.Seasons51(game,subject);
+                            break;
                         case "compare":
                             var selected=Projection.Visible23(game,m.Club,q.Target);
                             if(selected==null) return Fail("Выберите игрока.");

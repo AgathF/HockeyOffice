@@ -62,6 +62,7 @@ namespace HockeyOffice
                 return menu;
             }
             Add("Открыть профиль",()=>Inspect23(p));
+            Add("Статистика по сезонам",()=>Fetch(new Query{Kind="seasons51",Target=p.Id}));
             Add("Характеристики и сравнение",()=>Compare23(p));
             if(state.Leagues24!=null && p.Team!=state.Club && p.Team>=0 && (p.Rights24 || state.Leagues24.Lower.Contains(p.Team) || state.Leagues24.Lower.Contains(state.Club)))
                 Add(p.Rights24?"Приобрести права…":"Рынок лиг · покупка или пакет…",()=>LeagueDialog24(p));

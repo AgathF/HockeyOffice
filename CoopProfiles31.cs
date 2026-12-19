@@ -55,7 +55,7 @@ namespace HockeyOffice
             var p=Person23(id);
             if(p==null || !cards.Any(x=>x.Id==id))return;
             comparison31?.Close();
-            var f=new SkillWindow31(p,k=>Act("focus",id,k));
+            var f=new SkillWindow31(p,k=>Act("focus",id,k),seasons:()=>Fetch(new Query { Kind="seasons51",Target=id }));
             SportPresentation231.Compare(f,State.Club,People23(),cards,()=>Scout23(p),p.Team!=State.Club,"Назначить скаута");
             comparison31=f; f.FormClosed+=(s,e)=>comparison31=null;
             f.Show(this);
@@ -76,7 +76,7 @@ namespace HockeyOffice
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
             var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};
             SportPresentation231.BindContract(price,text);
-            var tools=Row(more,price);
+            var tools=Row(more,ClubUi.Button("Статистика по сезонам",()=>Fetch(new Query { Kind="seasons51",Target=p.Id })),price);
             if(p.Team!=State.Club)
             {
                 tools.Controls.Add(ClubUi.Button("Назначить скаута",()=>Scout23(p)));

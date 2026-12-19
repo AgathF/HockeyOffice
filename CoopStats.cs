@@ -41,6 +41,7 @@ namespace HockeyOffice
                     if(p==null){Info("Игрок завершил карьеру или больше не доступен.",true);return;}
                     if(kind==0)Inspect23(p);
                     else if(kind==1)Scout23(p);
+                    else if(kind==3)Fetch(new Query{Kind="seasons51",Target=id});
                     else if(p.Rights24 || p.LoanTo24>=0 || p.Team>=0 && p.Team!=State.Club &&
                        (State.Leagues24?.Lower.Contains(p.Team)==true || State.Leagues24?.Lower.Contains(State.Club)==true))LeagueDialog24(p);
                     else Negotiate23(p,false);
@@ -82,7 +83,8 @@ namespace HockeyOffice
                     if(!pool.Any(p=>p.Id==id)){MessageBox.Show(f,"Карточка недоступна. Статистика сезона сохранена.");return;}
                     f.Close();use(id,k);
                 }
-                tab.Controls.Add(Row(Button("Карточка",()=>action(0),true),Button("Скаутинг",()=>action(1)),Button("Переговоры",()=>action(2))));
+                tab.Controls.Add(Row(Button("Карточка",()=>action(0),true),Button("Статистика по сезонам",()=>action(3)),
+                    Button("Скаутинг",()=>action(1)),Button("Переговоры",()=>action(2))));
                 list.DoubleClick+=(a,b)=>action(0);
             }
             var ladder=Table("№|50","Клуб|220","И|70","В|70","Шайбы|105","Очки|88");
@@ -169,6 +171,7 @@ namespace HockeyOffice
                     if(p==null)return;
                     if(k==0)OpenProfile(p,this);
                     else if(k==1)OpenScoutPickerV2(p);
+                    else if(k==3)OpenPlayerHistory(p);
                     else if(p.Team<0 || p.Team==game.Club)ApproachPlayer(p);
                     else OfferDesk73(p);
                 });

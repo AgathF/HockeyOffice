@@ -255,6 +255,16 @@ namespace HockeyOffice
                     }
                     else ShowCard(r.Card);
                 }
+                else if(q.Kind=="seasons51")
+                {
+                    var player51=Person23(q.Target);
+                    if(r.Seasons51!=null && player51!=null)
+                    {
+                        var history51=new SeasonDesk51(player51.Name,player51.Position,Font);
+                        history51.Present(r.Seasons51);
+                        history51.Show(this);
+                    }
+                }
                 else if(q.Kind=="compare")
                 {
                     if(r.Comparison!=null) Compare31(q.Target,r.Comparison);

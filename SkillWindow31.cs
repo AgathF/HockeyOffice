@@ -62,7 +62,7 @@ namespace HockeyOffice
             finally {list.EndUpdate();}
         }
 
-        internal SkillWindow31(PlayerRow player,Action<int> practice,Action previous=null)
+        internal SkillWindow31(PlayerRow player,Action<int> practice,Action previous=null,Action seasons=null)
         {
             id=player.Id;
             goalie=player.Position=="Вратарь";
@@ -135,6 +135,7 @@ namespace HockeyOffice
             });
             Scout=ClubUi.Button("",()=>ScoutClick?.Invoke(),true); Scout.Visible=false;
             var buttons=Row(ClubUi.Label("Роль"),Role,choose,clear,table,Scout);
+            if(seasons!=null)buttons.Controls.Add(ClubUi.Button("Статистика по сезонам",seasons));
             Controls.Add(pages);Controls.Add(selection);Controls.Add(buttons);Controls.Add(foot);
             Controls.Add(identity);Controls.Add(header);
             Resize+=(a,b)=>selection.MaximumSize=new Size(Math.Max(100,ClientSize.Width-20),0);
@@ -322,7 +323,7 @@ namespace HockeyOffice
         }
         SkillWindow31 DetailWindow342(Player p,out Action refresh)
         {
-            var f=new SkillWindow31(Summary31(p),k=>Training231(p,NewOrder231("focus",p,k)),()=>OpenLegacyAttributes(p));
+            var f=new SkillWindow31(Summary31(p),k=>Training231(p,NewOrder231("focus",p,k)),()=>OpenLegacyAttributes(p),()=>OpenPlayerHistory(p));
             BindPlayerActions42(f.Ranking);
             f.Tag=p.Id;
             f.InstallTactics42((phase,key)=>Training231(p,NewOrder231("tactic",p,phase,arg:key)));

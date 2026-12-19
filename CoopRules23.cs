@@ -135,7 +135,7 @@ namespace HockeyOffice
             {
                 case "join": return o==null && q.Target==null && Token(q.Name) && Registry7.Slot(q.Club)>=0;
                 case "sync": case "season": return o==null && q.Target==null;
-                case "game": case "compare": return o==null && Token(q.Target);
+                case "game": case "compare": case "seasons51": return o==null && Token(q.Target);
                 case "card": return Token(q.Target) && (o==null || o.Target==q.Target);
                 case "quote": case "act": return q.Target==null && o!=null;
                 default: return false;

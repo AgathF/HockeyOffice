@@ -267,7 +267,7 @@ namespace HockeyOffice
             }
             var body=Descend(f).OfType<TextBox>().Single();
             AssertIce(body.Height>body.Font.Height*3 && body.Text.Contains("Финансовые условия"),"body and contract");
-            AssertIce(FindAction(f,"История").Visible && FindAction(f,"Характеристики").Visible,"footer");
+            AssertIce(FindAction(f,"Карьера, награды и переходы").Visible && FindAction(f,"Статистика по сезонам").Visible && FindAction(f,"Характеристики").Visible,"footer");
             foreach (var b in Descend(f).OfType<Button>().Where(x=>x.Visible))
             {
                 var fit=TextRenderer.MeasureText(b.Text,b.Font,new Size(b.ClientSize.Width-8,1000),TextFormatFlags.WordBreak);
@@ -308,7 +308,7 @@ namespace HockeyOffice
             AssertIce(body.SelectionStart==body.Text.LastIndexOf("Финансовые условия",StringComparison.Ordinal),"price jump");
             FindAction(own,"К профилю").PerformClick();
             AssertIce(body.SelectionStart==0,"return from price");
-            foreach(string caption in new[]{"История и статистика","Характеристики","Продлить контракт"})
+            foreach(string caption in new[]{"Статистика по сезонам","Карьера, награды и переходы","Характеристики","Продлить контракт"})
             {
                 int count=Desks.Count;
                 FindAction(own,caption).PerformClick();

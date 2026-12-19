@@ -173,7 +173,8 @@ namespace HockeyOffice
             }
             if(game.World73 && !own && team>=0 && game.Block73(p,team)==null)
                 Add(items,game.Rights73(p)?"Приобрести права…":"Покупка или обмен…",OfferDesk73);
-            Add(items,"История и статистика",x=>HistoryWindow5(2,id:x.Id));
+            Add(items,"Статистика по сезонам",OpenPlayerHistory);
+            Add(items,"Карьера, награды и переходы",x=>HistoryWindow5(2,id:x.Id));
             var available=Projection.Actions231(game,p);
             if(own && !p.Retired || !own && main && !p.Retired && !p.Relief)
                 items.Add(new ToolStripSeparator());
