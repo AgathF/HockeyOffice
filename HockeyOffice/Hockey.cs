@@ -54,6 +54,7 @@ namespace HockeyOffice
 
 		public static int DefaultOpponent(int team)
 		{
+            if(Nhl82.Is(team))return Nhl82.First+(team-Nhl82.First+1)%32;
 			if (team != 0)
 			{
 				return 0;

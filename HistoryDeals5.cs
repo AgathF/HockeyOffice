@@ -69,7 +69,7 @@ namespace HockeyOffice
 
     internal static partial class History5
     {
-        internal const string K="КХЛ", V="ВХЛ", M="МХЛ", Missing="—";
+        internal const string K="КХЛ", V="ВХЛ", M="МХЛ", N="НХЛ", Missing="—";
         internal static bool Contains(string text,string part) { return text!=null && text.Replace('ё','е').IndexOf(part.Trim().Replace('ё','е'),StringComparison.CurrentCultureIgnoreCase)>=0; }
         internal static string Club(int t) { return (uint)t<Hockey.Clubs.Length?Hockey.Clubs[t]:Missing; }
         internal static readonly Dictionary<int,string> Junior=Career.JuniorClubs41().ToDictionary(r=>int.Parse(r[0]),r=>r[1]);
@@ -122,7 +122,7 @@ namespace HockeyOffice
         }
         internal static Dictionary<string,Player> People(Career c)
         {
-            return c.Players.Concat(c.VhlPlayers41()).Concat(c.Youth41).GroupBy(p=>p.Id).ToDictionary(g=>g.Key,g=>g.First());
+            return c.Players.Concat(c.VhlPlayers41()).Concat(c.Youth41).Concat(c.Reserve82).GroupBy(p=>p.Id).ToDictionary(g=>g.Key,g=>g.First());
         }
     }
 
@@ -139,7 +139,7 @@ namespace HockeyOffice
         PublicDeal5 StartPublic5(Player p,Player other,string kind)
         {
             bool farm=p.InSystem;
-            return new PublicDeal5 {Year=SeasonYear,Name=p.Name,ReturnName=other?.Name,
+            return new PublicDeal5 {Year=SeasonYear,Name=p.Name,ReturnName=other?.Name,Currency=Nhl82.Is(p.Team)?"USD":"RUB",
                 FromClub=farm?p.AffiliateId:p.Team,FromLeague=farm?History5.V:p.Team>=0?LeagueName7(p.Team):null,
                 From=farm?History5.Farm(p.AffiliateId,p.Team):p.Team>=0?History5.Club(p.Team):kind=="новичок"?"Школа":"Свободный агент"};
         }
@@ -147,6 +147,7 @@ namespace HockeyOffice
         {
             var h=d.Public5;
             h.Manager=Actor5(d.Buyer,d.Seller,d.Actor);
+            if(Nhl82.Is(d.Buyer) || Nhl82.Is(d.Seller))h.Currency="USD";
             h.ToClub=d.Buyer<0?-1:p.InSystem?p.AffiliateId:d.Buyer;
             h.ToLeague=d.Buyer<0?null:p.InSystem?History5.V:LeagueName7(d.Buyer);
             h.To=d.Buyer>=0?(p.InSystem?History5.Farm(p.AffiliateId,p.Team):History5.Club(d.Buyer)):
@@ -185,7 +186,7 @@ namespace HockeyOffice
             }
             Transactions41.Add(new Decision41 {Id=receipt,Day=Day,Kind="расторжение",Player=p.Id,Seller=former,Buyer=-1,Actor=role,
                 Public5=new PublicDeal5{Year=SeasonYear,FromClub=former,From=History5.Club(former),To="Свободный агент",Name=p.Name,
-                    FromLeague=History5.K,Manager=Actor5(-1,former,role)}});
+                    FromLeague=LeagueName7(former),Currency=Nhl82.Is(former)?"USD":"RUB",Manager=Actor5(-1,former,role)}});
             return true;
         }
 
@@ -195,7 +196,8 @@ namespace HockeyOffice
             string key="R-"+Day+"-"+kind+"-"+p.Id+"-"+seller+"-"+buyer;
             for(int i=Transactions41.Count-1;i>=0 && Transactions41[i].Day==Day;i--)if(Transactions41[i].Id==key)return;
             Transactions41.Add(new Decision41 {Id=key,Day=Day,Kind=kind,Seller=seller,Buyer=buyer,Player=p.Id,Actor=role,
-                Public5=new PublicDeal5 {Year=SeasonYear,From=from,To=to,Name=p.Name,FromLeague=l1,ToLeague=l2,FromClub=l1==History5.M?p.JuniorClub41:l1==History5.V?p.AffiliateId:seller,
+                Public5=new PublicDeal5 {Year=SeasonYear,From=from,To=to,Name=p.Name,FromLeague=Nhl82.Is(seller)?History5.N:l1,ToLeague=Nhl82.Is(buyer)?History5.N:l2,
+                    Currency=Nhl82.Is(seller)||Nhl82.Is(buyer)?"USD":"RUB",FromClub=l1==History5.M?p.JuniorClub41:l1==History5.V?p.AffiliateId:seller,
                     ToClub=l2==History5.V?p.AffiliateId:buyer,Manager=Actor5(buyer,seller,role)}});
         }
     }

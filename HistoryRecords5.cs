@@ -88,27 +88,28 @@ namespace HockeyOffice
                 else {add("Очки",r.Points);add("Голы",r.Goals);add("Передачи",r.Assists);add("Матчи",r.Games);}
             }
         }
-        internal static IEnumerable<Record5> Book(Career c,int year)
+        internal static IEnumerable<Record5> Book(Career c,int year,string league=History5.K)
         {
             var b=new Records5(year);
             var all=new List<Line5>();
             foreach(int y in c.Years5().Where(y=>year==0 || y==year).OrderBy(y=>y))
             {
                 var stats=c.Stats5(y);
-                foreach(var r in stats.Best)b.Note(r.Category,r.Title,r.Stage,r.Value,r.Name,r.Result,r.Info,r.Team,r.Player,y);
-                var rows=stats.Totals.Where(x=>x.League==History5.K);
+                var best=league==History5.K?stats.Best:league==History5.N?stats.NorthBest82:null;
+                if(best!=null)foreach(var r in best)b.Note(r.Category,r.Title,r.Stage,r.Value,r.Name,r.Result,r.Info,r.Team,r.Player,y);
+                var rows=stats.Totals.Where(x=>x.League==league);
                 b.AddLines(rows,"Сезон",y);
                 all.AddRange(rows);
             }
             if(year==0)b.AddLines(all.GroupBy(x=>new{x.Id,x.Stage}).Select(g=>Line5.Combine(g)),"Карьера",0);
-            foreach(var d in History5.Moves(c,year).Where(x=>x.Fee!=0 && x.Currency=="RUB"))
+            foreach(var d in History5.Moves(c,year).Where(x=>x.HasLeague(league) && x.Fee!=0))
                 b.Note("Рынок","Компенсация",0,Math.Abs((long)d.Fee),d.Side(false),d.Amount,d.Route+" · "+History5.Date(d.Day),d.Buyer,d.Assets[0].Player,d.Year);
-            var awards=c.Seasons5.Where(x=>x.League==History5.K && (year==0 || year==x.Year)).SelectMany(x=>x.Prizes).ToArray();
+            var awards=c.Seasons5.Where(x=>x.League==league && (year==0 || year==x.Year)).SelectMany(x=>x.Prizes).ToArray();
             foreach(var group in awards.Where(x=>x.Code=="cup-player" || x.Code=="cup-coach").GroupBy(x=>new{x.Code,x.Id}))
             {
                 var p=group.First();
                 b.Note("Титулы",p.Code=="cup-player"?"Кубки игрока":"Кубки тренера",2,group.Count(),p.Name,group.Count().ToString(),
-                    "Кубок Гагарина",p.Team,p.Code=="cup-player"?p.Id:null);
+                    league==History5.N?"Кубок Стэнли":"Кубок Гагарина",p.Team,p.Code=="cup-player"?p.Id:null);
             }
             return b.Leaders.OrderBy(x=>x.Stage).ThenBy(x=>x.Category).ThenBy(x=>x.Title);
         }

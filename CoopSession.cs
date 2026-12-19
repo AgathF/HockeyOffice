@@ -87,9 +87,11 @@ namespace HockeyOffice
             {
                 if (File.Exists(s.file)) throw new IOException("Такая партия уже существует.");
                 if (!Directory24.Has(people[0].Club)) throw new ArgumentException("Выберите клуб.");
+                if(people.Any(x=>Nhl82.Is(x.Club)) && !NhlData82.Available)
+                    throw new ArgumentException("Для старта в НХЛ хосту нужен локальный набор допуска НХЛ.");
                 s.game=Career.NewOffice31(people[0].Club,seed,solo73:true,forming23:true);
                 s.game.Room=new RoomData { Id=Wire.NewId(), Format=1, Capacity=capacity, Lan=lan,
-                    ClubOrder=Directory24.Stamp };
+                    ClubOrder=Directory24.Fingerprint82(s.game) };
                 for(int i=0; i<people.Length; i++)
                 {
                     if (people.Take(i).Any(x=>x.Pin==people[i].Pin)) throw new ArgumentException("Выберите разные личные коды.");
@@ -123,7 +125,7 @@ namespace HockeyOffice
             if (d==null || !ValidRoom(d) || d.Capacity<2 || d.Capacity>4 ||
                 d.Members.Count<1 || d.Members.Count>d.Capacity || (!d.Lan && d.Members.Count!=d.Capacity) ||
                 d.Members[0].Slot!=0 || game.Club!=d.Members[0].Club ||
-                d.ClubOrder!=(game.World73?Directory24.Stamp:Directory24.Legacy) ||
+                d.ClubOrder!=Directory24.Fingerprint82(game) ||
                 d.Members.Any(m=>m.Slot<0 || m.Slot>=d.Capacity || !game.Offices7.Contains(m.Club) ||
                     (game.World73 && Registry7.Slot(m.ClubKey24)!=m.Club) ||
                     (m.Slot>0 && m.Private==null) || string.IsNullOrEmpty(m.Credential)) ||
@@ -298,6 +300,11 @@ namespace HockeyOffice
                 return Answer.No("Дождитесь выбора клубов всеми участниками.");
             if (o.Kind=="skip" && Data.Members.Count!=Capacity)
                 return Answer.No("Для первого дня заполните все места.");
+            if(o.Kind=="ready" || o.Kind=="skip")
+            {
+                string block=RegistrationBlock82(m,o.Kind=="skip" || Data.Members.All(x=>x==m || x.Ready));
+                if(block!=null)return Answer.No(block);
+            }
             Answer result=null;
             switch(o.Kind)
             {
@@ -313,10 +320,11 @@ namespace HockeyOffice
                     result=Answer.Yes("Снова можно принимать решения."); break;
                 case "skip":
                     string waiting=string.Join(", ",Data.Members.Where(x=>!x.Ready).Select(x=>x.Name));
-                    Publish("Хост "+m.Name+" принудительно переводит дату на "+game.DateOf(game.Day+o.Option)+
+                    Publish("Хост "+m.Name+" запустил пропуск до "+game.DateOf(game.Day+o.Option)+
                             ". Без готовности — "+waiting+".");
                     Advance(o.Option);
-                    result=Answer.Yes("Пропущено дней — "+o.Option+"."); break;
+                    result=Answer.Yes("Пропущено дней — "+(game.Day-o.Day)+"."+
+                        (game.Day-o.Day<o.Option?" Проверьте регистрацию НХЛ.":"")); break;
                 default:
                     long before=Data.Version;
                     int moved=Data.Transfers.Count;
@@ -338,6 +346,11 @@ namespace HockeyOffice
             foreach(var m in Data.Members) m.Ready=false;
             for(int i=0;i<count;i++)
             {
+                if(i>0 && RegistrationBlock82(Data.Members[0],true)!=null)
+                {
+                    Publish("Пропуск остановлен. Нужна проверка заявки НХЛ.");
+                    break;
+                }
                 int start=game.Day;
                 int transfers=Data.Transfers.Count;
                 var mail=Data.Members.ToDictionary(m=>m.Club,m=>Mailbox(m).Count);

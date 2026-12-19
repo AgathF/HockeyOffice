@@ -60,6 +60,7 @@ namespace HockeyOffice
             var page=open.Contains(section)?Public232(c,section,year,search,start):
                 new ClubBoard23(c,actor,section,year).Slice(search,start);
             page.Team=actor.Team;
+            if(!open.Contains(section))NhlMoney82.Format(page);
             page.Next=(actor.Member?.Receipts.Count??0)+1;
             page.Revision=c.Room?.Version??0;
             return page;

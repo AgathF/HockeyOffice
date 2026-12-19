@@ -107,6 +107,7 @@ namespace HockeyOffice
             Add("leagueTrade",o=>Only(o,"c") && o.Confirm || LeagueShape24(o),d=>d.LeagueTrade(),Impact231.Private,
                 route:"quote",preview:(d,r)=>d.LeagueTrade(r));
             Register24();
+            RegisterNhl82();
             RegisterClub23();
         }
 
@@ -116,7 +117,7 @@ namespace HockeyOffice
         internal static bool Allowed(Order o,bool shared,string route)
         {
             var rule=Find(o);
-            if(rule==null || (shared ? o.Kind=="leagueTrade" && o.Target==null :
+            if(rule==null || !LeagueRoute82(o) || (shared ? o.Kind=="leagueTrade" && o.Target==null :
                 rule.Audience==Audience231.Participants || rule.Audience==Audience231.Turn))return false;
             if(o.Bonus!=0 || o.Arg!=null && !Token(o.Arg) || o.Ref23!=null && !Token(o.Ref23) ||
                 !Vector(o.Take) || !Vector(o.Give) || !rule.Shape(o))return false;

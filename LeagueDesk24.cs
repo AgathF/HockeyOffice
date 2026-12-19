@@ -28,6 +28,7 @@ namespace HockeyOffice
         {
             if(!c.World73)return null;
             int t=c.Club;
+            if(Nhl82.Is(t))return NhlBoard82(c,t);
             bool lower=c.Lower7(t);
             var link=lower?c.LinkFor73(t):null;
             var offers=c.Pacts24.Where(x=>x.To==t && !x.Friendly && x.Until>=c.Day).ToArray();
@@ -80,6 +81,16 @@ namespace HockeyOffice
             }
             var info=TextArea();info.Text=b.Review+"\r\n\r\n"+b.Partnership;info.WordWrap=true;
             page.Controls.Add(info);
+            if(Nhl82.Is(v.Club))
+            {
+                page.Text="НХЛ";
+                var options=Row(Button("Заявка и ведомость",()=>OpenNhl82(false),true),
+                    Button("Обмены НХЛ",()=>OpenNhl82(true)),Button("Обзор лиг",ShowSeason));
+                if(host)options.Controls.Add(Button(b.Dynamic?"Отключить динамику КХЛ / ВХЛ":"Включить динамику КХЛ / ВХЛ",
+                    ()=>Send(Order.Make(v,"dynamic24").With(b.Dynamic?0:1,true),"Изменить пересмотр состава российских лиг для всей партии?")));
+                page.Controls.Add(options);
+                return;
+            }
             if(low)
             {
                 var partner=Choice(b.Partners.Select(Team),205);
@@ -124,6 +135,7 @@ namespace HockeyOffice
 
         void LeagueDialog24(PlayerRow player)
         {
+            if(Market82(player))return;
             if(player==null || State.Leagues24==null || player.Team<0)return;
             if(player.LoanTo24>=0){Info("Командирован. Права и договор у «"+Team(player.Team)+"». Для сделки нужен отзыв.",true);return;}
             if(player.Team==State.Club){Info("Свои права и резерв доступны в разделе развития.");return;}

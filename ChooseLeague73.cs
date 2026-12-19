@@ -47,7 +47,7 @@ namespace HockeyOffice
         }
     }
 
-    internal sealed class ChooseLeague73:Form
+    internal sealed partial class ChooseLeague73:Form
     {
         internal int Team=-1;
         internal bool Dynamic=>dynamicLeague.Checked;
@@ -65,12 +65,15 @@ namespace HockeyOffice
             var title=Look73.Title("Выберите лигу и клуб     /     1 августа 2026",17,true);
             var leagues=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};
             count.Width=480;count.Dock=DockStyle.None;count.Height=38;
-            leagues.Controls.AddRange(new Control[]{top,lower,count});
+            leagues.Controls.AddRange(new Control[]{top,lower,north,count});
+            north.Click+=(o,x)=>Populate(Nhl82.First);
+            north.Enabled=NhlData82.Available;
             var bottom=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft};
             var start=Look73.Button("Начать карьеру   →",true);var back=Look73.Button("Отмена");
-            bottom.Controls.AddRange(new Control[]{start,back,dynamicLeague});
+            bottom.Controls.AddRange(new Control[]{start,back,preview82,dynamicLeague});
+            preview82.Click+=(o,e)=>InspectCamp82();
             detail.BackColor=Look73.Pale;detail.Padding=new Padding(14,3,8,3);
-            var note=Look73.Title("¹ Поддержка за сезон в млн ₽. Состав и финансы — стартовые оценки. ВХЛ использует модельные арены и связи.",9);
+            note=Look73.Title("",9);
             panel.Controls.Add(title,0,0);panel.Controls.Add(leagues,0,1);panel.Controls.Add(table,0,2);
             panel.Controls.Add(detail,0,3);panel.Controls.Add(note,0,4);panel.Controls.Add(bottom,0,5);Controls.Add(panel);
             dynamicLeague.Checked=dynamic;dynamicLeague.CheckedChanged+=(o,x)=>Describe();start.Click+=(o,x)=>{if(Team>=0)DialogResult=DialogResult.OK;};
@@ -88,7 +91,7 @@ namespace HockeyOffice
         void Describe()
         {
             if(!(table.CurrentRow?.Tag is int t))return;
-            Team=t;var a=Arena.All[t];var p=ClubProfile.All[t];
+            Team=t;if(Nhl82.Is(t)){Describe82(t);return;}var a=Arena.All[t];var p=ClubProfile.All[t];
             detail.Text=Hockey.Clubs[t]+"    ·    "+a.Name+"    /    "+a.Seats.ToString("N0")+" мест    /    "+Link(t)+
                 "\r\nЦель правления — место не ниже "+p.Target+". "+(t>=Registry7.First && Link(t)!="без головного клуба"?
                 "Продавать можно только своих игроков. Для заявки в КХЛ потребуется самостоятельность.":
@@ -96,6 +99,21 @@ namespace HockeyOffice
         }
         void Populate(int focus)
         {
+            bool nh=Nhl82.Is(focus) && NhlData82.Available;
+            if(Nhl82.Is(focus) && !nh)focus=0;
+            north.BackColor=nh?Look73.Blue:Look73.Pale;north.ForeColor=nh?Color.White:Look73.Ink;
+            preview82.Visible=nh;
+            note.Text=nh?"¹ Прогноз нагрузки в млн USD при потолке 104 млн. Состав можно менять до подачи заявки. Динамика лиг относится к КХЛ и ВХЛ.":
+                NhlData82.Available?"¹ Поддержка за сезон в млн ₽. Состав и финансы — стартовые оценки. ВХЛ использует модельные арены и связи.":
+                "¹ Поддержка за сезон в млн ₽. Для старта НХЛ нужен локальный пакет Nhl82.dat в папке игры.";
+            table.Columns[0].MinimumWidth=nh?252:162;table.Columns[0].Width=nh?252:162;
+            table.Columns[1].MinimumWidth=nh?149:178;table.Columns[1].Width=nh?149:178;
+            table.Columns[3].HeaderText=nh?"Сила":"Состав";
+            table.Columns[4].HeaderText=nh?"Заявка¹":"Бюджет¹";
+            table.Columns[5].HeaderText=nh?"Дивизион":"Статус";
+            table.Columns[6].HeaderText=nh?"Цель":"Сложность";
+            table.Columns[6].MinimumWidth=nh?90:134;
+            if(nh){Populate82(focus);return;}
             bool v=focus>=Registry7.First;
             top.BackColor=v?Look73.Pale:Look73.Blue;top.ForeColor=v?Look73.Ink:Color.White;
             lower.BackColor=!v?Look73.Pale:Look73.Blue;lower.ForeColor=!v?Look73.Ink:Color.White;

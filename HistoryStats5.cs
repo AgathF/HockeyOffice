@@ -130,8 +130,10 @@ namespace HockeyOffice
         internal readonly int Size,Year,Day,Juniors,Minors;
         internal readonly List<Line5> Rows=new List<Line5>();
         internal readonly List<Record5> Best=new List<Record5>();
+        internal readonly List<Record5> NorthBest82=new List<Record5>();
         internal readonly List<Line5> Totals;
         internal readonly List<Coach5> Coaches;
+        internal readonly List<Coach5> NorthCoaches82;
         internal readonly Dictionary<int,string> Clubs;
         internal readonly TableRow[] Table;
         internal readonly List<CupSeries> Series;
@@ -147,13 +149,18 @@ namespace HockeyOffice
             var players=new Dictionary<string,Line5>();
             var coaches=new Dictionary<string,Coach5>();
             var records=new Records5(year);
+            var northRecords=new Records5(year);
+            var northClubs=Nhl82.Teams.ToDictionary(t=>t,History5.Club);
             foreach(var m in c.SeasonMatches(year).Where(g=>g.Stage>0 && g.Period==3))
             {
                 int stage=Math.Min(2,m.Stage);
                 if(m.Forfeit)continue;
                 // SummaryRoster maps the compact G1 table, never opens a replay.
                 var roster=m.SummaryOnly?m.SummaryRoster():m.Squad;
-                records.Game(m,Clubs);
+                bool nhl=Nhl82.Is(m.Home);
+                var competition=nhl?northRecords:records;
+                var names=nhl?northClubs:Clubs;
+                competition.Game(m,names);
                 for(int s=0;s<2;s++)
                 {
                     bool won=m.Score[s]>m.Score[1-s];
@@ -178,13 +185,13 @@ namespace HockeyOffice
                         {
                             Player person;
                             people.TryGetValue(p.Id,out person);
-                            players[key]=row=new Line5 {Year=year,Stage=stage,Team=t,TeamName=Clubs[t],League=History5.K,
+                            players[key]=row=new Line5 {Year=year,Stage=stage,Team=t,TeamName=names[t],League=nhl?History5.N:History5.K,
                                 Id=p.Id,Name=p.Name??person?.Name??p.Id,Role=p.Goalie?"Вратарь":p.Defender?"Защитник":"Нападающий",
                                 Age=person?.BirthYear>0?year-person.BirthYear:0};
                         }
                         row.Add(p,won,keepers.FirstOrDefault()==p,keepers.LastOrDefault()==p,keepers.Length==1,
                             m.Score[1-s]==0 || m.Shootout && m.Score[1-s]==1 && !won);
-                        records.Player(m,p,row);
+                        competition.Player(m,p,row);
                     }
                 }
             }
@@ -194,8 +201,10 @@ namespace HockeyOffice
                 if(players.TryGetValue(b.Team+"/"+b.Stage+"/"+b.Id,out r)){r.Tracked=b.Games;r.Plus=b.Value;}
             }
             Rows.AddRange(players.Values);
-            Coaches=coaches.Values.ToList();
+            Coaches=coaches.Values.Where(v=>!Nhl82.Is(v.Team)).ToList();
+            NorthCoaches82=coaches.Values.Where(v=>Nhl82.Is(v.Team)).ToList();
             Best.AddRange(records.Leaders);
+            NorthBest82.AddRange(northRecords.Leaders);
             foreach(var v in c.VhlStats.Where(v=>v.Year==year))
                 Rows.Add(Minor(History5.V,v.Id,v.Name,v.Position,v.Team,v.Stage,v.Games,v.Minutes,v.Goals,v.Assists,v.Shots,v.Against,v.Decisions5,people));
             foreach(var j in c.JuniorStats41.Where(j=>j.Year==year))

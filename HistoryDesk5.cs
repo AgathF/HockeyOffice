@@ -96,7 +96,7 @@ namespace HockeyOffice
                 if(firstTeam>=0 && !initialized)clubs.SelectedItem=History5.Club(firstTeam);
                 Fill(actors,new[]{"Все менеджеры"}.Concat(moves.Select(x=>x.Actor).Distinct().OrderBy(x=>x)),true);
                 Fill(kinds,new[]{"Все операции","Покупка","Продажа","Между лигами","обмен","пакетный обмен","расторжение","продление","свободный агент","фарм","вызов","отказы","список отказов"}.Concat(moves.Select(x=>x.Kind).OrderBy(x=>x)).Distinct(),true);
-                Fill(leagues,new[]{"Все лиги",History5.K,History5.V,History5.M}.Concat(moves.SelectMany(x=>new[]{x.FromLeague,x.ToLeague})
+                Fill(leagues,new[]{"Все лиги",History5.K,History5.V,History5.M}.Concat(c.HasNhl82?new[]{History5.N}:Array.Empty<string>()).Concat(moves.SelectMany(x=>new[]{x.FromLeague,x.ToLeague})
                     .Where(x=>x!=null)).Distinct(),true);
                 initialized=true;
             }

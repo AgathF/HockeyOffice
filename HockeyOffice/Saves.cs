@@ -30,6 +30,7 @@ namespace HockeyOffice
 
 		public static void Write(Career c, string path)
 		{
+			c.ValidateNhl82();
 			path = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 			string text = Path.Combine(Path.GetDirectoryName(path), Guid.NewGuid().ToString("N") + ".tmp");
@@ -97,7 +98,7 @@ namespace HockeyOffice
 				career.PrepareAccounts();
 				if (career.Players.Any((Player p) => p.StartingMarketRating == 0))
 				{
-					career.PrepareMarketOrigins(Career.New(career.Club));
+					career.PrepareMarketOrigins(career.HasNhl82 ? career : Career.New(career.Club));
 				}
 				career.ImportLegacyJournal();
 				career.RestoreClubEntryDays();
@@ -135,6 +136,7 @@ namespace HockeyOffice
                     career.PreviousSlot31=Path.GetFullPath(path);
                 }
                 career.ValidateProfiles31();
+                career.ValidateNhl82();
                 return career;
 			}
 		}

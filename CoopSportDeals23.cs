@@ -9,6 +9,7 @@ namespace HockeyOffice
     internal sealed partial class CoopDesk
     {
         void Negotiate23(PlayerRow p,bool discussion)=>Inspect23(p,card=>{
+            if(Market82(p))return;
             bool own=p.Team==State.Club;
             var kind=discussion?"role":own?"renew":"offer";
             var prior=State.Offers.FirstOrDefault(b=>b.Player==p.Id && b.Buyer==State.Club && b.Take==null);
@@ -28,7 +29,7 @@ namespace HockeyOffice
             var panel=new Panel();panel.Controls.Add(note);
             if(!discussion)
             {
-                var money=Row(ClubUi.Label("Оклад, млн ₽/год"),salary,ClubUi.Label("Сезонов"),term);
+                var money=Row(ClubUi.Label(Nhl82.Is(State.Club)?"Оклад, ×100 тыс. USD/год":"Оклад, млн ₽/год"),salary,ClubUi.Label("Сезонов"),term);
                 if(!own && p.Team>=0)money.Controls.AddRange(new Control[]{ClubUi.Label("Клубу, млн ₽"),price});
                 panel.Controls.Add(money);
             }
@@ -112,6 +113,12 @@ namespace HockeyOffice
 
         void PackageDialog23(int partner,string wanted,BidInfo reply=null)
         {
+            if(Nhl82.Is(partner) || Nhl82.Is(State.Club))
+            {
+                if(Nhl82.Is(partner) && Nhl82.Is(State.Club))OpenNhl82(true);
+                else Info("Международные обмены пока недоступны.");
+                return;
+            }
             if(State.Leagues24!=null && (State.Leagues24.Lower.Contains(partner) || State.Leagues24.Lower.Contains(State.Club))){LeagueDialog24(Person23(wanted));return;}
             var box=new TableLayoutPanel{ColumnCount=2,RowCount=3,Padding=new Padding(5)};
             box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));

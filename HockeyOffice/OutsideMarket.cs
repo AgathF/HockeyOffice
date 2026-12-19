@@ -4,7 +4,7 @@ namespace HockeyOffice
 {
 	internal static class OutsideMarket
 	{
-		internal static readonly string[][] Rows = LeagueData.ReadRows("OutsideCoaches.csv");
+		internal static readonly string[][] Rows = NhlData82.Outside(LeagueData.ReadRows("OutsideCoaches.csv"));
 
 		internal static string[] CardRow(string[] r)
 		{

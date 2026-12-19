@@ -21,6 +21,7 @@ namespace HockeyOffice
         readonly TextBox find23=Field(190,65), scoutText23=TextArea();
         readonly NumericUpDown min23=Number(0,99,0), maxAge23=Number(16,99,99);
         readonly Label agreement23=ClubUi.Label("");
+        readonly Label reserveNote82=ClubUi.Label("");
         readonly ComboBox scoutChoice23=Choice(new[]{"Выберите скаута"},330);
 
         void SportPages23()
@@ -30,12 +31,14 @@ namespace HockeyOffice
             lines.Controls.Add(agreement23.DockTop());
             lines.Controls.Add(Row(Button("Задача игрока",()=>ForSelected23(lines23,TacticDialog23),true),
                 Button("Предложить тройку",()=>Line23(false)),Button("Предложить пару",()=>Line23(true)),
-                Button("Спецбригады",Units23),Button("Вернуть тренеру",Reset23),Button("Контрольный матч",Friendly23)));
+                Button("Спецбригады",Units23),Button("Вернуть тренеру",Reset23),Button("Контрольный матч",()=>{
+                    if(Nhl82.Is(State.Club))Info("Предсезонные матчи назначены. Расписание открывается в разделе «НХЛ».");
+                    else Friendly23();
+                })));
             lines23.DoubleClick+=(s,e)=>ForSelected23(lines23,TacticDialog23);
             var reserve=Page("Резерв");
             reserve.Controls.Add(reserve23);
-            reserve.Controls.Add(Row(pool23,Button("Действия ▾",()=>OpenMenu23(reserve23),true),
-                ClubUi.Label("Отправка в фарм доступна по ПКМ на игроке основы.")));
+            reserve.Controls.Add(Row(pool23,Button("Действия ▾",()=>OpenMenu23(reserve23),true),reserveNote82));
             reserve23.DoubleClick+=(s,e)=>OpenMenu23(reserve23);
             pool23.SelectedIndexChanged+=(s,e)=>DrawReserve23();
             var hub=Page("Скаутинг");
@@ -96,12 +99,17 @@ namespace HockeyOffice
         void DrawReserve23()
         {
             if(State==null)return;
+            bool nhl=Nhl82.Is(State.Club);
+            pool23.Visible=!nhl;
+            reserveNote82.Text=nhl?"Вызов из резерва доступен в разделе «НХЛ» → «Заявка и ведомость».":
+                "Отправка в фарм доступна по ПКМ на игроке основы.";
             int k=pool23.SelectedIndex;
             Fill(reserve23,State.Sport.Reserve.Where(r=>k<=0 || (k==1?!r.Youth && !r.Prospect && r.Until==0:
                 k==2?r.Youth:k==3?r.Until>0:r.Prospect)).Select(r=>{
                 var p=r.Person;
                 return Item(p,r.Group,p.Name,p.Position,p.Age,p.Rating,r.Prospect?"Школа":Team(p.Team),
-                    r.Claimed?"Заявка подана":r.Rights?"Права клуба":p.Wage>0?p.Wage+" млн ₽":"—");
+                    r.Claimed?"Заявка подана":r.Rights?"Права клуба":
+                    nhl?"Ведомость НХЛ":p.Wage>0?p.Wage+" млн ₽":"—");
             }),x=>((PlayerRow)x).Id);
         }
 
@@ -120,7 +128,7 @@ namespace HockeyOffice
                 var r=items?.FirstOrDefault(x=>k==1?x.Due>State.League.Day:k!=2 || x.Due<=State.League.Day);
                 if(k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2) && r==null ||
                     k==3 && (p.Team==State.Club || !State.League.Players.Contains(p)) || k==4 && p.Team>=0)continue;
-                rows.Add(Item(p,p.Name,Team(p.Team),p.Position,p.Age,p.Rating,r?.Author??"—",r==null?"Не изучен":
+                rows.Add(Item(p,p.Name,Team(p.Team),p.Position,p.Age,Rating82(p),r?.Author??"—",r==null?"Не изучен":
                     r.Due>State.League.Day?"К "+Date(r.Due):Date(r.Due),r==null?"—":r.Width.ToString()));
             }
             Fill(scouts23,rows.OrderByDescending(x=>((PlayerRow)x.Tag).Rating),x=>((PlayerRow)x).Id);

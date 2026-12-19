@@ -17,6 +17,7 @@ namespace HockeyOffice
         }
         Result5 TeamRow(SortableTable grid,int y,int t,bool manager)
         {
+            if(Nhl82.Is(t))return NorthRow82(grid,y,t);
             var s=c.Closed5(y);
             var team=s?.Clubs.FirstOrDefault(x=>x.Team==t);
             var stats=c.Stats5(y);
@@ -100,13 +101,13 @@ namespace HockeyOffice
                     {
                         if(minor!=null){FeederRow(grid,y,minor);continue;}
                         if(!c.Offices7.Contains(club))continue;
-                        var owner=c.Closed5(y)?.Clubs.FirstOrDefault(x=>x.Owner==c.Badges.Key);
+                        var owner=c.Closed5(y,Nhl82.Is(club)?History5.N:History5.K)?.Clubs.FirstOrDefault(x=>x.Owner==c.Badges.Key);
                         if(manager && owner==null && y!=c.SeasonYear && c.FieldFor7(y)==null)continue;
                         int past=c.FieldFor7(y)?.Manager??-1;
                     TeamRow(grid,y,manager?owner?.Team??(past>=0?past:club):club,manager);
                     }
                 });
-                status.Text="В и П включают овертайм и буллиты. Зачёт под потолком в млн ₽. Сделки включают все зарегистрированные операции клуба. Двойной щелчок — итоги.";
+                status.Text="В и П включают овертайм и буллиты. Зачёт КХЛ в млн ₽. Ведомость НХЛ доступна в финансовом разделе.";
             });
             grid.SelectedIndexChanged+=(a,b)=>{var r=Selected<Result5>(grid);if(r!=null)note.Text=r.Text+achievements;};
             grid.ItemActivate+=(a,b)=>{var r=Selected<Result5>(grid);if(r?.Minor!=null)ClubMoves(r);else if(r!=null)Navigate(1,r.Year);};
@@ -117,16 +118,18 @@ namespace HockeyOffice
         }
         void RecordPage()
         {
-            var span=Pick(184);var stage=Pick(185);var top=Bar();
+            var span=Pick(154);var stage=Pick(140);var top=Bar();var recordLeague=Pick(90);
+            Fill(recordLeague,c.HasNhl82?new[]{History5.K,History5.V,History5.M,History5.N}:new[]{History5.K,History5.V,History5.M});
+            recordLeague.SelectedItem=c.LeagueName7(c.Club);
             Fill(span,new[]{"Все рекорды","Матч","Сезон","Карьера","Серия","Рынок","Титулы"});
             Fill(stage,new[]{"Все этапы","Регулярка","Плей-офф"});
             var grid=Grid("HistoryRecords","Период|Этап|Показатель|Обладатель|Итог|Сезон|Подробности",105,106,210,239,92,95,285);
             var findRecord=new TextBox{Width=240};
-            var help=Ribbon(48);help.Text="Рекорды КХЛ в этой карьере    /    Реальная статистика до старта учитывается отдельно";
-            top.Controls.AddRange(new Control[]{span,stage,Caption("Поиск"),findRecord,Button5("Все сезоны",()=>season.SelectedIndex=0)});
+            var help=Ribbon(48);help.Text="Рекорды в этой карьере    /    Реальная статистика до старта учитывается отдельно";
+            top.Controls.AddRange(new Control[]{recordLeague,span,stage,Caption("Поиск"),findRecord,Button5("Все сезоны",()=>season.SelectedIndex=0)});
             var page=Page("Рекорды",()=>{
                 Populate(grid,()=>{
-                    foreach(var r in Records5.Book(c,Year).Where(r=>(Value(span)==null || span.Text==r.Category) &&
+                    foreach(var r in Records5.Book(c,Year,recordLeague.Text).Where(r=>(Value(span)==null || span.Text==r.Category) &&
                         (stage.SelectedIndex==0 || stage.SelectedIndex==r.Stage) && History5.Contains(r.Title+" "+r.Name+" "+r.Info,findRecord.Text)))
                         Row(grid,r,r.Category,r.Stage==0?"—":r.Stage==1?"Регулярка":"Плей-офф",r.Title,r.Name,r.Result,r.Year==0?"Карьера":Career.SeasonName(r.Year),r.Info);
                 });
@@ -135,9 +138,9 @@ namespace HockeyOffice
             grid.ItemActivate+=(a,b)=>{
                 var r=Selected<Record5>(grid);
                 if(r?.Player!=null)Navigate(2,0,id:r.Player);
-                else if(r!=null && r.Team>=0)Navigate(3,r.Year,r.Team);
+                else if(r!=null && r.Team>=0 && (recordLeague.Text==History5.K || recordLeague.Text==History5.N))Navigate(3,r.Year,r.Team);
             };
-            Listen(span,stage,findRecord);
+            Listen(recordLeague,span,stage,findRecord);
             page.Controls.Add(grid);page.Controls.Add(top);page.Controls.Add(help);
         }
     }

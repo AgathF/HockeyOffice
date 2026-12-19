@@ -70,7 +70,7 @@ namespace HockeyOffice
             var text=TextArea();
             var view=new ProfilePositions(text);
             view.Map.SetVisible(x,p.Position);
-            string heading=p.Name+"    /    "+p.Rating+"\r\n"+Team(p.Team)+"\r\n"+p.Position+"   ·   "+p.Age+
+            string heading=p.Name+"    /    "+Rating82(p)+"\r\n"+Team(p.Team)+"\r\n"+p.Position+"   ·   "+p.Age+
                 " лет\r\n"+Visible31.Hand(x,goalie);
             var roles=Skills31.Roles.Where(r=>r.Goalie==goalie && (goalie || new[]{"PP","PK","shutdown","finisher"}.Contains(r.Key)));
             var report=string.Join("\r\n",roles.Select(r=>r.Name+"    "+Visible31.Display(Visible31.RoleBand(x,r))));

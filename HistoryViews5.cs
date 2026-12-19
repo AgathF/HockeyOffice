@@ -18,24 +18,40 @@ namespace HockeyOffice
             split.Panel1.Controls.Add(grid);split.Panel2.Controls.Add(report);
             var help=Note(73);help.Text="КХЛ · модель — призы по образцу лиги. Игра — дополнительные номинации. Победителей определяет игровая модель.\r\nДля оценок в регулярке нужны 20 игр и 240 минут, в плей-офф — 4 игры и 40 минут. Пороги для вратарей указаны в критериях.\r\nЕсли практики недостаточно, номинация остаётся без победителя.";
             var buttons=Bar(DockStyle.Bottom);
-            buttons.Controls.AddRange(new Control[]{Button5("Критерии наград",()=>MessageBox.Show(this,Awards5.Criteria,"Как определяются победители")),
+            var awardsLeague=Pick(95);
+            Fill(awardsLeague,c.HasNhl82?new[]{History5.K,History5.N}:new[]{History5.K});
+            awardsLeague.SelectedIndex=Nhl82.Is(c.Club) && c.HasNhl82?1:0;
+            string khlHelp=help.Text;
+            const string nhlHelp="Игра определяет победителей по статистике НХЛ. Арт Росс и Морис Ришар зависят от очков и голов в регулярке. Для остальных индивидуальных призов применяется оценка игрового вклада по амплуа и нагрузке. Статус новичка приблизительный, учитываются год рождения и известные предыдущие сезоны НХЛ.";
+            buttons.Controls.AddRange(new Control[]{awardsLeague,Button5("Критерии наград",()=>MessageBox.Show(this,awardsLeague.Text==History5.N?nhlHelp:Awards5.Criteria,"Как определяются победители")),
                 Button5("Переходы сезона",()=>Navigate(0,Single)),Button5("Мой клуб",()=>Navigate(3,Single,c.Club)),Button5("Бюджет",()=>Budget(),true)});
             var page=Page("Итоги и награды",()=>{
                 int y=Single;
                 var stats=c.Stats5(y);
-                var s=c.Closed5(y);
+                bool nhl=awardsLeague.Text==History5.N;
+                var s=c.Closed5(y,awardsLeague.Text);
+                help.Text=nhl?nhlHelp:khlHelp;
                 var owner=s?.Clubs.FirstOrDefault(x=>x.Owner==c.Badges.Key);
-                heading.Text=Career.SeasonName(y)+"     /     "+(s!=null?"Кубок Гагарина     "+s.Headline:
-                    stats.Final!=null?"Чемпион    "+stats.Clubs[stats.Final.Champion()]:"Сезон продолжается");
-                if(s!=null)
+                heading.Text=Career.SeasonName(y)+"     /     "+(s!=null?(nhl?"Кубок Стэнли     ":"Кубок Гагарина     ")+s.Headline:
+                    !nhl && stats.Final!=null?"Чемпион    "+stats.Clubs[stats.Final.Champion()]:awardsLeague.Text+" · сезон продолжается");
+                if(nhl)
+                {
+                    var north=c.NhlStandings82(y);
+                    report.Text=(s!=null?"Кубок Стэнли   ·   "+s.Headline:"Итоги появятся после финала Кубка Стэнли.")+
+                        "\r\n\r\nРегулярный чемпионат\r\n"+string.Join("\r\n",north.Where(x=>x.Played>0)
+                            .Select((t,i)=>(i+1)+". "+History5.Club(t.Club)+"   ·   "+t.Points+" очк. в "+t.Played+" играх"));
+                }
+                else if(s!=null)
                     report.Text=History5.Summary(c,stats,s,owner?.Team??-1);
                 else
                     report.Text="Сводка и награды фиксируются после финала.\r\n\r\n"+History5.Results(stats,c.Club)+
                         (stats.Final!=null?"\r\n\r\nВ старом сохранении нет наград G5. Лидеры рассчитаны по доступным играм.":"")+
-                        (y==c.SeasonYear && c.FinanceYear41==y?"\r\n\r\n"+c.LimitReport5(c.Club,y):"");
+                        (!Nhl82.Is(c.Club) && y==c.SeasonYear && c.FinanceYear41==y?"\r\n\r\n"+c.LimitReport5(c.Club,y):"");
                 Populate(grid,()=>{
                     if(s!=null)foreach(var a in s.Prizes.Where(x=>!x.Medal))
-                        Row(grid,a,a.Title,a.Name,a.Result,a.Source);
+                        Row(grid,a,a.Title,a.Name,a.Result,nhl?"НХЛ · модель":a.Source);
+                    else if(nhl)foreach(var r in stats.Totals.Where(x=>x.League==History5.N && x.Stage==1 && !x.Goalie)
+                        .OrderByDescending(x=>x.Points).ThenByDescending(x=>x.Goals).Take(20))Row(grid,r,"Лидеры регулярки",r.Name,r.Result,"Текущие");
                     else foreach(var r in stats.Leaders(1).Take(20))Row(grid,r,"Лидеры регулярки",r.Name,r.Result,"Текущие");
                 });
                 status.Text="Выбран сезон "+Career.SeasonName(y)+"   ·   Справа — сезонное сообщение. Двойной щелчок по игроку открывает его карьеру.";
@@ -45,6 +61,7 @@ namespace HockeyOffice
                 if(p!=null && !p.Player)Navigate(3,Single,p.Team);
                 else if(p!=null || Selected<Line5>(grid)!=null)Navigate(2,0,id:p?.Id??Selected<Line5>(grid).Id);
             };
+            Listen(awardsLeague);
             page.Controls.Add(split);page.Controls.Add(buttons);page.Controls.Add(help);page.Controls.Add(heading);
         }
 
@@ -103,7 +120,7 @@ namespace HockeyOffice
                 }
                 void Print(Line5 r,bool sum)
                 {
-                    bool full=r.League==History5.K;
+                    bool full=r.League==History5.K || r.League==History5.N;
                     var a=new List<object>{Career.SeasonName(r.Year),r.League,r.StageName,r.TeamName,r.Age>0?r.Age.ToString():"—",r.Games};
                     bool decisions=r.GoalieGames==r.Games && r.Games>0;
                     if(goalie)a.AddRange(new object[]{decisions?r.Starts.ToString():"—",decisions?r.Wins.ToString():"—",r.Against,r.Saves,r.Rate,r.Gaa,
@@ -142,7 +159,7 @@ namespace HockeyOffice
                 status.Text=goalie?"Победа — у последнего игравшего вратаря победителя. Сухой матч — один вратарь без пропущенных шайб. Прочерк — нет данных.":
                     "ГБ и ГМ — голы в большинстве и меньшинстве. О/60 — очки за 60 минут. Прочерк — нет данных. Двойной щелчок открывает историю клуба.";
             });
-            grid.ItemActivate+=(a,b)=>{var r=Selected<Line5>(grid);if(r==null)return;if(r.League==History5.K)Navigate(3,0,r.Team);else OpenMinor(minors.FirstOrDefault(t=>t.League==r.League && t.Id==r.Team));};
+            grid.ItemActivate+=(a,b)=>{var r=Selected<Line5>(grid);if(r==null)return;if(r.League==History5.K || r.League==History5.N)Navigate(3,0,r.Team);else OpenMinor(minors.FirstOrDefault(t=>t.League==r.League && t.Id==r.Team));};
             players.SelectedIndexChanged+=(a,b)=>{
                 if(updating || players.SelectedIndex<0)return;
                 selectedId=personIds[players.SelectedIndex];Render();

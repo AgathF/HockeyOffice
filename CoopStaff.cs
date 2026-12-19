@@ -47,7 +47,7 @@ namespace HockeyOffice
         void Market()
         {
             Title(actor.Member==null?"Назначение сразу после подтверждения. Скауты — в составе.":"Одна заявка на должность. При равном окладе важен стиль главного, затем жребий. Скауты — в составе.",
-                "Специалист|Направление|Рейтинг|Клуб|Просит, млн|Выкуп, млн");
+                "Специалист|Направление|Рейтинг|Клуб|Просит, млн ₽|Выкуп, млн ₽");
             foreach(var p in c.PeopleMarket.GroupBy(x=>x.Name).Select(g=>g.First())
                 .OrderBy(x=>x.Role).ThenByDescending(x=>c.Grade(x)))
             {

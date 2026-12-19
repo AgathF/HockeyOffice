@@ -32,7 +32,7 @@ namespace HockeyOffice
             if(c.Arrears232(actor,false).Ok)Offer(due,"due","Погасить из кассы",(v,apply)=>c.Arrears232(actor,apply));
             bool available=c.Support232(actor,false).Ok;
             var help=Row("При дефиците или задержке выплат. Помощь поступает в кассу, затем погашается долг игрокам.",
-                "Помощь учредителя","до 60 млн",available?"Доступна":a.RescueYear73==c.SeasonYear?"Получена в этом сезоне":"Нет оснований");
+                "Помощь учредителя","до 60 млн ₽",available?"Доступна":a.RescueYear73==c.SeasonYear?"Получена в этом сезоне":"Нет оснований");
             if(available)Offer(help,"rescue","Запросить помощь",(v,apply)=>c.Support232(actor,apply));
             var ride=Row("Экономичный маршрут дешевле, но игроки сильнее устают. Прямой рейс улучшает восстановление.",
                 "Поездки и отели","",Career.TransportOptions[a.Transport]);
@@ -46,6 +46,19 @@ namespace HockeyOffice
 
         void Wages()
         {
+            if(Nhl82.Is(t))
+            {
+                var sheet=c.CapView82(t);
+                Title("НХЛ   ·   заявка "+NhlRules82.Usd(sheet.Used)+" / "+NhlRules82.Usd(sheet.Limit)+
+                      "   ·   остаток "+NhlRules82.Usd(sheet.Room),
+                      "Игрок / статья|Статус|Базовый оклад, USD|Выплата, USD|AAV, USD|Зачёт, USD");
+                foreach(var row in sheet.Rows)
+                    Row(Join(row.Position,"Cap hit "+NhlRules82.Usd(row.Cap)+" · удержано "+NhlRules82.Usd(row.Kept),
+                        row.Proxy?"Часть условий оценочная.":"","Для изменения заявки откройте «Заявка и ведомость НХЛ»."),
+                        row.Name,row.Status,row.Base.ToString("N0"),row.Cash.ToString("N0"),
+                        row.Aav.ToString("N0"),row.Charge.ToString("N0"));
+                return;
+            }
             var limit=c.Limits41(t);
             Title("Под потолком "+Mil(limit.Cap)+" / "+c.Cap73(t)+"   ·   зачтено в пол "+Mil(c.FinalFloor41(t))+" / "+c.Floor7(t)+" млн ₽",
                 "Игрок|Амплуа|Договор до|Оклад, млн ₽|Состав");

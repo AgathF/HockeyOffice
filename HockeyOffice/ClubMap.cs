@@ -32,7 +32,7 @@ namespace HockeyOffice
 			DoubleBuffered = true;
 			base.ResizeRedraw = true;
 			BackColor = Color.FromArgb(224, 239, 247);
-			base.AccessibleName = "Карта домашних арен КХЛ";
+			base.AccessibleName = ids.Any(Nhl82.Is)?"Арены НХЛ":"Карта домашних арен КХЛ";
 		}
 
 		protected override void Dispose(bool disposing)
@@ -49,7 +49,18 @@ namespace HockeyOffice
 			Graphics graphics = e.Graphics;
 			graphics.SmoothingMode = SmoothingMode.AntiAlias;
 			Func<double, double, PointF> point = (double lon, double lat) => new PointF((float)((lon - 16.0) / 127.0 * (double)base.Width), (float)((69.0 - lat) / 32.0 * (double)base.Height));
-			using (Pen pen = new Pen(Color.FromArgb(193, 210, 212)))
+			if(ids.Any(Nhl82.Is))
+            {
+                // Venue coordinates are factual. Avoid reusing the Eurasian outline.
+                point=(lon,lat)=>new PointF((float)((lon+129)/64*Width),(float)((57-lat)/35*Height));
+                using(var grid=new Pen(Color.FromArgb(201,218,226)))
+                {
+                    for(int lon=-120;lon<=-70;lon+=10)graphics.DrawLine(grid,point(lon,57),point(lon,22));
+                    for(int lat=25;lat<=55;lat+=5)graphics.DrawLine(grid,point(-129,lat),point(-65,lat));
+                    TextRenderer.DrawText(graphics,"Северная Америка    /    Арены НХЛ",Font,new Point(9,8),Color.FromArgb(25,92,128));
+                }
+            }
+            else using (Pen pen = new Pen(Color.FromArgb(193, 210, 212)))
 			{
 				using (SolidBrush brush = new SolidBrush(Color.FromArgb(249, 249, 241)))
 				{

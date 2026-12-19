@@ -43,7 +43,7 @@ namespace HockeyOffice
         internal static string Results(YearStats5 stats,int team)
         {
             var row=stats.Table.FirstOrDefault(x=>x.Club==team);
-            if(row==null)return Club(team)+" · ВХЛ";
+            if(row==null)return Club(team)+(Nhl82.Is(team)?" · НХЛ":" · ВХЛ");
             return stats.Clubs[team]+" · "+(row.Played==0?"нет игр регулярки":Rank(stats,team)+" место, "+row.Points+" очк.")+
                 " · "+Round(stats,team);
         }
@@ -58,7 +58,7 @@ namespace HockeyOffice
         internal static string Millions(long value){return (value/1000000.0).ToString("0.##");}
         internal static string MainMoves(Career c,int year,int day)
         {
-            var moves=Moves(c,year).Where(x=>x.Day>=0 && x.Day<=day && (x.Fee!=0 || x.Kind.Contains("обмен")))
+            var moves=Moves(c,year).Where(x=>x.HasLeague(K) && x.Day>=0 && x.Day<=day && (x.Fee!=0 || x.Kind.Contains("обмен")))
                 .OrderByDescending(x=>Math.Abs((long)x.Fee)).ThenByDescending(x=>x.Assets.Length).Take(3);
             return string.Join("\r\n",moves.Select(d=>d.Route+" · "+d.Side(false)+(d.Side(true)==""?"":" ⇄ "+d.Side(true))+" · "+d.Amount));
         }
@@ -114,7 +114,7 @@ namespace HockeyOffice
         internal IEnumerable<string[]> Honours5(int year,IEnumerable<PeriodGame> games)
         {
             var s=Closed5(year);
-            if(s==null)return SeasonHonours.Rows(games);
+            if(s==null)return SeasonHonours.Rows(games.Where(g=>!Nhl82.Is(g.Home)));
             return s.Prizes.Where(x=>!x.Medal).Select(x=>new[]{x.Title+(x.Additional?" · игра":""),x.Name,x.Result});
         }
         internal string LimitReport5(int team,int year)
@@ -142,7 +142,7 @@ namespace HockeyOffice
             if(LimitNotice5>=y || Date!=KhlRules41.End(y).AddDays(-3) ||
                 KhlRules41.Ceiling(y)==KhlRules41.Ceiling(y+1) && KhlRules41.Floor(y)==KhlRules41.Floor(y+1))return;
             LimitNotice5=y;
-            ForManagers(()=>Receive("Финансовая служба","Новые лимиты · "+SeasonName(y+1),LimitReport5(Club,y),Day));
+            ForManagers(()=>{if(!Nhl82.Is(Club))Receive("Финансовая служба","Новые лимиты · "+SeasonName(y+1),LimitReport5(Club,y),Day);});
         }
         internal void Close5()
         {
@@ -160,7 +160,7 @@ namespace HockeyOffice
             }
             Awards5.Grant(this,stats,s);
             ForManagers(()=>{
-                if(Lower7(Club))return;
+                if(Lower7(Club) || Nhl82.Is(Club))return;
                 var club=s.Clubs.First(x=>x.Team==Club);
                 club.Owner=Badges.Key;
                 club.Limits=LimitReport5(Club,SeasonYear);
@@ -172,7 +172,7 @@ namespace HockeyOffice
             });
             Seasons5.Add(s);
             Log("Итоги "+SeasonName(s.Year)+"\r\n"+History5.Summary(this,stats,s,-1));
-            ForManagers(()=>Receive("Лига","Итоги сезона · "+SeasonName(s.Year),History5.Summary(this,stats,s,Club),Day));
+            ForManagers(()=>Receive("КХЛ","Итоги сезона · "+SeasonName(s.Year),History5.Summary(this,stats,s,Nhl82.Is(Club)?-1:Club),Day));
         }
     }
 }

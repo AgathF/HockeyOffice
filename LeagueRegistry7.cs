@@ -9,10 +9,11 @@ namespace HockeyOffice
     // Only the old array-based services see additional, never recycled office slots.
     internal static class Registry7
     {
-        internal static readonly string[][] Regions = LeagueData.ReadRows("Regions7.csv").OrderBy(row=>int.Parse(row[0])).ToArray();
+        internal static readonly string[][] Regions = LeagueData.ReadRows("Regions7.csv").OrderBy(row=>int.Parse(row[0])).Concat(NhlData82.Regions).ToArray();
         internal static readonly int First = LeagueData.Teams.Length;
         internal static readonly int[] Keys = Enumerable.Range(0,First).Concat(Regions.Select(r=>int.Parse(r[0]))).ToArray();
-        internal static readonly string[][] Locations = LeagueData.Teams.Concat(Regions.Select(r=>
+        internal static readonly string[][] Locations = LeagueData.Teams.Concat(Regions.Select((r,i)=>
+            Nhl82.Is(i+First)?new[]{NhlData82.Names[i+First-Nhl82.First],NhlData82.Coaches[i+First-Nhl82.First],r[2],r[3]}:
             new[]{Affiliate.All.Single(x=>x.Id==int.Parse(r[0])).Name,"Штаб · "+r[1],r[2],r[3]})).ToArray();
         internal static readonly int[] Opening = Enumerable.Range(0,First).ToArray();
         internal static readonly int[] Lower = Affiliate.All.Select(a=>Slot(a.Id)).ToArray();
@@ -29,6 +30,7 @@ namespace HockeyOffice
             for(int t=First;t<Keys.Length;t++)
             {
                 var r=Region(t);
+                if(Nhl82.Is(t)) { yield return Nhl82.OfficeRow(t,r,kind); continue; }
                 if(kind=="arena") yield return new[]{t.ToString(),r[1],"Ледовый дворец · "+r[1],r[5],r[4],"790",
                     (int.Parse(r[7])/100.0).ToString(System.Globalization.CultureInfo.InvariantCulture),"78","26"};
                 else if(kind=="profile") yield return new[]{t.ToString(),"Договор на сезон · модель","Гарантии учредителей · модель",
@@ -103,12 +105,12 @@ namespace HockeyOffice
         internal Field7 FieldFor7(int year=0) => Leagues?.Seasons.LastOrDefault(s=>s.Year==(year==0?SeasonYear:year));
         internal int[] Khl7(int year=0) => FieldFor7(year)?.K ?? Registry7.Opening;
         internal int[] Vhl7(int year=0) => FieldFor7(year)?.V ?? Registry7.Lower;
-        internal bool Lower7(int t,int year=0) => t>=0 && !Khl7(year).Contains(t);
-        internal bool West7(int t,int year=0) => FieldFor7(year)?.West.Contains(t) ?? Fixture.West.Contains(t);
+        internal bool Lower7(int t,int year=0) => t>=0 && !Nhl82.Is(t) && !Khl7(year).Contains(t);
+        internal bool West7(int t,int year=0) => Nhl82.Is(t)?Nhl82.West(t):FieldFor7(year)?.West.Contains(t) ?? Fixture.West.Contains(t);
         internal IEnumerable<int> Offices7 => Leagues==null ? Hockey.Teams : Hockey.Teams.Concat(Leagues.Promoted);
-        internal int Floor7(int t) => Lower7(t) ? 0 : SalaryFloor;
-        internal int HomeCount7(int t) => Lower7(t) ? Vhl7().Length-1 : 34;
-        internal string LeagueName7(int t,int year=0) => Lower7(t,year) ? Competition7.V.Code : Competition7.K(year==0?SeasonYear:year).Code;
+        internal int Floor7(int t) => Nhl82.Is(t)?(SeasonYear==2026?769:839):Lower7(t) ? 0 : SalaryFloor;
+        internal int HomeCount7(int t) => Nhl82.Is(t)?42:Lower7(t) ? Vhl7().Length-1 : 34;
+        internal string LeagueName7(int t,int year=0) => Nhl82.Is(t)?"НХЛ":Lower7(t,year) ? Competition7.V.Code : Competition7.K(year==0?SeasonYear:year).Code;
         internal string SeasonNews7(int year) => FieldFor7(year+1)?.News ?? Leagues?.Reviews.Find(r=>r.Year==year)?.Summary;
         internal bool Alternative7(int t,int y=0) => FieldFor7(y)?.Alternative?.Contains(t)==true;
         internal int Seats7(int t) => Math.Max(9000,Arena.All[t].Seats);
@@ -140,7 +142,7 @@ namespace HockeyOffice
             if(Leagues==null)return;
             if((Room!=null && !World73) || (World73 && (FieldFor7()==null || Registry7.Lower.Except(Offices7).Any())) || Leagues.Seasons.GroupBy(x=>x.Year).Any(g=>g.Count()!=1) ||
                 Leagues.Promoted.Distinct().Count()!=Leagues.Promoted.Count ||
-                Leagues.Promoted.Except(Registry7.Lower).Any() || !Offices7.Contains(Club))
+                Leagues.Promoted.Except(Registry7.Lower).Except(HasNhl82?Nhl82.Teams:Array.Empty<int>()).Any() || (HasNhl82 && Nhl82.Teams.Except(Offices7).Any()) || !Offices7.Contains(Club))
                 throw new System.IO.InvalidDataException("Состав лиг G7 несовместим с этой карьерой.");
             foreach(var s in Leagues.Seasons)
             {
@@ -148,6 +150,7 @@ namespace HockeyOffice
                 if(!Calendar7.Validate(s,out error))throw new System.IO.InvalidDataException("Сезон "+s.Year+" · "+error);
                 if(s.K.Except(Offices7).Any()) throw new System.IO.InvalidDataException("Нет офиса участника КХЛ.");
             }
+            if(!HasNhl82 && Leagues.Promoted.Count>0 && Accounts.Length==Nhl82.First) ExpandLegacy82();
             if(Leagues.Promoted.Count>0 && (Accounts.Length!=Hockey.Clubs.Length || Staff.Length!=Accounts.Length ||
                 Cash.Length!=Accounts.Length || PracticePlan.Length!=Accounts.Length || OtherPayroll.Length!=Accounts.Length))
                 throw new System.IO.InvalidDataException("Повреждены данные клубов G7.");

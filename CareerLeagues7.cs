@@ -67,6 +67,7 @@ namespace HockeyOffice
 
         internal Fixture[] Fixtures7(int team,int year)
         {
+            if(Nhl82.Is(team))return Fixtures82(team,year);
             var field=FieldFor7(year);
             if(!Lower7(team,year))return Schedule(year);
             if(field?.Custom!=true)
@@ -78,6 +79,7 @@ namespace HockeyOffice
 
         internal TableRow ClubRow7(int t,int y)
         {
+            if(Nhl82.Is(t))return NhlStandings82(y).Single(r=>r.Club==t);
             if(!Lower7(t,y))return Standings(y).Single(r=>r.Club==t);
             var row=VhlTable(y).Single(r=>r.Id==Registry7.VId(t));
             return new TableRow{Club=t,Played=row.Games,Points=row.Points,For=row.For,Against=row.Against,Wins=row.Wins};

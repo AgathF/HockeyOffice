@@ -91,6 +91,8 @@ namespace HockeyOffice
         }
         internal Answer Exhibition24(int rival)
         {
+            if(Nhl82.Is(Club) || Nhl82.Is(rival))
+                return Answer.No("Четыре предсезонных матча НХЛ уже назначены календарём лиги.");
             if(!World73 || rival==Club || !Offices7.Contains(rival) || Lower7(rival)!=Lower7(Club) || PendingFixtures ||
                 Played24(Club) || Played24(rival) || MatchDays.Contains(Day) || Managed(rival) && Desk(rival).Dates.Contains(Day) ||
                 !CanPlay(Club,rival))return Answer.No("Нужны два свободных клуба одной лиги и доступные составы. Проверьте протоколы дня.");
