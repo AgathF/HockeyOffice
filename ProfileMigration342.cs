@@ -70,7 +70,7 @@ namespace HockeyOffice
             internal void Player(Player p)
             {
                 var v=p.Profile31;
-                if(v.Schema!=1 || v.Goalie!=goalie || v.Model==OpeningSkills341.Schema ||
+                if(v.Schema!=1 || v.Goalie!=goalie || OpeningSkills341.Modern(v.Model) ||
                     v.Model=="generated-2") throw Broken();
                 var a=v.Points;
                 v.Points=Convert(a);

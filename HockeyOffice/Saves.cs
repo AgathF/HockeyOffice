@@ -51,7 +51,7 @@ namespace HockeyOffice
                             verified.Everyone31().Count()!=c.Everyone31().Count() ||
                             verified.Room?.Id!=c.Room?.Id || verified.OfficialSheets.Count!=c.OfficialSheets.Count)
                             throw new InvalidDataException("Не удалось проверить перенос. Исходный слот сохранён.");
-                        var backup=path+(c.Migrated342?".pre-g342.bak":".pre-0415.bak");
+                        var backup=path+(c.Preserve343?".pre-g343.bak":c.Migrated342?".pre-g342.bak":".pre-0415.bak");
                         if(File.Exists(backup)) backup+="."+Guid.NewGuid().ToString("N");
                         File.Replace(text,path,backup);
                         c.PreviousSlot31=null;
@@ -135,6 +135,11 @@ namespace HockeyOffice
                     career.PreviousSlot31=Path.GetFullPath(path);
                 }
                 if(career.Migrated342) career.PreviousSlot31=Path.GetFullPath(path);
+                if(career.SkillsVersion341==OpeningSkills341.Previous342 && !career.Compatible343)
+                {
+                    career.Preserve343=career.Compatible343=true;
+                    career.PreviousSlot31=Path.GetFullPath(path);
+                }
                 career.ValidateProfiles31();
                 return career;
 			}

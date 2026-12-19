@@ -79,7 +79,7 @@ namespace HockeyOffice
         // not constitute a measurement at opening or trigger re-import on load.
         private void InitializeAgent342(Player p)
         {
-            if(SkillsVersion341!=OpeningSkills341.Schema) { p.Initialize31(Day); return; }
+            if(!OpeningSkills341.Modern(SkillsVersion341)) { p.Initialize31(Day); return; }
             var rng=new Random(unchecked(34241+Day*271+Players.Count*137));
             GeneratedSkills342.Create(p,Day,rng.Next(69,78),rng);
         }

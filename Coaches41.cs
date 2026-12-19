@@ -165,7 +165,7 @@ namespace HockeyOffice
         {
             if (p.TrainingFocus == fallback || p.AgeIn(SeasonYear) > 26) return fallback;
             int skill = SpecialtyFor41(staff, p);
-            if (skill < 0 || p.Attributes[skill] >= Math.Min(99, p.Ceiling + 3) ||
+            if (skill < 0 || (!p.Uses343 && p.Attributes[skill] >= Math.Min(99, p.Ceiling + 3)) ||
                 !p.CanTrainSkill(year, skill)) return fallback;
             // Reallocate part of the existing improvement chance, never grant extra points.
             // A separate deterministic roll keeps the match and injury sequences intact.

@@ -76,6 +76,7 @@ namespace HockeyOffice
 
 		internal static void ApplySeason(Player p, string[] r)
 		{
+            if(p.Detailed341) return;
 			int num = (int)Number(r[1]);
 			if (num == 0)
 			{

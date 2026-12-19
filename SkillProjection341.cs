@@ -8,16 +8,21 @@ namespace HockeyOffice
     public sealed class SkillOrigin341
     {
         [XmlAttribute] public string RatingId, SourceId, Role, Evidence, Selection;
+        [XmlAttribute] public int StartAge343, Used100343, Lost343;
         [XmlAttribute] public int Opening100, Role100, Baseline1000, Adjusted1000, Weight100000;
         internal double BaselinePotential => Baseline1000/1000.0;
         internal double AdjustedPotential => Adjusted1000/1000.0;
         internal void Check(Player p,PlayerProfileV1 v)
         {
+            if(v.Model==OpeningSkills341.Schema && ((Role!="G" && Role!="F" && Role!="D") || Baseline1000<Opening100*10 || StartAge343<0 || StartAge343>99 ||
+                Lost343<0 || Lost343>98 || Used100343<0 || Used100343>(Adjusted1000-Opening100*10)/10 ||
+                Skills341.Role(Role).Score(v.Points)>Opening100+Used100343))
+                throw OpeningSkills341.Invalid();
             if(string.IsNullOrEmpty(RatingId) || string.IsNullOrEmpty(SourceId) ||
                 Role!=(v.Goalie?"G":p.Position=="Защитник"?"D":"F") || Opening100<100 || Opening100>9900 ||
                 Role100<100 || Role100>9900 || Evidence==null || Evidence.Length!=v.Points.Length ||
                 Evidence.Any(x=>"ABCDE".IndexOf(x)<0) || v.PriorMask!=Skills341.GroupMask(Evidence) ||
-                (v.Model==OpeningSkills341.Schema ? Selection!="v4" || Opening100!=Role100 :
+                (OpeningSkills341.Modern(v.Model) ? Selection!=(v.Model==OpeningSkills341.Schema?"v5":"v4") || Opening100!=Role100 :
                     Selection!="group" && Selection!="v3" && Selection!="faceoff") ||
                 !Skills341.ValidPotential(Baseline1000,Adjusted1000,Weight100000))
                 throw OpeningSkills341.Invalid();
@@ -43,12 +48,12 @@ namespace HockeyOffice
         {
             bool g=r.Kind=="G";
             var origin=new SkillOrigin341 { RatingId=r.Rating,SourceId=r.Id,Role=r.Kind,Evidence=r.Grades,
-                Selection=r.Selection,Opening100=r.Current100,Role100=r.Role100,Baseline1000=r.Base1000,
+                StartAge343=r.StartAge,Selection=r.Selection,Opening100=r.Current100,Role100=r.Role100,Baseline1000=r.Base1000,
                 Adjusted1000=r.Adjusted1000,Weight100000=r.Future100000 };
             var v=new PlayerProfileV1 { Schema=2,Day=0,Kind=g?"G":"S",Model=OpeningSkills341.Schema,
-                Source="PlayerSkills-v4",Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
+                Source="PlayerSkills-v5",Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
                 PriorMask=GroupMask(r.Grades),Focus=Skills31.Main(g,p.TrainingFocus),Map=r.Map,
-                Shoots=g?null:r.Hand,Catches=g?r.Hand:null,PositionSource="PlayerSkills-v4/2026-08-01",
+                Shoots=g?null:r.Hand,Catches=g?r.Hand:null,PositionSource="PlayerSkills-v5/2026-08-01",
                 Aggression342=r.Aggression, Decisiveness342=r.Decisiveness,
                 Original=new byte[6] };
             v.Check(p,0);
@@ -139,6 +144,7 @@ namespace HockeyOffice
             {
                 var o=Profile31?.Origin341;
                 if(o==null) return Ceiling-Overall;
+                if(Uses343) return Room343/1000.0;
                 // Career injuries may lower the legacy integer. Preserve its change, and the
                 // original and revised fractional estimates without giving either to the AI.
                 return Math.Max(1,o.AdjustedPotential+(Ceiling-Skills341.Round(o.AdjustedPotential)))-Skills341.Level(this);

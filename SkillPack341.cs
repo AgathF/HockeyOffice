@@ -12,8 +12,11 @@ namespace HockeyOffice
 {
     internal static partial class OpeningSkills341
     {
-        internal const string FileName = "Skills342.gz";
-        internal const string Digest = "3756039b2a02b3a96427b7316ecf7d6df095981c5b6c7e3a035994bee6275a81";
+        internal const string FileName = "Skills343.gz";
+        internal const string Digest = "c3f597637565a7322376c23528b019ecc2905d51c2b6f3a38e7e7298e1c0ef0e";
+        internal const string PotentialOnly = "8128535d4daf70d2dc80261a61dccf802347e593a34349d2ae64016359fa7c5c";
+        internal static string InstalledDigest => data.Value.Hash;
+        internal const string PriorDigest342 = "3756039b2a02b3a96427b7316ecf7d6df095981c5b6c7e3a035994bee6275a81";
         internal const string LegacyDigest = "f8e2de128f22d1db3f2cb6f95e2b2c769574a877f9f15c046b14622db667ce8b";
         internal static string Location => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, FileName);
         internal static bool Installed => File.Exists(Location);
@@ -22,22 +25,22 @@ namespace HockeyOffice
         static readonly Lazy<Store> data = new Lazy<Store>(()=>Read(File.ReadAllBytes(Location)));
         internal static void Require()
         {
-            if (!Installed) throw new InvalidDataException("Для новой карьеры нужен файл хозяина Skills342.gz из сборки G3.4.2.");
+            if (!Installed) throw new InvalidDataException("Для новой карьеры нужен файл хозяина Skills343.gz из сборки G3.4.3.");
             if (data.Value.Rows.Count!=3760) throw Invalid();
         }
         internal static InvalidDataException Invalid() =>
-            new InvalidDataException("Не совпадают версия, схема или контрольная сумма PlayerSkills v4.");
+            new InvalidDataException("Не совпадают версия, схема или контрольная сумма PlayerSkills v5.");
 
         internal sealed class Row
         {
             internal readonly string Id, League, Rating, Kind, Alias, Map, Hand, Grades, Selection;
-            internal readonly int Birth, GameBirth, Club, Pay, Promise, Height, Weight, Current100, Role100, Peak;
+            internal readonly int StartAge, Birth, GameBirth, Club, Pay, Promise, Height, Weight, Current100, Role100, Peak;
             internal readonly int Base1000, Adjusted1000, Future100000, Aggression, Decisiveness;
             internal readonly byte[] Points;
             internal string Position => Kind=="G" ? "Вратарь" : Kind=="D" ? "Защитник" : "Нападающий";
             internal Row(string[] r)
             {
-                if(r.Length!=25) throw Invalid();
+                if(r.Length!=25 && r.Length!=26) throw Invalid();
                 int Number(int col) => int.Parse(r[col],CultureInfo.InvariantCulture);
                 Id=r[0]; League=r[1]; Rating=r[2]; Kind=r[3]; Birth=Number(4); Alias=r[5]; Map=r[6];
                 Hand=r[7]=="?" ? null : r[7]; Height=Number(8); Weight=Number(9); Grades=r[10];
@@ -45,9 +48,10 @@ namespace HockeyOffice
                 Points=Convert.FromBase64String(r[15]); Role100=Number(16); Peak=Number(17);
                 Club=League=="NHL"?-1:Number(18); Pay=League=="NHL"?0:Number(19);
                 GameBirth=League=="NHL"?Birth:Number(20); Selection=r[21]; Promise=Number(22);
+                StartAge=r.Length==26 ? Number(25) : 0;
                 Aggression=Number(23); Decisiveness=Number(24);
                 if(Aggression<1 || Aggression>99 || Decisiveness<1 || Decisiveness>99 ||
-                    Selection!="v4" || Current100!=Role100 || Grades.Any(c=>"ABCDE".IndexOf(c)<0) ||
+                    Selection!="v5" || StartAge<0 || StartAge>99 || Base1000<Current100*10 || Current100!=Role100 || Grades.Any(c=>"ABCDE".IndexOf(c)<0) ||
                     (Kind!="G" && Kind!="D" && Kind!="F")) throw Invalid();
                 if(League=="VHL" ? Promise<0 || Promise>2 || Pay<1 : Promise!=-1) throw Invalid();
                 if((League!="NHL" && League!="KHL" && League!="VHL") || !Skills31.ValidMap(Map) ||
@@ -60,6 +64,7 @@ namespace HockeyOffice
 
         internal sealed class Store
         {
+            internal string Hash;
             internal readonly Dictionary<string,Row> Rows=new Dictionary<string,Row>(StringComparer.Ordinal);
             internal readonly Dictionary<string,Row> Aliases=new Dictionary<string,Row>(StringComparer.Ordinal);
         }
@@ -78,9 +83,10 @@ namespace HockeyOffice
                 }
                 raw=output.ToArray();
             }
-            using(var sha=SHA256.Create())
-                if(BitConverter.ToString(sha.ComputeHash(raw)).Replace("-","").ToLowerInvariant()!=Digest) throw Invalid();
             var store=new Store();
+            using(var sha=SHA256.Create())
+                store.Hash=BitConverter.ToString(sha.ComputeHash(raw)).Replace("-","").ToLowerInvariant();
+            if(store.Hash!=Digest && store.Hash!=PotentialOnly) throw Invalid();
             using(var reader=new StringReader(Encoding.UTF8.GetString(raw)))
             {
                 if(reader.ReadLine()!=Schema+"|"+AsOf+"|3760|3623") throw Invalid();
@@ -101,7 +107,7 @@ namespace HockeyOffice
             {
                 Row main;
                 if(!store.Rows.TryGetValue(x.Rating,out main) || main.Rating!=x.Rating || main.Kind!=x.Kind ||
-                    main.Current100!=x.Current100 || main.Base1000!=x.Base1000 || main.Adjusted1000!=x.Adjusted1000 ||
+                    main.StartAge!=x.StartAge || main.Grades!=x.Grades || main.Peak!=x.Peak || main.Current100!=x.Current100 || main.Base1000!=x.Base1000 || main.Adjusted1000!=x.Adjusted1000 ||
                     main.Aggression!=x.Aggression || main.Decisiveness!=x.Decisiveness || main.Future100000!=x.Future100000 ||
                     !main.Points.SequenceEqual(x.Points)) throw Invalid();
             }
@@ -168,7 +174,9 @@ namespace HockeyOffice
             // A migrated career keeps its original source stamp. Never attach a new
             // opening pack on load, even if a different pack is installed on this PC.
             bool legacy=SkillsVersion341==OpeningSkills341.LegacySchema && SkillsHash341==OpeningSkills341.LegacyDigest;
-            bool current=SkillsVersion341==OpeningSkills341.Schema && SkillsHash341==OpeningSkills341.Digest;
+            bool current=SkillsVersion341==OpeningSkills341.Schema &&
+                (SkillsHash341==OpeningSkills341.Digest || SkillsHash341==OpeningSkills341.PotentialOnly);
+            legacy|=SkillsVersion341==OpeningSkills341.Previous342 && SkillsHash341==OpeningSkills341.PriorDigest342;
             if(HasSkills341 ? !legacy && !current : SkillsHash341!=null) throw OpeningSkills341.Invalid();
             var unique=new HashSet<string>(StringComparer.Ordinal);
             foreach(var p in Everyone31().Where(x=>x.Profile31?.Origin341!=null))

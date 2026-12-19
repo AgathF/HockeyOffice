@@ -20,7 +20,7 @@ namespace HockeyOffice
 				}
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                     Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC3-G341"));
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC3-G343"));
 				ArenaAudio.Start();
 				if (Array.IndexOf(args, "--coop") >= 0) Application.Run(new CoopLobby());
                 else

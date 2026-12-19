@@ -2436,7 +2436,7 @@ namespace HockeyOffice
 				List<Player> players = Players;
 				Predicate<Player> match = (Player x) => x.Id == row.Id;
 				Player player = players.Find(match);
-				if (player != null)
+				if (player != null && !player.Detailed341)
 				{
 					player.Attributes[4] = Math.Max(1, Math.Min(99, player.Attributes[4] + row.Estimate() - row.Original));
 					player.Overall = People.Rating(player.Position, player.Attributes);
@@ -4220,7 +4220,7 @@ namespace HockeyOffice
             {
                 OpeningSkills341.Require();
                 career.SkillsVersion341=OpeningSkills341.Schema;
-                career.SkillsHash341=OpeningSkills341.Digest;
+                career.SkillsHash341=OpeningSkills341.InstalledDigest;
             }
 			career.HasCalendar = true;
 			career.Club = club;
@@ -6052,7 +6052,8 @@ namespace HockeyOffice
 		{
 			foreach (Player item in Players.Where((Player x) => !x.Retired))
 			{
-				var log=item.Progress33;
+				if(item.Progress33?.LastAge==SeasonYear) continue;
+                var log=item.Progress33;
 				bool experienced=log==null ? item.LastSeasonGames>=15 :
 					log.SecondsK+log.SecondsV+log.SecondsM>=15*60*Development33.NormalMinutes(item.Position);
 				AgeSeason33(item);
@@ -6062,7 +6063,9 @@ namespace HockeyOffice
                     {
                         // The mental skill earned by playing must also survive the next refresh.
                         var profile=item.Profile31;
-                        profile.Points[profile.Find(profile.Goalie?"g_shot_read":"hockey_sense").Index]++;
+                        int skill=profile.Find(profile.Goalie?"g_shot_read":"hockey_sense").Index;
+                        if(item.Uses343) item.Gain343(skill);
+                        else profile.Points[skill]++;
                         Skills341.Refresh(item);
                     }
                     else item.HockeySense++;
@@ -6096,6 +6099,7 @@ namespace HockeyOffice
 					int ceiling = p.Ceiling;
 					p.Ceiling = Math.Max(1, p.Ceiling - num3);
 					injury.PotentialLoss = ceiling - p.Ceiling;
+                    if(p.Uses343) p.Profile31.Origin341.Lost343+=injury.PotentialLoss;
 					p.RecoveryLoss = Math.Min(10, p.RecoveryLoss + 1);
 					if (p.Attributes[0] > 1)
 					{
@@ -6248,6 +6252,7 @@ namespace HockeyOffice
 				Dictionary<string, Player> dictionary = OpeningBase(0).Players.ToDictionary((Player p) => p.Id);
 				foreach (Player player2 in Players)
 				{
+					if(player2.Detailed341) continue;
 					Player value;
 					if (!dictionary.TryGetValue(player2.Id, out value))
 					{

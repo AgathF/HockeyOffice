@@ -30,7 +30,7 @@ namespace HockeyOffice
                     int birth = int.Parse(r[3]);
                     if (!existing.Add(PersonKey41(r[1],birth)) || other.Contains(PersonKey41(r[1],0))) continue;
                     int club=int.Parse(r[4]);
-                    if(SkillsVersion341==OpeningSkills341.Schema)
+                    if(OpeningSkills341.Modern(SkillsVersion341))
                     {
                         // Only registry and physical fields. The future 2026/27 totals in this
                         // old MHL input must never participate in a new career's skill estimates.
@@ -51,7 +51,7 @@ namespace HockeyOffice
         void NewJunior41(string id,string name,int club,string pos,int birth,double basis,int height,int weight,bool generated){
             var row=JuniorData41.Clubs[club];
             int team=int.Parse(row[2]);
-            bool modern=generated || SkillsVersion341==OpeningSkills341.Schema;
+            bool modern=generated || OpeningSkills341.Modern(SkillsVersion341);
             int[] skills=modern ? new int[6] : Enumerable.Range(0,6).Select(i=>(int)Math.Round(Measurements.Bound(
               basis+(Health.Risk(id+"j"+i)-50)*.135+((pos=="Защитник"&&i==4)||(pos=="Вратарь"&&i==1)?3:0),42,81))).ToArray();
             int grade=modern ? 0 : People.Rating(pos,skills);

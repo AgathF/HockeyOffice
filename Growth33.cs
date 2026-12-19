@@ -16,6 +16,7 @@ namespace HockeyOffice
         {
             if (units <= 0 || p.Retired || p.ReturnDay > Day || p.GrowthRoom341 <= 0) return;
             p.PrepareDevelopment();
+            if(p.Uses343 && !p.CanPay343(SeasonYear)) return;
             double credit = units * Development33.Trainability(p,SeasonYear) * Development33.Readiness(p);
             // A long healthy spell outside the lineup reduces transfer from drills to play.
             // A return from injury receives only the rehabilitation adjustment.
@@ -28,14 +29,20 @@ namespace HockeyOffice
             else p.PracticeProgress += credit;
             double threshold = match ? 105 : 24;
             if ((match ? p.MinutesCredit : p.PracticeProgress) < threshold) return;
-            if (match) p.MinutesCredit -= threshold;
-            else p.PracticeProgress -= threshold;
 
             var log = p.Log33(SeasonYear);
             int seed = unchecked(BargainingSeed + Day*113 + (match ? 31 : 71));
             bool focus = p.TrainingFocus >= 0 && Development33.Sample(p.Id,seed,"focus") < (match ? .23 : .54+.068*Active63(p.Team,Plan63.Video));
             int first = focus ? p.TrainingFocus : (int)(Development33.Sample(p.Id,seed,"channel")*6);
             first = CoachedSkill41(TeachingStaff41(p.Team),p,first,SeasonYear);
+            if (p.Uses343)
+            {
+                if(!Improve343(p,first,seed,out var channel343)) return;
+                if(match) { p.MinutesCredit-=threshold; log.IceGains++; }
+                else { p.PracticeProgress-=threshold; log.PracticeGains++; }
+                Development33.Mark(log,Day,match ? 1 : 2,channel343);
+                return;
+            }
             int cap = Math.Min(99,p.Ceiling+3);
             var v = p.Profile31;
             bool goalie = p.Position=="Вратарь";
@@ -60,6 +67,7 @@ namespace HockeyOffice
                             v.Points[d.Index]++;
                     }
                 }
+                if(match) p.MinutesCredit-=threshold; else p.PracticeProgress-=threshold;
                 Skills341.Refresh(p);
                 Development33.Mark(log,Day,match ? 1 : 2,channel);
                 if (match) log.IceGains++; else log.PracticeGains++;
@@ -70,7 +78,10 @@ namespace HockeyOffice
         internal void IceGrowth33(Player p, double minutes, League33 league, double opposition)
         {
             if (minutes<=0 || p.ReturnDay>Day || p.GrowthRoom341<=0 || p.Retired) return;
-            double school = p.AgeIn(SeasonYear)<23 && (league==League33.Mhl || league==League33.Vhl)
+            var ledger=p.Log33(SeasonYear);
+            if(ledger.LastIce343==Day) return;
+            ledger.LastIce343=Day;
+            double school = p.DevelopmentAge343(SeasonYear)<23 && (league==League33.Mhl || league==League33.Vhl)
                 ? SchoolBoost41(p.Team)+Junior63(p)-1 : 1;
             double staff = FarmSpeed41(TeachingGrade41(TeachingStaff41(p.Team),p));
             double role = Development33.Exposure(p.Position,minutes);

@@ -131,7 +131,7 @@ namespace HockeyOffice
                     game.JuniorLine41(p,season)+"\r\n"+
                     (p.Team==game.Club ? "Развитие  ·  штаб "+game.CoachDevelopment(p.Team,p).ToString("F0")+
                         "/100  ·  школа +"+Math.Round((game.SchoolBoost41(p.Team)-1)*100)+"%  ·  "+
-                        (p.Overall>=p.Ceiling ? "игрок достиг потенциала" : "до улучшения навыка "+Math.Max(0,(int)Math.Ceiling(78-p.MinutesCredit))+" усл. мин.")+"\r\n" : "")+
+                        (p.Detailed341 ? "план развития учитывает практику и восстановление" : p.Overall>=p.Ceiling ? "игрок достиг потенциала" : "до улучшения навыка "+Math.Max(0,(int)Math.Ceiling(78-p.MinutesCredit))+" усл. мин.")+"\r\n" : "")+
                     (restriction(p)=="" ?
                     "Перевод в фарм освобождает место в МХЛ. Хоккеист продолжит развитие в резерве." : restriction(p));
             };

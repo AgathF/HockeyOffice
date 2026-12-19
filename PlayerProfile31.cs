@@ -59,6 +59,7 @@ namespace HockeyOffice
                 weights.Any(k=>k.Value<=0)) throw new InvalidDataException("Ошибка весов роли "+key);
         }
         // Integer hundredths avoid rounding before two roles are compared.
+        internal int Cost343(int index) => weights.FirstOrDefault(x=>x.Key==index).Value;
         internal int Score(byte[] points)
         {
             int sum=0;
@@ -127,7 +128,8 @@ namespace HockeyOffice
         internal void Check(Player p,int day)
         {
             bool detailed=Origin341!=null;
-            bool valid=detailed ? Confidence=="per-skill" && ((Model==OpeningSkills341.Schema && Source=="PlayerSkills-v4") ||
+            bool valid=detailed ? Confidence=="per-skill" && ((Model==OpeningSkills341.Schema && Source=="PlayerSkills-v5") ||
+                (Model==OpeningSkills341.Previous342 && Source=="PlayerSkills-v4") ||
                 (Model==OpeningSkills341.LegacySchema && Source=="PlayerSkills-v3")) :
                 Confidence=="low" && ((Model=="projection-1" && Source=="career-0.41") ||
                     (Model=="generated-2" && Source=="simulation"));
@@ -172,6 +174,11 @@ namespace HockeyOffice
             if(v==null || delta==0) return;
             var key=practice && TrainingFocus==channel && v.Focus!=null ? v.Focus : Skills31.Main(v.Goalie,channel);
             int i=v.Find(key).Index;
+            if(delta>0 && Uses343)
+            {
+                for(int n=0;n<delta && Gain343(i);n++) { }
+                return;
+            }
             v.Points[i]=(byte)Math.Max(1,Math.Min(practice?Math.Min(99,Math.Max(v.Points[i],Ceiling+3)):99,v.Points[i]+delta));
         }
         internal void ApplySeason31(int[] next)
@@ -199,7 +206,7 @@ namespace HockeyOffice
                 if(HasSkills341 && Day==0 && p.Profile31==null && p.Id!=Skills31.Hold &&
                    p.Id.StartsWith("free-",StringComparison.Ordinal))
                     OpeningSkills341.TryApply(p,"NHL",p.Id);
-                if(SkillsVersion341==OpeningSkills341.Schema && p.Profile31==null && p.Id!=Skills31.Hold)
+                if(OpeningSkills341.Modern(SkillsVersion341) && p.Profile31==null && p.Id!=Skills31.Hold)
                 {
                     GeneratedSkills342.Create(p,Day,reserve.Next(70,79),reserve);
                 }

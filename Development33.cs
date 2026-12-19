@@ -13,6 +13,7 @@ namespace HockeyOffice
         public bool ShouldSerializeKillV24()=>KillV24!=0;
         [XmlAttribute] public int Year, SecondsK, SecondsV, SecondsM, Appearances;
         [XmlAttribute] public int Misses, Practices, PracticeGains, IceGains, RustLosses;
+        [XmlAttribute] public int LastIce343 = -1;
         [XmlAttribute] public int LastGame = -1, LastRest = -1, LastChance = -1, LastAge = -1;
         [XmlAttribute] public int LastChannel = -1, LastCause, LastDay = -1;
         [XmlAttribute] public double Rust, Acute;
@@ -20,7 +21,7 @@ namespace HockeyOffice
 
         internal void Check(int day)
         {
-            if (Year<0 || LastGame>day || LastGame< -1 || LastRest>day || LastRest< -1 ||
+            if (LastIce343 < -1 || LastIce343>day || Year<0 || LastGame>day || LastGame< -1 || LastRest>day || LastRest< -1 ||
                 LastChance>day || LastChance< -1 || LastDay>day || LastDay< -1 ||
                 !(Acute>=0 && Acute<=6) || !(Rust>=0 && Rust<=22) ||
                 LastChannel< -1 || LastChannel>5 || LastCause<0 || LastCause>5 ||
@@ -137,7 +138,7 @@ namespace HockeyOffice
         }
         internal static double Rate(Player p, int year, string key)
         {
-            return AgeRate(Curve(key), p.AgeIn(year), p.PeakAge, p.PhysicalPeak, p.NaturalFitness, p.RecoveryLoss);
+            return AgeRate(Curve(key), p.DevelopmentAge343(year), p.PeakAge, p.PhysicalPeak, p.NaturalFitness, p.RecoveryLoss);
         }
         // Separate deterministic samples. Reading a projection never advances the career RNG.
         internal static double Sample(string id, int seed, string item)
@@ -167,7 +168,7 @@ namespace HockeyOffice
 
         internal static double Trainability(Player p, int year)
         {
-            double age = p.AgeIn(year) - p.PeakAge;
+            double age = p.DevelopmentAge343(year) - p.PeakAge;
             double late = 1 / (1 + Math.Exp((age+1.5)/2.45));
             return Learning(Skills341.Level(p), p.GrowthRoom341) * (.075 + .995 * late)
                 * (1 - .035 * Math.Min(10, p.RecoveryLoss));
