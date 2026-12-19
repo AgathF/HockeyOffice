@@ -227,7 +227,7 @@ namespace HockeyOffice
             double speed=Residual(this[p].Outlet()-Raw(p,p.Skating));
             double battle=Residual(this[p].Protection()-Raw(p,.6*p.PuckControl+.4*p.Strength));
             // Retrieval behind the defending net affects the outlet to the first teammate.
-            double help=goalie!=null && this[goalie].Available && Forward(p.Side,x)<3 ? Residual(this[goalie].Retrieve()-goalie.PassSkill) : 0;
+            double help=!game.Active322 && goalie!=null && this[goalie].Available && Forward(p.Side,x)<3 ? Residual(this[goalie].Retrieve()-goalie.PassSkill) : 0;
             if(goalie?.IceRole42?.Key=="stick") help*=1.6;
             if(goalie?.IceRole42?.Key=="safe") help*=.45;
             return old*Math.Exp(Clamp(.005*speed+.004*battle+.006*help,-.19,.19));
@@ -256,14 +256,16 @@ namespace HockeyOffice
                                       bool pass,bool rebound,double old,double release,double keeping)
         {
             int side=p.Side;
-            double lane=Lane(side,y), start=Lane(side,fromY);
+            var ice=game.IceFor322(1-side);
+            double lane=Lane(side,y)*ice.WidthScale, start=Lane(side,fromY)*ice.WidthScale;
+            double forward=57-(57-Forward(side,x))*ice.LengthScale;
             bool lateral=pass && start*lane<0 && Math.Abs(start-lane)>3;
-            double xg=ShotQuality32.Estimate(Forward(side,x),lane,start,pass,rebound,
-                Extra?0:Counts[side]-Counts[1-side],PeriodGame.DangerAt32(Forward(side,x),lane));
+            double xg=ShotQuality32.Estimate(forward,lane,start,pass,rebound,
+                Extra?0:Counts[side]-Counts[1-side],PeriodGame.DangerAt32(forward,lane));
             var a=this[p]; var b=this[k];
             // Only contrasts against the channels already used in ResolveShot. No second team or OVR term.
             double finish=Residual(a.Finish(zone,lateral)-Raw(p,release));
-            double save=Residual(b.Save(zone,lane,lateral,rebound)-Raw(k,keeping));
+            double save=Residual(b.Save(zone,lane,lateral,rebound,game.Set322)-Raw(k,keeping));
             double stamina=Load(p)-Load(k);
             double delta=.005*(finish-save)+.0015*stamina-(lateral?.052*a.Wall(side,y):0);
             if(!Shot418 || !a.Available || !b.Available) delta=0;

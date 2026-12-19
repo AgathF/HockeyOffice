@@ -40,9 +40,10 @@ namespace HockeyOffice
         internal string Card73(Player p)
         {
             if(!World73 || p==null)return "";
-            if(p.Team<0)return Domestic82(Club,p)?"Свободный агент · переговоры с игроком":"Недоступен для подписания в этой лиге.";
-            if(Nhl82.Is(p.Team))return "НХЛ · "+Hockey.Clubs[p.Team]+"\r\n"+(Club==p.Team?(Reserve82.Contains(p)?"Резерв организации":"Собственный игрок"):Nhl82.Is(Club)?"Обмен действующими договорами":"Международный переход пока недоступен");
+            if(p.Team<0)return Domestic82(Club,p)?"Свободный агент · переговоры с игроком":"Свободный агент · проверьте права на международном рынке.";
+            if(Nhl82.Is(p.Team))return "НХЛ · "+Hockey.Clubs[p.Team]+"\r\n"+(Club==p.Team?(Reserve82.Contains(p)?"Резерв организации":"Собственный игрок"):Nhl82.Is(Club)?"Обмен действующими договорами":"Международный рынок · требуется согласие клуба и игрока");
             string at=p.AffiliateId>0?Affiliate.NameOf(p.AffiliateId):Hockey.Clubs[p.Team];
+            if(Nhl82.Is(Club))return (p.AffiliateId>0?"ВХЛ":LeagueName7(p.Team))+" · "+at+"\r\nПрава и условия перехода — на международном рынке.";
             string status=Block73(p,p.Team);
             if(status==null && p.Team!=Club && (!Rights73(p) || Cross73(p.Team,Club)) && !Window73(p.Team,Club))status="Окно закрыто";
             return (p.AffiliateId>0?"ВХЛ":LeagueName7(p.Team))+" · "+at+"   /   "+(p.JuniorRights?"Права":"Контракт")+" · "+
@@ -139,7 +140,7 @@ namespace HockeyOffice
         internal Answer73 Check73(Proposal73 d,bool ai=false)
         {
             var a=new Answer73();
-            if(d!=null && (Nhl82.Is(d.Buyer)||Nhl82.Is(d.Seller)))return a.Stop("Для НХЛ используйте обмен контрактами. Международные сделки ещё недоступны.");
+            if(d!=null && (Nhl82.Is(d.Buyer)||Nhl82.Is(d.Seller)))return a.Stop("Внутри НХЛ используйте обмен контрактами. Для перехода между НХЛ и российской лигой откройте международный рынок.");
             if(d==null || !World73 || d.Buyer==d.Seller || !Offices7.Contains(d.Buyer) ||
                 !Offices7.Contains(d.Seller) || d.Fee<0 || d.Fee>10000 ||
                 (ai?(Managed(d.Buyer)||Managed(d.Seller)):(d.Buyer!=Club && d.Seller!=Club)))

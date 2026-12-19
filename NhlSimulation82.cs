@@ -25,6 +25,9 @@ namespace HockeyOffice
             bool nhl = Nhl82.Is(game.Home) && Nhl82.Is(game.Visitors);
             if (nhl)
             {
+                // StartUnits418 froze the tactics first. Opt into the NHL rink
+                // only for a new spatial match with the complete player model.
+                if (game.Spatial && game.Live418 != null) game.IceRules322 = League322.Nhl;
                 // 2025/26 conversion on shots on target. Regress the difference
                 // toward the common engine prior, preserving both clubs' ratio.
                 const double previousSeason = 8086.0 / 73020;
@@ -44,16 +47,12 @@ namespace HockeyOffice
             game.Spatial = game.DetailedActions = game.PressureMovement = game.ReadPressure = false;
             game.Episodes32 = null;
             game.Live418 = null;
+            game.IceRules322 = League322.Legacy;
         }
     }
 
     public partial class PeriodGame
     {
-        // Preserve the shared 60 x 28 drawing coordinates and frame format.
-        // Convert offsets from the net to physical distances only for shots.
-        internal const double LengthScale82 = 200 * .3048 / 60;
-        internal const double WidthScale82 = 85 * .3048 / 28;
-
         internal bool EligibleShootout82(MatchPlayer p, int time)
         {
             // A minor outstanding at the horn does not remove a shooter.

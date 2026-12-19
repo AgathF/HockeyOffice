@@ -152,10 +152,15 @@ namespace HockeyOffice
         internal string ScoutMoney41(Player p,int span)
         {
             int width=Math.Max(6,span);
+            if(HasNhl82 && !Domestic82(Club,p))
+            {
+                string agreement=p.Team<0?"Свободный агент":Nhl82.Is(p.Team)?"НХЛ · нагрузка "+VisibleWage41(p)+" млн USD до "+ContractText41(p):
+                    "Зарплата "+VisibleWage41(p)+" млн ₽ до "+ContractText41(p);
+                return agreement+"\r\nЗапросите условия на международном рынке.";
+            }
             if(Nhl82.Is(p.Team) || p.Team<0 && Nhl82.Is(Club) && Domestic82(Club,p))
             {
                 string agreement=p.Team<0?"Свободный агент НХЛ":"НХЛ · нагрузка "+VisibleWage41(p)+" млн до "+ContractText41(p);
-                if(!Nhl82.Is(Club))return agreement+"\r\nМеждународные переговоры пока недоступны.";
                 int low=Low(Demand41(p,Club,2,1,p.Team==Club),width);
                 return agreement+"\r\nЗапрос на 2 года ≈ "+(low/10m).ToString("0.0")+"–"+((low+width-1)/10m).ToString("0.0")+
                     " млн USD за сезон."+(p.Team>=0 && p.Team!=Club?" Обмен с сохранением договора.":"");

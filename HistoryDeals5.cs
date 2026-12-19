@@ -90,6 +90,7 @@ namespace HockeyOffice
                 parts.Add(new Asset5{Kind="игрок",Name=StableName(h?.ReturnName,d.Other,people),Player=d.Other,Reverse=true});
             if(h?.Extra!=null)parts.AddRange(h.Extra);
             string kind=d.Kind;
+            if(kind=="права НХЛ")parts[0].Kind="права";
             if(kind=="обмен" && parts.Count>2)kind="пакетный обмен";
             bool up=kind=="вызов" || kind=="подмена";
             bool down=kind=="фарм";

@@ -45,7 +45,9 @@ namespace HockeyOffice
 		internal static bool Counts(Player p, int season)
 		{
 			string[] array = Record(p);
-			if (array != null && array[3] == "1")
+			if (array==null && !string.IsNullOrEmpty(p?.NhlCountry82))
+                return p.NhlCountry82!="RUS" && p.NhlCountry82!="BLR" && p.NhlCountry82!="Россия" && p.NhlCountry82!="Беларусь";
+            if (array != null && array[3] == "1")
 			{
 				if (!(array[5] == ""))
 				{

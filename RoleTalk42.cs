@@ -48,9 +48,9 @@ namespace HockeyOffice
                 return "Запрос агента "+(Nhl82.Is(Club)?NhlRules82.Usd(ask*100000L):ask+" млн ₽")+" за сезон.\r\n"+
                     RenewPreview41(p,years,wage)+"\r\n"+RolePitch42(p,role);
             }
+            if(HasNhl82 && !Domestic82(Club,p))return "Для переговоров и проверки прав откройте международный рынок.";
             if(Nhl82.Is(Club))
             {
-                if(!Domestic82(Club,p))return "Международные переговоры пока недоступны.";
                 if(p.Team>=0)return "Используйте обмен с сохранением договора в меню НХЛ.";
                 return "Запрос агента "+NhlRules82.Usd(Demand41(p,Club,years,role,false)*100000L)+
                     " за сезон.\r\n"+RolePitch42(p,role)+"\r\n"+Preview41(p,null,wage,years,0,fee);

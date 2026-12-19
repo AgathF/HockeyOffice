@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.42.0-rc3-g84-draft</Version>
+    <Version>0.42.0-rc3-g85-international</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>
@@ -41,7 +41,8 @@
     <EmbeddedResource Include="PublicPositions32.csv" LogicalName="PublicPositions32.csv" Condition="Exists('PublicPositions32.csv')" />
     <EmbeddedResource Include="artifacts/OpeningSides32.dat" LogicalName="OpeningSides32.dat" Condition="Exists('artifacts/OpeningSides32.dat')" />
     <!-- The standalone compiler and ZIP builder use this same list. Keep patterns relative. -->
-    <GameFiles Include="KHL_2026-08-01_research.json;README.md;Lines-Guide.txt;G3-Guide.txt;G5.md;docs/GOAL-STATUS.md;docs/ContractsRolesV2.md;G6.md;docs/PlayerActions.md;docs/Scouting-v2.md;docs/TacticalRoles.md;docs/TacticsResearch.md;Start-RC2.cmd;docs/RC2.md;docs/RC2-Research.md;docs/RC2/*.png;Demo-G7.cmd;docs/G7.md;docs/G7-Research.md;docs/G63.md;docs/G63-Research.md;docs/G62.md;docs/G62-Research.md;docs/GoaliePlay42.md;G2-Guide.md;Start-Coop.cmd;Start-G211.cmd;Start-G23.cmd;Start-G231.cmd;Start-G84.cmd;Start-G84-Demo.cmd;Start-G84-Coop.cmd;docs/G84*.md;docs/DraftWeights84.md;docs/G82.md;docs/Nhl*82.md;docs/G343.md;docs/G51.md;docs/G342-Runtime.md;docs/G341-API.md;docs/G341.md;docs/G42.md;docs/G321/summary.csv;docs/G24.md;docs/HockeyOffice-Goals.md;BUILD.md;G211.txt;docs/G23/*.md;docs/G23-Club.md;docs/G23/*.png;docs/G211/*.md;docs/G211/*.png;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
+    <GameFiles Include="KHL_2026-08-01_research.json;README.md;Lines-Guide.txt;G3-Guide.txt;G5.md;docs/GOAL-STATUS.md;docs/ContractsRolesV2.md;G6.md;docs/PlayerActions.md;docs/Scouting-v2.md;docs/TacticalRoles.md;docs/TacticsResearch.md;Start-RC2.cmd;docs/RC2.md;docs/RC2-Research.md;docs/RC2/*.png;Demo-G7.cmd;docs/G7.md;docs/G7-Research.md;docs/G63.md;docs/G63-Research.md;docs/G62.md;docs/G62-Research.md;docs/GoaliePlay42.md;G2-Guide.md;Start-Coop.cmd;Start-G211.cmd;Start-G23.cmd;Start-G231.cmd;Start-G85.cmd;Start-G85-Demo.cmd;Start-G85-Coop.cmd;Demo-G322.cmd;docs/Goalie322.md;docs/G84*.md;docs/DraftWeights84.md;docs/G82.md;docs/Nhl*82.md;docs/G343.md;docs/G51.md;docs/G342-Runtime.md;docs/G341-API.md;docs/G341.md;docs/G42.md;docs/G321/summary.csv;docs/G24.md;docs/HockeyOffice-Goals.md;BUILD.md;G211.txt;docs/G23/*.md;docs/G23-Club.md;docs/G23/*.png;docs/G211/*.md;docs/G211/*.png;Start-IP-Check.cmd;G21-Guide.md;tools/CompareG21.ps1;CHANGELOG.md;THIRD_PARTY_NOTICES.md;ROADMAP.md;VERSION"/>
+    <GameFiles Include="docs/G85-International.md" Condition="Exists('docs/G85-International.md')"/>
     <GameFiles Include="CoachReview.md" Condition="Exists('CoachReview.md')"/>
     <GameFiles Include="Sound/click.mp3;Sound/close.mp3;Sound/goal.mp3;Sound/shot.mp3;Sound/sign.mp3;Sound/whistle.mp3"/>
     <GameFiles Include="AwardArt/*.jpg;Portraits/*.jpg;changes/*.md;docs/Balance-0.39.md;docs/Balance-0.40.md;docs/Calibration41.md;docs/Economy-0.30.md;docs/History.md;docs/Office-0.32.md;docs/Season-0.31.md;docs/Validation-0.29.md;docs/Validation.md;docs/Balance-0.39.csv;docs/Balance-0.40.csv;docs/Calibration41.csv;docs/Checks-0.41.txt;docs/HockeyOffice-Report-0.41.html;docs/LeaguePay41.csv;docs/Preliminary-0.41.csv;docs/VhlMigration.csv;docs/YouthSources41.csv;docs/clubs.csv;docs/pay-research.csv;docs/playoff-data.csv;docs/seasons.csv"/>

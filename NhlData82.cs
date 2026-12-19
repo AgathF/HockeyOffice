@@ -195,13 +195,13 @@ namespace HockeyOffice
             NhlPerson82 entry;
             return index82.TryGetValue(key,out entry)?entry:null;
         }
-        internal bool NhlMarket82(Player p)=>p!=null && (p.Id.StartsWith("rook84-",StringComparison.Ordinal) || !string.IsNullOrEmpty(p.NhlModel82) ||
+        internal bool NhlMarket82(Player p)=>p!=null && (p.LastMarket85!=0?p.LastMarket85==2:p.Id.StartsWith("rook84-",StringComparison.Ordinal) || !string.IsNullOrEmpty(p.NhlModel82) ||
             p.Id.StartsWith("nhl:",StringComparison.Ordinal) || (p.Id.StartsWith("free-",StringComparison.Ordinal) &&
             Identity82(p.Id)?.State=="UFA"));
         internal bool BlockMarket82(Player p)
         {
             if(p==null || p.Retired)return true;
-            if(string.IsNullOrEmpty(p.NhlId82))return false;
+            if(p.LastMarket85!=0 || string.IsNullOrEmpty(p.NhlId82))return false;
             var a=Identity82(p.NhlId82);
             if(a==null)return false;
             if(a.External || a.Loan!=null || a.State=="external")return (a.End>0?a.End:2027)>SeasonYear;

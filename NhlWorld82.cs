@@ -80,6 +80,7 @@ namespace HockeyOffice
             if(p==null)return false;
             if(!HasNhl82)return !Nhl82.Is(team);
             if(p.Team>=0)return Nhl82.Is(p.Team)==Nhl82.Is(team);
+            if(Nhl82.Is(team) && Draft84?.Find(p.Id)?.Held==true)return false;
             return Nhl82.Is(team)==NhlMarket82(p) && !BlockMarket82(p);
         }
 
@@ -138,7 +139,7 @@ namespace HockeyOffice
                     }
                     EndPlayerCommitments(p);
                     if(reserve){Reserve82.Remove(p);Players.Add(p);}
-                    p.Signed=false;p.Team=-1;p.Years=0;p.AffiliateId=0;
+                    p.Signed=false;p.Team=p.LocationClub=-1;p.Years=0;p.AffiliateId=0;
                     Route5(p,"Истечение договора НХЛ",team,-1,Hockey.Clubs[team],"Свободный агент","НХЛ",null);
                     if(Managed(team))MailTo(team,"Спортивный отдел","Контракт истёк",p.Name+" вышел на рынок НХЛ.",Day);
                 }

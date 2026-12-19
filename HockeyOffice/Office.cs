@@ -2691,6 +2691,7 @@ namespace HockeyOffice
 			}
 			RefreshEmployed();
 			Adapt82();
+            worldMarket85.Visible=game.HasNhl82;
 			finances.Text = Nhl82.Is(game.Club)?game.BudgetHeadline82():(game.Lower7(game.Club)?"На оклады: ":"Под потолком: ") + (game.Cap73(game.Club) - game.Payroll(game.Club)) + " млн ₽\r\nНа счету: " + game.Cash[game.Club] + " млн ₽";
 			string text = ((lastClub == game.Club && SelectedFrom(roster) != null) ? SelectedFrom(roster).Id : null);
 			roster.BeginUpdate();
@@ -2859,7 +2860,7 @@ namespace HockeyOffice
 			players.BeginUpdate();
 			players.Items.Clear();
 			foreach (Player item in MarketSearch.Filter(from p in game.Players
-				where game.Domestic82(game.Club,p) && Show73(p,pool73.SelectedIndex,filterClub73.SelectedIndex-1)
+				where (game.Domestic82(game.Club,p) || game.HasNhl82 && game.Outside85(p,game.Club)) && Show73(p,pool73.SelectedIndex,filterClub73.SelectedIndex-1)
 				orderby game.AgentOffers.Any((AgentOffer o) => o.PlayerId == p.Id) descending, (p.Team >= 0) ? 1 : 0, (Nhl82.Is(game.Club)?0:p.Overall) descending, p.Name
 				select p, marketQuery.Text))
 			{
@@ -2968,12 +2969,21 @@ namespace HockeyOffice
 			interest.Text = MarkCaption(p);
 			if (p == null)
 			{
-				card.Text = "Нет игроков с такими условиями поиска.";
+				card.Text = "Нет игроков с такими условиями поиска."+(game.HasNhl82?
+                    "\r\nДля поиска между НХЛ и российскими лигами откройте «Международный рынок».":"");
 				terms.Text = "";
 				send.Enabled = false;
 				return;
 			}
 			card.Text = CardText(p)+"\r\n"+(p.Team==game.Club ? game.MarketSummary(p) : game.ScoutMoney41(p,game.Best(p)?.Span ?? 22));
+            if(game.HasNhl82 && !game.Domestic82(game.Club,p))
+            {
+                wage.Enabled=years.Enabled=role.Enabled=fee.Enabled=false;
+                send.Text="Международный рынок   ↗";
+                send.Enabled=!p.Retired;
+                Preview();
+                return;
+            }
 			NumericUpDown numericUpDown2 = wage;
 			NumericUpDown numericUpDown3 = years;
 			send.Text=Nhl82.Is(p.Team)?"Предложить обмен НХЛ":"Сделать предложение";
@@ -2998,6 +3008,11 @@ namespace HockeyOffice
 				terms.Text = "Игрок вашего клуба.";
 				return;
 			}
+            if(game.HasNhl82 && !game.Domestic82(game.Club,selected))
+            {
+                terms.Text="На международном рынке можно проверить права и сроки, запросить условия и подать заявку.";
+                return;
+            }
 			if(Nhl82.Is(selected.Team)){terms.Text="Обмен игроками с сохранением договоров. Доплата за переход не предусмотрена.";return;}
             if(game.Desk73(selected.Team,game.Club)){terms.Text=game.Card73(selected)+"\r\nУсловия и обмен можно обсудить через «Рынок лиг».";return;}
 			string text = game.OfferStatus(selected);
@@ -4804,9 +4819,11 @@ namespace HockeyOffice
 				}
 				ApplyMarket();
 			};
-			Place(market,pool73,12,68,181,28);
-            Place(market,filterClub73,200,68,178,28);
-            ActionAt(market,"Рынок лиг  ↗",385,65,188,(o,x)=>MarketDesk73());
+            pool73.DropDownWidth=230;filterClub73.DropDownWidth=215;
+            Place(market,pool73,12,68,117,28);
+            Place(market,filterClub73,135,68,131,28);
+            ActionAt(market,"Рынок лиг  ↗",272,65,107,(o,x)=>MarketDesk73());
+            worldMarket85=ActionAt(market,"Международный рынок",385,65,188,(o,x)=>OpenInternational85());
             pool73.SelectedIndexChanged+=(o,x)=>ApplyMarket();
             filterClub73.SelectedIndexChanged+=(o,x)=>ApplyMarket();
             Place(market, players, 12, 105, 562, 323);
@@ -4871,6 +4888,7 @@ namespace HockeyOffice
 				Player p = Selected;
 				if (p != null)
 				{
+                    if(game.HasNhl82 && !game.Domestic82(game.Club,p)){OpenInternational85(p.Id);return;}
                     if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
                     var order=Contract231(p,"offer",(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value);
                     Confirm231(p,DeskCommands231.OfferText(order),order.Confirmed());
@@ -6075,7 +6093,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			if(!game.Domestic82(game.Club,p)){MessageBox.Show(this,"Игрок недоступен для перехода в эту лигу.");return;}
+			if(!game.Domestic82(game.Club,p)){OpenInternational85(p.Id);return;}
             if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
             ResetMarket();
 			pages.SelectedTab = pages.TabPages[1];

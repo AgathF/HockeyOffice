@@ -71,7 +71,7 @@ namespace HockeyOffice
             if(p.ReturnDay-Day<24 || p.Team!=team)return false;
             return NhlSchedule82(CapYear82).Count(f=>(f.Home==team || f.Away==team) && f.Day>=Day && f.Day<p.ReturnDay)>=10;
         }
-        bool CanSend82(Player p)=>p.ReturnDay<=Day && !(Rate82(p,CapYear82).Clause??"").Contains("NMC");
+        bool CanSend82(Player p)=>!Reserved85(p.Id) && p.ReturnDay<=Day && !(Rate82(p,CapYear82).Clause??"").Contains("NMC");
 
         // A reserve assignment changes neither the employing organization nor
         // the contract. The player exists in one collection only, never VHL.
@@ -113,6 +113,7 @@ namespace HockeyOffice
             if(Date>new DateTime(y+1,4,10) && (action=="auto" || action=="register"))
                 return FilePlayoff82(t,action=="auto");
             var p=Main82(t).Concat(Subs82(t)).FirstOrDefault(q=>q.Id==playerId);
+            if(p!=null && Reserved85(p.Id))return "Согласовано освобождение. Сначала отмените международную заявку.";
             switch(action)
             {
                 case "register":
@@ -204,6 +205,7 @@ namespace HockeyOffice
             }
             var issue=Valid82(Plan(),y);
             if(issue!=null)return issue;
+            if(active.Except(Main82(t)).Any(p=>Reserved85(p.Id)))return "Сначала завершите согласованный международный переход.";
             foreach(var p in Main82(t).Except(active).ToArray())SetActive82(p,false);
             foreach(var p in Subs82(t).Intersect(active).ToArray())SetActive82(p,true);
             office.Exempt.AddRange(exemptions);
@@ -272,7 +274,7 @@ namespace HockeyOffice
                     {
                         if(active.Count>=MaxActive82(y) || active.Count(p=>p.Position==role && p.ReturnDay<=Day)>=RoleSlots(role))continue;
                         var bench=Subs82(t).ToList();
-                        var sub=bench.Where(p=>p.Position==role && p.ReturnDay<=Day).OrderByDescending(p=>p.Overall)
+                        var sub=bench.Where(p=>p.Position==role && p.ReturnDay<=Day && !Reserved85(p.Id)).OrderByDescending(p=>p.Overall)
                             .FirstOrDefault(p=>Valid82(Count82(t,y,active.Concat(new[]{p}),bench.Where(q=>q!=p)),y)==null);
                         if(sub!=null){SetActive82(sub,true);active.Add(sub);b.Filed=y;}
                     }
@@ -293,6 +295,7 @@ namespace HockeyOffice
             if(Date>NhlRules82.Deadline(y))return "Окно обменов НХЛ закрыто до 1 июля.";
             foreach(var p in new[]{a,b})
             {
+                if(Reserved85(p.Id))return "Согласовано международное освобождение. Сначала отмените запрос.";
                 if(p.ReturnDay>Day || p.Relief || p.JuniorRights)return "Игрок недоступен для обмена.";
                 var clause=Rate82(p,y).Clause??"";
                 if(clause.Contains("NTC") || clause.Contains("NMC"))return "Для обмена требуется согласие игрока по NTC или NMC.";

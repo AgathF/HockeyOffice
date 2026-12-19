@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 6, Fields = 11, Visibility = 7;
+        internal const int Protocol = 6, Fields = 12, Visibility = 8;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
@@ -137,8 +137,9 @@ namespace HockeyOffice
     internal sealed class PublicShot
     {
         public int Second, Side;
-        public string Shooter;
+        public string Shooter, ScreenBy42, Move322;
         public double X, Y, Chance;
+        public bool Safe322;
         public bool Goal, Frozen;
     }
     internal sealed class PublicPenalty
@@ -154,6 +155,8 @@ namespace HockeyOffice
         public PublicPenalty[] Box;
         public PublicMatch321 Decisions;
         public string Tracks;
+        public League322 IceRules322;
+        public GoalieClip322[] GoaliePlays;
         public bool Units, Pressure;
         public int[] Systems;
 
@@ -163,10 +166,12 @@ namespace HockeyOffice
             return new PeriodGame { Home = Game.Home, Away = Game.Away, Stage=Game.Stage, Period=3,
                 Score=new[]{Game.Goals,Game.Against}, Rules=Decisions?.ForBoard(),
                 DecidingShooter=Decisions?.Winner(), Shootout=Decisions?.Winner()!=null,
+                IceRules322=IceRules322, Plays322=GoaliePlays?.ToList(),
                 Systems = Systems, UnitMovement = Units, ReadPressure = Pressure, PositionFrames = Convert.FromBase64String(Tracks),
                 Squad = Squad.Select(p => new MatchPlayer { Id=p.Id, Name=p.Name, Jersey=p.Jersey, Side=p.Side, Goalie=p.Goalie }).ToList(),
                 ShotLog = Shots.Select(s => new LocatedShot { Side=s.Side, Second=s.Second, Shooter=s.Shooter,
-                    Goal=s.Goal, X=s.X, Y=s.Y, Chance=s.Chance, Frozen=s.Frozen }).ToList(),
+                    Goal=s.Goal, X=s.X, Y=s.Y, Chance=s.Chance, Frozen=s.Frozen,
+                    ScreenBy42=s.ScreenBy42, Move322=s.Move322, Safe322=s.Safe322 }).ToList(),
                 BoxVisits = Box.Select(b => new PenaltyVisit { Start=b.Start, Side=b.Side, Released=b.Released, Player=b.Player }).ToList()
             };
         }
@@ -198,7 +203,7 @@ namespace HockeyOffice
                     Id=p.Id, Name=p.Name, Team=p.Team, Rights24=c.Rights73(p), LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
                     Listed=p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>c.Day && p.ClubEntryDay<=p.ListedUntil42-28,
                     Wage=Nhl82.Is(p.Team) || c.Farm.Contains(p) || p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage,
-                    Rating=Nhl82.Is(p.Team) || p.Team<0 && !string.IsNullOrEmpty(p.NhlId82)?0:p.Overall,
+                    Rating=Nhl82.Is(p.Team) || p.Team<0 && c.NhlMarket82(p)?0:p.Overall,
                     Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
                 Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
                     .Select(Summary).Concat(c.World73?c.VhlGames.Where(g=>g.Year==c.SeasonYear).Select(LowerGame24):Enumerable.Empty<GameRow>()).OrderByDescending(g=>g.Day).ToArray(),
@@ -231,6 +236,7 @@ namespace HockeyOffice
                 var ownPay=c.PublicPool24().Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
                 foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))row.Wage=ownPay[row.Id];
                 v.Sport=Sport23(c);
+                v.International85=International85(c,m.Club);
                 if(c.HasNhl82 && Nhl82.Is(m.Club))
                 {
                     v.Cap82=c.CapView82(m.Club);
@@ -259,7 +265,7 @@ namespace HockeyOffice
                     Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
                     Subject=x.Subject, Body=NhlMoney82.Caption(m.Club,x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution)), Read=x.Seen,
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();
-                v.Offers=c.AgentOffers.Where(o => o.Club == m.Club).Select(o => new BidInfo {
+                v.Offers=c.AgentOffers.Where(o => o.Club == m.Club && !o.Cross85).Select(o => new BidInfo {
                     Id=o.BidId, Player=o.PlayerId, Buyer=m.Club, Seller=-1, Fee=0,
                     Salary=o.Wage, Bonus=ContractPolicy42.Signing(o.Signing), Term=o.Years, Role=o.Role, Until=o.Due
                 }).Concat(c.Room.Requests.Where(r => r.Seller == m.Club || r.Buyer == m.Club).Select(r =>
@@ -277,7 +283,8 @@ namespace HockeyOffice
             CardInfo result=null;
             c.AsManager(m.Club,()=>{
                 result=PlayerCard231(c,p);
-                if(Nhl82.Is(p.Team) || p.Team<0 && !string.IsNullOrEmpty(p.NhlId82))
+                if(!string.IsNullOrEmpty(p.NhlId82))result.Notes231.Sources=null;
+                if(Nhl82.Is(p.Team) || p.Team<0 && c.NhlMarket82(p))
                 {
                     // Provenance is a research field. Never copy it from the
                     // host adapter into a profile or the comparison feed.
@@ -307,9 +314,11 @@ namespace HockeyOffice
             {
                 b.Systems=(int[])g.Systems.Clone(); b.Units=g.UnitMovement; b.Pressure=g.ReadPressure;
                 b.Tracks=Convert.ToBase64String(g.PositionFrames);
+                b.IceRules322=g.IceRules322; b.GoaliePlays=g.Plays322?.ToArray();
                 b.Decisions=PublicMatch321.From(g);
                 b.Shots=g.ShotLog.Select(s=>new PublicShot { Side=s.Side, Second=s.Second, Shooter=s.Shooter,
-                    X=s.X, Y=s.Y, Chance=s.Chance, Goal=s.Goal, Frozen=s.Frozen }).ToArray();
+                    X=s.X, Y=s.Y, Chance=s.Chance, Goal=s.Goal, Frozen=s.Frozen,
+                    ScreenBy42=s.ScreenBy42, Move322=s.Move322, Safe322=s.Safe322 }).ToArray();
                 b.Box=g.BoxVisits.Select(s=>new PublicPenalty { Start=s.Start, Released=s.Released, Side=s.Side,
                     Player=s.Player }).ToArray();
                 return b;

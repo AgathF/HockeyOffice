@@ -224,7 +224,7 @@ namespace HockeyOffice
 
         internal Answer Offer()
         {
-            if(p!=null && !game.Domestic82(club,p))return Answer.No("Переход между российскими лигами и НХЛ пока недоступен.");
+            if(p!=null && !game.Domestic82(club,p))return Answer.No(game.CanNegotiate85(p,club)??"Используйте международный рынок.");
             if(game.Desk73(club,o.Seller))return LeagueTrade();
             var reason=game.BuyingIssue(p,club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
             if (reason!=null) return Answer.No(reason);

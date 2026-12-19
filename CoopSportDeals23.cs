@@ -116,7 +116,7 @@ namespace HockeyOffice
             if(Nhl82.Is(partner) || Nhl82.Is(State.Club))
             {
                 if(Nhl82.Is(partner) && Nhl82.Is(State.Club))OpenNhl82(true);
-                else Info("Международные обмены пока недоступны.");
+                else OpenInternational85(wanted);
                 return;
             }
             if(State.Leagues24!=null && (State.Leagues24.Lower.Contains(partner) || State.Leagues24.Lower.Contains(State.Club))){LeagueDialog24(Person23(wanted));return;}

@@ -159,8 +159,9 @@ namespace HockeyOffice
     internal sealed partial class CoopDesk
     {
         readonly Label terms82=Label("млн ₽"),offers82=Label("");
-        readonly Button ledger82,exchange82,draft84;
+        readonly Button ledger82,exchange82,draft84,worldMarket85;
         DraftWindow84 draftDesk84;
+        InternationalWindow85 worldDesk85;
 
         static string Rating82(PlayerRow p)=>p.Rating>0?p.Rating.ToString():"—";
         static string Salary82(PlayerRow p)=>p.Team<0?"—":p.Wage==0?"н/д":
@@ -172,6 +173,9 @@ namespace HockeyOffice
             ledger82.Visible=cap!=null;
             exchange82.Visible=v.Trades82!=null;
             draft84.Visible=Nhl82.Is(v.Club) && v.Draft84!=null;
+            worldMarket85.Visible=v.International85!=null;
+            int waiting=v.International85?.Inbox.Count(r=>r.CanAccept)??0;
+            worldMarket85.Text="Международный рынок"+(waiting==0?"":" ("+waiting+")");
             draft84.Text=v.Draft84?.CanPick==true?"Ваш выбор на драфте":"Драфт и права НХЛ";
             fee.Enabled=cap==null;
             terms82.Text=cap==null?"млн ₽":"× 100 тыс. USD";
@@ -185,10 +189,36 @@ namespace HockeyOffice
 
         bool Market82(PlayerRow p)
         {
-            if(p==null || p.Team==State.Club || p.Team<0 || !Nhl82.Is(p.Team) && !Nhl82.Is(State.Club))return false;
+            if(p==null || p.Team==State.Club)return false;
+            if(p.Team<0)
+            {
+                if(State.International85?.Players.Any(r=>r.Id==p.Id)!=true)return false;
+                OpenInternational85(p.Id);
+                return true;
+            }
+            if(!Nhl82.Is(p.Team) && !Nhl82.Is(State.Club))return false;
             if(Nhl82.Is(p.Team) && Nhl82.Is(State.Club))OpenNhl82(true);
-            else Info("Международные договоры пока недоступны. Можно изучить игрока и добавить в наблюдение.");
+            else OpenInternational85(p.Id);
             return true;
+        }
+
+        internal void OpenInternational85(string focusId=null)
+        {
+            if(offline || State?.International85==null || worldDesk85!=null)return;
+            Answer Submit(Order order)
+            {
+                if(Busy)return Answer.No("Идёт обновление. Повторите решение после синхронизации.");
+                Answer reply=null;
+                string issue=Submit82(order,a=>reply=a);
+                return reply??Answer.No(issue);
+            }
+            using(var window=new InternationalWindow85(State.Club,State.International85,
+                (kind,id)=>Order.Make(State,kind,id),Submit,()=>offline?null:State.International85,focusId))
+            {
+                worldDesk85=window;
+                try{window.ShowDialog(this);}
+                finally{worldDesk85=null;}
+            }
         }
 
         // Pin the reviewed state like Edit23. A command receives its result

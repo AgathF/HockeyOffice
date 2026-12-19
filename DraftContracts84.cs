@@ -18,9 +18,10 @@ namespace HockeyOffice
         {
             if(r==null || r.Owner!=team || !r.Held || r.Entry!=0 || Date>new DateTime(r.End,6,1))
                 return "Нет действующего права переговоров.";
+            if(RightsPending85(r.Id))return "Согласована передача прав. Сначала отмените её.";
             if(r.Basis=="qualifying_offer")return "RFA · квалификационное предложение, первый договор недоступен.";
             if(p==null || p.Signed || p.Team>=0 || p.Retired || !Draft84.Unsigned.Contains(p))
-                return "Игрок вне свободного пула НХЛ. Выбор сохраняет его клуб и договор. Международный переход пока закрыт.";
+                return "Игрок вне свободного пула НХЛ. Выбор сохраняет его клуб и договор. Обсудите освобождение на международном рынке.";
             if(CapYear82<r.Year)return "Обсудить договор можно с 1 июля "+r.Year+".";
             int age=r.Age(CapYear82);
             if(age<18 || age>24)return "Возраст вне рамок первого контракта.";
@@ -157,7 +158,7 @@ namespace HockeyOffice
                     if(x.PlayerId==null){open=true;Assert(group.Key==b.Year,"незавершённый год");continue;}
                     var r=b.Find(x.PlayerId);
                     Assert(!open && used.Add(x.PlayerId) && r!=null && r.Year==group.Key && r.Pick==n &&
-                        (!r.Held || r.Owner==x.Owner) && !pool.Contains(r.Id),"порядок выбора или владелец");
+                        (!r.Held || r.Owner==x.Owner || TransferredRight85(r,x.Owner)) && !pool.Contains(r.Id),"порядок выбора или владелец");
                 }
             }
         }

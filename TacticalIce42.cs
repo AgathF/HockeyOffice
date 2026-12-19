@@ -9,6 +9,7 @@ namespace HockeyOffice
         internal void FreezeTactics42(PeriodGame match)
         {
             match.GoaliePlay42=true;
+            match.IceRules322=Lower7(match.Home)?League322.Vhl:League322.Khl;
             var frozen=match.Live418.ToDictionary(x=>x.Id);
             var people=MatchPool73(match.Home).ToDictionary(p=>p.Id);
             for(int side=0;side<2;side++)
@@ -119,9 +120,10 @@ namespace HockeyOffice
 
         private double ShotWindow42(int side,MatchPlayer[] group)
         {
+            if(Active322 && IceFor322(1-side).D(Puck322)<=0) return 0;
             double baseline=ShotOpportunity(side);
             if(baseline==0 || Episodes32==null || !Experiment32 || group==null)return baseline;
-            return baseline*Attempt42(Array.Find(group,p=>p.Id==Carrier));
+            return baseline*Attempt42(Array.Find(group,p=>p.Id==Carrier))*Window322(side);
         }
 
         // x is always measured from the team's own goal. y is the world coordinate.
@@ -133,7 +135,7 @@ namespace HockeyOffice
             double puck=Forward(p.Side,px);
             double ready=Clamp(1-.004*Math.Max(0,p.Wear-30)-.00008*p.IceSeconds*p.WorkFactor42,.62,1);
             double intensity=ready*(box>=0?.43:1);
-            bool trailing=Score[p.Side]<Score[1-p.Side],late=ClockSeconds>=3000;
+            bool trailing=Score[p.Side]<Score[1-p.Side],late=(Active322?time322:ClockSeconds)>=3000;
             if(Owner==p.Side)
             {
                 bool joined=team.Any(other=>other!=p && other.Defender && other.IceRole42?.Join>=2);

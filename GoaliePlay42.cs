@@ -91,14 +91,15 @@ namespace HockeyOffice
             blocker=null;
             if (!GoaliePlay42 || !Spatial || !Experiment32 || !Episodes32.Shot418 ||
                 EmptyNet[keeper.Side] || attack==null || defence==null || Forward(shooter.Side,PuckX)>=57) return 0;
-            double dx=PuckX-keeper.X, dy=PuckY-keeper.Y, len=Length(dx,dy);
+            var ice=IceFor322(keeper.Side);
+            double dx=(PuckX-keeper.X)*ice.LengthScale, dy=(PuckY-keeper.Y)*ice.WidthScale, len=Length(dx,dy);
             if (len<2.5) return 0;
             double best=0;
             for(int i=0;i<2;i++)
                 foreach(var p in i==0?attack:defence)
                 {
                     if (p.Goalie || p.Id==shooter.Id) continue;
-                    double px=p.X-keeper.X, py=p.Y-keeper.Y;
+                    double px=(p.X-keeper.X)*ice.LengthScale, py=(p.Y-keeper.Y)*ice.WidthScale;
                     double along=(px*dx+py*dy)/len;
                     if (along<.45 || along>len-.75 || along>6) continue;
                     double gap=Math.Abs(px*dy-py*dx)/len;
@@ -107,7 +108,7 @@ namespace HockeyOffice
                 }
             if (best==0) return 0;
             var g=Episodes32[keeper];
-            double read=.55*g.Value("g_shot_read")+.45*g.Value("g_concentration");
+            double read=Set322?g.Value("g_concentration"):.55*g.Value("g_shot_read")+.45*g.Value("g_concentration");
             return best*Clamp(.155-.0018*(read-78),.10,.20);
         }
     }

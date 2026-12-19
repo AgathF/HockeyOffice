@@ -228,7 +228,7 @@ namespace HockeyOffice
             var path=Path.Combine(root,"legacy.xml");
             File.Copy(old,path);
             var c=Saves.Read(path);
-            Check(File.ReadAllBytes(path+".pre-g84-2.bak").SequenceEqual(File.ReadAllBytes(old)),"backup before conversion");
+            Check(File.ReadAllBytes(path+".pre-g85-"+Career.CurrentFormat84+".bak").SequenceEqual(File.ReadAllBytes(old)),"backup before conversion");
             Check(c.HasNhl82==(c.Draft84!=null),"no retroactive introduction");
             Saves.Write(c,path);
             var test=Saves.Read(path);

@@ -109,6 +109,7 @@ namespace HockeyOffice {
         if(p==null||p.Team!=Club||p.Retired||p.JuniorRights||p.Relief||!ContractsOf41(Club).Contains(p))return "Игрок недоступен для продления.";
         if(p.NextWage41>0)return "Продление уже подписано.";
         if(years<1||years>4||role<0||role>2||wage<1||wage>250)return "Проверьте параметры предложения.";
+        if(Reserved85(p.Id))return "Сначала завершите или отмените международную заявку.";
         bool nhl=Nhl82.Is(p.Team);
         if(nhl && RenewalWindow82(p)!=null)return RenewalWindow82(p);
         if(nhl && wage<NhlRules82.MinOffer(p.ContractEnd41+years-1))return "Предложение ниже минимальной ставки НХЛ.";

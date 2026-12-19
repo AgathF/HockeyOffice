@@ -83,6 +83,11 @@ namespace HockeyOffice
         {
             var q = new ReleaseQuote42 { Player=p, Day=Day, Team=p?.Team ?? -1, Mutual=mutual, Percent=percent };
             int t = q.Team, y = FinanceYear41;
+            if(p!=null && Reserved85(p.Id))
+            {
+                q.Issue="Согласовано международное освобождение. Сначала отмените запрос.";
+                return q;
+            }
             if(Nhl82.Is(t))
             {
                 q.Issue="В НХЛ доступны обмен и перевод в резерв. Досрочный выкуп пока не моделируется.";

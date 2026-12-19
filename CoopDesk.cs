@@ -64,7 +64,8 @@ namespace HockeyOffice
             market.Controls.Add(Row(Button("Предложить контракт",Offer,true),Button("Действия ▾",()=>OpenMenu23(roster)),Button("Выбрать вратаря",()=>PlayerAction("goalie")),
                 Button("Вратарь по решению штаба",()=>Act("goalie"))));
             market.Controls.Add(Row(Label("Зарплата"),wage,Label("Лет"),years,role,Button("Обсудить роль",()=>Offer42(true)),Label("Клубу"),fee,terms82));
-            market.Controls.Add(Row(ledger82,exchange82,draft84));
+            worldMarket85=Button("Международный рынок",()=>OpenInternational85(),true);
+            market.Controls.Add(Row(ledger82,exchange82,draft84,worldMarket85));
             market.Controls.Add(Row(filter,search,Button("Карточка",Card),scout,Button("Изучить",()=>PlayerAction("scout",scout.SelectedIndex)),
                 Button("Нанять",()=>Act("hire",null,scout.SelectedIndex))));
             role.SelectedIndex=1;
@@ -191,6 +192,7 @@ namespace HockeyOffice
             if(change || first || v.League.Version!=previousVersion)
             {
                 draftDesk84?.Present(v.Draft84);
+                worldDesk85?.Present(v.International85);
                 int chosen=scout.SelectedIndex;
                 scout.Items.Clear();scout.Items.AddRange(v.Scouts);scout.SelectedIndex=Math.Max(0,chosen);
                 if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
@@ -294,6 +296,7 @@ namespace HockeyOffice
                 ClearViews31();
                 offline=true;
                 draftDesk84?.Close();
+                worldDesk85?.Close();
                 string problem=roomUi.Paused(e);
                 Info("Пауза. "+problem+(pending==null?"":" При возврате сверим решение с хостом."),true);
             }
@@ -410,14 +413,25 @@ namespace HockeyOffice
                 stats.Dock=DockStyle.Right;stats.Width=280;
                 Board.Game=b.ForBoard();
                 Seek.Maximum=Board.Game.Playback321-1;
-                Seek.ValueChanged+=(a,e)=>{ Board.Frame=Seek.Value;Board.Invalidate(); };
-                var timer=new Timer { Interval=120 };
-                var speed=Choice(new[]{"×1","×2","×4","×8"},76);
-                timer.Tick+=(a,e)=>{ if(Seek.Value==Seek.Maximum)timer.Stop();else Seek.Value++; };
-                Action pace=()=>timer.Interval=(Seek.Value>=Board.Game.FrameCount?2200:120)>>speed.SelectedIndex;
+                var timer=new Timer { Interval=1000 };
+                var clock=new IceClock(timer);
+                var speed=Choice(new[]{"×5","×10","×25","×50"},76);
+                var times=new[]{1000,500,200,100};
+                bool auto=false;
+                Action pace=()=>{
+                    clock.Sync(Seek.Value>=Board.Game.FrameCount?2200:times[speed.SelectedIndex]);
+                    Board.ShowFrame(Board.Game,Seek.Value,timer.Enabled?clock.Interval:0,clock.Elapsed);
+                };
+                timer.Tick+=(a,e)=>clock.Pulse(()=>{
+                    if(Seek.Value==Seek.Maximum){timer.Stop();pace();return;}
+                    auto=true; try { Seek.Value++; } finally { auto=false; }
+                });
                 speed.SelectedIndexChanged+=(a,e)=>pace();
-                Seek.ValueChanged+=(a,e)=>pace();
-                var play=Button("Пуск / пауза",()=>{if(Seek.Value==Seek.Maximum)Seek.Value=0;timer.Enabled=!timer.Enabled;},true);
+                Seek.ValueChanged+=(a,e)=>{if(!auto){clock.Seek();Board.StopMotion();}pace();};
+                var play=Button("Пуск / пауза",()=>{
+                    if(!timer.Enabled && !Board.PausedMotion && Seek.Value==Seek.Maximum)Seek.Value=0;
+                    timer.Enabled=!timer.Enabled; pace();
+                },true);
                 Controls.Add(Board);Controls.Add(stats);Controls.Add(Seek);
                 var bar=Row(play,speed,Button("1-й период",()=>Seek.Value=0),
                     Button("2-й период",()=>Seek.Value=Math.Min(240,Seek.Maximum)),
@@ -425,7 +439,7 @@ namespace HockeyOffice
                 if(Seek.Maximum>=Board.Game.FrameCount)
                     bar.Controls.Add(Button("Буллиты",()=>Seek.Value=Board.Game.FrameCount));
                 Controls.Add(bar);
-                Shown+=(a,e)=>timer.Start();FormClosed+=(a,e)=>timer.Dispose();
+                Shown+=(a,e)=>{timer.Start();pace();};FormClosed+=(a,e)=>timer.Dispose();
             }
             else Controls.Add(stats);
             Controls.Add(Banner(league+Date(g.Day)+"    "+Name82(g.Home)+"    "+g.Goals+" : "+g.Against+"    "+Name82(g.Away)+

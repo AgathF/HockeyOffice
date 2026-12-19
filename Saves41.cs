@@ -411,7 +411,7 @@ namespace HockeyOffice
             if(disk!=null)
             {
                 // Keep the original bytes before touching profiles, rosters or the registry.
-                string backup=disk.Name+".pre-g84-"+Career.CurrentFormat84+".bak";
+                string backup=disk.Name+".pre-g85-"+Career.CurrentFormat84+".bak";
                 if(File.Exists(backup))
                 {
                     if(File.GetLastWriteTimeUtc(backup)==File.GetLastWriteTimeUtc(disk.Name) &&

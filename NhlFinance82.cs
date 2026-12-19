@@ -171,7 +171,7 @@ namespace HockeyOffice
             IndexCap82();
             Dictionary<string,NhlPay82> yearBook;
             NhlPay82 a;
-            return p.ContractStartSeason<=2026 && bySeason82.TryGetValue(year,out yearBook) && yearBook.TryGetValue(p.Id,out a)?a:null;
+            return p.LastMarket85==0 && p.ContractStartSeason<=2026 && bySeason82.TryGetValue(year,out yearBook) && yearBook.TryGetValue(p.Id,out a)?a:null;
         }
 
         internal bool NextDeal82(Player p,int year)
@@ -193,10 +193,11 @@ namespace HockeyOffice
                 if(a!=null)return a;
             }
             long amount=100000L*(offer>0?offer:year<p.ContractEnd41?p.Wage:year<p.ContractEnd41+p.NextTerm41?p.NextWage41:0);
+            long charge=amount>0 && year<p.ReturnUntil85?Math.Max(amount,p.ReturnCap85):amount;
             bool two=p.TwoWay && offer<=0;
             return new NhlPay82 {Id=p.Id,Name=p.Name,Team=p.Team,Year=year,End=p.ContractEnd41+p.NextTerm41,
-                Aav=amount,Cap=amount,Cash=amount,Base=amount,Minor=two?Minor84(p):0,TwoWay=two,
-                SummerLow=two?0:amount,SummerHigh=amount};
+                Aav=amount,Cap=charge,Cash=amount,Base=amount,Minor=two?Minor84(p):0,TwoWay=two,
+                SummerLow=two?0:charge,SummerHigh=charge};
         }
 
         IEnumerable<Player> Main82(int t)=>Players.Where(p=>p.Team==t && !p.Retired && !p.Relief && !p.JuniorRights);

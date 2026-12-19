@@ -35,6 +35,19 @@ namespace HockeyOffice
                 a[id] = new Marker { Point = Read(m, frame, i+1), Visibility = 1 };
             }
             Separate(a);
+            if(m.IceRules322!=League322.Legacy)
+            {
+                // Visual separation may nudge skaters but never move a goalie
+                // through a post. The recorded anchor is authoritative.
+                foreach(int i in new[]{27,45})
+                {
+                    int slot=m.FrameValue(frame,i);
+                    if(slot<a.Length && m.Squad[slot].Goalie) a[slot].Point=Read(m,frame,i+1);
+                }
+                var play=m.PlayAt322(frame);
+                if(play!=null && play.Keeper>=0 && play.Keeper<a.Length && play.G.Count>0)
+                    a[play.Keeper].Point=GoalieClip322.Pixel(GoalieClip322.Sample(play.G,5000));
+            }
             return a;
         }
 
@@ -68,6 +81,9 @@ namespace HockeyOffice
         internal static bool Continuous(PeriodGame m, int frame)
         {
             if (m == null || frame < 1 || frame >= m.FrameCount || frame%240 == 0) return false;
+            // A recorded save/goal is continuous up to contact. The restart
+            // in the following frame still has the normal cut.
+            if(m.PlayAt322(frame)!=null) return true;
             int begin = frame * 5000, end = begin + 5000;
             // Stops may be stamped *inside* the five-second step. A draw at
             // exactly the right edge belongs to the next step. Do not mix it
@@ -156,6 +172,21 @@ namespace HockeyOffice
 
         private PointF Stick(PeriodGame m,int frame, Marker[] anchor)
         {
+            if(m.IceRules322!=League322.Legacy)
+            {
+                var clip=m.PlayAt322(frame);
+                if(clip!=null && clip.P.Count>0)
+                {
+                    PointF tip=GoalieClip322.Pixel(GoalieClip322.Sample(clip.P,5000));
+                    if(clip.Player>=0 && clip.Arrival>0 && clip.Shot==0 && clip.Move!=Move322.Block)
+                    {
+                        tip.X+=m.Squad[clip.Player].Side==0?8:-8;
+                        tip.Y+=7;
+                    }
+                    return tip;
+                }
+                if(m.FrameValue(frame,2)==255) return Read(m,frame,0);
+            }
             int id=m.FrameValue(frame,2);
             if (id==255 || id>=anchor.Length || anchor[id].Visibility<=0)
                 return Inside(Read(m,frame,0),4);
@@ -174,7 +205,7 @@ namespace HockeyOffice
             int owner=m.FrameValue(frame,2);
             if (owner!=255 && owner==m.FrameValue(frame-1,2) && m.PassOutcome(frame)==0 &&
                 owner<from.Length && from[owner].Visibility>0 && to[owner].Visibility>0)
-                return end;
+                return m.IceRules322==League322.Legacy?end:Mix(start,end,Ease(t/.18f));
             // A completed or intercepted pass travels faster than its carrier.
             // End at the recorded carrier, never at the intended receiver on a turnover.
             if (m.PassOutcome(frame)==0) return Mix(start,end,Ease(t));
@@ -202,18 +233,20 @@ namespace HockeyOffice
             {
                 Players=Snapshot(m,frame);
                 Puck=Stick(m,frame,Players);
+                m.PlayAt322(frame)?.Show(this,m,5000);
                 return;
             }
             if (t<=0)
             {
                 Players=Snapshot(m,frame-1);
                 Puck=Stick(m,frame-1,Players);
+                m.PlayAt322(frame)?.Show(this,m,0);
                 return;
             }
             var start=Snapshot(m,frame-1);
             var end=Snapshot(m,frame);
             var prev=Continuous(m,frame-1)?Snapshot(m,frame-2):null;
-            var next=Continuous(m,frame+1)?Snapshot(m,frame+1):null;
+            var next=m.IceRules322==League322.Legacy && Continuous(m,frame+1)?Snapshot(m,frame+1):null;
             Players=new Marker[start.Length];
             for (int i=0;i<Players.Length;i++)
             {
@@ -233,6 +266,7 @@ namespace HockeyOffice
                     Glide(p.X,a.X,b.X,n.X,t),Glide(p.Y,a.Y,b.Y,n.Y,t)),12.4f)};
             }
             Puck=PuckAt(m,frame,t,start,end);
+            m.PlayAt322(frame)?.Show(this,m,t*5000);
         }
     }
 
@@ -250,19 +284,21 @@ namespace HockeyOffice
 
         internal void Sync(int interval)
         {
-            if (!timer.Enabled)
-            {
-                time.Reset();
-                origin = 0;
-            }
+            if (!timer.Enabled) time.Stop();
             else if (!time.IsRunning) time.Start();
-            else if (Interval != interval)
+            if (Interval>0 && Interval != interval)
             {
                 double now = time.Elapsed.TotalMilliseconds;
                 origin = now - (now-origin) * interval / Interval;
             }
             Interval = interval;
             Schedule();
+        }
+
+        internal void Seek()
+        {
+            time.Reset();
+            origin=0;
         }
 
         private void Schedule()
@@ -299,9 +335,11 @@ namespace HockeyOffice
         }
 
         internal bool InMotion { get { return paintClock.Enabled; } }
+        private float held=-1;
+        internal bool PausedMotion => held>=0;
         internal float Fraction
         {
-            get { return !InMotion ? 1 : Math.Min(1, (float)((offset+elapsed.Elapsed.TotalMilliseconds)/duration)); }
+            get { return held>=0 ? held : !InMotion ? 1 : Math.Min(1, (float)((offset+elapsed.Elapsed.TotalMilliseconds)/duration)); }
         }
 
         private void InitMotion()
@@ -316,6 +354,7 @@ namespace HockeyOffice
 
         internal void StopMotion()
         {
+            held=-1;
             paintClock.Stop();
             elapsed.Reset();
             if (!IsDisposed && !Disposing) Invalidate();
@@ -324,14 +363,22 @@ namespace HockeyOffice
         internal void ShowFrame(PeriodGame game,int index,int ms,double elapsedMs=0)
         {
             bool follow = game!=null && game==Game && index==Frame+1;
-            bool rescale = game==Game && Frame==index && InMotion;
+            bool rescale = game==Game && Frame==index && (InMotion || PausedMotion);
+            if(rescale && ms==0 && Smooth && Mode!=2)
+            {
+                held=Fraction;
+                paintClock.Stop(); elapsed.Stop();
+                Invalidate(); return;
+            }
+            float previous=rescale?Fraction:-1;
+            held=-1;
             Game=game;
             Frame=index;
             if ((follow || rescale) && Smooth && ms>elapsedMs && ms>0 && Visible &&
                 IsHandleCreated && Mode!=2 && IceMotion.Continuous(game,index))
             {
                 duration=ms;
-                offset=Math.Max(0,elapsedMs);
+                offset=rescale ? ms*previous : Math.Max(0,elapsedMs);
                 elapsed.Restart();
                 paintClock.Start();
                 Invalidate();

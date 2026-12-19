@@ -308,7 +308,7 @@ namespace HockeyOffice
                     else if(k==1)OpenScoutPickerV2(p);
                     else if(k==3)OpenPlayerHistory(p);
                     else if(p.Team!=game.Club && p.Team>=0 && Nhl82.Is(game.Club) && Nhl82.Is(p.Team))OpenTrade82(p.Id);
-                    else if(!game.Domestic82(game.Club,p))MessageBox.Show(this,"Международные договоры пока недоступны. Можно изучить игрока и добавить в наблюдение.");
+                    else if(!game.Domestic82(game.Club,p))OpenInternational85(p.Id);
                     else if(p.Team<0 || p.Team==game.Club)ApproachPlayer(p);
                     else OfferDesk73(p);
                 },OpenSeason82);

@@ -18,5 +18,7 @@ namespace HockeyOffice
 
 		public int Signing;
 		public bool Automatic41;
+        public bool Cross85;
+        public bool ShouldSerializeCross85()=>Cross85;
 	}
 }

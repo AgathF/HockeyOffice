@@ -3756,7 +3756,11 @@ namespace HockeyOffice
 
 		internal bool CanRegister(int club, Player p, Player leaving = null)
 		{
-			if(!Domestic82(club,p))return false;
+			return Domestic82(club,p) && Quota85(club,p,leaving);
+        }
+
+        bool Quota85(int club,Player p,Player leaving=null)
+        {
             if(World73 && Lower7(club))return Registration73(club,p,leaving)==null;
             if (ForeignQuota.Applies(club) && !(p.Position != "Вратарь") && IsForeign(p))
 			{
@@ -3936,7 +3940,8 @@ namespace HockeyOffice
 		{
 			if(p==null || p.Team>=0 || p.Retired || p.InSystem || p.JuniorRights || p.Relief)
 				return "Статус игрока изменился. Нового договора нет.";
-			if(!CanRegister(o.Club,p))return Registration73(o.Club,p)??"Нет места для вратаря-легионера.";
+			if(o.Cross85)return CanClose85(p,o.Club,0,o.Wage,o.Years,o.Role,false,Date);
+            if(!CanRegister(o.Club,p))return Registration73(o.Club,p)??"Нет места для вратаря-легионера.";
 			if(o.Automatic41 && o.Role>CredibleRole42(p,o.Club))return "Штаб не подтверждает обещанную роль.";
 			if(!Managed(o.Club) && !FitsRoster62(o.Club,p))return "Клуб уже закрыл позицию.";
 			if(o.Wage<MinimumOffer41(p,o.Club,o.Years,o.Role))return "Запрос агента изменился. Пересмотрите оклад и роль.";
@@ -3961,7 +3966,8 @@ namespace HockeyOffice
 				}
 				if(Managed(o.Club))AsManager(o.Club,review); else review();
 			}
-			return valid.OrderByDescending(x=>x.Total).ThenByDescending(x=>x.Offer.Wage)
+			if(valid.Any(x=>x.Offer.Cross85))foreach(var ev in valid)CompareSalary85(p,ev);
+            return valid.OrderByDescending(x=>x.Total).ThenByDescending(x=>Rubles85(x.Offer.Club,x.Offer.Wage))
 				.ThenBy(x=>StringSeed(p.Id+"/"+due+"/"+x.Offer.Club)).ThenBy(x=>x.Offer.Club).ToList();
 		}
 
@@ -4107,6 +4113,7 @@ namespace HockeyOffice
 				player.ContractStartSeason = Nhl82.Is(player.Team)?CapYear82:((Date.Month >= 6 && Date.Month < 8) ? (SeasonYear + 1) : SeasonYear);
 				player.Role = Hockey.Roles[offer.Role];
 				player.Signed = true; StartContract41(player);
+                if(offer.Cross85)Register85(player,-1,offer.Club);
 				PaySigning(player, offer.Signing);
 				Finish41(award,player);
 				if (Managed(player.Team))
@@ -4497,6 +4504,7 @@ namespace HockeyOffice
 			ForManagers(CheckSeasonAwards);
 			ForManagers(RunMarketDay);
 			ResolveAgents();
+            if(HasNhl82){ResolveInternational85();InternationalAi85();}
 			MarketDay62();
 			CheckFinanceDay41();
             ForManagers(ManagerMorning);
@@ -4851,7 +4859,7 @@ namespace HockeyOffice
 
 		public string Offer(Player p, int wage, int years, int role, int fee, int bonus = 0)
         {
-            if(p!=null && !Domestic82(Club,p))return "Этот игрок недоступен на внутреннем рынке.";
+            if(p!=null && !Domestic82(Club,p))return CanNegotiate85(p,Club)??"Откройте «Международный рынок» для переговоров.";
             if(p!=null && Nhl82.Is(p.Team))return "В НХЛ используйте обмен с сохранением договора.";
             if(p!=null && Desk73(p.Team,Club) && p.Team!=Club)
 			{
@@ -5554,7 +5562,7 @@ namespace HockeyOffice
 			Terms terms = Quote(p, Club, false, years, role, (talk != null && talk.PreviousYears == years && talk.PreviousRole == role) ? talk.WageSteps : 0);
 			if (Nhl82.Is(Club) && p.Team<0 && Domestic82(Club,p))
                 return "Запрос агента "+NhlRules82.Usd(terms.Ask*100000L)+" за сезон · "+years+" г. · "+Hockey.Roles[role];
-            if (Nhl82.Is(p.Team))return Nhl82.Is(Club)?"Обмен с сохранением действующего договора.":"Международные сделки пока недоступны.";
+            if (Nhl82.Is(p.Team))return Nhl82.Is(Club)?"Обмен с сохранением действующего договора.":"Откройте «Международный рынок» для согласования освобождения.";
             if (compact && Managed(p.Team)) return "Запрос агента "+terms.Ask+" млн ₽ за сезон. Условия сделки выбирает владелец клуба.";
 			Terms terms2 = Quote(p, Club, true, years, role, (talk != null) ? talk.FeeSteps : 0);
 			if (compact && p.Team>=0)return "Запрос "+terms.Ask+" млн ₽/сезон · клубу "+terms2.Ask+" млн ₽. "+

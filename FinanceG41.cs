@@ -161,12 +161,17 @@ namespace HockeyOffice
             return remaining*350000L+4L*(2+3+4+5)*435000;
         }
         internal string Issue41(int t,Player add,Player drop=null,int wage=0,int term=0,int signing=0,
-            int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true)
+            int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true,bool international=false)
         {
+            if(!international && fee>0 && add!=null && add.Team>=0 && add.Team!=t && add.LastMarket85!=0 &&
+                fee>Resale85(add,false))
+                return "В первый год после международной сделки компенсация ограничена суммой приобретения.";
+            if(!international && ((drop!=null && Reserved85(drop.Id)) || (add!=null && Reserved85(add.Id))))
+                return "Согласовано международное освобождение. Сначала отмените запрос.";
             if(Nhl82.Is(t))
             {
                 if(fee!=0 || sendDown || rehab)return "Используйте обмены или резерв НХЛ.";
-                if(add!=null && add.Team>=0 && add.Team!=t)
+                if(!international && add!=null && add.Team>=0 && add.Team!=t)
                     return drop==null?"Игрок НХЛ доступен только для обмена.":CanSwap82(add,drop);
                 if(add!=null && add.Team!=t && !RegistrationWindow42(t,Date))return "Окно регистрации НХЛ закрыто до 1 июля.";
                 if(wage>0 && wage<NhlRules82.MinOffer(CapYear82+Math.Max(0,term-1)))return "Предложение ниже минимального оклада НХЛ.";

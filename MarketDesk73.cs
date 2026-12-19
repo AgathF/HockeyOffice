@@ -9,6 +9,19 @@ namespace HockeyOffice
     {
         static readonly string[] Pools73={"Все лиги","КХЛ","ВХЛ","Свободные агенты","Независимые клубы","Фарм-клубы","Клубы-партнёры","НХЛ"};
         readonly ComboBox pool73=Choice(Pools73);
+        Button worldMarket85;
+        internal void OpenInternational85(string focusId=null)
+        {
+            var initial=Projection.International85(game,game.Club);
+            if(initial==null){MessageBox.Show(this,"Для международного рынка нужна карьера с НХЛ.");return;}
+            using(var window=new InternationalWindow85(game.Club,initial,(kind,id)=>Order.Local(game,kind,id),
+                order=>{
+                    var result=Decision231.Local(game,order);
+                    if(result.Ok && !result.Repeat)Change(()=>DeskCommands231.Notice(result));
+                    return result;
+                },()=>Projection.International85(game,game.Club),focusId))
+                window.ShowDialog(this);
+        }
         readonly ComboBox filterClub73=Choice(new[]{"Все клубы"}.Concat(Hockey.Clubs).ToArray());
         internal bool Show73(Player p,int pool,int club)
         {
@@ -55,11 +68,12 @@ namespace HockeyOffice
                 open.Enabled=compare.Enabled=p!=null;
                 scout.Enabled=p!=null && !rights && p.AffiliateId==0 && p.Team!=game.Club;
                 rosterButton.Enabled=p!=null && at(p)>=0;
-                offer.Enabled=p!=null && p.Team!=game.Club && game.Domestic82(game.Club,p) && (p.Team<0 || Nhl82.Is(p.Team) || game.Block73(p,p.Team)==null);
-                offer.Text=p!=null && Nhl82.Is(p.Team)?"Обмен НХЛ":rights?"Приобрести права":p?.Team<0?"Предложить контракт":"Начать переговоры";
+                bool international=p!=null && game.HasNhl82 && !game.Domestic82(game.Club,p);
+                offer.Enabled=p!=null && p.Team!=game.Club && (international || p.Team<0 || Nhl82.Is(p.Team) || game.Block73(p,p.Team)==null);
+                offer.Text=international?"Международный рынок":p!=null && Nhl82.Is(p.Team)?"Обмен НХЛ":rights?"Приобрести права":p?.Team<0?"Предложить контракт":"Начать переговоры";
                 details.Text=p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+game.Card73(p)+
                     (p.Team>=0 && !rights && !p.InSystem?"    ·    "+game.ContractText41(p):"")+
-                    "\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(!game.Domestic82(game.Club,p)?"Можно назначить скаута.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"ПКМ открывает действия с игроком. Оценки уточняются после отчёта скаута.");
+                    "\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(international?"Проверьте права и условия на международном рынке.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"ПКМ открывает действия с игроком. Оценки уточняются после отчёта скаута.");
             }
             void load()
             {
@@ -114,7 +128,7 @@ namespace HockeyOffice
         void OfferDesk73(Player p)
         {
             if(p==null || p.Team<0 || p.Team==game.Club)return;
-            if(!game.Domestic82(game.Club,p)){MessageBox.Show(this,"Международные сделки пока недоступны.");return;}
+            if(!game.Domestic82(game.Club,p)){OpenInternational85(p.Id);return;}
             if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
             string block=game.Block73(p,p.Team);
             if(block!=null){MessageBox.Show(this,block);return;}
