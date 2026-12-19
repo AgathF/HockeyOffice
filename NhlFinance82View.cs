@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    // Private read model, intentionally disjoint from host payroll records.
+    public sealed class NhlCapView82
+    {
+        public string Team,Stage,Summary,Issue,Detail;
+        public long Used,Limit,Floor,Room;
+        public NhlCapRow82[] Rows;
+    }
+    public sealed class NhlCapRow82
+    {
+        public string Name,Id,Status,Position,Notes;
+        public long Aav,Cap,Charge,Base,Cash,Kept;
+        public bool Active,Reserve,Eligible,Proxy;
+    }
+    public partial class Career
+    {
+        string CapText82(int t)
+        {
+            var v=CapView82(t);
+            return v==null?"Загрузите локальный пакет НХЛ.":v.Summary+"\r\n"+v.Detail+"\r\n"+v.Issue;
+        }
+        internal NhlCapView82 CapView82(int t)
+        {
+            int y=CapYear82;
+            var office=Book82(t);
+            if(!Nhl82.Is(t) || office==null)return null;
+            var numbers=Count82(t,y);
+            bool summer=Date<NhlRules82.Filing(y);
+            var view=new NhlCapView82 {Team=Hockey.Clubs[t],Used=numbers.Used,Limit=numbers.Limit(y),
+                Floor=NhlRules82.Lower(y),Room=numbers.Limit(y)-numbers.Used,
+                Stage=summer?"Межсезонье":Date==NhlRules82.Filing(y)?"Регистрация":Date<=new DateTime(y+1,4,10)?"Регулярный чемпионат":"Плей-офф"};
+            var list=new List<NhlCapRow82>();
+            string Money(long x)=>NhlRules82.Usd(x);
+            string Mark(string id)=>office.Exempt.Contains(id)?" · LTIR":"";
+            void Add(NhlPay82 a,Player p,bool down)
+            {
+                bool medical=p==null;
+                bool eligible=(a.LongTerm || !down && p!=null && CanExempt82(t,p)) && !office.Exempt.Contains(a.Id);
+                string agreement=a.TwoWay?"двусторонний":"односторонний";
+                string term=p==null?"":" · до 30.06."+p.ContractEnd41;
+                string state=medical?a.Medical?"Недоступен":"Вне заявки":down?"Резерв":p.ReturnDay>Day?"Травма":"Заявка";
+                string note=agreement+term+(string.IsNullOrEmpty(a.Clause)?"":" · "+a.Clause)+
+                    (a.Proxy?" · оценка cap hit":"")+(a.UnknownCash?" · оценка выплат":"")+
+                    (a.TwoWay?" · ставка резерва "+Money(a.Minor):"")+
+                    (a.Retainer<0?"":" · удерживает "+Hockey.Clubs[a.Retainer]+" "+Money(a.Kept))+
+                    (eligible && a.LongTerm?" · возможен игровой сценарий LTIR без возврата до конца плей-офф":"");
+                list.Add(new NhlCapRow82 {Id=medical&&!eligible?null:a.Id,Name=a.Name,
+                    Status=state+Mark(a.Id),Position=p?.Position??"",Notes=note,Eligible=eligible,Proxy=a.Proxy,
+                    Active=!medical&&!down,Reserve=!medical&&down,Aav=a.Aav,Cap=a.Cap,Base=a.Base,Cash=a.Cost(down),
+                    Charge=a.Charge(down),Kept=a.Kept});
+            }
+            foreach(var p in Main82(t).OrderByDescending(p=>Rate82(p,y).Net))Add(Rate82(p,y),p,false);
+            foreach(var p in Subs82(t).OrderBy(p=>p.Position).ThenBy(p=>p.Name))Add(Rate82(p,y),p,true);
+            foreach(var a in Other82(t,y))
+            {
+                if(a.Retainer==t)list.Add(new NhlCapRow82 {Name=a.Name,Status="Удержание",Charge=a.Kept,Kept=a.Kept,Cash=a.Cash-a.Due,Notes="Обязательство прежнего клуба"});
+                else if(a.Kind!=null)list.Add(new NhlCapRow82 {Name=string.IsNullOrEmpty(a.Name)?"Прошлый сезон":a.Name,Status=a.Kind=="prior_overage"?"Перенос":"Выкуп",
+                    Charge=a.Cap,Notes="Отдельная нагрузка на потолок. Выкуп не приравнивается к сумме выплаты."});
+                else Add(a,null,true);
+            }
+            if(numbers.Bonuses>0)list.Add(new NhlCapRow82 {Name="Обязательства по старым договорам",Status="Сверх резерва",
+                Charge=numbers.Bonuses,Notes="Превышение над допустимым резервом 7,5%. В игре нет новых индивидуальных премий."});
+            view.Rows=list.ToArray();
+            view.Summary=view.Stage+"     •     "+numbers.Active+" в заявке     •     "+Money(view.Used)+" из "+Money(view.Limit)+
+                "     •     "+(view.Room<0?"сверх лимита ":"свободно ")+Money(Math.Abs(view.Room))+
+                "\r\nПол "+Money(numbers.Floor)+" / "+Money(view.Floor)+"     •     LTIR "+Money(numbers.Relief)+
+                "     •     будущий сезон "+Money(Projection82(t,y+1,null,null,0,0)/10);
+            view.Detail=(y==2026?"На 1 августа до льгот "+Money(office.SummerMin)+" – "+Money(office.SummerMax)+
+                " при лимите "+Money(114400000)+". Диапазон зависит от дней регистрации.\r\n":"")+
+                "Выплаты за год по текущему плану "+Money(numbers.Cash)+". Выплачено клубом с начала карьеры "+
+                Money(Accounts!=null && Accounts.Length>t && Accounts[t]!=null?Accounts[t].Paid73/10:0)+
+                ". Строки с «≈» используют оценку.";
+            view.Issue=Valid82(numbers,y)??(office.Filed==y?(summer?"План сохранён. Регистрация 28 сентября.":"Заявка принята.") :
+                summer?"Проект заявки укладывается в лимиты. Проверьте состав к 28 сентября.":"Состав укладывается в лимиты.");
+            if(Date>new DateTime(y+1,4,10))
+            {
+                string problem=PlayoffIssue82(t,out long cost);
+                view.Issue="Плей-офф · заявка на матч "+Money(cost)+" / "+Money(NhlRules82.Upper(y))+". "+
+                    (problem??"Прогнозная двадцатка допущена.");
+            }
+            return view;
+        }
+    }
+
+    internal static class NhlCapDesk82
+    {
+        internal static void Show(IWin32Window owner,Func<NhlCapView82> refresh,Func<string,string,string> command)
+        {
+            using(var f=new Form{Text="НХЛ · регистрация и ведомость в USD",StartPosition=FormStartPosition.CenterParent,
+                Font=new Font("Segoe UI",9.5f),MinimumSize=new Size(880,570),ClientSize=new Size(1150,705),
+                BackColor=Color.FromArgb(242,246,250)})
+            {
+                var layout=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(14)};
+                layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+                foreach(float h in new float[]{32,55,53,49,0,48,44})
+                    layout.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
+                f.Controls.Add(layout);
+                Label TextRow(int row,float size,bool bold=false)
+                {
+                    var label=new Label{Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true,
+                        Font=new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular),ForeColor=Color.FromArgb(29,53,82)};
+                    layout.Controls.Add(label,0,row);return label;
+                }
+                var title=TextRow(0,14,true);
+                var summary=TextRow(1,10,true);
+                var detail=TextRow(2,9);
+                var issue=TextRow(3,10,true);
+                var note=TextRow(5,9);
+                var grid=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,MultiSelect=false,GridLines=false,
+                    HideSelection=false,BorderStyle=BorderStyle.FixedSingle,HeaderStyle=ColumnHeaderStyle.Nonclickable};
+                layout.Controls.Add(grid,0,4);
+                foreach(var c in new[]{new ColumnHeader{Text="Игрок / статья",Width=199},new ColumnHeader{Text="Статус",Width=125},
+                    new ColumnHeader{Text="Амплуа",Width=112}})grid.Columns.Add(c);
+                foreach(string s in new[]{"Под потолком","Cap hit","AAV","Оклад","Выплаты / год","Удержано"})
+                    grid.Columns.Add(s,111,HorizontalAlignment.Right);
+                var buttons=new FlowLayoutPanel {Dock=DockStyle.Fill,WrapContents=false,AutoScroll=true};
+                layout.Controls.Add(buttons,0,6);
+                NhlCapRow82 Current()=>grid.SelectedItems.Count==1?(NhlCapRow82)grid.SelectedItems[0].Tag:null;
+                string Value(long n)=>n==0?"—":n.ToString("N0",System.Globalization.CultureInfo.GetCultureInfo("ru-RU"));
+                void Update(string id=null)
+                {
+                    var v=refresh(); if(v==null){f.Close();return;}
+                    title.Text=v.Team+"    /    Заявка НХЛ    ·    USD";
+                    summary.Text=v.Summary;detail.Text=v.Detail;issue.Text=v.Issue;
+                    issue.ForeColor=v.Room<0?Color.Firebrick:Color.FromArgb(8,94,83);
+                    grid.BeginUpdate();grid.Items.Clear();note.Text="";
+                    ListViewItem focus=null;
+                    foreach(var row in v.Rows)
+                    {
+                        var item=new ListViewItem(new[]{row.Name,row.Status,row.Position,Value(row.Charge),
+                            (row.Proxy?"≈ ":"")+Value(row.Cap),Value(row.Aav),Value(row.Base),Value(row.Cash),Value(row.Kept)}){Tag=row};
+                        if(row.Eligible)item.ForeColor=Color.DarkRed;
+                        if(row.Reserve)item.BackColor=Color.FromArgb(232,241,249);
+                        if(!row.Reserve && !row.Active)item.BackColor=Color.FromArgb(255,244,218);
+                        grid.Items.Add(item);
+                        if(id!=null && id==row.Id || id==null && row.Eligible)focus=item;
+                    }
+                    grid.EndUpdate();
+                    if(focus==null && grid.Items.Count>0)focus=grid.Items[0];
+                    if(focus!=null){focus.Selected=true;focus.Focused=true;if(grid.IsHandleCreated)focus.EnsureVisible();note.Text=Current()?.Notes;}
+                }
+                Button AddButton(string label,string kind)
+                {
+                    var btn=new Button{Text=label,AutoSize=true,Height=33,Padding=new Padding(6,0,6,0),BackColor=Color.White,FlatStyle=FlatStyle.Flat};
+                    btn.FlatAppearance.BorderColor=Color.FromArgb(163,181,201);
+                    buttons.Controls.Add(btn);
+                    btn.Click+=(sender,e)=>{
+                        string id=kind=="auto" || kind=="register"?null:Current()?.Id;
+                        string confirm=kind=="auto"?"Подобрать и подать заявку? При необходимости советник переведёт игроков в резерв. Для подтверждённого длительного отсутствия возможен игровой сценарий LTIR до конца плей-офф.":
+                            kind=="ltir"?"Подать заявление на исключение LTIR? Для игрока вне заявки моделируется разрешение на замену до конца плей-офф без права возврата. Это игровое допущение.":
+                            kind=="send"?"Перевести игрока в резерв? Для этого эксперимента предполагается прохождение применимой процедуры отказов.":null;
+                        if(confirm!=null && MessageBox.Show(f,confirm,label,MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+                        var error=command(kind,id);
+                        if(error!=null){MessageBox.Show(f,error,label,MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
+                        Update(id);
+                    };
+                    return btn;
+                }
+                var demote=AddButton("В резерв","send");
+                var recall=AddButton("В заявку","recall");
+                var relief=AddButton("Заявить LTIR","ltir");
+                AddButton("Подбор советника","auto");
+                var submit=AddButton("Подать заявку","register");
+                submit.BackColor=Color.FromArgb(15,77,118);submit.ForeColor=Color.White;
+                void Selection()
+                {
+                    var row=Current();note.Text=row?.Notes;
+                    demote.Enabled=row?.Active==true;
+                    recall.Enabled=row?.Reserve==true;
+                    relief.Enabled=row?.Eligible==true;
+                }
+                grid.SelectedIndexChanged+=(s,e)=>Selection();
+                f.Shown+=(s,e)=>{Update();Selection();};
+                f.ShowDialog(owner);
+            }
+        }
+    }
+}
