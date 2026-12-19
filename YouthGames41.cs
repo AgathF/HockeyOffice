@@ -6,13 +6,14 @@ using System.Xml.Serialization;
 
 namespace HockeyOffice
 {
-    // Match results and cumulative player totals are the only persisted data.
+    // Store final results, cumulative player totals and the compact public box score.
     // Stage: 0 regular, 1 play-in, 2 round of 16, 3 quarter, 4 semi, 5 final.
     [XmlType("JGame")]
     public sealed class JuniorGame41
     {
         [XmlAttribute] public int Year, Day, Stage, Home, Away, A, B;
         [XmlAttribute] public int Extra; // 0 regulation, 1 overtime, 2 shootout
+        public string Sheet82;
         internal int Winner { get { return A > B ? Home : Away; } }
     }
 
@@ -80,6 +81,7 @@ namespace HockeyOffice
             internal int Minutes;
             internal double Quality;
             internal JuniorStat41 Stat;
+            internal int PriorGoals82,PriorAssists82,PriorShots82,PriorAgainst82;
         }
 
         private List<JuniorShift41> JuniorRoster41(IEnumerable<Player> available, Random rnd)
@@ -149,6 +151,8 @@ namespace HockeyOffice
                 var p = shift.Player;
                 if(p==null) continue;
                 JuniorStat41 stat = shift.Stat = JuniorRecord41(p,team,stage);
+                shift.PriorGoals82=stat.Goals;shift.PriorAssists82=stat.Assists;
+                shift.PriorShots82=stat.Shots;shift.PriorAgainst82=stat.Against;
                 stat.Games++;
                 stat.Minutes += shift.Minutes;
                 if(shift.Goalie)
@@ -196,6 +200,7 @@ namespace HockeyOffice
             if(extra==2) { if(x>y) x--; else y--; }
             JuniorBox41(h,home,stage,x,y,minutes,rnd,JuniorStrength41(a));
             JuniorBox41(a,away,stage,y,x,minutes,rnd,JuniorStrength41(h));
+            JuniorGames41.Last().Sheet82=Sheets24.Pack(JuniorSheet82(h,0).Concat(JuniorSheet82(a,1)));
             foreach (var p in squads[1000+home].Concat(squads[1000+away]))
                 if(p.LastFarmGame!=Day && p.AssignedDay<=Day) Development33.Opportunity(p,SeasonYear,Day,0);
         }

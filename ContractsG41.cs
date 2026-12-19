@@ -52,7 +52,7 @@ namespace HockeyOffice
             int extra = t?.Extra ?? 0, sponsor = t?.SponsorAd ?? 0, qualified = t?.QualifiedAd ?? 0;
             if (total < 0 || includedAd < 0 || includedAd + extra > total || extra < 0 ||
                 sponsor < 0 || sponsor > includedAd || qualified < 0 || qualified > includedAd ||
-                (t != null && (t.Currency != "RUB" || t.League != "KHL" || t.FarmRub < 0 ||
+                (t != null && (!(t.Currency=="RUB" && t.League=="KHL" || t.Currency=="USD" && t.League=="NHL") || t.FarmRub < 0 ||
                 t.IndividualMax < 0 || t.TeamMax < 0)))
                 throw new InvalidOperationException("Проверьте валюту, лигу и состав гарантии.");
             long salary = (total - includedAd - extra) * M;
@@ -157,10 +157,12 @@ namespace HockeyOffice
         internal string VisibleWage41(Player p, int span = 0)
         {
             if (p.Team < 0 || p.JuniorRights || p.Relief || p.Retired) return "—";
+            if(Nhl82.Is(p.Team) && !PrivatePay41(p))return "$"+(Rate82(p,CapYear82).Net/1000000m).ToString("0.###");
             if (!PrivatePay41(p)) return p.Wage.ToString();
             var report = Best(p);
             int spread = Math.Max(4,span > 0 ? span : report == null ? 20 : report.Span);
             int low = Math.Max(1, Low(p.Wage,spread));
+            if(Nhl82.Is(p.Team))return "$"+(low/10m).ToString("0.0")+"–"+((low+spread-1)/10m).ToString("0.0");
             return low + "–" + (low+spread-1);
         }
 
@@ -168,6 +170,16 @@ namespace HockeyOffice
         {
             if (p.JuniorRights || p.Relief) return "Права клуба · договор основы ещё не заключён.";
             if (p.Team < 0 || p.Retired) return "Действующего договора нет.";
+            if(Nhl82.Is(p.Team))
+            {
+                if(p.Team!=Club)return "НХЛ · до "+ContractText41(p)+" · нагрузка "+VisibleWage41(p)+" млн";
+                var a=Rate82(p,CapYear82);
+                return "До "+ContractText41(p)+" · "+(a.TwoWay?"двусторонний":"односторонний")+
+                    "\r\nОклад "+(a.Base>0?NhlRules82.Usd(a.Base):"уточняется")+" · выплаты "+(a.UnknownCash?"≈":"")+NhlRules82.Usd(a.Cost(Reserve82.Contains(p)))+
+                    "\r\nAAV "+NhlRules82.Usd(a.Aav)+" · под потолком "+(a.Proxy?"≈":"")+NhlRules82.Usd(a.Charge(Reserve82.Contains(p)))+
+                    (a.Kept>0?" · удержано "+NhlRules82.Usd(a.Kept):"")+
+                    (p.NextWage41>0?"\r\nПродлён с 01.07."+p.ContractEnd41+" по 30.06."+(p.ContractEnd41+p.NextTerm41)+" · "+NhlRules82.Usd(p.NextWage41*100000L):"");
+            }
             string s = "Зарплата за сезон · " + VisibleWage41(p) + " млн ₽ · " + PayEvidence41(p)
                 + "\r\nДо " + ContractText41(p);
             if (p.Team != Club) return s;

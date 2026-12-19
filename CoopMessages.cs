@@ -101,6 +101,7 @@ namespace HockeyOffice
         public PlayerRow[] Players;
         public GameRow[] Games;
         public RankRow[] Lower24;
+        public RankRow[] North82,Junior82;
         public RankRow[] Table;
     }
     internal sealed partial class BidInfo
@@ -196,10 +197,14 @@ namespace HockeyOffice
                 Players=c.PublicPool24().Select(p => new PlayerRow {
                     Id=p.Id, Name=p.Name, Team=p.Team, Rights24=c.Rights73(p), LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
                     Listed=p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>c.Day && p.ClubEntryDay<=p.ListedUntil42-28,
-                    Wage=c.Farm.Contains(p) || p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage, Rating=p.Overall, Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
+                    Wage=Nhl82.Is(p.Team) || c.Farm.Contains(p) || p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage,
+                    Rating=Nhl82.Is(p.Team) || p.Team<0 && !string.IsNullOrEmpty(p.NhlId82)?0:p.Overall,
+                    Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
                 Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
                     .Select(Summary).Concat(c.World73?c.VhlGames.Where(g=>g.Year==c.SeasonYear).Select(LowerGame24):Enumerable.Empty<GameRow>()).OrderByDescending(g=>g.Day).ToArray(),
                 Lower24=c.World73?LowerRank24(c,c.SeasonYear):null,
+                North82=c.HasNhl82?NhlRank82(c,c.SeasonYear):null,
+                Junior82=c.World73?c.JuniorRanks82(c.SeasonYear):null,
                 Table=c.Standings().Select(t => new RankRow { Club=t.Club, Played=t.Played,
                     Points=t.Points, Goals=t.For, Against=t.Against, Wins=t.Wins+t.Overtime+t.Shootouts }).ToArray()
             };
@@ -212,7 +217,8 @@ namespace HockeyOffice
                 var scanned=new HashSet<string>(c.Reports.Where(r=>r.Scan31!=null && r.Scan31.Club==m.Club).Select(r=>r.PlayerId));
                 foreach(var p in c.PublicPool24())
                 {
-                    rows[p.Id].Actions=Actions231(c,p);
+                    rows[p.Id].Actions=Actions82(c,p);
+                    if(p.Team==m.Club && Nhl82.Is(p.Team))rows[p.Id].Rating=p.Overall;
                     string visible;
                     if(p.Team==m.Club || scanned.Contains(p.Id))
                     {
@@ -225,6 +231,11 @@ namespace HockeyOffice
                 var ownPay=c.PublicPool24().Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
                 foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))row.Wage=ownPay[row.Id];
                 v.Sport=Sport23(c);
+                if(c.HasNhl82 && Nhl82.Is(m.Club))
+                {
+                    v.Cap82=c.CapView82(m.Club);
+                    v.Trades82=c.ExchangeView82(m.Club);
+                }
                 v.Leagues24=Board24(c,m);
                 ClubView23(c,m,v);
                 v.Payroll=c.Payroll(m.Club); v.Cap=c.Cap73(m.Club); v.Floor=c.Floor7(m.Club);
@@ -241,11 +252,11 @@ namespace HockeyOffice
                     var r=c.Working(s);
                     return s.Name + " · " + (r!=null ? "занят до " + c.DateOf(r.ReadyDay)
                         : c.EmployedThrough(s) > c.Day ? "до " + c.DateOf(c.EmployedThrough(s))
-                        : "найм " + s.Price + " млн");
+                        : "найм " + s.Price + (Nhl82.Is(m.Club)?" × 100 тыс. USD":" млн ₽"));
                 }).ToArray();
                 v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
                     Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
-                    Subject=x.Subject, Body=x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution), Read=x.Seen,
+                    Subject=x.Subject, Body=NhlMoney82.Caption(m.Club,x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution)), Read=x.Seen,
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();
                 v.Offers=c.AgentOffers.Where(o => o.Club == m.Club).Select(o => new BidInfo {
                     Id=o.BidId, Player=o.PlayerId, Buyer=m.Club, Seller=-1, Fee=0,
@@ -263,11 +274,25 @@ namespace HockeyOffice
             Player p=Visible23(c,m.Club,id);
             if (p==null) return null;
             CardInfo result=null;
-            c.AsManager(m.Club,()=>result=PlayerCard231(c,p));
+            c.AsManager(m.Club,()=>{
+                result=PlayerCard231(c,p);
+                if(Nhl82.Is(p.Team) || p.Team<0 && !string.IsNullOrEmpty(p.NhlId82))
+                {
+                    // Provenance is a research field. Never copy it from the
+                    // host adapter into a profile or the comparison feed.
+                    result.Notes231.Sources=null;
+                    result.Contract=NhlMoney82.Caption(p.Team,result.Contract);
+                    result.Notes231.Financial=NhlMoney82.Caption(p.Team,result.Notes231.Financial);
+                    result.Talk=NhlMoney82.Caption(p.Team,result.Talk);
+                    if(p.Team!=m.Club)result.Request=null;
+                }
+                result.Opinion23=NhlMoney82.Caption(m.Club,result.Opinion23);
+            });
             return result;
         }
         internal static BroadcastData Replay(Career c, string id)
         {
+            if(id!=null && id.StartsWith("m/"))return JuniorReplay82(c,id);
             if(id!=null && id.StartsWith("v/"))
             {
                 var low=c.VhlGames.LastOrDefault(x=>Key24(x)==id);

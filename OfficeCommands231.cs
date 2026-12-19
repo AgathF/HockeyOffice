@@ -22,7 +22,7 @@ namespace HockeyOffice
 
         internal static string OfferText(Order order,string preview=null)
         {
-            string terms=Hockey.Roles[order.Role]+" · "+order.Amount+" млн ₽ в год на "+order.Years+" г."+
+            string terms=Hockey.Roles[order.Role]+" · "+(Nhl82.Is(order.Club)?(order.Amount/10m).ToString("N1")+" млн USD":order.Amount+" млн ₽")+" в год на "+order.Years+" г."+
                 (order.Seller>=0 && order.Kind=="offer" ? " Клубу "+order.Fee+" млн ₽." : "");
             return (String.IsNullOrEmpty(preview)?"":preview+"\r\n\r\n")+terms+"\r\nОтправить предложение?";
         }

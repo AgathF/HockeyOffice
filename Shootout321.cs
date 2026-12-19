@@ -90,7 +90,15 @@ namespace HockeyOffice
 
         internal MatchPlayer Choose321(int side,int time,bool series,bool keeper)
         {
-            var pool=Squad.Where(p=>p.Side==side && p.Goalie==keeper && Eligible321(p,time));
+            bool north=series && Nhl82.Is(Home);
+            if(north && !keeper)return Shooter82(side,time);
+            var pool=Squad.Where(p=>p.Side==side && p.Goalie==keeper &&
+                (north?EligibleShootout82(p,time):Eligible321(p,time)));
+            if(north && keeper)
+            {
+                var previous=rules.Attempts.FirstOrDefault(a=>a.Series && a.Side!=side);
+                if(previous!=null)return pool.FirstOrDefault(p=>p.Id==previous.Keeper);
+            }
             if(series && !keeper)
             {
                 var used=rules.Attempts.Where(a=>a.Series && !a.Voided && a.Side==side).Select(a=>a.Shooter).ToList();
@@ -210,14 +218,22 @@ namespace HockeyOffice
             if(!Shootout)
             {
                 Shootout=true;
-                int coin=Interval(3900).Next(2);
-                rules.First=BenchSkill[coin]>=65?coin:1-coin;
-                Events.Add("Серия · жребий у "+Club(coin)+" · начинает "+Club(rules.First)+" · по три попытки");
+                if(Nhl82.Is(Home))
+                {
+                    rules.First=BenchProfile[0]==1?1:0;
+                    Events.Add("Серия · выбор хозяев · начинает "+Club(rules.First)+" · по три попытки");
+                }
+                else
+                {
+                    int coin=Interval(3900).Next(2);
+                    rules.First=BenchSkill[coin]>=65?coin:1-coin;
+                    Events.Add("Серия · жребий у "+Club(coin)+" · начинает "+Club(rules.First)+" · по три попытки");
+                }
             }
             int[] n={0,0};
             foreach(var a in rules.Attempts) if(a.Series && !a.Voided)n[a.Side]++;
             int count=n[0]+n[1];
-            int side=Rules321.NextSide(rules.First,count);
+            int side=Nhl82.Is(Home)?(rules.First+count)%2:Rules321.NextSide(rules.First,count);
             if(!Attempt321At(side,3900,1+count/2,true,Interval(3905+count*5)))
             {
                 // Incomplete or damaged roster: no illegal repeat, no endless sudden death.

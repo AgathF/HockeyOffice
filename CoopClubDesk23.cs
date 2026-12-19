@@ -265,7 +265,8 @@ namespace HockeyOffice
             {
                 var v=Values();
                 int cost=int.Parse(row.Cells[2]);
-                hint.Text="Заказ "+((long)v[2]*cost).ToString("N0")+" ₽ · маржа "+(v[0]*(100-v[1])/100-cost)+" ₽/шт.";
+                string unit=row.Fields[0].Label.Contains("USD")?" × 0,1 USD":" ₽";
+                hint.Text="Заказ "+((long)v[2]*cost).ToString("N0")+unit+" · маржа "+(v[0]*(100-v[1])/100-cost)+unit+"/шт.";
             }
         }
         internal int[] Values()

@@ -13,7 +13,7 @@ namespace HockeyOffice
 
 		internal static bool Applies(int team)
 		{
-			if (team >= 0 && team != 8 && team != 9)
+			if (team >= 0 && !Nhl82.Is(team) && team != 8 && team != 9)
 			{
 				return team != 21;
 			}
@@ -58,6 +58,7 @@ namespace HockeyOffice
 
 		internal static string Country(Player p)
 		{
+			if(!string.IsNullOrEmpty(p?.NhlCountry82))return p.NhlCountry82;
 			string[] array = Record(p);
 			if (array != null)
 			{

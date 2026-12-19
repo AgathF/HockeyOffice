@@ -87,8 +87,8 @@ namespace HockeyOffice
         {
             foreach(var f in Fixtures7(t,SeasonYear).Where(f=>f.Home==t &&
                 (f.Day>Day || (f.Day==Day && PendingFixtures)) && f.Day>Accounts[t].LastGate))
-                yield return Tuple.Create(f,1);
-            foreach(var s in Series.Where(s=>s.Champion()<0 && s.Venue()==t && s.NextDay()>=Day && s.NextDay()>Accounts[t].LastGate))
+                yield return Tuple.Create(f,Nhl82.Is(t)?NhlStage82(f):1);
+            foreach(var s in (Nhl82.Is(t)?NhlBracket82(SeasonYear):Series).Where(s=>s.Champion()<0 && s.Venue()==t && s.NextDay()>=Day && s.NextDay()>Accounts[t].LastGate))
                 yield return Tuple.Create(new Fixture {Day=s.NextDay(),Home=t,Away=s.Home==t?s.Away:s.Home},s.Stage);
         }
 

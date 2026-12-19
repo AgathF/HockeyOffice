@@ -70,7 +70,7 @@ namespace HockeyOffice
             var text=TextArea();
             var view=new ProfilePositions(text);
             view.Map.SetVisible(x,p.Position);
-            string heading=p.Name+"    /    "+p.Rating+"\r\n"+Team(p.Team)+"\r\n"+p.Position+"   ·   "+p.Age+
+            string heading=p.Name+"    /    "+Rating82(p)+"\r\n"+Team(p.Team)+"\r\n"+p.Position+"   ·   "+p.Age+
                 " лет\r\n"+Visible31.Hand(x,goalie);
             view.Present(heading,heading+"\r\n"+SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);

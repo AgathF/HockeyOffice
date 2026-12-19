@@ -38,9 +38,29 @@ namespace HockeyOffice
     {
         public string League,Cup;
         public RankRow[] Table;
+        public Group82[] Groups;
         public StatRow[] Players;
         public GameRow[] Calendar;
         public string[][] Moves,Honours,Coaches;
+        public JuniorRow82[] Youth;
+        public Series82[] Bracket;
+    }
+
+    // Public classification only. School identifiers have a separate namespace
+    // and must never be treated as office indices or loan destinations.
+    internal sealed class Group82
+    {
+        public int Club;
+        public string Conference,Division,Seed;
+    }
+    internal sealed class JuniorRow82
+    {
+        public int Club,Age;
+        public string Id,Name,Position;
+    }
+    internal sealed class Series82
+    {
+        public int Stage,Home,Away,A,B,Next,Winner;
     }
 
     internal static partial class Projection
@@ -50,23 +70,96 @@ namespace HockeyOffice
             Away=Registry7.VSlot(g.Away),Stage=g.Stage+1,Goals=g.A,Against=g.B,Forfeit=g.Forfeit24,Full24=g.Full24};
         static RankRow[] LowerRank24(Career c,int year)=>c.VhlTable(year).Select(x=>new RankRow{Club=Registry7.VSlot(x.Id),
             Played=x.Games,Wins=x.Wins,Goals=x.For,Against=x.Against,Points=x.Points}).ToArray();
+        static RankRow[] MajorRanks82(TableRow[] table)=>table.Select(x=>new RankRow{Club=x.Club,Played=x.Played,
+            Wins=x.Wins+x.Overtime+x.Shootouts,Points=x.Points,Goals=x.For,Against=x.Against}).ToArray();
+        internal static RankRow[] NhlRank82(Career c,int year)=>c.HasNhl82?MajorRanks82(c.NhlStandings82(year)):Array.Empty<RankRow>();
+        static GameRow JuniorGame82(JuniorGame41 g)=>new GameRow{Day=g.Day,Home=g.Home,Away=g.Away,Stage=g.Stage+1,Goals=g.A,Against=g.B,
+            Future24=g.A<0,Key=g.A<0?null:"m/"+g.Day+"/"+g.Home+"/"+g.Away+"/"+g.Extra};
+        static BroadcastData JuniorReplay82(Career c,string id)
+        {
+            var g=c.JuniorGames41.LastOrDefault(x=>JuniorGame82(x).Key==id);
+            return g==null?null:new BroadcastData{Game=JuniorGame82(g),Squad=Sheets24.Unpack(g.Sheet82)};
+        }
+        static GameRow[] JuniorCalendar82(Career c,int year)
+        {
+            // JuniorCalendar41 includes both sides' games. Count each once, under its home club.
+            return History5.Junior.Keys.SelectMany(t=>c.JuniorCalendar41(year,t).Where(g=>g.Home==t))
+                .Select(JuniorGame82)
+                .OrderBy(x=>x.Day).ThenBy(x=>x.Home).ToArray();
+        }
+
+        static Group82[] Regions82(Career c,int year,string league,RankRow[] table,TableRow[] north)
+        {
+            if(league==History5.V)return table.Select(x=>new Group82{Club=x.Club}).ToArray();
+            if(league==History5.M)return Career.JuniorClubs41().Select(x=>new Group82{Club=int.Parse(x[0]),
+                Conference=x[3],Division=x[4]}).ToArray();
+            if(league==History5.K)return table.Select(x=>new Group82{Club=x.Club,
+                Conference=c.West7(x.Club,year)?"Запад":"Восток",
+                Division=c.FieldFor7(year)?.Division(x.Club).Split('·').Last().Trim()}).ToArray();
+            int[] seeds=north.Any(x=>x.Played>0)?NhlCalendar82.Seeds(north):Array.Empty<int>();
+            return table.Select(x=>{
+                int n=Array.IndexOf(seeds,x.Club);
+                return new Group82{Club=x.Club,Conference=NhlCalendar82.West(x.Club)?"Запад":"Восток",
+                    Division=NhlCalendar82.Division(x.Club),Seed=n<0?"—":n%4==1?"Уайлд-кард":"Топ-3"};
+            }).ToArray();
+        }
+
+        static string[][] Honours82(Career c,int year,string league,string cup,GameRow[] calendar)
+        {
+            var honours=new List<string[]>();
+            var season=c.Closed5(year,league);
+            if(season!=null)
+                foreach(var p in season.Prizes.Where(p=>!p.Medal))honours.Add(new[]{p.Title,p.Name,p.Result});
+            if(league==History5.V || league==History5.M)
+            {
+                bool junior=league==History5.M;
+                var champion=calendar.Where(g=>!g.Future24 && g.Stage==(junior?6:5))
+                    .GroupBy(g=>g.Goals>g.Against?g.Home:g.Away).FirstOrDefault(g=>g.Count()>=4);
+                if(champion!=null)honours.Add(new[]{cup,junior?History5.School(champion.Key):History5.Club(champion.Key),"Победитель финала"});
+            }
+            foreach(var r in Records5.Book(c,year,league))
+            {
+                string stage=r.Stage==1?"РЧ · ":r.Stage==2?"ПО · ":"";
+                honours.Add(new[]{stage+r.Category+" · "+r.Title,r.Name,r.Result});
+            }
+            return honours.ToArray();
+        }
+
         internal static SeasonData Year(Career c,int year)
         {
             var stats=c.Stats5(year);
             var results=c.SeasonMatches(year).Where(g=>g.Period==3).ToArray();
             var moves=History5.Moves(c,year).OrderByDescending(x=>x.Day).ToArray();
-            var gameDays=new List<GameRow>(results.Select(Summary));
+            var rookies=c.Rookies82(year);
+            var north=c.HasNhl82?c.NhlStandings82(year):Array.Empty<TableRow>();
+            var gameDays=new List<GameRow>(results.Where(g=>!Nhl82.Is(g.Home)).Select(Summary));
+            var nhl=new List<GameRow>(results.Where(g=>Nhl82.Is(g.Home)).Select(Summary));
             var lower=c.VhlGames.Where(g=>g.Year==year).Select(LowerGame24).ToList();
             lower.AddRange(gameDays.Where(x=>x.Stage==0 && c.Lower7(x.Home,year)));
             gameDays.RemoveAll(x=>x.Stage==0 && c.Lower7(x.Home,year));
             if(year==c.SeasonYear)
             {
-                foreach(var f in c.Schedule(year).Where(f=>f.Day>c.Day || f.Day==c.Day && c.PendingFixtures))
-                    gameDays.Add(new GameRow{Day=f.Day,Home=f.Home,Away=f.Away,Stage=1,Future24=true});
-                foreach(var series in c.Series.Where(x=>x.Champion()<0))
+                void AddDates(List<GameRow> output,IEnumerable<Fixture> dates,int stage)
                 {
-                    int h=series.Venue();
-                    gameDays.Add(new GameRow{Day=series.NextDay(),Home=h,Away=h==series.Home?series.Away:series.Home,Stage=series.Stage,Future24=true});
+                    var played=new HashSet<string>(output.Where(g=>g.Day==c.Day && !g.Future24).Select(g=>g.Home+"/"+g.Away));
+                    foreach(var f in dates.Where(f=>f.Day>c.Day || f.Day==c.Day && !played.Contains(f.Home+"/"+f.Away)))
+                        output.Add(new GameRow{Day=f.Day,Home=f.Home,Away=f.Away,Stage=stage,Future24=true});
+                }
+                void AddSeries(List<GameRow> output,IEnumerable<CupSeries> series)
+                {
+                    foreach(var s in series.Where(x=>x.Champion()<0))
+                    {
+                        int h=s.Venue();
+                        output.Add(new GameRow{Day=s.NextDay(),Home=h,Away=h==s.Home?s.Away:s.Home,Stage=s.Stage,Future24=true});
+                    }
+                }
+                AddDates(gameDays,c.Schedule(year),1);
+                AddSeries(gameDays,c.Series);
+                if(c.HasNhl82)
+                {
+                    AddDates(nhl,c.NhlPreseason82(year),0);
+                    AddDates(nhl,c.NhlSchedule82(year),1);
+                    AddSeries(nhl,c.NhlBracket82(year));
                 }
                 var scheduled=c.VhlSchedule41(year).Where(g=>g.Day>c.Day || g.Day==c.Day && c.LastVhlDay41<c.Day);
                 var cup=c.Vhl7(year).Select(t=>c.NextCup73(t)).Where(g=>g!=null);
@@ -75,53 +168,36 @@ namespace HockeyOffice
                     var r=LowerGame24(g);r.Future24=true;r.Key=null;lower.Add(r);
                 }
             }
-            Division24 League(string code,string cupName,bool v)
+
+            Division24 League(string code,string cupName,RankRow[] table,IEnumerable<GameRow> dates,List<CupSeries> bracket=null)
             {
-                var lines=stats.Rows.Where(x=>x.League==code && x.Games>0).ToArray();
-                var honours=new List<string[]>();
-                if(!v)
-                {
-                    var end=c.Closed5(year);
-                    if(end!=null)
-                    {
-                        honours.Add(new[]{cupName,end.Name(end.Champion),end.Score});
-                        honours.Add(new[]{"Кубок Континента",end.Name(end.First),"Регулярка"});
-                        foreach(var p in end.Prizes)honours.Add(new[]{p.Title,p.Name,p.Result});
-                    }
-                    foreach(var r in Records5.Book(c,year))honours.Add(new[]{r.Title,r.Name,r.Result});
-                }
-                else
-                {
-                    var champion=c.VhlGames.Where(x=>x.Year==year && x.Stage==4).GroupBy(x=>x.Winner).FirstOrDefault(x=>x.Count()>=4);
-                    if(champion!=null)honours.Add(new[]{cupName,Hockey.Clubs[Registry7.VSlot(champion.Key)],"Победитель финала"});
-                    foreach(int part in new[]{1,2})
-                    {
-                        var pool=stats.Totals.Where(x=>x.League==code && x.Stage==part).ToArray();
-                        var title=part==1?"Регулярка":"Плей-офф";
-                        void Best(string label,Func<Line5,int> value,bool keeper=false)
-                        {
-                            var eligible=pool.Where(x=>x.Goalie==keeper && value(x)>0).ToArray();
-                            int high=eligible.Select(value).DefaultIfEmpty().Max();
-                            foreach(var x in eligible.Where(x=>value(x)==high))
-                                honours.Add(new[]{title+" · "+label,x.Name,value(x).ToString()});
-                        }
-                        Best("очки",x=>x.Points);Best("голы",x=>x.Goals);Best("передачи",x=>x.Assists);
-                        Best("победы вратаря",x=>x.Wins,true);Best("сухие матчи",x=>x.Shutouts,true);
-                    }
-                }
-                return new Division24{League=code,Cup=cupName,
-                    Table=v?LowerRank24(c,year):stats.Table.Select(x=>new RankRow{Club=x.Club,Played=x.Played,Wins=x.Wins+x.Overtime+x.Shootouts,
-                        Points=x.Points,Goals=x.For,Against=x.Against}).ToArray(),
-                    Calendar=(v?lower:gameDays).OrderBy(g=>g.Day).ThenBy(g=>g.Home).ToArray(),
+                var calendar=dates.OrderBy(g=>g.Day).ThenBy(g=>g.Home).ToArray();
+                var lines=stats.Rows.Where(x=>x.League==code && x.Games>0);
+                return new Division24{League=code,Cup=cupName,Table=table,Groups=Regions82(c,year,code,table,north),
+                    Calendar=calendar,
+                    Bracket=bracket?.Select(s=>new Series82{Stage=s.Stage,Home=s.Home,Away=s.Away,A=s.Wins(s.Home),B=s.Wins(s.Away),
+                        Next=s.Champion()<0 && year==c.SeasonYear?s.NextDay():-1,Winner=s.Champion()}).ToArray(),
                     Players=lines.OrderByDescending(x=>x.Points).ThenByDescending(x=>x.Goals).Select(x=>new StatRow{
-                        Id=x.Id,Name=x.Name,Cup=x.Stage>1,Club=v?Registry7.VSlot(x.Team):x.Team,Games=x.Games,Goals=x.Goals,Assists=x.Assists,
-                        Shots=x.Shots,Ice=x.Seconds,Saves=x.Goalie?x.Saves:0,Against=x.Against,Penalty=x.Pim,Keeper=x.Goalie}).ToArray(),
-                    Moves=moves.Where(x=>x.HasLeague(code)).Select(x=>new[]{ClubUi.Date(x.Day),x.Kind,x.Side(false),x.Side(true),x.Route,x.Amount}).ToArray(),
-                    Honours=honours.ToArray(),Coaches=v?null:CoachImpact.Rows(results.Where(g=>g.Stage>0).ToArray(),true).Select(x=>x.ToArray()).ToArray()};
+                        Id=x.Id,Name=x.Name,Cup=x.Stage>1,Club=code==History5.V?Registry7.VSlot(x.Team):x.Team,
+                        Games=x.Games,Goals=x.Goals,Assists=x.Assists,Shots=x.Shots,Ice=x.Seconds,Saves=x.Goalie?x.Saves:0,
+                        Against=x.Against,Penalty=x.Pim,Keeper=x.Goalie,Defender=x.Defence,Rookie=rookies.Contains(code+"/"+x.Id),
+                        Starts=x.Starts,Shutouts=x.Shutouts,Wins=x.Wins,Decisions=x.GoalieGames,
+                        Ppg=x.PPG,Shg=x.SHG,Power=x.Power,Kill=x.Kill}).ToArray(),
+                    Moves=moves.Where(x=>x.HasLeague(code)).Select(x=>new[]{History5.Date(x.Day),x.Kind,x.Side(false),x.Side(true),x.Route,x.Amount}).ToArray(),
+                    Honours=Honours82(c,year,code,cupName,calendar),
+                    Youth=code==History5.M?c.Youth41.Where(p=>!p.Retired).Select(p=>new JuniorRow82{Id=p.Id,Club=p.JuniorClub41,
+                        Age=p.AgeIn(c.SeasonYear),Name=p.Name,Position=p.Position}).ToArray():null,
+                    Coaches=code==History5.K?CoachImpact.Rows(results.Where(g=>g.Stage>0 && !Nhl82.Is(g.Home)).ToArray(),true)
+                        .Where(row=>!stats.NorthCoaches82.Any(x=>x.Name==row[0]) || stats.Coaches.Any(x=>x.Name==row[0])).ToArray():null};
             }
-            var sections=new List<Division24>{League(History5.K,"Кубок Гагарина",false)};
-            if(c.World73)sections.Add(League(History5.V,"Кубок Петрова",true));
-            return new SeasonData{Year=year,Divisions=sections.ToArray()};
+            var sections=new List<Division24>{League(History5.K,"Кубок Гагарина",MajorRanks82(stats.Table),gameDays,stats.Series)};
+            if(c.World73)
+            {
+                sections.Add(League(History5.V,"Кубок Петрова",LowerRank24(c,year),lower));
+                sections.Add(League(History5.M,"Кубок Харламова",c.JuniorRanks82(year),JuniorCalendar82(c,year)));
+            }
+            if(c.HasNhl82)sections.Add(League(History5.N,"Кубок Стэнли",MajorRanks82(north),nhl,c.NhlBracket82(year)));
+            return new SeasonData{Year=year,CurrentYear=c.SeasonYear,Through=c.Day,Years=c.Years5().ToArray(),Divisions=sections.ToArray()};
         }
     }
 }

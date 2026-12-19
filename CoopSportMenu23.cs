@@ -64,7 +64,12 @@ namespace HockeyOffice
             Add("Открыть профиль",()=>Inspect23(p));
             Add("Статистика по сезонам",()=>Fetch(new Query{Kind="seasons51",Target=p.Id}));
             Add("Характеристики и сравнение",()=>Compare23(p));
-            if(state.Leagues24!=null && p.Team!=state.Club && p.Team>=0 && (p.Rights24 || state.Leagues24.Lower.Contains(p.Team) || state.Leagues24.Lower.Contains(state.Club)))
+            if(Nhl82.Is(state.Club) && Nhl82.Is(p.Team))
+            {
+                if(p.Team==state.Club)Add("Заявка и ведомость НХЛ…",()=>OpenNhl82(false));
+                Add("Обмены НХЛ…",()=>OpenNhl82(true));
+            }
+            if(!Nhl82.Is(state.Club) && !Nhl82.Is(p.Team) && state.Leagues24!=null && p.Team!=state.Club && p.Team>=0 && (p.Rights24 || state.Leagues24.Lower.Contains(p.Team) || state.Leagues24.Lower.Contains(state.Club)))
                 Add(p.Rights24?"Приобрести права…":"Рынок лиг · покупка или пакет…",()=>LeagueDialog24(p));
             Divider();
             v.Own.TryGetValue(p.Id,out var own);
@@ -100,7 +105,11 @@ namespace HockeyOffice
                         break;
                 }
             }
-            SportPresentation231.Menu(p.Actions,Add,Add,Add,Open);
+            void Market(string label,Action action)
+            {
+                if(!Nhl82.Is(state.Club) || !label.StartsWith("Расторгнуть"))Add(label,action);
+            }
+            SportPresentation231.Menu(p.Actions,Add,Add,Market,Open);
             if(own!=null)
             {
                 Add("Нагрузка на тренировках…",()=>{

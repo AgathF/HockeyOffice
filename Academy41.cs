@@ -114,7 +114,7 @@ namespace HockeyOffice
             if(!Forming23) FundSchools23();
         }
         void FundSchools23() {
-            foreach(int team in Offices7.Where(t=>!Managed(t))){
+            foreach(int team in Offices7.Where(t=>!Nhl82.Is(t) && !Managed(t))){
                 int cash=Cash[team]-ProtectedFunds(team);
                 if(cash>=45) Academy232(Computer232(team),cash>265 && FinanceSkill(team)>70?30:cash>110?15:6,true);
             }

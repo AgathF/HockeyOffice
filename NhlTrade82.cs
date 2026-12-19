@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml.Serialization;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace HockeyOffice
+{
+    public sealed class NhlOffer82
+    {
+        [XmlAttribute] public string Give,Take;
+        [XmlAttribute] public int From,To,Until;
+    }
+    public sealed class NhlTradePlayer82
+    {
+        public int Team;
+        public string Id,Caption;
+        public override string ToString()=>Caption;
+    }
+    public sealed class NhlExchange82
+    {
+        public int Team;
+        public NhlTradePlayer82[] Choices;
+        public NhlOffer82[] Pending;
+    }
+
+    public partial class Career
+    {
+        public List<NhlOffer82> NhlOffers82=new List<NhlOffer82>();
+        public bool ShouldSerializeNhlOffers82()=>NhlOffers82.Count!=0;
+        internal NhlExchange82 ExchangeView82(int team)
+        {
+            if(!HasNhl82 || !Nhl82.Is(team))return null;
+            return new NhlExchange82{Team=team,
+                Pending=NhlOffers82.Where(x=>x.Until>=Day && (x.From==team || x.To==team)).Select(x=>new NhlOffer82{Give=x.Give,Take=x.Take,Until=x.Until,From=x.From,To=x.To}).ToArray(),
+                Choices=Players.Where(p=>Nhl82.Is(p.Team)&&!p.Retired&&!p.Relief)
+                    .OrderBy(p=>p.Position).ThenBy(p=>p.Name).Select(p=>new NhlTradePlayer82{
+                        Id=p.Id,Team=p.Team,Caption=p.Name+" · "+p.Position+" · "+p.AgeIn(SeasonYear)+
+                        (p.Team==team?" · "+(Rate82(p,CapYear82).Net/1e6).ToString("N2")+" млн $":"")
+                    }).ToArray()};
+        }
+
+        // Relative value to the receiving GM. Do not query hidden potential.
+        double SwapGain82(Player mine,Player other)
+        {
+            int team=mine.Team;
+            double Merit(Player p)
+            {
+                double talent=p.Team==team?p.Overall:Math.Round(p.Overall/3.0)*3;
+                double familiarity=EstimatedFit(p,team,ClubStyle(team));
+                return talent*.78+familiarity*.22-.24*Math.Max(0,p.AgeIn(SeasonYear)-29)
+                    -.33*Rate82(p,CapYear82).Net/1e6+.20*Math.Min(4,p.Years);
+            }
+            return Merit(other)-Merit(mine);
+        }
+        internal string Swap82(string myId,string theirId,string action)
+        {
+            if(!HasNhl82 || !Nhl82.Is(Club))return "Нужен офис НХЛ.";
+            var mine=Players.Find(p=>p.Id==myId && p.Team==Club);
+            var other=Players.Find(p=>p.Id==theirId && p.Team!=Club && Nhl82.Is(p.Team));
+            if(mine==null || other==null)return "Состав изменился. Обновите список игроков.";
+            var request=NhlOffers82.Find(x=>x.Until>=Day && x.From==other.Team && x.To==Club && x.Give==theirId && x.Take==myId);
+            var sent=NhlOffers82.Find(x=>x.Until>=Day && x.From==Club && x.To==other.Team && x.Give==myId && x.Take==theirId);
+            if(action=="withdraw" || action=="reject")
+            {
+                if(!NhlOffers82.Remove(action=="withdraw"?sent:request))return "Нет действующего предложения.";
+                MailTo(other.Team,"Обмены НХЛ",action=="withdraw"?"Заявка отозвана":"Клуб отказался",mine.Name+" / "+other.Name,Day);
+                return null;
+            }
+            if(action!="offer" && (action!="accept" || request==null))return "Заявка больше недоступна.";
+            string issue=CanSwap82(mine,other);
+            if(issue!=null)return issue;
+            if(action=="offer" && Managed(other.Team))
+            {
+                if(sent!=null || request!=null || NhlOffers82.Count(x=>x.From==Club && x.Until>=Day)>=8)
+                    return "Проверьте действующие предложения. Лимит — восемь одновременно.";
+                NhlOffers82.Add(new NhlOffer82{Give=myId,Take=theirId,From=Club,To=other.Team,Until=Day+5});
+                MailTo(other.Team,"Обмены НХЛ","Предложение от "+Hockey.Clubs[Club],mine.Name+" за "+other.Name+
+                    ". До "+DateOf(Day+5)+" откройте «Обмены НХЛ».",Day);
+                return null;
+            }
+            if(!Managed(other.Team) && SwapGain82(other,mine)<.35)
+                return "Менеджер отклонил обмен. С учётом возраста, соответствия тактике и нагрузки на бюджет клуб ценит своего игрока выше.";
+            ExecuteSwap82(mine,other);
+            return null;
+        }
+
+        void ExecuteSwap82(Player a,Player b)
+        {
+            int first=a.Team,second=b.Team;
+            foreach(var p in new[]{a,b})
+            {
+                int from=p.Team,to=from==first?second:first;
+                if(Room==null || !Managed(from))EndPlayerCommitments(p);
+                MovePlayer(p,to);
+                p.ClubEntryDay=Day;p.ReviewFrom=Day;p.AppearanceDays.Clear();
+                Route5(p,"Обмен НХЛ",from,to,Hockey.Clubs[from],Hockey.Clubs[to],"НХЛ","НХЛ",Managed(from)?"Менеджер":"ИИ");
+            }
+            MoveContracts82(a,b);
+            Changed62(first,true);Changed62(second,true);
+            NhlOffers82.RemoveAll(x=>x.Give==a.Id || x.Take==a.Id || x.Give==b.Id || x.Take==b.Id);
+            string notice=a.Name+" → "+Hockey.Clubs[second]+", "+b.Name+" → "+Hockey.Clubs[first];
+            Log("Обмен НХЛ · "+notice);
+            foreach(int t in new[]{first,second})if(Managed(t))MailTo(t,"Обмены НХЛ","Обмен завершён",notice,Day);
+        }
+
+        void NhlMarketDay82()
+        {
+            NhlOffers82.RemoveAll(o=>o.Until<Day || !Players.Any(p=>p.Id==o.Give && p.Team==o.From) ||
+                !Players.Any(p=>p.Id==o.Take && p.Team==o.To));
+            if(Date>NhlRules82.Deadline(CapYear82) || Day%10!=7)return;
+            var clubs=Nhl82.Teams.Where(t=>!Managed(t)).ToArray();
+            var players=Players.Where(p=>!p.Retired && clubs.Contains(p.Team) && p.ReturnDay<=Day && Day-p.ClubEntryDay>=28)
+                .ToLookup(p=>p.Team);
+            foreach(int team in clubs.OrderBy(t=>Health.Risk(t+"/"+Day)))
+            {
+                var a=players[team].OrderBy(p=>EstimatedFit(p,team,ClubStyle(team))).FirstOrDefault();
+                if(a==null)continue;
+                foreach(var b in clubs.Where(t=>t!=team).SelectMany(t=>players[t])
+                    .Where(b=>b.Position==a.Position && Math.Abs(b.Overall-a.Overall)<=4 && Math.Abs(b.Wage-a.Wage)<=15))
+                    if(SwapGain82(a,b)>.25 && SwapGain82(b,a)>.25 && CanSwap82(a,b)==null)
+                    {ExecuteSwap82(a,b);return;}
+            }
+        }
+    }
+
+    internal static class NhlTradeDesk82
+    {
+        internal static void Show(IWin32Window owner,Func<NhlExchange82> refresh,Func<string,string,string,string> command,string focus=null)
+        {
+            using(var f=new Form{Text="Обмены НХЛ",StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10),
+                ClientSize=new Size(880,525),MinimumSize=new Size(780,480),BackColor=Color.White})
+            {
+                var panel=Look73.Layout(new[]{48,38,38,44,48,0,50,62});f.Controls.Add(panel);
+                var view=refresh();if(view==null)return;
+                panel.Controls.Add(Look73.Title(Hockey.Clubs[view.Team]+"   /   Обмен действующими контрактами",15,true),0,0);
+                ComboBox Box(int i){var b=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};panel.Controls.Add(b,0,i);return b;}
+                var mine=Box(1);var club=Box(2);var other=Box(3);
+                var offer=Look73.Button("Предложить обмен",true);offer.Dock=DockStyle.Left;panel.Controls.Add(offer,0,4);
+                var pending=Look73.Table(new[]{"Направление","Клуб","Отдаём","Получаем"},new[]{142,234,216,190});
+                panel.Controls.Add(pending,0,5);
+                var bar=new FlowLayoutPanel{Dock=DockStyle.Fill};
+                var yes=Look73.Button("Принять",true);var no=Look73.Button("Отклонить");var cancel=Look73.Button("Отозвать");
+                bar.Controls.AddRange(new[]{yes,no,cancel});panel.Controls.Add(bar,0,6);
+                var note=Look73.Title("Выберите своего игрока, клуб и встречный контракт. ИИ отвечает сразу, у другого менеджера есть пять дней.",10);
+                note.BackColor=Look73.Pale;panel.Controls.Add(note,0,7);
+                int[] teams=Nhl82.Teams.Where(t=>t!=view.Team).OrderBy(t=>Hockey.Clubs[t]).ToArray();
+                club.Items.AddRange(teams.Select(t=>Hockey.Clubs[t]).ToArray());
+                void LoadPlayers(ComboBox box,int t){box.Items.Clear();box.Items.AddRange(view.Choices.Where(p=>p.Team==t).ToArray());if(box.Items.Count>0)box.SelectedIndex=0;}
+                club.SelectedIndexChanged+=(s,e)=>LoadPlayers(other,teams[club.SelectedIndex]);
+                club.SelectedIndex=0;
+                void Redraw()
+                {
+                    LoadPlayers(mine,view.Team);LoadPlayers(other,teams[club.SelectedIndex]);pending.Rows.Clear();
+                    foreach(var x in view.Pending)
+                    {
+                        bool byUs=x.From==view.Team;
+                        var a=view.Choices.FirstOrDefault(p=>p.Id==(byUs?x.Give:x.Take));
+                        var b=view.Choices.FirstOrDefault(p=>p.Id==(byUs?x.Take:x.Give));
+                        if(a==null || b==null)continue;
+                        pending.Rows[pending.Rows.Add(byUs?"Исходящее":"Входящее",Hockey.Clubs[b.Team],a.Caption.Split('·')[0],b.Caption.Split('·')[0])].Tag=x;
+                    }
+                }
+                void Send(string action)
+                {
+                    string a,b;
+                    if(action=="offer"){a=(mine.SelectedItem as NhlTradePlayer82)?.Id;b=(other.SelectedItem as NhlTradePlayer82)?.Id;}
+                    else
+                    {
+                        var x=pending.CurrentRow?.Tag as NhlOffer82;if(x==null)return;
+                        a=x.From==view.Team?x.Give:x.Take;b=x.From==view.Team?x.Take:x.Give;
+                    }
+                    if(a==null || b==null)return;
+                    if((action=="offer" || action=="accept") && MessageBox.Show(f,"Подтвердить обмен? При согласии обеих сторон он будет проведён сразу.","Обмен НХЛ",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+                    string result=command(a,b,action);
+                    note.Text=result??"Решение принято. Статус предложения обновлён.";
+                    view=refresh();Redraw();
+                }
+                offer.Click+=(s,e)=>Send("offer");yes.Click+=(s,e)=>Send("accept");no.Click+=(s,e)=>Send("reject");cancel.Click+=(s,e)=>Send("withdraw");
+                Redraw();
+                var target=view.Choices.FirstOrDefault(x=>x.Id==focus && x.Team!=view.Team);
+                if(target!=null){club.SelectedIndex=Array.IndexOf(teams,target.Team);other.SelectedItem=target;}
+                f.ShowDialog(owner);
+            }
+        }
+    }
+}

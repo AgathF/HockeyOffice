@@ -83,6 +83,11 @@ namespace HockeyOffice
         {
             var q = new ReleaseQuote42 { Player=p, Day=Day, Team=p?.Team ?? -1, Mutual=mutual, Percent=percent };
             int t = q.Team, y = FinanceYear41;
+            if(Nhl82.Is(t))
+            {
+                q.Issue="В НХЛ доступны обмен и перевод в резерв. Досрочный выкуп пока не моделируется.";
+                return q;
+            }
             if (t < 0 || !Offices7.Contains(t) || !Players.Contains(p) || p.Retired ||
                 p.JuniorRights || p.InSystem || p.Relief || p.ContractEnd41 <= y || p.WaiverUntil > Day)
             {
@@ -198,7 +203,7 @@ namespace HockeyOffice
 
         void ReviewRelease42()
         {
-            foreach (int team in Offices7.Where(t=>!Managed(t)))
+            foreach (int team in Offices7.Where(t=>!Nhl82.Is(t) && !Managed(t)))
             {
                 var outlook=Forecast41(team);
                 if (outlook.Low>=0) continue;

@@ -8,13 +8,22 @@ namespace HockeyOffice
     // The fingerprint protects the legacy arrays if a future data pack reorders offices.
     internal static class Directory24
     {
-        internal static int[] Opening=>Registry7.Opening.Concat(Registry7.Lower).ToArray();
+        // A guest resolves the persistent keys advertised by its host. Only
+        // the host's create dialog checks for a locally admitted opening pack.
+        internal static int[] Opening=>Registry7.Opening.Concat(Registry7.Lower)
+            .Concat(NhlData82.Available?Nhl82.Teams:Array.Empty<int>()).ToArray();
         internal static bool Has(int office)=>office>=0 && office<Registry7.Keys.Length;
-        internal static int At(int choice)=>Has(choice)?Opening[choice]:-1;
-        internal static string Label(int office)=>(Registry7.Opening.Contains(office)?"КХЛ":"ВХЛ")+"  ·  "+Hockey.Clubs[office];
+        internal static int At(int choice)
+        {
+            var choices=Opening;
+            return choice>=0 && choice<choices.Length?choices[choice]:-1;
+        }
+        internal static string Label(int office)=>(Nhl82.Is(office)?"НХЛ":Registry7.Opening.Contains(office)?"КХЛ":"ВХЛ")+"  ·  "+Hockey.Clubs[office];
         internal static string[] Names=>Opening.Select(Label).ToArray();
         internal static string Stamp=>Wire.Hash("G24|"+string.Join("|",Registry7.Keys));
         internal static string Legacy=>Wire.Hash(string.Join("|",Hockey.OpeningClubs));
+        internal static string Fingerprint82(Career c)=>!c.World73?Legacy:c.HasNhl82?Stamp:
+            Wire.Hash("G24|"+string.Join("|",Registry7.Keys.Where((key,slot)=>!Nhl82.Is(slot))));
     }
     internal sealed partial class Response { public int[] Available24; }
     internal sealed partial class Session
@@ -27,6 +36,12 @@ namespace HockeyOffice
         {
             // No AI application made while the lobby was forming belongs to this user.
             int t=member.Club;
+            if(Nhl82.Is(t))
+            {
+                MailTo(t,"Лига","НХЛ · подготовка к сезону",
+                    "В разделе «НХЛ» проверьте заявку, резерв, контракты и обязательства. Четыре контрольных матча уже в календаре. Обмены внутри лиги сохраняют договоры.",Day);
+                return;
+            }
             File7(t).Wants=false;
             if(member.Slot!=0)MailTo(t,"Совет лиги","Сезон "+SeasonName(SeasonYear),
                 Status73(t)+". Лицензирование и соглашения открываются на вкладке «Лиги». Заявки до 1 марта.",Day);

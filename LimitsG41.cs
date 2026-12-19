@@ -90,6 +90,7 @@ namespace HockeyOffice
         internal int FinanceYear41 { get {return KhlRules41.Year(Date);} }
         internal DateTime Registration41(int team,int year)
         {
+            if(Nhl82.Is(team))return NhlRules82.Filing(year);
             if (RegistrationDays41!=null && team<RegistrationDays41.Length && RegistrationDays41[team]>0)
             {
                 var d=Fixture.Start.AddDays(RegistrationDays41[team]);
@@ -98,7 +99,11 @@ namespace HockeyOffice
             return Fixture.Start.AddDays(Schedule(year)[0].Day-2);
         }
         internal bool Registered41(int team) {return Date>=Registration41(team,FinanceYear41);}
-        internal long Minimum41(int team) {return Lower7(team)?0:KhlRules41.Minimum(Date,Registration41(team,FinanceYear41));}
+        internal long Minimum41(int team)
+        {
+            if(Nhl82.Is(team))return Date<NhlRules82.Filing(CapYear82)?0:10*NhlRules82.Lower(CapYear82);
+            return Lower7(team)?0:KhlRules41.Minimum(Date,Registration41(team,FinanceYear41));
+        }
         static string Key41(int team,string id) {return team+"/"+id;}
         PayLine41 Line41(int team,Player p,bool create=false)
         {
@@ -123,13 +128,13 @@ namespace HockeyOffice
             if(SeasonPay41.Count>0 && SeasonPay41[0].Year!=y){SeasonPay41.Clear();payIndex41=null;}
             foreach(int team in Offices7)
                 {
-                long other=Portion41(OtherPayroll[team]*Million41,d,days);
+                long other=Nhl82.Is(team)?Accrual82(team):Portion41(OtherPayroll[team]*Million41,d,days);
                 Accounts[team].Accrued+=other;
                 if(World73 || Room!=null)Accounts[team].Accrued73+=other;
             }
             foreach(var p in Players.Concat(Farm))
             {
-                if(p.Team<0 || p.Retired || p.Relief || p.JuniorRights)continue;
+                if(p.Team<0 || p.Retired || p.Relief || p.JuniorRights || Nhl82.Is(p.Team))continue;
                 int team=p.Team;
                 var line=Line41(team,p,true);
                 var pkg=Package41.Read(p,p.InSystem);
@@ -155,6 +160,11 @@ namespace HockeyOffice
         }
         internal long Charge41(Player p,int y,bool farm,bool registered,int newWage=0,int payer=-1)
         {
+            if(Nhl82.Is(payer<0?p.Team:payer))
+            {
+                var rate=Rate82(p,y,newWage);
+                return 10*(registered?rate.Charge(farm):rate.SummerLow);
+            }
             if(p.AgeIn(y)<=20 || (newWage==0 && (p.JuniorRights || p.Relief || p.Retired))) return 0;
             if(!registered && (newWage>0 ? NewTwoWay41(p,newWage) : p.TwoWay)) return 0;
             var pkg=Package41.Read(p,false,newWage);
@@ -213,6 +223,7 @@ namespace HockeyOffice
 
         internal long FutureCap41(int team,int year,Player add=null,Player drop=null,int wage=0,int years=0)
         {
+            if(Nhl82.Is(team))return Projection82(team,year,add,drop,wage,years);
             long tally=OtherPayroll[team]*Million41 + Departures41.Where(d=>d.Team==team).Sum(d=>d.SeasonCharge(year));
             foreach(var q in ContractsOf41(team))
             {
@@ -230,6 +241,7 @@ namespace HockeyOffice
         internal Limit41 Limits41(int team,Player add=null,Player drop=null,int wage=0,int bonus=0,
             bool? registered=null,bool sendDown=false,bool rehab=false,Player[] leaving=null,Player[] joining=null,Func<Player,int> agreed24=null)
         {
+            if(Nhl82.Is(team))return Limits82(team,add,drop,wage,registered,sendDown,leaving,joining);
             bool active=registered ?? Registered41(team);
             int y=FinanceYear41;
             var v=new Limit41 { Cap=OtherPayroll[team]*Million41,Payroll=OtherPayroll[team]*Million41 };
@@ -296,6 +308,7 @@ namespace HockeyOffice
 
         internal long FinalFloor41(int team)
         {
+            if(Nhl82.Is(team))return Count82(team,CapYear82).Floor*10;
             var played=new Dictionary<string,int>();
             foreach(var g in SeasonMatches(FinanceYear41).Where(m=>m.Stage>0 && m.Period>=3 && !m.Forfeit && (m.Home==team || m.Visitors==team)))
                 foreach(var p in g.Squad.Where(s=>s.Played && g.TeamAt(s.Side)==team))

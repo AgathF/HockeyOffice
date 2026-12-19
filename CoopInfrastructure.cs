@@ -41,7 +41,7 @@ namespace HockeyOffice
         {
             var s=c.SnapshotFor62(t,c.Standings());
             Title("Касса "+Rub(c.Money(t))+"   ·   "+(a.Work<0?"Выберите проект, чтобы увидеть расчёт":Career.Projects[a.Work]+" до "+Date(a.Completion)),
-                "Проект|Направление|Уровень|Смета, млн|Дни|Доступность");
+                "Проект|Направление|Уровень|Смета, млн ₽|Дни|Доступность");
             foreach(int k in Enumerable.Range(0,Plan63.All.Length).OrderBy(i=>Plan63.All[i].Page))
             {
                 var p=Plan63.All[k];

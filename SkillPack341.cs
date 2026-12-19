@@ -25,8 +25,8 @@ namespace HockeyOffice
         static readonly Lazy<Store> data = new Lazy<Store>(()=>Read(File.ReadAllBytes(Location)));
         internal static void Require()
         {
-            if (!Installed) throw new InvalidDataException("Для новой карьеры нужен файл хозяина Skills343.gz из сборки G3.4.3.");
-            if (data.Value.Rows.Count!=3760) throw Invalid();
+            if (!Installed) throw new InvalidDataException("Для новой карьеры нужен файл хозяина Skills343.gz версии 5.1.");
+            if (data.Value.Rows.Count!=3760 || InstalledDigest!=Digest) throw Invalid();
         }
         internal static InvalidDataException Invalid() =>
             new InvalidDataException("Не совпадают версия, схема или контрольная сумма PlayerSkills v5.");
@@ -86,7 +86,8 @@ namespace HockeyOffice
             var store=new Store();
             using(var sha=SHA256.Create())
                 store.Hash=BitConverter.ToString(sha.ComputeHash(raw)).Replace("-","").ToLowerInvariant();
-            if(store.Hash!=Digest && store.Hash!=PotentialOnly) throw Invalid();
+            // The v5.0 comparison stamp is still valid in existing saves only.
+            if(store.Hash!=Digest) throw Invalid();
             using(var reader=new StringReader(Encoding.UTF8.GetString(raw)))
             {
                 if(reader.ReadLine()!=Schema+"|"+AsOf+"|3760|3623") throw Invalid();
@@ -124,6 +125,14 @@ namespace HockeyOffice
         static partial void Resolve(string league,string sourceId,ref string ratingId)
         {
             ratingId=Find(league,sourceId)?.Rating;
+        }
+        internal static void MatchIdentity82(NhlPerson82 person)
+        {
+            var r=Find("NHL",person.CanonicalId);
+            if(r==null || r.Id!="nhl"+person.NhlId || r.Id!=person.CanonicalId ||
+                r.Rating!=person.RatingId || r.Alias!=(person.ExistingId??"") ||
+                person.PersonId!=(person.ExistingId??("nhl:"+person.NhlId)))
+                throw new InvalidDataException("Разные реестры НХЛ и PlayerSkills v5.1 · "+person.NhlId);
         }
         static partial void ApplyNew(Player player,string league,string sourceId,ref bool applied)
         {
@@ -179,7 +188,7 @@ namespace HockeyOffice
             legacy|=SkillsVersion341==OpeningSkills341.Previous342 && SkillsHash341==OpeningSkills341.PriorDigest342;
             if(HasSkills341 ? !legacy && !current : SkillsHash341!=null) throw OpeningSkills341.Invalid();
             var unique=new HashSet<string>(StringComparer.Ordinal);
-            foreach(var p in Everyone31().Where(x=>x.Profile31?.Origin341!=null))
+            foreach(var p in Everyone31().Concat(Reserve82).Concat(DeferredAgents84).Where(x=>x.Profile31?.Origin341!=null))
                 if(!HasSkills341 || p.Profile31.Model!=SkillsVersion341 || !unique.Add(p.Profile31.Origin341.RatingId)) throw OpeningSkills341.Invalid();
         }
     }

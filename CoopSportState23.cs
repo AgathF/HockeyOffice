@@ -105,7 +105,8 @@ namespace HockeyOffice
         internal static IEnumerable<Player> Pool23(Career c,int team)
         {
             return c.Players.Where(p=>!p.InSystem).Concat(c.Farm.Where(x=>x.Team==team || c.Rights73(x) || c.Loan24(x,team) || c.World73 && x.AffiliateId>0 && !x.JuniorRights && x.WaiverUntil==0))
-                .Concat(c.Youth41.Where(x=>x.Team==team)).Where(x=>!x.Retired && !x.Relief);
+                .Concat(c.Youth41.Where(x=>x.Team==team))
+                .Concat(c.Reserve82.Where(x=>x.Team==team)).Where(x=>!x.Retired && !x.Relief);
         }
         internal static Player Visible23(Career c,int team,string id) => Pool23(c,team).FirstOrDefault(x=>x.Id==id);
 
@@ -197,7 +198,7 @@ namespace HockeyOffice
                 Units=units.SelectMany(u=>u.Ids).ToArray(),
                 Shapes=string.Concat(units.Select(u=>((u.Alternate?1:0)+(u.TwoBack?2:0)).ToString())),
                 Pins=Order.Pins231(units),
-                Buyers=c.Offices7.Where(t=>!c.Managed(t)).ToArray(),
+                Buyers=c.Offices7.Where(t=>!c.Managed(t) && !Nhl82.Is(t) && !Nhl82.Is(c.Club)).ToArray(),
                 Farms=farms.Select(a=>a.Id).ToArray(),
                 Destinations=farms.Select(a=>a.Name+" · "+c.Farm.Count(x=>x.AffiliateId==a.Id && !x.JuniorRights)+"/"+a.Limit).ToArray(),
                 Reports=c.Reports.Where(r=>r.Scan31==null || r.Scan31.Club==c.Club).Select(r=>new Observation23 {
@@ -218,13 +219,16 @@ namespace HockeyOffice
             {
                 return new Reserve23{ Group=label,Youth=youth,Prospect=prospect,Until=p.WaiverUntil,
                     Claimed=p.Claims!=null && p.Claims.Contains(c.Club),Rights=p.JuniorRights,
-                    Person=new PlayerRow{Id=p.Id,Name=p.Name,Position=p.Position,Actions=Actions231(c,p),Age=p.AgeIn(c.SeasonYear),
+                    Person=new PlayerRow{Id=p.Id,Name=p.Name,Position=p.Position,Actions=Actions82(c,p),Age=p.AgeIn(c.SeasonYear),
                         Team=p.Team,Rating=p.Overall,Back=p.ReturnDay,Wage=prospect || p.Team==c.Club?p.Wage:0} };
             }
-            var reserves=c.Farm.Where(p=>!p.Retired && (p.Team==c.Club || p.WaiverUntil>c.Day))
+            var reserves=c.Farm.Where(p=>!p.Retired && !Nhl82.Is(c.Club) && (p.Team==c.Club || p.WaiverUntil>c.Day))
                 .Select(p=>Row(p,p.WaiverUntil>c.Day?"Отказы · "+c.DateOf(p.WaiverUntil):Affiliate.NameOf(p.AffiliateId)))
                 .Concat(c.Youth41.Where(p=>p.Team==c.Club && !p.Retired).Select(p=>Row(p,"МХЛ",true))).ToList();
-            if(c.DraftYear!=c.SeasonYear)
+            if(Nhl82.Is(c.Club))
+                reserves.AddRange(c.Reserve82.Where(p=>p.Team==c.Club && !p.Retired && !p.Relief)
+                    .Select(p=>Row(p,"Резерв НХЛ")));
+            else if(c.DraftYear!=c.SeasonYear)
                 reserves.AddRange(c.ProspectClass().Select(p=>Row(p,"Выбор новичка",false,true)));
             v.Reserve=reserves.ToArray();
             return v;

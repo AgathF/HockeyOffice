@@ -172,6 +172,18 @@ namespace HockeyOffice
         private void Contact321(int t, Random rng,MatchPlayer[] eligible,int side,MatchPlayer[] opponents)
         {
             if(rules!=null && rules.Pending!=null)return;
+            if(!Spatial && UnitMovement)
+            {
+                // This path has no delayed-penalty queue. Keep at least three
+                // skaters and sample one contact location instead of using
+                // the default (0,0) for every collision in the match.
+                if(Serving(side,t).Length>=2)return;
+                foreach(var p in eligible.Concat(opponents))
+                {
+                    p.X=1+58*rng.NextDouble();
+                    p.Y=1+26*rng.NextDouble();
+                }
+            }
             int count=BoxVisits.Count;
             CheckContact(t,rng,eligible,side,opponents);
             if(!Running321 || count==BoxVisits.Count) return;

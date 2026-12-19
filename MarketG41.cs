@@ -100,8 +100,15 @@ namespace HockeyOffice
         {
             return (int)Math.Ceiling(Assess419(lost.Team,lost,incoming).Required);
         }
-        internal double LeagueWage42(Player p,int club) =>
-            MarketWage(p)*(World73 && Lower7(club) ? (p.Overall>=81?.90:.68) : 1);
+        internal double LeagueWage42(Player p,int club)
+        {
+            double market=MarketWage(p);
+            if(!Nhl82.Is(club))return market*(World73 && Lower7(club) ? (p.Overall>=81?.90:.68) : 1);
+            // Anchor to the player's own recent contract. The shared valuation
+            // keeps responding to role, age, usage and form.
+            int prior=Math.Max(p.Wage,p.StartingMarketWage);
+            return Math.Max(NhlRules82.MinOffer(CapYear82),prior>0?.6*prior+.4*market:market);
+        }
 
         internal int Demand41(Player p,int buyer,int years,int role,bool renewal)
         {
@@ -129,7 +136,8 @@ namespace HockeyOffice
             if(p.Team>=0)fair=Math.Max(fair,p.Wage*(renewal ? (f.Age>=34 ? .72 : .89) : 1));
             if(!renewal && p.Team>=0)rate+=.075;
             // Concessions are bounded even for a perfect fit at a contender.
-            return Math.Max(1,(int)Math.Ceiling(fair*Math.Max(p.Overall>=83 ? .90 : .84,rate)));
+            int minimum=Nhl82.Is(buyer)?NhlRules82.MinOffer((renewal?p.ContractEnd41:CapYear82)+years-1):1;
+            return Math.Max(minimum,(int)Math.Ceiling(fair*Math.Max(p.Overall>=83 ? .90 : .84,rate)));
         }
         internal int MinimumOffer41(Player p,int buyer,int years,int role)
         {
@@ -137,12 +145,21 @@ namespace HockeyOffice
             int yearsLeft=Math.Max(1,p.ContractEnd41-FinanceYear41);
             double retained=p.Team<0 ? 0 : Enumerable.Range(0,yearsLeft).Sum(i=>(double)WageAt41(p,FinanceYear41+i));
             int protectedWage=p.Team<0 ? 1 : Math.Max(p.Wage,(int)Math.Ceiling(retained/years));
+            if(Nhl82.Is(buyer))protectedWage=Math.Max(protectedWage,NhlRules82.MinOffer(CapYear82+years-1));
             return Math.Max(protectedWage,
                 (int)Math.Ceiling(Math.Max(LeagueWage42(p,buyer)*fraction,Demand41(p,buyer,years,role,false)*.87)));
         }
         internal string ScoutMoney41(Player p,int span)
         {
             int width=Math.Max(6,span);
+            if(Nhl82.Is(p.Team) || p.Team<0 && Nhl82.Is(Club) && Domestic82(Club,p))
+            {
+                string agreement=p.Team<0?"Свободный агент НХЛ":"НХЛ · нагрузка "+VisibleWage41(p)+" млн до "+ContractText41(p);
+                if(!Nhl82.Is(Club))return agreement+"\r\nМеждународные переговоры пока недоступны.";
+                int low=Low(Demand41(p,Club,2,1,p.Team==Club),width);
+                return agreement+"\r\nЗапрос на 2 года ≈ "+(low/10m).ToString("0.0")+"–"+((low+width-1)/10m).ToString("0.0")+
+                    " млн USD за сезон."+(p.Team>=0 && p.Team!=Club?" Обмен с сохранением договора.":"");
+            }
             string start=p.Team<0 ? "Свободный агент · без зарплаты" : "Зарплата "+VisibleWage41(p)+" млн ₽ до "+ContractText41(p)+" · "+PayEvidence41(p);
             return start+"\r\nРынок "+MoneyRange(MarketWage(p),width)+" · запрос на 2 года "+MoneyRange(Demand41(p,Club,2,1,p.Team==Club),width)
                 +(p.Team<0 ? "" : "\r\nПереход ≈ "+MoneyRange(ClubFee(p),width+4));

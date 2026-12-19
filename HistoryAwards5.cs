@@ -33,7 +33,7 @@ namespace HockeyOffice
             if(r.Goalie)return r.Seconds>=(cup?180:900)*60 && r.Faced>=(cup?80:400);
             return r.Games>=(cup?4:20) && r.Seconds>=(cup?40:240)*60;
         }
-        static double Score(Line5 r,double league)
+        internal static double Score(Line5 r,double league)
         {
             double wins=(double)r.ClubWins/Math.Max(1,r.Games);
             double load=Math.Sqrt(r.Seconds/3600.0);
@@ -48,6 +48,8 @@ namespace HockeyOffice
             LeagueData.ReadRows("PlayerHistory.csv").Where(x=>x[3]=="КХЛ" && x[5]!="" && x[5]!="0").Select(x=>x[0])
             .Concat(LeagueData.ReadRows("PlayerRates.csv").Where(x=>x[2]!="" && x[2]!="0").Select(x=>x[0]))
             .Concat(Career.PreviousRegular.Keys).Concat(PositionStats.History.Select(x=>x.Key)));
+
+        internal static bool KnownKhl82(string id)=>Known.Contains(id);
 
         internal static void Grant(Career c,YearStats5 stats,Season5 season)
         {

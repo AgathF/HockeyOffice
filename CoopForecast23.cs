@@ -51,7 +51,7 @@ namespace HockeyOffice
                         " · билеты "+Mil(x.Tickets-first.Tickets)+" · маржа мерча "+Mil(x.Goods-first.Goods)+
                         " · расходы "+Mil(x.Wages+x.Fee)+" · итог "+Mil(x.Net-first.Net)));
             }
-            return new ClubResult232{Ok=true,Text=report};
+            return new ClubResult232{Ok=true,Text=NhlMoney82.Caption(team,report)};
         }
 
     }

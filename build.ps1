@@ -66,6 +66,7 @@ function Invoke-HockeyBuild {
     if (Test-Path -LiteralPath $history) {
         Copy-Item -LiteralPath $history -Destination $dir -Force
     }
+    if (Test-Path 'artifacts/Nhl82.dat') { Copy-Item 'artifacts/Nhl82.dat' -Destination $dir -Force }
     $product = (Get-Item -LiteralPath (Join-Path $dir $target)).VersionInfo
     if ($product.FileVersion -ne $fileVersion) { throw 'VERSION must match Build41.cs' }
     Write-Host "$target $($product.ProductVersion) $Entry -> $dir"
@@ -91,8 +92,8 @@ function New-HockeyPackage {
     [void]$reader.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills343.gz")))
     $exe = @('HockeyOffice.exe')
     if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
-    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills343.gz','History51.gz') + $gameFiles)
-    Write-HockeyArchive $dir 'Guest' ($exe + @('Start-G343-Coop.cmd','VERSION','THIRD_PARTY_NOTICES.md'))
+    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills343.gz','History51.gz','Nhl82.dat') + $gameFiles)
+    Write-HockeyArchive $dir 'Guest' ($exe + @('Start-G84-Coop.cmd','VERSION','THIRD_PARTY_NOTICES.md'))
 }
 
 function Write-HockeyArchive([string]$dir, [string]$kind, [string[]]$files) {
@@ -115,12 +116,14 @@ function Write-HockeyArchive([string]$dir, [string]$kind, [string[]]$files) {
 try {
     $project = [xml](Get-Content -LiteralPath 'HockeyOffice.csproj' -Raw -Encoding UTF8)
     $version = (Get-Content -LiteralPath VERSION -Raw -Encoding UTF8).Trim()
-    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance|g341-skills|g342-skills|g343-skills))?)?$') { throw 'Invalid VERSION.' }
+    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance|g341-skills|g342-skills|g343-skills|g82-nhl|g84-merge|g84-draft))?)?$') { throw 'Invalid VERSION.' }
     $fileVersion = '{0}.{1}' -f $Matches[1], [int]$Matches[2]
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }
     if ($Package -and !(Test-Path 'artifacts/Skills343.gz')) { throw 'Private host data required. See docs/G343.md.' }
     if ($Package -and (!(Test-Path 'artifacts/History51.gz') -or (Get-FileHash 'artifacts/History51.gz').Hash -ne '32D4EDCF96FA59EE5733E84C5D0405E0DDC36AB1450A373D4F04714E05247B1F')) { throw 'Missing or unexpected host history. See docs/G51.md.' }
+    if ($Package -and (Get-FileHash 'artifacts/Skills343.gz').Hash -ne 'EDCC8732B36BFC4DAACC865F0C4C4472EEB225E562BCBD4B30BAB264718475B5') { throw 'Expected Skills343 v5.1' }
+    if ($Package -and (Get-FileHash 'artifacts/Nhl82.dat').Hash -ne '5A07B43B7C1647BFC2130AF990E7E7A87D9B536A414B86AFB345CF465008CFDB') { throw 'Expected NHL-Opening-v3' }
     $sides = 'artifacts/OpeningSides32.dat'
     if ($Package -and !(Test-Path -LiteralPath $sides)) { throw 'Opening v2 requires locally prepared grants (see docs/OpeningV2/README.md)' }
     if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }

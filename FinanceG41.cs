@@ -48,7 +48,7 @@ namespace HockeyOffice
             int elapsed = (Date-KhlRules41.Start(year)).Days+1;
             // Each active contract accrues separately. Allocate the fractional
             // rouble remainder to May so the forecast closes to the ledger.
-            long accruedRates = OtherPayroll[team]*Million41*elapsed/days;
+            long accruedRates = Nhl82.Is(team)?salary*elapsed/days:OtherPayroll[team]*Million41*elapsed/days;
             var gates = a.Journal.Where(e => e.Capacity > 0).Reverse().Take(8).ToArray();
             int seats = a.PassYear == year ? a.PassCount : PassDemand(team,a.Discount);
             long gate = gates.Length == 0
@@ -62,6 +62,7 @@ namespace HockeyOffice
             if (incoming != null) players = players.Concat(incoming);
             foreach (var p in players)
             {
+                if(Nhl82.Is(team))break;
                 accruedRates += Package41.Read(p,p.InSystem,payer:team).Club*elapsed/days;
                 if (!ContractPolicy42.Bonuses) continue;
                 var terms = p.TermsG41;
@@ -115,6 +116,7 @@ namespace HockeyOffice
 
         internal string BudgetText41(int t)
         {
+            if(Nhl82.Is(t))return CapText82(t);
             int y=FinanceYear41;
             var now=Limits41(t);var plan=Forecast41(t);
             long later=Departures41.Where(d=>d.Team==t).Sum(d=>d.Deferred42-d.Paid42);
@@ -143,6 +145,7 @@ namespace HockeyOffice
 
         // Art. 39. The clock is daily, so the end of 25 January is inclusive.
         internal bool RegistrationWindow42(int team,DateTime date) =>
+            Nhl82.Is(team)?date<=NhlRules82.Deadline(NhlRules82.Year(date)):
             date<=(Lower7(team) ? new DateTime(KhlRules41.Year(date)+1,2,1) : new DateTime(KhlRules41.Year(date)+1,1,25));
         internal static bool WindowG41(DateTime date)
         {
@@ -160,6 +163,25 @@ namespace HockeyOffice
         internal string Issue41(int t,Player add,Player drop=null,int wage=0,int term=0,int signing=0,
             int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true)
         {
+            if(Nhl82.Is(t))
+            {
+                if(fee!=0 || sendDown || rehab)return "Используйте обмены или резерв НХЛ.";
+                if(add!=null && add.Team>=0 && add.Team!=t)
+                    return drop==null?"Игрок НХЛ доступен только для обмена.":CanSwap82(add,drop);
+                if(add!=null && add.Team!=t && !RegistrationWindow42(t,Date))return "Окно регистрации НХЛ закрыто до 1 июля.";
+                if(wage>0 && wage<NhlRules82.MinOffer(CapYear82+Math.Max(0,term-1)))return "Предложение ниже минимального оклада НХЛ.";
+                var test=Limits82(t,add,drop,wage,true,false,null,null);
+                if(test.Cap>10*NhlRules82.Upper(CapYear82) && test.Cap>=Limits41(t,registered:true).Cap)
+                    return "Превышение потолка НХЛ на "+NhlRules82.Usd(test.Cap/10-NhlRules82.Upper(CapYear82))+". Проверьте заявку.";
+                if(drop!=null && test.Floor<Minimum41(t))return "Сумма окажется ниже пола НХЛ.";
+                if(Date<NhlRules82.Filing(CapYear82) && Limits82(t,add,drop,wage,false,false,null,null).Cap>11*NhlRules82.Upper(CapYear82))
+                    return "Даже нижняя оценка превышает летний лимит НХЛ.";
+                if(add!=null && drop==null && add.Team!=t && Date>=NhlRules82.Filing(CapYear82) && Main82(t).Count()>=MaxActive82(CapYear82))
+                    return "В заявке нет места. Переведите запасного в резерв.";
+                for(int y=CapYear82+1;y<CapYear82+term;y++)
+                    if(Projection82(t,y,add,drop,wage,term)>10*NhlRules82.Upper(y))return "Превышение потолка НХЛ на сезон "+y+"/"+(y+1)%100+".";
+                return null;
+            }
             signing=ContractPolicy42.Signing(signing);
             if(add!=null && add!=drop && add.Team!=t && !RegistrationWindow42(t,Date))
                 return "Период переходов и дозаявок завершён "+(Lower7(t)?"1 февраля":"25 января")+". Открытие 1 июня.";
@@ -226,6 +248,14 @@ namespace HockeyOffice
         internal string Preview41(Player add,Player drop,int wage,int years,int signing,int fee)
         {
             int t=Club;
+            if(Nhl82.Is(t))
+            {
+                var test=Limits41(t,add,drop,wage,registered:true);
+                string problem=Issue41(t,add,drop,wage,years,fee:fee);
+                return "Изменение расходов клуба за год "+NhlRules82.Usd((test.Payroll-AnnualWages(t))/10)+
+                    "\r\nСвободно после заявки "+NhlRules82.Usd(NhlRules82.Upper(CapYear82)-test.Cap/10)+
+                    (problem==null?"":"\r\n"+problem);
+            }
             signing=ContractPolicy42.Signing(signing);
             bool hidden=wage==0 && add!=null && PrivatePay41(add);
             string issue=wage>0 ? BidIssue41(add,t,wage,years,signing,fee) : Issue41(t,add,drop,0,0,0,fee);
@@ -247,6 +277,13 @@ namespace HockeyOffice
         }
         internal string RenewPreview41(Player p,int years,int wage)
         {
+            if(Nhl82.Is(p.Team))
+            {
+                var window=RenewalWindow82(p);
+                if(window!=null)return window;
+                long space=Enumerable.Range(p.ContractEnd41,years).Min(y=>NhlRules82.Upper(y)-FutureCap41(p.Team,y,drop:p)/10-wage*100000L);
+                return "Свободно под потолком после продления от "+NhlRules82.Usd(space)+". За срок "+NhlRules82.Usd(wage*years*100000L)+".";
+            }
             long remaining=long.MaxValue;
             int year=p.ContractEnd41;
             for (int y=p.ContractEnd41;y<p.ContractEnd41+years;y++)
@@ -267,6 +304,7 @@ namespace HockeyOffice
         internal string SwapIssue41(Player a,Player b,int fee,bool checkPlan=true)
         {
             if(a==null || b==null || a.Team<0 || b.Team<0 || a.Team==b.Team)return "Проверьте составы.";
+            if(Nhl82.Is(a.Team) || Nhl82.Is(b.Team))return fee==0?CanSwap82(a,b):"Денежная покупка в НХЛ недоступна.";
             if(Cross73(a.Team,b.Team))return "Нужны два согласованных перехода через рынок лиг.";
             string depth=Protection42(a.Team,new[]{a},new[]{b})??Protection42(b.Team,new[]{b},new[]{a});
             if(depth!=null)return depth;

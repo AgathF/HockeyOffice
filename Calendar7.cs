@@ -149,7 +149,7 @@ namespace HockeyOffice
         {
             error="Нарушена принадлежность клубов или состав конференций.";
             if(s.K==null || s.V==null || s.West==null || s.Alternative==null || s.K.Length<MinK || s.K.Length>MaxK ||
-                !s.K.Concat(s.V).OrderBy(t=>t).SequenceEqual(Enumerable.Range(0,Registry7.Keys.Length)) ||
+                !s.K.Concat(s.V).OrderBy(t=>t).SequenceEqual(Enumerable.Range(0,Nhl82.First)) ||
                 s.West.Except(s.K).Any() || s.West.Distinct().Count()!=s.West.Length ||
                 Math.Min(s.West.Length,s.K.Length-s.West.Length)<Competition7.K(s.Year).Playoff/2)return false;
             error="Двойное или недействительное фарм-соглашение.";

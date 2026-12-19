@@ -1936,8 +1936,10 @@ namespace HockeyOffice
 			}
 			if (Spatial)
 			{
-				double num18 = Length(Forward(side, 57.0) - PuckX, 14.0 - PuckY);
-				double num19 = Math.Atan2(Math.Abs(PuckY - 14.0), Math.Max(0.5, 57.0 - Forward(side, PuckX)));
+				double lengthScale = Nhl82.Is(Home) ? LengthScale82 : 1;
+				double lateral = Math.Abs(PuckY - 14.0) * (Nhl82.Is(Home) ? WidthScale82 : 1);
+				double num18 = Length((Forward(side, 57.0) - PuckX) * lengthScale, lateral);
+				double num19 = Math.Atan2(lateral, Math.Max(0.5, (57.0 - Forward(side, PuckX)) * lengthScale));
 				double num20 = 14.0 + 0.16 * (PuckY - 14.0);
 				double num21 = Length(keeper.X - Forward(side, 56.0), keeper.Y - num20);
 				num14 += 0.02 + Limit((12.0 - num18) * 0.015 - 0.18 * num19 + 0.035 * num21, -0.55, 0.3);

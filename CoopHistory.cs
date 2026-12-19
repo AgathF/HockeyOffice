@@ -27,8 +27,16 @@ namespace HockeyOffice
                     break;
                 case "awards":
                     var s=c.Closed5(year);
-                    Title(s==null?label+" · чемпион ещё не определён":label+" · "+s.Headline,
+                    var north=c.Closed5(year,History5.N);
+                    Title(c.HasNhl82?label+" · КХЛ и НХЛ":s==null?label+" · чемпион ещё не определён":label+" · "+s.Headline,
                         "Награда|Победитель|Клуб / финалист|Результат|Источник");
+                    if(north!=null)
+                        foreach(var p in north.Prizes.Where(x=>x.Code!="cup-player"))
+                            Row(north.Headline,p.Title,p.Name,north.Name(p.Team),p.Result,"НХЛ");
+                    else if(c.HasNhl82)
+                        foreach(var p in c.Stats5(year).Totals.Where(x=>x.League==History5.N && !x.Goalie)
+                            .OrderByDescending(x=>x.Points).ThenByDescending(x=>x.Goals).Take(5))
+                            Row("Текущая статистика. Награда ещё не присуждена.",p.StageName,p.Name,p.TeamName,p.Result,"НХЛ · лидеры");
                     if(s!=null)
                     {
                         Row(History5.Summary(c,c.Stats5(year),s,t),"Кубок Гагарина",s.Name(s.Champion),s.Name(s.Runner),s.Score,"Финал");
@@ -47,12 +55,13 @@ namespace HockeyOffice
                 case "allrecords":
                     Title(section=="records"?label+" · лучшие показатели":"За всю карьеру · рекорды лиги",
                         "Рекорд|Обладатель|Значение|Категория|Этап");
-                    foreach(var r in Records5.Book(c,section=="records"?year:0))
-                        Row(Join(r.Info,r.Year>0?Career.SeasonName(r.Year):"",r.Title+" · "+r.Name+" · "+r.Result),
-                            r.Title,r.Name,r.Result,r.Category,r.Stage==1?"Регулярка":r.Stage==2?"Плей-офф":"—");
+                    foreach(var league in c.HasNhl82?new[]{History5.K,History5.N}:new[]{History5.K})
+                        foreach(var r in Records5.Book(c,section=="records"?year:0,league))
+                            Row(Join(r.Info,r.Year>0?Career.SeasonName(r.Year):"",r.Title+" · "+r.Name+" · "+r.Result),
+                                league+" · "+r.Title,r.Name,r.Result,r.Category,r.Stage==1?"Регулярка":r.Stage==2?"Плей-офф":"—");
                     break;
                 case "players":
-                    Title(label+" · КХЛ, ВХЛ и МХЛ · поиск по фамилии, клубу или лиге",
+                    Title(label+" · все лиги · поиск по фамилии, клубу или лиге",
                         "Хоккеист|Лига|Команда|Этап|И|Г|П|Очки / ОБ|+/−");
                     foreach(var p in c.Stats5(year).Rows.OrderBy(x=>x.League==History5.K?0:1).ThenByDescending(x=>x.Points).ThenByDescending(x=>x.Games))
                         Row(Join(p.Role+" · "+p.Result+" · "+p.Seconds/60+" мин.",
@@ -65,7 +74,14 @@ namespace HockeyOffice
                         "Сезон|Достижение / итог|Клуб");
                     foreach(int y in c.Years5())
                     {
-                        var own=c.Closed5(y)?.Clubs.FirstOrDefault(b=>b.Team==t && b.Owner==c.Badges.Key);
+                        var own=c.Closed5(y,Nhl82.Is(t)?History5.N:History5.K)?.Clubs.FirstOrDefault(b=>b.Team==t && b.Owner==c.Badges.Key);
+                        if(Nhl82.Is(t))
+                        {
+                            if(own==null && y!=c.SeasonYear)continue;
+                            string record=NorthResult82(t,y);
+                            Row(record,Career.SeasonName(y),record,Hockey.Clubs[t]);
+                            continue;
+                        }
                         if(own!=null || y==c.SeasonYear)
                             Row(Join(own?.Limits,"Касса "+Rub(own?.Cash??c.Money(t))+" · долг "+Rub(own?.Debt??a.Debt)),
                                 Career.SeasonName(y),History5.Results(c.Stats5(y),t),Hockey.Clubs[t]);
@@ -87,15 +103,26 @@ namespace HockeyOffice
                     {
                         var closed=c.Closed5(season);
                         if(closed!=null)Row(History5.Summary(c,c.Stats5(season),closed,-1),Career.SeasonName(season),closed.Headline);
+                        var stanley=c.Closed5(season,History5.N);
+                        if(stanley!=null)Row(stanley.Headline,Career.SeasonName(season),"Кубок Стэнли · "+stanley.Headline);
                     }
                     break;
             }
         }
 
+        string NorthResult82(int team,int season)
+        {
+            var cup=c.NhlBracket82(season).Where(x=>x.Home==team || x.Away==team).OrderByDescending(x=>x.Stage).FirstOrDefault();
+            if(cup==null)return "НХЛ · "+Nhl82.Division(team);
+            if(cup.Stage==5 && cup.Champion()==team)return "Кубок Стэнли";
+            return (cup.Stage==5?"Финал":cup.Stage==4?"Финал конференции":"Раунд "+(cup.Stage-1))+
+                "   "+cup.Wins(team)+":"+cup.Wins(cup.Home==team?cup.Away:cup.Home);
+        }
+
         void Clubs(string label)
         {
             var s=c.Stats5(year);
-            Title(label+"   ·   КХЛ, ВХЛ и МХЛ   ·   места МХЛ указаны внутри дивизиона",
+            Title(label+"   ·   все лиги   ·   места МХЛ указаны внутри дивизиона",
                 "Клуб|Лига|Место|Игры|Победы|Шайбы|Очки|Плей-офф");
             foreach(var x in s.Table)
             {
@@ -105,6 +132,20 @@ namespace HockeyOffice
                 Row(Join(History5.Results(s,x.Club),"Тренеры · "+string.Join(", ",staff),"Лидеры · "+string.Join(", ",leaders)),
                     s.Clubs[x.Club],History5.K,x.Played==0?"—":History5.Rank(s,x.Club).ToString(),x.Played,
                     x.Wins+x.Overtime+x.Shootouts,x.For+":"+x.Against,x.Points,History5.Round(s,x.Club));
+            }
+            if(c.HasNhl82)
+            {
+                var standings=c.NhlStandings82(year);
+                foreach(var team in standings)
+                {
+                    var leaders=s.Rows.Where(p=>p.League==History5.N && p.Team==team.Club && p.Stage==1 && !p.Goalie)
+                        .OrderByDescending(p=>p.Points).Take(3).Select(p=>p.Label);
+                    var coaches=s.NorthCoaches82.Where(p=>p.Team==team.Club).Select(p=>p.Name+" · "+p.Games+" игр");
+                    Row(Join(Nhl82.Division(team.Club),"Тренеры · "+string.Join(", ",coaches),"Лидеры · "+string.Join(", ",leaders)),
+                        Hockey.Clubs[team.Club],History5.N,team.Played==0?"—":(Array.IndexOf(standings,team)+1).ToString(),
+                        team.Played,team.Wins+team.Overtime+team.Shootouts,team.For+":"+team.Against,team.Points,
+                        NorthResult82(team.Club,year));
+                }
             }
             foreach(var club in c.VhlTable(year).Select(x=>c.MinorClub5(History5.V,x.Id,year))
                 .Concat(History5.Junior.Keys.Select(id=>c.MinorClub5(History5.M,id,year))).Where(x=>x!=null))

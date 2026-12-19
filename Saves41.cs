@@ -402,6 +402,34 @@ namespace HockeyOffice
                 throw new InvalidDataException("Профиль не соответствует версии старого слота.");
         }
 
+        private static void BeforeMigration84(Career c, Stream file)
+        {
+            if(c.Format84==Career.CurrentFormat84) return;
+            if(c.Format84<0 || c.Format84>Career.CurrentFormat84)
+                throw new InvalidDataException("Сохранение создано другой версией HockeyOffice.");
+            var disk=file as FileStream;
+            if(disk!=null)
+            {
+                // Keep the original bytes before touching profiles, rosters or the registry.
+                string backup=disk.Name+".pre-g84-"+Career.CurrentFormat84+".bak";
+                if(File.Exists(backup))
+                {
+                    if(File.GetLastWriteTimeUtc(backup)==File.GetLastWriteTimeUtc(disk.Name) &&
+                       new FileInfo(backup).Length==disk.Length && SameSlot84(disk.Name,backup)) return;
+                    backup+="."+Guid.NewGuid().ToString("N");
+                }
+                File.Copy(disk.Name,backup,false);
+            }
+        }
+
+        static bool SameSlot84(string a,string b)
+        {
+            using(var h=System.Security.Cryptography.SHA256.Create())
+            using(var left=File.OpenRead(a))
+            using(var right=File.OpenRead(b))
+                return System.Linq.Enumerable.SequenceEqual(h.ComputeHash(left),h.ComputeHash(right));
+        }
+
         private static Career Read41(Stream file)
         {
             if (!Packed(file))
@@ -410,6 +438,7 @@ namespace HockeyOffice
                 {
                     var legacy=(Career)new XmlSerializer(typeof(Career)).Deserialize(xml);
                     CheckLegacy31(legacy);
+                    BeforeMigration84(legacy,file);
                     return legacy;
                 }
             }
@@ -418,6 +447,7 @@ namespace HockeyOffice
                 Career c;
                 using (var data = Part(zip, GameName).Open())
                 using (var xml = Reader(data)) c = (Career)Codec.Main.Deserialize(xml);
+                BeforeMigration84(c,file);
                 var matches = Part(zip, MatchesName);
                 int marker;
                 using (var data = matches.Open())

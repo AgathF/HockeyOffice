@@ -64,6 +64,16 @@ namespace HockeyOffice
             }
         }
         static readonly Lazy<Package> File51=new Lazy<Package>(Load);
+        // Verify the joins once on the host. A save is never re-seeded from a pack.
+        internal static void VerifyOpening82(string personId,string canonicalId)
+        {
+            var pack=File51.Value;
+            if(pack==null)throw new InvalidDataException("Для новой карьеры нужен архив хозяина History51.gz.");
+            string Resolve(string id)=>pack.Aliases.TryGetValue(id,out var target)?target:id;
+            string key=Resolve(personId);
+            if(key!=Resolve(canonicalId) || !pack.Data.ContainsKey(key))
+                throw new InvalidDataException("Нет однозначной истории G5.1 · "+personId);
+        }
         static int? N(string value)=>value==""?null:(int?)Int32.Parse(value,CultureInfo.InvariantCulture);
         static double? Fraction(string value)=>value==""?null:(double?)Double.Parse(value,CultureInfo.InvariantCulture);
         static string Source(string feed,string league)
@@ -177,7 +187,8 @@ namespace HockeyOffice
                     var row=parts.LastOrDefault();
                     if(row==null || row.Team!=t)
                     {
-                        row=new Line5{Team=t,Year=year,Stage=stage,League=stage==0 && c.Lower7(t,year)?History5.V:league,
+                        row=new Line5{Team=t,Year=year,Stage=stage,League=stage!=0?league:
+                            Nhl82.Is(t)?History5.N:c.Lower7(t,year)?History5.V:History5.K,
                             TeamName=name,Role=player.Position};
                         parts.Add(row);
                     }

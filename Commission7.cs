@@ -81,7 +81,7 @@ namespace HockeyOffice
                 return f.Rented || (f.OfferedSeats>0 && k.Contains(t));
             }).ToArray();
             s.Separate=Offices7.Where(t=>t==21 && !Shared63(t)).ToArray();
-            var closed=Offices7.Where(t=>Building(t).Site63.Closed>0 && Available63(t,August(s.Year))<=0)
+            var closed=Offices7.Where(t=>!Nhl82.Is(t) && Building(t).Site63.Closed>0 && Available63(t,August(s.Year))<=0)
                 .ToDictionary(t=>t,t=>Building(t).Completion-August(s.Year));
             if(World73)
             {

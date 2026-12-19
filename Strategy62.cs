@@ -91,7 +91,8 @@ namespace HockeyOffice
                 .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
             var reserve=Farm.Where(p=>p.Team==t && !p.Relief && !p.Retired).ToArray();
             var core=team.Take(12).ToArray();
-            if(Lower7(t)) table=VhlTable(SeasonYear).Select(x=>new TableRow{Club=Registry7.VSlot(x.Id),Played=x.Games,Points=x.Points}).ToArray();
+            if(Nhl82.Is(t)) table=NhlStandings82(SeasonYear);
+            else if(Lower7(t)) table=VhlTable(SeasonYear).Select(x=>new TableRow{Club=Registry7.VSlot(x.Id),Played=x.Games,Points=x.Points}).ToArray();
             else if(table==null) table=Standings();
             var row=table.First(x=>x.Club==t);
             var a=Accounts[t];

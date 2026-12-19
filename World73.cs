@@ -66,6 +66,7 @@ namespace HockeyOffice
                     }
                 }
             }
+            OpenNhl82(selected);
             Club=selected;Style=ClubStyle(selected);StarterScoutGranted=false;Scouts.Clear();GrantStarterScout();
             Inbox.Clear();
             InitBusiness();
@@ -75,11 +76,17 @@ namespace HockeyOffice
 
         internal int Cap73(int t,int year=0)
         {
+            if(Nhl82.Is(t))
+            {
+                int y=year==0?CapYear82:year;
+                long upper=NhlRules82.Upper(y);
+                return (int)((year==0 && Date<NhlRules82.Filing(y)?upper*11/10:upper)/100000);
+            }
             if(!Lower7(t))return KhlRules41.Ceiling(year==0?FinanceYear41:year);
             // Club approval ceiling, not a league-wide salary floor or cap.
             return Math.Max(135,(ProfileFor(t).Owner+ProfileFor(t).Public)*48/100);
         }
-        internal string BudgetLabel73(int t)=>Lower7(t)?"Лимит клуба":"Потолок КХЛ";
+        internal string BudgetLabel73(int t)=>Nhl82.Is(t)?"Потолок НХЛ":Lower7(t)?"Лимит клуба":"Потолок КХЛ";
         internal string PayInfo73(int t)
         {
             var a=Accounts[t];
@@ -107,15 +114,16 @@ namespace HockeyOffice
         {
             if(!World73 || Opened73==SeasonYear)return;
             Opened73=SeasonYear;
-            ForManagers(()=>Receive("Совет лиги","Приём заявок на сезон "+SeasonName(SeasonYear+1),
+            ForManagers(()=>{if(!Nhl82.Is(Club))Receive("Совет лиги","Приём заявок на сезон "+SeasonName(SeasonYear+1),
                 "Карьера → Лицензирование. "+(Dynamic7?"":"Для участия включите динамический состав до 1 марта. ")+
                 "Заявки принимаются по 1 марта, исправления до 15 марта, решение 15 апреля. Нужны независимость, подтверждённое финансирование, арена, школа и состав. "+
-                "Расширение возможно без исключения, до 24 участников КХЛ. "+(Lower7(Club)?Status73(Club):""),Day));
+                "Расширение возможно без исключения, до 24 участников КХЛ. "+(Lower7(Club)?Status73(Club):""),Day);});
         }
 
         internal Link7 LinkFor73(int team)=>FieldFor7()?.Links.FirstOrDefault(x=>x.Affiliate==Registry7.VId(team));
         internal string Status73(int t)
         {
+            if(Nhl82.Is(t))return "НХЛ · "+Nhl82.Division(t);
             if(!Lower7(t))return "КХЛ · "+string.Join(", ",Farms7().Where(x=>x.Parent==t).Select(x=>x.Name).DefaultIfEmpty("без партнёра"));
             var link=LinkFor73(t);
             return link==null?"Самостоятельный клуб":(link.Dependent?"Фарм-клуб":"Партнёр")+" · "+Hockey.Clubs[link.Parent]+

@@ -140,7 +140,7 @@ namespace HockeyOffice
             if(HasSkills341 && SkillsVersion341!=OpeningSkills341.LegacySchema)
                 throw OpeningSkills341.Invalid();
             CheckSkills341();
-            foreach(var p in Everyone31().Where(x=>x.Profile31!=null))
+            foreach(var p in Everyone31().Concat(Reserve82).Where(x=>x.Profile31!=null))
                 ProfileMigration342.For(p.Position=="Вратарь").Player(p);
             foreach(var r in Reports) ProfileMigration342.Scan(r.Scan31);
             if(Room!=null)
