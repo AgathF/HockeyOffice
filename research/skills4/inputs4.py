@@ -1,5 +1,6 @@
 """Freeze the pre-model cohorts and inventory. No network or player ratings in the fact layer."""
 from pathlib import Path
+import os
 import csv, json, hashlib, base64, itertools, collections, gzip, re, statistics
 from collections import Counter, defaultdict
 HERE=Path(__file__).resolve().parent
@@ -86,7 +87,7 @@ def freeze():
     print(cnt,'player games',len(units),'events',len(events),'person competitions',len(parents),'metric samples',len(used))
     (L/'baseline.json').write_text(js(dict(cnt,player_games=len(units),events=len(events),windows=len(parents),features=len(used),unused_sources=len(source.keys()-refs),cohorts=sha(L/'Cohorts.csv'))))
 def additions():
-    snap=ROOT/'Data-G31-v2/private/baseline/snapshot/observations.csv'
+    snap=Path(os.environ['HO_SEASON_EVENTS'])
     archive=[];picks={};drop=Counter()
     for a in load(snap):
         i=a['player_id']
