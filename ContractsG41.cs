@@ -115,7 +115,8 @@ namespace HockeyOffice
                         // Cross-sectional KHL prior. The profile of the club influences
                         // the distribution of unknown packages, never a published amount.
                         int kind = p.Position=="Вратарь" ? 0 : p.Position=="Защитник" ? 1 : 2;
-                        estimates.Add(p,WageCurve41.Estimate(p.Overall,p.AgeIn(2026),kind));
+                        if(HasSkills341) p.Wage=OpeningSkills341.OpeningWage(p,club);
+                        else estimates.Add(p,WageCurve41.Estimate(p.Overall,p.AgeIn(2026),kind));
                         p.Source = "Игровая оценка условий на 1 августа 2026 года.";
                         p.EstimatedEnd41 = true;
                         if(row!=null && row[11]=="terms_only" && int.Parse(row[1])==club){

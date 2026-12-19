@@ -58,6 +58,10 @@ function Invoke-HockeyBuild {
         & dotnet @buildArgs
         if ($LASTEXITCODE) { throw "SDK compilation failed: $target $Entry" }
     }
+    $pack = Join-Path $PSScriptRoot 'artifacts/Skills341.gz'
+    if (Test-Path -LiteralPath $pack) {
+        Copy-Item -LiteralPath $pack -Destination $dir -Force
+    }
     $product = (Get-Item -LiteralPath (Join-Path $dir $target)).VersionInfo
     if ($product.FileVersion -ne $fileVersion) { throw 'VERSION must match Build41.cs' }
     Write-Host "$target $($product.ProductVersion) $Entry -> $dir"
@@ -78,13 +82,21 @@ function New-HockeyPackage {
             if ((Get-FileHash -InputStream $stream).Hash -ne (Get-FileHash $inputFile).Hash) { throw "Embedded digest $resource" }
         } finally { $stream.Dispose() }
     }
-    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-Windows-$version.zip"
+    # Verify the full pack and its canonical digest with the exact assembly being shipped.
+    $reader=$assembly.GetType('HockeyOffice.OpeningSkills341',$true).GetMethod('Read',[Reflection.BindingFlags]'Static,NonPublic')
+    [void]$reader.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills341.gz")))
+    $exe = @('HockeyOffice.exe')
+    if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
+    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills341.gz') + $gameFiles)
+    Write-HockeyArchive $dir 'Guest' ($exe + @('Start-G341-Coop.cmd','VERSION','THIRD_PARTY_NOTICES.md'))
+}
+
+function Write-HockeyArchive([string]$dir, [string]$kind, [string[]]$files) {
+    $path = Join-Path $PSScriptRoot "artifacts/HockeyOffice-$kind-$version.zip"
     $temp = "$path.$([Guid]::NewGuid().ToString('N')).tmp"
     try {
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
         try {
-            $files = @('HockeyOffice.exe') + $gameFiles
-            if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $files += 'HockeyOffice.exe.config' }
             foreach ($file in $files) {
                 [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $dir $file), $file.Replace('\','/'))
             }
@@ -99,10 +111,11 @@ function New-HockeyPackage {
 try {
     $project = [xml](Get-Content -LiteralPath 'HockeyOffice.csproj' -Raw -Encoding UTF8)
     $version = (Get-Content -LiteralPath VERSION -Raw -Encoding UTF8).Trim()
-    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance))?)?$') { throw 'Invalid VERSION.' }
+    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance|g341-skills))?)?$') { throw 'Invalid VERSION.' }
     $fileVersion = '{0}.{1}' -f $Matches[1], [int]$Matches[2]
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }
+    if ($Package -and !(Test-Path 'artifacts/Skills341.gz')) { throw 'Private host data required. See docs/G341.md.' }
     $sides = 'artifacts/OpeningSides32.dat'
     if ($Package -and !(Test-Path -LiteralPath $sides)) { throw 'Opening v2 requires locally prepared grants (see docs/OpeningV2/README.md)' }
     if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }

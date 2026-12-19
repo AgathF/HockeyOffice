@@ -41,8 +41,13 @@ namespace HockeyOffice
                         if(!Independent41.Contains(p))Independent41.Add(p);
                     }
                     p.JuniorRights=false;p.Signed=true;p.Years=1+Health.Risk(p.Id+"term")%3;
-                    p.Wage=p.StartingMarketWage=loan?3:Math.Max(1,Math.Min(12,2+(p.Overall-66)/2));
-                    p.ContractStartSeason=SeasonYear;p.Role=Hockey.Roles[p.Overall>=76?2:p.Overall>=70?1:0];
+                    if(HasSkills341 && p.Detailed341) OpeningSkills341.VhlTerms(p);
+                    else
+                    {
+                        p.Wage=p.StartingMarketWage=loan?3:Math.Max(1,Math.Min(12,2+(p.Overall-66)/2));
+                        p.Role=Hockey.Roles[p.Overall>=76?2:p.Overall>=70?1:0];
+                    }
+                    p.ContractStartSeason=SeasonYear;
                     StartContract41(p);p.TwoWay=loan;
                     p.Source+=" Принадлежность и оклад на старте RC2 рассчитаны.";
                 }

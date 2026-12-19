@@ -93,6 +93,10 @@ namespace HockeyOffice
         [XmlAttribute] public string Model, Kind, Source, Confidence, Focus;
         [XmlAttribute] public byte[] Points, Original;
         [XmlAttribute] public long PriorMask;
+        public SkillOrigin341 Origin341;
+        // E is an explicit group estimate in v3. In legacy profiles a missing measurement
+        // was a placeholder, and must still yield zero contrast in a replay.
+        internal long Missing341 => Origin341==null ? PriorMask : 0;
         [XmlAttribute] public string Map, Shoots, Catches, PositionSource;
         internal bool Goalie { get { return Kind=="G"; } }
         internal Skill31[] Keys { get { return Skills31.For(Goalie); } }
@@ -117,14 +121,18 @@ namespace HockeyOffice
         }
         internal void Check(Player p,int day)
         {
-            if(Schema!=1 || Model!="projection-1" || Kind!=(p.Position=="Вратарь"?"G":"S") || Day<0 || Day>day ||
-                Source!="career-0.41" || Confidence!="low" || Points==null || Points.Length!=Keys.Length ||
+            bool detailed=Origin341!=null;
+            bool valid=detailed ? Model==OpeningSkills341.Schema && Source=="PlayerSkills-v3" && Confidence=="per-skill" :
+                Model=="projection-1" && Source=="career-0.41" && Confidence=="low";
+            if(Schema!=1 || !valid || Kind!=(p.Position=="Вратарь"?"G":"S") || Day<0 || Day>day ||
+                Points==null || Points.Length!=Keys.Length ||
                 Points.Any(n=>n<1 || n>99) || Original==null || Original.Length!=6 || PriorMask<0 ||
                 (PriorMask>>Keys.Length)!=0 || !Skills31.ValidMap(Map) || !Skills31.Hand(Shoots) || !Skills31.Hand(Catches) ||
                 !string.IsNullOrEmpty(Goalie ? Shoots : Catches) || (Goalie ? Map.Take(5).Any(ch=>ch>='1' && ch!='?') : Map[5]>='1' && Map[5]!='?') || (!string.IsNullOrEmpty(Focus) &&
                     !Keys.Any(k=>k.Key==Focus && k.Channel==p.TrainingFocus)) ||
                 (String.IsNullOrEmpty(Focus) && p.TrainingFocus!=-1))
                 throw new InvalidDataException("Неизвестная версия или неверные поля профиля "+p.Id+". Откройте резервную копию.");
+            Origin341?.Check(p,this);
         }
     }
 
@@ -159,7 +167,8 @@ namespace HockeyOffice
         internal void ApplySeason31(int[] next)
         {
             for(int i=0;i<6;i++) Adjust31(i,next[i]-Attributes[i]);
-            Attributes=next;
+            if(Detailed341) Skills341.Refresh(this);
+            else Attributes=next;
         }
     }
 
@@ -174,7 +183,14 @@ namespace HockeyOffice
         internal void StartProfiles31()
         {
             if(ProfileSchema31!=0) throw new InvalidDataException("Профили уже существуют.");
-            foreach(var p in Everyone31()) p.Initialize31(Day);
+            foreach(var p in Everyone31())
+            {
+                if(HasSkills341 && Day==0 && p.Profile31==null && p.Id!=Skills31.Hold &&
+                   (p.Id.StartsWith("free-",StringComparison.Ordinal) || p.Id.StartsWith("mhl",StringComparison.Ordinal)))
+                    OpeningSkills341.TryApply(p,"NHL",p.Id);
+                p.Initialize31(Day);
+            }
+            CheckSkills341();
             ProfileSchema31=1;
             ReportProfiles31(true);
         }
@@ -185,6 +201,7 @@ namespace HockeyOffice
             if(ProfileSchema31!=1) throw new InvalidDataException("Эта версия профилей не поддерживается. Нужна соответствующая сборка игры.");
             if(Special418!=null && !Valid418(Special418.Groups)) throw new InvalidDataException("Повреждены составы спецбригад.");
             ReportProfiles31(false);
+            CheckSkills341();
             var ids=new HashSet<string>(StringComparer.Ordinal);
             foreach(var p in Everyone31())
             {

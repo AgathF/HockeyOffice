@@ -84,6 +84,7 @@ namespace HockeyOffice
             note=null;
             var v=p?.Profile31;
             if(v==null || p.Id==null || v.Kind!=(p.Position=="Вратарь"?"G":"S")) return "?";
+            if(v.Origin341!=null) return (v.Goalie?v.Catches:v.Shoots)??"?";
             var row=Lookup(p);
             var known=v.Goalie?v.Catches:v.Shoots;
             bool saved=known=="L" || known=="R";
@@ -129,6 +130,7 @@ namespace HockeyOffice
         internal static string Recorded(Career c,Player p)
         {
             var saved=p.Profile31?.Map;
+            if(p.Detailed341) return saved;
             if(Rated(saved) || (saved!=null && saved.Contains("0"))) return saved;
             if(c.OpeningHash31!=null && c.OpeningHash31!=Career.Dated31 && c.OpeningHash31!=Career.Archive31)
                 return saved;

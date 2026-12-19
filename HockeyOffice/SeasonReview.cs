@@ -64,6 +64,7 @@ namespace HockeyOffice
 
 		internal static double LaneReading(Player p)
 		{
+			if(p.Detailed341) return p.Profile31.Points[16];
 			SeasonReview seasonReview = For(p.Id);
 			if (seasonReview == null || seasonReview.intercepts < 0)
 			{
@@ -110,6 +111,7 @@ namespace HockeyOffice
 
 		internal void Apply(Player player)
 		{
+			if(player.Detailed341) return;
 			int[] array = (int[])prior.Clone();
 			if (saves >= 0)
 			{

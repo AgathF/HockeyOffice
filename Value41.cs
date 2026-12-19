@@ -101,6 +101,7 @@ namespace HockeyOffice
         }
         static readonly Dictionary<string,double> priors41 = new Dictionary<string,double>();
         double MarketPrior41(Player p) {
+            if(p.Detailed341) return 0; // previous performance is already in OpeningProfiles
             double prior;
             if(priors41.TryGetValue(p.Id,out prior))return prior;
             MarketRecord keeper;

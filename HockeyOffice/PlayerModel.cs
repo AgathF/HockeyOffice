@@ -79,6 +79,7 @@ namespace HockeyOffice
 
 		internal static void Rate(Player p)
 		{
+			if(p.Detailed341) return;
 			if (p.Id.StartsWith("rookie-"))
 			{
 				Prospect(p);
@@ -208,6 +209,7 @@ namespace HockeyOffice
 
 		internal static string Report(Player p)
 		{
+			if(p.Detailed341) return LeagueAssessment.Basis(p);
 			if (p.Id.StartsWith("free"))
 			{
 				return p.Source + " Игровой профиль · контактность " + p.Contact + ", склонность к стычкам " + p.FightTendency + ".";

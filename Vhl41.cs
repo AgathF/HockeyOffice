@@ -64,7 +64,7 @@ namespace HockeyOffice
                 if (!existing.Add(row[0]) || audit[8].Length > 0) continue;
                 // Old saves may have intentionally released or retired a previous reserve player.
                 if (!fresh && audit.Length > 11 && audit[11] == "1") continue;
-                Player p = FromVhl(row);
+                Player p = FromVhl(row,fresh && HasSkills341);
                 if (p.AgeIn(SeasonYear) >= 42) continue;
                 p.Source = Affiliate.NameOf(p.AffiliateId) + " · ВХЛ · "
                     + (audit[11] == "1" && audit[6] == "" ? "резерв 0.40" : "заявка " + audit[6])

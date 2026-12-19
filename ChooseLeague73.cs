@@ -101,12 +101,14 @@ namespace HockeyOffice
             lower.BackColor=!v?Look73.Pale:Look73.Blue;lower.ForeColor=!v?Look73.Ink:Color.White;
             count.Text=v?"Всероссийская хоккейная лига   /   Кубок Петрова":"Континентальная хоккейная лига   /   Кубок Гагарина";
             table.Rows.Clear();int select=0;
-            var khl=v?null:Career.New(0,72341);
+            var imported=OpeningSkills341.Installed;
+            var khl=v || imported ? null : Career.New(0,72341,reference341:true);
             foreach(int t in (v?Registry7.Lower:Registry7.Opening).OrderBy(i=>Hockey.Clubs[i]))
             {
                 var a=Arena.All[t];var p=ClubProfile.All[t];int budget=p.Owner+p.Public;
                 var farm=Affiliate.All.SingleOrDefault(x=>x.Id==Registry7.VId(t));
-                var rank=(v?seed.Where(x=>int.Parse(x[4])==Registry7.Keys[t]).Select(x=>Career.FromVhl(x).Overall):
+                var rank=(v?seed.Where(x=>int.Parse(x[4])==Registry7.Keys[t]).Select(x=>imported ? OpeningSkills341.OpeningRating("VHL",x[0]) : Career.FromVhl(x).Overall):
+                    imported ? OpeningSkills341.PreviewKhl(t) :
                     khl.Players.Where(x=>x.Team==t).Select(x=>x.Overall)).OrderByDescending(x=>x).Take(20).DefaultIfEmpty().Average();
                 string status=!v || farm.Parent<0?"Самостоятельный":farm.Limit==40?"Фарм-клуб":"Партнёр";
                 string risk=budget<(v?410:910)?"Высокая":budget>(v?680:1320)?"Низкая":"Средняя";

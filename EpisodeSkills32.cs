@@ -23,7 +23,7 @@ namespace HockeyOffice
             if(profile==null) return;
             goalie=profile.Goalie;
             points=(byte[])profile.Points.Clone();
-            prior=profile.PriorMask;
+            prior=profile.Missing341;
         }
 
         // A missing measurement contributes zero contrast. Never replace it with overall.

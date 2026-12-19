@@ -22,13 +22,11 @@ namespace HockeyOffice
 
         internal static Career NewOffice31(int club,int? seed=null,bool solo73=false,bool forming23=false)
         {
-            var c=New(club,seed,solo73 || club>=Registry7.First,forming23);
-            var file=Environment.GetEnvironmentVariable("HOCKEY_OPENING31");
-            if(!string.IsNullOrWhiteSpace(file)) c.SeedOpening31(File.ReadAllBytes(file));
-            return c;
+            OpeningSkills341.Require();
+            // v3 supplies its own dated maps. Never overlay legacy HOCKEY_OPENING31 inputs.
+            return New(club,seed,solo73 || club>=Registry7.First,forming23);
         }
-        // Only called by the new-game factory. Never invoked by Saves.Read, a
-        // client projection, or the simulation's internal reference careers.
+        // Retained for the isolated historical position study only.
         private void SeedOpening31(byte[] bytes)
         {
             string digest;

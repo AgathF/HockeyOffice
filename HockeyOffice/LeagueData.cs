@@ -13,14 +13,27 @@ namespace HockeyOffice
 
 		private static readonly Dictionary<string, string[]> Evidence = ReadRows("PlayerEvidence.csv").ToDictionary((string[] r) => r[0]);
 
-		internal static string[][] ReadRows(string name)
+		// Season totals are observations at the end of a completed season.
+        // Undated evidence and notes cannot establish what was known at opening.
+        internal static bool Observed341(string name,string[] row,DateTime asOf)
+        {
+            if(name=="PlayerContext.csv" || name=="PlayerEvidence.csv") return false;
+            if(name!="LeagueSkillInputs.csv" && name!="PlayerRates.csv") return true;
+            int season;
+            return row.Length>1 && int.TryParse(row[1],out season) && season>=1900 && season<9999 &&
+                new DateTime(season+1,7,1)<=asOf;
+        }
+
+        internal static string[][] ReadRows(string name)
 		{
 			using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
 			{
 				using (StreamReader streamReader = ((stream == null) ? File.OpenText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, name)) : new StreamReader(stream)))
 				{
 					return (from l in streamReader.ReadToEnd().Split(new char[2] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Skip(1)
-						select l.Split(';')).ToArray();
+						let r=l.Split(';')
+                        where Observed341(name,r,new DateTime(2026,8,1))
+                        select r).ToArray();
 				}
 			}
 		}

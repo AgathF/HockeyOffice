@@ -210,6 +210,7 @@ namespace HockeyOffice
 		{
 			get
 			{
+				if(Detailed341)return VerifiedSize41;
 				if(VerifiedSize41)return true;
 				if (!AgentData.Rows.ContainsKey(Id ?? "") && !(Id ?? "").StartsWith("vhl"))
 				{

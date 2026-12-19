@@ -18,7 +18,7 @@ namespace HockeyOffice
 
 		private readonly string[][] legacy = LeagueData.ReadRows("Matches_2026-27.csv");
 
-		private readonly Career baseline = Career.New(0);
+		private readonly Career baseline = Career.New(0,null,reference341:true);
 
 		private readonly Dictionary<string, string[]> archiveEvidence = LeagueData.ReadRows("ArchivePlayers.csv").ToDictionary((string[] r) => Key(r[0]));
 

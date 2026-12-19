@@ -3042,7 +3042,7 @@ namespace HockeyOffice
 			return 2;
 		}
 
-		internal static Player FromVhl(string[] row)
+		internal static Player FromVhl(string[] row,bool opening341=false)
 		{
 			int team = int.Parse(row[4]);
 			int num = int.Parse(row[3]);
@@ -3051,12 +3051,19 @@ namespace HockeyOffice
 			bool g = row[2] == "Вратарь";
 			bool d = row[2] == "Защитник";
 			double num3 = LeagueData.Number(row[8]);
+			if(opening341)
+            {
+                var real=new Player { Id=row[0],Name=row[1],Position=row[2],Team=affiliate.Parent,
+                    AffiliateId=team,BirthYear=num };
+                if(!OpeningSkills341.TryApply(real,"VHL",real.Id)) throw new InvalidDataException("Профиль ВХЛ "+real.Id);
+                return real;
+            }
 			double num4 = (g ? 91.0 : (d ? 0.25 : 0.45));
 			double num5 = (g ? (((num3 > 0.0) ? ((num3 - num4) * (double)num2 / ((double)num2 + 22.0)) : 0.0) * 1.6) : ((num3 - num4 * (double)num2) / (double)(num2 + 24) * (double)(d ? 16 : 13)));
 			double readiness = 64.0 + Math.Min(6.0, (double)num2 / (g ? 5.0 : 9.0)) + (double)Math.Min(2, Math.Max(-2, 2005 - num)) + num5;
 			string id = row[0];
 			int[] array = (from i in Enumerable.Range(0, 6)
-				select (int)Math.Round(Measurements.Bound(readiness + (double)(Health.Risk(id + "role" + i) - 50) / 7.0 + (double)(((d && i == 4) || (g && i == 1)) ? 3 : ((g && i == 2) ? (-6) : 0)), 48.0, 83.0))).ToArray();
+				select (int)Math.Round(Measurements.Bound(readiness + (double)(((d && i == 4) || (g && i == 1)) ? 3 : ((g && i == 2) ? (-6) : 0)), 48.0, 83.0))).ToArray();
 			int num6 = People.Rating(row[2], array);
 			Player player = new Player();
 			player.Id = id;
@@ -3069,7 +3076,7 @@ namespace HockeyOffice
 			player.BaseWeightKg = int.Parse(row[6]);
 			player.Attributes = array;
 			player.Overall = num6;
-			player.Ceiling = Math.Min(94, num6 + Math.Max(2, 8 + num - 2004 + (Health.Risk(id + "future") - 40) / 5));
+			player.Ceiling = Math.Min(94, num6 + Math.Max(2, 8 + num - 2004));
 			player.Source = affiliate.Name + " · ВХЛ, 2025/26 · " + num2 + " игр" + ((num2 <= 0) ? "" : (g ? (" · ОБ " + num3 + "%") : (" · " + num3 + " очк."))) + ". Права клуба и контракт смоделированы.";
 			return player;
 		}
@@ -3083,11 +3090,11 @@ namespace HockeyOffice
 			p.Years = 2;
 			p.ClubEntryDay = Day;
 			p.InjuryRisk = Health.Risk(p.Id);
-			p.FaceoffRating = p.Attributes[3];
+			if(!p.Detailed341) p.FaceoffRating = p.Attributes[3];
 			p.Familiarity = Enumerable.Repeat(42.0, 4).ToArray();
 			p.StartingMarketWage = 3;
 			p.StartingMarketRating = p.Overall;
-			PlayerModel.Prospect(p);
+			if(!p.Detailed341) PlayerModel.Prospect(p);
 			p.PrepareDevelopment();
 			p.PreparePhysique();
             if (ProfileSchema31==1) p.Initialize31(Day);
@@ -4205,9 +4212,15 @@ namespace HockeyOffice
 			}
 		}
 
-		private static Career OpeningBase(int club)
+		private static Career OpeningBase(int club,bool import341=false)
 		{
 			Career career = new Career();
+            if(import341)
+            {
+                OpeningSkills341.Require();
+                career.SkillsVersion341=OpeningSkills341.Schema;
+                career.SkillsHash341=OpeningSkills341.Digest;
+            }
 			career.HasCalendar = true;
 			career.Club = club;
 			career.Style = Hockey.StartingStyle[club];
@@ -4217,6 +4230,7 @@ namespace HockeyOffice
 			Career career2 = career;
 			PilotRoster.Expand(career2);
 			LeagueExpansion.Prepare(career2);
+			if(import341) career2.Players.RemoveAll(p=>ForeignQuota.Key(p)!=p.Id);
 			career2.AssessOpeningRoster();
 			return career2;
 		}
@@ -4226,9 +4240,9 @@ namespace HockeyOffice
 			return New(club, null);
 		}
 
-		internal static Career New(int club, int? seed, bool solo73=false, bool forming23=false)
+		internal static Career New(int club, int? seed, bool solo73=false, bool forming23=false, bool reference341=false)
 		{
-			Career career = OpeningBase(solo73 && club>=Registry7.First?0:club);
+			Career career = OpeningBase(solo73 && club>=Registry7.First?0:club,!reference341 && OpeningSkills341.Installed);
 			if (seed.HasValue)
 			{
 				career.BargainingSeed = seed.Value;
@@ -4977,6 +4991,14 @@ namespace HockeyOffice
 		{
 			foreach (Player item in Players.Where(p => p.Team >= 0))
 			{
+				if(HasSkills341)
+                {
+                    // Three two-league players move to the Omsk farm later in Migrate41.
+                    if(!OpeningSkills341.TryApply(item,"KHL",item.Id) &&
+                       !OpeningSkills341.TryApply(item,"VHL",item.Id))
+                        throw new InvalidDataException("Профиль КХЛ "+item.Id);
+                    continue;
+                }
 				FixAge41(item);
 				LeagueAssessment.Rate(item);
 			}
@@ -5951,6 +5973,7 @@ namespace HockeyOffice
 
 		internal static int StyleLimit(Player p, int style)
 		{
+            if(p.Detailed341) return Math.Max(40,Math.Min(99,Hockey.Fit(p,style)));
 			int num = style + 1;
 			string id = p.Id;
 			foreach (char c in id)
@@ -6033,7 +6056,13 @@ namespace HockeyOffice
 				AgeSeason33(item);
 				if (experienced && item.HockeySense < 96)
 				{
-					item.HockeySense++;
+					if(item.Detailed341)
+                    {
+                        // The mental skill earned by playing must also survive the next refresh.
+                        item.Profile31.Points[12]++;
+                        Skills341.Refresh(item);
+                    }
+                    else item.HockeySense++;
 				}
 			}
 		}
@@ -6071,7 +6100,7 @@ namespace HockeyOffice
 						Development33.Mark(p.Log33(SeasonYear),Day,5,0);
 					}
 					p.Attributes[0] = Math.Max(1, p.Attributes[0] - 1);
-					p.Overall = People.Rating(p.Position, p.Attributes);
+					Skills341.Refresh(p);
 				}
 			}
 			if (num2 > 0)
@@ -6183,7 +6212,9 @@ namespace HockeyOffice
 			{
 				num = SeasonReview.For(p.Id).PreviousPerformance(p);
 			}
-			double num2 = SeasonReview.ScoringPremium(p.Id);
+			// The preseason scoring record is already in the calibrated v3 opening grade.
+            if(p.Detailed341) num=0;
+			double num2 = p.Detailed341 ? 0 : SeasonReview.ScoringPremium(p.Id);
 			if (num2 > 0.0)
 			{
 				num = Math.Max(num, num2);
@@ -6206,7 +6237,7 @@ namespace HockeyOffice
 			{
 				foreach (Player player in Players)
 				{
-					PlayerModel.Rate(player);
+					if(!player.Detailed341) PlayerModel.Rate(player);
 				}
 			}
 			else

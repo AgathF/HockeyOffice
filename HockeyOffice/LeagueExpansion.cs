@@ -32,11 +32,13 @@ namespace HockeyOffice
 			return 0;
 		}
 
-		private static Player NewPlayer(string[] row)
+		private static Player NewPlayer(string[] row,bool imported)
 		{
 			int team = int.Parse(row[1]);
 			int num = int.Parse(row[5]);
 			string text = row[0];
+			if(imported) return new Player { Id=text,Name=row[2],Team=team,Position=row[3],
+                Wage=num,ClubEntryDay=0,Source="Июльский список клуба." };
 			Random random = new Random(int.Parse(text.Substring(3)));
 			int level = 72 + (int)Math.Round((double)Math.Min(90, num) * 0.15);
 			int[] array = (from i in Enumerable.Range(0, 6)
@@ -117,7 +119,7 @@ namespace HockeyOffice
 				Player player = players2.Find(match);
 				if (player == null && num >= 2)
 				{
-					player = NewPlayer(r);
+					player = NewPlayer(r,c.HasSkills341);
 					c.Players.Add(player);
 				}
 				if (player != null && player.Team == num && (!expandedLeague || num >= 4))
@@ -132,7 +134,7 @@ namespace HockeyOffice
 				{
 					c.AssignJersey(player3, player3.Team);
 				}
-				LeagueData.Rate(player3);
+				if(!c.HasSkills341) LeagueData.Rate(player3);
 			}
 			int team;
 			for (team = 4; team < Hockey.OpeningClubs.Length; team++)
@@ -151,7 +153,8 @@ namespace HockeyOffice
 			}
 			c.ExpandedLeague = true;
 			c.FullLeague = true;
-			c.ReviewStartingSkills();
+            if(c.HasSkills341) c.DefenceReviewed=c.Season2025Reviewed=true;
+            else c.ReviewStartingSkills();
 		}
 	}
 }

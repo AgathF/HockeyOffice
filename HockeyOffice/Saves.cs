@@ -97,7 +97,7 @@ namespace HockeyOffice
 				career.PrepareAccounts();
 				if (career.Players.Any((Player p) => p.StartingMarketRating == 0))
 				{
-					career.PrepareMarketOrigins(Career.New(career.Club));
+					career.PrepareMarketOrigins(Career.New(career.Club,null,reference341:true));
 				}
 				career.ImportLegacyJournal();
 				career.RestoreClubEntryDays();

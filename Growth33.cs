@@ -14,7 +14,7 @@ namespace HockeyOffice
         // Match minutes and regular practice keep their existing fractional balances.
         private void Earn33(Player p, bool match, double units)
         {
-            if (units <= 0 || p.Retired || p.ReturnDay > Day || p.Overall >= p.Ceiling) return;
+            if (units <= 0 || p.Retired || p.ReturnDay > Day || p.GrowthRoom341 <= 0) return;
             p.PrepareDevelopment();
             double credit = units * Development33.Trainability(p,SeasonYear) * Development33.Readiness(p);
             // A long healthy spell outside the lineup reduces transfer from drills to play.
@@ -47,7 +47,6 @@ namespace HockeyOffice
                 // Credit one legacy channel, then distribute practice among its specific skills.
                 // No change can compound by re-projecting all six attributes into the profile.
                 p.Attributes[channel]++;
-                p.Overall=People.Rating(p.Position,p.Attributes);
                 if (v!=null)
                 {
                     foreach (var d in v.Keys)
@@ -61,6 +60,7 @@ namespace HockeyOffice
                             v.Points[d.Index]++;
                     }
                 }
+                Skills341.Refresh(p);
                 Development33.Mark(log,Day,match ? 1 : 2,channel);
                 if (match) log.IceGains++; else log.PracticeGains++;
                 return;
@@ -69,7 +69,7 @@ namespace HockeyOffice
 
         internal void IceGrowth33(Player p, double minutes, League33 league, double opposition)
         {
-            if (minutes<=0 || p.ReturnDay>Day || p.Overall>=p.Ceiling || p.Retired) return;
+            if (minutes<=0 || p.ReturnDay>Day || p.GrowthRoom341<=0 || p.Retired) return;
             double school = p.AgeIn(SeasonYear)<23 && (league==League33.Mhl || league==League33.Vhl)
                 ? SchoolBoost41(p.Team)+Junior63(p)-1 : 1;
             double staff = FarmSpeed41(TeachingGrade41(TeachingStaff41(p.Team),p));
@@ -140,7 +140,7 @@ namespace HockeyOffice
                 foreach(var d in p.Profile31.Keys)
                     p.Profile31.Points[d.Index]=(byte)Math.Max(1,p.Profile31.Points[d.Index]-
                         Development33.Loss(p,SeasonYear,d.Key));
-            p.Overall=People.Rating(p.Position,p.Attributes);
+            Skills341.Refresh(p);
         }
 
         // Compare an available role with actual chances in the reserve. No hidden ceiling.

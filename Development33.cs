@@ -169,7 +169,7 @@ namespace HockeyOffice
         {
             double age = p.AgeIn(year) - p.PeakAge;
             double late = 1 / (1 + Math.Exp((age+1.5)/2.45));
-            return Learning(p.Overall, p.Ceiling-p.Overall) * (.075 + .995 * late)
+            return Learning(Skills341.Level(p), p.GrowthRoom341) * (.075 + .995 * late)
                 * (1 - .035 * Math.Min(10, p.RecoveryLoss));
         }
         internal static double Readiness(Player p)
@@ -276,7 +276,7 @@ namespace HockeyOffice
             if (p.Attributes[channel] <= 1) return;
             p.Attributes[channel]--;
             p.Adjust31(channel,-1);
-            p.Overall = People.Rating(p.Position,p.Attributes);
+            Skills341.Refresh(p);
             log.RustLosses++;
             Mark(log, day, 3, channel);
         }

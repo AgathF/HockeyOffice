@@ -110,7 +110,7 @@ namespace HockeyOffice
             if(match.Units418!=null) match.Live418=match.Squad.Select(p=>{
                 var v=players[p.Id].Profile31;
                 return new LiveSkill418 { Id=p.Id, Map=this[p].Map, Points=v==null?null:(byte[])v.Points.Clone(),
-                    Prior=v?.PriorMask??0, Fit=p.Fit418 };
+                    Prior=v?.Missing341??0, Fit=p.Fit418 };
             }).ToArray();
             match.Episodes32=this;
         }
