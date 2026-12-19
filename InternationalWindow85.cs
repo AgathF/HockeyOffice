@@ -50,10 +50,9 @@ namespace HockeyOffice
             var filters=ClubUi.Row(ClubUi.Label("Поиск"),search,league,position,available,ClubUi.Button("Сбросить",()=>ResetFilters()));
             search.AccessibleName="Имя, клуб или владелец прав";
             league.AccessibleName="Лига";position.AccessibleName="Амплуа";
-            var bar=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty,AutoSize=true};
-            bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-            bar.Controls.Add(filters,0,0);bar.Controls.Add(count,1,0);layout.Controls.Add(bar,0,1);
+            count.Dock=DockStyle.None;count.AutoSize=true;count.Margin=new Padding(8,10,3,3);
+            filters.Controls.Add(count);
+            layout.Controls.Add(filters,0,1);
             layout.Controls.Add(tabs,0,2);
             AddTable(0,"Хоккеисты");AddTable(1,"Заявки");
             details.Name="InternationalDetails85";details.AccessibleName="Статус и условия сделки";
@@ -74,7 +73,7 @@ namespace HockeyOffice
                 layout.RowStyles[pair.Index].SizeType=SizeType.AutoSize;
             }
             // Wrap the filters as well as the editors on narrow windows.
-            bar.Resize+=(s,e)=>filters.MaximumSize=new Size(Math.Max(300,bar.ClientSize.Width),0);
+            layout.Resize+=(s,e)=>filters.MaximumSize=new Size(Math.Max(300,layout.ClientSize.Width-layout.Padding.Horizontal),0);
             search.TextChanged+=(s,e)=>Fill();
             position.SelectedIndexChanged+=(s,e)=>Fill();
             league.SelectedIndexChanged+=(s,e)=>Fill();
@@ -107,6 +106,7 @@ namespace HockeyOffice
             table.Resize+=(s,e)=>{
                 int surplus=Math.Max(0,table.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-6-widths.Sum());
                 for(int i=0;i<widths.Length;i++)table.Columns[i].Width=widths[i]+surplus*widths[i]/widths.Sum();
+                if(!drawing && table.SelectedItems.Count==1)table.SelectedItems[0].EnsureVisible();
             };
             table.SelectedIndexChanged+=(s,e)=>{if(!drawing && tabs.SelectedIndex==index)Describe();};
             page.Controls.Add(table);tabs.TabPages.Add(page);
@@ -135,7 +135,7 @@ namespace HockeyOffice
                 .Where(s=>!string.IsNullOrEmpty(s)).Distinct().OrderBy(s=>s).Cast<object>().ToArray());
             league.SelectedIndex=Math.Max(0,league.Items.IndexOf(previous));
             drawing=false;
-            Fill(focusId);
+            Fill(focusId??Key(prior));
             var row=Selected;
             // Keep an unsent draft across unrelated manager actions. A different
             // offer or contract must be reviewed with its own defaults.
@@ -249,17 +249,26 @@ namespace HockeyOffice
             else if(player.CanRights)fee.Value=Math.Max(0,Math.Min(500,row.Fee));
         }
 
+        internal Order ContractOrder36()
+        {
+            var row=Selected;
+            if(Inbox || row?.CanOffer!=true)return null;
+            var order=create("intl85",row.Id);
+            order.Amount=(int)wage.Value;order.Years=(int)years.Value;
+            order.Role=role.SelectedIndex;order.Fee=(int)fee.Value;
+            return order;
+        }
+
         void Decide(string kind)
         {
             var row=Selected;var reviewed=view;
             if(row==null || string.IsNullOrEmpty(Key(row)))return;
-            var order=create(kind,Key(row));
+            var order=kind=="intl85"?ContractOrder36():create(kind,Key(row));
+            if(order==null)return;
             string prompt=row.Name+"   ·   "+row.Club+"\r\n\r\n";
             switch(kind)
             {
                 case "intl85":
-                    if(Inbox || !row.CanOffer)return;
-                    order.Amount=(int)wage.Value;order.Years=(int)years.Value;order.Role=role.SelectedIndex;order.Fee=(int)fee.Value;
                     prompt+=Hockey.Roles[order.Role]+"   ·   "+Salary(order.Amount)+
                         " за сезон на "+order.Years+" г.\r\nКомпенсация клубу "+order.Fee+" млн ₽."+
                         "\r\n\r\nЕсли договор действует, сначала нужно согласие клуба. У игрока два дня на выбор предложения.\r\nОтправить условия?";

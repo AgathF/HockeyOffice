@@ -45,9 +45,12 @@ namespace HockeyOffice
             page.Controls.Add(Row(Label("Приглашение"),ipInvite,Button("Войти по IP",()=>ConnectInternet(false),true)));
             page.Controls.Add(Row(Label("IPv4 хоста"),ipAddress,Label("Порт"),ipPort));
             page.Controls.Add(Row(Label("Гость",12,true),Note("Первый вход по приглашению. Ключ возврата хранится в вашем профиле Windows.",580)));
-            page.Controls.Add(Row(Button("Создать партию",NewInternet,true),
-                Note("Приём выключен. Для существующей партии откройте «Продолжить».",495)));
-            page.Controls.Add(Row(Label("Хост",12,true),Note("Выберите клуб и выдайте каждому гостю отдельное приглашение.",580)));
+            if(!guestOnly)
+            {
+                page.Controls.Add(Row(Button("Создать партию",NewInternet,true),
+                    Note("Приём выключен. Для существующей партии откройте «Продолжить».",495)));
+                page.Controls.Add(Row(Label("Хост",12,true),Note("Выберите клуб и выдайте каждому гостю отдельное приглашение.",580)));
+            }
             var warning=Note("Прямое подключение по IP. Хост и гость видят IP друг друга. Для Hamachi и Radmin VPN используйте вкладки LAN.");
             warning.ForeColor=Color.FromArgb(126,65,20);
             page.Controls.Add(Row(warning));

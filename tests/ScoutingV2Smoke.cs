@@ -56,7 +56,7 @@ namespace HockeyOffice
 {
     public partial class Career
     {
-        internal void CompleteScoutV2(Report r) { Day=r.ReadyDay;ManagerMorning(); }
+        internal void CompleteScoutV2(Report r) { Day=r.ReadyDay;ScoutMorning36(); }
     }
     internal partial class Office
     {

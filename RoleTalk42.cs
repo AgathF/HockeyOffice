@@ -8,12 +8,12 @@ namespace HockeyOffice
     public partial class Career
     {
         // A season-long promise must still make sense once injured competitors return.
-        internal int CredibleRole42(Player p,int team)
+        internal int CredibleRole42(Player p,int team,double? observedScore=null)
         {
             int style=ClubStyle(team);
             Func<Player,double> fit=x=>x.Team==team && (x.Familiarity==null || x.Familiarity.Length<=style)
                 ? .55*x.Overall+.45*EstimatedFit(x,team,style) : CoachScore(x,team,style);
-            double score=fit(p);
+            double score=observedScore??fit(p);
             int leading=Keeper42(p) ? 1 : p.Position=="Защитник" ? 2 : 3;
             int regular=Keeper42(p) ? 2 : p.Position=="Защитник" ? 5 : 9;
             int ahead=0,leaders=0,core=0;

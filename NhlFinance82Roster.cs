@@ -105,6 +105,24 @@ namespace HockeyOffice
             return a.Ok?null:a.Text;
         }
 
+        // The menu and the host use the same test. Moving an asset always goes
+        // through cap82, which rechecks the contract and roster at execution.
+        internal string ReserveIssue36(Player p,bool recall)
+        {
+            if(p!=null && Reserved85(p.Id))return "Согласовано освобождение. Сначала отмените международную заявку.";
+            if(recall)
+            {
+                if(p==null || p.Team!=Club || !Reserve82.Contains(p) || p.ReturnDay>Day)
+                    return "Этот игрок недоступен для вызова.";
+                return Main82(Club).Count()>=MaxActive82(CapYear82)
+                    ? "В заявке нет места. Сначала переведите запасного в резерв." : null;
+            }
+            if(p==null || p.Team!=Club || !Players.Contains(p))return "Игрок отсутствует в заявке.";
+            if(!CanSend82(p))return "Перемещение невозможно из-за травмы или запрета NMC.";
+            return Main82(Club).Count(q=>q.Position==p.Position)<=RoleSlots(p.Position)
+                ? "Сначала вызовите игрока этой позиции из резерва." : null;
+        }
+
         internal string CapOrder82(string action,string playerId)
         {
             int t=Club,y=CapYear82;
@@ -132,16 +150,11 @@ namespace HockeyOffice
                     b.Filed=0;
                     return null;
                 case "send":
-                    if(p==null || !Players.Contains(p))return "Игрок отсутствует в заявке.";
-                    if(!CanSend82(p))return "Перемещение невозможно из-за травмы или запрета NMC.";
-                    if(Main82(t).Count(q=>q.Position==p.Position)<=RoleSlots(p.Position))
-                        return "Сначала вызовите игрока этой позиции из резерва.";
-                    SetActive82(p,false);
-                    return null;
                 case "recall":
-                    if(p==null || !Reserve82.Contains(p) || p.ReturnDay>Day)return "Этот игрок недоступен для вызова.";
-                    if(Main82(t).Count()>=MaxActive82(y))return "В заявке нет места. Сначала переведите запасного в резерв.";
-                    SetActive82(p,true);
+                    bool recall=action=="recall";
+                    var error=ReserveIssue36(p,recall);
+                    if(error!=null)return error;
+                    SetActive82(p,recall);
                     return null;
                 default:return "Неизвестная операция с заявкой.";
             }
@@ -228,7 +241,7 @@ namespace HockeyOffice
             if(v.Active>=23)shortfall+=NhlRules82.Buried(y);
             var available=Players.Where(p=>p.Team<0 && !p.InSystem && !p.Relief && !p.Retired && !p.JuniorRights &&
                 p.ReturnDay<=Day && Domestic82(t,p) && FitsRoster62(t,p) && (needs.Length==0 || needs.Contains(p.Position)));
-            foreach(var p in available.OrderByDescending(p=>p.Overall-Math.Max(0,p.AgeIn(y)-32))
+            foreach(var p in available.OrderByDescending(p=>MarketRating36(t,p)-Math.Max(0,p.AgeIn(y)-32))
                 .ThenBy(p=>p.Id,StringComparer.Ordinal).Take(12))
             {
                 int role=CredibleRole42(p,t);

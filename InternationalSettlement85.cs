@@ -45,6 +45,9 @@ namespace HockeyOffice
         void Register85(Player p,int from,int to)
         {
             bool nhl=Nhl82.Is(to),entry=Entry85(p,to);
+            // A transfer of rights alone never reaches registration. Keep completed
+            // reports (private forecast), retire only the new owner's redundant tasks.
+            Acquired36(p,to);
             p.LastMarket85=nhl?2:1;
             p.LocationClub=to;p.AssignedDay=p.ClubEntryDay=p.ReviewFrom=Day;
             p.AffiliateId=p.ShortUntil=p.WaiverUntil=p.LeagueRequest7=0;

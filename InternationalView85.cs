@@ -13,6 +13,11 @@ namespace HockeyOffice
     {
         public string Id,Name,Position,League,Club,Rights,Status,Detail,Ref;
         public int Age,Wage,Years,Role,Fee;
+        public string Block36;
+        internal static string Issue36(MarketRow85 row) => row==null
+            ? "Игрока нет на международном рынке. Обновите список и проверьте его клуб и права."
+            : row.CanOffer || row.CanRights ? null : row.Block36;
+        internal string Caption36 => CanRights ? "Приобрести права НХЛ" : "Международные переговоры";
         public bool CanOffer,CanRights,CanAccept,CanCancel,Entry;
     }
     internal sealed partial class Overview { public InternationalView85 International85; }
@@ -32,6 +37,15 @@ namespace HockeyOffice
             if(p.Team<0)return "Без действующего договора.";
             string end=p.ContractEnd41>0?(Nhl82.Is(p.Team)?"30.06.":"31.05.")+p.ContractEnd41:"уточняется";
             return "Договор до "+end+". До освобождения игрок остаётся в клубе.";
+        }
+
+        // Use the same eligibility and visible reason for the menu, market and guest.
+        internal bool OnInternationalMarket85(Player p,int team)
+        {
+            if(!HasNhl82 || Draft84==null || p==null || p.Retired || p.Team==team)return false;
+            if(Nhl82.Is(team) && Draft84.Unsigned.Contains(p))
+                return Holder85(p)>=0 && Holder85(p)!=team;
+            return Outside85(p,team) && (Players.Contains(p) || (Nhl82.Is(team)?Farm:Reserve82).Contains(p));
         }
 
         internal MarketRow85 InternationalRow85(Player p,int t)
@@ -56,6 +70,7 @@ namespace HockeyOffice
             if(reason==null && !Nhl82.Is(t) && !Quota85(t,p))reason=Registration73(t,p)??ForeignQuota.KeeperWarning;
             if(reason==null && wage>250)reason="Запрос выше допустимого оклада. Проверьте интерес после завершения договора.";
             if(right && access==null)access=Timing85(p,t,true,Date.AddDays(2));
+            if(reason!=null && (!right || access!=null)){wage=0;fee=0;}
             string owner=r?.Held==true?(r.Review?"≈ ":"")+Hockey.Clubs[r.Owner]+" до 01.06."+r.End:"—";
             string detail=Contract85(p)+" "+(reason??("Ориентир агента · "+Salary85(t,wage)+
                 " за сезон. "+(free?"Выбор через два дня.":"Требуется согласие клуба и игрока.")));
@@ -69,14 +84,15 @@ namespace HockeyOffice
                     (p.AffiliateId>0?Affiliate.NameOf(p.AffiliateId):Hockey.Clubs[p.Team]),
                 Rights=owner,Detail=detail,Entry=entry,Wage=wage,Years=years,Role=role,Fee=fee,
                 Status=right && access==null?"Покупка прав":reason!=null?"Ограничение":free?"Свободный агент":"Запрос клубу",
-                CanOffer=reason==null,CanRights=right && access==null};
+                Block36=right?access:reason,CanOffer=reason==null,CanRights=right && access==null};
         }
 
         internal InternationalView85 InternationalDesk85()
         {
             bool nhl=Nhl82.Is(Club);
-            var pool=Players.Concat(nhl?Farm:Reserve82).Where(p=>!p.Retired && Outside85(p,Club));
-            if(nhl)pool=pool.Concat(Draft84.Unsigned.Where(p=>Holder85(p)>=0 && Holder85(p)!=Club));
+            var pool=Players.Concat(nhl?Farm:Reserve82);
+            if(nhl)pool=pool.Concat(Draft84.Unsigned);
+            pool=pool.Where(p=>OnInternationalMarket85(p,Club));
             var rows=pool.Select(p=>InternationalRow85(p,Club)).OrderByDescending(x=>x.CanOffer)
                 .ThenByDescending(x=>x.CanRights).ThenBy(x=>x.Name).ToArray();
             var inbox=new List<MarketRow85>();

@@ -31,10 +31,12 @@ namespace HockeyOffice
                 return;
             }
             if(!owner && !Observed62(p,observer))return;
-            // AI projection uses age, public overall and observed playing time only.
+            // A completed observation may contribute its interval, never
+            // the actual ceiling. A public or unassigned view has no forecast.
             if(p.Profile31==null)return;
             var view=Observation62(p,observer);
             if(view==null)return;
+            if(view.FutureLow>0)s.VisiblePotential=FutureTextV2(view.FutureLow,view.FutureWidth);
             foreach(var d in p.Profile31.Keys) s.Observed[d.Key]=Range(view.Min[d.Index],view.Max[d.Index]);
             if(owner)s.Positions=PublicPositions32.Recommend(p,PublicPositions32.Recorded(this,p));
         }

@@ -14,15 +14,15 @@ namespace HockeyOffice
         Action<CardInfo> cardCallback23;
         readonly ListView lines23=Table("Сочетание|120","Игрок|200","Задача|140","ББ|135","БМ|135","По договору|120","Интенсивность|140"),
             reserve23=Table("Раздел|215","Игрок|220","Амплуа|135","Возраст|85","Рейт.|70","Клуб|174","Условия|185"),
-            scouts23=Table("Хоккеист|210","Клуб|168","Амплуа|130","Лет|58","Рейт.|64","Скаут|154","Готовность|146","Интервал|94");
-        readonly ComboBox scope23=Choice(new[]{"Наблюдение","Задания","Отчёты","Весь рынок","Свободные агенты"},172),
+            scouts23=Table("Хоккеист|210","Клуб|168","Амплуа|130","Лет|58","Рейт.|64","Скаут|154","Готовность|175","Интервал|94");
+        readonly ComboBox scope23=Choice(new[]{"Наблюдение","В работе","Отчёты","Весь рынок","Свободные агенты","Очередь"},172),
             position23=Choice(new[]{"Любое амплуа","Нападающий","Защитник","Вратарь"},154),
             pool23=Choice(new[]{"Все","Фарм","МХЛ","Отказы","Выбор новичка"},162);
         readonly TextBox find23=Field(190,65), scoutText23=TextArea();
         readonly NumericUpDown min23=Number(0,99,0), maxAge23=Number(16,99,99);
         readonly Label agreement23=ClubUi.Label("");
         readonly Label reserveNote82=ClubUi.Label("");
-        readonly ComboBox scoutChoice23=Choice(new[]{"Выберите скаута"},330);
+        readonly Label scoutSummary36=ClubUi.Label("",10,true);
 
         void SportPages23()
         {
@@ -35,27 +35,24 @@ namespace HockeyOffice
                     if(Nhl82.Is(State.Club))Info("Предсезонные матчи назначены. Расписание открывается в разделе «НХЛ».");
                     else Friendly23();
                 })));
-            lines23.DoubleClick+=(s,e)=>ForSelected23(lines23,TacticDialog23);
             var reserve=Page("Резерв");
             reserve.Controls.Add(reserve23);
             reserve.Controls.Add(Row(pool23,Button("Действия ▾",()=>OpenMenu23(reserve23),true),reserveNote82));
-            reserve23.DoubleClick+=(s,e)=>OpenMenu23(reserve23);
             pool23.SelectedIndexChanged+=(s,e)=>DrawReserve23();
             var hub=Page("Скаутинг");
             var split=new SplitContainer{Dock=DockStyle.Fill,Orientation=Orientation.Horizontal,Height=440,SplitterDistance=315};
             split.Panel1.Controls.Add(scouts23);split.Panel2.Controls.Add(scoutText23);
             hub.Controls.Add(split);
-            hub.Controls.Add(Row(scoutChoice23,Button("Нанять",()=>Act("hire",null,scoutChoice23.SelectedIndex)),
+            hub.Controls.Add(Row(Button("Штат и рынок",()=>Office36()),
                 Button("Дать задание",()=>ForSelected23(scouts23,Scout23),true),
                 Button("Отчёт",()=>ForSelected23(scouts23,Report23)),Button("Сравнить",()=>ForSelected23(scouts23,Compare23)),
-                Button("Наблюдение ±",()=>ForSelected23(scouts23,Watch23))));
+                Button("Наблюдение ±",()=>ForSelected23(scouts23,Watch23)),scoutSummary36));
             hub.Controls.Add(Row(scope23,find23,position23,ClubUi.Label("Рейтинг от"),min23,ClubUi.Label("Лет до"),maxAge23));
             foreach(var box in new[]{scope23,position23})box.SelectedIndexChanged+=(s,e)=>DrawScout23();
             find23.TextChanged+=(s,e)=>DrawScout23();
             min23.ValueChanged+=(s,e)=>DrawScout23();maxAge23.ValueChanged+=(s,e)=>DrawScout23();
             scouts23.SelectedIndexChanged+=(s,e)=>ScoutText23();
             scope23.SelectedIndex=3;
-            scouts23.DoubleClick+=(s,e)=>ForSelected23(scouts23,Report23);
             bids.DoubleClick+=(s,e)=>BidDetails23();
             foreach(var list in new[]{roster,lines23,reserve23,scouts23})Bind23(list);
         }
@@ -91,8 +88,9 @@ namespace HockeyOffice
             agreement23.MaximumSize=new Size(Math.Max(500,Width-110),0);
             agreement23.Text=String.Join("\r\n",v.Agreements.Where(x=>!String.IsNullOrEmpty(x))
                 .DefaultIfEmpty("Тренер определяет состав. Точка отмечает вашу задачу. Прочерк означает, что игрок вне сочетания."));
-            int chosen=Math.Max(0,scoutChoice23.SelectedIndex);
-            scoutChoice23.Items.Clear();scoutChoice23.Items.AddRange(State.Scouts);scoutChoice23.SelectedIndex=chosen;
+            scoutSummary36.Text="Штат "+State.Staff36.Count(x=>x.Hired)+"/"+ScoutProfile.Limit36+"   ·   в работе "+
+                v.Reports.Count(r=>r.Started<=State.League.Day && r.Due>State.League.Day)+
+                "   ·   в очереди "+v.Reports.Count(r=>r.Started>State.League.Day);
             DrawReserve23();DrawScout23();
         }
 
@@ -107,7 +105,7 @@ namespace HockeyOffice
             Fill(reserve23,State.Sport.Reserve.Where(r=>k<=0 || (k==1?!r.Youth && !r.Prospect && r.Until==0:
                 k==2?r.Youth:k==3?r.Until>0:r.Prospect)).Select(r=>{
                 var p=r.Person;
-                return Item(p,r.Group,p.Name,p.Position,p.Age,p.Rating,r.Prospect?"Школа":Team(p.Team),
+                return Item(p,r.Group,p.Name,p.Position,p.Age,Rating82(p),r.Prospect?"Школа":Team(p.Team),
                     r.Claimed?"Заявка подана":r.Rights?"Права клуба":
                     nhl?"Ведомость НХЛ":p.Wage>0?p.Wage+" млн ₽":"—");
             }),x=>((PlayerRow)x).Id);
@@ -122,16 +120,19 @@ namespace HockeyOffice
             var reports=v.Reports.GroupBy(r=>r.Player).ToDictionary(g=>g.Key,g=>g.OrderByDescending(r=>r.Due).ToArray());
             foreach(var p in People23().Where(p=>p.Rating>=min23.Value && p.Age<=maxAge23.Value &&
                 (position23.SelectedIndex<1 || p.Position==position23.Text) &&
-                (p.Name+" "+Team(p.Team)).IndexOf(find23.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0))
+                (p.Name+" "+(p.Group36??Team(p.Team))).IndexOf(find23.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0))
             {
                 reports.TryGetValue(p.Id,out var items);
-                var r=items?.FirstOrDefault(x=>k==1?x.Due>State.League.Day:k!=2 || x.Due<=State.League.Day);
-                if(k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2) && r==null ||
-                    k==3 && (p.Team==State.Club || !State.League.Players.Contains(p)) || k==4 && p.Team>=0)continue;
-                rows.Add(Item(p,p.Name,Team(p.Team),p.Position,p.Age,Rating82(p),r?.Author??"—",r==null?"Не изучен":
+                var r=items?.FirstOrDefault(x=>k==1?x.Started<=State.League.Day && x.Due>State.League.Day:
+                    k==5?x.Started>State.League.Day:k!=2 || x.Due<=State.League.Day);
+                if(k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2 || k==5) && r==null ||
+                    k==3 && p.Team==State.Club || k==4 && (p.Team>=0 || !p.Actions.HasFlag(PlayerOptions231.Free)))continue;
+                rows.Add(Item(p,p.Name,p.Group36??Team(p.Team),p.Position,p.Age,Rating82(p),r?.Author??"—",r==null?"Не изучен":
+                    r.Started>State.League.Day?"Очередь · "+Date(r.Started):
                     r.Due>State.League.Day?"К "+Date(r.Due):Date(r.Due),r==null?"—":r.Width.ToString()));
             }
-            Fill(scouts23,rows.OrderByDescending(x=>((PlayerRow)x.Tag).Rating),x=>((PlayerRow)x).Id);
+            Fill(scouts23,k==1 || k==5?rows.OrderBy(x=>reports[((PlayerRow)x.Tag).Id][0].Due):
+                rows.OrderByDescending(x=>((PlayerRow)x.Tag).Rating),x=>((PlayerRow)x).Id);
             ScoutText23();
         }
 
@@ -140,12 +141,12 @@ namespace HockeyOffice
             var p=Selected(scouts23) as PlayerRow;
             if(p==null){scoutText23.Text="Выберите «Весь рынок» для поиска игроков. ПКМ открывает действия.";return;}
             scoutText23.Text=String.Join("\r\n",State.Sport.Reports.Where(x=>x.Player==p.Id).OrderByDescending(x=>x.Due)
-                .Select(x=>x.Author+" · "+Date(x.Started)+" — "+Date(x.Due)+" · "+x.Summary)
+                .Select(x=>(x.Started>State.League.Day?"В очереди":x.Due>State.League.Day?"В работе":"Готов")+
+                    (x.Deep?" · углублённый":" · обычный")+" · "+x.Author+" · "+Date(x.Started)+" — "+Date(x.Due)+" · "+x.Summary)
                 .DefaultIfEmpty("Заданий пока нет. Нажмите «Дать задание», чтобы сравнить сроки и точность."));
         }
 
-        IEnumerable<PlayerRow> People23() => State.League.Players.Concat(State.Sport.Reserve
-            .Where(x=>!x.Prospect && x.Person.Team==State.Club && !State.League.Players.Any(p=>p.Id==x.Person.Id)).Select(x=>x.Person));
+        IEnumerable<PlayerRow> People23() => State.League.Players.Concat(State.Sport.Additional36);
         PlayerRow Person23(string id) => People23().FirstOrDefault(p=>p.Id==id);
         void ForSelected23(ListView list,Action<PlayerRow> action)
         {
@@ -161,7 +162,11 @@ namespace HockeyOffice
             Fetch(new Query{Kind="card",Target=p.Id});
         }
         void Compare23(PlayerRow p)=>Fetch(new Query{Kind="compare",Target=p.Id});
-        void Watch23(PlayerRow p)=>Act("watch",p.Id,0,!State.Sport.Watched.Contains(p.Id));
+        void Watch23(PlayerRow p)
+        {
+            if(p.Team==State.Club && !State.Sport.Watched.Contains(p.Id)){Info("Игрок уже в вашем клубе.");return;}
+            Act("watch",p.Id,0,!State.Sport.Watched.Contains(p.Id));
+        }
         void Send23(Order o)=>Fetch(DeskCommands231.Request(o));
         void Quote23(Order o)=>Preview231(o);
         void ConfirmQuote23(Order o,Response r)

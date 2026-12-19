@@ -84,15 +84,18 @@ namespace HockeyOffice
         readonly FlowLayoutPanel[] entries=new FlowLayoutPanel[4];
 
         internal CoopLobby():this(LanRoutes.Windows){}
-        internal CoopLobby(LanRoutes network)
+        readonly bool guestOnly;
+        internal CoopLobby(LanRoutes network,bool guest=false)
         {
+            guestOnly=guest;
             routes=network;
             ClubUi.Style(this,"Совместная карьера",900,602);
             MinimumSize=new Size(650,460);
-            var head=ClubUi.Banner("Совместная карьера    /    2–4 менеджера");
+            var head=ClubUi.Banner(guestOnly?"HockeyOffice RC4    /    Подключение гостя":"Совместная карьера    /    2–4 менеджера");
             status.Dock=DockStyle.Bottom;status.AutoSize=false;status.Height=58;status.Padding=new Padding(10,8,6,2);
             status.ForeColor=Color.Firebrick;
             Controls.Add(Tabs); Controls.Add(status); Controls.Add(head);
+            if(guestOnly){NetworkTabs();InternetTab();return;}
             var page=Page("Один ПК");
             var list=new FlowLayoutPanel { Dock=DockStyle.Fill, FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true };
             page.Controls.Add(list);
@@ -144,6 +147,7 @@ namespace HockeyOffice
         }
         void RefreshFiles()
         {
+            if(guestOnly)return;
             saves.Items.Clear();
             if(Directory.Exists(Session.DirectoryPath))
             {

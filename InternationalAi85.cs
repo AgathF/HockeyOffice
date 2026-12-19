@@ -5,8 +5,20 @@ namespace HockeyOffice
 {
     public partial class Career
     {
-        // Stagger searches by the existing GM's activity. Randomness is a stable scouting
-        // error, not another draw from the match engine or a player's hidden ceiling.
+        // Apply the G4.2 growth prior to the buyer's G3.6 view. Only the buyer's
+        // completed report can supply a forecast. A draft estimate is not a report.
+        internal double ExpectedGain85(Player p,int team,double rating)
+        {
+            var report=AiReport36(team,p);
+            double prior=Measurements.Bound((87-rating)*.43,1,8);
+            double youth=Measurements.Bound(((Keeper42(p)?28:26)-p.AgeIn(SeasonYear))/6.0,0,1);
+            if(report?.Scan31==null || report.Scan31.FutureLow<=0)return youth*prior;
+            var scan=report.Scan31;
+            double mid=SportingFactors419.Mid(FutureTextV2(scan.FutureLow,scan.FutureWidth),rating+prior);
+            double confidence=Math.Min(.96,ScoutConfidence(team,p)/100.0)/(1+AgePenaltyV2(report));
+            return youth*Math.Min(14,Math.Max(0,mid-rating)*confidence+prior*(1-confidence));
+        }
+
         internal void InternationalAi85()
         {
             if(!HasNhl82 || Draft84==null)return;
@@ -21,11 +33,10 @@ namespace HockeyOffice
                     AgentOffers.Any(x=>x.Club==t) || InternationalBids85.Any(x=>x.Buyer==t) || Money(t)<=0)continue;
                 bool nhl=Nhl82.Is(t),lower=Lower7(t);
                 var club=Players.Where(x=>x.Team==t && !x.Retired && !x.Relief).ToLookup(x=>x.Position);
-                int span=ScoutSpan84(t);
                 double Value(Player p)
                 {
                     int age=p.AgeIn(SeasonYear);
-                    int rating=Estimate84(p,t,span);
+                    double rating=MarketRating36(t,p);
                     var group=club[p.Position];
                     int slots=RoleSlots(p.Position);
                     int ready=group.Count(q=>q.ReturnDay<=Day);
@@ -36,7 +47,10 @@ namespace HockeyOffice
                     double future=age<=24?(25-age)*(.22+gm.Youth/120.0):-.35*Math.Max(0,age-30);
                     double expiry=r?.Owner==t && r.Held && r.End<=CapYear82+1?6:0;
                     double home=!nhl && (p.NhlCountry82=="RUS" || p.NhlCountry82=="BLR" || p.LastMarket85==2)?3:0;
-                    double cost=CurrentRubles85(p)/(double)Math.Max(1,Rubles85(t,Cap73(t)));
+                    // Current payroll is private. Compare the same contract quote a manager can request.
+                    bool rightsOnly=nhl && r?.Held==true && r.Owner!=t;
+                    if(CanNegotiate85(p,t,rightsOnly)!=null)return double.NegativeInfinity;
+                    double cost=(rightsOnly?Price85(p,true):Rubles85(t,Ask85(p,t,2,1)))/(double)Math.Max(1,Rubles85(t,Cap73(t)));
                     double relocation=0;
                     if(!nhl && p.Team>=0 && !Reserve82.Contains(p) && !Refuses42(p) && p.ListedUntil42<=Day)
                     {
@@ -67,11 +81,11 @@ namespace HockeyOffice
                     bool entry=Entry85(p,t);
                     int fee=Price85(p,rights);
                     int years=rights?0:entry?EntryYears84(r.Age(CapYear82)):p.AgeIn(SeasonYear)>=32?1:gm.Term>65?3:2;
-                    int role=rights || entry?0:CredibleRole42(p,t);
+                    int role=rights || entry?0:CredibleRole42(p,t,MarketRating36(t,p));
                     int wage=rights?0:Ask85(p,t,years,role);
                     // Leave resources for the rest of the lineup, even if an individual star is affordable.
                     if(wage>250 || wage>Cap73(t)*(.165-.0008*gm.Thrift+.00045*gm.Stars))continue;
-                    double projection=Observe41(p,t).ExpectedGain;
+                    double projection=ExpectedGain85(p,t,MarketRating36(t,p));
                     double net=pick.score+Math.Min(4,projection*gm.Youth/150.0)-
                         (wage*Million41+Cost85(t,fee))*(6+gm.Thrift*.1)/Math.Max(1L,Money(t));
                     if(net<6.5-gm.Activity*.035)continue;

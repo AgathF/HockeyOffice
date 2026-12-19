@@ -27,7 +27,7 @@ namespace HockeyOffice
             games=Table("Дата|110","Хозяева|175","Счёт|90","Гости|175","Этап|132","Протокол|143"),
             table=Table("№|55","Клуб|235","И|82","В|82","Шайбы|116","Очки|88");
         readonly ComboBox filter=Choice(new[]{"Мой состав","Свободные агенты","Другие клубы","Все игроки","На обмене","Наблюдение","Недовольные"},170),
-            role=Choice(Hockey.Roles,156), scout=Choice(new string[]{"Скаут"},278),
+            role=Choice(Hockey.Roles,156),
             style=Choice(Hockey.Styles,203), load=Choice(new[]{"Решает тренер"}.Concat(Career.Loads),164),
             price=Choice(Career.PricePlans,195);
         readonly TextBox search=Field(188,65), letter=TextArea(), history=TextArea();
@@ -66,11 +66,11 @@ namespace HockeyOffice
             market.Controls.Add(Row(Label("Зарплата"),wage,Label("Лет"),years,role,Button("Обсудить роль",()=>Offer42(true)),Label("Клубу"),fee,terms82));
             worldMarket85=Button("Международный рынок",()=>OpenInternational85(),true);
             market.Controls.Add(Row(ledger82,exchange82,draft84,worldMarket85));
-            market.Controls.Add(Row(filter,search,Button("Карточка",Card),scout,Button("Изучить",()=>PlayerAction("scout",scout.SelectedIndex)),
-                Button("Нанять",()=>Act("hire",null,scout.SelectedIndex))));
+            market.Controls.Add(Row(filter,search,Button("Профиль",Card),
+                Button("Назначить скаута",()=>ForSelected23(roster,Scout23)),Button("Штат и рынок скаутов",()=>Office36())));
             role.SelectedIndex=1;
             search.TextChanged+=(a,b)=>DrawPlayers();filter.SelectedIndexChanged+=(a,b)=>DrawPlayers();
-            roster.DoubleClick+=(a,b)=>Card();
+
             var proposals=Page("Заявки");
             proposals.Controls.Add(bids);
             proposals.Controls.Add(Row(Button("Принять",()=>Respond("accept"),true),Button("Отклонить",()=>Respond("reject")),
@@ -88,6 +88,10 @@ namespace HockeyOffice
             messages.Controls.Add(split);
             messages.Controls.Add(Row(Button("Ответить игроку",Reply23,true),Button("Ответить штабу",ClubMail23),Button("Прочитано",ReadMail),Button("Прочитать все",()=>Act("readAll")),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
             inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
+            inbox.DoubleClick+=(a,b)=>{
+                if(Selected(inbox) is Letter mail && mail.Subject=="Отчёт готов" && Person23(mail.Player) is PlayerRow p)
+                    Report23(p);
+            };
             var matches=Page("Матчи");
             matches.Controls.Add(games);
             matches.Controls.Add(Row(mine,Button("Протокол и повтор",Watch,true),Label("Скорость просмотра у каждого своя.")));
@@ -152,11 +156,13 @@ namespace HockeyOffice
         {
             if(State==null)return;
             int k=filter.SelectedIndex;
-            var list=State.League.Players.Where(p=> k==0 ? p.Plays24(State.Club) : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club :
+            var pool=k==5?People23():State.League.Players.Concat(
+                State.Sport.Additional36.Where(p=>p.International36));
+            var list=pool.Where(p=> k==0 ? p.Plays24(State.Club) : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club :
                 k==4?p.Listed:k==5?State.Sport.Watched.Contains(p.Id):k==6?State.Sport.Own.TryGetValue(p.Id,out var own) && own.Unhappy:true)
                 .Where(p=> (p.Name+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
                 .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
-            Fill(roster,list.Select(p=>Item(p,(p.Jersey>0?"№"+p.Jersey+"  ":"")+p.Name,p.Position,Team(p.Team),Rating82(p),p.Age,Salary82(p),
+            Fill(roster,list.Select(p=>Item(p,(p.Jersey>0?"№"+p.Jersey+"  ":"")+p.Name,p.Position,p.Group36??Team(p.Team),Rating82(p),p.Age,Salary82(p),
                 Status23(p))),x=>((PlayerRow)x).Id);
             Selected31();
         }
@@ -193,8 +199,6 @@ namespace HockeyOffice
             {
                 draftDesk84?.Present(v.Draft84);
                 worldDesk85?.Present(v.International85);
-                int chosen=scout.SelectedIndex;
-                scout.Items.Clear();scout.Items.AddRange(v.Scouts);scout.SelectedIndex=Math.Max(0,chosen);
                 if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
                 if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;help.Checked=v.Help; }
                 if(next || v.Price!=previousPrice) price.SelectedIndex=v.Price;
@@ -274,9 +278,9 @@ namespace HockeyOffice
                         history51.Show(this);
                     }
                 }
-                else if(q.Kind=="compare")
+                else if(q.Kind=="compare" || q.Kind=="compareList36")
                 {
-                    if(r.Comparison!=null) Compare31(q.Target,r.Comparison);
+                    if(r.Comparison!=null) Compare31(q.Target,r.Comparison,r.WatchColumns36);
                 }
                 else if(q.Kind=="season")
                 {

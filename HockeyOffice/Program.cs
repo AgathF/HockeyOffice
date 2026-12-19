@@ -20,7 +20,7 @@ namespace HockeyOffice
 				}
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                     Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC3-G85-International"));
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC4-Pretest"));
 				if(args.Length==1 && args[0]=="--draft84-demo")
                 {
                     using(var demo=DraftDemo84.Window(DraftDemo84.Prepare()))Application.Run(demo);
@@ -32,6 +32,11 @@ namespace HockeyOffice
 					Application.Run(new GoalieDemo322());
 					return;
 				}
+                // A Guest directory is deliberately missing all four private host inputs.
+                bool guest=Array.IndexOf(args,"--guest")>=0 ||
+                    Array.TrueForAll(new[]{"Skills343.gz","Nhl82.dat","Draft84.dat","History51.gz"},
+                        name=>!System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name)));
+                if(guest){Application.Run(new CoopLobby(LanRoutes.Windows,true));return;}
 				ArenaAudio.Start();
 				if (Array.IndexOf(args, "--coop") >= 0) Application.Run(new CoopLobby());
                 else

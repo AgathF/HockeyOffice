@@ -71,10 +71,12 @@ namespace HockeyOffice
                 Check(c.CanNegotiate85(p,v)!=null,"early return");
                 c.Day+=28;
                 var foreign=c.Players.Concat(c.Reserve82).First(x=>Nhl82.Is(x.Team) && x.Position=="Вратарь" &&
-                    c.IsForeign(x) && c.InternationalRow85(x,v).Detail.Contains("легионер") && c.InternationalRow85(x,v).Wage<=250);
+                    c.IsForeign(x) && c.InternationalRow85(x,v).Detail.Contains("легионер"));
                 var request=c.InternationalRow85(foreign,v);
-                Check(!request.CanOffer && request.Wage>0,"foreign goaltender still selectable");
-                var stop=c.CanClose85(foreign,v,request.Fee,request.Wage,request.Years,request.Role,false,c.Date.AddDays(2));
+                Check(!request.CanOffer && !request.CanRights && request.Wage==0 && request.Fee==0 &&
+                    MarketRow85.Issue36(request).Contains("легионер"),"restricted terms disclosed");
+                // Try a syntactically valid offer despite the disabled editor. Host must reject it as well.
+                var stop=c.CanClose85(foreign,v,0,10,2,1,false,c.Date.AddDays(2));
                 Check(stop!=null && stop.Contains("легионер"),"foreign goaltender quota: "+stop);
                 Check(c.Registration73(v,p)==null,"no place in VHL");
                 Transfer(c,p,v);

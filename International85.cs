@@ -37,6 +37,28 @@ namespace HockeyOffice
         }
     }
 
+    internal sealed partial class Session
+    {
+        // A private bid must invalidate its counterparty's desk even when the
+        // public league version did not change. Do not wake unrelated managers.
+        Manager Partner85(Order order)
+        {
+            InternationalBid85 bid;
+            switch(order.Kind)
+            {
+                case "intl85": case "rights85":
+                    bid=game.InternationalBids85.FirstOrDefault(b=>b.Player==order.Target &&
+                        b.Buyer==order.Club && b.Rights==(order.Kind=="rights85"));
+                    break;
+                case "accept85": case "cancel85":
+                    bid=game.InternationalBids85.FirstOrDefault(b=>b.Id==order.Target && b.Party(order.Club));
+                    break;
+                default: return null;
+            }
+            return bid==null?null:Data.Members.FirstOrDefault(m=>m.Club!=order.Club && bid.Party(m.Club));
+        }
+    }
+
     internal sealed partial class Decision231
     {
         internal Answer International85()=>game.InternationalDecision85(o);

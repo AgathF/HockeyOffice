@@ -307,7 +307,7 @@ namespace HockeyOffice
             var help = new Label { ForeColor = ink, Dock = DockStyle.Top, Padding = new Padding(4, 4, 4, 8) };
             var links = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };
-            var grid = new SortableTable { Dock = DockStyle.Fill, ShowItemToolTips = true, ForeColor = ink };
+            var grid = new SortableTable { Name="PlayersByUnit36", Dock = DockStyle.Fill, ShowItemToolTips = true, ForeColor = ink };
             SetupTable(grid);
             f.Controls.Add(grid);
             f.Controls.Add(links);
@@ -333,7 +333,8 @@ namespace HockeyOffice
                     if (p == null) continue;
                     var link = new LinkLabel { AutoSize = true, Text = p.Name, LinkColor = blue,
                         Margin = new Padding(8, 8, 14, 4) };
-                    link.LinkClicked += delegate { OpenProfile(p, f); };
+                    link.LinkClicked += (s,e)=>{if(e.Button==MouseButtons.Left)OpenProfile(p,f);};
+                    link.MouseUp+=(s,e)=>{if(e.Button==MouseButtons.Right)ShowActions42(link,e.Location,p.Id);};
                     links.Controls.Add(link);
                     if(ids.Length==1)
                     {

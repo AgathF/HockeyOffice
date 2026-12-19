@@ -36,6 +36,10 @@ namespace HockeyOffice
         private static string RowId42(object tag)
         {
             if (tag is Player p) return p.Id;
+            if (tag is NhlCapRow82 cap && (cap.Active || cap.Reserve)) return cap.Id;
+            if (tag is StatRow stat) return stat.Id;
+            if (tag is VhlStat lower) return lower.Id;
+            if (tag is Report report) return report.PlayerId;
             if (tag is MatchPlayer skater) return skater.Id;
             if (tag is ProgressRow progress) return progress.P?.Id;
             if (tag is JuniorStat41 junior) return junior.Id;
@@ -50,23 +54,19 @@ namespace HockeyOffice
         private Player Resolve42(string id)
         {
             if (String.IsNullOrEmpty(id)) return null;
-            return game.FindPro(id) ?? game.Youth41.Find(p=>p.Id==id);
+            return game.ScoutTarget36(id);
         }
 
-        // Wire once per window. Tags belong to the hit row, including after a sort.
-        // Leave the native selection events and all left-click behavior intact.
+        // A desk can be attached before or after being added to its owner.
+        // Selection changes by keyboard, sorting and refresh never open a profile.
         private void BindPlayerActions42(Control root)
         {
-            if (root is ListView list)
+            if (root is ListView || root is DataGridView)
             {
-                list.MouseUp+=PlayerMouse42;
-                list.KeyDown+=PlayerKeys42;
-                return;
-            }
-            if (root is DataGridView table)
-            {
-                table.MouseUp+=PlayerMouse42;
-                table.KeyDown+=PlayerKeys42;
+                root.MouseUp-=PlayerMouse42;
+                root.KeyDown-=PlayerKeys42;
+                root.MouseUp+=PlayerMouse42;
+                root.KeyDown+=PlayerKeys42;
                 return;
             }
             foreach (Control child in root.Controls) BindPlayerActions42(child);
@@ -79,6 +79,7 @@ namespace HockeyOffice
                 var item=list.HitTest(at).Item;
                 if (item==null) return null;
                 if (list.Name=="ComparePlayersV2") return item.Tag as string;
+                if (list.Name=="PlayersByUnit36" && item.Tag is string[] ids && ids.Length==1) return ids[0];
                 return RowId42(item.Tag);
             }
             if (source is DataGridView table)
@@ -92,9 +93,22 @@ namespace HockeyOffice
 
         private void PlayerMouse42(object sender,MouseEventArgs e)
         {
-            if (e.Button!=MouseButtons.Right) return;
+            if (game==null || busyDesk!=null || closingDesks || refreshing) return;
             var source=(Control)sender;
-            ShowActions42(source,e.Location,HitPlayer42(source,e.Location));
+            if (source.IsDisposed || !source.ClientRectangle.Contains(e.Location)) return;
+            if (e.Button==MouseButtons.Right)
+            {
+                ShowActions42(source,e.Location,HitPlayer42(source,e.Location));
+                return;
+            }
+            if (e.Button!=MouseButtons.Left || e.Clicks>1) return;
+            // A tick in a trade package selects the asset. A name opens the profile.
+            if (source is ListView list && (list.Name=="ComparePlayersV2" ||
+                list.CheckBoxes && (list.HitTest(e.Location).Location & ListViewHitTestLocations.StateImage)!=0)) return;
+            var p=Resolve42(HitPlayer42(source,e.Location));
+            if(p==null)return;
+            if(p.Retired)OpenPlayerHistory(p);
+            else OpenProfile(p,source.FindForm());
         }
 
         private void PlayerKeys42(object sender,KeyEventArgs e)
@@ -108,9 +122,13 @@ namespace HockeyOffice
                 area=grid.GetCellDisplayRectangle(grid.CurrentCell.ColumnIndex,grid.CurrentCell.RowIndex,true);
             else return;
             var point=new Point(Math.Max(6,area.Left+6),area.Top+area.Height/2);
-            if (!source.ClientRectangle.Contains(point)) return;
-            string id=HitPlayer42(source,point);
+            string id=source is ListView view
+                ? (view.Name=="ComparePlayersV2" ? view.SelectedItems[0].Tag as string :
+                   view.Name=="PlayersByUnit36" && view.SelectedItems[0].Tag is string[] ids && ids.Length==1 ? ids[0] :
+                   RowId42(view.SelectedItems[0].Tag))
+                : RowId42(((DataGridView)source).CurrentRow?.Tag);
             if (id==null) return;
+            if (!source.ClientRectangle.Contains(point)) point=new Point(8,Math.Min(40,source.Height/2));
             e.SuppressKeyPress=true;
             ShowActions42(source,point,id);
         }
@@ -126,7 +144,7 @@ namespace HockeyOffice
             bool main=game.Players.Contains(p),own=team==clubId,free=team<0 && main;
             if (currentActions42!=null) currentActions42.Close();
             var menu=new ContextMenuStrip { Name="PlayerActions42",Tag=id,ShowImageMargin=false,
-                Font=Font,AutoClose=true,Padding=new Padding(3),Renderer=new ToolStripProfessionalRenderer() };
+                Font=source.Font,AutoClose=true,Padding=new Padding(3),Renderer=new ToolStripProfessionalRenderer() };
             currentActions42=menu;
             menu.Closed+=(s,e)=>{
                 if (currentActions42==menu) currentActions42=null;
@@ -143,7 +161,7 @@ namespace HockeyOffice
             items.Add(title);
             void Add(ToolStripItemCollection group,string text,Action<Player> action)
             {
-                var entry=new ToolStripMenuItem(text) { Padding=new Padding(9,4,9,4),Tag=id };
+                var entry=new ToolStripMenuItem(text) { Padding=new Padding(9,2,9,2),Tag=id };
                 entry.Click+=(s,e)=>{
                     if (IsDisposed || closingDesks || busyDesk!=null || game!=career || game.Club!=clubId ||
                         game.Day!=day || Resolve42(id)!=p || p.Team!=team || p.AffiliateId!=location ||
@@ -158,8 +176,8 @@ namespace HockeyOffice
             }
             ToolStripItemCollection Group(string text)
             {
-                var parent=new ToolStripMenuItem(text) { Padding=new Padding(9,4,9,4) };
-                parent.DropDown.Font=Font;
+                var parent=new ToolStripMenuItem(text) { Padding=new Padding(9,2,9,2) };
+                parent.DropDown.Font=menu.Font;
                 parent.DropDown.Renderer=menu.Renderer;
                 ((ToolStripDropDownMenu)parent.DropDown).ShowImageMargin=false;
                 items.Add(parent);
@@ -170,17 +188,17 @@ namespace HockeyOffice
             {
                 Add(items,"Открыть профиль",x=>OpenProfile(x,source.FindForm()));
                 Add(items,"Характеристики",OpenAttributes);
+                Add(items,"Сравнить с игроком…",OpenCompare36);
             }
-            if(game.World73 && !own && team>=0 && game.Block73(p,team)==null)
-                Add(items,game.Rights73(p)?"Приобрести права…":"Покупка или обмен…",OfferDesk73);
             Add(items,"Статистика по сезонам",OpenPlayerHistory);
             Add(items,"Карьера, награды и переходы",x=>HistoryWindow5(2,id:x.Id));
-            var available=Projection.Actions231(game,p);
-            if(own && !p.Retired || !own && main && !p.Retired && !p.Relief)
+            var available=Projection.Actions82(game,p);
+            if(!p.Retired && !p.Relief)
                 items.Add(new ToolStripSeparator());
-            ToolStripItemCollection growth=null,management=null;
+            ToolStripItemCollection growth=null,management=null,talk=null;
             void Main(string name,Action action)=>Add(items,name,x=>action());
             void Growth(string name,Action action)=>Add(growth??(growth=Group("Развитие")),name,x=>action());
+            void Talk(string name,Action action)=>Add(talk??(talk=Group("Разговор")),name,x=>action());
             void Market(string name,Action action)
             {
                 if(!own){Main(name,action);return;}
@@ -206,7 +224,7 @@ namespace HockeyOffice
                     case "sell": OpenClubBids(p);break;
                     case "release": OpenRelease42(p);break;
                     case "package": OpenSwap(p);break;
-                    case "offer": ApproachPlayer(p);Activate();break;
+                    case "offer": OpenNegotiation36(p);break;
                     case "promote":
                         Confirm231(p,p.JuniorRights?"Вызов оформит первый договор на "+p.Years+" сезона, "+p.Wage+
                             " млн ₽ в год. Продолжить?":"Вернуть в основную команду на действующем контракте?",NewOrder231(key,p));break;
@@ -215,41 +233,68 @@ namespace HockeyOffice
                             (kind,flag)=>Decide231(NewOrder231(kind,p,confirm:flag)));break;
                 }
             }
-            SportPresentation231.Menu(available,Main,Growth,Market,Open);
-            if(own && !p.Retired)
+            // The common projection already excludes league-incompatible commands.
+            // Cross-league and NHL deals have their own editor and must not also
+            // offer a second path via the domestic transfer form.
+            var visible=available;
+            string issue=own?null:OfferIssue36(p);
+            if(!own && (issue!=null || !game.Domestic82(clubId,p) || game.Desk73(team,clubId)))
+                visible&=~(PlayerOptions231.Offer|PlayerOptions231.Swap);
+            SportPresentation231.Menu(visible,Main,Growth,Market,Open,Talk,!Nhl82.Is(clubId));
+            if(own && !p.Retired && !p.Relief)
             {
-                if(main)Growth("Отношения в команде",()=>OpenRoom(id));
+                if(main)Talk("Отношения в команде",()=>OpenRoom(id));
                 if(main || game.Farm.Contains(p) || game.Youth41.Contains(p))
                     Market("Управление составом",()=>FocusRoster42(p));
+                if(Nhl82.Is(clubId) && (main || game.Reserve82.Contains(p)))
+                {
+                    var reason=game.ReserveIssue36(p,!main);
+                    if(reason!=null)Market("Почему недоступен перевод?",()=>MessageBox.Show(this,reason,p.Name));
+                    else Market(main?"В резерв НХЛ…":"В заявку НХЛ…",()=>
+                        Confirm231(p,main?"Перевести в резерв НХЛ с учётом правил заявки?":"Вызвать из резерва в заявку НХЛ?",
+                            NewOrder231("cap82",p,arg:main?"send":"recall")));
+                    Market("Показать в ведомости НХЛ",()=>CapForPlayer36(p));
+                    if(main)Market("Обмены НХЛ…",()=>OpenTrade82(id));
+                }
                 if((available & PlayerOptions231.Farm)!=0 && (p.CanGoDirect || game.OpenWaiverDate))
                     foreach(var a in game.Farms7().Where(a=>game.FarmSlot(clubId,a.Id)))
+                    {
                         Market((p.CanGoDirect?"В фарм · ":"Через отказы · ")+a.Name+"…",()=>
                             Confirm231(p,"Перевести в «"+a.Name+"»? Зарплата остаётся в бюджете."+
                                 (p.CanGoDirect?"":"\r\nВ течение 48 часов другой клуб может забрать игрока без компенсации."),
                                 NewOrder231("down",p,a.Id)));
+                        if(game.RehabLoan(p) && game.OpenWaiverDate && game.Date.AddDays(21)<=new DateTime(game.SeasonYear+1,1,23))
+                            Market("На восстановление · "+a.Name+"…",()=>Confirm231(p,
+                                "Перевести после травмы на срок до 21 дня? Для возврата без отказов вызовите хоккеиста до конца срока.",
+                                NewOrder231("rehab",p,a.Id)));
+                    }
             }
-            else if (main && !p.Retired && !p.Relief)
+            else if (!own && !p.Retired && !p.Relief)
             {
-                items.Add(new ToolStripSeparator());
-                Add(items,game.ScoutCaptionV2(p)+"…",x=>{
-                    if (ScoutPicker42!=null) ScoutPicker42(x);
-                    else { OpenScouts(pages,x); Activate(); }
-                });
-                Add(items,"Совет тренера",x=>MessageBox.Show(this,game.CoachOpinion(x),x.Name));
-                if (!p.InSystem && !p.JuniorRights)
+                if((available & PlayerOptions231.Scout)!=0)
                 {
-                    items.Add(new ToolStripSeparator());
-                    Add(items,"Запросить условия перехода",x=>{
-                        ApproachPlayer(x);
-                        Activate();
-                        reply.Text=game.AskingTerms(x,(int)years.Value,role.SelectedIndex);
-                        MessageBox.Show(this,reply.Text,x.Name+" · условия");
-                    });
+                    string caption=game.PendingV2(p)!=null?game.ScoutCaptionV2(p):
+                        game.Best(p)!=null?"Повторный анализ":"Назначить скаута";
+                    Add(items,caption+"…",x=>(ScoutPicker42??OpenScoutPickerV2)(x));
+                    if(game.Best(p)!=null)Add(items,"Отчёт скаута",OpenScoutReportV2);
                 }
+                if(main)Add(items,"Совет тренера",x=>MessageBox.Show(this,game.CoachOpinion(x),x.Name));
+                if(!Nhl82.Is(clubId) && p.WaiverUntil>day && game.Farm.Contains(p))
+                {
+                    bool claimed=p.Claims.Contains(clubId);
+                    Add(items,claimed?"Отозвать заявку с отказов…":"Забрать с отказов…",x=>Confirm231(x,
+                        claimed?"Отозвать заявку?":"Заявиться на действующий договор игрока?",
+                        NewOrder231("claim",x,confirm:!claimed)));
+                }
+                if(issue==null && (visible & PlayerOptions231.Offer)==0)
+                    Add(items,DealCaption36(p)+"…",OpenNegotiation36);
+                if(issue==null && main && game.Domestic82(clubId,p))
+                    Add(items,"Запросить условия перехода",QuotePlayer36);
+                if(issue!=null)Add(items,"Почему недоступны переговоры?",x=>MessageBox.Show(this,issue,x.Name));
             }
-            if (marketButton) Add(items,"Список отказов",x=>OpenFarm(2));
+            if (marketButton && !Nhl82.Is(clubId)) Add(items,"Список отказов",x=>OpenFarm(2));
             title.AutoSize=false;
-            title.Size=new Size(menu.GetPreferredSize(Size.Empty).Width-12,Math.Max(34,Font.Height+15));
+            title.Size=new Size(menu.GetPreferredSize(Size.Empty).Width-12,Math.Max(34,menu.Font.Height+15));
             menu.Show(source,at);
         }
 

@@ -28,16 +28,28 @@ namespace HockeyOffice
 
     internal static partial class Projection
     {
-        internal static ProfileNotes231 ProfileNotes(Career c,Player p)
+        static string RecentSeasons36(Player p)
+        {
+            var rows=Archive51.For(p.Id,p.Position=="Вратарь").ToArray();
+            if(rows.Length==0)return null;
+            int last=rows.Max(x=>x.Year);
+            return string.Join("\r\n",rows.Where(x=>x.Year==last)
+                .OrderBy(x=>x.League).ThenBy(x=>x.Stage=="Регулярка"?0:1).ThenBy(x=>x.Stint)
+                .Select(x=>Career.SeasonName(x.Year)+" · "+x.League+
+                    (string.IsNullOrEmpty(x.Team)?"":" · "+x.Team)+" · "+x.Stage+" · "+x.Games+" игр"+
+                    (p.Position=="Вратарь" ? (x.Percentage.HasValue?" · ОБ "+x.Percentage.Value.ToString("F2")+"%":"")
+                        : x.Goals.HasValue && x.Assists.HasValue?" · "+x.Goals+" Г + "+x.Assists+" П":"")+
+                    (x.Partial?" · неполные данные":"")));
+        }
+        internal static ProfileNotes231 ProfileNotes(Career c,Player p,CardInfo card=null)
         {
             bool ours=p.Team==c.Club;
             var notes=new ProfileNotes231 {
-                Seasons24=c.World73?string.Join("\r\n",c.Years5().SelectMany(y=>c.Stats5(y).Rows)
-                    .Where(x=>x.Id==p.Id && x.Games>0).Select(x=>Career.SeasonName(x.Year)+" · "+x.League+" · "+x.TeamName+
-                    " · "+x.StageName+" · "+x.Games+" игр · "+x.Result)):null,
+                // The complete breakdown is loaded by the seasons51 command only.
+                Seasons24=RecentSeasons36(p),
                 Advice=c.StyleAdvice(p),
-                Checking=p.Position=="Вратарь"?null:c.View31(p).Skills["stick_check"],
-                Sources=ours || !p.Id.StartsWith("free",StringComparison.Ordinal) ? PlayerModel.Report(p):null,
+                Checking=p.Position=="Вратарь"?null:(card??c.View31(p)).Skills["stick_check"],
+                Sources=ours ? PlayerModel.Report(p):null,
                 Review=SeasonReview.For(p.Id)?.Note(),
                 Styles=Hockey.Styles.Select((style,i)=>style+"   · "+Hockey.StyleKeys(p.Position,i)+
                     "   · совместимость "+c.VisibleFit(p,i)+"   · освоение "+c.FamiliarityText(p,i)+
@@ -47,10 +59,10 @@ namespace HockeyOffice
             {
                 notes.Body=p.BodyReport();
                 notes.Observation=c.ObservationSummary(p);
-                notes.Financial=c.MarketSummary(p);
+                notes.Financial=Nhl82.Is(p.Team)?c.DealText41(p):c.MarketSummary(p);
                 // Progress normally captures a missing opening snapshot. A profile read
                 // must never start a new observation period in the authoritative world.
-                if(!p.Retired && p.Opening?.Year==c.SeasonYear)notes.Season=c.Progress(p)?.Detail(c);
+                if(!Nhl82.Is(p.Team) && !p.Retired && p.Opening?.Year==c.SeasonYear)notes.Season=c.Progress(p)?.Detail(c);
             }
             else notes.Financial=c.ReportTerms(p);
             return notes;
@@ -65,9 +77,12 @@ namespace HockeyOffice
             bool window=c.RegistrationWindow42(c.Club,c.Date);
             if(p.Team!=c.Club)
             {
-                if(!main)return options;
+                // A public scouting target may play in a reserve or a youth team.
+                // Rights to negotiate a contract are evaluated independently.
+                if(c.ScoutTarget36(p.Id)!=p)return options;
                 options|=PlayerOptions231.Scout;
                 if(c.Watchlist.Contains(p.Id))options|=PlayerOptions231.Watch;
+                if(!main)return options;
                 if(p.Team<0)options|=PlayerOptions231.Free;
                 if(p.JuniorRights)return options;
                 if(p.Team>=0 && window && (c.Managed(p.Team) || c.Available42(p,p.Team)))
@@ -112,7 +127,8 @@ namespace HockeyOffice
             var result=c.View31(p);
             result.Forecast=c.Potential(p);
             result.Fit=c.VisibleFit(p);
-            if(p.Team!=c.Club && !c.Managed(p.Team))result.Request=c.AskingTerms(p,2,1);
+            if(p.Team!=c.Club && !c.Managed(p.Team) && !p.InSystem && !p.JuniorRights &&
+                c.Domestic82(c.Club,p))result.Request=c.AskingTerms(p,2,1);
             result.Contract=p.Team==c.Club ? c.DealText41(p)+"\r\n"+c.RoleCard42(p) : c.ContractText41(p);
             var holder=c.Draft84?.Find(p.Id);
             if(holder?.Held==true)
@@ -123,7 +139,7 @@ namespace HockeyOffice
             var report=c.Reports.LastOrDefault(r=>r.PlayerId==p.Id && (r.Scan31==null || r.Scan31.Club==c.Club));
             if(report!=null)result.Scout=report.FinalTerms??report.PreliminaryTerms??"Задание выполняется";
             FillSport23(c,p,result);
-            result.Notes231=ProfileNotes(c,p);
+            result.Notes231=ProfileNotes(c,p,result);
             return result;
         }
     }
@@ -132,8 +148,10 @@ namespace HockeyOffice
     internal static class SportPresentation231
     {
         internal static void Menu(PlayerOptions231 options,Action<string,Action> add,
-            Action<string,Action> growth,Action<string,Action> market,Action<string> open)
+            Action<string,Action> growth,Action<string,Action> market,Action<string> open,
+            Action<string,Action> conversations=null,bool allowRelease=true)
         {
+            conversations=conversations??add;
             bool Has(PlayerOptions231 flag)=>(options & flag)!=0;
             void Entry(PlayerOptions231 flag,string text,string key,Action<string,Action> section)
             {
@@ -144,9 +162,9 @@ namespace HockeyOffice
             Entry(PlayerOptions231.Main,"Изменить игровой номер","number",add);
             Entry(PlayerOptions231.Renew,"Продлить контракт…","renew",add);
             Entry(PlayerOptions231.Contract,"Обсудить роль по контракту…","role",add);
-            Entry(PlayerOptions231.Contract,"Похвалить за игровую форму…","praise",add);
-            Entry(PlayerOptions231.Contract,"Обсудить выступления…","feedback",add);
-            Entry(PlayerOptions231.Main,"Обсудить место в составе","discuss",add);
+            Entry(PlayerOptions231.Contract,"Похвалить за игровую форму…","praise",conversations);
+            Entry(PlayerOptions231.Contract,"Обсудить выступления…","feedback",conversations);
+            Entry(PlayerOptions231.Main,"Обсудить место в составе","discuss",conversations);
             Entry(PlayerOptions231.Goalie,"В старт на следующий матч","goalie",add);
             Entry(PlayerOptions231.Train,"Индивидуальная тренировка","focus",growth);
             Entry(PlayerOptions231.Main,"Встреча с психологом","psychology",growth);
@@ -156,7 +174,7 @@ namespace HockeyOffice
             Entry(PlayerOptions231.Sell,"Предложения клубов о покупке…","sell",market);
             Entry(PlayerOptions231.Graduate,"Перевести из МХЛ в резерв…","graduate",market);
             Entry(PlayerOptions231.Promote,"Вызвать в основу…","promote",market);
-            Entry(PlayerOptions231.Contract,"Расторгнуть договор…","release",market);
+            if(allowRelease)Entry(PlayerOptions231.Contract,"Расторгнуть договор…","release",market);
             Entry(PlayerOptions231.Scout,Has(PlayerOptions231.Watch)?"Убрать из списка наблюдения":"Добавить в список наблюдения","watch",add);
             Entry(PlayerOptions231.Swap,"Предложить обмен…","package",market);
             Entry(PlayerOptions231.Offer,Has(PlayerOptions231.Free)?"Предложить контракт…":"Переговоры о переходе…","offer",market);
@@ -180,7 +198,7 @@ namespace HockeyOffice
             var parts=new List<string> {card.Stats23,card.Form23,card.Relations23,card.Opinion23,card.Scout,card.Talk,card.Request};
             if(n!=null)
             {
-                if(!string.IsNullOrEmpty(n.Seasons24))parts.Add("\r\nПо клубам и лигам\r\n"+n.Seasons24);
+                if(!string.IsNullOrEmpty(n.Seasons24))parts.Add("\r\nПоследний сезон в архиве · подробнее в статистике по сезонам\r\n"+n.Seasons24);
                 parts.Add(n.Body);
                 if(n.Checking!=null)parts.Add("Отбор   "+n.Checking);
                 parts.Add(n.Advice);

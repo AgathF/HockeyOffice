@@ -23,7 +23,15 @@ namespace HockeyOffice
         readonly Button save,clear,table,compare;
         readonly PositionMap ice=new PositionMap { Dock=DockStyle.Fill };
         readonly ProfileSheetV2 metrics=new ProfileSheetV2(), jobs=new ProfileSheetV2();
-        readonly ComboBox pool=Choice(new[]{"Все клубы","Мой состав","Рынок","Свободные агенты"});
+        readonly ComboBox pool=Choice(new[]{"Все клубы","Мой состав","Рынок","Свободные агенты","В наблюдении"});
+        internal Func<IEnumerable<PlayerRow>> Candidates36;
+        internal Func<string,CardInfo> Preview36;
+        internal Action<string> Select36;
+        internal HashSet<string> Watched36;
+        internal string Opponent36=>opponent;
+        readonly Dictionary<string,CardInfo> previews36=new Dictionary<string,CardInfo>(StringComparer.Ordinal);
+        PlayerRow[] candidates36;
+        readonly Tactic42[] tasks36;
         internal readonly Button Scout;
         internal Action ScoutClick;
         internal Func<string,string> StateLine,Money,Stats,Contract,ClubName;
@@ -67,8 +75,8 @@ namespace HockeyOffice
             id=player.Id;
             goalie=player.Position=="Вратарь";
             roles=Skills31.Roles.Where(r=>r.Goalie==goalie).ToArray();
-            var tasks=Tactic42.For(player.Position);
-            grades=roles.Concat(tasks.Select(t=>t.Grade)).ToArray();
+            tasks36=Tactic42.For(player.Position);
+            grades=roles.Concat(tasks36.Select(t=>t.Grade)).ToArray();
             defs=Skills31.For(goalie);
             Style(this,"Характеристики  ·  "+player.Name,1100,820);
             AutoScaleMode=AutoScaleMode.None;
@@ -101,7 +109,7 @@ namespace HockeyOffice
             selection=ClubUi.Label("",9,true);
             selection.ForeColor=Blue; selection.Dock=DockStyle.Top;
             selection.Padding=new Padding(12,5,8,5);
-            Role=Choice(roles.Select(Title).Concat(tasks.Select(t=>t.Title)),Unit*12);
+            Role=Choice(roles.Select(Title).Concat(tasks36.Select(t=>t.Title)),Unit*12);
             Role.Name="Role342";
             Role.AccessibleName="Выбрать роль для подсветки и сравнения";
             Role.SelectedIndex=Array.FindIndex(roles,r=>r.Key==(goalie?"G":player.Position=="Защитник"?"D":"F"));
@@ -112,7 +120,8 @@ namespace HockeyOffice
             };
             filter.TextChanged+=(a,b)=>DrawRanking();
             pool.SelectedIndexChanged+=(a,b)=>DrawRanking();
-            filter.Width=10*Unit;pool.Width=Unit*10;
+            Role.DropDownWidth=Math.Max(Role.Width,17*Unit);
+            filter.Width=10*Unit;pool.Width=Unit*11;
             compare=ClubUi.Button("Сравнить",Choose,true);
             Ranking.DoubleClick+=(a,b)=>Choose();
             Ranking.KeyDown+=(a,b)=>{if(b.KeyCode==Keys.Enter)Choose();};
@@ -123,10 +132,10 @@ namespace HockeyOffice
                 if(!updating && FocusChoice.SelectedIndex>=0 && cards[id].Focus!=null) practice(FocusChoice.SelectedIndex-1);
             },true);
             var foot=Row(ClubUi.Label("Тренировки"),FocusChoice,save);
-            if(previous!=null)foot.Controls.Add(ClubUi.Button("Телосложение и прогноз",previous));
+            if(previous!=null)foot.Controls.Add(ClubUi.Button("Прогноз и телосложение",previous));
             foot.Dock=DockStyle.Bottom;
-            var choose=ClubUi.Button("Сравнить с игроком",Pick,true);choose.Name="CompareV2";
-            clear=ClubUi.Button("Убрать сравнение",()=>Compare(null));
+            var choose=ClubUi.Button("Сравнить",Pick,true);choose.Name="CompareV2";
+            clear=ClubUi.Button("Убрать второго",()=>Compare(null));
             table=ClubUi.Button("Таблица",()=>{
                 pages.SelectedIndex=0;
                 tabular=!tabular;Detail.Visible=tabular;metrics.Visible=!tabular;
@@ -147,10 +156,11 @@ namespace HockeyOffice
         {
             updating=true;
             people=rows.Where(x=>(x.Position=="Вратарь")==goalie).ToDictionary(x=>x.Id,StringComparer.Ordinal);
+            previews36.Clear();
             cards=views.Where(x=>people.ContainsKey(x.Id)).ToDictionary(x=>x.Id,StringComparer.Ordinal);
             if(!cards.ContainsKey(id)) { Close();return; }
             var card=cards[id];var p=people[id];
-            header.Text=p.Name+"    /    "+Club(p)+"    ·    "+AgeText(p.Age)+"    ·    "+"Общий рейтинг  "+p.Rating;
+            header.Text=p.Name+"    /    "+Club(p)+"    ·    "+AgeText(p.Age)+"    ·    "+"Рейтинг  "+RatingText36(p);
             ice.SetVisible(card,p.Position);
             note.Text=p.Position+"   ·   "+Positions(card)+"   ·   "+Visible31.Hand(card,goalie)+
                 "\r\n"+(StateLine?.Invoke(id)??"Состояние и форма не переданы")+
@@ -165,9 +175,15 @@ namespace HockeyOffice
             DrawDetail();if(Ranking.Parent!=null) DrawRanking();
             updating=false;
         }
-        string Club(PlayerRow p) {return ClubName?.Invoke(p.Id)??Team(p.Team);}
-        void Pick()
+        string Club(PlayerRow p) {return ClubName?.Invoke(p.Id)??p.Group36??Team(p.Team);}
+        string RatingText36(PlayerRow p)=>p.RatingText36??(p.Team==Home && Home>=0?p.Rating.ToString():"—");
+        internal void Pick()
         {
+            if(candidates36!=null || cards==null)return;
+            // Build a shortlist only on request, never while opening a profile or
+            // refreshing after a command. Detailed stats are fetched for the pair.
+            candidates36=(Candidates36?.Invoke()??people.Values).Where(x=>x.Id!=id &&
+                (x.Position=="Вратарь")==goalie).ToArray();
             using(var f=new Form())
             {
                 Style(f,"Выбор для сравнения",950,525);
@@ -185,16 +201,23 @@ namespace HockeyOffice
                 f.ShowDialog(this);
                 row.Controls.Remove(filter);row.Controls.Remove(pool);
                 row.Controls.Remove(compare);f.Controls.Remove(Ranking);
+                candidates36=null;previews36.Clear();Preview36=null;
             }
         }
         void Choose()
         {
             if(Ranking.SelectedItems.Count==0)return;
-            Compare((string)Ranking.SelectedItems[0].Tag);
+            string other=(string)Ranking.SelectedItems[0].Tag;
             Ranking.FindForm()?.Close();
+            if(Select36!=null)Select36(other);
+            else Compare(other);
         }
         internal void Compare(string other)
         {
+            if(other!=null && other!=id && !cards.ContainsKey(other) && Select36!=null)
+            {
+                Select36(other);return;
+            }
             opponent=other!=null && other!=id && cards.ContainsKey(other)?other:null;
             DrawDetail(true);
         }
@@ -202,9 +225,9 @@ namespace HockeyOffice
         {
             var p=people[key];var c=cards[key];
             string money=Money?.Invoke(key)??(p.Wage>0?p.Wage.ToString():"—");
-            return new Section(mark+"    "+p.Name+"   /   "+p.Rating+"   ·   "+AgeText(p.Age),
+            return new Section(mark+"    "+p.Name+"   /   "+RatingText36(p)+"   ·   "+AgeText(p.Age),
                 Club(p)+"  ·  "+p.Position+"  ·  "+Positions(c)+"\r\n"+
-                Visible31.Hand(c,goalie)+"  ·  Зарплата "+money+(money=="—"?"":" млн ₽ / год")+"\r\n"+
+                Visible31.Hand(c,goalie)+"  ·  Зарплата "+money+(money=="—"?"":money.StartsWith("$",StringComparison.Ordinal)?" млн USD / год":" млн ₽ / год")+"\r\n"+
                 (Stats?.Invoke(key)??"Нет статистики")+"\r\n"+c.Observed,mark=="А"?Blue:Mint);
         }
         void DrawDetail(bool reset=false)
@@ -212,13 +235,16 @@ namespace HockeyOffice
             var a=cards[id];
             var b=opponent==null?null:cards[opponent];
             var grade=grades[Role.SelectedIndex];
+            DrawWatch36(grade);
             var keySkills=grade.FactorsV2.Take(3).ToDictionary(x=>x.Key,x=>x.Value);
             string Score(CardInfo c)=>Visible31.Display(Visible31.RoleBand(c,grade));
             string Traits(CardInfo c)=>c.Traits342??(goalie?"Нет наблюдений о взаимодействии с защитой":"Нет наблюдений о стиле борьбы и инициативе");
             string traits=b==null?"Особенности   ·   "+Traits(a):
                 "Особенности А   ·   "+Traits(a)+"\r\nОсобенности Б   ·   "+Traits(b);
             clear.Visible=b!=null;
-            selection.Text=b==null?"Оценка по роли   "+Score(a)+"     ·     Синим подчёркнуты три ключевых навыка. Наведите курсор для пояснения.":
+            string roleUse=Role.SelectedIndex<roles.Length?Uses[grade.Key]:tasks36[Role.SelectedIndex-roles.Length].Task;
+            string weights36=string.Join("   ·   ",grade.FactorsV2.Take(3).Select(x=>defs[x.Key].Name+" "+x.Value+"%"));
+            selection.Text=b==null?"По роли   "+Score(a)+"    ·    "+roleUse+"\r\nСиним выделены    "+weights36+"    ·    Наведите курсор на навык":
                 "По роли    А   "+people[id].Name+"   "+Score(a)+"     /     Б   "+people[opponent].Name+"   "+Score(b)+"      ·      Δ минимальный перевес     ≈ диапазоны пересекаются";
             var body=new List<Section>();
             var special=new List<Section>();
@@ -278,11 +304,20 @@ namespace HockeyOffice
         {
             if(cards==null || Role.SelectedIndex<0) return;
             var role=grades[Role.SelectedIndex];
-            var shown=people.Values.Where(p=>p.Id!=id && cards.ContainsKey(p.Id) &&
-                (pool.SelectedIndex==0 || (pool.SelectedIndex==1?p.Team==Home:pool.SelectedIndex==2?p.Team!=Home:p.Team<0)) &&
-                (p.Name+" "+Club(p)).IndexOf(filter.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
-                .Select(p=>new{P=p,Band=Visible31.RoleBand(cards[p.Id],role)})
-                .OrderByDescending(x=>x.Band==null?-1:(x.Band[0]+50)/100).ThenBy(x=>x.P.Name);
+            if(candidates36==null)return;
+            CardInfo Preview(string key)
+            {
+                if(cards.TryGetValue(key,out var card) || previews36.TryGetValue(key,out card))return card;
+                return previews36[key]=Preview36?.Invoke(key);
+            }
+            bool Included(PlayerRow p)=>pool.SelectedIndex==0 || (pool.SelectedIndex==1?p.Team==Home:
+                pool.SelectedIndex==2?p.Team!=Home:pool.SelectedIndex==3?p.Team<0:Watched36?.Contains(p.Id)==true);
+            string query=filter.Text.Trim();
+            var shown=candidates36.Where(p=>Included(p) &&
+                (p.Name+" "+Club(p)).IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0)
+                .Select(p=>new{P=p,Card=Preview(p.Id)})
+                .Select(x=>new{x.P,x.Card,Band=x.Card==null?null:Visible31.RoleBand(x.Card,role)})
+                .OrderByDescending(x=>x.Band==null?x.P.Rating:(x.Band[0]+50)/100).ThenBy(x=>x.P.Name);
             Ranking.BeginUpdate();
             try
             {
@@ -291,12 +326,19 @@ namespace HockeyOffice
                 foreach(var item in shown)
                 {
                     var p=item.P;
-                    Ranking.Items.Add(new ListViewItem(new[]{p.Name,Club(p),p.Rating.ToString(),
-                        Visible31.Display(item.Band),cards[p.Id].Observed}) { Tag=p.Id,BackColor=p.Team==Home && Home>=0?Color.FromArgb(225,246,241):Color.White });
+                    string label=item.Card?.Observed??"По запросу";
+                    if(Watched36?.Contains(p.Id)==true)label="В наблюдении · "+label;
+                    Ranking.Items.Add(new ListViewItem(new[]{p.Name,Club(p),RatingText36(p),
+                        Visible31.Display(item.Band),label}) { Tag=p.Id,BackColor=p.Team==Home && Home>=0?Color.FromArgb(225,246,241):Color.White });
                 }
             }
             finally { Ranking.EndUpdate(); }
-            FitList(Ranking);
+            if(Ranking.Items.Count<=100)FitList(Ranking);
+            else
+            {
+                int[] widths={13,16,5,11,26};
+                for(int i=0;i<widths.Length;i++)Ranking.Columns[i].Width=Unit*widths[i];
+            }
         }
     }
 
@@ -312,14 +354,26 @@ namespace HockeyOffice
         }
         internal static PlayerRow Summary31(Player p)
         {
-            return new PlayerRow {Id=p.Id,Name=p.Name,Position=p.Position,Team=p.Team,Rating=p.Overall};
+            return new PlayerRow {Id=p.Id,Name=p.Name,Position=p.Position,Team=p.Team};
         }
         void OpenAttributes(Player p)
         {
             if(p==null) return;
+            var opened=Desks.OfType<SkillWindow31>().FirstOrDefault(w=>!w.IsDisposed && w.Tag as string==p.Id);
+            if(opened!=null)
+            {
+                if(opened.WindowState==FormWindowState.Minimized)opened.WindowState=FormWindowState.Normal;
+                opened.Activate();return;
+            }
             Action refresh;
             var f=DetailWindow342(p,out refresh);
             ShowDesk(f,refresh);
+        }
+        void OpenCompare36(Player p)
+        {
+            if(p==null)return;
+            OpenAttributes(p);
+            Desks.OfType<SkillWindow31>().FirstOrDefault(f=>!f.IsDisposed && f.Tag as string==p.Id)?.Pick();
         }
         SkillWindow31 DetailWindow342(Player p,out Action refresh)
         {
@@ -328,18 +382,44 @@ namespace HockeyOffice
             f.Tag=p.Id;
             f.InstallTactics42((phase,key)=>Training231(p,NewOrder231("tactic",p,phase,arg:key)));
             f.ApplyIntensity418=k=>Training231(p,NewOrder231("intensity",p,k));
-            refresh=()=>{
-                var group=game.Everyone31().Where(x=>x==p || (!x.Retired && (x.Position=="Вратарь")==(p.Position=="Вратарь") &&
-                    (x.Team==game.Club || game.Players.Contains(x) || game.Reports.Any(r=>r.PlayerId==x.Id)))).ToList();
-                if(!group.Contains(p))group.Add(p);
-                var roster=group.ToDictionary(x=>x.Id);
-                f.ClubName=key=>game.ClubNameV2(roster[key]);
-                SportPresentation231.Compare(f,game.Club,
-                    group.Select(x=>{var row=Summary31(x);row.Age=x.AgeIn(game.SeasonYear);return row;}),
-                    group.Select(x=>Projection.Compare23(game,x)),()=>PlayerScoutActionV2(p),
-                    p.Team!=game.Club && !p.Retired,game.ScoutCaptionV2(p));
-                if(!f.IsDisposed) { f.RefreshGrowth33(game,p); f.Tactical.Refresh42(game,p,game.View31(p)); }
+            PlayerRow Row36(Player person)
+            {
+                var row=Summary31(person);
+                row.Age=person.AgeIn(game.SeasonYear);
+                row.Group36=game.ClubNameV2(person);
+                game.RatingBand36(person,out int low,out int high);
+                row.RatingText36=low==high?low.ToString():low+"–"+high;
+                row.Rating=(low+high)/2;
+                return row;
+            }
+            f.Candidates36=()=>{
+                var roster=game.Everyone31().Concat(game.Reserve82).Where(x=>!x.Retired && !x.Relief &&
+                    (x.Position=="Вратарь")==(p.Position=="Вратарь")).ToDictionary(x=>x.Id);
+                f.Preview36=key=>game.View31(roster[key]);
+                return roster.Values.Select(Row36);
             };
+            var report=ClubUi.Button("Отчёт",()=>OpenScoutReportV2(p));
+            f.Scout.Parent.Controls.Add(report);
+            void ShowPair36(string other)
+            {
+                var second=Projection.Inspectable36(game,game.Club,other);
+                var group=second==null || second==p || (second.Position=="Вратарь")!=(p.Position=="Вратарь")
+                    ?new[]{p}:new[]{p,second};
+                var views=group.Select(x=>Projection.Compare23(game,x)).ToArray();
+                var existing=game.Best(p);
+                report.Visible=p.Team!=game.Club && existing!=null;
+                f.Shortlist36=Projection.WatchColumns36(game,p);
+                f.Watched36=new HashSet<string>(game.Watchlist,StringComparer.Ordinal);
+                SportPresentation231.Compare(f,game.Club,group.Select(Row36),
+                    views,()=>OpenScoutPickerV2(p),p.Team!=game.Club && !p.Retired && !p.Relief,
+                    game.PendingV2(p)!=null?game.ScoutCaptionV2(p):existing==null?"Назначить скаута":"Повторный анализ");
+                if(f.IsDisposed)return;
+                if(group.Length==2 && f.Opponent36!=second.Id)f.Compare(second.Id);
+                f.RefreshGrowth33(game,p);
+                f.Tactical.Refresh42(game,p,views[0]);
+            }
+            f.Select36=ShowPair36;
+            refresh=()=>ShowPair36(f.Opponent36);
             refresh();
             return f;
         }

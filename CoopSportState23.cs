@@ -61,12 +61,13 @@ namespace HockeyOffice
     }
     internal sealed partial class PlayerRow
     {
-        public bool Listed;
+        public bool Listed, Extra36, International36;
         public int Jersey;
     }
     internal sealed partial class CardInfo
     {
-        public string[] Plans, Reports23, Suggestions;
+        public string[] Reports23, Suggestions;
+        public GuestPlan36[] Options36;
         public int LastSalary, LastYears, LastFee, LastRole;
         public string Form23, Relations23, Health23, Stats23, Salary23, Promise23, Opinion23;
     }
@@ -81,12 +82,14 @@ namespace HockeyOffice
     {
         public string Player, Name, Author, Summary;
         public int Started, Due, Width;
+        public bool Deep;
     }
     internal sealed class SportView23
     {
         public string[] Watched, Forwards, Defenders, Keepers, Agreements, Destinations, Friendly;
         public int[] Farms,Buyers;
         public Reserve23[] Reserve;
+        public PlayerRow[] Additional36;
         public Observation23[] Reports;
         public string[] Units;
         public string Shapes,Pins;
@@ -136,7 +139,7 @@ namespace HockeyOffice
         {
             var card=c.View31(p);
             card.Health23=c.ConditionV2(p);
-            card.Stats23=PositionStats.Current(c,p);
+            card.Stats23=c.CurrentStats36(p);
             card.Salary23=c.VisibleWage41(p);
             card.Promise23=p.Team==c.Club ? p.Role??"не согласована" : p.Team<0?"без договора":"нет сведений";
             return card;
@@ -144,7 +147,7 @@ namespace HockeyOffice
         static void FillSport23(Career c,Player p,CardInfo card)
         {
             card.Health23=c.ConditionV2(p);
-            card.Stats23=PositionStats.Current(c,p);
+            card.Stats23=c.CurrentStats36(p);
             var report=c.LeadingV2(p,false);
             if(report!=null)
                 card.Reports23=c.ReportSectionsV2(p,report).SelectMany(s=>new[]{s.Title,s.Text}).ToArray();
@@ -157,11 +160,7 @@ namespace HockeyOffice
                     card.LastSalary=last.PreviousWage; card.LastYears=last.PreviousYears;
                     card.LastFee=last.PreviousFee; card.LastRole=last.PreviousRole;
                 }
-                card.Plans=ScoutProfile.Market.Select(s=>{
-                    var plan=c.PlanV2(p,s);
-                    return s.Name+" · "+ScoutPlanV2.Grade(s)+" · "+plan.League+" · матчей "+plan.Games+
-                        " · "+plan.Days+" дн. · интервал "+plan.Width+" · "+(c.AssignmentIssue(p,s)??"можно назначить");
-                }).ToArray();
+
             }
             else if(c.Players.Contains(p))
             {
@@ -202,7 +201,7 @@ namespace HockeyOffice
                 Farms=farms.Select(a=>a.Id).ToArray(),
                 Destinations=farms.Select(a=>a.Name+" · "+c.Farm.Count(x=>x.AffiliateId==a.Id && !x.JuniorRights)+"/"+a.Limit).ToArray(),
                 Reports=c.Reports.Where(r=>r.Scan31==null || r.Scan31.Club==c.Club).Select(r=>new Observation23 {
-                    Player=r.PlayerId,Name=c.FindPro(r.PlayerId)?.Name??r.PlayerId,Author=r.Author,Started=r.StartedDay,
+                    Player=r.PlayerId,Name=c.ScoutTarget36(r.PlayerId)?.Name??r.PlayerId,Author=r.Author,Started=r.StartedDay,Deep=r.Deep36,
                     Due=r.ReadyDay,Width=r.Span+c.AgePenaltyV2(r),
                     Summary=r.ReadyDay>c.Day ? r.PreliminaryTerms??"В работе" : r.FinalTerms??"Готов"
                 }).ToArray()
@@ -217,10 +216,9 @@ namespace HockeyOffice
                 };
             Reserve23 Row(Player p,string label,bool youth=false,bool prospect=false)
             {
-                return new Reserve23{ Group=label,Youth=youth,Prospect=prospect,Until=p.WaiverUntil,
-                    Claimed=p.Claims!=null && p.Claims.Contains(c.Club),Rights=p.JuniorRights,
-                    Person=new PlayerRow{Id=p.Id,Name=p.Name,Position=p.Position,Actions=Actions82(c,p),Age=p.AgeIn(c.SeasonYear),
-                        Team=p.Team,Rating=p.Overall,Back=p.ReturnDay,Wage=prospect || p.Team==c.Club?p.Wage:0} };
+                var person=ExtraRow36(c,p,prospect?label:c.ClubNameV2(p));
+                return new Reserve23{Group=label,Youth=youth,Prospect=prospect,Until=p.WaiverUntil,
+                    Claimed=p.Claims!=null && p.Claims.Contains(c.Club),Rights=p.JuniorRights,Person=person};
             }
             var reserves=c.Farm.Where(p=>!p.Retired && !Nhl82.Is(c.Club) && (p.Team==c.Club || p.WaiverUntil>c.Day))
                 .Select(p=>Row(p,p.WaiverUntil>c.Day?"Отказы · "+c.DateOf(p.WaiverUntil):Affiliate.NameOf(p.AffiliateId)))

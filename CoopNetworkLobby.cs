@@ -22,6 +22,11 @@ namespace HockeyOffice
 
         partial void NetworkTabs()
         {
+            if(!guestOnly)HostTab();
+            JoinTab();
+        }
+        void HostTab()
+        {
             picker=new LanPicker(routes,routes==LanRoutes.Windows?LanPreference.Last():null);
             var create=Page("Создать LAN");
             var start=Button("Открыть партию",()=>Guard(CreateHost),true);
@@ -38,6 +43,9 @@ namespace HockeyOffice
             create.Controls.Add(Row(Label("1   Настройте партию",12,true),Note("В число участников входит хост.")));
             hostName.Text="Хост";
 
+        }
+        void JoinTab()
+        {
             var join=Page("Войти в LAN");
             invite.Name="HO2";
             invite.TextChanged+=(a,b)=>{if(Tabs.Enabled)Preview();};

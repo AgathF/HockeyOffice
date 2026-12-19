@@ -59,7 +59,7 @@ namespace HockeyOffice
         readonly string[][] seed=LeagueData.ReadRows("VhlReserve.csv").ToArray();
         internal ChooseLeague73(int initial=0,bool dynamic=false)
         {
-            Text="HockeyOffice   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+            Text="HockeyOffice 0.42 RC4   /   PlayerSkills v5.1   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
             ClientSize=new Size(1040,686);MinimumSize=new Size(770,540);BackColor=Color.White;
             var panel=Look73.Layout(new[]{54,53,0,95,34,52});
             var title=Look73.Title("Выберите лигу и клуб     /     1 августа 2026",17,true);
@@ -76,10 +76,11 @@ namespace HockeyOffice
             note=Look73.Title("",9);
             panel.Controls.Add(title,0,0);panel.Controls.Add(leagues,0,1);panel.Controls.Add(table,0,2);
             panel.Controls.Add(detail,0,3);panel.Controls.Add(note,0,4);panel.Controls.Add(bottom,0,5);Controls.Add(panel);
-            dynamicLeague.Checked=dynamic;dynamicLeague.CheckedChanged+=(o,x)=>Describe();start.Click+=(o,x)=>{if(Team>=0)DialogResult=DialogResult.OK;};
+            dynamicLeague.Checked=dynamic;dynamicLeague.CheckedChanged+=(o,x)=>Describe();start.Click+=(o,x)=>{Describe();if(Team>=0)DialogResult=DialogResult.OK;};
             back.DialogResult=DialogResult.Cancel;AcceptButton=start;CancelButton=back;
             top.Click+=(o,x)=>Populate(0);lower.Click+=(o,x)=>Populate(Registry7.Slot(105));
-            table.SelectionChanged+=(o,x)=>Describe();
+            // SelectionChanged can fire while CurrentRow still points at the previous club.
+            table.CurrentCellChanged+=(o,x)=>Describe();
             table.CellDoubleClick+=(o,x)=>{if(x.RowIndex>=0)start.PerformClick();};
             Populate(initial);
         }
@@ -90,7 +91,7 @@ namespace HockeyOffice
         }
         void Describe()
         {
-            if(!(table.CurrentRow?.Tag is int t))return;
+            if(!(table.CurrentRow?.Tag is int t)){Team=-1;return;}
             Team=t;if(Nhl82.Is(t)){Describe82(t);return;}var a=Arena.All[t];var p=ClubProfile.All[t];
             detail.Text=Hockey.Clubs[t]+"    ·    "+a.Name+"    /    "+a.Seats.ToString("N0")+" мест    /    "+Link(t)+
                 "\r\nЦель правления — место не ниже "+p.Target+". "+(t>=Registry7.First && Link(t)!="без головного клуба"?

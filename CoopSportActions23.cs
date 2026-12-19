@@ -142,9 +142,17 @@ namespace HockeyOffice
 
         internal Answer Watch()
         {
-            if(p==null || o.Confirm && own || game.Watchlist.Contains(p.Id)==o.Confirm)return invalid;
-            game.ToggleInterest(p);
-            return Answer.Yes(p.Name+(o.Confirm?" · добавлен в список наблюдения":" · наблюдение снято"));
+            if(game.Watchlist.Contains(o.Target)==o.Confirm)return invalid;
+            // A manager may remove a stale entry after retirement or a transfer.
+            if(!o.Confirm)
+            {
+                game.Watchlist.RemoveAll(id=>id==o.Target);
+                return Answer.Yes("Наблюдение снято.");
+            }
+            var target=game.ScoutTarget36(o.Target);
+            if(target==null || target.Team==club || target.Retired || target.Relief)return invalid;
+            game.ToggleInterest(target);
+            return Answer.Yes(target.Name+" · добавлен в список наблюдения");
         }
 
         internal Answer List()
@@ -301,18 +309,30 @@ namespace HockeyOffice
 
         internal Answer Scout()
         {
-
             if (k<0 || k>=ScoutProfile.Market.Length) return Answer.No("Выберите скаута.");
             var scout=ScoutProfile.Market[k];
-            if (o.Kind=="hire")
+            // The caller supplies only the specialist and the player. Terms, cost,
+            // prior knowledge and queue position are recomputed under the world lock.
+            string issue;
+            switch(o.Kind)
             {
-                if (game.Cash[club]<scout.Price || game.EmployedThrough(scout)>game.Day)
-                    return Answer.No("Скаут уже нанят или не хватает денег.");
-                return Answer.Yes(game.Hire(scout));
+                case "hire":
+                    issue=game.HireIssue36(scout);
+                    return issue==null?Answer.Yes(game.Hire(scout)):Answer.No(issue);
+                case "scoutRenew":
+                    issue=game.RenewIssue36(scout);
+                    return issue==null?Answer.Yes(game.Renew36(scout)):Answer.No(issue);
+                case "scoutFire":
+                    issue=game.FireIssue36(scout);
+                    return issue==null?Answer.Yes(game.Fire36(scout)):Answer.No(issue);
+                case "scout":case "scoutDeep":
+                    var target=game.ScoutTarget36(o.Target);
+                    if(target==null || target.Team==club || target.Retired || target.Relief)return invalid;
+                    bool deep=o.Kind=="scoutDeep";
+                    issue=game.AssignmentIssue(target,scout,deep);
+                    return issue==null?Answer.Yes(game.Assign(target,scout,deep)):Answer.No(issue);
+                default:return invalid;
             }
-            if(p==null)return invalid;
-            string issue=game.AssignmentIssue(p,scout);
-            return issue==null ? Answer.Yes(game.Assign(p,scout)) : Answer.No(issue);
         }
 
         internal Answer ExpiredSwap()

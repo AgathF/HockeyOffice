@@ -179,8 +179,9 @@ namespace HockeyOffice
                 }
                 offer.Click+=(s,e)=>Send("offer");yes.Click+=(s,e)=>Send("accept");no.Click+=(s,e)=>Send("reject");cancel.Click+=(s,e)=>Send("withdraw");
                 Redraw();
-                var target=view.Choices.FirstOrDefault(x=>x.Id==focus && x.Team!=view.Team);
-                if(target!=null){club.SelectedIndex=Array.IndexOf(teams,target.Team);other.SelectedItem=target;}
+                var target=view.Choices.FirstOrDefault(x=>x.Id==focus);
+                if(target!=null && target.Team==view.Team)mine.SelectedItem=target;
+                else if(target!=null){club.SelectedIndex=Array.IndexOf(teams,target.Team);other.SelectedItem=target;}
                 f.ShowDialog(owner);
             }
         }

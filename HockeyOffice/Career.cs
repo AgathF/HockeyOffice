@@ -4225,7 +4225,7 @@ namespace HockeyOffice
 
 		public void ToggleInterest(Player player)
 		{
-			if (player != null && Players.Contains(player) && !Watchlist.Remove(player.Id))
+			if (player != null && !Watchlist.Remove(player.Id) && player.Team != Club && ScoutTarget36(player.Id) == player)
 			{
 				Watchlist.Add(player.Id);
 			}
@@ -4482,6 +4482,8 @@ namespace HockeyOffice
 			Commission7();
 			ReportRecoveries();
 			ExpireStaff();
+            ForManagers(ScoutMorning36);
+            ScoutAiDay36();
 			ForManagers(TrackOffice);
 			if (!beforeFixtures || (!(HasNhl82 && NhlToday82().Any(f=>f.Home==Club||f.Away==Club)) && !(World73 && Lower7(Club) && (Fixtures7(Club,SeasonYear).Any(f=>f.Day==Day)|| NextCup73(Club)?.Day==Day)) && !Schedule(SeasonYear).Any((Fixture f) => f.Day == Day) && !Series.Any((CupSeries s) => s.Champion() < 0 && s.NextDay() == Day)))
 			{
@@ -4507,32 +4509,8 @@ namespace HockeyOffice
             if(HasNhl82){ResolveInternational85();InternationalAi85();}
 			MarketDay62();
 			CheckFinanceDay41();
-            ForManagers(ManagerMorning);
+            ForManagers(CoachMail62);
         }
-
-        private void ManagerMorning()
-        {
-			foreach (Report item in Reports.Where((Report r) => r.StartedDay >= 0 && r.ReadyDay > Day && r.PreliminaryTerms == null && Day >= r.StartedDay + (r.ReadyDay - r.StartedDay + 1) / 2))
-			{
-				Player player = FindPro(item.PlayerId);
-				if (player != null)
-				{
-					item.PreliminaryTerms = FinancialEstimate(player, item.Span * 2);
-					Receive(item.Author, "Предварительные условия", player.Name + " · " + DateOf(Day) + "\r\n" + item.PreliminaryTerms, Day);
-				}
-			}
-			foreach (Report item2 in Reports.Where((Report r) => r.ReadyDay == Day))
-			{
-				Player player2 = FindPro(item2.PlayerId);
-				if (player2 != null)
-				{
-					Observe31(player2, item2);
-					item2.FinalTerms = FinancialEstimate(player2, item2.Span);
-					NotifyScoutV2(player2,item2);
-				}
-			}
-			CoachMail62();
-		}
 
 		internal Report Best(Player p)
 		{
@@ -4554,87 +4532,14 @@ namespace HockeyOffice
 			return -1;
 		}
 
-		public Report Working(ScoutProfile s)
-		{
-			return Reports.FirstOrDefault((Report r) => r.Author == s.Name && r.ReadyDay > Day);
-		}
+		public Report Working(ScoutProfile s) =>
+			Reports.Where(r=>r.Author==s.Name && r.ReadyDay>Day).OrderBy(r=>r.ReadyDay).FirstOrDefault();
 
-		public string Hire(ScoutProfile s)
-		{
-			if (!ScoutProfile.Market.Contains(s))
-			{
-				return "Выберите специалиста.";
-			}
-			if (EmployedThrough(s) > Day)
-			{
-				return "Договор уже оплачен.";
-			}
-			if (Cash[Club] < s.Price)
-			{
-				return "Недостаточно средств в бюджете клуба.";
-			}
-			ScoutContract scoutContract = Scouts.Find((ScoutContract x) => x.Name == s.Name);
-			if (scoutContract == null)
-			{
-				ScoutContract scoutContract2 = new ScoutContract();
-				scoutContract2.Name = s.Name;
-				scoutContract = scoutContract2;
-				Scouts.Add(scoutContract);
-			}
-			scoutContract.ThroughDay = Day + 30;
-			Cash[Club] -= s.Price;
-			return "Договор оплачен до " + DateOf(scoutContract.ThroughDay) + ". Списано " + s.Price + " млн ₽.";
-		}
+		public string Hire(ScoutProfile s) => ContractScout36(s,false);
 
-		public string AssignmentIssue(Player p, ScoutProfile s)
-		{
-			if (p == null || p.Retired || !Players.Contains(p))
-			{
-				return "Выберите действующего хоккеиста основного рынка.";
-			}
-			if (!ScoutProfile.Market.Contains(s))
-			{
-				return "Выберите скаута.";
-			}
-			if (EmployedThrough(s) <= Day)
-			{
-				return "Сначала наймите скаута.";
-			}
-			Report report = Working(s);
-			if (report != null)
-			{
-				return "Скаут занят до " + DateOf(report.ReadyDay) + ".";
-			}
-			if (Reports.Any((Report r) => r.PlayerId == p.Id && r.ReadyDay > Day))
-			{
-				return "По этому игроку уже готовится отчёт.";
-			}
-			var plan = PlanV2(p,s);
-			if (EmployedThrough(s) < Day + plan.Days)
-			{
-				return "Оставшегося срока договора недостаточно для этого задания.";
-			}
-			return RepeatIssueV2(p,s,plan);
-		}
+		public string AssignmentIssue(Player p,ScoutProfile s) => AssignmentIssue(p,s,false);
 
-		public string Assign(Player p, ScoutProfile s)
-		{
-			string text = AssignmentIssue(p, s);
-			if (text != null)
-			{
-				return text;
-			}
-			var plan = PlanV2(p,s);
-			Reports.Add(new Report
-			{
-				PlayerId = p.Id,
-				Author = s.Name,
-				StartedDay = Day,
-				ReadyDay = Day + plan.Days,
-				Span = plan.Width
-			});
-			return s.Name + " изучает игрока " + p.Name + ". Отчёт к " + DateOf(Day + plan.Days) + ".";
-		}
+		public string Assign(Player p,ScoutProfile s) => Assign(p,s,false);
 
 		private static int Low(int value, int span)
 		{
@@ -4710,35 +4615,24 @@ namespace HockeyOffice
 			return 2;
 		}
 
-		private int StaffPotentialSpan(Player p)
-		{
-			int num = ObservationPoints(p);
-			if (num < 42)
-			{
-				if (num < 14)
-				{
-					return 8;
-				}
-				return 4;
-			}
-			return 2;
-		}
-
 		public string ObservationSummary(Player p)
 		{
 			return "Наблюдения штаба · дней под наблюдением: " + Math.Max(0, Day - p.ClubEntryDay) + " · выходов на лёд за клуб в карьере: " + p.AppearanceDays.Count + "\r\n" + HockeyHistory.PreviousClub(p) + (p.Signed ? "" : " · знаком штабу к началу сборов");
 		}
 
-		private int SkillSpan(Player p)
+		internal int SkillSpan(Player p)
 		{
-			Report report = Best(p);
-			int num = Math.Min(p.Known ? 8 : 16, (report == null) ? 16 : report.Span + AgePenaltyV2(report));
-			if (p.Team != Club)
-			{
-				return num;
-			}
-			return Math.Min(num, StaffSkillSpan(p));
+			if (Club>=0 && p.Team==Club) return 1;
+			var report=Best(p);
+			if (report==null) return PublicSpan36(p);
+			int width=report.Span+AgePenaltyV2(report);
+			return Math.Min(PublicSpan36(p),width<=2?2:width<=4?4:width<=8?8:16);
 		}
+
+		// 97..99 is one terminal bucket even in the most detailed report.
+		static int SkillLow36(int v,int width) => ScoutSlice31.Bottom36(v,width);
+		static int SkillHigh36(int v,int width) => width==1?v:
+			ScoutSlice31.Top36(SkillLow36(v,width),width);
 
 		private static string Range(int low, int high)
 		{
@@ -4753,7 +4647,7 @@ namespace HockeyOffice
 		{
 			if (Club >= 0 && p.Team == Club) return value.ToString();
 			int span = SkillSpan(p);
-			return Range(Low(value, span), High(value, span));
+			return Range(SkillLow36(value, span), SkillHigh36(value, span));
 		}
 
 		public string Skill(Player p, int i)
@@ -4769,7 +4663,7 @@ namespace HockeyOffice
 		public string VisibleFit(Player p, int style)
 		{
 			int span = Club >= 0 && p.Team == Club ? 1 : SkillSpan(p);
-			return Range(Hockey.Fit(p, style, (int v) => Low(v, span)), Hockey.Fit(p, style, (int v) => High(v, span)));
+			return Range(Hockey.Fit(p, style, v => SkillLow36(v, span)), Hockey.Fit(p, style, v => SkillHigh36(v, span)));
 		}
 
 		private int RequestedWage(Player p, int years, int role)
@@ -4791,6 +4685,12 @@ namespace HockeyOffice
 
 		private string FinancialEstimate(Player p, int span)
 		{
+			if (p.JuniorRights || Youth41.Contains(p))
+				return "Молодёжные права. Условия перехода уточняются отдельно от оценки навыков.";
+			if (!Domestic82(Club,p))
+				return "Другой рынок или ограничения прав. Проверьте доступность переговоров в карточке.";
+			if (p.InSystem || Independent41.Contains(p) || Reserve82.Contains(p))
+				return "Игрок системы клуба. Условия зависят от прав и доступности перевода.";
 			return ScoutMoney41(p,span);
 		}
 
@@ -4798,7 +4698,7 @@ namespace HockeyOffice
 		{
 			Report report = (from r in Reports
 				where r.PlayerId == p.Id && (r.Scan31==null || r.Scan31.Club==Club) && (r.FinalTerms != null || r.PreliminaryTerms != null)
-				orderby (r.FinalTerms == null) ? (r.Span * 2) : r.Span, r.ReadyDay descending
+				orderby (r.FinalTerms == null) ? (r.Span * 2) : r.Span+AgePenaltyV2(r), r.ReadyDay descending
 				select r).FirstOrDefault();
 			if (report == null)
 			{
@@ -5463,8 +5363,8 @@ namespace HockeyOffice
 			{
 				return new int[2]
 				{
-					(int)Math.Round(Takeaway(Low(p.Attributes[4], span), Low(p.Attributes[5], span))),
-					(int)Math.Round(Takeaway(High(p.Attributes[4], span), High(p.Attributes[5], span)))
+					(int)Math.Round(Takeaway(SkillLow36(p.Attributes[4], span), SkillLow36(p.Attributes[5], span))),
+					(int)Math.Round(Takeaway(SkillHigh36(p.Attributes[4], span), SkillHigh36(p.Attributes[5], span)))
 				};
 			}
 			int num = Array.IndexOf(flag ? Hockey.GoalieSkills : Hockey.Skills, skill);
@@ -5472,8 +5372,8 @@ namespace HockeyOffice
 			{
 				return new int[2]
 				{
-					Low(p.Attributes[num], span),
-					High(p.Attributes[num], span)
+					SkillLow36(p.Attributes[num], span),
+					SkillHigh36(p.Attributes[num], span)
 				};
 			}
 			return null;
@@ -5482,7 +5382,7 @@ namespace HockeyOffice
 		internal bool MeetsStyle(Player p, int system, int minimum)
 		{
 			int span = SkillSpan(p);
-			return Hockey.Fit(p, system, (int v) => Low(v, span)) >= minimum;
+			return Hockey.Fit(p, system, v => SkillLow36(v, span)) >= minimum;
 		}
 
 		internal int RivalPremium(Player p, int buyer)
@@ -6609,38 +6509,30 @@ namespace HockeyOffice
 
 		internal int ScoutSkill(int team, string position)
 		{
-			if (team != Club)
+			var staff = team == Club ? Scouts : AiDeskFor36(team)?.Scouts;
+			if (staff == null)
+				return RecruitmentStaff.Rating(team, position == "Вратарь" ? 3 : position == "Защитник" ? 2 : 1);
+			int best = 55, active = 0;
+			foreach (var contract in staff)
 			{
-				return RecruitmentStaff.Rating(team, (position == "Вратарь") ? 3 : ((!(position == "Защитник")) ? 1 : 2));
+				if (contract.ThroughDay <= Day || !ScoutDirectory36.TryGetValue(contract.Name, out var s)) continue;
+				active++;
+				best = Math.Max(best, s.Accuracy + (s.Position == position ? 4 : 0));
 			}
-			ScoutProfile[] array = ScoutProfile.Market.Where((ScoutProfile s) => EmployedThrough(s) > Day).ToArray();
-			if (array.Length == 0)
-			{
-				return 55;
-			}
-			return Math.Min(97, array.Max((ScoutProfile s) => 100 - 4 * s.Span) + 2 * (array.Length - 1));
+			return Math.Min(97, best + Math.Max(0, active - 1));
 		}
 
 		internal int ScoutConfidence(int buyer, Player p)
 		{
-			if (p.Team == buyer)
-			{
-				return 100;
-			}
-			int num = ScoutSkill(buyer, p.Position);
-			if (buyer == Club)
-			{
-				Report report = Best(p);
-				if (report != null)
-				{
-					num = Math.Max(num, 100 - 2 * report.Span);
-				}
-			}
-			if (!p.Known)
-			{
-				return num;
-			}
-			return Math.Max(88, num);
+			if (p.Team == buyer) return 100;
+			// A skilled office can narrow a first impression, but cannot
+			// substitute for a fresh observation of this particular player.
+			int confidence = Math.Min(88, ScoutSkill(buyer, p.Position));
+			if (p.Known) confidence = Math.Max(88, confidence);
+			Report report = buyer == Club ? Best(p) : AiReport36(buyer, p);
+			if (report != null)
+				confidence = Math.Max(confidence, 100 - 2 * (report.Span + AgePenaltyV2(report)));
+			return confidence;
 		}
 
 		internal double ScoutDeviation(Player p, int buyer)

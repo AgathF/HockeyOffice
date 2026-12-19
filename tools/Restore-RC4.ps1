@@ -1,0 +1,53 @@
+﻿#requires -Version 7.2
+# Restore into an authorized source checkout from the owner's unpacked Windows RC4.
+# Inspect managed resources as bytes only. Do not execute or load the game.
+param([Parameter(Mandatory=$true)][string]$WindowsDirectory)
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot
+$game=(Get-Item -LiteralPath $WindowsDirectory).FullName
+if((Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim() -ne '0.42.0-rc4-pretest') {throw 'Expected the complete Windows RC4 directory'}
+$hashes=[ordered]@{
+    'PublicPositions32.csv'='27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA'
+    'OpeningSides32.dat'='D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443'
+    'Skills343.gz'='EDCC8732B36BFC4DAACC865F0C4C4472EEB225E562BCBD4B30BAB264718475B5'
+    'History51.gz'='32D4EDCF96FA59EE5733E84C5D0405E0DDC36AB1450A373D4F04714E05247B1F'
+    'Nhl82.dat'='5A07B43B7C1647BFC2130AF990E7E7A87D9B536A414B86AFB345CF465008CFDB'
+    'Draft84.dat'='3B2DEDAA055907D1E7C41974A98DD307DA0DA7B74A9FE371C6EFC93D118B65C9'
+}
+$bytes=@{}
+foreach($name in 'Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat'){
+    $bytes[$name]=[IO.File]::ReadAllBytes((Join-Path $game $name))
+}
+$stream=[IO.File]::OpenRead((Join-Path $game 'HockeyOffice.exe'))
+try {
+    $pe=[System.Reflection.PortableExecutable.PEReader]::new($stream)
+    try {
+        $meta=[System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+        $area=$pe.GetSectionData($pe.PEHeaders.CorHeader.ResourcesDirectory.RelativeVirtualAddress)
+        foreach($handle in $meta.ManifestResources) {
+            $r=$meta.GetManifestResource($handle)
+            $name=$meta.GetString($r.Name)
+            if($name -notin 'PublicPositions32.csv','OpeningSides32.dat'){continue}
+            $offset=[int]$r.Offset
+            $len=[BitConverter]::ToInt32([byte[]]$area.GetContent($offset,4),0)
+            $bytes[$name]=[byte[]]$area.GetContent(($offset+4),$len)
+        }
+    } finally { $pe.Dispose() }
+} finally { $stream.Dispose() }
+$plan=@{}
+foreach($name in $hashes.Keys){
+    if(!$bytes.ContainsKey($name) -or [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes[$name])) -ne $hashes[$name]) {
+        throw "Unexpected or absent RC4 input $name"
+    }
+    $dest=if($name -eq 'PublicPositions32.csv'){Join-Path $root $name}else{Join-Path $root "artifacts/$name"}
+    if(Test-Path -LiteralPath $dest) {
+        if((Get-FileHash -LiteralPath $dest).Hash -ne $hashes[$name]){throw "Existing input differs. Use a clean source directory. $name"}
+    } else { $plan[$name]=$dest }
+}
+[void][IO.Directory]::CreateDirectory((Join-Path $root 'artifacts'))
+foreach($name in $plan.Keys){
+    $out=[IO.File]::Open($plan[$name],[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
+    try { $out.Write($bytes[$name],0,$bytes[$name].Length) } finally { $out.Dispose() }
+    if((Get-FileHash -LiteralPath $plan[$name]).Hash -ne $hashes[$name]){throw "Write failed $name"}
+}
+Write-Output "PASS six RC4 inputs match. Restored $($plan.Count) missing files."

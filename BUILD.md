@@ -1,4 +1,15 @@
-# HockeyOffice 0.42 RC3 · сборка кандидата G3.4.2
+# HockeyOffice 0.42 RC4 · 0.42.0-rc4-pretest
+
+В корне распакованного Source выполните в PowerShell 7.2+ на Windows с Roslyn и .NET Framework 4.8 две команды. Укажите свою папку полного комплекта RC4.
+
+```powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC4'
+.\build.ps1 -Package
+```
+
+[Входные файлы, ручное восстановление и адресные проверки](docs/RC4-Pretest.md). Не включайте закрытые входы в Git. Комплект Guest не содержит необходимых игровых баз. Старые инструкции ниже относятся к предыдущим версиям.
+
+## HockeyOffice 0.42 RC3 · сборка кандидата G3.4.2
 
 В закрытом комплекте исходников достаточно выполнить `.\build.ps1 -Package` в PowerShell 7 на Windows с .NET Framework 4.8 и Roslyn. Windows ZIP нужен хозяину игры, Guest ZIP — подключающимся участникам. Старые команды запуска с другими именами профилей использовать для этого кандидата не следует.
 

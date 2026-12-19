@@ -115,7 +115,7 @@ namespace HockeyOffice
         {
             if(Nhl82.Is(partner) || Nhl82.Is(State.Club))
             {
-                if(Nhl82.Is(partner) && Nhl82.Is(State.Club))OpenNhl82(true);
+                if(Nhl82.Is(partner) && Nhl82.Is(State.Club))OpenNhl82(true,wanted);
                 else OpenInternational85(wanted);
                 return;
             }
@@ -130,7 +130,7 @@ namespace HockeyOffice
                 list.CheckBoxes=true;
                 foreach(var p in State.League.Players.Where(x=>x.Team==team).OrderByDescending(x=>x.Rating))
                 {
-                    var item=Item(p,p.Name,p.Position,p.Rating,p.Wage>0?p.Wage.ToString():"н/д");
+                    var item=Item(p,p.Name,p.Position,Rating82(p),p.Wage>0?p.Wage.ToString():"н/д");
                     list.Items.Add(item);
                     item.Checked=selected.Contains(p.Id);
                 }
