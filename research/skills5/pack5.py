@@ -48,6 +48,7 @@ def make(profiles,suffix,sealed):
         before=int(r[13])-int(r[11])*10;room=int(rr[13])-value*10
         assert 0<=room and original>=value*10 and int(rr[13])<=99000
         assert all(r[k]==rr[k] for k in (*range(10),17,18,19,20,22,23,24))
+        if suffix!='50':rr.append(str(age(j) or 0))
         lines.append('|'.join(rr))
         result.append(dict(**x,**{k:v for k,v in f.items() if k!='rating_id'},old_adjusted=int(r[13])/1000,
                  old_room=before/1000,old_hidden=before<0 and (int(r[13])+500)//1000==(int(r[11])+50)//100,
