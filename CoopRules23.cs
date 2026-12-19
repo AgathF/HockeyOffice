@@ -108,6 +108,7 @@ namespace HockeyOffice
                 route:"quote",preview:(d,r)=>d.LeagueTrade(r));
             Register24();
             RegisterNhl82();
+            RegisterDraft84();
             RegisterClub23();
         }
 

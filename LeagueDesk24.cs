@@ -86,6 +86,7 @@ namespace HockeyOffice
                 page.Text="НХЛ";
                 var options=Row(Button("Заявка и ведомость",()=>OpenNhl82(false),true),
                     Button("Обмены НХЛ",()=>OpenNhl82(true)),Button("Обзор лиг",ShowSeason));
+                if(v.Draft84!=null)options.Controls.Add(Button("Драфт и права НХЛ",OpenDraft84));
                 if(host)options.Controls.Add(Button(b.Dynamic?"Отключить динамику КХЛ / ВХЛ":"Включить динамику КХЛ / ВХЛ",
                     ()=>Send(Order.Make(v,"dynamic24").With(b.Dynamic?0:1,true),"Изменить пересмотр состава российских лиг для всей партии?")));
                 page.Controls.Add(options);

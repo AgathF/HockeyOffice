@@ -195,7 +195,7 @@ namespace HockeyOffice
             long amount=100000L*(offer>0?offer:year<p.ContractEnd41?p.Wage:year<p.ContractEnd41+p.NextTerm41?p.NextWage41:0);
             bool two=p.TwoWay && offer<=0;
             return new NhlPay82 {Id=p.Id,Name=p.Name,Team=p.Team,Year=year,End=p.ContractEnd41+p.NextTerm41,
-                Aav=amount,Cap=amount,Cash=amount,Base=amount,Minor=two?90000:0,TwoWay=two,
+                Aav=amount,Cap=amount,Cash=amount,Base=amount,Minor=two?Minor84(p):0,TwoWay=two,
                 SummerLow=two?0:amount,SummerHigh=amount};
         }
 

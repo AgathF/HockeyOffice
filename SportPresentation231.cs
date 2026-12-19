@@ -114,6 +114,11 @@ namespace HockeyOffice
             result.Fit=c.VisibleFit(p);
             if(p.Team!=c.Club && !c.Managed(p.Team))result.Request=c.AskingTerms(p,2,1);
             result.Contract=p.Team==c.Club ? c.DealText41(p)+"\r\n"+c.RoleCard42(p) : c.ContractText41(p);
+            var holder=c.Draft84?.Find(p.Id);
+            if(holder?.Held==true)
+                result.Contract+="\r\nПрава НХЛ · "+Hockey.Clubs[holder.Owner]+" до 01.06."+holder.End+
+                    (holder.Review?" (оценка клуба и срока)":holder.Basis=="qualifying_offer"?" (RFA, срок оценочный)":"")+
+                    ". Действующий договор сохраняется.";
             result.Talk=c.Talks.LastOrDefault(t=>t.PlayerId==p.Id && t.Seller==p.Team)?.LastReply;
             var report=c.Reports.LastOrDefault(r=>r.PlayerId==p.Id && (r.Scan31==null || r.Scan31.Club==c.Club));
             if(report!=null)result.Scout=report.FinalTerms??report.PreliminaryTerms??"Задание выполняется";

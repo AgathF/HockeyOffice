@@ -40,9 +40,9 @@ namespace HockeyOffice
             var log=p.Progress33;
             if (log==null) return .85;
             int n=log.Appearances+log.Misses;
-            double equivalent=(log.SecondsK+log.SecondsV+log.SecondsM)/60.0 / Development33.NormalMinutes(p.Position);
+            double equivalent=(log.SecondsK+log.SecondsN84+log.SecondsV+log.SecondsM)/60.0 / Development33.NormalMinutes(p.Position);
             double shrink=p.Position=="Вратарь" ? 24 : 12;
-            double usage=(equivalent+.70*shrink)/(n+shrink);
+            double usage=(equivalent+.70*shrink)/(n+shrink+.15*log.ReservePractices84);
             return .40+.65*Math.Min(1,usage);
         }
     }

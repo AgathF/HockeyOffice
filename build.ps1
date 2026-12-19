@@ -66,6 +66,7 @@ function Invoke-HockeyBuild {
     if (Test-Path -LiteralPath $history) {
         Copy-Item -LiteralPath $history -Destination $dir -Force
     }
+    if (Test-Path 'artifacts/Draft84.dat') { Copy-Item 'artifacts/Draft84.dat' -Destination $dir -Force }
     if (Test-Path 'artifacts/Nhl82.dat') { Copy-Item 'artifacts/Nhl82.dat' -Destination $dir -Force }
     $product = (Get-Item -LiteralPath (Join-Path $dir $target)).VersionInfo
     if ($product.FileVersion -ne $fileVersion) { throw 'VERSION must match Build41.cs' }
@@ -92,7 +93,7 @@ function New-HockeyPackage {
     [void]$reader.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills343.gz")))
     $exe = @('HockeyOffice.exe')
     if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
-    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills343.gz','History51.gz','Nhl82.dat') + $gameFiles)
+    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + $gameFiles)
     Write-HockeyArchive $dir 'Guest' ($exe + @('Start-G84-Coop.cmd','VERSION','THIRD_PARTY_NOTICES.md'))
 }
 
@@ -124,6 +125,7 @@ try {
     if ($Package -and (!(Test-Path 'artifacts/History51.gz') -or (Get-FileHash 'artifacts/History51.gz').Hash -ne '32D4EDCF96FA59EE5733E84C5D0405E0DDC36AB1450A373D4F04714E05247B1F')) { throw 'Missing or unexpected host history. See docs/G51.md.' }
     if ($Package -and (Get-FileHash 'artifacts/Skills343.gz').Hash -ne 'EDCC8732B36BFC4DAACC865F0C4C4472EEB225E562BCBD4B30BAB264718475B5') { throw 'Expected Skills343 v5.1' }
     if ($Package -and (Get-FileHash 'artifacts/Nhl82.dat').Hash -ne '5A07B43B7C1647BFC2130AF990E7E7A87D9B536A414B86AFB345CF465008CFDB') { throw 'Expected NHL-Opening-v3' }
+    if ($Package -and (Get-FileHash 'artifacts/Draft84.dat').Hash -ne '3B2DEDAA055907D1E7C41974A98DD307DA0DA7B74A9FE371C6EFC93D118B65C9') { throw 'Expected Draft84 snapshot' }
     $sides = 'artifacts/OpeningSides32.dat'
     if ($Package -and !(Test-Path -LiteralPath $sides)) { throw 'Opening v2 requires locally prepared grants (see docs/OpeningV2/README.md)' }
     if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }

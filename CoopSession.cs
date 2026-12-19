@@ -307,6 +307,7 @@ namespace HockeyOffice
                 return Answer.No("Для первого дня заполните все места.");
             if(o.Kind=="ready" || o.Kind=="skip")
             {
+                if(game.PauseDraft84() is string pause)return Answer.No(pause);
                 string block=RegistrationBlock82(m,o.Kind=="skip" || Data.Members.All(x=>x==m || x.Ready));
                 if(block!=null)return Answer.No(block);
             }
@@ -329,7 +330,7 @@ namespace HockeyOffice
                             ". Без готовности — "+waiting+".");
                     Advance(o.Option);
                     result=Answer.Yes("Пропущено дней — "+(game.Day-o.Day)+"."+
-                        (game.Day-o.Day<o.Option?" Проверьте регистрацию НХЛ.":"")); break;
+                        (game.Day-o.Day<o.Option?" "+(game.PauseDraft84()??"Проверьте регистрацию НХЛ."):"")); break;
                 default:
                     long before=Data.Version;
                     int moved=Data.Transfers.Count;
@@ -351,6 +352,7 @@ namespace HockeyOffice
             foreach(var m in Data.Members) m.Ready=false;
             for(int i=0;i<count;i++)
             {
+                if(game.PauseDraft84() is string pause){Publish(pause);break;}
                 if(i>0 && RegistrationBlock82(Data.Members[0],true)!=null)
                 {
                     Publish("Пропуск остановлен. Нужна проверка заявки НХЛ.");

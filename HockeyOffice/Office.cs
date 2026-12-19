@@ -3009,7 +3009,7 @@ namespace HockeyOffice
 
 		private void OpenDraft()
 		{
-            if(Nhl82.Is(game.Club)){OpenCap82();return;}
+            if(Nhl82.Is(game.Club)){OpenDraft84();return;}
 			if (FocusDesk("Выпускники школы · права клуба"))
 			{
 				return;
@@ -5427,7 +5427,8 @@ namespace HockeyOffice
 		{
 			if (busyDesk == null)
 			{
-				if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue){MessageBox.Show(owner,issue,"Заявка НХЛ");OpenCap82();return;}
+				if(game.PauseDraft84()!=null){OpenDraft84();return;}
+                if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue){MessageBox.Show(owner,issue,"Заявка НХЛ");OpenCap82();return;}
 				await game.AdvanceAsync((Func<string, PeriodGame> create) => ViewOfficial(owner, create));
 				Change(() => "");
 				FinishBusyDesk();
@@ -5495,7 +5496,8 @@ namespace HockeyOffice
 					};
 					timer.Tick += delegate
 					{
-						if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue)reason="Проверьте заявку НХЛ. "+issue;
+						if(game.PauseDraft84()!=null)reason=game.PauseDraft84();
+                        else if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue)reason="Проверьте заявку НХЛ. "+issue;
                         else if (target.HasValue)
 						{
 							game.AdvanceToward(end);

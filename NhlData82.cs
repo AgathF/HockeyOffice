@@ -195,7 +195,7 @@ namespace HockeyOffice
             NhlPerson82 entry;
             return index82.TryGetValue(key,out entry)?entry:null;
         }
-        internal bool NhlMarket82(Player p)=>p!=null && (!string.IsNullOrEmpty(p.NhlModel82) ||
+        internal bool NhlMarket82(Player p)=>p!=null && (p.Id.StartsWith("rook84-",StringComparison.Ordinal) || !string.IsNullOrEmpty(p.NhlModel82) ||
             p.Id.StartsWith("nhl:",StringComparison.Ordinal) || (p.Id.StartsWith("free-",StringComparison.Ordinal) &&
             Identity82(p.Id)?.State=="UFA"));
         internal bool BlockMarket82(Player p)

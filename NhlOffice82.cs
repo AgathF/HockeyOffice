@@ -28,10 +28,10 @@ namespace HockeyOffice
         void Adapt82()
         {
             bool pro=Nhl82.Is(game.Club);
-            draftButton82.Text=pro?"Заявка НХЛ":"Выпускники школы";
+            draftButton82.Text=pro?(game.Draft84!=null?"Драфт и права НХЛ":"Заявка НХЛ"):"Выпускники школы";
             reserveButton82.Text=pro?"Резерв и лимиты":"ВХЛ и резерв";
             tradeButton82.Text=pro?"Обмены НХЛ":"Оценки клубов";
-            academyButton82.Text=pro?"Ведомость":"Академия";
+            academyButton82.Text=pro?"Заявка НХЛ":"Академия";
             statsButton82.Text=game.HasNhl82?"Статистика лиг":"База КХЛ";
             wageLabel82.Text=pro?"× 100 тыс. $":"Зарплата, млн";
             fee.Visible=feeLabel82.Visible=!pro;
@@ -42,6 +42,18 @@ namespace HockeyOffice
         {
             NhlCapDesk82.Show(this,()=>game.CapView82(game.Club),game.LocalCap82);
             Change(()=>null);
+        }
+        void OpenDraft84()
+        {
+            var initial=Projection.Draft84(game,game.Club);
+            if(initial==null){OpenCap82();return;}
+            using(var window=new DraftWindow84(game.Club,initial,(kind,id)=>Order.Local(game,kind,id),
+                order=>{
+                    var result=Decision231.Local(game,order);
+                    if(result.Ok && !result.Repeat)Change(()=>DeskCommands231.Notice(result));
+                    return result;
+                },()=>Projection.Draft84(game,game.Club)))
+                window.ShowDialog(this);
         }
         void OpenTrade82(string focus=null)
         {

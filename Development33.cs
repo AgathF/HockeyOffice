@@ -9,6 +9,11 @@ namespace HockeyOffice
     {
         [XmlAttribute] public int Power418, Kill418;
         [XmlAttribute] public int PowerV24,KillV24;
+        [XmlAttribute] public int SecondsN84, PowerN84, KillN84, ReservePractices84;
+        public bool ShouldSerializeSecondsN84()=>SecondsN84!=0;
+        public bool ShouldSerializePowerN84()=>PowerN84!=0;
+        public bool ShouldSerializeKillN84()=>KillN84!=0;
+        public bool ShouldSerializeReservePractices84()=>ReservePractices84!=0;
         public bool ShouldSerializePowerV24()=>PowerV24!=0;
         public bool ShouldSerializeKillV24()=>KillV24!=0;
         [XmlAttribute] public int Year, SecondsK, SecondsV, SecondsM, Appearances;
@@ -25,6 +30,8 @@ namespace HockeyOffice
                 LastChance>day || LastChance< -1 || LastDay>day || LastDay< -1 ||
                 !(Acute>=0 && Acute<=6) || !(Rust>=0 && Rust<=22) ||
                 LastChannel< -1 || LastChannel>5 || LastCause<0 || LastCause>5 ||
+                ReservePractices84<0 || ReservePractices84>Practices || SecondsN84<0 ||
+                PowerN84<0 || KillN84<0 || (long)PowerN84+KillN84>SecondsN84 ||
                 PowerV24<0 || KillV24<0 || (long)PowerV24+KillV24>SecondsV ||
                 Power418<0 || Kill418<0 || (long)Power418+Kill418>SecondsK || SecondsK<0 || SecondsM<0 || SecondsV<0 || Appearances<0 || Practices<0 ||
                 Misses<0 || PracticeGains<0 || IceGains<0 || RustLosses<0)
@@ -35,6 +42,7 @@ namespace HockeyOffice
         {
             if (Year == year) return;
             Year = year;
+            SecondsN84 = PowerN84 = KillN84 = ReservePractices84 = 0;
             PowerV24 = KillV24 = Power418 = Kill418 = SecondsK = SecondsV = SecondsM = Appearances = Misses = 0;
             Practices = PracticeGains = IceGains = RustLosses = 0;
             // Do not turn summer into idle fixtures or reset credit on a transfer.
@@ -207,6 +215,7 @@ namespace HockeyOffice
             if (league == League33.Mhl) log.SecondsM += seconds;
             if (league == League33.Vhl) log.SecondsV += seconds;
             if (league == League33.Khl) log.SecondsK += seconds;
+            if (league == League33.Nhl) log.SecondsN84 += seconds;
             double endurance = p.Profile31 == null ? 72 : p.Profile31.Mark(goalie ? "g_endurance" : "endurance");
             double fatigue = stress * (goalie ? 27 : p.Position=="Защитник" ? 23 : 19)
                 * scale * effort * p.Body.Load * Clamp(1+(72-endurance)*.004,.90,1.14);

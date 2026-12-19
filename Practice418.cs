@@ -75,7 +75,10 @@ namespace HockeyOffice
             string detail="Форма "+p.Rhythm.ToString("F0")+" · усталость "+p.Fatigue.ToString("F0")+
                 " из 100 · нагрузка последних дней "+((log?.Acute??0)>=2?"высокая":(log?.Acute??0)>=1?"средняя":"низкая")+
                 ". Штаб рекомендует · "+Loads418[Advice418(p)+1]+".";
-            if(log!=null && log.Year==SeasonYear)
+            if(log!=null && log.Year==SeasonYear && (log.SecondsN84>0 || Nhl82.Is(p.Team)))
+                detail+="\r\nВ составе НХЛ · большинство "+MatchPlayer.Clock(log.PowerN84)+
+                    " · меньшинство "+MatchPlayer.Clock(log.KillN84)+". Эти минуты уже входят в общее время.";
+            if(log!=null && log.Year==SeasonYear && (log.SecondsK>0 || !Nhl82.Is(p.Team)))
                 detail+="\r\nВ составе КХЛ · большинство "+MatchPlayer.Clock(log.Power418)+
                     " · меньшинство "+MatchPlayer.Clock(log.Kill418)+". Эти минуты уже входят в общее время.";
             if(log!=null && log.PowerV24+log.KillV24>0)detail+="\r\nВХЛ · большинство "+MatchPlayer.Clock(log.PowerV24)+" · меньшинство "+MatchPlayer.Clock(log.KillV24);

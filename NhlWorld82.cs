@@ -111,17 +111,6 @@ namespace HockeyOffice
                 "Ведомость ведётся в USD. В общих редакторах одна расчётная единица соответствует 100 000 USD.",Day);
         }
 
-        void DevelopReserve82()
-        {
-            foreach(var p in Reserve82.Where(p=>!p.Retired))
-            {
-                p.LastSeasonGames=0;
-                AgeSeason33(p);
-                if(p.AgeIn(SeasonYear)<24 && p.Overall<p.Ceiling)
-                    p.MinutesCredit=Math.Min(104,p.MinutesCredit+8);
-            }
-        }
-
         void RenewNhl82()
         {
             int year=Date.Year;
@@ -133,7 +122,7 @@ namespace HockeyOffice
                     if(NextDeal82(p,year))continue;
                     if(p.ContractEnd41>year){p.Years=p.ContractEnd41-year;continue;}
                     bool reserve=Reserve82.Contains(p);
-                    // The initial game has no complete RFA arbitration or draft.
+                    // Bridge agreements are a simplification pending full RFA arbitration.
                     // Ordinary negotiated extensions take precedence over bridge offers.
                     if(p.NextWage41>0 || (!Managed(team) && !reserve && p.AgeIn(year)<38) ||
                        (reserve && p.AgeIn(year)<29))

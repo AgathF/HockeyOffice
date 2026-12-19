@@ -58,12 +58,13 @@ namespace HockeyOffice
             var market=Page("Состав и рынок");
             ledger82=Button("Заявка и ведомость НХЛ",()=>OpenNhl82(false),true);
             exchange82=Button("Обмены НХЛ",()=>OpenNhl82(true));
+            draft84=Button("Драфт и права НХЛ",OpenDraft84);
             market.Controls.Add(roster);
             AttachIce31(market);
             market.Controls.Add(Row(Button("Предложить контракт",Offer,true),Button("Действия ▾",()=>OpenMenu23(roster)),Button("Выбрать вратаря",()=>PlayerAction("goalie")),
                 Button("Вратарь по решению штаба",()=>Act("goalie"))));
             market.Controls.Add(Row(Label("Зарплата"),wage,Label("Лет"),years,role,Button("Обсудить роль",()=>Offer42(true)),Label("Клубу"),fee,terms82));
-            market.Controls.Add(Row(ledger82,exchange82));
+            market.Controls.Add(Row(ledger82,exchange82,draft84));
             market.Controls.Add(Row(filter,search,Button("Карточка",Card),scout,Button("Изучить",()=>PlayerAction("scout",scout.SelectedIndex)),
                 Button("Нанять",()=>Act("hire",null,scout.SelectedIndex))));
             role.SelectedIndex=1;
@@ -189,6 +190,7 @@ namespace HockeyOffice
 
             if(change || first || v.League.Version!=previousVersion)
             {
+                draftDesk84?.Present(v.Draft84);
                 int chosen=scout.SelectedIndex;
                 scout.Items.Clear();scout.Items.AddRange(v.Scouts);scout.SelectedIndex=Math.Max(0,chosen);
                 if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
@@ -291,6 +293,7 @@ namespace HockeyOffice
                 if(IsDisposed)return;
                 ClearViews31();
                 offline=true;
+                draftDesk84?.Close();
                 string problem=roomUi.Paused(e);
                 Info("Пауза. "+problem+(pending==null?"":" При возврате сверим решение с хостом."),true);
             }

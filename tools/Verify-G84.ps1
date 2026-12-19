@@ -24,6 +24,10 @@ try {
                 'Windows' { @('HockeyOffice.exe','Start-G84.cmd','Start-G84-Coop.cmd','VERSION','docs/G84-Merge.md')+$hostFiles }
                 'Source' { 'HockeyOffice.csproj','build.ps1','tests/Integration84Checks.cs','tools/Verify-G84.ps1','AGENTS.md' }
             }
+            if($v.EndsWith('-draft')){
+                if($kind -eq 'Windows'){$need+=@('Start-G84-Demo.cmd','docs/G84-Draft.md','docs/G84-Picks.md','docs/G84-Development.md')}
+                if($kind -eq 'Source'){$need+=@('Draft84.cs','tests/Draft84Checks.cs','tools/Import-Draft84.mjs','research/g84/PickOwners84.parquet','research/g84/DraftWeights84.parquet')}
+            }
             foreach($n in $need) { if($n -cnotin $names){throw "Missing $kind $n"} }
             if($kind -eq 'Source' -and $names.Count -ne $expected.Count) {throw 'Source archive count'}
             if($kind -eq 'Guest' -and ($names|Where-Object {$_ -notin $need -and $_ -ne 'HockeyOffice.exe.config'})) {throw 'Unexpected guest file'}

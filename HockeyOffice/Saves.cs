@@ -8,7 +8,7 @@ namespace HockeyOffice
 {
 	public partial class Career
     {
-        internal const int CurrentFormat84=1;
+        internal const int CurrentFormat84=2;
         [XmlAttribute] public int Format84;
     }
 
@@ -37,6 +37,7 @@ namespace HockeyOffice
 		public static void Write(Career c, string path)
 		{
 			c.ValidateNhl82();
+            c.ValidateDraft84();
             c.Format84=Career.CurrentFormat84;
 			path = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -150,6 +151,8 @@ namespace HockeyOffice
                 }
                 career.ValidateProfiles31();
                 career.ValidateNhl82();
+                if(career.Format84<2 && career.HasNhl82){career.MigrateMinutes84();career.OpenDraftBook84(true);}
+                career.ValidateDraft84();
                 return career;
 			}
 		}

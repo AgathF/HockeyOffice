@@ -1266,7 +1266,7 @@ namespace HockeyOffice
 			int from = August(SeasonYear);
 			int until = August(SeasonYear + 1);
 			ILookup<string, Injury> lookup2 = Injuries.Where((Injury i) => i.ReturnDay > from && i.Day < until).ToLookup((Injury i) => i.PlayerId);
-			foreach (Player item in Players.Where((Player p) => !p.Retired))
+			foreach (Player item in Players.Concat(Reserve82).Where((Player p) => !p.Retired))
 			{
 				IEnumerable<MatchPlayer> source = lookup[item.Id];
 				item.LastSeasonGames = source.Count();
@@ -1311,9 +1311,10 @@ namespace HockeyOffice
 			{
 				snapshots62.Clear();
 				DevelopPlayers();
-				if(HasNhl82) DevelopReserve82();
+				if(HasNhl82) CampDraft84();
 				FarmYear();
 				AcademyYear41();
+                if(HasNhl82)PrepareDraft84(SeasonYear+1);
 				RenewRosters();
 				FillGaps();
 				CampProspects41();
@@ -2338,14 +2339,20 @@ namespace HockeyOffice
 			var strength = new double[2];
 			for (int side=0;side<2;side++)
 				strength[side] = m.Squad.Where(x=>x.Side==side && x.IceSeconds>0 && roster.ContainsKey(x.Id))
-					.Select(x=>(double)roster[x.Id].Overall).DefaultIfEmpty(Development33.Anchor(League33.Khl)).Average();
+					.Select(x=>(double)roster[x.Id].Overall).DefaultIfEmpty(Development33.Anchor(Nhl82.Is(m.Home)?League33.Nhl:Lower7(m.Home)?League33.Vhl:League33.Khl)).Average();
 			foreach (var sk in m.Squad.Where(x=>x.IceSeconds>0))
 			{
 				Player p;
 				if (roster.TryGetValue(sk.Id,out p) && p.Progress33?.LastGame != m.Day)
 				{
-					LoadAndLearn33(p,sk.IceSeconds/60.0,Lower7(m.Home)?League33.Vhl:League33.Khl,strength[1-sk.Side],sk.WorkFactor42);
-					if(Lower7(m.Home))
+					LoadAndLearn33(p,sk.IceSeconds/60.0,Nhl82.Is(m.Home)?League33.Nhl:Lower7(m.Home)?League33.Vhl:League33.Khl,strength[1-sk.Side],sk.WorkFactor42);
+					if (p.Progress33?.LastGame != m.Day) continue;
+                    if(Nhl82.Is(m.Home))
+                    {
+                        p.Progress33.PowerN84+=sk.PowerSeconds;
+                        p.Progress33.KillN84+=sk.KillSeconds;
+                    }
+                    else if(Lower7(m.Home))
                     {
                         p.Progress33.PowerV24+=sk.PowerSeconds;
                         p.Progress33.KillV24+=sk.KillSeconds;
@@ -4192,11 +4199,11 @@ namespace HockeyOffice
 
 		private void ReportRecoveries()
 		{
-			foreach (Player item in Players.Where((Player player) => player.RehabDays > 0))
+			foreach (Player item in Players.Concat(Reserve82).Where((Player player) => player.RehabDays > 0))
 			{
 				item.RehabDays--;
 			}
-			foreach (Player p in Players.Where((Player player) => player.ReturnDay == Day))
+			foreach (Player p in Players.Concat(Reserve82).Where((Player player) => player.ReturnDay == Day))
 			{
 				List<Injury> injuries = Injuries;
 				Func<Injury, bool> predicate = (Injury i) => i.PlayerId == p.Id && i.ReturnDay == Day;
@@ -4274,6 +4281,7 @@ namespace HockeyOffice
             if(solo73)career.StartWorld73(club);
 			career.HistoryStart5=0;
 			career.StartProfiles31();
+            if(career.HasNhl82)career.OpenDraftBook84(false);
 			career.AccrueRoster();
 			career.CheckFinanceDay41();
 			career.TrackOffice();
@@ -4429,6 +4437,7 @@ namespace HockeyOffice
 
 		internal async Task AdvanceAsync(OfficialViewer viewer, bool beforeFixtures = false)
 		{
+            if(PauseDraft84() is string draftIssue) throw new InvalidOperationException(draftIssue);
 			if (PendingFixtures)
 			{
 				PendingFixtures = false;
@@ -4449,8 +4458,9 @@ namespace HockeyOffice
 			TrainStyles();
 			RecoverMorale();
 			PracticeDay();
+            if(HasNhl82) PracticeReserve84();
 			Day++;
-			if(HasNhl82 && Date.Month==7 && Date.Day==1) RenewNhl82();
+			if(HasNhl82) DraftDay84();
 			Remind5();
 			ReviewDeals41();
 			if (Day >= August(SeasonYear + 1))
@@ -6067,12 +6077,12 @@ namespace HockeyOffice
 
 		private void DevelopPlayers()
 		{
-			foreach (Player item in Players.Where((Player x) => !x.Retired))
+			foreach (Player item in Players.Concat(Reserve82).Where((Player x) => !x.Retired))
 			{
 				if(item.Progress33?.LastAge==SeasonYear) continue;
                 var log=item.Progress33;
 				bool experienced=log==null ? item.LastSeasonGames>=15 :
-					log.SecondsK+log.SecondsV+log.SecondsM>=15*60*Development33.NormalMinutes(item.Position);
+					log.SecondsK+log.SecondsN84+log.SecondsV+log.SecondsM>=15*60*Development33.NormalMinutes(item.Position);
 				AgeSeason33(item);
 				if (experienced && item.HockeySense < 96)
 				{

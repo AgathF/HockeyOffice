@@ -51,6 +51,7 @@ namespace HockeyOffice
                     (a.TwoWay?" · ставка резерва "+Money(a.Minor):"")+
                     (a.Retainer<0?"":" · удерживает "+Hockey.Clubs[a.Retainer]+" "+Money(a.Kept))+
                     (eligible && a.LongTerm?" · возможен игровой сценарий LTIR без возврата до конца плей-офф":"");
+                if(down && !medical) note+="\r\n"+ReserveNote84(p);
                 list.Add(new NhlCapRow82 {Id=medical&&!eligible?null:a.Id,Name=a.Name,
                     Status=state+Mark(a.Id),Position=p?.Position??"",Notes=note,Eligible=eligible,Proxy=a.Proxy,
                     Active=!medical&&!down,Reserve=!medical&&down,Aav=a.Aav,Cap=a.Cap,Base=a.Base,Cash=a.Cost(down),

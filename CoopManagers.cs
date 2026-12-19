@@ -58,7 +58,7 @@ namespace HockeyOffice
     public sealed partial class ManagerDesk
     {
         public int Style, LastStyleDay = -10;
-        public bool Help;
+        public bool Help,AutoDraft84;
         public string Goalie;
         public List<Talk> Talks = new List<Talk>();
         public List<Talk> Swaps = new List<Talk>();
@@ -70,7 +70,7 @@ namespace HockeyOffice
 
         internal void Capture(Career c)
         {
-            CaptureSport23(c);
+            CaptureSport23(c); AutoDraft84=c.AutoDraft84;
             Style = c.Style; LastStyleDay = c.LastStyleDay; Help = c.DelegateDepth;
             Goalie = c.NextStartingGoalie; Talks = c.Talks; Swaps = c.SwapTalks;
             Reports = c.Reports; Scouts = c.Scouts; Mail = c.Inbox;
@@ -78,7 +78,7 @@ namespace HockeyOffice
         }
         internal void Apply(Career c, int club)
         {
-            ApplySport23(c);
+            ApplySport23(c); c.AutoDraft84=AutoDraft84;
             c.Club = club; c.Style = Style; c.LastStyleDay = LastStyleDay;
             c.DelegateDepth = Help; c.NextStartingGoalie = Goalie;
             c.Talks = Talks; c.SwapTalks = Swaps; c.Reports = Reports;

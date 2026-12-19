@@ -85,6 +85,7 @@ namespace HockeyOffice
                 ? SchoolBoost41(p.Team)+Junior63(p)-1 : 1;
             double staff = FarmSpeed41(TeachingGrade41(TeachingStaff41(p.Team),p));
             double role = Development33.Exposure(p.Position,minutes);
+            if(league==League33.Nhl) role*=RolePractice84(p);
             double challenge = Development33.Challenge(p.Overall,opposition);
             double normalization = league==League33.Mhl ? 19 : league==League33.Vhl ? 18 : 20;
             Earn33(p,true, normalization * role * challenge * Development33.Teaching42(staff,facility:school));
@@ -193,7 +194,7 @@ namespace HockeyOffice
             string note=AdviceText418(p);
             if(log!=null && log.Year==SeasonYear)
             {
-                note+="\r\nМинуты за сезон · КХЛ "+log.SecondsK/60+" · ВХЛ "+log.SecondsV/60+" · МХЛ "+log.SecondsM/60+
+                note+="\r\nМинуты за сезон · "+(HasNhl82?"НХЛ "+log.SecondsN84/60+" · ":"")+"КХЛ "+log.SecondsK/60+" · ВХЛ "+log.SecondsV/60+" · МХЛ "+log.SecondsM/60+
                     ". Пропуски без травмы · "+log.Misses+".";
                 note+="\r\nИзменения базовых навыков за матчи +"+log.IceGains+", за занятия +"+log.PracticeGains+
                     ", за простой −"+log.RustLosses+".";
@@ -208,7 +209,13 @@ namespace HockeyOffice
             if(p.RehabDays>0) return note+"\r\nРеабилитация снижает темп роста. Пропуски не считаются простоем.";
             if(p.Fatigue>52) note+="\r\nВысокая усталость замедляет обучение. Полезна разгрузка.";
             if(log!=null && log.Rust>=4) note+="\r\nМало практики. Проверьте, где игрок получит больше минут.";
-            if(p.AgeIn(SeasonYear)<=25 && p.Team>=0)
+            if(Nhl82.Is(p.Team))
+            {
+                if(Reserve82.Contains(p)) note+="\r\n"+ReserveNote84(p);
+                else if(p.Position=="Вратарь") note+="\r\nДля развития вратаря важны регулярные старты. Часы тренировок не заменяют матчи.";
+                else note+="\r\nЗначимы фактические минуты, выходы в ведущих звеньях и работа в спецбригадах.";
+            }
+            else if(p.AgeIn(SeasonYear)<=25 && p.Team>=0)
             {
                 string reason;
                 PreferCall33(p,Players.Where(x=>x!=p && x.Team==p.Team && !x.Retired && x.Position==p.Position &&

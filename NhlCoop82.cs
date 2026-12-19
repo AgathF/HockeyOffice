@@ -147,6 +147,7 @@ namespace HockeyOffice
                     ". Цель правления — топ-"+Career.ProfileFor(team).Target+".\r\n"+
                     "Принципиальный соперник — "+NhlData82.Rivals[team-Nhl82.First]+
                     ". Кубков Стэнли у организации — "+NhlData82.Cups[team-Nhl82.First]+".\r\n\r\n"+
+                    (c.Draft84==null?"":"27 июня пройдёт драфт НХЛ. Изучите кандидатов заранее или поручите выбор штабу.\r\n")+
                     "Четыре предсезонных матча назначены автоматически.\r\n"+info,
                 Partnership="Ведомость отражает текущие обязательства клуба в USD. Переводы между резервом и заявкой доступны в ней же."+
                     "\r\nОбмены между клубами НХЛ сохраняют договоры. Для предложений другого менеджера откройте «Обмены НХЛ»."+
@@ -158,7 +159,8 @@ namespace HockeyOffice
     internal sealed partial class CoopDesk
     {
         readonly Label terms82=Label("млн ₽"),offers82=Label("");
-        readonly Button ledger82,exchange82;
+        readonly Button ledger82,exchange82,draft84;
+        DraftWindow84 draftDesk84;
 
         static string Rating82(PlayerRow p)=>p.Rating>0?p.Rating.ToString():"—";
         static string Salary82(PlayerRow p)=>p.Team<0?"—":p.Wage==0?"н/д":
@@ -169,6 +171,8 @@ namespace HockeyOffice
             var cap=v.Cap82;
             ledger82.Visible=cap!=null;
             exchange82.Visible=v.Trades82!=null;
+            draft84.Visible=Nhl82.Is(v.Club) && v.Draft84!=null;
+            draft84.Text=v.Draft84?.CanPick==true?"Ваш выбор на драфте":"Драфт и права НХЛ";
             fee.Enabled=cap==null;
             terms82.Text=cap==null?"млн ₽":"× 100 тыс. USD";
             offers82.Text=cap==null?"Мои переговоры и входящие предложения. Суммы в млн ₽.":
@@ -210,7 +214,28 @@ namespace HockeyOffice
             }
         }
 
-        string Submit82(Order order)
+        // Keep the normal sync timer running while waiting for other managers.
+        // The modal window binds an order before confirmation, including its revision.
+        void OpenDraft84()
+        {
+            if(offline || State?.Draft84==null || draftDesk84!=null)return;
+            Answer Submit(Order order)
+            {
+                if(Busy)return Answer.No("Идёт обновление. Повторите выбор после синхронизации.");
+                Answer reply=null;
+                string issue=Submit82(order,a=>reply=a);
+                return reply??Answer.No(issue);
+            }
+            using(var f=new DraftWindow84(State.Club,State.Draft84,(kind,id)=>Order.Make(State,kind,id),
+                Submit,()=>offline?null:State.Draft84))
+            {
+                draftDesk84=f;
+                try{f.ShowDialog(this);}
+                finally{draftDesk84=null;}
+            }
+        }
+
+        string Submit82(Order order,Action<Answer> answered=null)
         {
             if(offline || Busy)return "Сначала восстановите связь с хостом.";
             Busy=true;
@@ -229,6 +254,7 @@ namespace HockeyOffice
                 pending=null;
                 roomUi.Connected(r.Online);
                 Info(DeskCommands231.Notice(r.Result),!r.Result.Ok);
+                answered?.Invoke(r.Result);
                 return r.Result.Ok?null:r.Result.Text;
             }
             catch(Exception e)
