@@ -28,7 +28,8 @@ namespace HockeyOffice
             var layout=Look73.Layout(new[]{58,50,0,96,55});
             var title=Look73.Title("",15,true);
             var toolbar=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,Padding=new Padding(0,5,0,0)};
-            var scope=Choice(Pools73.Concat(new[]{"Доступные права"}).ToArray());
+            const int rightsScope=8, juniorScope=9, reserveScope=10;
+            var scope=Choice(Pools73.Concat(new[]{"Доступные права","МХЛ","Резерв НХЛ"}).ToArray());
             var clubs=Choice(new[]{"Все клубы"}.Concat(Hockey.Clubs).ToArray());
             var pos=Choice(new[]{"Все амплуа"}.Concat(Career.FarmRoles).ToArray());
             var search=new TextBox{Width=175};var guest=new CheckBox{Text="Командированные",AutoSize=true,Margin=new Padding(8,5,2,2)};
@@ -37,7 +38,7 @@ namespace HockeyOffice
             toolbar.Controls.AddRange(new Control[]{scope,clubs,pos,Look73.Title("Имя",10),search,guest,clear});
             toolbar.Controls[3].Width=55;toolbar.Controls[3].Height=28;
             var grid=Look73.Table(new[]{"Хоккеист","Лига","Клуб","Амплуа","Лет","Ур.","Оклад, млн¹","Владелец","Переход"},
-                new[]{208,72,148,133,61,57,123,136,113});
+                new[]{200,70,148,127,61,80,123,136,113});
             var details=Look73.Title("",10);details.BackColor=Look73.Pale;details.Padding=new Padding(12,2,3,2);
             var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true};
             var offer=Look73.Button("Начать переговоры",true);var open=Look73.Button("Профиль");
@@ -46,20 +47,22 @@ namespace HockeyOffice
             layout.Controls.Add(title,0,0);layout.Controls.Add(toolbar,0,1);layout.Controls.Add(grid,0,2);
             layout.Controls.Add(details,0,3);layout.Controls.Add(buttons,0,4);f.Controls.Add(layout);
             Player selected()=>grid.CurrentRow?.Tag as Player;
-            int at(Player p)=>p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):p.Team;
+            bool junior(Player p)=>p.JuniorClub41>0 && p.AffiliateId==1000+p.JuniorClub41;
+            int at(Player p)=>p.AffiliateId>0 && !junior(p)?Registry7.VSlot(p.AffiliateId):p.Team;
             bool filling=false;
             void detail()
             {
                 if(filling)return;
                 var p=selected();bool rights=game.Rights73(p);
                 open.Enabled=compare.Enabled=p!=null;
-                scout.Enabled=p!=null && !rights && p.AffiliateId==0 && p.Team!=game.Club;
-                rosterButton.Enabled=p!=null && at(p)>=0;
-                offer.Enabled=p!=null && p.Team!=game.Club && game.Domestic82(game.Club,p) && (p.Team<0 || Nhl82.Is(p.Team) || game.Block73(p,p.Team)==null);
-                offer.Text=p!=null && Nhl82.Is(p.Team)?"Обмен НХЛ":rights?"Приобрести права":p?.Team<0?"Предложить контракт":"Начать переговоры";
-                details.Text=p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+game.Card73(p)+
+                scout.Enabled=p!=null && (Projection.Actions82(game,p)&PlayerOptions231.Scout)!=0;
+                rosterButton.Enabled=p!=null && (junior(p)||at(p)>=0);
+                string issue=OfferIssue36(p);
+                offer.Enabled=issue==null;
+                offer.Text=p==null?"Начать переговоры":DealCaption36(p);
+                details.Text=p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+(junior(p)?game.ClubNameV2(p):game.Card73(p))+
                     (p.Team>=0 && !rights && !p.InSystem?"    ·    "+game.ContractText41(p):"")+
-                    "\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(!game.Domestic82(game.Club,p)?"Можно назначить скаута.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"ПКМ открывает действия с игроком. Оценки уточняются после отчёта скаута.");
+                    "\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(issue??(rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
             }
             void load()
             {
@@ -70,24 +73,29 @@ namespace HockeyOffice
                 try
                 {
                     grid.Rows.Clear();int index=0;
-                    var source=scope.SelectedIndex==8?game.Farm.Where(game.Rights73):game.Players.AsEnumerable();
-                    if(guest.Checked && scope.SelectedIndex!=8)source=source.Concat(game.Farm.Where(p=>p.AffiliateId>0 && !p.JuniorRights));
-                    foreach(var p in MarketSearch.Filter(source.Where(x=>!x.Retired && x.Team!=game.Club),search.Text)
-                        .OrderByDescending(x=>Nhl82.Is(x.Team)||game.NhlMarket82(x)?0:x.Overall).ThenBy(x=>x.Name))
+                    int filter=scope.SelectedIndex;
+                    var source=filter==rightsScope?game.Farm.Where(game.Rights73):
+                        filter==juniorScope?game.Youth41.AsEnumerable():
+                        filter==reserveScope?game.Reserve82.AsEnumerable():game.Players.AsEnumerable();
+                    if(filter==0)source=source.Concat(game.Youth41).Concat(game.Reserve82);
+                    if(guest.Checked && filter<rightsScope)source=source.Concat(game.Farm.Where(p=>p.AffiliateId>0 && !p.JuniorRights));
+                    foreach(var p in MarketSearch.Filter(source.Where(x=>!x.Retired && !x.Relief && x.Team!=game.Club),search.Text)
+                        .OrderByDescending(x=>game.Mid36(x)).ThenBy(x=>x.Name))
                     {
                         int t=at(p);
                         if(clubs.SelectedIndex>0 && clubs.SelectedIndex!=t+1 || pos.SelectedIndex>0 && pos.Text!=p.Position)continue;
-                        if(scope.SelectedIndex!=8 && (p.AffiliateId>0?scope.SelectedIndex!=0 && scope.SelectedIndex!=2 && !(scope.SelectedIndex==5 && game.LinkFor73(t)?.Dependent==true) && !(scope.SelectedIndex==6 && game.LinkFor73(t)?.Dependent==false):
-                            !Show73(p,scope.SelectedIndex,-1)))continue;
+                        if(filter<rightsScope && (p.AffiliateId>0?filter!=0 && filter!=2 && !(filter==5 && game.LinkFor73(t)?.Dependent==true) && !(filter==6 && game.LinkFor73(t)?.Dependent==false):
+                            !Show73(p,filter,-1)))continue;
                         bool rights=game.Rights73(p);
-                        int i=grid.Rows.Add(p.Name,t<0?"—":game.LeagueName7(t),t<0?"Свободен":Hockey.Clubs[t],p.Position,
-                            p.AgeIn(game.SeasonYear),game.PublicRating82(p),rights||p.Team<0?"—":game.VisibleWage41(p),p.Team<0?"—":Hockey.Clubs[p.Team],
-                            rights?"Права":p.AffiliateId>0?"Командир.":p.Team<0?"Контракт":game.Block73(p,p.Team)==null?"Переговоры":"Ограничен");
+                        bool school=junior(p),reserve=Nhl82.Is(p.Team)&&game.Reserve82.Contains(p);
+                        int i=grid.Rows.Add(p.Name,school?"МХЛ":t<0?"—":game.LeagueName7(t),school?History5.School(p.JuniorClub41):t<0?"Свободен":Hockey.Clubs[t],p.Position,
+                            p.AgeIn(game.SeasonYear),game.PublicRating82(p),school||rights||p.Team<0?"—":game.VisibleWage41(p),p.Team<0?"—":Hockey.Clubs[p.Team],
+                            school?"Академия":reserve?"Резерв":rights?"Права":p.AffiliateId>0?"Командир.":!game.Domestic82(game.Club,p)?"Наблюдение":p.Team<0?"Контракт":game.Block73(p,p.Team)==null?"Переговоры":"Ограничен");
                         grid.Rows[i].Tag=p;if(old==p)index=i;
                     }
                     if(grid.Rows.Count>0)grid.CurrentCell=grid[0,index];
                     title.Text="Рынок лиг    /    "+Hockey.Clubs[game.Club]+"     ·     "+game.Date.ToString("dd.MM.yyyy")+
-                        "     ·     "+grid.Rows.Count+" игроков     ·     "+Rubles(game.Money(game.Club))+" в кассе";
+                        "     ·     "+grid.Rows.Count+" игроков     ·     "+(Nhl82.Is(game.Club)?NhlRules82.Usd(game.Money(game.Club)/10):Rubles(game.Money(game.Club)))+" в кассе";
                 }
                 finally{grid.ResumeLayout();filling=false;}
                 detail();
@@ -96,12 +104,10 @@ namespace HockeyOffice
             foreach(var cb in new[]{scope,clubs,pos})cb.SelectedIndexChanged+=(o,x)=>load();
             search.TextChanged+=(o,x)=>load();guest.CheckedChanged+=(o,x)=>load();
             grid.SelectionChanged+=(o,x)=>detail();
-            grid.CellDoubleClick+=(o,x)=>{if(x.RowIndex>=0 && selected()!=null)OpenProfile(selected(),f);};
-            open.Click+=(o,x)=>OpenProfile(selected(),f);compare.Click+=(o,x)=>OpenAttributes(selected());
-            rosterButton.Click+=(o,x)=>{if(selected()!=null)OpenClub(at(selected()),f);};
+            open.Click+=(o,x)=>OpenProfile(selected(),f);compare.Click+=(o,x)=>OpenCompare36(selected());
+            rosterButton.Click+=(o,x)=>{var p=selected();if(p==null)return;if(junior(p))OpenAcademy41(p.Id);else OpenClub(at(p),f);};
             scout.Click+=(o,x)=>OpenScoutPickerV2(selected());
-            offer.Click+=(o,x)=>{var p=selected();if(p==null)return;if(p.Team<0){f.Close();ApproachPlayer(p);Activate();}
-                else OfferDesk73(p);};
+            offer.Click+=(o,x)=>OpenNegotiation36(selected());
             f.Shown+=(o,x)=>load();f.Tag=(Action)load;return f;
         }
         void MarketDesk73()

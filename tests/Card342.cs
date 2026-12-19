@@ -98,12 +98,17 @@ internal static class Card342
                 Check(a.Profile31.Keys.All(d=>SkillGuideV2.Hint(d).Length>12),"complete key descriptions");
                 Check(game.Skill(a,0)=="76" && (own.Traits342==null)==goalie,"staff display");
                 var unseen=game.View31(b);
-                Check(unseen.Traits342==null && unseen.Focus==null && unseen.Skills.Values.All(x=>x=="?"),"unknown rival");
+                Check(unseen.Traits342==null && unseen.Focus==null && unseen.Skills.All(x=>{
+                    var band=SkillGuideV2.Band(x.Value);int mark=b.Profile31.Mark(x.Key);
+                    return band!=null && band[0]<band[1] && mark>=band[0] && mark<=band[1];
+                }),"public bands without observations");
+                Check(Enumerable.Range(97,3).All(n=>ScoutSlice31.Bottom36(n,2)==97 &&
+                    ScoutSlice31.Top36(ScoutSlice31.Bottom36(n,2),2)==99),"no singleton at 99");
                 string json=Wire.Json().Serialize(unseen);
                 Check(!new[]{"Origin341","Aggression342","Communication342","Ceiling","PriorMask","Points"}.Any(json.Contains),"private detail not serialized");
                 game.Club=1;
                 if(!goalie)Check(SkillGuideV2.Skating(own)=="80" && SkillGuideV2.Skating(game.View31(b))=="80" &&
-                    SkillGuideV2.Skating(game.View31(a))=="?","summary follows permissions");
+                    SkillGuideV2.Skating(game.View31(a)).Contains("–"),"summary follows permissions");
                 game.Club=0;
                 var scan=ScoutSlice31.Make(b,game.Day,game.Club,4);
                 game.Reports.Add(new Report{PlayerId=b.Id,ReadyDay=1,Scan31=scan,Author="Скаут",Span=4});
@@ -115,7 +120,9 @@ internal static class Card342
                 Show(game,a,b,path);
                 game.Club=2;
                 var third=game.View31(b);
-                Check(third.Traits342==null && third.Skills.Values.All(x=>x=="?"),"a report belongs only to the viewing club");
+                Check(third.Traits342==null && third.Focus==null && third.Observed.Contains("Публичная") &&
+                    third.Skills.Values.All(x=>x.Contains("–")) && !third.Skills.SequenceEqual(report.Skills),
+                    "a report belongs only to the viewing club");
             }
             Console.WriteLine("PASS 28/20, visible ranges, frozen traits, role change, comparison, layout");
             return 0;

@@ -44,8 +44,6 @@ namespace HockeyOffice
                 if (columnsTimer41.Enabled) WriteWidths41();
             };
             Disposed += (s, e) => { if (columnsTimer41.Enabled) WriteWidths41(); columnsTimer41.Dispose(); };
-            roster.DoubleClick += (s, e) => OpenProfile(SelectedFrom(roster));
-            players.DoubleClick += (s, e) => OpenProfile(Selected);
         }
 
         // Secondary windows can rebuild a single ListView with different sets of columns.
@@ -186,7 +184,7 @@ namespace HockeyOffice
                 age % 10 == 1 ? "год" : age % 10 >= 2 && age % 10 <= 4 ? "года" : "лет";
             if (term == null) term = game.ContractText41(p);
             string contract = term.Contains(".") ? "Контракт до " + term : "Статус · " + term;
-            return p.Name + "  ·  " + p.Overall + "/100\r\n" +
+            return p.Name + "  ·  " + game.Rating36(p) + "/100\r\n" +
                 p.Position + "  ·  " + (p.BirthYear > 0 ? "" : "≈") + age + " " + years + "\r\n" +
                 p.MeasurementsText() + "\r\n" + contract;
         }

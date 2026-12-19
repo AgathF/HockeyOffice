@@ -61,7 +61,7 @@ namespace HockeyOffice
                 submit.Enabled=game.Players.Contains(target) && game.Players.Contains(give) && target.Team==owner && give.Team==game.Club;
                 if(!submit.Enabled){preview.Text="Состав изменился. Откройте обмен заново.";return;}
                 int pay=(int)cash.Value;
-                headline.Text=target.Name+"   /   "+Hockey.Clubs[owner]+"   ·   "+target.Position+"   /   "+target.Overall;
+                headline.Text=target.Name+"   /   "+Hockey.Clubs[owner]+"   ·   "+target.Position+"   /   "+game.Rating36(target);
                 contract.Text="Зарплата "+game.VisibleWage41(target)+" млн ₽ до "+game.ContractText41(target)+"   ·   договоры сохраняются";
                 preview.Text=game.Preview41(target,give,0,0,0,pay)+"\r\n\r\n"+game.SwapAdvice419(target,give,pay);
             };

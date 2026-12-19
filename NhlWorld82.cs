@@ -85,10 +85,7 @@ namespace HockeyOffice
 
         internal string PublicRating82(Player p)
         {
-            if(p.Team==Club || !(Nhl82.Is(p.Team) || NhlMarket82(p)))return p.Overall.ToString();
-            if(Best(p)==null)return "—";
-            int span=SkillSpan(p);
-            return Range(Low(p.Overall,span),High(p.Overall,span));
+            return Rating36(p);
         }
 
         internal string BudgetHeadline82()

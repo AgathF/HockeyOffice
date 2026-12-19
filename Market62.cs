@@ -38,6 +38,7 @@ namespace HockeyOffice
         // Stagger searches. Events may trigger a fresh shortlist but never bypass the registrar.
         internal void MarketDay62()
         {
+            ScoutAiDay36();
             Round73();
             foreach(int t in Offices7.Where(x=>!Managed(x) && !Nhl82.Is(x)))
             {
@@ -180,8 +181,8 @@ namespace HockeyOffice
                 options.Add(new Move62{Add=p,Kind=graduate?"выпуск":"вызов",Reason=reason,
                     Value=merit+(p.AgeIn(s.Year)<=23?.027*a.Manager.Youth:0)});
             }
-            var board=Board62().Where(p=>p.Team!=t && (p.Team<0 || Lower7(p.Team)==Lower7(t)) && p.ReturnDay<=Day && (p.Team<0 || ListedByAi62(p)))
-                .OrderByDescending(p=>p.Overall+NeedFit62(s,p)+ScoutDeviation(p,t)+
+            var board=ScoutBoard36(t).Where(p=>p.Team!=t && (p.Team<0 || Lower7(p.Team)==Lower7(t)) && p.ReturnDay<=Day && (p.Team<0 || ListedByAi62(p)))
+                .OrderByDescending(p=>MarketRating36(t,p)+NeedFit62(s,p)+ScoutDeviation(p,t)+
                     (s.Roster.Count(x=>x.Position==p.Position && x.ReturnDay<=Day)<RoleSlots(p.Position)?12:0))
                 .ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
             if(RegistrationWindow42(t,Date.AddDays(2)))

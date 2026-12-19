@@ -76,7 +76,11 @@ namespace HockeyOffice
             Add("unmentor",o=>Only(o,"t"),d=>d.Unmentor());
             Add("watch",o=>Only(o,"tc"),d=>d.Watch());
             Add("scout",o=>Only(o,"to"),d=>d.Scout());
-            Add("hire",o=>Only(o,"o"),d=>d.Scout());
+            Add("scoutDeep",o=>Only(o,"to"),d=>d.Scout());
+            // Availability changes for every manager. No terms are published.
+            Add("hire",o=>Only(o,"o"),d=>d.Scout(),Impact231.Public);
+            Add("scoutRenew",o=>Only(o,"o"),d=>d.Scout());
+            Add("scoutFire",o=>Only(o,"o"),d=>d.Scout(),Impact231.Public);
             Add("help",o=>Only(o,"c"),d=>d.Help());
             Add("list",o=>Only(o,"tc"),d=>d.List(),Impact231.Public);
             foreach(string k in new[]{"down","rehab"}) Add(k,o=>Only(o,"to"),d=>d.Down(),Impact231.Roster);
@@ -127,6 +131,7 @@ namespace HockeyOffice
 
         internal static bool Valid(Query q)
         {
+            if(q?.Candidate36!=null && q.Kind!="compareList36")return false;
             if(q?.Kind=="club23") return ClubRead23(q);
             if(q==null || q.After<0 || q.Version< -1 || (q.Name!=null && (!Token(q.Name) || q.Name.Length>24)) ||
                 (q.Kind!="join" && (q.Name!=null || q.Club!=0)) || (q.Kind!="season" && q.Year!=0)) return false;
@@ -138,6 +143,7 @@ namespace HockeyOffice
                 case "join": return o==null && q.Target==null && Token(q.Name) && Registry7.Slot(q.Club)>=0;
                 case "sync": case "season": return o==null && q.Target==null;
                 case "game": case "compare": case "seasons51": return o==null && Token(q.Target);
+                case "compareList36": return o==null && Token(q.Target) && Token(q.Candidate36) && q.Target!=q.Candidate36;
                 case "card": return Token(q.Target) && (o==null || o.Target==q.Target);
                 case "quote": case "act": return q.Target==null && o!=null;
                 default: return false;

@@ -10,7 +10,7 @@ using HockeyOffice;
 internal static class ScoutLayoutV2
 {
     static void Check(bool ok,string message) {ScoutingV2Smoke.Verify(ok,message);}
-    static void Zoom(Form form,float scale)
+    internal static void Zoom(Form form,float scale)
     {
         form.Scale(new SizeF(scale,scale));
         Action<Control> fonts=null;

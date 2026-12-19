@@ -90,8 +90,13 @@ namespace HockeyOffice
 
         string HireScout231(ScoutProfile scout)=>
             Decide231(NewOrder231("hire",option:Array.IndexOf(ScoutProfile.Market,scout)));
-        string Scout231(ScoutProfile scout,Player p)=>
-            Decide231(NewOrder231("scout",p,Array.IndexOf(ScoutProfile.Market,scout)));
+        string RenewScout36(ScoutProfile scout)=>
+            Decide231(NewOrder231("scoutRenew",option:Array.IndexOf(ScoutProfile.Market,scout)));
+        string FireScout36(ScoutProfile scout)=>
+            Decide231(NewOrder231("scoutFire",option:Array.IndexOf(ScoutProfile.Market,scout)));
+        string Scout231(ScoutProfile scout,Player p)=>Scout231(scout,p,false);
+        string Scout231(ScoutProfile scout,Player p,bool deep)=>
+            Decide231(NewOrder231(deep?"scoutDeep":"scout",p,Array.IndexOf(ScoutProfile.Market,scout)));
 
         Order Mail231(ClubMessage letter,string kind,int? choice=null,bool accept=false)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using static HockeyOffice.ClubUi;
@@ -50,13 +51,29 @@ namespace HockeyOffice
             openCard31=null;comparison31=null;
             State?.Ice.Clear();
         }
-        void Compare31(string id,CardInfo[] cards)
+        void Compare31(string id,CardInfo[] cards,WatchColumn36[] watch)
         {
             var p=Person23(id);
             if(p==null || !cards.Any(x=>x.Id==id))return;
-            comparison31?.Close();
-            var f=new SkillWindow31(p,k=>Act("focus",id,k),seasons:()=>Fetch(new Query { Kind="seasons51",Target=id }));
-            SportPresentation231.Compare(f,State.Club,People23(),cards,()=>Scout23(p),p.Team!=State.Club,"Назначить скаута");
+            var second=cards.FirstOrDefault(x=>x.Id!=id);
+            bool reuse=comparison31!=null && !comparison31.IsDisposed && comparison31.Tag as string==id &&
+                comparison31.Home==State.Club;
+            if(!reuse)comparison31?.Close();
+            var f=reuse?comparison31:new SkillWindow31(p,k=>Act("focus",id,k),
+                seasons:()=>Fetch(new Query { Kind="seasons51",Target=id })){Tag=id};
+            f.Candidates36=People23;
+            f.Shortlist36=watch;
+            f.Preview36=key=>watch?.FirstOrDefault(w=>w.Card.Id==key)?.Card;
+            f.Watched36=new HashSet<string>(State.Sport.Watched,StringComparer.Ordinal);
+            f.Select36=key=>{
+                if(!offline && !Busy && State?.Club==f.Home)
+                    Fetch(new Query{Kind="compareList36",Target=id,Candidate36=key});
+            };
+            var people=second==null?new[]{p}:new[]{p,Person23(second.Id)}.Where(x=>x!=null).ToArray();
+            SportPresentation231.Compare(f,State.Club,people,cards,()=>Scout23(p),p.Team!=State.Club,
+                State.Sport.Reports.Any(r=>r.Player==p.Id)?"Скаутинг":"Назначить скаута");
+            if(second!=null && people.Length==2)f.Compare(second.Id);
+            if(reuse){f.Activate();return;}
             comparison31=f; f.FormClosed+=(s,e)=>comparison31=null;
             f.Show(this);
         }
@@ -70,8 +87,8 @@ namespace HockeyOffice
             var text=TextArea();
             var view=new ProfilePositions(text);
             view.Map.SetVisible(x,p.Position);
-            string heading=p.Name+"    /    "+Rating82(p)+"\r\n"+Team(p.Team)+"\r\n"+p.Position+"   ·   "+p.Age+
-                " лет\r\n"+Visible31.Hand(x,goalie);
+            string heading=p.Name+"    /    "+Rating82(p)+"\r\n"+(p.Group36??Team(p.Team))+"\r\n"+p.Position+"   ·   "+
+                SkillGuideV2.AgeText(p.Age)+"\r\n"+SkillGuideV2.Positions(x)+"   ·   "+Visible31.Hand(x,goalie);
             view.Present(heading,heading+"\r\n"+SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
             var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};
@@ -80,8 +97,9 @@ namespace HockeyOffice
             if(p.Team!=State.Club)
             {
                 tools.Controls.Add(ClubUi.Button("Назначить скаута",()=>Scout23(p)));
-                tools.Controls.Add(ClubUi.Button("Наблюдение ±",()=>Watch23(p)));
-                tools.Controls.Add(ClubUi.Button("Отчёт",()=>Report23(p)));
+                tools.Controls.Add(ClubUi.Button(State.Sport.Watched.Contains(p.Id)?"Убрать из наблюдения":"В наблюдение",()=>Watch23(p)));
+                if(State.Sport.Reports.Any(r=>r.Player==p.Id && r.Due<=State.League.Day))
+                    tools.Controls.Add(ClubUi.Button("Отчёт",()=>Report23(p)));
             }
             else if(State.Sport.Own.ContainsKey(p.Id))
             {

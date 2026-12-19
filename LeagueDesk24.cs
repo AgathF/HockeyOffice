@@ -167,7 +167,7 @@ namespace HockeyOffice
                 var list=Table("Хоккеист|211","Амплуа|126","Рейт.|60");list.CheckBoxes=true;
                 foreach(var p in pool.Where(x=>x.Team==club && x.LoanTo24<0 && !x.Rights24).OrderByDescending(x=>x.Id==order.Target).ThenByDescending(x=>x.Rating))
                 {
-                    var item=Item(p,p.Name,p.Position,p.Rating);list.Items.Add(item);item.Checked=p.Id==order.Target;
+                    var item=Item(p,p.Name,p.Position,Rating82(p));list.Items.Add(item);item.Checked=p.Id==order.Target;
                 }
                 panel.Controls.Add(Label((col==0?"Получаем из «":"Отдаём из «")+Team(club)+"»",10,true),col,0);
                 panel.Controls.Add(list,col,1);return list;

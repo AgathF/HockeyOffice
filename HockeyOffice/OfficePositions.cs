@@ -86,7 +86,8 @@ namespace HockeyOffice
 
         private void SetupProfileWindow(Form dialog, ProfilePositions content, TableLayoutPanel top, params Button[] actions)
         {
-            // One row of actions leaves space for the text and the ice at small heights.
+            // Keep the action bar visible. In a narrow window switch to two rows
+            // instead of clipping the longest Russian button label.
             var footer = new TableLayoutPanel { Dock=DockStyle.Bottom, RowCount=1, ColumnCount=actions.Length,
                                                BackColor=Color.White, Margin=Padding.Empty };
             for (int i=0; i<actions.Length; i++)
@@ -129,13 +130,36 @@ namespace HockeyOffice
                             new Size(Math.Max(60,width),1000),TextFormatFlags.WordBreak).Height);
                     }
                     top.Height = Math.Max(Math.Max(38, h*2+4),captionHeight+13);
-                    int cellWidth=Math.Max(55,dialog.ClientSize.Width/actions.Length-18);
+                    int widest=actions.SelectMany(b=>b.Text.Split(' ')).Max(word=>
+                        TextRenderer.MeasureText(word,dialog.Font).Width)+18;
+                    int cols=dialog.ClientSize.Width>=widest*actions.Length?actions.Length:(actions.Length+1)/2;
+                    int lines=(actions.Length+cols-1)/cols;
+                    if(cols!=footer.ColumnCount)
+                    {
+                        footer.SuspendLayout();
+                        try
+                        {
+                            footer.Controls.Clear();
+                            footer.ColumnStyles.Clear();footer.RowStyles.Clear();
+                            footer.ColumnCount=cols;footer.RowCount=lines;
+                            for(int i=0;i<cols;i++)footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100f/cols));
+                            for(int i=0;i<lines;i++)footer.RowStyles.Add(new RowStyle(SizeType.Percent,100f/lines));
+                            for(int i=0;i<actions.Length;i++)
+                            {
+                                footer.Controls.Add(actions[i],i%cols,i/cols);
+                                footer.SetColumnSpan(actions[i],i==actions.Length-1?cols-i%cols:1);
+                            }
+                        }
+                        finally{footer.ResumeLayout(true);}
+                    }
+                    int cellWidth=Math.Max(55,dialog.ClientSize.Width/cols-18);
                     int labelHeight=actions.Max(b=>TextRenderer.MeasureText(b.Text,dialog.Font,
                         new Size(cellWidth,1000),TextFormatFlags.WordBreak).Height);
-                    footer.Height=Math.Max(h*2+6,labelHeight+14);
+                    footer.Height=lines*Math.Max(h+14,labelHeight+14);
                 }
                 finally { dialog.ResumeLayout(true); }
             };
+            foreach(var button in actions)button.TextChanged+=resize;
             canvas.FontChanged += resize;
             dialog.ClientSizeChanged += resize;
             dialog.Disposed += delegate { canvas.FontChanged -= resize; };

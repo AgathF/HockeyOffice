@@ -124,7 +124,7 @@ namespace HockeyOffice
 
     internal static partial class Projection
     {
-        static PlayerOptions231 Actions82(Career c,Player p)
+        internal static PlayerOptions231 Actions82(Career c,Player p)
         {
             var a=Actions231(c,p);
             if(!c.HasNhl82)return a;
@@ -162,7 +162,7 @@ namespace HockeyOffice
         readonly Button ledger82,exchange82,draft84;
         DraftWindow84 draftDesk84;
 
-        static string Rating82(PlayerRow p)=>p.Rating>0?p.Rating.ToString():"—";
+        static string Rating82(PlayerRow p)=>p.RatingText36??(p.Rating>0?p.Rating.ToString():"—");
         static string Salary82(PlayerRow p)=>p.Team<0?"—":p.Wage==0?"н/д":
             Nhl82.Is(p.Team)?"$"+(p.Wage/10m).ToString("0.0"):p.Wage.ToString();
 
@@ -183,11 +183,28 @@ namespace HockeyOffice
                     " млн USD   ·   Далее   "+v.NextGame;
         }
 
+        // G8.5 supplies an editor and the issue projected by the host.
+        // The guest never computes the terms or grants itself transfer rights.
+        internal Func<PlayerRow,string> InternationalIssue36 { get; set; }
+        internal Action<PlayerRow> InternationalEditor36 { get; set; }
+
+        string InternationalBlock36(PlayerRow p)=>InternationalIssue36==null || InternationalEditor36==null
+            ?"Международные договоры пока недоступны. Можно изучить игрока и добавить в наблюдение."
+            :InternationalIssue36(p);
+
         bool Market82(PlayerRow p)
         {
-            if(p==null || p.Team==State.Club || p.Team<0 || !Nhl82.Is(p.Team) && !Nhl82.Is(State.Club))return false;
-            if(Nhl82.Is(p.Team) && Nhl82.Is(State.Club))OpenNhl82(true);
-            else Info("Международные договоры пока недоступны. Можно изучить игрока и добавить в наблюдение.");
+            if(p==null || p.Team==State.Club)return false;
+            if(p.International36)
+            {
+                var issue=InternationalBlock36(p);
+                if(issue==null)InternationalEditor36(p);
+                else Info(issue,true);
+                return true;
+            }
+            if(p.Team<0 || !Nhl82.Is(p.Team) && !Nhl82.Is(State.Club))return false;
+            if(Nhl82.Is(p.Team) && Nhl82.Is(State.Club) && !p.Extra36)OpenNhl82(true,p.Id);
+            else Info("Игрок недоступен для этого обмена. Проверьте лигу и заявку.",true);
             return true;
         }
 
@@ -195,7 +212,7 @@ namespace HockeyOffice
         // synchronously here because the shared ledger editor immediately
         // re-reads the accepted state. Network failures use the normal retry
         // and receipt path (the original order id is retained).
-        void OpenNhl82(bool trades)
+        void OpenNhl82(bool trades,string focus36=null)
         {
             if(Busy || offline || State?.Cap82==null)return;
             poll.Stop();
@@ -203,10 +220,17 @@ namespace HockeyOffice
             {
                 if(trades)
                     NhlTradeDesk82.Show(this,()=>State.Trades82,
-                        (mine,theirs,action)=>Submit82(Order.Make(State,"swap82",mine).NhlSwap82(theirs,action)));
+                        (mine,theirs,action)=>Submit82(Order.Make(State,"swap82",mine).NhlSwap82(theirs,action)),focus36);
                 else
                     NhlCapDesk82.Show(this,()=>State.Cap82,
-                        (action,id)=>Submit82(Order.Make(State,"cap82",string.IsNullOrEmpty(id)?null:id).With(arg:action)));
+                        (action,id)=>Submit82(Order.Make(State,"cap82",string.IsNullOrEmpty(id)?null:id).With(arg:action)),
+                        list=>list.MouseUp+=(sender,e)=>{
+                            if(!(list.HitTest(e.Location).Item?.Tag is NhlCapRow82 row) || row.Id==null ||
+                                !(Person23(row.Id) is PlayerRow person))return;
+                            var dialog=list.FindForm();
+                            if(e.Button==MouseButtons.Left){dialog.Close();BeginInvoke(new Action(()=>Inspect23(person)));}
+                            else if(e.Button==MouseButtons.Right)ShowMenu23(list,e.Location,person,dialog.Close);
+                        },focus36);
             }
             finally
             {

@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 6, Fields = 11, Visibility = 7;
+        internal const int Protocol = 6, Fields = 12, Visibility = 8;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
@@ -73,7 +73,7 @@ namespace HockeyOffice
     }
     internal sealed partial class PlayerRow
     {
-        public string Id, Name, Position;
+        public string Id, Name, Position, RatingText36, Group36;
         public int Team, Rating, Age, Wage, Back;
     }
     internal sealed partial class CardInfo
@@ -122,7 +122,8 @@ namespace HockeyOffice
         public int Club, Payroll, Cap, Floor, Cash, Style, Load, Price, After, Total;
         public string Goalie, NextGame;
         public bool Help;
-        public string[] Feed, Scouts;
+        public string[] Feed;
+        public GuestStaff36[] Staff36;
         // Kept outside LeagueView. A missing key is the same as six unknowns and an unknown side.
         public Dictionary<string,string> Ice=new Dictionary<string,string>(StringComparer.Ordinal);
         public Letter[] Mail;
@@ -198,7 +199,8 @@ namespace HockeyOffice
                     Id=p.Id, Name=p.Name, Team=p.Team, Rights24=c.Rights73(p), LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
                     Listed=p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>c.Day && p.ClubEntryDay<=p.ListedUntil42-28,
                     Wage=Nhl82.Is(p.Team) || c.Farm.Contains(p) || p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage,
-                    Rating=Nhl82.Is(p.Team) || p.Team<0 && !string.IsNullOrEmpty(p.NhlId82)?0:p.Overall,
+                    // Ratings depend on the viewer. Populate only inside AsManager.
+                    Rating=0,
                     Back=p.Team < 0 ? 0 : p.ReturnDay }).ToArray(),
                 Games=c.Games.Where(g => g.Period == 3 && (g.Day >= Career.August(c.SeasonYear) || !g.SummaryOnly))
                     .Select(Summary).Concat(c.World73?c.VhlGames.Where(g=>g.Year==c.SeasonYear).Select(LowerGame24):Enumerable.Empty<GameRow>()).OrderByDescending(g=>g.Day).ToArray(),
@@ -218,7 +220,9 @@ namespace HockeyOffice
                 foreach(var p in c.PublicPool24())
                 {
                     rows[p.Id].Actions=Actions82(c,p);
-                    if(p.Team==m.Club && Nhl82.Is(p.Team))rows[p.Id].Rating=p.Overall;
+                    rows[p.Id].International36=c.HasNhl82 && Nhl82.Is(m.Club)!=(p.Team<0?c.NhlMarket82(p):Nhl82.Is(p.Team));
+                    Ratings36(c,p,rows[p.Id]);
+                    if(p.AffiliateId>0)rows[p.Id].Group36=c.ClubNameV2(p);
                     string visible;
                     if(p.Team==m.Club || scanned.Contains(p.Id))
                     {
@@ -231,6 +235,7 @@ namespace HockeyOffice
                 var ownPay=c.PublicPool24().Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
                 foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))row.Wage=ownPay[row.Id];
                 v.Sport=Sport23(c);
+                v.Sport.Additional36=Additional36(c,rows.Keys);
                 if(c.HasNhl82 && Nhl82.Is(m.Club))
                 {
                     v.Cap82=c.CapView82(m.Club);
@@ -249,12 +254,7 @@ namespace HockeyOffice
                 v.After=after < 0 || after > m.Feed.Count ? 0 : after;
                 v.Total=m.Feed.Count;
                 v.Feed=m.Feed.Skip(v.After).Take(500).ToArray();
-                v.Scouts=ScoutProfile.Market.Select(s => {
-                    var r=c.Working(s);
-                    return s.Name + " · " + (r!=null ? "занят до " + c.DateOf(r.ReadyDay)
-                        : c.EmployedThrough(s) > c.Day ? "до " + c.DateOf(c.EmployedThrough(s))
-                        : "найм " + s.Price + (Nhl82.Is(m.Club)?" × 100 тыс. USD":" млн ₽"));
-                }).ToArray();
+                v.Staff36=Staff36(c);
                 v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
                     Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
                     Subject=x.Subject, Body=NhlMoney82.Caption(m.Club,x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution)), Read=x.Seen,
@@ -272,11 +272,16 @@ namespace HockeyOffice
         }
         internal static CardInfo Card(Career c, Manager m, string id)
         {
-            Player p=Visible23(c,m.Club,id);
+            Player p=Inspectable36(c,m.Club,id);
             if (p==null) return null;
             CardInfo result=null;
             c.AsManager(m.Club,()=>{
                 result=PlayerCard231(c,p);
+                if(p.Team!=m.Club)
+                {
+                    result.Notes231.Sources=null;
+                    result.Options36=Plans36(c,p);
+                }
                 if(Nhl82.Is(p.Team) || p.Team<0 && !string.IsNullOrEmpty(p.NhlId82))
                 {
                     // Provenance is a research field. Never copy it from the

@@ -11,9 +11,13 @@ namespace HockeyOffice
         void Bind23(ListView list)
         {
             list.MouseUp+=(s,e)=>{
-                if(e.Button!=MouseButtons.Right)return;
+                if(Busy || offline || State==null || e.Clicks>1)return;
                 var hit=list.HitTest(e.Location).Item;
-                if(hit?.Tag is PlayerRow p)ShowMenu23(list,e.Location,p);
+                if(!(hit?.Tag is PlayerRow p))return;
+                if(e.Button==MouseButtons.Right || e.Button==MouseButtons.Left &&
+                    State.Sport.Reserve.Any(r=>r.Prospect && r.Person.Id==p.Id))
+                    ShowMenu23(list,e.Location,p);
+                else if(e.Button==MouseButtons.Left)Inspect23(p);
             };
             list.KeyDown+=(s,e)=>{
                 if(e.KeyCode==Keys.Apps || e.KeyData==(Keys.Shift|Keys.F10))
@@ -27,26 +31,38 @@ namespace HockeyOffice
                 ShowMenu23(list,new Point(32,box.Bottom),p);
             });
         }
-        void ShowMenu23(ListView list,Point at,PlayerRow p)
+        void ShowMenu23(ListView list,Point at,PlayerRow p,Action before=null)
         {
             if(Busy || offline || State==null)return;
-            var menu=Actions23(p);
+            var menu=Actions23(Person23(p.Id)??p,before);
             menu.Closed+=(s,e)=>{if(IsHandleCreated)BeginInvoke(new Action(menu.Dispose));else menu.Dispose();};
             menu.Show(list,at);
         }
 
-        internal ContextMenuStrip Actions23(PlayerRow p)
+        internal ContextMenuStrip Actions23(PlayerRow p,Action before=null)
         {
             var state=State;
             var v=state.Sport;
             var menu=new ContextMenuStrip {ShowImageMargin=false,Font=Font};
             menu.Items.Add(new ToolStripLabel(p.Name+"   ·   "+p.Position){ForeColor=Mint,Padding=new Padding(8,5,8,5)});
-            void Add(string name,Action action)
+            void Insert(ToolStripItemCollection items,string name,Action action)
             {
-                menu.Items.Add(name,null,(s,e)=>{
-                    if(Busy || offline || state!=State){Info("Обновите меню игрока.",true);return;}
-                    action();
+                items.Add(name,null,(s,e)=>{
+                    if(Busy || offline || state.League.Version!=State.League.Version ||
+                        state.Club!=State.Club || state.League.Room!=State.League.Room || state.Next!=State.Next)
+                    {Info("Обновите меню игрока.",true);return;}
+                    if(before==null)action();
+                    else{before();BeginInvoke(action);}
                 });
+            }
+            void Add(string name,Action action)=>Insert(menu.Items,name,action);
+            Action<string,Action> Group(string label)
+            {
+                var item=new ToolStripMenuItem(label);
+                return (caption,action)=>{
+                    if(!item.HasDropDownItems)menu.Items.Add(item);
+                    Insert(item.DropDownItems,caption,action);
+                };
             }
             void Divider()=>menu.Items.Add(new ToolStripSeparator());
             var reserve=v.Reserve.FirstOrDefault(x=>x.Person.Id==p.Id);
@@ -59,19 +75,39 @@ namespace HockeyOffice
             {
                 Add(reserve.Claimed?"Отозвать заявку":"Забрать с отказов…",()=>ConfirmPlayer23(p,
                     reserve.Claimed?"Отозвать заявку?":"Заявиться на действующий договор игрока?","claim",0,!reserve.Claimed));
-                return menu;
             }
             Add("Открыть профиль",()=>Inspect23(p));
             Add("Статистика по сезонам",()=>Fetch(new Query{Kind="seasons51",Target=p.Id}));
             Add("Характеристики и сравнение",()=>Compare23(p));
-            if(Nhl82.Is(state.Club) && Nhl82.Is(p.Team))
-            {
-                if(p.Team==state.Club)Add("Заявка и ведомость НХЛ…",()=>OpenNhl82(false));
-                Add("Обмены НХЛ…",()=>OpenNhl82(true));
-            }
-            if(!Nhl82.Is(state.Club) && !Nhl82.Is(p.Team) && state.Leagues24!=null && p.Team!=state.Club && p.Team>=0 && (p.Rights24 || state.Leagues24.Lower.Contains(p.Team) || state.Leagues24.Lower.Contains(state.Club)))
-                Add(p.Rights24?"Приобрести права…":"Рынок лиг · покупка или пакет…",()=>LeagueDialog24(p));
             Divider();
+            bool mine=p.Team==state.Club;
+            bool nhl=Nhl82.Is(state.Club) && Nhl82.Is(p.Team);
+            bool senior=state.League.Players.Any(x=>x.Id==p.Id);
+            bool domestic=senior && !Nhl82.Is(state.Club) && !Nhl82.Is(p.Team) && state.Leagues24!=null &&
+                !mine && p.Team>=0 && (p.Rights24 || state.Leagues24.Lower.Contains(p.Team) || state.Leagues24.Lower.Contains(state.Club));
+            var growth=Group("Развитие и тренировки");
+            var rosterActions=Group("Состав и трансферы");
+            var talks=Group("Разговоры");
+            if(nhl)
+            {
+                if(mine)
+                {
+                    var row=state.Cap82?.Rows.FirstOrDefault(x=>x.Id==p.Id && (x.Active || x.Reserve));
+                    if(row!=null)rosterActions(row.Active?"В резерв НХЛ…":"В заявку НХЛ…",()=>{
+                        if(DeskCommands231.Confirm(this,p.Name,row.Active?"Перевести в резерв с учётом правил отказов?":"Вызвать из резерва в заявку НХЛ?"))
+                            Send23(Order.Make(state,"cap82",p.Id).With(arg:row.Active?"send":"recall"));
+                    });
+                    rosterActions("Заявка и ведомость НХЛ…",()=>OpenNhl82(false,p.Id));
+                }
+                if(senior)Add("Обмены НХЛ…",()=>OpenNhl82(true,p.Id));
+            }
+            if(p.International36 && !mine)
+            {
+                var issue=InternationalBlock36(p);
+                if(issue==null)Add("Международные переговоры…",()=>Market82(p));
+                else Add("Почему недоступны переговоры?",()=>MessageBox.Show(this,issue,p.Name));
+            }
+            if(domestic)Add(p.Rights24?"Приобрести права…":"Рынок лиг · покупка или пакет…",()=>LeagueDialog24(p));
             v.Own.TryGetValue(p.Id,out var own);
             void Open(string key)
             {
@@ -94,7 +130,7 @@ namespace HockeyOffice
                     case "unmentor": ConfirmPlayer23(p,"Снять наставника · "+NameOf(own.Mentor)+"?","unmentor");break;
                     case "sell": Sell23(p);break;
                     case "release": Release23(p);break;
-                    case "promote": ConfirmPlayer23(p,reserve.Rights?
+                    case "promote": ConfirmPlayer23(p,reserve?.Rights==true?
                         "Заключить первый договор при вызове? Зарплата "+p.Wage+" млн ₽ в год.":"Вернуть в основной состав?","promote");break;
                     case "package": PackageDialog23(p.Team,p.Id);break;
                     default:
@@ -107,22 +143,35 @@ namespace HockeyOffice
             }
             void Market(string label,Action action)
             {
-                if(!Nhl82.Is(state.Club) || !label.StartsWith("Расторгнуть"))Add(label,action);
+                if(!mine)Add(label,action);
+                else if(!Nhl82.Is(state.Club) || !label.StartsWith("Расторгнуть"))rosterActions(label,action);
             }
-            SportPresentation231.Menu(p.Actions,Add,Add,Market,Open);
+            var options=domestic?p.Actions & ~(PlayerOptions231.Offer|PlayerOptions231.Swap):p.Actions;
+            SportPresentation231.Menu(options,Add,growth,Market,Open,talks);
             if(own!=null)
             {
-                Add("Нагрузка на тренировках…",()=>{
+                growth("Нагрузка на тренировках…",()=>{
                     var loadBox=Choice(Career.Loads418,245);loadBox.SelectedIndex=own.Intensity+1;
                     if(Edit23(p.Name,Stack23(Row(ClubUi.Label("Индивидуальная нагрузка"),loadBox)),"Назначить",560,190))
                         Act("intensity",p.Id,loadBox.SelectedIndex-1);
                 });
-                if(v.Farms.Length>0 && (p.Actions & PlayerOptions231.Farm)!=0)Add("Перевести в фарм…",()=>Down23(p,own));
+                if(v.Farms.Length>0 && (p.Actions & PlayerOptions231.Farm)!=0)rosterActions("Перевести в фарм…",()=>Down23(p,own));
             }
-            else if(reserve==null)
+            else if(!mine)
             {
-                Add("Назначить скаута…",()=>Scout23(p));
-                Add("Отчёт и рекомендации",()=>Report23(p));
+                var last=v.Reports.Where(x=>x.Player==p.Id).OrderByDescending(x=>x.Due).FirstOrDefault();
+                if(options.HasFlag(PlayerOptions231.Scout))
+                    Add(last==null?"Назначить скаута…":last.Due>state.League.Day?"Задание до "+Date(last.Due):"Повторный анализ…",()=>Scout23(p));
+                if(v.Reports.Any(x=>x.Player==p.Id && x.Due<=state.League.Day))Add("Отчёт и рекомендации",()=>Report23(p));
+                Add("Запросить условия перехода",()=>Inspect23(p,card=>{
+                    string reason=card.Request??(domestic?"Перейдите в раздел «Рынок лиг» для проверки условий.":
+                        nhl && senior?"Условия действующего договора сохраняются при обмене.":
+                        p.International36?InternationalBlock36(p)??"Доступны международные переговоры.":
+                        !senior?"У игрока нет доступного договора основной команды.":options.HasFlag(PlayerOptions231.Offer)?
+                        "Предложение можно направить менеджеру клуба.":"Проверьте сроки регистрации, права на игрока и ограничения лиги.");
+                    MessageBox.Show(this,string.Join(Environment.NewLine,new[]{card.Contract,reason,card.Talk}
+                        .Where(x=>!String.IsNullOrEmpty(x))),p.Name);
+                }));
                 var existing=state.Offers.FirstOrDefault(b=>b.Buyer==state.Club && b.Player==p.Id && b.Take==null && b.Seller>=0);
                 if(existing!=null && !existing.Counter)Add("Отозвать предложение",()=>Act("recall",existing.Id));
             }
@@ -168,28 +217,6 @@ namespace HockeyOffice
             var panel=new Panel();panel.Controls.Add(text);panel.Controls.Add(Row(topic));
             if(Edit23("Разговор · "+p.Name,panel,"Поговорить",650,430))
                 Act("feedback",p.Id,topic.SelectedIndex);
-        });
-
-        void Scout23(PlayerRow p)=>Inspect23(p,card=>{
-            if(card.Plans==null)return;
-            var pick=Choice(State.Scouts,370);
-            pick.SelectedIndex=Math.Max(0,Tabs.SelectedTab==scouts23.Parent?.Parent?.Parent?
-                scoutChoice23.SelectedIndex:scout.SelectedIndex);
-            var info=TextArea();
-            void ShowPlan()
-            {
-                info.Text=card.Plans[pick.SelectedIndex]+"\r\n\r\n"+String.Join("\r\n\r\n",card.Plans)+
-                    "\r\n\r\n"+card.Scout+"\r\n"+card.Opinion23;
-            }
-            pick.SelectedIndexChanged+=(s,e)=>ShowPlan();ShowPlan();
-            bool hire=false;
-            var panel=new Panel();panel.Controls.Add(info);
-            panel.Controls.Add(Row(pick,ClubUi.Button("Нанять",()=>{hire=true;panel.FindForm().DialogResult=DialogResult.OK;})));
-            if(Edit23("Скаутинг · "+p.Name,panel,"Дать задание",710,435))
-            {
-                scoutChoice23.SelectedIndex=scout.SelectedIndex=pick.SelectedIndex;
-                Act(hire?"hire":"scout",hire?null:p.Id,pick.SelectedIndex);
-            }
         });
 
         void Report23(PlayerRow p)=>Inspect23(p,card=>{

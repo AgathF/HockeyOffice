@@ -92,7 +92,8 @@ namespace HockeyOffice
 
     internal static class NhlCapDesk82
     {
-        internal static void Show(IWin32Window owner,Func<NhlCapView82> refresh,Func<string,string,string> command)
+        internal static void Show(IWin32Window owner,Func<NhlCapView82> refresh,Func<string,string,string> command,
+            Action<ListView> bind36=null,string focus36=null)
         {
             using(var f=new Form{Text="НХЛ · регистрация и ведомость в USD",StartPosition=FormStartPosition.CenterParent,
                 Font=new Font("Segoe UI",9.5f),MinimumSize=new Size(880,570),ClientSize=new Size(1150,705),
@@ -178,7 +179,9 @@ namespace HockeyOffice
                     relief.Enabled=row?.Eligible==true;
                 }
                 grid.SelectedIndexChanged+=(s,e)=>Selection();
-                f.Shown+=(s,e)=>{Update();Selection();};
+                bind36?.Invoke(grid);
+                f.Shown+=(s,e)=>{Update(focus36);Selection();};
+                if(bind36!=null)f.Activated+=(s,e)=>{if(grid.Items.Count>0)Update(Current()?.Id);};
                 f.ShowDialog(owner);
             }
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -8,19 +9,13 @@ namespace HockeyOffice
 {
     internal partial class Office
     {
-        string ScoutLineV2(ScoutProfile s,Player p)
-        {
-            var plan=p==null?null:game.PlanV2(p,s);
-            return ScoutPlanV2.Grade(s)+"   ·   "+(plan==null?"базовый срок "+s.Days+" дн.":
-                plan.Days+" дн.   ·   до "+plan.Width+" значений навыка");
-        }
         static Form ScoutFormV2(string title,int width,int height)
         {
             var f=new Form();
             Style(f,title,900,520);
             f.AutoScaleMode=AutoScaleMode.None;
             f.Size=new Size(f.Font.Height*width,f.Font.Height*height);
-            f.MinimumSize=new Size(650,390);
+            f.MinimumSize=new Size(650,430);
             return f;
         }
         static ListViewItem ScoutRowV2(ListView list,object tag,params string[] values)
@@ -33,96 +28,59 @@ namespace HockeyOffice
         {
             var list=new SortableTable();
             SkillWindow31.SetList(list,labels,labels.Select(x=>135).ToArray());
+            list.Resize+=(a,b)=>{if(list.Visible && list.Items.Count>0)SkillWindow31.FitList(list);};
             return list;
         }
-        void AddProfileScoutV2(Player player,System.Collections.Generic.List<Button> buttons,ref Action refresh)
+        Form ExistingScoutDesk36(string name,Player player=null)
+        {
+            Form f=Desks.FirstOrDefault(x=>!x.IsDisposed && x.Name==name && x.Tag as string==player?.Id);
+            if(f!=null)
+            {
+                if(f.WindowState==FormWindowState.Minimized)f.WindowState=FormWindowState.Normal;
+                f.Activate();
+            }
+            return f;
+        }
+        void AddProfileScoutV2(Player player,List<Button> buttons,ref Action refresh)
         {
             if(player.Team==game.Club || player.Retired)return;
-            var scout=new Button {Text=game.ScoutCaptionV2(player),ForeColor=Color.White,BackColor=Mint};
+            var scout=new Button {ForeColor=Color.White,BackColor=Mint,Name="ProfileScout36"};
+            var report=new Button {Text="Отчёт скаута",Name="ProfileReport36"};
             scout.Click+=(s,e)=>PlayerScoutActionV2(player);
-            refresh+=()=>{scout.Text=game.ScoutCaptionV2(player);scout.Enabled=player.Team!=game.Club && !player.Retired;};
+            report.Click+=(s,e)=>OpenScoutReportV2(player);
+            Action redraw=()=>{
+                var active=game.PendingV2(player);
+                scout.Text=active!=null?"Задание до "+game.DateOf(active.ReadyDay):
+                    game.Best(player)==null?"Назначить скаута":"Повторный анализ";
+                scout.Enabled=player.Team!=game.Club && !player.Retired;
+                report.Enabled=game.Best(player)!=null;
+            };
+            redraw();
+            refresh+=redraw;
             buttons.Add(scout);
-        }
-        void PlayerScoutActionV2(Player p)
-        {
-            if(p==null)return;
-            if(game.PendingV2(p)==null && game.Best(p)!=null && game.AgePenaltyV2(game.Best(p))==0)
-                OpenScoutReportV2(p);
-            else OpenScoutPickerV2(p);
+            buttons.Add(report);
         }
 
-        // Integration point for another partial Office, including the player menu.
+        // Context menu and both profile views share this route, even when a
+        // report is already available or the selected scout has a queue.
+        void PlayerScoutActionV2(Player p)=>OpenScoutPickerV2(p);
+
         internal void OpenScoutPickerV2(Player player)
         {
-            if(player==null || game==null)return;
-            if(player.Team!=game.Club) {scoutTarget=player;ShowScout();}
-            var desk=game;int club=game.Club;
-            var f=ScoutFormV2("Выбор скаута",53,22);
+            if(player==null || game==null || player.Retired || player.Team==game.Club)return;
+            if(ExistingScoutDesk36("ScoutPickerV2",player)!=null)return;
+            scoutTarget=player;
+            ShowScout();
+            var f=ScoutFormV2("Назначение скаута",57,35);
             f.Name="ScoutPickerV2";f.Tag=player.Id;
-            var title=Banner(player.Name+"    /    "+game.ClubNameV2(player));
+            var title=Banner("");
             title.Height=f.Font.Height*3;
-            var list=ScoutListV2("Специалист","Квалификация","Занятость","Отчёт к","Интервал","30 дней");
-            list.Name="SpecialistsV2";
-            var note=ClubUi.Label("");note.AutoSize=false;note.Dock=DockStyle.Bottom;
-            note.Height=f.Font.Height*4+10;note.Padding=new Padding(12,4,8,2);
-            var results=ClubUi.Button("Открыть отчёт",()=>OpenScoutReportV2(player));
-            var hireNow=ClubUi.Button("Нанять",()=>{});
-            var assignNow=ClubUi.Button("Назначить",()=>{},true);
-            assignNow.Name="AssignV2";
-            var foot=ClubUi.Row(assignNow,hireNow,results,ClubUi.Button("Закрыть",f.Close));foot.Dock=DockStyle.Bottom;
-            f.Controls.Add(list);f.Controls.Add(title);f.Controls.Add(note);f.Controls.Add(foot);
-            Func<ScoutProfile> selected=()=>list.SelectedItems.Count==0?null:list.SelectedItems[0].Tag as ScoutProfile;
-            bool filling=false;
-            Action describe=()=>{
-                if(filling)return;
-                var s=selected();
-                var active=game.PendingV2(player);
-                string issue=game.AssignmentIssue(player,s);
-                assignNow.Enabled=issue==null;
-                hireNow.Visible=s!=null && game.EmployedThrough(s)<=game.Day;
-                if(s!=null)
-                {
-                    hireNow.Text="Нанять за "+s.Price+" млн ₽";
-                    hireNow.Enabled=game.Cash[game.Club]>=s.Price;
-                }
-                results.Visible=game.Best(player)!=null;
-                note.Text=(active==null?"":active.Author+"  ·  осталось "+(active.ReadyDay-game.Day)+" дн.   ")+
-                    (issue??"Задание входит в оплаченный договор.")+"\r\n"+
-                    (s!=null && game.EmployedThrough(s)>game.Day?"Договор до "+game.DateOf(game.EmployedThrough(s))+". ":"")+
-                    "Интервал — число возможных значений навыка. Чем меньше, тем точнее.";
-            };
+            title.AutoEllipsis=true;
+            var refresh=MountScoutDesk36(f,f,player);
+            f.Controls.Add(title);
             Action fill=()=>{
-                if(game!=desk || game.Club!=club){f.Close();return;}
-                var prev=selected();
-                filling=true;list.BeginUpdate();list.ClearSort();list.Items.Clear();
-                foreach(var s in ScoutProfile.Market.OrderByDescending(x=>game.EmployedThrough(x)>game.Day)
-                    .ThenBy(x=>game.Working(x)!=null).ThenBy(x=>x.Span))
-                {
-                    bool hired=game.EmployedThrough(s)>game.Day;
-                    var busy=game.Working(s);
-                    var plan=game.PlanV2(player,s);
-                    string availability=busy!=null?"До "+game.DateOf(busy.ReadyDay):hired?"Свободен":"Доступен для найма";
-                    var row=ScoutRowV2(list,s,s.Name,ScoutPlanV2.Grade(s),availability,
-                        busy==null?game.DateOf(game.Day+plan.Days):busy.PlayerId==player.Id?game.DateOf(busy.ReadyDay):"—",
-                        "до "+(busy!=null && busy.PlayerId==player.Id?busy.Span:plan.Width),s.Price+" млн ₽");
-                    if(hired && busy==null)row.ForeColor=Mint;
-                    if(s==prev)row.Selected=true;
-                }
-                if(prev==null)list.Items[0].Selected=true;
-                list.EndUpdate();SkillWindow31.FitList(list);
-                filling=false;describe();
-            };
-            list.SelectedIndexChanged+=(a,b)=>describe();
-            hireNow.Click+=(a,b)=>{
-                var s=selected();
-                if(s!=null && game==desk && game.Club==club && game.EmployedThrough(s)<=game.Day)
-                    HireScout231(s);
-            };
-            assignNow.Click+=(a,b)=>{
-                var s=selected();
-                if(game!=desk || game.Club!=club || game.AssignmentIssue(player,s)!=null){describe();return;}
-                Scout231(s,player);
-                if(game.PendingV2(player)!=null)f.Close();
+                refresh();
+                if(!f.IsDisposed)title.Text=player.Name+"    /    "+game.ClubNameV2(player)+"    /    "+player.Position;
             };
             f.Shown+=(a,b)=>fill();
             ShowDesk(f,fill);
@@ -130,7 +88,7 @@ namespace HockeyOffice
 
         internal void OpenScoutReportV2(Player p)
         {
-            if(p==null || game.Best(p)==null)return;
+            if(p==null || game.Best(p)==null || ExistingScoutDesk36("ScoutReportV2",p)!=null)return;
             var desk=game;int club=game.Club;
             var f=ScoutFormV2("Скаутский отчёт",58,43);
             f.Name="ScoutReportV2";f.Tag=p.Id;
@@ -139,91 +97,138 @@ namespace HockeyOffice
             var body=new ProfileSheetV2();
             var again=ClubUi.Button("Уточнить оценку",()=>OpenScoutPickerV2(p));
             var watch=ClubUi.Button(MarkCaption(p),()=>Mark(p));
-            var row=ClubUi.Row(ClubUi.Button("Характеристики и сравнение",()=>OpenAttributes(p),true),again,watch);
-            row.Dock=DockStyle.Bottom;
+            var row=ScoutActions36(ClubUi.Button("Характеристики и сравнение",()=>OpenAttributes(p),true),again,watch);
             f.Controls.Add(body);f.Controls.Add(title);f.Controls.Add(row);
             Action redraw=()=>{
                 if(desk!=game || club!=game.Club || game.Best(p)==null){f.Close();return;}
                 body.Present(game.ReportSectionsV2(p,game.Best(p)));
                 watch.Text=MarkCaption(p);
-                watch.Visible=game.Players.Contains(p) && !p.Retired;
+                watch.Visible=!p.Retired && p.Team!=game.Club;
                 again.Visible=!p.Retired && p.Team!=game.Club;
-                again.Text=game.PendingV2(p)==null?"Уточнить оценку":game.ScoutCaptionV2(p);
+                again.Text=game.PendingV2(p)==null?"Повторный анализ":game.ScoutCaptionV2(p);
             };
             redraw();ShowDesk(f,redraw);
         }
 
-        void OpenScoutHubV2()
+        void OpenScoutHubV2()=>OpenScoutTab36(0);
+
+        void OpenScoutTab36(int index)
         {
+            var old=ExistingScoutDesk36("ScoutHubV2");
+            if(old!=null)
+            {
+                old.Controls.OfType<TabControl>().Single().SelectedIndex=index;
+                return;
+            }
             var desk=game;int club=game.Club;
-            var f=ScoutFormV2("Управление скаутингом",54,31);
+            var f=ScoutFormV2("Служба скаутинга",64,36);
             f.Name="ScoutHubV2";
-            var head=Banner("");head.Height=f.Font.Height*3;
-            var tabs=new TabControl{Dock=DockStyle.Fill,Padding=new Point(16,7)};
-            var staff=ScoutListV2("Специалист","Квалификация","Занятость","Хоккеист","Осталось","Договор до");
-            var active=ScoutListV2("Хоккеист","Клуб","Скаут","Осталось","Отчёт к");
-            var done=ScoutListV2("Хоккеист","Клуб","Скаут","Оценка от","Актуальность");
-            var tracked=ScoutListV2("Хоккеист","Клуб","Позиция","Рейтинг","Статус");
-            var lists=new[]{staff,active,done,tracked};
+            var head=Banner("");head.Height=f.Font.Height*3;head.AutoEllipsis=true;
+            var tabs=new TabControl{Dock=DockStyle.Fill,Padding=new Point(13,7)};
+            var names=new[]{"Штат и рынок","В работе","Очередь","Отчёты","Наблюдение"};
+            foreach(string name in names)tabs.TabPages.Add(new TabPage(name){BackColor=Paper});
+            var refreshMarket=MountScoutDesk36(f,tabs.TabPages[0],null);
+            var active=ScoutListV2("Хоккеист","Клуб","Скаут","Анализ","Начало","Отчёт к","Осталось");
+            var queued=ScoutListV2("Хоккеист","Клуб","Скаут","Анализ","Начало","Отчёт к","До начала");
+            var done=ScoutListV2("Хоккеист","Клуб","Скаут","Анализ","Оценка от","Уровень","Актуальность");
+            var tracked=ScoutListV2("Хоккеист","Клуб","Позиция","Уровень","Статус");
+            var lists=new[]{active,queued,done,tracked};
+            var hints=new[]{"Для назначения откройте профиль хоккеиста и нажмите «Назначить скаута».",
+                "Если скаут занят, следующее задание автоматически встанет в его очередь.",
+                "Здесь появятся готовые отчёты. Уведомления о них придут во входящие.",
+                "Щёлкните правой кнопкой по хоккеисту и добавьте его в список интересов."};
+            bool filling=false;
+            Action update=()=>{};
             foreach(var list in lists)
             {
-                var page=new TabPage(new[]{"Специалисты","Наблюдения","Отчёты","Интересы"}[Array.IndexOf(lists,list)]);
-                page.Controls.Add(list);tabs.TabPages.Add(page);
-            }
-            Func<Player> chosen=()=>SelectedFrom(lists[tabs.SelectedIndex]);
-            var profile=ClubUi.Button("Карточка игрока",()=>OpenAttributes(chosen()),true);
-            var report=ClubUi.Button("Открыть отчёт",()=>OpenScoutReportV2(chosen()));
-            var picker=ClubUi.Button("Выбрать скаута",()=>OpenScoutPickerV2(chosen()));
-            var foot=ClubUi.Row(profile,report,picker,ClubUi.Button("Рынок скаутов",OpenScoutMarket));foot.Dock=DockStyle.Bottom;
-            f.Controls.Add(tabs);f.Controls.Add(head);f.Controls.Add(foot);
-            Action buttons=()=>{
-                var p=chosen();profile.Enabled=p!=null;
-                picker.Enabled=p!=null && p.Team!=game.Club && !p.Retired;
-                report.Enabled=p!=null && game.Best(p)!=null;
-            };
-            foreach(var list in lists)
-            {
+                int i=Array.IndexOf(lists,list);
+                var page=tabs.TabPages[i+1];
+                Func<Player> chosen=()=>SelectedFrom(list);
+                var profile=ClubUi.Button("Профиль",()=>OpenProfile(chosen(),f));
+                var report=ClubUi.Button("Отчёт",()=>OpenScoutReportV2(chosen()),i==2);
+                var picker=ClubUi.Button("Назначить скаута",()=>OpenScoutPickerV2(chosen()),i==3);
+                var compare=ClubUi.Button("Сравнить",()=>OpenCompare36(chosen()));
+                var watch=ClubUi.Button("",()=>Mark(chosen()));
+                var foot=ScoutActions36(profile,compare,report,picker,watch);
+                var hint=ClubUi.Label(hints[i]);hint.Dock=DockStyle.Top;
+                var summary=i<2?new ScoutDetail36(f.Font,2):null;
+                page.Controls.Add(list);page.Controls.Add(hint);
+                if(summary!=null)page.Controls.Add(summary);
+                page.Controls.Add(foot);
+                Action buttons=()=>{
+                    if(filling)return;
+                    var p=chosen();
+                    hint.Visible=list.Items.Count==0;
+                    if(summary!=null)
+                    {
+                        var job=p==null?null:game.PendingV2(p);
+                        summary.Visible=job!=null;
+                        if(job!=null)
+                        {
+                            string cost=job.Cost36==0?"Входит в оклад":"Оплачено "+game.ScoutMoney36(job.Cost36);
+                            string forecast=job.FutureWidth36>0?"   ·   До "+job.FutureWidth36+" значений потенциала":"";
+                            summary.Present(p.Name+"   /   "+job.Author+"   /   "+cost,
+                                "Отчёт к "+game.DateOf(job.ReadyDay)+"   ·   До "+job.Span+" значений навыка"+forecast);
+                        }
+                    }
+                    profile.Enabled=compare.Enabled=p!=null;
+                    picker.Enabled=p!=null && p.Team!=game.Club && !p.Retired && game.PendingV2(p)==null;
+                    picker.Text=p!=null && game.Best(p)!=null?"Повторный анализ":"Назначить скаута";
+                    watch.Text=MarkCaption(p);
+                    watch.Enabled=p!=null && (game.Watchlist.Contains(p.Id) || !p.Retired && p.Team!=game.Club);
+                    report.Enabled=p!=null && game.Best(p)!=null;
+                };
+                update+=buttons;
                 list.SelectedIndexChanged+=(a,b)=>buttons();
-                list.DoubleClick+=(a,b)=>OpenAttributes(chosen());
-                list.KeyDown+=(a,b)=>{if(b.KeyCode==Keys.Enter)OpenAttributes(chosen());};
+                list.KeyDown+=(a,b)=>{if(b.KeyCode==Keys.Enter && chosen()!=null)OpenProfile(chosen(),f);};
             }
-            tabs.SelectedIndexChanged+=(a,b)=>buttons();
+            tabs.SelectedIndex=index;
+            tabs.SelectedIndexChanged+=(a,b)=>{
+                if(tabs.SelectedIndex==0 && !filling)refreshMarket();
+                if(tabs.SelectedIndex>0)SkillWindow31.FitList(lists[tabs.SelectedIndex-1]);
+                update();
+            };
+            f.Controls.Add(tabs);f.Controls.Add(head);
             Action fill=()=>{
                 if(game!=desk || game.Club!=club){f.Close();return;}
-                var before=chosen();
+                refreshMarket();
+                filling=true;
+                var before=lists.Select(SelectedFrom).ToArray();
                 foreach(var list in lists){list.BeginUpdate();list.ClearSort();list.Items.Clear();}
-                int available=0,busy=0;
-                foreach(var s in ScoutProfile.Market.Where(x=>game.EmployedThrough(x)>game.Day || game.Working(x)!=null))
-                {
-                    var r=game.Working(s);var p=r==null?null:game.FindPro(r.PlayerId);
-                    if(r==null)available++;else busy++;
-                    ScoutRowV2(staff,p,s.Name,ScoutPlanV2.Grade(s),r==null?"Свободен":"Занят",p?.Name??"—",
-                        r==null?"—":(r.ReadyDay-game.Day)+" дн.",game.DateOf(game.EmployedThrough(s)));
-                }
                 foreach(var r in game.Reports.Where(x=>x.ReadyDay>game.Day).OrderBy(x=>x.ReadyDay))
                 {
-                    var p=game.FindPro(r.PlayerId);
-                    if(p!=null)ScoutRowV2(active,p,p.Name,game.ClubNameV2(p),r.Author,(r.ReadyDay-game.Day)+" дн.",game.DateOf(r.ReadyDay));
+                    var p=game.ScoutTarget36(r.PlayerId);
+                    if(p==null)continue;
+                    bool waiting=r.StartedDay>game.Day;
+                    ScoutRowV2(waiting?queued:active,p,p.Name,game.ClubNameV2(p),r.Author,
+                        r.Deep36?"Углублённый":"Обычный",r.StartedDay<0?"—":game.DateOf(r.StartedDay),
+                        game.DateOf(r.ReadyDay),((waiting?r.StartedDay:r.ReadyDay)-game.Day)+" дн.");
                 }
                 foreach(var key in game.Reports.Where(x=>x.ReadyDay<=game.Day).OrderByDescending(x=>x.ReadyDay).Select(x=>x.PlayerId).Distinct())
                 {
-                    var p=game.FindPro(key);if(p==null)continue;
-                    var r=game.Best(p);if(r!=null)ScoutRowV2(done,p,p.Name,game.ClubNameV2(p),r.Author,game.DateOf(r.ReadyDay),
-                        game.AgePenaltyV2(r)==0?"Свежий":"Обновить");
+                    var p=game.ScoutTarget36(key);if(p==null)continue;
+                    var r=game.Best(p);
+                    if(r!=null)ScoutRowV2(done,p,p.Name,game.ClubNameV2(p),r.Author,r.Deep36?"Углублённый":"Обычный",
+                        game.DateOf(r.ReadyDay),game.Rating36(p),game.AgePenaltyV2(r)==0?"Свежий":"Обновить");
                 }
                 foreach(var key in game.Watchlist)
                 {
-                    var p=game.FindPro(key);
-                    if(p!=null)ScoutRowV2(tracked,p,p.Name,game.ClubNameV2(p),p.Position,p.Overall.ToString(),game.ScoutCaptionV2(p));
+                    var p=game.ScoutTarget36(key);
+                    if(p!=null)ScoutRowV2(tracked,p,p.Name,game.ClubNameV2(p),p.Position,game.Rating36(p),game.ScoutCaptionV2(p));
                 }
-                head.Text="Свободно  "+available+"     /     Занято  "+busy+"     /     Отчёты  "+done.Items.Count+"     /     Интересы  "+tracked.Items.Count;
-                foreach(var list in lists)
+                var staff=ScoutProfile.Market.Where(s=>game.EmployedThrough(s)>game.Day).ToArray();
+                head.Text="В штате  "+staff.Length+" из "+ScoutProfile.Limit36+"     /     Свободно  "+staff.Count(s=>game.Queued36(s)==0)+
+                    "     /     Средства клуба  "+game.ScoutMoney36(game.Cash[game.Club]);
+                for(int i=0;i<lists.Length;i++)
                 {
+                    var list=lists[i];
+                    tabs.TabPages[i+1].Text=names[i+1]+"  ·  "+list.Items.Count;
+                    list.EndUpdate();
                     if(list.Items.Count>0)
-                        (list.Items.Cast<ListViewItem>().FirstOrDefault(x=>before!=null && x.Tag==before)??list.Items[0]).Selected=true;
-                    list.EndUpdate();SkillWindow31.FitList(list);
+                        (list.Items.Cast<ListViewItem>().FirstOrDefault(x=>x.Tag==before[i])??list.Items[0]).Selected=true;
+                    SkillWindow31.FitList(list);
                 }
-                buttons();
+                filling=false;update();
             };
             f.Shown+=(a,b)=>fill();ShowDesk(f,fill);
         }

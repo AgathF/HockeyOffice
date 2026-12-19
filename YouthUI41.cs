@@ -173,11 +173,11 @@ namespace HockeyOffice
                     if(view==0)
                     {
                         var totals=rows.ToLookup(s=>s.Id);
-                        foreach(var p in game.Youth41.Where(p=>p.AffiliateId==1000+id && !p.Retired && (pos.SelectedIndex==0 || p.Position==pos.Text)).OrderByDescending(p=>p.Overall))
+                        foreach(var p in game.Youth41.Where(p=>p.AffiliateId==1000+id && !p.Retired && (pos.SelectedIndex==0 || p.Position==pos.Text)).OrderByDescending(p=>game.Mid36(p)).ThenBy(p=>p.Name))
                         {
                             p.PreparePhysique();
                             string status=p.ReturnDay>game.Day ? "Допуск ≈ "+game.Return63(p) : p.LastFarmGame==game.Day ? "Сегодня играл" : "Готов";
-                            var row=AcademyRow41(grid,p,p.Name,p.Position,p.AgeIn(season),p.Overall,p.HeightCm,p.WeightKg.ToString("0.#"),
+                            var row=AcademyRow41(grid,p,p.Name,p.Position,p.AgeIn(season),game.Rating36(p),p.HeightCm,p.WeightKg.ToString("0.#"),
                                 totals[p.Id].Sum(s=>s.Games),totals[p.Id].Sum(s=>s.Minutes),p.Rhythm.ToString("F0"),status);
                             if(p.ReturnDay>game.Day) row.ForeColor=Color.Firebrick;
                             if(p==keep) focus=row;
@@ -225,7 +225,6 @@ namespace HockeyOffice
             foreach(var grid in new[]{roster,stats})
             {
                 grid.SelectedIndexChanged+=delegate { describe(); };
-                grid.DoubleClick+=delegate { if(profile.Enabled) profile.PerformClick(); };
             }
             own.Click+=delegate { if(first>=0) team.SelectedIndex=first; };
             profile.Click+=delegate { Player p=pick(); if(p!=null) OpenAttributes(p); };

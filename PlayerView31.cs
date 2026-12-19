@@ -19,20 +19,31 @@ namespace HockeyOffice
         [XmlAttribute] public string League;
         [XmlAttribute] public byte[] Min, Max;
         [XmlAttribute] public byte Behavior342;
+        [XmlAttribute] public byte RatingLow36, RatingHigh36;
+
+        // A two-point grid leaves a singleton at 99. Merge the final three values
+        // for every player in that bin so its width cannot reveal which one it was.
+        internal static int Bottom36(int value,int span) =>
+            span==2 && value>=97 ? 97 : 1+((value-1)/span)*span;
+        internal static int Top36(int low,int span) =>
+            span==2 && low==97 ? 99 : Math.Min(99,low+span-1);
 
         internal static ScoutSlice31 Make(Player p,int day,int club,int span,bool migrated=false)
         {
             var v=p.Profile31;
             span=Math.Max(1,Math.Min(99,span));
-            byte[] lo=v.Points.Select(x=>(byte)(1+((x-1)/span)*span)).ToArray();
+            byte[] lo=v.Points.Select(x=>(byte)Bottom36(x,span)).ToArray();
+            int low=Bottom36(Math.Min(99,Math.Max(1,p.Overall)),span);
             return new ScoutSlice31 { Day=day, Club=club, Id=p.Id, Kind=v.Kind, Migrated=migrated,
-                Min=lo, Max=lo.Select(x=>(byte)Math.Min(99,x+span-1)).ToArray(),
+                Min=lo, Max=lo.Select(x=>(byte)Top36(x,span)).ToArray(),
+                RatingLow36=(byte)low, RatingHigh36=(byte)Top36(low,span),
                 Behavior342=migrated ? (byte)0 : Visible31.Behavior(v),
                 Map=v.Map, Hand=v.Goalie?v.Catches:v.Shoots };
         }
         internal void Check(Report report,int club,int day)
         {
-            if(FutureLow<0 || FutureLow>99 || Sample<0 || FutureWidth<0 || FutureWidth>99 ||
+            if(RatingLow36>RatingHigh36 || RatingHigh36>99 || (RatingLow36==0)!=(RatingHigh36==0) ||
+                FutureLow<0 || FutureLow>99 || Sample<0 || FutureWidth<0 || FutureWidth>99 ||
                 Id!=report.PlayerId || Club!=club || Day<0 || Day>day || report.ReadyDay>day ||
                 (Kind!="S" && Kind!="G") || !Skills31.ValidMap(Map) || !Skills31.Hand(Hand) ||
                 Behavior342>(Kind=="G"?3:15) || Min==null || Max==null || Min.Length!=Skills31.For(Kind=="G").Length ||
@@ -68,8 +79,42 @@ namespace HockeyOffice
                 }
             };
             check(Club,Reports);
+            foreach(var ai in AiScouts36)check(ai.Club,ai.Reports);
             if(Room!=null) foreach(var m in Room.Members.Where(x=>x.Club!=Club))
                 if(m.Private!=null) check(m.Club,m.Private.Reports);
+        }
+
+        // One projection for headings, filters, recommendations and the guest.
+        // Old slots have no overall snapshot. Use a public band until the next report.
+        internal void RatingBand36(Player p,out int lo,out int hi)
+        {
+            if(Club>=0 && p.Team==Club){lo=hi=p.Overall;return;}
+            var report=LeadingV2(p,true);
+            var view=report?.Scan31;
+            if(view!=null && view.RatingLow36>0 && view.RatingHigh36>view.RatingLow36)
+            {
+                int pad=AgePenaltyV2(report)/2;
+                lo=Math.Max(1,view.RatingLow36-pad);
+                hi=Math.Min(99,view.RatingHigh36+pad);
+                return;
+            }
+            PublicBand36(p,out lo,out hi);
+        }
+        internal void PublicBand36(Player p,out int lo,out int hi)
+        {
+            int span=PublicSpan36(p);
+            lo=ScoutSlice31.Bottom36(Math.Min(99,Math.Max(1,p.Overall)),span);
+            hi=ScoutSlice31.Top36(lo,span);
+        }
+        internal string Rating36(Player p)
+        {
+            RatingBand36(p,out int lo,out int hi);
+            return Range(lo,hi);
+        }
+        internal int Mid36(Player p)
+        {
+            RatingBand36(p,out int lo,out int hi);
+            return (lo+hi)/2;
         }
 
         internal CardInfo View31(Player p)
@@ -91,9 +136,9 @@ namespace HockeyOffice
             var view=report?.Scan31;
             if(v==null) view=null;
             else if(owner) view=ScoutSlice31.Make(p,Day,Club,1);
-            else if(view==null && p.Known)
+            else if(view==null)
             {
-                view=ScoutSlice31.Make(p,Day,Club,8);
+                view=ScoutSlice31.Make(p,Day,Club,PublicSpan36(p));
                 view.Map="??????"; view.Hand=null;
             }
             if(owner && v!=null) card.Focus=v.Focus??"";
@@ -107,9 +152,11 @@ namespace HockeyOffice
             foreach(var d in Skills31.For(goalie))
             {
                 if(view==null) {card.Skills.Add(d.Key,"?");continue;}
-                int lo=Math.Max(1,view.Min[d.Index]-pad), hi=Math.Min(99,view.Max[d.Index]+pad);
-                // A clipped final bucket (e.g. 99 only) must not reveal a single exact number.
+                int lo=view.Min[d.Index],hi=view.Max[d.Index];
+                // A migrated snapshot can predate the final-bin rule.
+                if(!owner && lo>=97 && (lo==hi || hi-lo<=1)) {lo=97;hi=99;}
                 if(!owner && lo==hi) {lo=Math.Max(1,lo-1);hi=Math.Min(99,hi+1);}
+                lo=Math.Max(1,lo-pad);hi=Math.Min(99,hi+pad);
                 card.Skills.Add(d.Key,Range(lo,hi));
             }
             // The hand is public and current. A report freezes only the private assessment.

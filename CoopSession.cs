@@ -24,7 +24,7 @@ namespace HockeyOffice
     internal sealed class Query
     {
         public int Protocol=Wire.Protocol;
-        public string Kind, Target, Name;
+        public string Kind, Target, Name, Candidate36;
         public int Club, After, Year;
         public long Version=-1;
         public Order Command;
@@ -38,6 +38,7 @@ namespace HockeyOffice
         public BroadcastData Broadcast;
         public CardInfo Card;
         public CardInfo[] Comparison;
+        public WatchColumn36[] WatchColumns36;
         public SeasonData Year;
         public ClubPage23 Club23;
         public string[] Online;
@@ -148,8 +149,12 @@ namespace HockeyOffice
             if (slot>0)
             {
                 m.Private=new ManagerDesk { Style=Hockey.StartingStyle[p.Club] };
-                var scout=ScoutProfile.Market[p.Club==0 ? 3 : 0];
-                m.Private.Scouts.Add(new ScoutContract { Name=scout.Name, ThroughDay=game.Day+30 });
+                var starter=ScoutProfile.Market[p.Club==0 ? 3 : 0];
+                var taken=Data.Members.SelectMany(x=>x.Club==game.Club?game.Scouts:x.Private.Scouts)
+                    .Where(x=>x.ThroughDay>game.Day).Select(x=>x.Name);
+                var scout=ScoutProfile.Market.OrderByDescending(s=>s==starter)
+                    .ThenBy(s=>s.Price).FirstOrDefault(s=>!taken.Contains(s.Name));
+                if(scout!=null)m.Private.Scouts.Add(new ScoutContract {Name=scout.Name,ThroughDay=game.Day+30});
                 m.Private.Mail.Add(new ClubMessage { Day=game.Day, Sender=game.HeadName(p.Club),
                     Subject="План на сборы", Body="Оцените состав, выберите игровую систему и стартового вратаря." });
             }
@@ -248,15 +253,21 @@ namespace HockeyOffice
                             r.Result=Decide231(m,q.Command,r);
                             break;
                         case "seasons51":
-                            var subject=Projection.Visible23(game,m.Club,q.Target);
+                            var subject=Projection.Inspectable36(game,m.Club,q.Target);
                             if(subject==null)return Fail("Выберите доступного игрока.");
                             r.Seasons51=Projection.Seasons51(game,subject);
                             break;
-                        case "compare":
-                            var selected=Projection.Visible23(game,m.Club,q.Target);
+                        case "compare": case "compareList36":
+                            var selected=Projection.Inspectable36(game,m.Club,q.Target);
                             if(selected==null) return Fail("Выберите игрока.");
-                            game.AsManager(m.Club,()=>r.Comparison=Projection.Pool23(game,m.Club)
-                                .Where(x=>(x.Position=="Вратарь")== (selected.Position=="Вратарь")).Select(x=>Projection.Compare23(game,x)).ToArray());
+                            var second=q.Candidate36==null?null:Projection.Inspectable36(game,m.Club,q.Candidate36);
+                            if(q.Candidate36!=null && (second==null || (second.Position=="Вратарь")!=(selected.Position=="Вратарь")))
+                                return Fail("Выберите доступного игрока того же типа.");
+                            game.AsManager(m.Club,()=>{
+                                r.Comparison=second==null?new[]{Projection.Compare23(game,selected)}:
+                                    new[]{Projection.Compare23(game,selected),Projection.Compare23(game,second)};
+                                r.WatchColumns36=Projection.WatchColumns36(game,selected);
+                            });
                             break;
                         case "season":
                             if(q.Year<2026 || q.Year>game.SeasonYear) return Fail("Нет такого сезона.");

@@ -130,7 +130,7 @@ namespace HockeyOffice
                 list.CheckBoxes=true;
                 foreach(var p in State.League.Players.Where(x=>x.Team==team).OrderByDescending(x=>x.Rating))
                 {
-                    var item=Item(p,p.Name,p.Position,p.Rating,p.Wage>0?p.Wage.ToString():"н/д");
+                    var item=Item(p,p.Name,p.Position,Rating82(p),p.Wage>0?p.Wage.ToString():"н/д");
                     list.Items.Add(item);
                     item.Checked=selected.Contains(p.Id);
                 }

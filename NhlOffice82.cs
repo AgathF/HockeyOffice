@@ -38,9 +38,10 @@ namespace HockeyOffice
             players.Columns[players.Columns.Count-1].Text=pro?"Оклад, млн $":"Зарплата, млн ₽";
             roster.Columns[8].Text=pro?"Оклад, млн $":"Зарплата, млн";
         }
-        void OpenCap82()
+        void OpenCap82()=>CapForPlayer36(null);
+        void CapForPlayer36(Player p)
         {
-            NhlCapDesk82.Show(this,()=>game.CapView82(game.Club),game.LocalCap82);
+            NhlCapDesk82.Show(this,()=>game.CapView82(game.Club),game.LocalCap82,BindPlayerActions42,p?.Id);
             Change(()=>null);
         }
         void OpenDraft84()

@@ -80,7 +80,8 @@ namespace HockeyOffice
                 return popup;
             }
             ToolStripMenuItem Item(ContextMenuStrip m,string prefix) =>
-                m.Items.OfType<ToolStripMenuItem>().Single(i=>i.Text.StartsWith(prefix,StringComparison.Ordinal));
+                m.Items.OfType<ToolStripMenuItem>().SelectMany(i=>new[]{i}.Concat(i.DropDownItems.OfType<ToolStripMenuItem>()))
+                    .Single(i=>i.Text.StartsWith(prefix,StringComparison.Ordinal));
             void Click(ContextMenuStrip m,string prefix)
             {
                 Item(m,prefix).PerformClick();

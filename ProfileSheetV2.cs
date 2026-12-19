@@ -38,8 +38,9 @@ namespace HockeyOffice
         internal void Present(IEnumerable<Section> blocks,bool comparison=false,bool reset=false,string traitStrip=null)
         {
             sections.Clear(); sections.AddRange(blocks);pair=comparison;traits=traitStrip;
-            AccessibleDescription=(traits==null?"":traits+"\r\n")+string.Join("\r\n",sections.Select(x=>x.Title+"  "+x.Text+"\r\n"+
-                string.Join("\r\n",x.Rows.Select(r=>(r.Key?"Ключевой навык · ":"")+r.Name+"  "+r.A+"  "+r.B+"  "+r.Hint))));
+            AccessibleDescription=string.Join("\r\n",sections.Select(x=>x.Title+"  "+x.Text+"\r\n"+
+                string.Join("\r\n",x.Rows.Select(r=>(r.Key?"Ключевой навык · ":"")+r.Name+"  "+r.A+"  "+r.B+"  "+r.Hint))))+
+                (traits==null?"":"\r\n"+traits);
             if(reset)AutoScrollPosition=Point.Empty;
             tip.Hide(this);last=null;tip.SetToolTip(this,"");
             RefreshSize();
@@ -107,7 +108,7 @@ namespace HockeyOffice
             }
             Print(g,text,bold,ahead?Mint:color,x,mid-bold.Height/2,w,bold.Height+3,true);
         }
-        int MinColumnsWidth => Font.Height*(pair?54:45);
+        int MinColumnsWidth => Font.Height*(pair?60:43);
         int Description(Graphics g,Section s,int x,int y,int w,int pad,Font bold)
         {
             int left=x+pad, inner=w-2*pad;
@@ -119,16 +120,13 @@ namespace HockeyOffice
             if(string.IsNullOrEmpty(s.Text))return y;
             int h=HeightOf(s.Text,Font,inner)+pad;
             Fill(g,Color.White,x,y,w,h);
-            Print(g,s.Text,Font,Ink,left,y,inner,h);
+            Print(g,s.Text,Font,s.Accent==Mint?Mint:Ink,left,y,inner,h);
             return y+h;
         }
         int SkillColumns(Graphics g,int x0,int y,int width,int pad,Font bold)
         {
             int u=Font.Height, col=(width-2*pad)/3, inner=col-2*pad;
-            int h=HeightOf(traits,bold,width-2*pad)+2*pad;
-            Fill(g,Color.FromArgb(224,246,236),x0,y,width,h);
-            Print(g,traits,bold,Mint,x0+pad,y+pad,width-2*pad,h-pad);
-            y+=h+pad;
+
             int valueWidth=Math.Max(3*u+pad/2,TextRenderer.MeasureText("99–99",bold,Size.Empty,Wrap).Width+pad);
             int deltaWidth=Math.Max(3*u+pad/2,TextRenderer.MeasureText("Б +99",bold,Size.Empty,Wrap).Width+pad);
             int labelWidth=pair?inner-2*valueWidth-deltaWidth:inner*58/100;
@@ -193,7 +191,11 @@ namespace HockeyOffice
             int w=beside?col:(width-pad)/2, top=(beside?rightBottom:y)+pad;
             for(int i=3;i<sections.Count;i++)
                 y=Math.Max(y,Description(g,sections[i],x0+(i-3+(beside?1:0))*(w+pad),top,w,pad,bold));
-            return y+pad;
+            y+=pad;
+            int h=HeightOf(traits,bold,width-2*pad)+2*pad;
+            Fill(g,Color.FromArgb(224,246,236),x0,y,width,h);
+            Print(g,traits,bold,Mint,x0+pad,y+pad,width-2*pad,h-pad);
+            return y+h+pad;
         }
         int Render(Graphics g)
         {

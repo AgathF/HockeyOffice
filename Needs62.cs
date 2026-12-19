@@ -29,7 +29,7 @@ namespace HockeyOffice
             if(t==Club) return LeadingV2(p,true)!=null;
             if(Managed(t)) return false;
             Production41 record;
-            return p.Team<0 || ListedByAi62(p) || regular41.TryGetValue(p.Id,out record) && record.Games>=6;
+            return p.Team<0 || ListedByAi62(p) || AiReport36(t,p)!=null || regular41.TryGetValue(p.Id,out record) && record.Games>=6;
         }
         internal int ObservationSpan62(Player p,int t)
         {
@@ -46,12 +46,13 @@ namespace HockeyOffice
         internal ScoutSlice31 Observation62(Player p,int t)
         {
             if(!Observed62(p,t)) return null;
-            var report=t==Club && t!=p.Team ? LeadingV2(p,true) : null;
+            var report=t==p.Team ? null : t==Club ? LeadingV2(p,true) : AiReport36(t,p);
             if(report!=null)
             {
                 var v=report.Scan31;
                 int pad=AgePenaltyV2(report)/2;
                 return new ScoutSlice31 { Club=t, Id=p.Id, Day=v.Day, Kind=v.Kind, Map=v.Map, Hand=v.Hand,
+                    FutureLow=v.FutureLow, FutureWidth=v.FutureWidth+2*pad,
                     Min=v.Min.Select(x=>(byte)Math.Max(1,x-pad)).ToArray(),
                     Max=v.Max.Select(x=>(byte)Math.Min(99,x+pad)).ToArray() };
             }
