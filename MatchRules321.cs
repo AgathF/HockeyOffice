@@ -91,6 +91,7 @@ namespace HockeyOffice
         internal bool Stop321(int time,string why,int dot,int side=-1,string id=null,int locked=-1)
         {
             if(DrawPending) return false;
+            Cancel322();
             if(rules.Pending!=null)
             {
                 var v=rules.Pending;
@@ -114,6 +115,8 @@ namespace HockeyOffice
             Strength321(call,time);
             if(dot>=0) FaceoffAt(Rules321.X(dot),Rules321.Y(dot));
             else Possession(-1);
+            if(Set322 && clip322.Impact>0 && (why=="гол" || why.StartsWith("фиксация вратарём",StringComparison.Ordinal)))
+                Stamp321(rules.Calls.Count-1,time322*1000+clip322.Impact);
             return true;
         }
 
@@ -136,6 +139,7 @@ namespace HockeyOffice
 
         private void Horn321(int time)
         {
+            Cancel322();
             if(!Running321) return;
             if(rules.Pending!=null) Settle321(time,false);
             rules.Delayed=-1;
@@ -255,7 +259,7 @@ namespace HockeyOffice
                     p.Vx=p.Vy=0;
                     if(!main)n++;
                 }
-                keepers[i].X=Forward(i,3);
+                keepers[i].X=Forward(i,Active322?3.55:3);
                 keepers[i].Y=14;
                 keepers[i].Vx=keepers[i].Vy=0;
                 keepers[i].LastSpatialStep=time;
@@ -333,7 +337,9 @@ namespace HockeyOffice
             double start=PuckX, sy=PuckY;
             bool draw=DrawPending;
             if(Running321 && !draw) Regroup321(units,previous,actor,start);
-            int side=SpatialPossession(rng,units,box);
+            int side;
+            if(!Active322 || draw || previous>=0 || !Collect322(rng,units,box,out side))
+                side=SpatialPossession(rng,units,box);
             if(passResult!=0 && passFrom!=null)
                 Episodes32?.PassResult(passFrom.Side,fromX,fromY,aimX,aimY,passResult,bankWall!=0);
             if(Running321 && !draw)
@@ -347,6 +353,7 @@ namespace HockeyOffice
                 if(rules.Pending!=null && (t+5)%1200==0 && t+5<3600 && Owner<0)
                     Settle321(t+5,false);
             }
+            if(!draw) Guard322(units,side);
             return side;
         }
     }

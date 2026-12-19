@@ -56,16 +56,17 @@ namespace HockeyOffice
             timeline.ValueChanged += delegate
             {
                 if (advancing) UpdateBoard();
-                else Pause(); // Even a single keyboard step is a seek.
+                else { pace.Seek(); board.StopMotion(); Pause(); } // Manual seek.
             };
             timer.Tick += delegate { pace.Pulse(Advance); };
             play.Click += delegate
             {
                 if (timer.Enabled) { Pause(); return; }
-                if (timeline.Value == timeline.Maximum) timeline.Value = 0;
+                bool resume=board.PausedMotion;
+                if (!resume && timeline.Value == timeline.Maximum) timeline.Value = 0;
                 timer.Start();
                 UpdateBoard();
-                if (IceMotion.Continuous(game,timeline.Value + 1)) Advance();
+                if (!resume && IceMotion.Continuous(game,timeline.Value + 1)) Advance();
             };
             VisibleChanged += delegate { if (!Visible && timer.Enabled) Pause(); };
         }

@@ -28,6 +28,9 @@ namespace HockeyOffice
 
 		public string ScreenBy42;
 
+		public string Move322;
+		[System.ComponentModel.DefaultValue(false)] public bool Safe322;
+
 		public double Chance;
 
 		public bool Goal;

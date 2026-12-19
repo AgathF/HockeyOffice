@@ -48,6 +48,7 @@ namespace HockeyOffice
             rules = null;
             boxVisits = null;
             shotLog = null;
+            Plays322 = null;
             detailsParkedG1 = true;
         }
 
@@ -62,6 +63,7 @@ namespace HockeyOffice
             rules = game.rules;
             boxVisits = game.boxVisits;
             shotLog = game.shotLog;
+            Plays322 = game.Plays322;
             detailsParkedG1 = false;
         }
 

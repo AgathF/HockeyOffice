@@ -31,6 +31,8 @@ namespace HockeyOffice
             Func<int,PeriodGame> game=seed=>c.CreateMatch(c.Club,Hockey.DefaultOpponent(c.Club),new[]{c.Style,2},new Player[2],true,seed);
             var m=game(42191);
             Check(m.GoaliePlay42,"new game");
+            // Exercise the unmodified outlet for in-progress GK1 saves.
+            m.IceRules322=League322.Legacy;
             var u=Enumerable.Range(0,2).Select(s=>m.Squad.Where(p=>p.Side==s&&!p.Goalie).Take(5).ToArray()).ToArray();
             var k=Enumerable.Range(0,2).Select(s=>m.Squad.First(p=>p.Side==s&&p.Goalie)).ToArray();
             m.PrepareUnits32(u,k,-1); m.DrawPending=false;

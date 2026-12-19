@@ -396,14 +396,25 @@ namespace HockeyOffice
                 stats.Dock=DockStyle.Right;stats.Width=280;
                 Board.Game=b.ForBoard();
                 Seek.Maximum=Board.Game.Playback321-1;
-                Seek.ValueChanged+=(a,e)=>{ Board.Frame=Seek.Value;Board.Invalidate(); };
-                var timer=new Timer { Interval=120 };
-                var speed=Choice(new[]{"×1","×2","×4","×8"},76);
-                timer.Tick+=(a,e)=>{ if(Seek.Value==Seek.Maximum)timer.Stop();else Seek.Value++; };
-                Action pace=()=>timer.Interval=(Seek.Value>=Board.Game.FrameCount?2200:120)>>speed.SelectedIndex;
+                var timer=new Timer { Interval=1000 };
+                var clock=new IceClock(timer);
+                var speed=Choice(new[]{"×5","×10","×25","×50"},76);
+                var times=new[]{1000,500,200,100};
+                bool auto=false;
+                Action pace=()=>{
+                    clock.Sync(Seek.Value>=Board.Game.FrameCount?2200:times[speed.SelectedIndex]);
+                    Board.ShowFrame(Board.Game,Seek.Value,timer.Enabled?clock.Interval:0,clock.Elapsed);
+                };
+                timer.Tick+=(a,e)=>clock.Pulse(()=>{
+                    if(Seek.Value==Seek.Maximum){timer.Stop();pace();return;}
+                    auto=true; try { Seek.Value++; } finally { auto=false; }
+                });
                 speed.SelectedIndexChanged+=(a,e)=>pace();
-                Seek.ValueChanged+=(a,e)=>pace();
-                var play=Button("Пуск / пауза",()=>{if(Seek.Value==Seek.Maximum)Seek.Value=0;timer.Enabled=!timer.Enabled;},true);
+                Seek.ValueChanged+=(a,e)=>{if(!auto){clock.Seek();Board.StopMotion();}pace();};
+                var play=Button("Пуск / пауза",()=>{
+                    if(!timer.Enabled && !Board.PausedMotion && Seek.Value==Seek.Maximum)Seek.Value=0;
+                    timer.Enabled=!timer.Enabled; pace();
+                },true);
                 Controls.Add(Board);Controls.Add(stats);Controls.Add(Seek);
                 var bar=Row(play,speed,Button("1-й период",()=>Seek.Value=0),
                     Button("2-й период",()=>Seek.Value=Math.Min(240,Seek.Maximum)),
@@ -411,7 +422,7 @@ namespace HockeyOffice
                 if(Seek.Maximum>=Board.Game.FrameCount)
                     bar.Controls.Add(Button("Буллиты",()=>Seek.Value=Board.Game.FrameCount));
                 Controls.Add(bar);
-                Shown+=(a,e)=>timer.Start();FormClosed+=(a,e)=>timer.Dispose();
+                Shown+=(a,e)=>{timer.Start();pace();};FormClosed+=(a,e)=>timer.Dispose();
             }
             else Controls.Add(stats);
             Controls.Add(Banner(Date(g.Day)+"    "+Team(g.Home)+"    "+g.Goals+" : "+g.Against+"    "+Team(g.Away)+

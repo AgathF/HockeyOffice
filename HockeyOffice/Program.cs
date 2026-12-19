@@ -21,6 +21,12 @@ namespace HockeyOffice
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                     Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC3-G343"));
+				if (args.Length==1 && args[0]=="--goalie322")
+				{
+					Environment.SetEnvironmentVariable("HOCKEY_OPENING31",null);
+					Application.Run(new GoalieDemo322());
+					return;
+				}
 				ArenaAudio.Start();
 				if (Array.IndexOf(args, "--coop") >= 0) Application.Run(new CoopLobby());
                 else

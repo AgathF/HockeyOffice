@@ -87,6 +87,13 @@ namespace HockeyOffice
 			bool final = frame==m.Playback321-1 && m.Period==3;
 			string notice = call==null?null:call.Text;
 			LocatedShot shot = m.ShotLog.LastOrDefault((LocatedShot locatedShot) => locatedShot.Second == second);
+			var play=mode==2?null:m.PlayAt322(frame);
+			int ms=(int)Math.Round(progress*5000);
+			if (play!=null)
+			{
+				notice=play.Caption322(m,ms,shot);
+				if (ms<play.Shot) shot=null;
+			}
 			Label(g, Views[mode], 21f, 16f, 6f, Ink, FontStyle.Bold);
 			int num2 = 0;
 			int num3 = 0;
@@ -96,7 +103,7 @@ namespace HockeyOffice
 				{
 					break;
 				}
-				if (item.Goal)
+				if (item.Goal && !(item.Second==second && play!=null && ms<play.Impact))
 				{
 					if (item.Side == 0)
 					{
@@ -110,7 +117,13 @@ namespace HockeyOffice
 			}
 			if (final && series) {num2=m.Score[0]; num3=m.Score[1];}
 			Label(g, num2 + " : " + num3, 21f, 310f, 6f, Ink, FontStyle.Bold);
-			Label(g, MatchPlayer.Clock(call!=null && call.Kind=="stop"?call.Time/1000:second), 21f, 597f, 6f, Ink, FontStyle.Bold);
+			string clock=MatchPlayer.Clock(call!=null && call.Kind=="stop"?call.Time/1000:second);
+			if(play!=null)
+			{
+				int at=frame*5000+(play.Stopped?Math.Min(ms,play.Impact):ms);
+				clock=MatchPlayer.Clock(at/1000)+"."+((at/100)%10);
+			}
+			Label(g, clock, 21f, play==null?597f:569f, 6f, Ink, FontStyle.Bold);
 			Label(g, Hockey.Clubs[m.Home] + (reverse?"  ←":"  →"), 15f, 17f, 36f, HomeColor, FontStyle.Bold);
 			Label(g, (reverse?"→  ":"←  ") + Hockey.Clubs[m.Visitors], 15f, 350f, 36f, AwayColor, FontStyle.Bold);
 			Func<double, double, PointF> func = (double x, double y) => new PointF(36f + (float)(reverse?60-x:x) * 10.1f, 70f + (float)y * 10.1f);
@@ -151,7 +164,8 @@ namespace HockeyOffice
 								g.DrawEllipse(pen, pointF.X - 30f, pointF.Y - 30f, 60f, 60f);
 							}
 						}
-						array2 = new int[2] { 3, 57 };
+						if(m.IceRules322!=League322.Legacy) GoalieClip322.MarkIce(g,m,func);
+						array2 = m.IceRules322==League322.Legacy ? new int[2] { 3, 57 } : Array.Empty<int>();
 						foreach (int num8 in array2)
 						{
 							PointF pointF2 = func(num8, 14.0);
@@ -172,7 +186,7 @@ namespace HockeyOffice
 				{
 					var pt=func(Rules321.X(d),Rules321.Y(d));
 					g.FillEllipse(Brushes.IndianRed,pt.X-3,pt.Y-3,6,6);
-					if (call!=null && call.Dot==d)
+					if (call!=null && call.Dot==d && (play==null || ms>=play.Impact))
 					{
 						using(var ring=new Pen(Color.DarkOrange,3f)) g.DrawEllipse(ring,pt.X-12,pt.Y-12,24,24);
 					}
@@ -200,7 +214,7 @@ namespace HockeyOffice
 					g.DrawLine(pen4, pt, pt2);
 				}
 			}
-			if (mode == 1)
+			if (mode == 1 && (play==null || ms>=play.Release))
 			{
 				DrawPass(g, m, frame, func, 255, false);
 			}
@@ -223,7 +237,12 @@ namespace HockeyOffice
 										  : screen(motion.Players[i].Point);
 					MatchPlayer player = m.Squad[slot];
 					int opacity=(int)(255*visibility);
-					float radius=mode==2?5:12;
+					float radius=mode==2?5:player.Goalie && m.IceRules322!=League322.Legacy?9:12;
+                    if(play!=null && slot==play.Keeper)
+                    {
+                        using(var halo=new Pen(Color.FromArgb(229,161,39),2.3f))
+                            g.DrawEllipse(halo,c.X-11,c.Y-11,22,22);
+                    }
 					Color color=player.Side==0?HomeColor:AwayColor;
 					if (mode!=2)
 					{
@@ -242,7 +261,7 @@ namespace HockeyOffice
 			if (mode == 1)
 			{
 				int key = m.FrameValue(frame, 6);
-				if (dictionary.ContainsKey(key))
+				if (dictionary.ContainsKey(key) && (play==null || ms>=play.Arrival))
 				{
 					PointF pointF4 = dictionary[key];
 					using (Pen pen5 = new Pen(Color.DarkOrange, 3f))

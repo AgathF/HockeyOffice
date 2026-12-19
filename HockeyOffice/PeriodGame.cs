@@ -764,10 +764,10 @@ namespace HockeyOffice
 				{
 					if (p.Goalie)
 					{
-						list.Add(p.Name + " · сейвы " + p.Saves + " · фиксации " + ShotLog.Count((LocatedShot s) => s.Frozen && s.Keeper == p.Id) + " · первые пасы " + p.PassesMade + "/" + p.PassesTried);
+						list.Add(p.Name + " · сейвы " + p.Saves + " · фиксации " + ShotLog.Count((LocatedShot s) => s.Frozen && s.Keeper == p.Id) + " · первые пасы " + p.PassesMade + "/" + p.PassesTried + (p.Takeaways>0 ? " · сорвано передач " + p.Takeaways : ""));
 						continue;
 					}
-					list.Add(p.Name + " · пасы " + p.PassesMade + "/" + p.PassesTried + ((p.BankTried > 0) ? (" · через борт " + p.BankMade + "/" + p.BankTried) : "") + " · перехваты " + p.Takeaways + " · подборы " + p.Recoveries + " · силовые " + p.BodyChecks + " · штраф " + p.Minutes + " мин" + ((p.DrawsTried > 0) ? (" · вбрасывания " + p.DrawsWon + "/" + p.DrawsTried) : ""));
+					list.Add(p.Name + " · пасы " + p.PassesMade + "/" + p.PassesTried + ((p.BankTried > 0) ? (" · через борт " + p.BankMade + "/" + p.BankTried) : "") + " · перехваты " + p.Takeaways + " · подборы " + p.Recoveries + (p.ShotBlocks322>0 ? " · блоки " + p.ShotBlocks322 : "") + " · силовые " + p.BodyChecks + " · штраф " + p.Minutes + " мин" + ((p.DrawsTried > 0) ? (" · вбрасывания " + p.DrawsWon + "/" + p.DrawsTried) : ""));
 				}
 				list.Add("");
 			}
@@ -791,7 +791,8 @@ namespace HockeyOffice
 		private void ResolveSave(Random rng, int side, MatchPlayer goalie, int time)
 		{
 			LocatedShot locatedShot = ShotLog[ShotLog.Count - 1];
-			double distance = Length(57.0 - Forward(side, locatedShot.X), 14.0 - locatedShot.Y);
+			var ice=IceFor322(1-side);
+			double distance = ice.Distance(ice.At(0,0), new Spot322(locatedShot.X,locatedShot.Y));
 			double freeze = FreezeChance(goalie, distance);
 			if (Experiment32) freeze = Episodes32.Freeze(goalie, freeze);
 			if (goalie.IceRole42?.Key=="safe") freeze=EpisodeSkills32.Odds(freeze,.36);
@@ -806,8 +807,9 @@ namespace HockeyOffice
 			if (Experiment32) deflect = Episodes32.Deflect(goalie, deflect);
 			bool flag = rng.NextDouble() < deflect;
 			Drop(Forward(side, flag ? (47.0 + 6.0 * rng.NextDouble()) : (52.0 + 4.0 * rng.NextDouble())), flag ? ((double)((rng.Next(2) == 0) ? 3 : 25)) : (11.0 + 6.0 * rng.NextDouble()));
-			ReboundSide = side;
+			ReboundSide = Active322 && flag ? -1 : side;
 			ReboundUntil = time + 10;
+			if (Active322) locatedShot.Safe322=flag;
 		}
 
 		public string Outcome()
@@ -967,6 +969,11 @@ namespace HockeyOffice
 					if (matchPlayer == null)
 					{
 						FinishTick321(t+5, keepers, array3);
+						continue;
+					}
+					if (Block322(random,num6,array3[1-num6]))
+					{
+						FinishTick321(t+5,keepers,array3);
 						continue;
 					}
 					matchPlayer.Shots++;
@@ -1555,6 +1562,7 @@ namespace HockeyOffice
 					{
 						continue;
 					}
+					if (Block322(random,num14,array5[num15])) continue;
 					shooter.Shots++;
 					MatchPlayer matchPlayer4 = array3[num15];
 					double num17 = array2[num15][0].KeeperRating - matchPlayer4.KeeperRating;
@@ -1936,29 +1944,32 @@ namespace HockeyOffice
 			}
 			if (Spatial)
 			{
-				double num18 = Length(Forward(side, 57.0) - PuckX, 14.0 - PuckY);
-				double num19 = Math.Atan2(Math.Abs(PuckY - 14.0), Math.Max(0.5, 57.0 - Forward(side, PuckX)));
+				var ice=IceFor322(1-side);
+				double num18 = ice.Distance(ice.At(0,0),Puck322);
+				double num19 = ice.Angle(Puck322);
 				double num20 = 14.0 + 0.16 * (PuckY - 14.0);
-				double num21 = Length(keeper.X - Forward(side, 56.0), keeper.Y - num20);
+				double num21 = Set322 ? 0 : ice.Distance(new Spot322(keeper),new Spot322(Forward(side,56),num20));
 				num14 += 0.02 + Limit((12.0 - num18) * 0.015 - 0.18 * num19 + 0.035 * num21, -0.55, 0.3);
 			}
 			bool flag2 = DetailedActions && ReboundSide == side && time <= ReboundUntil && !flag;
 			double num22 = ((DetailedActions && flag && (Units418==null || bankWall==0) && num10 >= 2) ? LateralBonus(fromY, PuckY, keeper) : 0.0);
 			if (DetailedActions)
 			{
-				num14 += num22 + (flag2 ? Limit(0.3 - 0.006 * (keeper.Release - 78.0), 0.12, 0.5) : 0.0) - 0.035;
+				num14 += (Set322 ? 0 : num22) + (flag2 ? Limit(0.3 - 0.006 * (keeper.Release - 78.0), 0.12, 0.5) : 0.0) - 0.035;
 			}
 			double num23 = Math.Max(0.002, Math.Min(0.85, baseChance * Danger[num10] / num4 * Math.Exp(num14)));
 			var estimate32 = Episodes32?.Shot(shooter, keeper, PuckX, PuckY, num10, fromY,
 				flag && bankWall == 0, flag2, num23, num13, keeping32);
 			if (Experiment32) num23 = estimate32.Adjusted;
+			double position = Position322(keeper,opponents);
 			double screen = Screen42(shooter,keeper,attack,opponents,out string blocker);
-            if (screen>0)
+            if (screen>0 || position!=0)
             {
-                num23 = Limit(EpisodeSkills32.Odds(num23,screen),.002,.85);
+                num23 = Limit(EpisodeSkills32.Odds(num23,screen+position),.002,.85);
                 estimate32.Adjusted = num23;
             }
             bool flag3 = rng.NextDouble() < num23;
+            ShotTime322(flag3,keeper);
 			ShotLog.Add(new LocatedShot
 			{
 				Second = time,
@@ -1969,6 +1980,7 @@ namespace HockeyOffice
 				Shooter = shooter.Id,
 				Keeper = keeper.Id,
 				ScreenBy42 = blocker,
+				Move322 = Set322 ? clip322.Decision322(shotAt322) : null,
 				Chance = num23,
 				Goal = flag3,
 				AfterPass = flag,
@@ -1995,7 +2007,7 @@ namespace HockeyOffice
 			Dictionary<string, string> names = Squad.ToDictionary((MatchPlayer p) => p.Id, (MatchPlayer p) => p.Name);
 			foreach (LocatedShot shot in ShotLog)
 			{
-				yield return MatchPlayer.Clock(shot.Second) + "  " + names[shot.Shooter] + " → " + (shot.Empty ? "пустые ворота" : names[shot.Keeper]) + " · " + Zones[shot.Zone] + (Spatial ? (" (" + shot.X.ToString("F1") + "; " + shot.Y.ToString("F1") + " м)") : "") + (shot.CrossIce ? " · после поперечной передачи" : (shot.AfterPass ? " · после передачи" : (shot.Rebound ? " · добивание" : ""))) + " · " + (shot.ScreenBy42==null ? "" : "заслон (" + names[shot.ScreenBy42] + ") · ") + shot.Chance.ToString("P1") + " · " + (shot.Goal ? "гол" : (shot.Frozen ? "сейв, шайба зафиксирована" : "сейв"));
+				yield return MatchPlayer.Clock(shot.Second) + "  " + names[shot.Shooter] + " → " + (shot.Empty ? "пустые ворота" : names[shot.Keeper]) + " · " + Zones[shot.Zone] + (Spatial ? (" (" + shot.X.ToString("F1") + "; " + shot.Y.ToString("F1") + " м)") : "") + (shot.CrossIce ? " · после поперечной передачи" : (shot.AfterPass ? " · после передачи" : (shot.Rebound ? " · добивание" : ""))) + " · " + (shot.ScreenBy42==null ? "" : "заслон (" + names[shot.ScreenBy42] + ") · ") + (shot.Move322==null?"":shot.Move322+" · ") + shot.Chance.ToString("P1") + " · " + (shot.Goal ? "гол" : (shot.Frozen ? "сейв, шайба зафиксирована" : shot.Safe322?"сейв, отвод к борту":shot.Move322!=null?"сейв, шайба на пятаке":"сейв"));
 			}
 		}
 
@@ -2084,6 +2096,7 @@ namespace HockeyOffice
 
 		private void Arrange(MatchPlayer[][] units, MatchPlayer[] keepers, int time, Random rng, int box)
 		{
+			Start322(time,keepers);
 			passFrom = (passTo = (passCut = null));
 			passResult = 0;
 			bankWall = 0;
@@ -2155,7 +2168,7 @@ namespace HockeyOffice
 					MoveSkater(matchPlayer, Forward(i, x), num9, time);
 					TimeEntry321(matchPlayer,time);
 				}
-				if (!EmptyNet[i])
+				if (!EmptyNet[i] && !Active322)
 				{
 					double depth=3.0+0.035*Limit(30.0-Forward(i,puckX),0.0,30.0), lateral=14.0+0.16*(puckY-14.0);
 					Guard42(keepers[i],Forward(i,puckX),puckY,ref depth,ref lateral);
@@ -2191,7 +2204,7 @@ namespace HockeyOffice
 				{
 					Possession(-1);
 				}
-				if (DetailedActions && Outlet42(rng,units)) { ControlSeconds[passFrom.Side] += 5; return -1; }
+				if (DetailedActions && !Active322 && Outlet42(rng,units)) { ControlSeconds[passFrom.Side] += 5; return -1; }
 				LooseSeconds += 5;
 				if (DetailedActions && DrawPending)
 				{
@@ -2292,6 +2305,7 @@ namespace HockeyOffice
 					{
 						ConsiderBank(player, item, num14, num15, array6, (box >= 0) ? ((box != owner) ? 1 : (-1)) : 0, ref chance, ref risk, ref cut, out wallCode);
 					}
+					if (!OpenLine322(new Spot322(player),new Spot322(num14,num15),wallCode)) continue;
 					if (flag)
 					{
 						double num18 = (double)player.PassSkill * 0.55 + player.PuckControl * 0.45 - cut.LaneReading;
@@ -2316,6 +2330,7 @@ namespace HockeyOffice
 						aimY = num15;
 					}
 				}
+				if (passTo==null) return owner;
 				if (DetailedActions)
 				{
 					player.PassesTried++;
@@ -2328,6 +2343,7 @@ namespace HockeyOffice
 				fromX = player.X;
 				fromY = player.Y;
 				PassAttempts[owner]++;
+				if (TryStick322(rng,units)) return -1;
 				if (rng.NextDouble() < passChance)
 				{
 					if (DetailedActions)
@@ -2416,7 +2432,8 @@ namespace HockeyOffice
 
 		private int ShotArea(int side)
 		{
-			return Zone32(Forward(side, PuckX), Math.Abs(PuckY - 14.0));
+			var ice=IceFor322(1-side);
+			return Zone32(57-ice.D(Puck322),Math.Abs(ice.L(Puck322)));
 		}
 
 		private static int Zone32(double num, double num2)
@@ -2888,6 +2905,7 @@ namespace HockeyOffice
 				rng.NextDouble()<(p.Side==box?.25:Rules321.DumpRate)*(p.IceRole42?.Key=="outlet"?.58:p.IceRole42?.Risk<0?1.18:1))
 			{
 				Drop(Forward(p.Side,58.5),rng.Next(2)==0?3:25);
+				if (Active322) Rim322=1-p.Side;
 				return true;
 			}
 			if (!UnitMovement || p.Side != box || Forward(p.Side, p.X) > 25.0)

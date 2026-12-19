@@ -114,6 +114,7 @@ namespace HockeyOffice
 
         private void FinishTick321(int t,MatchPlayer[] keepers,MatchPlayer[][] units)
         {
+            FinishMove322(keepers);
             RecordPositions(units,keepers);
             Return321(t,keepers,units);
         }

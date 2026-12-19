@@ -132,8 +132,15 @@ namespace HockeyOffice
             return gloveShare*Value("g_glove")+(1-gloveShare)*Value("g_blocker");
         }
 
-        internal double Save(int zone,double lane,bool cross,bool rebound)
+        internal double Save(int zone,double lane,bool cross,bool rebound,bool positioned=false)
         {
+            // The active path has already spent the read, depth and lateral
+            // channels. Only the remaining save technique enters the residual.
+            if(positioned)
+            {
+                double technique=zone==3?.65*Value("g_pads")+.35*Value("g_post"):Hands(lane);
+                return .55*technique+.25*Value("g_reaction")+.20*Value(rebound?"g_balance":"g_composure");
+            }
             double read=cross ? .55*Value("g_pass_read")+.45*Value("g_lateral") :
                                .55*Value("g_shot_read")+.45*Value("g_reaction");
             double body=zone==3 ? .65*Value("g_pads")+.35*Value("g_post") :

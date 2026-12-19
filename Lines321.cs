@@ -152,7 +152,7 @@ namespace HockeyOffice
                     double f=(dx-a)/(b-a);
                     return Math.Abs(sy+(ry-sy)*f-p.StartY)<1.1;
                 });
-                bool goalie=!EmptyNet[1-side] && (Math.Abs(ry-14)<4 || rng.NextDouble()<LeaveNet42(1-side));
+                bool goalie=!Active322 && !EmptyNet[1-side] && (Math.Abs(ry-14)<4 || rng.NextDouble()<LeaveNet42(1-side));
                 bool ice=Rules321.Ice(a,b,box==side,Owner==1-side,playable,goalie,false,units[side].Min(eta),rivals.Min(eta));
                 if(ice)
                 {
@@ -202,6 +202,11 @@ namespace HockeyOffice
         {
             var reason=Rules321.Review(crossing,horn,contact,kick,high,off);
             if(reason==null) return true;
+            if(Set322)
+            {
+                Episodes32.Forecasts.Remove(ShotLog[ShotLog.Count-1]);
+                clip322.Shot=clip322.Impact=0;
+            }
             ShotLog.RemoveAt(ShotLog.Count-1);
             shooter.Shots--;
             int side=shooter.Side;
@@ -221,7 +226,8 @@ namespace HockeyOffice
         {
             if(!Running321)return true;
             int end=time<=3600 || Stage>=2?((time-1)/1200+1)*1200:3900;
-            int crossing=time*1000-rng.Next(1,900)+(time==end?rng.Next(0,200):0);
+            int crossing=Set322 && clip322.Impact>0?time322*1000+clip322.Impact:
+                time*1000-rng.Next(1,900)+(time==end?rng.Next(0,200):0);
             int basis=rng.NextDouble()<Rules321.ReviewRate ? rng.Next(1,4):0;
             return Review321(time,crossing,end*1000,shooter,basis==1,basis==2,basis==3,rules.Delayed==shooter.Side);
         }
