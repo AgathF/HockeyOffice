@@ -28,16 +28,14 @@ internal static class EpisodeChecks32
         }
     }
 
-    // One directed probe per stable v1 key. No disclosure of any actual player's vector.
+    // Directed probes follow the schema 2 registry. This group does not advance a match.
     static readonly string[] Field={
-        "protection","outlet","receive","pass","point","finish","crease","draw",
-        "pressure","kill","solo","pressure","pass","pressure","outlet","pass","pressure",
-        "support","pressure","support","pass","draw","pressure","outlet","outlet","outlet",
-        "protection","draw","load","load","receive","draw","support","load"};
+        "protection","receive","pass","point","finish","crease","draw","pressure","kill","solo",
+        "pass","pressure","outlet","pass","support","pressure","draw","pressure","support",
+        "outlet","outlet","outlet","protection","draw","load","load","draw","support"};
     static readonly string[] Net={
-        "glove","blocker","low","rebound","low","rebound","freeze","save","low","breakaway",
-        "retrieve","solo","save","lateral","save","freeze","solo","retrieve","save",
-        "lateral","low","freeze","load","load"};
+        "glove","blocker","low","rebound","retrieve","rebound","freeze","save","low","breakaway",
+        "solo","save","lateral","freeze","solo","save","lateral","freeze","load","load"};
     static double Probe(EpisodeSkills32 s,string mechanism)
     {
         switch(mechanism)
@@ -69,9 +67,9 @@ internal static class EpisodeChecks32
     }
     static PlayerProfileV1 Profile(bool goalie)
     {
-        return new PlayerProfileV1 { Kind=goalie?"G":"S",Points=Enumerable.Repeat((byte)75,goalie?24:34).ToArray() };
+        return new PlayerProfileV1 { Kind=goalie?"G":"S",Points=Enumerable.Repeat((byte)75,goalie?20:28).ToArray() };
     }
-    static void Skills(string dir)
+    internal static void Skills(string dir)
     {
         using(var w=new StreamWriter(Path.Combine(dir,"skills.csv"),false,new UTF8Encoding(false)))
         {
@@ -80,7 +78,7 @@ internal static class EpisodeChecks32
             {
                 var set=Skills31.For(g);
                 var tests=g?Net:Field;
-                Check(set.Length==tests.Length,"v1 length");
+                Check(set.Length==tests.Length,"v2 length");
                 foreach(var k in set)
                 {
                     var v=Profile(g);

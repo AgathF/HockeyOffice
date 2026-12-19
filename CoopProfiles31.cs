@@ -72,12 +72,7 @@ namespace HockeyOffice
             view.Map.SetVisible(x,p.Position);
             string heading=p.Name+"    /    "+p.Rating+"\r\n"+Team(p.Team)+"\r\n"+p.Position+"   ·   "+p.Age+
                 " лет\r\n"+Visible31.Hand(x,goalie);
-            var roles=Skills31.Roles.Where(r=>r.Goalie==goalie && (goalie || new[]{"PP","PK","shutdown","finisher"}.Contains(r.Key)));
-            var report=string.Join("\r\n",roles.Select(r=>r.Name+"    "+Visible31.Display(Visible31.RoleBand(x,r))));
-            var groups=String.Join("\r\n\r\n",Skills31.For(goalie).GroupBy(k=>k.Group)
-                .Select(g=>g.Key+"\r\n"+String.Join("\r\n",g.Select(d=>d.Name+"    "+x.Skills[d.Key]))));
-            view.Present(heading,heading+"\r\n"+SportPresentation231.Summary(x)+
-                "\r\n\r\nОценки специализаций по видимым навыкам\r\n"+report+"\r\n\r\n"+groups);
+            view.Present(heading,heading+"\r\n"+SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
             var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};
             SportPresentation231.BindContract(price,text);

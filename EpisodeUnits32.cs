@@ -53,7 +53,7 @@ namespace HockeyOffice
             if(!power)
             {
                 bool chase=count==3 ? slot==0 : overload ? slot==0 : slot<2;
-                return chase ? .50*p.Pressure()+.30*p.Outlet()+.20*p.Value("anticipation") :
+                return chase ? .50*p.Pressure()+.30*p.Outlet()+.20*p.Value("hockey_sense") :
                     .42*p.Value("shot_block")+.30*p.Value("positioning")+.28*p.Value("strength");
             }
             if(overload)

@@ -2224,7 +2224,7 @@ namespace HockeyOffice
 				return;
 			}
 			Form form = new Form();
-			form.Text = p.Name + " · Базовые навыки и прогноз";
+			form.Text = p.Name + " · Телосложение и прогноз";
 			form.Font = Font;
 			form.ClientSize = new Size(744, 535);
 			form.MinimumSize = new Size(540, 390);
@@ -2255,52 +2255,20 @@ namespace HockeyOffice
 				"—",
 				"—"
 			}, listViewGroup));
-			string[] array = (flag ? Hockey.GoalieSkills : Hockey.Skills);
-			string[] array2 = (flag ? new string[6] { "Вратарская техника", "Вратарская техника", "Пас", "Вратарская техника", "Позиционная игра", "Вратарская техника" } : new string[6] { "Катание и борьба", "Атака", "Пас и контроль", "Пас и контроль", "Защита", "Катание и борьба" });
-			for (int i = 0; i < array.Length; i++)
+			var card = game.View31(p);
+			double usage = p.Team == game.Club ? Outlook33.Opportunity(p) : .85;
+			foreach (var group in flag ? SkillGuideV2.Net : SkillGuideV2.Field)
 			{
-				if (sortableTable2.Groups[array2[i]] == null)
+				var section = sortableTable2.Groups.Add(group[0].Group, group[0].Group);
+				foreach (var skill in group)
 				{
-					sortableTable2.Groups.Add(array2[i], array2[i]);
+					string visibleSkill = card.Skills[skill.Key];
+					string Forecast(bool peak) => Outlook33.Band(visibleSkill, skill.Key, p.Position,
+						p.AgeIn(game.SeasonYear), p.Overall, usage, peak);
+					sortableTable2.Items.Add(new ListViewItem(new[] {
+						skill.Name, visibleSkill, Forecast(false), Forecast(true)
+					}, section));
 				}
-				sortableTable2.Items.Add(new ListViewItem(new string[4]
-				{
-					array[i],
-					game.Skill(p, i),
-					game.SkillOutlook(p, i, false),
-					game.SkillOutlook(p, i, true)
-				}, sortableTable2.Groups[array2[i]]));
-			}
-			if (!flag)
-			{
-				ListViewGroup listViewGroup2 = sortableTable2.Groups.Add("situational", "Игровые действия · расчётная оценка");
-				sortableTable2.Items.Add(new ListViewItem(new string[4]
-				{
-					"Чтение линии передачи",
-					game.VisibleAttribute(p, (int)Math.Round(SeasonReview.LaneReading(p))),
-					"—",
-					"—"
-				}, listViewGroup2));
-				sortableTable2.Items.Add(new ListViewItem(new string[4]
-				{
-					"Бросок от синей",
-					game.VisibleAttribute(p, (int)Math.Round(0.8 * (double)p.Attributes[1] + 0.2 * (double)p.Attributes[3])),
-					"—",
-					"—"
-				}, listViewGroup2));
-			}
-			ListViewGroup listViewGroup3 = sortableTable2.Groups.Add("mental", "Игровые оценки поведения");
-			int[] array3 = new int[7] { p.Leadership, p.Discipline, p.Teamwork, p.Contact, p.Roughness, p.FightTendency, p.FoulRisk };
-			string[] array4 = new string[7] { "Лидерство", "Дисциплина", "Поддержка партнёров", "Контактность", "Грубость", "Склонность к стычкам", "Риск удаления" };
-			for (int j = 0; j < array3.Length; j++)
-			{
-				sortableTable2.Items.Add(new ListViewItem(new string[4]
-				{
-					array4[j],
-					game.VisibleAttribute(p, array3[j]),
-					"Нет прогноза",
-					"Нет прогноза"
-				}, listViewGroup3));
 			}
 			TextBox textBox = new TextBox();
 			textBox.ReadOnly = true;
@@ -2973,9 +2941,14 @@ namespace HockeyOffice
 
 		private string CardText(Player p)
 		{
-			string[] source = ((p.Position == "Вратарь") ? Hockey.GoalieSkills : Hockey.Skills);
-			string text = "Лидерство " + game.VisibleAttribute(p, p.Leadership) + " · Дисциплина " + game.VisibleAttribute(p, p.Discipline) + " · Поддержка " + game.VisibleAttribute(p, p.Teamwork) + "\r\nКонтактность " + game.VisibleAttribute(p, p.Contact) + " · Грубость " + game.VisibleAttribute(p, p.Roughness) + " · Стычки " + game.VisibleAttribute(p, p.FightTendency);
-			return (game.World73?game.Card73(p)+"\r\n":"")+PlayerHeading41(p) + "\r\n" + Side31(p) + "\r\n" + ForeignNote(p) + "\r\n" + (p.Team==game.Club ? game.HealthText(p) : game.ConditionV2(p)) + "\r\n" + (p.Team==game.Club ? ShortDevelopment41(p) : "Специализации · "+SkillGuideV2.Leaders(game.View31(p),p.Position=="Вратарь")) + "\r\nПотенциал: " + game.Potential(p) + "\r\n" + string.Join("   ·   ", source.Take(3).Select((string n, int i) => n + " " + game.Skill(p, i)).ToArray()) + "\r\n" + string.Join("   ·   ", source.Skip(3).Select((string n, int i) => n + " " + game.Skill(p, i + 3)).ToArray()) + "\r\n" + text + "\r\n" + (p.InSystem ? (Affiliate.NameOf(p.AffiliateId) + " · " + ((p.WaiverUntil > 0) ? ("Список отказов до " + game.DateOf(p.WaiverUntil)) : (p.JuniorRights ? "Права клуба" : p.Kind)) + "\r\n") : (p.Relief ? "Экстренный вызов из резерва\r\n" : "")) + (p.Retired ? "Завершил карьеру." : ((p.Team < 0) ? ("Свободный агент. Приоритет — " + Career.PlayerPriority(p) + ".") : game.DealText41(p))) + (p.Team==game.Club?"\r\n"+game.StaffImpact41(p):"");
+			var visible = game.View31(p);
+			string status = p.Team == game.Club ? game.HealthText(p) : game.ConditionV2(p);
+			string age = p.Team == game.Club ? "Физический пик около " + p.PhysicalPeak + " лет\r\n" : "";
+			return (game.World73 ? game.Card73(p) + "\r\n" : "") + PlayerHeading41(p) + "\r\n" +
+				Side31(p) + "\r\n" + ForeignNote(p) + "\r\n" + status + "\r\n" + age +
+				"Прогноз развития · " + game.Potential(p) + "\r\n" +
+				SkillGuideV2.Digest(visible, p.Position == "Вратарь") + "\r\n" +
+				(p.InSystem ? (Affiliate.NameOf(p.AffiliateId) + " · " + ((p.WaiverUntil > 0) ? ("Список отказов до " + game.DateOf(p.WaiverUntil)) : (p.JuniorRights ? "Права клуба" : p.Kind)) + "\r\n") : (p.Relief ? "Экстренный вызов из резерва\r\n" : "")) + (p.Retired ? "Завершил карьеру." : ((p.Team < 0) ? ("Свободный агент. Приоритет — " + Career.PlayerPriority(p) + ".") : game.DealText41(p))) + (p.Team==game.Club?"\r\n"+game.StaffImpact41(p):"");
 		}
 
 		private void Details()

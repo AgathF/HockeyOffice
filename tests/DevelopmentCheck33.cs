@@ -63,9 +63,9 @@ internal static class DevelopmentCheck33
                 c.EarnForTest33(p,24);
             }
             Check(before<p.Profile31.Points[skill.Index],"focus "+skill.Key);
-            Check(p.Overall==People.Rating(p.Position,p.Attributes),"OVR");
+            Check(p.Overall==Skills341.Round(Skills341.Level(p)),"OVR");
         }
-        Check(keys.Count==93 && keys.Skip(1).Select(x=>x.Split(';')[0]).Distinct().Count()==58,"58 keys, two skater roles");
+        Check(keys.Count==77 && keys.Skip(1).Select(x=>x.Split(';')[0]).Distinct().Count()==48,"48 keys, two skater roles");
         File.WriteAllLines("curves33.csv",keys);
         c.Day=0;
         var old=Model(positions[0],80,37);
@@ -75,13 +75,13 @@ internal static class DevelopmentCheck33
         c.AgeForTest33(old);
         Check(digest==Wire.Json().Serialize(old.Progress33)+string.Join(",",old.Attributes),"annual duplicate");
         var cap=Model(positions[0],78);
-        cap.Ceiling=78;
+        cap.Ceiling=cap.Overall;
         c.EarnForTest33(cap,99);
         c.IceGrowth33(cap,30,League33.Khl,80);
-        Check(cap.Overall==78 && cap.PracticeProgress==0 && cap.MinutesCredit==0,"cap");
+        Check(cap.Overall==cap.Ceiling && cap.PracticeProgress==0 && cap.MinutesCredit==0,"cap");
         Check(Development33.Challenge(88,62)<Development33.Challenge(88,84) &&
               Development33.Challenge(60,84)<Development33.Challenge(60,62),"opponent suitability");
-        Console.WriteLine("OK 34 + 24 named skills, training, ageing, cap and opponent suitability");
+        Console.WriteLine("OK 28 + 20 named skills, training, ageing, cap and opponent suitability");
     }
     // Synthetic paired training blocks. No simulated matches, transfers or roster quotas.
     static int TimeToFive(Career c,string pos,int start,int i)

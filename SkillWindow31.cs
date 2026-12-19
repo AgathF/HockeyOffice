@@ -17,7 +17,7 @@ namespace HockeyOffice
         readonly TextBox filter=Field(155,65);
         readonly TabControl pages=new TabControl { Dock=DockStyle.Fill };
         readonly bool goalie;
-        readonly Role31[] roles;
+        readonly Role31[] roles, grades;
         readonly Skill31[] defs;
         readonly string id;
         readonly Button save,clear,table,compare;
@@ -67,11 +67,13 @@ namespace HockeyOffice
             id=player.Id;
             goalie=player.Position=="Вратарь";
             roles=Skills31.Roles.Where(r=>r.Goalie==goalie).ToArray();
+            var tasks=Tactic42.For(player.Position);
+            grades=roles.Concat(tasks.Select(t=>t.Grade)).ToArray();
             defs=Skills31.For(goalie);
             Style(this,"Характеристики  ·  "+player.Name,1100,820);
             AutoScaleMode=AutoScaleMode.None;
             var work=Screen.PrimaryScreen.WorkingArea;
-            Size=new Size(Math.Min(work.Width,Unit*62),Math.Min(work.Height,Unit*47));
+            Size=new Size(Math.Min(work.Width,Unit*66),Math.Min(work.Height,Unit*47));
             MinimumSize=new Size(Math.Min(work.Width,Unit*39),Math.Min(work.Height,Unit*29));
             header=Banner(player.Name);
             header.Height=Unit*2+10;
@@ -97,11 +99,17 @@ namespace HockeyOffice
             Ranking.Name="ComparePlayersV2";
             SetList(Ranking,new[]{"Хоккеист","Клуб","Общий","По специализации","Оценка"},new[]{212,175,79,165,280});
             selection=ClubUi.Label("",9,true);
-            selection.ForeColor=Mint; selection.Dock=DockStyle.Top;
+            selection.ForeColor=Blue; selection.Dock=DockStyle.Top;
             selection.Padding=new Padding(12,5,8,5);
-            Role=Choice(roles.Select(Title),Unit*12);
-            Role.SelectedIndex=Array.FindIndex(roles,r=>r.Key==(goalie?"G":"PP"));
-            Role.SelectedIndexChanged+=(a,b)=>DrawRanking();
+            Role=Choice(roles.Select(Title).Concat(tasks.Select(t=>t.Title)),Unit*12);
+            Role.Name="Role342";
+            Role.AccessibleName="Выбрать роль для подсветки и сравнения";
+            Role.SelectedIndex=Array.FindIndex(roles,r=>r.Key==(goalie?"G":player.Position=="Защитник"?"D":"F"));
+            Role.SelectedIndexChanged+=(a,b)=>{
+                if(cards==null || Role.SelectedIndex<0)return;
+                DrawDetail();
+                if(Ranking.Parent!=null)DrawRanking();
+            };
             filter.TextChanged+=(a,b)=>DrawRanking();
             pool.SelectedIndexChanged+=(a,b)=>DrawRanking();
             filter.Width=10*Unit;pool.Width=Unit*10;
@@ -110,12 +118,12 @@ namespace HockeyOffice
             Ranking.KeyDown+=(a,b)=>{if(b.KeyCode==Keys.Enter)Choose();};
             main.Controls.Add(metrics);main.Controls.Add(Detail);Detail.Visible=false;
             ranking.Controls.Add(jobs);
-            FocusChoice=Choice(new[]{"Выбор штаба"}.Concat(defs.Select(d=>d.Name)),goalie?21*Unit:12*Unit);
+            FocusChoice=Choice(new[]{"Выбор штаба"}.Concat(defs.Select(d=>d.Name)),14*Unit);
             save=ClubUi.Button("Назначить",()=>{
                 if(!updating && FocusChoice.SelectedIndex>=0 && cards[id].Focus!=null) practice(FocusChoice.SelectedIndex-1);
             },true);
             var foot=Row(ClubUi.Label("Тренировки"),FocusChoice,save);
-            if(previous!=null)foot.Controls.Add(ClubUi.Button("Базовые навыки",previous));
+            if(previous!=null)foot.Controls.Add(ClubUi.Button("Телосложение и прогноз",previous));
             foot.Dock=DockStyle.Bottom;
             var choose=ClubUi.Button("Сравнить с игроком",Pick,true);choose.Name="CompareV2";
             clear=ClubUi.Button("Убрать сравнение",()=>Compare(null));
@@ -126,12 +134,12 @@ namespace HockeyOffice
                 table.Text=tabular?"По группам":"Таблица";
             });
             Scout=ClubUi.Button("",()=>ScoutClick?.Invoke(),true); Scout.Visible=false;
-            var buttons=Row(choose,clear,table,Scout);
+            var buttons=Row(ClubUi.Label("Роль"),Role,choose,clear,table,Scout);
             Controls.Add(pages);Controls.Add(selection);Controls.Add(buttons);Controls.Add(foot);
             Controls.Add(identity);Controls.Add(header);
             Resize+=(a,b)=>selection.MaximumSize=new Size(Math.Max(100,ClientSize.Width-20),0);
             FormClosed+=(a,b)=>{ cards=null;people=null; };
-            Disposed+=(a,b)=>{Ranking.Dispose();Role.Dispose();filter.Dispose();pool.Dispose();compare.Dispose();};
+            Disposed+=(a,b)=>{Ranking.Dispose();filter.Dispose();pool.Dispose();compare.Dispose();};
         }
 
         internal void Populate(IEnumerable<PlayerRow> rows,IEnumerable<CardInfo> views)
@@ -145,7 +153,7 @@ namespace HockeyOffice
             ice.SetVisible(card,p.Position);
             note.Text=p.Position+"   ·   "+Positions(card)+"   ·   "+Visible31.Hand(card,goalie)+
                 "\r\n"+(StateLine?.Invoke(id)??"Состояние и форма не переданы")+
-                "\r\nИзученность   ·   "+(card.Focus==null?card.Observed:"Штаб   ·   "+card.Observed.Split('·').Last().Trim())+
+                "\r\n"+(card.Focus==null?card.Observed:"Точные оценки штаба   ·   "+card.Observed.Split('·').Last().Trim())+
                 "\r\nСпециализации   ·   "+Leaders(card,goalie)+
                 "\r\nКонтрактная роль   ·   "+(Contract?.Invoke(id)??"нет сведений");
             FocusChoice.Enabled=save.Enabled=card.Focus!=null;
@@ -164,14 +172,17 @@ namespace HockeyOffice
                 Style(f,"Выбор для сравнения",950,525);
                 f.AutoScaleMode=AutoScaleMode.None;
                 f.Size=new Size(Math.Min(Width,Unit*59),Math.Min(Height,Unit*30));
-                var row=Row(ClubUi.Label("Поиск"),filter,pool,Role,compare);
+                var grade=Choice(Role.Items.Cast<string>(),Role.Width);
+                grade.SelectedIndex=Role.SelectedIndex;
+                grade.SelectedIndexChanged+=(s,e)=>Role.SelectedIndex=grade.SelectedIndex;
+                var row=Row(ClubUi.Label("Поиск"),filter,pool,grade,compare);
                 f.MinimumSize=new Size(Unit*36,Unit*19);
                 pool.Visible=Home>=0;
                 f.Controls.Add(Ranking);f.Controls.Add(row);
                 f.Shown+=(s,e)=>{DrawRanking();filter.Focus();};
                 f.AcceptButton=compare;
                 f.ShowDialog(this);
-                row.Controls.Remove(filter);row.Controls.Remove(pool);row.Controls.Remove(Role);
+                row.Controls.Remove(filter);row.Controls.Remove(pool);
                 row.Controls.Remove(compare);f.Controls.Remove(Ranking);
             }
         }
@@ -199,9 +210,15 @@ namespace HockeyOffice
         {
             var a=cards[id];
             var b=opponent==null?null:cards[opponent];
+            var grade=grades[Role.SelectedIndex];
+            var keySkills=grade.FactorsV2.Take(3).ToDictionary(x=>x.Key,x=>x.Value);
+            string Score(CardInfo c)=>Visible31.Display(Visible31.RoleBand(c,grade));
+            string Traits(CardInfo c)=>c.Traits342??(goalie?"Нет наблюдений о взаимодействии с защитой":"Нет наблюдений о стиле борьбы и инициативе");
+            string traits=b==null?"Особенности   ·   "+Traits(a):
+                "Особенности А   ·   "+Traits(a)+"\r\nОсобенности Б   ·   "+Traits(b);
             clear.Visible=b!=null;
-            selection.Text=b==null?"Шкала 1–99   ·   Диапазон отражает неопределённость. Наведите курсор на строку для пояснения.":
-                "А   "+people[id].Name+"     /     Б   "+people[opponent].Name+"      ·      + минимальный перевес     ≈ диапазоны пересекаются";
+            selection.Text=b==null?"Оценка по роли   "+Score(a)+"     ·     Синим подчёркнуты три ключевых навыка. Наведите курсор для пояснения.":
+                "По роли    А   "+people[id].Name+"   "+Score(a)+"     /     Б   "+people[opponent].Name+"   "+Score(b)+"      ·      Δ минимальный перевес     ≈ диапазоны пересекаются";
             var body=new List<Section>();
             var special=new List<Section>();
             if(b!=null)
@@ -218,18 +235,24 @@ namespace HockeyOffice
             {
                 Detail.ClearSort();Detail.Items.Clear();
                 Detail.Columns[3].Text=b==null?"Сравнение":people[opponent].Name;
+                int column=0;
                 foreach(var group in goalie?Net:SkillGuideV2.Field)
                 {
-                    var pair=group.Split('|');var block=new Section(pair[0]);
-                    foreach(var key in pair[1].Split(' '))
+                    var block=new Section(group[0].Group);
+                    foreach(var d in group)
                     {
-                        var d=defs.Single(x=>x.Key==key);
-                        string av=a.Skills[key], bv=b?.Skills[key];
-                        block.Add(d.Name,av,bv,Hint(d));
-                        Detail.Items.Add(new ListViewItem(new[]{pair[0],d.Name,av,bv??"—"})
-                            { BackColor=d.Index%2==0?Paper:Color.White,ToolTipText=Hint(d) });
+                        string av=a.Skills[d.Key], bv=b?.Skills[d.Key];
+                        int weight;
+                        bool key=keySkills.TryGetValue(d.Index,out weight);
+                        string hint=Hint(d)+(key?"\r\n"+grade.Name+" · вес "+weight+"%":"");
+                        block.Add(d.Name,av,bv,hint,key:key);
+                        Detail.Items.Add(new ListViewItem(new[]{d.Group,d.Name,av,bv??"—"})
+                            { BackColor=d.Index%2==0?Paper:Color.White,ForeColor=key?Color.FromArgb(0,87,185):Ink,ToolTipText=hint });
                     }
-                    body.Add(block);
+                    if(!goalie && column==2)
+                        block.Add("Катание · среднее",Skating(a),b==null?null:Skating(b),
+                            "Среднее скорости, ускорения и манёвренности. Не даёт дополнительного веса в рейтинге.",summary:true);
+                    body.Insert(column++,block);
                 }
                 foreach(var r in roles.OrderByDescending(x=>((Visible31.RoleBand(a,x)?[0]??-150)+50)/100))
                 {
@@ -247,13 +270,13 @@ namespace HockeyOffice
                 }
             }
             finally { Detail.EndUpdate(); }
-            metrics.Present(body,b!=null,reset);jobs.Present(special,b!=null,reset);
+            metrics.Present(body,b!=null,reset,traits);jobs.Present(special,b!=null,reset);
             if(tabular)FitList(Detail);
         }
         void DrawRanking()
         {
             if(cards==null || Role.SelectedIndex<0) return;
-            var role=roles[Role.SelectedIndex];
+            var role=grades[Role.SelectedIndex];
             var shown=people.Values.Where(p=>p.Id!=id && cards.ContainsKey(p.Id) &&
                 (pool.SelectedIndex==0 || (pool.SelectedIndex==1?p.Team==Home:pool.SelectedIndex==2?p.Team!=Home:p.Team<0)) &&
                 (p.Name+" "+Club(p)).IndexOf(filter.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
@@ -293,12 +316,18 @@ namespace HockeyOffice
         void OpenAttributes(Player p)
         {
             if(p==null) return;
+            Action refresh;
+            var f=DetailWindow342(p,out refresh);
+            ShowDesk(f,refresh);
+        }
+        SkillWindow31 DetailWindow342(Player p,out Action refresh)
+        {
             var f=new SkillWindow31(Summary31(p),k=>Training231(p,NewOrder231("focus",p,k)),()=>OpenLegacyAttributes(p));
             BindPlayerActions42(f.Ranking);
             f.Tag=p.Id;
             f.InstallTactics42((phase,key)=>Training231(p,NewOrder231("tactic",p,phase,arg:key)));
             f.ApplyIntensity418=k=>Training231(p,NewOrder231("intensity",p,k));
-            Action refresh=()=>{
+            refresh=()=>{
                 var group=game.Everyone31().Where(x=>x==p || (!x.Retired && (x.Position=="Вратарь")==(p.Position=="Вратарь") &&
                     (x.Team==game.Club || game.Players.Contains(x) || game.Reports.Any(r=>r.PlayerId==x.Id)))).ToList();
                 if(!group.Contains(p))group.Add(p);
@@ -310,7 +339,8 @@ namespace HockeyOffice
                     p.Team!=game.Club && !p.Retired,game.ScoutCaptionV2(p));
                 if(!f.IsDisposed) { f.RefreshGrowth33(game,p); f.Tactical.Refresh42(game,p,game.View31(p)); }
             };
-            refresh();ShowDesk(f,refresh);
+            refresh();
+            return f;
         }
     }
 }

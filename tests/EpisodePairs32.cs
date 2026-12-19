@@ -28,20 +28,20 @@ internal static class EpisodePairs32
             {
                 var player=c.Players.Single(x=>x.Id==p.Id);
                 var v=player.Profile31;
-                v.Points=Enumerable.Repeat((byte)75,p.Goalie?24:34).ToArray();
+                v.Points=Enumerable.Repeat((byte)75,p.Goalie?20:28).ToArray();
                 v.PriorMask=0;
                 if(p.Goalie) v.Catches=glove;
                 else v.Shoots=p==Receiver?hand:p==Passer?passerHand:"L";
                 if(p==Receiver)
                 {
-                    v.Map=map; v.Points[2]=(byte)receive; v.Points[7]=(byte)faceoff;
+                    v.Map=map; v.Points[v.Find("reception").Index]=(byte)receive; v.Points[v.Find("faceoff").Index]=(byte)faceoff;
                     p.FaceoffRating=faceoff;
                 }
-                if(p==Passer) v.Points[3]=(byte)passing;
+                if(p==Passer) v.Points[v.Find("passing").Index]=(byte)passing;
                 if(p==Keeper)
                 {
                     v.Points[0]=91; v.Points[1]=59;
-                    v.Points[5]=(byte)rebound; v.Points[6]=(byte)freeze; v.Points[19]=(byte)lateral;
+                    v.Points[5]=(byte)rebound; v.Points[6]=(byte)freeze; v.Points[v.Find("g_lateral").Index]=(byte)lateral;
                 }
                 p.PassSkill=p.Support=75;
                 p.LaneReading=p.Skating=p.Strength=p.DefenceSkill=p.PuckControl=75;

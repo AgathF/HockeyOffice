@@ -36,7 +36,7 @@ namespace HockeyOffice
                     .Where(x=>x.Id==p.Id && x.Games>0).Select(x=>Career.SeasonName(x.Year)+" · "+x.League+" · "+x.TeamName+
                     " · "+x.StageName+" · "+x.Games+" игр · "+x.Result)):null,
                 Advice=c.StyleAdvice(p),
-                Checking=p.Position=="Вратарь"?null:string.Join("–",c.FilterBand(p,"Отбор")),
+                Checking=p.Position=="Вратарь"?null:c.View31(p).Skills["stick_check"],
                 Sources=ours || !p.Id.StartsWith("free",StringComparison.Ordinal) ? PlayerModel.Report(p):null,
                 Review=SeasonReview.For(p.Id)?.Note(),
                 Styles=Hockey.Styles.Select((style,i)=>style+"   · "+Hockey.StyleKeys(p.Position,i)+
@@ -177,13 +177,13 @@ namespace HockeyOffice
             {
                 if(!string.IsNullOrEmpty(n.Seasons24))parts.Add("\r\nПо клубам и лигам\r\n"+n.Seasons24);
                 parts.Add(n.Body);
-                if(n.Checking!=null)parts.Add("Отбор (55% силовая борьба, 45% оборона) "+n.Checking);
+                if(n.Checking!=null)parts.Add("Отбор   "+n.Checking);
                 parts.Add(n.Advice);
                 parts.Add(n.Sources);
                 parts.Add(n.Review);
                 if(n.Styles!=null)parts.AddRange(n.Styles);
                 if(n.Observation!=null)parts.Add("\r\n"+n.Observation+
-                    "\r\nКаждый день в клубе уточняет оценку. Выход на лёд даёт штабу столько же дополнительных наблюдений, сколько четыре дня на сборах.");
+                    "\r\nТекущие навыки своего игрока известны точно. Наблюдения штаба уточняют прогноз развития.");
                 parts.Add("\r\nФинансовые условия\r\n"+n.Financial);
                 if(n.Season!=null)parts.Add("\r\nДинамика сезона\r\n"+n.Season);
             }

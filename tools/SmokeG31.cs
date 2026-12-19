@@ -110,7 +110,7 @@ internal class SmokeG31
                 {
                     var game=Field(office,"game");
                     slot=(string)Field(office,"activeSave");
-                    Check(Count(game)==expected && (int)Field(game,"ProfileSchema31")==1,"initial roles");
+                    Check(Count(game)==expected && (int)Field(game,"ProfileSchema31")==2,"initial roles");
                     var roster=(ListView)Field(office,"roster");
                     Check(roster.Items.Count>0,"empty roster");
                     var people=roster.Items.Cast<ListViewItem>().Select(row=>row.Tag);

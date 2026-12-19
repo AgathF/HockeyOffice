@@ -81,7 +81,9 @@ internal static class CoopScreens
                 Find(card,"Характеристики и сравнение").PerformClick();
                 WaitFor(()=>!f.Busy && f.OwnedForms.OfType<SkillWindow31>().Any());
                 var skills=f.OwnedForms.OfType<SkillWindow31>().Single();
-                CoopChecks.Check(skills.Detail.Items.Count>=28 && skills.FocusChoice.Enabled,"skills screen");
+                int count=skills.FocusChoice.Items.Count-1;
+                CoopChecks.Check((count==20 || count==28) && skills.FocusChoice.Enabled &&
+                    skills.Detail.Items.Count==count+Skills31.Roles.Count(r=>r.Goalie==(count==20)),"skills screen");
                 Snap(skills,"skills"); skills.Close();card.Close();
                 f.ClientSize=new Size(800,555);Snap(f,"small");
                 Find(f,"Готов").PerformClick();WaitFor(()=>!f.Busy);

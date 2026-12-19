@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 6, Fields = 9, Visibility = 5;
+        internal const int Protocol = 6, Fields = 10, Visibility = 6;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()

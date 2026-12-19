@@ -2490,8 +2490,8 @@ namespace HockeyOffice
 				};
 				PlayerModel.Prospect(player);
 				player.PreparePhysique();
-				player.Ceiling = player.Overall + random.Next(5, 20);
-				player.Initialize31(Day);
+				GeneratedSkills342.Create(player,Day,level,new Random(unchecked(BargainingSeed+SeasonYear*887+Club*773+i*37)));
+                player.Ceiling = Math.Min(99,player.Overall + random.Next(5, 20));
 				return player;
 			}).ToArray();
 		}
@@ -3090,14 +3090,14 @@ namespace HockeyOffice
 			p.Years = 2;
 			p.ClubEntryDay = Day;
 			p.InjuryRisk = Health.Risk(p.Id);
-			if(!p.Detailed341) p.FaceoffRating = p.Attributes[3];
+			if(p.Profile31==null) p.FaceoffRating = p.Attributes[3];
 			p.Familiarity = Enumerable.Repeat(42.0, 4).ToArray();
 			p.StartingMarketWage = 3;
 			p.StartingMarketRating = p.Overall;
-			if(!p.Detailed341) PlayerModel.Prospect(p);
+			if(p.Profile31==null) PlayerModel.Prospect(p);
 			p.PrepareDevelopment();
 			p.PreparePhysique();
-            if (ProfileSchema31==1) p.Initialize31(Day);
+            if (ProfileSchema31==2) p.Initialize31(Day);
             (p.Team < 0 ? Independent41 : Farm).Add(p);
         }
 
@@ -3200,7 +3200,8 @@ namespace HockeyOffice
 					player.Ceiling = Math.Min(95, level + rng.Next(8, 24));
 					player.Source = "Выпускник школы · игровая генерация " + SeasonYear + ".";
 					Player p = player;
-					AddReserve(p, ReserveClub(team));
+					GeneratedSkills342.Create(p,Day,level,new Random(unchecked(BargainingSeed+SeasonYear*937+team*53+i*233+num3)));
+                    AddReserve(p, ReserveClub(team));
 					if (!initial) Route5(p,"выпуск школы",team,team,"Школа · "+History5.Club(team),History5.Farm(p.AffiliateId,team),null,History5.V,Managed(team)?"штаб":"ИИ");
 				}
 			}
@@ -4724,6 +4725,7 @@ namespace HockeyOffice
 
 		public string VisibleAttribute(Player p, int value)
 		{
+			if (Club >= 0 && p.Team == Club) return value.ToString();
 			int span = SkillSpan(p);
 			return Range(Low(value, span), High(value, span));
 		}
@@ -4740,7 +4742,7 @@ namespace HockeyOffice
 
 		public string VisibleFit(Player p, int style)
 		{
-			int span = SkillSpan(p);
+			int span = Club >= 0 && p.Team == Club ? 1 : SkillSpan(p);
 			return Range(Hockey.Fit(p, style, (int v) => Low(v, span)), Hockey.Fit(p, style, (int v) => High(v, span)));
 		}
 
@@ -5427,7 +5429,7 @@ namespace HockeyOffice
 		internal int[] FilterBand(Player p, string skill)
 		{
 			bool flag = p.Position == "Вратарь";
-			int span = SkillSpan(p);
+			int span = Club >= 0 && p.Team == Club ? 1 : SkillSpan(p);
 			if (skill == "Отбор" && !flag)
 			{
 				return new int[2]
@@ -5752,7 +5754,7 @@ namespace HockeyOffice
 					if (num3 >= 0 && num3 <= Day && FindPro(value[0]) == null)
 					{
 						Player item = AgentData.Create(value);
-						if (ProfileSchema31==1) item.Initialize31(Day);
+						if (ProfileSchema31==2) InitializeAgent342(item);
 						Players.Add(item);
 						num2++;
 					}
@@ -5844,11 +5846,11 @@ namespace HockeyOffice
 						Played = (item == keepers[0]),
 						Defender = (item.Position == "Защитник"),
 						Order = ((item.Position == "Защитник") ? num4++ : num3++),
-						FaceoffRating = !flag && item.Profile31!=null ? item.Profile31.Points[7] : item.FaceoffRating,
-						Duel321 = item.Profile31==null ? 0 : item.Profile31.Points[flag?11:10],
-						Read321 = flag && item.Profile31!=null ? item.Profile31.Points[9] : 0,
+						FaceoffRating = !flag && item.Profile31!=null ? item.Profile31.Mark("faceoff") : item.FaceoffRating,
+						Duel321 = item.Profile31==null ? 0 : item.Profile31.Mark(flag?"g_shootout":"shootout"),
+						Read321 = flag && item.Profile31!=null ? item.Profile31.Mark("g_breakaway") : 0,
 						Grip321 = flag ? item.Profile31?.Catches : item.Profile31?.Shoots,
-						Battle321 = !flag && item.Profile31!=null ? item.Profile31.Points[32] : 0,
+						Battle321 = !flag && item.Profile31!=null ? item.Profile31.Mark("puck_battle") : 0,
 						Release = num5 * (double)item.Attributes[1],
 						PuckControl = num5 * (double)item.Attributes[3],
 						Skating = num5 * ((double)item.Attributes[0] + body.Skating),
@@ -5856,7 +5858,7 @@ namespace HockeyOffice
 						Positioning = num5 * ((double)item.Attributes[4] + body.Coverage),
 						ReachBonus = body.Reach,
 						AccelerationBonus = body.Acceleration,
-						LaneReading = (flag ? 0.0 : (num5 * (SeasonReview.LaneReading(item) + 0.35 * (double)(item.HockeySense - item.Attributes[4])))),
+						LaneReading = (flag ? 0.0 : (num5 * (SeasonReview.LaneReading(item) + (item.Profile31==null ? .35*(item.HockeySense-item.Attributes[4]) : 0)))),
 						AttackSkill = num5 * (0.55 * (double)item.Attributes[1] + 0.45 * (double)item.Attributes[2]),
 						DefenceSkill = num5 * (0.75 * (double)item.Attributes[4] + 0.25 * ((double)item.Attributes[5] + body.Strength)),
 						PowerSkill = SpecialSkill(item, num, true),
@@ -6056,10 +6058,11 @@ namespace HockeyOffice
 				AgeSeason33(item);
 				if (experienced && item.HockeySense < 96)
 				{
-					if(item.Detailed341)
+					if(item.Profile31!=null)
                     {
                         // The mental skill earned by playing must also survive the next refresh.
-                        item.Profile31.Points[12]++;
+                        var profile=item.Profile31;
+                        profile.Points[profile.Find(profile.Goalie?"g_shot_read":"hockey_sense").Index]++;
                         Skills341.Refresh(item);
                     }
                     else item.HockeySense++;

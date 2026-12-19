@@ -17,7 +17,8 @@ namespace HockeyOffice
                 Role!=(v.Goalie?"G":p.Position=="Защитник"?"D":"F") || Opening100<100 || Opening100>9900 ||
                 Role100<100 || Role100>9900 || Evidence==null || Evidence.Length!=v.Points.Length ||
                 Evidence.Any(x=>"ABCDE".IndexOf(x)<0) || v.PriorMask!=Skills341.GroupMask(Evidence) ||
-                (Selection!="group" && Selection!="v3" && Selection!="faceoff") ||
+                (v.Model==OpeningSkills341.Schema ? Selection!="v4" || Opening100!=Role100 :
+                    Selection!="group" && Selection!="v3" && Selection!="faceoff") ||
                 !Skills341.ValidPotential(Baseline1000,Adjusted1000,Weight100000))
                 throw OpeningSkills341.Invalid();
         }
@@ -44,10 +45,11 @@ namespace HockeyOffice
             var origin=new SkillOrigin341 { RatingId=r.Rating,SourceId=r.Id,Role=r.Kind,Evidence=r.Grades,
                 Selection=r.Selection,Opening100=r.Current100,Role100=r.Role100,Baseline1000=r.Base1000,
                 Adjusted1000=r.Adjusted1000,Weight100000=r.Future100000 };
-            var v=new PlayerProfileV1 { Schema=1,Day=0,Kind=g?"G":"S",Model=OpeningSkills341.Schema,
-                Source="PlayerSkills-v3",Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
+            var v=new PlayerProfileV1 { Schema=2,Day=0,Kind=g?"G":"S",Model=OpeningSkills341.Schema,
+                Source="PlayerSkills-v4",Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
                 PriorMask=GroupMask(r.Grades),Focus=Skills31.Main(g,p.TrainingFocus),Map=r.Map,
-                Shoots=g?null:r.Hand,Catches=g?r.Hand:null,PositionSource="PlayerSkills-v3/2026-08-01",
+                Shoots=g?null:r.Hand,Catches=g?r.Hand:null,PositionSource="PlayerSkills-v4/2026-08-01",
+                Aggression342=r.Aggression, Decisiveness342=r.Decisiveness,
                 Original=new byte[6] };
             v.Check(p,0);
             p.Profile31=v;
@@ -62,52 +64,68 @@ namespace HockeyOffice
             p.StartingMarketRating=p.Overall;
         }
 
-        // Overall includes the historical practice component exactly once. Only subsequent changes
-        // in the base F/D/G role move it. Integer hundredths avoid accumulating rounding drift.
+        // F/D/G weights sum to 100. Only these integer marks enter Overall.
+        // Old opening values survive migration as archival information, never as offsets.
         internal static double Level(Player p)
         {
             var v=p.Profile31;
-            var o=v?.Origin341;
-            if(o==null) return p.Overall;
-            return Math.Max(1,Math.Min(99,(o.Opening100+Role(o.Role).Score(v.Points)-o.Role100)/100.0));
+            if(v==null) return p.Overall;
+            return Role(v.Goalie?"G":p.Position=="Защитник"?"D":"F").Score(v.Points)/100.0;
+        }
+
+        // A single compatibility projection for true marks and the scout-visible
+        // midpoints used by market AI. Convert names to indices once, never per player.
+        static int[][] Bars(bool goalie,params string[] groups) => groups
+            .Select(g=>g.Split(' ').Select(key=>Skills31.For(goalie).Single(d=>d.Key==key).Index).ToArray()).ToArray();
+        static readonly int[][] field=Bars(false,
+            "speed acceleration agility","long_shot finishing net_front","passing creativity off_puck",
+            "dribbling reception coordination","positioning stick_check shot_block concentration",
+            "strength balance puck_battle");
+        static readonly int[][] net=Bars(true,
+            "g_lateral g_balance","g_reaction g_glove g_blocker g_pads","g_stick g_behind_net",
+            "g_rebound_control g_puck_freeze","g_positioning g_shot_read g_pass_read g_concentration",
+            "g_post g_breakaway g_shootout g_composure");
+        internal static int[] Channels(bool goalie,byte[] marks)
+        {
+            var matrix=goalie?net:field;
+            var result=new int[6];
+            for(int i=0;i<matrix.Length;i++)
+            {
+                int total=0;
+                foreach(int j in matrix[i]) total+=marks[j];
+                result[i]=(total+matrix[i].Length/2)/matrix[i].Length;
+            }
+            return result;
         }
 
         internal static void Refresh(Player p)
         {
             var v=p.Profile31;
-            if(v?.Origin341==null)
+            if(v==null)
             {
                 p.Overall=People.Rating(p.Position,p.Attributes);
                 return;
             }
-            double level=Level(p);
-            p.Overall=Round(level);
-            // Each detailed skill belongs to one channel. Align the weighted centre with
-            // the calibrated level, preserving contrasts for older tactics/line calculations.
-            var sums=new int[6];
-            var counts=new int[6];
-            var q=v.Points;
-            foreach(var d in v.Keys){ sums[d.Channel]+=q[d.Index]; counts[d.Channel]++; }
-            var bars=Enumerable.Range(0,6).Select(i=>Round((double)sums[i]/counts[i])).ToArray();
-            double shift=level-People.RawRating(p.Position,bars);
-            for(int i=0;i<6;i++) bars[i]=Round(bars[i]+shift);
-            p.Attributes=bars;
-            p.HockeySense=q[12];
+            p.Overall=Round(Level(p));
+            p.Attributes=Channels(v.Goalie,v.Points);
+            int Mean(string a,string b) => (v.Mark(a)+v.Mark(b)+1)/2;
             if(v.Goalie)
             {
-                p.Teamwork=q[17]; p.NaturalFitness=q[23];
+                p.HockeySense=v.Mark("g_shot_read");
+                p.Teamwork=v.Communication342>0 ? v.Communication342 : 65;
+                p.NaturalFitness=Mean("g_endurance","g_recovery");
                 p.Discipline=65; p.Leadership=50; p.FaceoffRating=0;
                 p.Contact=9; p.Roughness=8; p.FightTendency=5;
             }
             else
             {
-                p.FaceoffRating=q[7]; p.Leadership=q[19]; p.Discipline=q[22];
-                p.Teamwork=q[17]; p.NaturalFitness=q[33];
-                // Contact frequency and discipline are distinct. These are legacy tendencies,
-                // not extra contributions to the player's rating.
-                p.Contact=Round(42+1.6*(q[11]-71));
-                p.Roughness=Round(28+0.38*(71-q[22]));
-                p.FightTendency=Round(15+0.30*(q[11]-71));
+                p.HockeySense=v.Mark("hockey_sense");
+                p.FaceoffRating=v.Mark("faceoff"); p.Leadership=v.Mark("leadership"); p.Discipline=v.Mark("discipline");
+                p.Teamwork=v.Mark("teamwork"); p.NaturalFitness=Mean("endurance","recovery");
+                // Contact affects attempts and penalties, not execution or skill ratings.
+                p.Contact=v.Aggression342;
+                p.Roughness=Round(28+.38*(71-p.Discipline));
+                p.FightTendency=Round(15+.30*(p.Contact-42));
             }
         }
     }

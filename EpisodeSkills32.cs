@@ -5,7 +5,7 @@ using System.Linq;
 namespace HockeyOffice
 {
     // One frozen, internal projection per dressed player. Never attached to a career or a replay.
-    // Keys are resolved from the actual v1 descriptor table, not copied numeric indices.
+    // Keys are resolved from the current descriptor table, not copied numeric indices.
     internal sealed class EpisodeSkills32
     {
         static readonly Dictionary<string,int> Keys = Skills31.Skaters.Concat(Skills31.Goalies)
@@ -64,41 +64,41 @@ namespace HockeyOffice
         {
             double load=Clamp(seconds/1800.0+wear/100.0,0,1);
             if(goalie) return load*Residual(.65*Value("g_endurance")+.35*Value("g_recovery")-78);
-            return load*Residual(.50*Value("endurance")+.30*Value("recovery")+.20*Value("natural_fitness")-78);
+            return load*Residual(.62*Value("endurance")+.38*Value("recovery")-78);
         }
 
         internal double Outlet()
         {
-            return .30*Value("skating")+.22*Value("speed")+.18*Value("acceleration")+
-                   .16*Value("agility")+.14*Value("off_puck");
+            return .32*Value("speed")+.28*Value("acceleration")+
+                   .26*Value("agility")+.14*Value("off_puck");
         }
 
         internal double Protection()
         {
             return .32*Value("dribbling")+.22*Value("balance")+.16*Value("strength")+
-                   .15*Value("puck_battle")+.15*Value("dexterity");
+                   .15*Value("puck_battle")+.15*Value("coordination");
         }
 
         internal double Pressure()
         {
-            return .32*Value("stick_check")+.21*Value("anticipation")+.18*Value("positioning")+
-                   .11*Value("aggression")+.09*Value("discipline")+.09*Value("concentration");
+            return .32*Value("stick_check")+.21*Value("hockey_sense")+.18*Value("positioning")+
+                   .11*Value("acceleration")+.09*Value("discipline")+.09*Value("concentration");
         }
 
         internal double Distribution()
         {
             return .45*Value("passing")+.20*Value("hockey_sense")+.15*Value("creativity")+
-                   .12*Value("teamwork")+.08*Value("decisiveness");
+                   .12*Value("teamwork")+.08*Value("composure");
         }
 
         internal double Receive()
         {
-            return .55*Value("reception")+.20*Value("coordination")+.15*Value("off_puck")+.10*Value("dexterity");
+            return .55*Value("reception")+.30*Value("coordination")+.15*Value("off_puck");
         }
 
         internal double Support()
         {
-            return .35*Value("teamwork")+.24*Value("anticipation")+.21*Value("puck_battle")+
+            return .35*Value("teamwork")+.24*Value("hockey_sense")+.21*Value("puck_battle")+
                    .13*Value("acceleration")+.07*Value("leadership");
         }
 
@@ -113,7 +113,7 @@ namespace HockeyOffice
             double core=zone==0 ? Value("long_shot") : zone==3 ?
                 .50*Value("net_front")+.50*Value("finishing") : Value("finishing");
             return .63*core+.17*Value(cross?"coordination":"composure")+
-                   .12*Value(cross?"reception":"decisiveness")+.08*Value("concentration");
+                   .12*Value(cross?"reception":"off_puck")+.08*Value("concentration");
         }
 
         internal double Special(bool power,bool defender)
@@ -121,7 +121,7 @@ namespace HockeyOffice
             if(power) return .30*Distribution()+.19*Receive()+.16*Value("hockey_sense")+
                 .15*Value("off_puck")+.20*Value(defender?"long_shot":"finishing");
             return .30*Pressure()+.22*Value("positioning")+.18*Value("shot_block")+
-                   .12*Value("anticipation")+.10*Value("discipline")+.08*Value("endurance");
+                   .12*Value("hockey_sense")+.10*Value("discipline")+.08*Value("endurance");
         }
 
         // An ordinary shot has no measured target. Blend both hands, never infer a precise corner.
@@ -136,11 +136,10 @@ namespace HockeyOffice
         {
             double read=cross ? .55*Value("g_pass_read")+.45*Value("g_lateral") :
                                .55*Value("g_shot_read")+.45*Value("g_reaction");
-            double body=zone==3 ? .30*Value("g_pads")+.25*Value("g_five_hole")+
-                                   .25*Value("g_post")+.20*Value("g_flexibility") :
-                                   .58*Hands(lane)+.42*Value("g_angle");
+            double body=zone==3 ? .65*Value("g_pads")+.35*Value("g_post") :
+                                   .58*Hands(lane)+.42*Value("g_positioning");
             double set=rebound ? .50*Value("g_balance")+.50*Value("g_recovery") :
-                .6*Value("g_positioning")+.4*Value("g_concentration");
+                .6*Value(zone==3?"g_positioning":"g_composure")+.4*Value("g_concentration");
             return .38*read+.37*body+.25*set;
         }
 
@@ -152,18 +151,18 @@ namespace HockeyOffice
         internal double DirectRebound()
         {
             return .55*Value("g_rebound_control")+.20*Value("g_stick")+
-                   .15*Value("g_pads")+.10*Value("g_communication");
+                   .15*Value("g_pads")+.10*Value("g_concentration");
         }
 
         internal double Retrieve()
         {
-            return .45*Value("g_behind_net")+.35*Value("g_stick")+.20*Value("g_communication");
+            return .55*Value("g_behind_net")+.45*Value("g_stick");
         }
 
         internal double Solo(bool series,int target)
         {
             if(!goalie) return .7*Value("shootout")+.15*Value("composure")+.15*Value("creativity");
-            double save=target==0 ? Value("g_five_hole") : Hand=="?" ? Hands(0) :
+            double save=target==0 ? Value("g_pads") : Hand=="?" ? Hands(0) :
                 Value((target>0)==(Hand=="L")?"g_glove":"g_blocker");
             return .60*Value(series?"g_shootout":"g_breakaway")+.20*save+
                    .12*Value("g_composure")+.08*Value("g_reaction");

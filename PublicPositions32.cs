@@ -110,7 +110,7 @@ namespace HockeyOffice
             int day=int.Parse(grant[2]);
             var v=p.Profile31;
             if(p.Position!=(grant[1]=="G"?"Вратарь":grant[1]=="D"?"Защитник":"Нападающий")
-                || v.Schema!=1 || v.Model!="projection-1" || p.Retired || c.SeasonYear<2026
+                || v.Schema!=2 || (v.Model!="projection-1" && v.Model!="generated-2") || p.Retired || c.SeasonYear<2026
                 || (c.SeasonYear==2026 && c.Day<day)
                 || !c.Everyone31().Any(x=>ReferenceEquals(x,p))) return "?";
             if(known=="L" || known=="R")

@@ -179,7 +179,7 @@ internal static class Integration418
             var p=c.Players.Single(x=>x.Id==sk.Id);
             var snap=c.Sporting418(p);
             Check(snap.SecondsK==sk.IceSeconds && snap.Power==sk.PowerSeconds && snap.Kill==sk.KillSeconds,"double load");
-            Check(snap.Permanent.Count==(sk.Goalie?24:34),"permanent skills");
+            Check(snap.Permanent.Count==(sk.Goalie?20:28),"permanent skills");
         }
         Console.WriteLine("PASS live resume 65s, 5s vs periods, "+g.FrameCount+" frames, PP/PK time, "+string.Join(":",g.Score));
         var hidden=c.Players.First(x=>x.Team!=c.Club && !x.Known && c.Potential(x)=="Неизвестен");

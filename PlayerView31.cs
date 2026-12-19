@@ -5,6 +5,9 @@ using System.Xml.Serialization;
 
 namespace HockeyOffice
 {
+    // Text only, no raw tendencies or host profile on the guest.
+    internal sealed partial class CardInfo { public string Traits342; }
+
     // Private to the owning desk. The snapshot contains the interval itself,
     // never a pointer back to the current player or an RNG for reconstructing it.
     public sealed class ScoutSlice31
@@ -15,6 +18,7 @@ namespace HockeyOffice
         [XmlAttribute] public int FutureLow, FutureWidth, Sample;
         [XmlAttribute] public string League;
         [XmlAttribute] public byte[] Min, Max;
+        [XmlAttribute] public byte Behavior342;
 
         internal static ScoutSlice31 Make(Player p,int day,int club,int span,bool migrated=false)
         {
@@ -23,6 +27,7 @@ namespace HockeyOffice
             byte[] lo=v.Points.Select(x=>(byte)(1+((x-1)/span)*span)).ToArray();
             return new ScoutSlice31 { Day=day, Club=club, Id=p.Id, Kind=v.Kind, Migrated=migrated,
                 Min=lo, Max=lo.Select(x=>(byte)Math.Min(99,x+span-1)).ToArray(),
+                Behavior342=migrated ? (byte)0 : Visible31.Behavior(v),
                 Map=v.Map, Hand=v.Goalie?v.Catches:v.Shoots };
         }
         internal void Check(Report report,int club,int day)
@@ -30,7 +35,7 @@ namespace HockeyOffice
             if(FutureLow<0 || FutureLow>99 || Sample<0 || FutureWidth<0 || FutureWidth>99 ||
                 Id!=report.PlayerId || Club!=club || Day<0 || Day>day || report.ReadyDay>day ||
                 (Kind!="S" && Kind!="G") || !Skills31.ValidMap(Map) || !Skills31.Hand(Hand) ||
-                Min==null || Max==null || Min.Length!=Skills31.For(Kind=="G").Length ||
+                Behavior342>(Kind=="G"?3:15) || Min==null || Max==null || Min.Length!=Skills31.For(Kind=="G").Length ||
                 Min.Length!=Max.Length || Enumerable.Range(0,Min.Length).Any(i=>Min[i]<1 || Min[i]>Max[i] || Max[i]>99))
                 throw new InvalidDataException("Сохранённый отчёт не соответствует игроку или клубу.");
         }
@@ -80,25 +85,33 @@ namespace HockeyOffice
         internal string Fill31(Player p,CardInfo card)
         {
             var v=p.Profile31;
-            bool owner=p.Team==Club;
+            bool owner=Club>=0 && p.Team==Club;
             bool goalie=p.Position=="Вратарь";
             var report=LeadingV2(p,true);
             var view=report?.Scan31;
             if(v==null) view=null;
-            else if(owner) view=ScoutSlice31.Make(p,Day,Club,SkillSpan(p));
+            else if(owner) view=ScoutSlice31.Make(p,Day,Club,1);
             else if(view==null && p.Known)
             {
                 view=ScoutSlice31.Make(p,Day,Club,8);
                 view.Map="??????"; view.Hand=null;
             }
             if(owner && v!=null) card.Focus=v.Focus??"";
+            if(view!=null && (owner || report!=null))
+                card.Traits342=Visible31.Traits(view.Behavior342,goalie);
             card.Observed=view==null ? "Навыки не изучены" :
                 (owner ? "Штаб" : report==null ? "Публичная оценка" : report.Author+
                     (view.Migrated ? " · при переносе" : ""))+" · "+DateOf(view.Day);
             int pad=owner || report==null ? 0 : AgePenaltyV2(report)/2;
             if(pad>0 && view!=null) card.Observed+=" · устарело";
             foreach(var d in Skills31.For(goalie))
-                card.Skills.Add(d.Key,view==null ? "?" : Range(Math.Max(1,view.Min[d.Index]-pad),Math.Min(99,view.Max[d.Index]+pad)));
+            {
+                if(view==null) {card.Skills.Add(d.Key,"?");continue;}
+                int lo=Math.Max(1,view.Min[d.Index]-pad), hi=Math.Min(99,view.Max[d.Index]+pad);
+                // A clipped final bucket (e.g. 99 only) must not reveal a single exact number.
+                if(!owner && lo==hi) {lo=Math.Max(1,lo-1);hi=Math.Min(99,hi+1);}
+                card.Skills.Add(d.Key,Range(lo,hi));
+            }
             // The hand is public and current. A report freezes only the private assessment.
             string map=view?.Map??"??????";
             if(owner && v!=null)
@@ -119,6 +132,23 @@ namespace HockeyOffice
     // ranges of CardInfo. No hidden precision is available to break ties.
     internal static class Visible31
     {
+        // Two bits per tendency, zero is "not observed". A scout records only
+        // these broad classes on the report date, never the underlying numbers.
+        internal static byte Behavior(PlayerProfileV1 v)
+        {
+            int Band(int n,int low,int high) => n<=0 ? 0 : n<low ? 1 : n<high ? 2 : 3;
+            return (byte)(v.Goalie ? Band(v.Communication342,65,80) :
+                Band(v.Aggression342,34,58) | (Band(v.Decisiveness342,42,59)<<2));
+        }
+        internal static string Traits(byte code,bool goalie)
+        {
+            if(goalie)
+                return code==1?"Редко подсказывает защитникам":code==2?"Координирует игру с защитой":
+                    code==3?"Активно руководит защитой":null;
+            string contact=(new[]{null,"Избегает лишнего контакта","Избирательно идёт в контакт","Активно ищет контакт"})[code&3];
+            string initiative=(new[]{null,"Выжидает момент","Решает по ситуации","Сразу берёт инициативу"})[(code>>2)&3];
+            return contact==null?initiative:initiative==null?contact:contact+"   ·   "+initiative;
+        }
         internal static int[] RoleBand(CardInfo card,Role31 role)
         {
             var defs=Skills31.For(role.Goalie);

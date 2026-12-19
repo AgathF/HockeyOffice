@@ -15,7 +15,7 @@ internal static class ContractCheck31
         string k=",2026/27,2026-08-01,";
         string a=skater+k,b=goalie+k;
         string positions=a+"3,2,1,,0,,R,\n"+b+",,,,,3,,L";
-        string estimates=a+"skating,1,prior,low,group\n"+a+"passing,99,estimated,medium,group\n"+b+"g_glove,75,observed,high,video";
+        string estimates=a+"speed,1,prior,low,group\n"+a+"passing,99,estimated,medium,group\n"+b+"g_glove,75,observed,high,video";
         string sources="group,2025/26,2026-07-14,day,\"calc, inputs\",\"sample\nmodel\"\nvideo,2025/26,2026-02-02,day,test,example";
         string root=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Wire.NewId())).FullName;
         int valid=0,invalid=0;
@@ -51,8 +51,8 @@ internal static class ContractCheck31
             positions+"\n"+Skills31.Hold+k+",,,,,3,,L",positions.Replace(",R,",",,L")})
             test("strict",p,estimates,sources,false);
         foreach(var s in new[]{estimates.Replace("prior","raw"),estimates.Replace("low","unknown"),
-            estimates.Replace("g_glove","skating"),estimates.Replace("prior,low,group","prior,low,no_id"),
-            estimates.Replace("skating","Speed"),estimates.Replace("skating,1","skating,0"),
+            estimates.Replace("g_glove","speed"),estimates.Replace("prior,low,group","prior,low,no_id"),
+            estimates.Replace("speed","Speed"),estimates.Replace("speed,1","speed,0"),
             estimates.Replace(",99,",",100,"),estimates.Replace(",99,",",75.0,"),estimates+"\n"+estimates})
             test("strict",positions,s,sources,false);
         foreach(var r in new[]{sources.Replace("2026-02-02","2026-08-02"),sources.Replace("2025/26","2026/29"),

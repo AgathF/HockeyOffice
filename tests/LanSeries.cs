@@ -285,9 +285,10 @@ internal static class LanSeries
             var keeper=views[1].League.Players.First(p=>p.Team==1 && p.Position=="Вратарь");
             var legit=nodes[1].Call(new Query { Kind="card",Target=subject.Id });
             Check(legit.View.League.Schema==3 && legit.View.League.Policy==3 && legit.Protocol==3 &&
-                legit.Card.Skills.Count==34 && legit.Card.Hand=="R" && legit.Card.Positions["LD"]=="0" &&
+                legit.Card.Skills.Count==28 && legit.Card.Skills.Values.All(s=>!s.Contains("–") && s!="?") &&
+                legit.Card.Hand=="R" && legit.Card.Positions["LD"]=="0" &&
                 legit.View.Ice[subject.Id]=="3120??R","private ice");
-            Check(nodes[1].Call(new Query {Kind="card",Target=keeper.Id}).Card.Skills.Count==24,"goalie class");
+            Check(nodes[1].Call(new Query {Kind="card",Target=keeper.Id}).Card.Skills.Count==20,"goalie class");
             var deniedCard=nodes[0].Call(new Query { Kind="card",Target=subject.Id,Club=1 });
             Check(deniedCard.Card.Positions.Count==6 && deniedCard.Card.Positions.Values.All(x=>x=="?") &&
                 deniedCard.Card.Hand=="R" && deniedCard.View.Ice[subject.Id]=="??????R","forged viewer");
@@ -295,8 +296,8 @@ internal static class LanSeries
             Check(!nodes[1].Call(new Query{Kind="card",Protocol=1,Target=subject.Id}).Result.Ok,"protocol downgrade");
             Check(!nodes[1].Call(new Query{Kind="sync",Protocol=2}).Result.Ok,"0.41.5 client");
             var grid=nodes[0].Call(new Query{Kind="compare",Target=subject.Id,Club=1}).Comparison.Single(x=>x.Id==subject.Id);
-            Check(grid.Hand=="R" && grid.Positions.Values.All(x=>x=="?") && grid.Focus==null,"comparison projection");
-            Console.WriteLine("PASS 34 / 24, six slots, hand, comparison, HOLD and forged manager");
+            Check(grid.Hand=="R" && grid.Positions.Values.All(x=>x=="?") && grid.Focus==null && grid.Traits342==null,"comparison projection");
+            Console.WriteLine("PASS 28 / 20, six slots, hand, comparison, HOLD and forged manager");
             var forged=New(1,"load",null,3);forged.Club=2;
             Apply(1,forged,false);
             var force=New(1,"skip",null,4);force.Confirm=true;

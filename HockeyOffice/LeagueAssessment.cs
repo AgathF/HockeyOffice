@@ -93,8 +93,8 @@ namespace HockeyOffice
 
 		internal static string Basis(Player p)
 		{
-			if(p.Detailed341) return "PlayerSkills v3 · 1 августа 2026 · "+(p.Profile31.Origin341.Evidence.All(c=>c=='E') ?
-                "группа по возрасту и амплуа" : "личные данные и групповые оценки");
+			if(p.Detailed341) return p.Profile31.Source+" · 1 августа 2026 · "+(p.Profile31.Origin341.Evidence.All(c=>c=='E') ?
+                "игровая реконструкция" : "личные данные и модельные оценки");
 			string[][] array = PlayerModel.Stats[ForeignQuota.Key(p)].ToArray();
 			string text = ((array.Length != 0) ? ("Статистика СЭ · " + string.Join(" + ", array.Select((string[] r) => r[1] + "/" + (int.Parse(r[1]) + 1) % 100 + " (" + r[2] + " игр)"))) : ((SeasonReview.For(p.Id) != null) ? "Подробный отчёт 2025/26" : "Стартовый профиль и доступная история"));
 			if (Speed.ContainsKey(p.Id))

@@ -34,7 +34,7 @@ internal static class ScoutingV2Smoke
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             foreach(bool g in new[]{false,true})
             {
-                var keys=(g?SkillGuideV2.Net:SkillGuideV2.Field).SelectMany(s=>s.Split('|')[1].Split(' '));
+                var keys=(g?SkillGuideV2.Net:SkillGuideV2.Field).SelectMany(s=>s.Select(d=>d.Key));
                 Verify(keys.OrderBy(x=>x).SequenceEqual(Skills31.For(g).Select(d=>d.Key).OrderBy(x=>x)) &&
                     Skills31.For(g).All(d=>SkillGuideV2.Hint(d).Length>12) &&
                     Skills31.Roles.Where(r=>r.Goalie==g).All(r=>SkillGuideV2.Uses.ContainsKey(r.Key)),"groups "+Skills31.For(g).Length);
@@ -73,7 +73,7 @@ namespace HockeyOffice
             OpenProfile(ours);
             OpenAttributes(ours);
             var first=Desks.OfType<SkillWindow31>().Last();
-            check(first.FocusChoice.Enabled && first.Detail.Items.Count==48,"own profile");
+            check(first.FocusChoice.Enabled && first.Detail.Items.Count==28+Skills31.Roles.Count(role=>!role.Goalie),"own profile");
             snap(first,"Skills");
             first.Controls.OfType<TabControl>().Single().SelectedIndex=1;
             snap(first,"Specializations");
@@ -118,7 +118,7 @@ namespace HockeyOffice
             }
             snap(first,"Comparison");
             OpenAttributes(goalie);var g=Desks.OfType<SkillWindow31>().Last();
-            check(g.Detail.Items.Count==28,"goalie");
+            check(g.Detail.Items.Count==20+Skills31.Roles.Count(role=>role.Goalie),"goalie");
             g.Size=new Size(Math.Min(1180,g.Width),Math.Min(660,g.Height));snap(g,"Goalie");
             string file=Path.Combine(save,"roundtrip.xml");
             Saves.Write(game,file);var copy=Saves.Read(file);var saved=copy.FindPro(other.Id);

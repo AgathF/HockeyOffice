@@ -51,7 +51,7 @@ internal static class ProfilesCheck31
         foreach(bool g in new[]{true,false})
         {
             var keys=Skills31.For(g);
-            Check(keys.Length==(g?24:34) && keys.Select(d=>d.Key).Distinct().Count()==keys.Length,"registry");
+            Check(keys.Length==(g?20:28) && keys.Select(d=>d.Key).Distinct().Count()==keys.Length,"registry");
             var p=c.Players.First(x=>x.Team==0 && x.Profile31.Goalie==g);
             var data=p.Profile31;
             var old=(byte[])data.Points.Clone();
@@ -117,21 +117,21 @@ internal static class ProfilesCheck31
     public static void Main(string[] args)
     {
         string path=Path.Combine(Path.GetTempPath(),Wire.NewId()+".xml");
-        var c=Career.New(0,42191);
+        var c=Career.NewOffice31(0,42191);
         Coverage(c);RoleTest(c);
         var agents=AgentData.Rows.Values.Where(row=>int.Parse(row[13])>0).ToArray();
         foreach(int day in new[]{32,68}) { c.Day=day; c.ReleaseAgents040(); }
         Check(agents.Length==13 && agents.All(row=>c.FindPro(row[0])?.Profile31!=null) && c.Players.Any(p=>p.Team<0 && p.Profile31.Goalie),"delayed FA");
         Coverage(c);
         Check(c.ProspectClass().All(p=>p.Profile31!=null),"academy");
-        Console.WriteLine("PASS deferred="+agents.Length+" draft and 58 isolated training / role weights");
+        Console.WriteLine("PASS deferred="+agents.Length+" draft and 48 isolated training / role weights");
         var player=c.Players.First(x=>x.Team==0);
         player.Profile31.Points[1]=99;
         Saves.Write(c,path);
         var copy=Saves.Read(path);
         Check(Digest(c)==Digest(copy),"changed profiles");
-        Reject(path,s=>s.Replace("ProfileSchema31=\"1\"","ProfileSchema31=\"99\""));
-        Reject(path,s=>s.Replace("Model=\"projection-1\"","Model=\"future\""));
+        Reject(path,s=>s.Replace("ProfileSchema31=\"2\"","ProfileSchema31=\"99\""));
+        Reject(path,s=>s.Replace("Model=\""+player.Profile31.Model+"\"","Model=\"future\""));
         Reject(path,s=>s.Replace("Map=\"??????\"","Map=\"?4????\""));
         Reject(path,s=>s.Replace("Points=\""+Convert.ToBase64String(player.Profile31.Points)+"\"","Points=\"AA==\""));
         File.Delete(path);

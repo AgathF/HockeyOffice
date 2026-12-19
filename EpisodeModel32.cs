@@ -63,8 +63,24 @@ namespace HockeyOffice
         public double Fit;
         public string Even42, Power42, Kill42, PowerAlt42, KillAlt42;
         public int Work42;
+        public int Initiative342=50;
     }
-    public partial class MatchPlayer { internal double Fit418=1; }
+    public partial class MatchPlayer
+    {
+        internal double Fit418=1;
+        internal double SpeedDelta342, BurstDelta342, TurnDelta342;
+        // The match already holds the skating mean with body and readiness.
+        // Replace just its skill component, preserving both contextual terms.
+        internal void SplitSkating342(EpisodeSkills32 v)
+        {
+            if(Goalie || !v.Available) return;
+            double top=v.Value("speed"), burst=v.Value("acceleration"), turn=v.Value("agility");
+            int mean=Skills341.Round((top+burst+turn)/3);
+            SpeedDelta342=Fit418*(top-mean);
+            BurstDelta342=Fit418*(burst-mean);
+            TurnDelta342=Fit418*(turn-mean);
+        }
+    }
     public partial class PeriodGame
     {
         public LiveSkill418[] Live418;
@@ -104,13 +120,14 @@ namespace HockeyOffice
                 // Keep the public side in the match copy, without modifying the permanent card.
                 p.Grip321=s.Hand=="?" ? null : s.Hand;
                 if(p.Goalie) continue;
+                p.SplitSkating342(s);
                 p.PowerSkill=SpecialMark(p.PowerSkill,s.Special(true,p.Defender));
                 p.KillSkill=SpecialMark(p.KillSkill,s.Special(false,p.Defender));
             }
             if(match.Units418!=null) match.Live418=match.Squad.Select(p=>{
                 var v=players[p.Id].Profile31;
                 return new LiveSkill418 { Id=p.Id, Map=this[p].Map, Points=v==null?null:(byte[])v.Points.Clone(),
-                    Prior=v?.Missing341??0, Fit=p.Fit418 };
+                    Prior=v?.Missing341??0, Fit=p.Fit418, Initiative342=v?.Decisiveness342??50 };
             }).ToArray();
             match.Episodes32=this;
         }
@@ -123,12 +140,14 @@ namespace HockeyOffice
             foreach(var p in match.Squad)
             {
                 var v=frozen[p.Id];
-                if(!(v.Fit>0 && v.Fit<4) || v.Points!=null && v.Points.Length!=(p.Goalie?24:34))
+                if(!(v.Fit>0 && v.Fit<4) || v.Initiative342<1 || v.Initiative342>99 || v.Points!=null &&
+                    (v.Points.Length!=Skills31.For(p.Goalie).Length || v.Points.Any(x=>x<1 || x>99) || v.Prior<0 || (v.Prior>>v.Points.Length)!=0))
                     throw new System.IO.InvalidDataException("Повреждён профиль матча.");
                 p.Fit418=v.Fit;
                 p.LoadTactics42(v);
                 profiles.Add(p,new EpisodeSkills32(v.Points==null?null:new PlayerProfileV1 {
                     Kind=p.Goalie?"G":"S",Points=v.Points,PriorMask=v.Prior },p.Grip321,v.Map));
+                p.SplitSkating342(profiles[p]);
             }
             match.Episodes32=this;
         }

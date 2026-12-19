@@ -29,7 +29,15 @@ namespace HockeyOffice
                 foreach (var r in LeagueData.ReadRows("YouthFull.csv")){
                     int birth = int.Parse(r[3]);
                     if (!existing.Add(PersonKey41(r[1],birth)) || other.Contains(PersonKey41(r[1],0))) continue;
-                    int club=int.Parse(r[4]), games=int.Parse(r[7]);
+                    int club=int.Parse(r[4]);
+                    if(SkillsVersion341==OpeningSkills341.Schema)
+                    {
+                        // Only registry and physical fields. The future 2026/27 totals in this
+                        // old MHL input must never participate in a new career's skill estimates.
+                        NewJunior41(r[0],r[1],club,r[2],birth,58,int.Parse(r[5]),int.Parse(r[6]),false);
+                        continue;
+                    }
+                    int games=int.Parse(r[7]);
                     bool goalie=r[2]=="Вратарь", defender=r[2]=="Защитник";
                     double stat=LeagueData.Number(r[8]);
                     double above = goalie ? (stat>0 ? (stat-90)*games/(games+17.0)*1.5 : 0)
@@ -43,18 +51,39 @@ namespace HockeyOffice
         void NewJunior41(string id,string name,int club,string pos,int birth,double basis,int height,int weight,bool generated){
             var row=JuniorData41.Clubs[club];
             int team=int.Parse(row[2]);
-            int[] skills=Enumerable.Range(0,6).Select(i=>(int)Math.Round(Measurements.Bound(
+            bool modern=generated || SkillsVersion341==OpeningSkills341.Schema;
+            int[] skills=modern ? new int[6] : Enumerable.Range(0,6).Select(i=>(int)Math.Round(Measurements.Bound(
               basis+(Health.Risk(id+"j"+i)-50)*.135+((pos=="Защитник"&&i==4)||(pos=="Вратарь"&&i==1)?3:0),42,81))).ToArray();
-            int grade=People.Rating(pos,skills);
+            int grade=modern ? 0 : People.Rating(pos,skills);
             var p=new Player { Id=id, Name=name, Team=team, AffiliateId=1000+club, JuniorClub41=club,
               AssignedDay=Day, BirthYear=birth, Position=pos, HeightCm=height, BaseWeightKg=weight,
               VerifiedSize41=height>0&&weight>0, Attributes=skills, Overall=grade, StartingMarketRating=grade,
-              Ceiling=Math.Min(94,grade+Math.Max(5,14+(birth-(SeasonYear-18))+(Health.Risk(id+"potential")-50)/5)),
+              Ceiling=modern ? 0 : Math.Min(94,grade+Math.Max(5,14+(birth-(SeasonYear-18))+(Health.Risk(id+"potential")-50)/5)),
               Wage=3,StartingMarketWage=3,Years=2,JuniorRights=true,TwoWay=true,FaceoffRating=skills[3],
               Familiarity=Enumerable.Repeat(35.0,4).ToArray(),InjuryRisk=Health.Risk(id),
               Source=row[1]+" · "+(generated?"Набор школы "+SeasonYear+" · игровой воспитанник":"МХЛ 2026/27 · права и потенциал смоделированы")};
-            PlayerModel.Prospect(p);p.PrepareDevelopment();p.PreparePhysique();
-            if(ProfileSchema31==1) p.Initialize31(Day);
+            if(modern)
+            {
+                if(generated || Day!=0 || id==Skills31.Hold || !OpeningSkills341.TryApply(p,"NHL",id))
+                {
+                    var rng=new Random(unchecked((generated?BargainingSeed:3422026)+SeasonYear*379+club*223+Youth41.Count*71));
+                    if(id==Skills31.Hold)
+                    {
+                        // Quarantine retains a full roster placeholder without a detailed profile.
+                        p.Attributes=Enumerable.Repeat(58,6).ToArray();
+                        p.Overall=p.StartingMarketRating=58;
+                        p.PrepareDevelopment();
+                    }
+                    else GeneratedSkills342.Create(p,Day,generated?basis:58+Math.Max(0,Math.Min(6,1.65*(2009-birth)))+rng.Next(-4,5),rng);
+                    p.Ceiling=Math.Min(94,p.Overall+rng.Next(6,23));
+                }
+            }
+            else
+            {
+                PlayerModel.Prospect(p);p.PrepareDevelopment();
+                if(ProfileSchema31==2) p.Initialize31(Day);
+            }
+            p.PreparePhysique();
             Youth41.Add(p);
         }
         void Replenish41(){

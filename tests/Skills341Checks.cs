@@ -19,6 +19,17 @@ namespace HockeyOffice
         static string PathTo(string name)=>Path.Combine(Root,name);
         static Dictionary<string,string[]> Rows(string file)=>File.ReadAllLines(PathTo(file))
             .Skip(1).Select(x=>x.Split(';')).ToDictionary(r=>r[0]);
+        // Retain the G341 harness as a compatibility check on the G342 pack. The old
+        // fixture supplies the frozen games count only. New opening data are independently
+        // checked against the research output outside the executable.
+        static Dictionary<string,string[]> Expected()
+        {
+            var previous=Rows("expected341.csv");
+            return OpeningSkills341.Read(File.ReadAllBytes(OpeningSkills341.Location)).Rows.Values.ToDictionary(x=>x.Id,x=>
+                new[]{x.Id,x.Current100.ToString(),x.Base1000.ToString(),x.Adjusted1000.ToString(),
+                    x.Future100000.ToString(),Convert.ToBase64String(x.Points),x.League,previous[x.Id][7],
+                    x.Grades.Count(g=>g!='E').ToString(),x.Rating});
+        }
         static string Sport(Player p)=>string.Join("|",p.Id,p.Position,p.Overall,p.Rhythm,p.Role,
             p.Profile31?.Map,p.Profile31?.Shoots,p.Profile31?.Catches,p.FaceoffRating,
             p.Discipline,p.Teamwork,p.Leadership,p.NaturalFitness,p.HockeySense,p.HeightCm,p.BaseWeightKg,
@@ -36,11 +47,11 @@ namespace HockeyOffice
         static void VerifyOpening(Career c)
         {
             var original=Rows("old341/g42.csv");
-            var expected=Rows("expected341.csv");
+            var expected=Expected();
             var roster=c.Everyone31().ToDictionary(p=>p.Id);
             var active=expected.Values.Where(r=>r[6]=="KHL" || r[6]=="VHL").ToArray();
             int count=0, corrected=0;
-            var comparison=new List<string>{"id;league;name;position;old;new;delta;v3;games25;personal;group"};
+            var comparison=new List<string>{"id;league;name;position;old;new;delta;v4;games25;personal;group"};
             foreach(var r in active)
             {
                 var p=roster[r[0]]; var v=p.Profile31; var o=v.Origin341;
@@ -61,21 +72,21 @@ namespace HockeyOffice
                 comparison.Add(string.Join(";",p.Id,r[6],p.Name,p.Position,old,p.Overall,p.Overall-old,
                     o.Opening100/100.0,r[7],r[8],v.Points.Length-int.Parse(r[8])));
             }
-            Check(active.Length==1432 && count==47148 && corrected==16,"register counts "+count+" "+corrected);
+            Check(active.Length==1432 && count==38864 && corrected==16,"register counts "+count+" "+corrected);
             Check(original.Keys.All(roster.ContainsKey) && c.Players.Count+c.Farm.Count+c.Independent41.Count==original.Count,
                 "G4.2 player pool");
             Check(c.Everyone31().Where(x=>x.Id.StartsWith("academy-")).All(x=>!x.Detailed341),"generated cohort");
             foreach(string k in new[]{"sim100041","sim100254","sim100386","vhl44424"})
-                Check(roster[k].Profile31.Origin341.Selection=="group" && roster[k].Profile31.Origin341.Evidence.All(x=>x=='E'),k);
-            File.WriteAllLines(PathTo("comparison341.csv"),comparison,new UTF8Encoding(true));
-            Console.WriteLine("PASS 1432 IDs, {0} identical values, G4.2 roster / terms / roles / numbers, {1} adjusted. Total v3 {2}",
+                Check(roster[k].Profile31.Origin341.Selection=="v4" && roster[k].Profile31.Origin341.Evidence.All(x=>x=='E'),k);
+            File.WriteAllLines(PathTo("comparison342.csv"),comparison,new UTF8Encoding(true));
+            Console.WriteLine("PASS 1432 IDs, {0} identical values, G4.2 roster / terms / roles / numbers, {1} adjusted. Total v4 {2}",
                 count,corrected,roster.Values.Count(x=>x.Detailed341));
         }
         static void WorldTerms(Career world)
         {
             var old=Rows("old341/g42-office.csv");
             var roster=world.Everyone31().ToDictionary(p=>p.Id);
-            var expected=Rows("expected341.csv").Values.Where(r=>r[6]=="KHL" || r[6]=="VHL").ToArray();
+            var expected=Expected().Values.Where(r=>r[6]=="KHL" || r[6]=="VHL").ToArray();
             foreach(var r in expected)
             {
                 var p=roster[r[0]];
@@ -99,7 +110,7 @@ namespace HockeyOffice
             Check(rejected,"corrupt pack accepted");
             Check(NhlSkills341.RatingId(8485673)=="sim100041" && OpeningSkills341.RatingId("KHL","sim100041")=="sim100041","alias");
             Check(OpeningSkills341.RatingId("VHL","sim100041")==null && NhlSkills341.RatingId(0)==null,"invalid registry");
-            foreach(var r in new[]{data.Rows.Values.First(x=>x.Selection=="faceoff"),
+            foreach(var r in new[]{data.Rows.Values.First(x=>x.League=="NHL" && x.Kind=="F" && x.Alias==""),
                     data.Rows.Values.First(x=>x.League=="NHL" && x.Kind=="G" && x.Alias==""),
                     data.Rows.Values.First(x=>x.League=="NHL" && x.Future100000!=0 && x.Alias=="")})
             {
@@ -129,7 +140,7 @@ namespace HockeyOffice
         }
         static void RoundTrip(Career c,string dir)
         {
-            var p=c.Everyone31().First(x=>x.Detailed341 && x.Profile31.Origin341.Weight100000>0 &&
+            var p=c.Everyone31().First(x=>x.Detailed341 && x.Profile31.Origin341.Weight100000>0 && x.GrowthRoom341>0 &&
                 x.Profile31.Origin341.Adjusted1000-x.Profile31.Origin341.Baseline1000<600);
             var o=p.Profile31.Origin341;
             double room=p.GrowthRoom341,fast=Development33.Trainability(p,2026);
@@ -145,7 +156,7 @@ namespace HockeyOffice
             var same=after.Everyone31().Single(x=>x.Id==p.Id);
             Check(Sport(same)==initial && same.Profile31.Origin341.Baseline1000==o.Baseline1000 &&
                 same.Profile31.Origin341.Adjusted1000==adjusted && Math.Abs(same.GrowthRoom341-room)<1e-8 &&
-                after.SkillsHash341==OpeningSkills341.Digest,"v3 roundtrip");
+                after.SkillsHash341==OpeningSkills341.Digest,"v4 roundtrip");
             var rival=after.Players.First(x=>x.Team==1 && x.Detailed341);
             double market=after.Rank419(rival,0),price=after.Assess419(0,null,rival).Required;
             rival.Ceiling=1; rival.Profile31.Origin341.Adjusted1000=1000;
@@ -161,7 +172,7 @@ namespace HockeyOffice
             Check(!original.SequenceEqual(veteran.Profile31.Points) && veteran.Overall==Skills341.Round(Skills341.Level(veteran)),"age projection");
             var legacy=Saves.Read(PathTo("old341/previous.xml"));
             var oldPlayer=legacy.FindPro("aim");
-            Check(!legacy.HasSkills341 && oldPlayer.Profile31.Model=="projection-1" && oldPlayer.Profile31.Points[3]==91 &&
+            Check(!legacy.HasSkills341 && oldPlayer.Profile31.Model=="projection-1" && oldPlayer.Profile31.Mark("passing")==91 &&
                 oldPlayer.PracticeProgress==12.375 && !legacy.Everyone31().Any(x=>x.Detailed341),"G4.2 save overwritten");
             Console.WriteLine("PASS old and new save, fractions, growth, aging and AI privacy");
         }
@@ -216,7 +227,7 @@ namespace HockeyOffice
             {
                 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
                 Console.OutputEncoding=Encoding.UTF8;
-                var dir=Directory.CreateDirectory(PathTo("checks341-"+Guid.NewGuid().ToString("N"))).FullName;
+                var dir=Directory.CreateDirectory(PathTo("checks342-extended-"+Guid.NewGuid().ToString("N"))).FullName;
                 Environment.SetEnvironmentVariable("HOCKEY_HOME",dir);
                 Environment.SetEnvironmentVariable("HOCKEY_OPENING31",null);
                 var c=Career.NewOffice31(0,42191);
@@ -224,10 +235,10 @@ namespace HockeyOffice
                 WorldTerms(vhl);
                 string sig=Signature(c)+" "+Signature(vhl);
                 if(args.Length>0 && args[0]=="contrast"){
-                    Check(sig==File.ReadAllText(PathTo("sport341.txt")),"real future rows had an effect");
+                    Check(sig==File.ReadAllText(PathTo("sport342.txt")),"real future rows had an effect");
                     Console.WriteLine("PASS counterfactual opening "+sig);return 0;
                 }
-                File.WriteAllText(PathTo("sport341.txt"),sig);
+                File.WriteAllText(PathTo("sport342.txt"),sig);
                 Console.WriteLine("Opening "+sig);
                 Pack();DateBoundary();VerifyOpening(c);RoundTrip(c,dir);SessionCheck(dir);
                 if(!args.Contains("opening")) ShortMatch(c,dir);

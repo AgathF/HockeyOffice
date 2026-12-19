@@ -117,7 +117,7 @@ namespace HockeyOffice
             if (p.Discipline <= 0) PlayerModel.Prospect(p);
             p.PrepareDevelopment();
             p.PreparePhysique();
-            if (ProfileSchema31==1) p.Initialize31(Day);
+            if (ProfileSchema31==2) p.Initialize31(Day);
             (team < 0 ? Independent41 : Farm).Add(p);
             Route5(p,"выпуск МХЛ",team,team,History5.School(p.JuniorClub41),History5.Farm(affiliate,team),History5.M,History5.V,
                 p.VhlClass41<0?"менеджер":team>=0 && Managed(team)?"штаб":"ИИ");

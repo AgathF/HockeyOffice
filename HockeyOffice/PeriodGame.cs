@@ -2594,14 +2594,20 @@ namespace HockeyOffice
 
 		private static void SkateTo(MatchPlayer p, double tx, double ty)
 		{
-			double val = (p.Goalie ? 3.5 : (4.7 + 0.047 * p.Skating));
-			double num = (p.Goalie ? 2.3 : (1.55 + 0.016 * p.Skating)) * (1.0 + p.AccelerationBonus);
+			double val = p.Goalie ? 3.5 : 4.7 + 0.047 * (p.Skating + p.SpeedDelta342);
+            double forward = (p.Goalie ? 2.3 : 1.55 + 0.016 * (p.Skating + p.BurstDelta342)) * (1.0 + p.AccelerationBonus);
+            double turn = p.Goalie ? forward : (1.55 + 0.016 * (p.Skating + p.TurnDelta342)) * (1.0 + p.AccelerationBonus);
 			for (int i = 0; i < 5; i++)
 			{
 				double num2 = tx - p.X;
 				double num3 = ty - p.Y;
 				double num4 = Length(num2, num3);
-				double num5 = Math.Min(val, Math.Min(num4, Math.Sqrt(2.0 * num * num4)));
+				// Use first-step acceleration from rest and agility on a cut or pivot.
+                double velocity=Length(p.Vx,p.Vy);
+                double alignment=velocity<.1 || num4<.001 ? 1 :
+                    Limit((p.Vx*num2+p.Vy*num3)/(velocity*num4),0,1);
+                double num=forward+(turn-forward)*(1-alignment);
+                double num5 = Math.Min(val, Math.Min(num4, Math.Sqrt(2.0 * num * num4)));
 				double num6 = num2 * num5 / Math.Max(0.001, num4);
 				double num7 = num3 * num5 / Math.Max(0.001, num4);
 				double num8 = num6 - p.Vx;

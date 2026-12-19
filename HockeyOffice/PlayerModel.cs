@@ -210,6 +210,7 @@ namespace HockeyOffice
 		internal static string Report(Player p)
 		{
 			if(p.Detailed341) return LeagueAssessment.Basis(p);
+			if(p.Profile31?.Model=="generated-2") return "Игровая реконструкция профиля. Личные измерения отсутствуют.";
 			if (p.Id.StartsWith("free"))
 			{
 				return p.Source + " Игровой профиль · контактность " + p.Contact + ", склонность к стычкам " + p.FightTendency + ".";

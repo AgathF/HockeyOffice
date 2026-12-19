@@ -76,8 +76,7 @@ namespace HockeyOffice
                 role=Skills31.Roles[k].Score(pts)/100.0;
                 if(observer>=0)
                 {
-                    var visible=new int[6];
-                    for(int i=0;i<6;i++)visible[i]=(int)Mid(s.Observed[Skills31.Main(goalie,i)],s.Overall);
+                    var visible=Skills341.Channels(goalie,pts);
                     fit=Hockey.Weighted(visible,Hockey.Priorities(p.Position,c.DeskStyle419(observer)));
                 }
             }

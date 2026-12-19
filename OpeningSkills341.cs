@@ -7,7 +7,8 @@ namespace HockeyOffice
     internal static partial class OpeningSkills341
     {
         internal const string AsOf = "2026-08-01";
-        internal const string Schema = "PlayerSkills-v3/34-24/1";
+        internal const string LegacySchema = "PlayerSkills-v3/34-24/1";
+        internal const string Schema = "PlayerSkills-v4/28-20/2";
 
         internal static string RatingId(string league, string sourceId)
         {

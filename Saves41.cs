@@ -426,7 +426,11 @@ namespace HockeyOffice
                     marker = input.ReadInt32();
                     if (marker != MatchesTag && marker != CompactTag && marker != RollingTag && marker != ProfileTag)
                         throw new InvalidDataException("Версия контейнера сохранения не поддерживается. Откройте его в исходной сборке.");
-                    if (marker == ProfileTag) c.ValidateProfiles31();
+                    if (marker == ProfileTag)
+                    {
+                        c.MigrateProfiles342();
+                        c.ValidateProfiles31();
+                    }
                     else CheckLegacy31(c);
                     if (marker == MatchesTag && zip.GetEntry(ResultsName) != null)
                         throw new InvalidDataException(Broken);

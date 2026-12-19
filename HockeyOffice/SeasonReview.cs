@@ -64,7 +64,7 @@ namespace HockeyOffice
 
 		internal static double LaneReading(Player p)
 		{
-			if(p.Detailed341) return p.Profile31.Points[16];
+			if(p.Profile31!=null) return p.Profile31.Mark(p.Profile31.Goalie?"g_pass_read":"hockey_sense");
 			SeasonReview seasonReview = For(p.Id);
 			if (seasonReview == null || seasonReview.intercepts < 0)
 			{

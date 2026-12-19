@@ -206,7 +206,7 @@ namespace HockeyOffice
             if (league == League33.Mhl) log.SecondsM += seconds;
             if (league == League33.Vhl) log.SecondsV += seconds;
             if (league == League33.Khl) log.SecondsK += seconds;
-            double endurance = p.Profile31 == null ? 72 : p.Profile31.Points[goalie ? 22 : 28];
+            double endurance = p.Profile31 == null ? 72 : p.Profile31.Mark(goalie ? "g_endurance" : "endurance");
             double fatigue = stress * (goalie ? 27 : p.Position=="Защитник" ? 23 : 19)
                 * scale * effort * p.Body.Load * Clamp(1+(72-endurance)*.004,.90,1.14);
             p.Fatigue = Math.Min(100, p.Fatigue + fatigue);
@@ -238,8 +238,8 @@ namespace HockeyOffice
             if (p.ReturnDay > day || played) load = 0;
             if (p.RehabDays > 0) load = Math.Min(1,load);
             bool goalie = p.Position=="Вратарь";
-            double recovery = p.Profile31 == null ? p.NaturalFitness : p.Profile31.Points[goalie ? 23 : 29];
-            double factor = Clamp(1 + .004*(recovery-72) + .002*(p.NaturalFitness-72)
+            double recovery = p.Profile31 == null ? p.NaturalFitness : p.Profile31.Mark(goalie ? "g_recovery" : "recovery");
+            double factor = Clamp(1 + .004*(recovery-72) + .002*(p.Profile31==null ? p.NaturalFitness-72 : p.Profile31.Mark(goalie ? "g_endurance" : "endurance")-72)
                 + .025*medicine + .032*recoveryRoom - .016*Math.Max(0,p.AgeIn(year)-30) - .023*p.RecoveryLoss
                 - .015*Math.Min(10,Math.Abs(p.ClockGap)) - .02*Math.Max(0,log.Acute-2), .58, 1.22);
             double clearance = (played ? 7 : load==0 ? 18 : load==1 ? 14 : load==2 ? 11 : 6) + camp*.8;

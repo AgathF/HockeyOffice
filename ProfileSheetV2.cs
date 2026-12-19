@@ -17,28 +17,31 @@ namespace HockeyOffice
             internal readonly List<Metric> Rows=new List<Metric>();
             internal Section(string title,string text=null,Color? accent=null)
             { Title=title;Text=text;Accent=accent??Blue; }
-            internal void Add(string name,string a,string b,string hint,string extra=null)
-            { Rows.Add(new Metric{Name=name,A=a,B=b,Hint=hint,Extra=extra}); }
+            internal void Add(string name,string a,string b,string hint,string extra=null,bool key=false,bool summary=false)
+            { Rows.Add(new Metric{Name=name,A=a,B=b,Hint=hint,Extra=extra,Key=key,Summary=summary}); }
         }
-        internal sealed class Metric { internal string Name,A,B,Hint,Extra; }
+        internal sealed class Metric { internal string Name,A,B,Hint,Extra; internal bool Key,Summary; }
         readonly List<KeyValuePair<Rectangle,string>> hints=new List<KeyValuePair<Rectangle,string>>();
         readonly ToolTip tip=new ToolTip{InitialDelay=220,ReshowDelay=50,AutoPopDelay=20000};
         readonly List<Section> sections=new List<Section>();
         static readonly Color Muted=Color.FromArgb(74,99,118), Rust=Color.FromArgb(164,76,23);
         const TextFormatFlags Wrap=TextFormatFlags.NoPrefix|TextFormatFlags.WordBreak|TextFormatFlags.NoPadding;
-        string last;
+        string last, traits;
         bool pair, arranging;
         internal ProfileSheetV2()
         {
             DoubleBuffered=true; ResizeRedraw=true; AutoScroll=true; Dock=DockStyle.Fill;
             BackColor=Paper;TabStop=true;AccessibleRole=AccessibleRole.Pane;
         }
-        internal void Present(IEnumerable<Section> blocks,bool comparison=false,bool reset=false)
+        // The first three sections are the skill columns only when a trait
+        // strip is supplied. Reports and specializations retain their own layout.
+        internal void Present(IEnumerable<Section> blocks,bool comparison=false,bool reset=false,string traitStrip=null)
         {
-            sections.Clear(); sections.AddRange(blocks);pair=comparison;
-            AccessibleDescription=string.Join("\r\n",sections.Select(x=>x.Title+"  "+x.Text+"\r\n"+
-                string.Join("\r\n",x.Rows.Select(r=>r.Name+"  "+r.A+"  "+r.B+"  "+r.Hint))));
+            sections.Clear(); sections.AddRange(blocks);pair=comparison;traits=traitStrip;
+            AccessibleDescription=(traits==null?"":traits+"\r\n")+string.Join("\r\n",sections.Select(x=>x.Title+"  "+x.Text+"\r\n"+
+                string.Join("\r\n",x.Rows.Select(r=>(r.Key?"Ключевой навык · ":"")+r.Name+"  "+r.A+"  "+r.B+"  "+r.Hint))));
             if(reset)AutoScrollPosition=Point.Empty;
+            tip.Hide(this);last=null;tip.SetToolTip(this,"");
             RefreshSize();
         }
         protected override void OnFontChanged(EventArgs e)
@@ -53,7 +56,7 @@ namespace HockeyOffice
             arranging=true;
             try
             {
-                AutoScrollMinSize=new Size(0,Render(null));
+                AutoScrollMinSize=new Size(traits==null?0:MinColumnsWidth,Render(null));
                 Invalidate();
             }
             finally {arranging=false;}
@@ -104,33 +107,115 @@ namespace HockeyOffice
             }
             Print(g,text,bold,ahead?Mint:color,x,mid-bold.Height/2,w,bold.Height+3,true);
         }
+        int MinColumnsWidth => Font.Height*(pair?54:45);
+        int Description(Graphics g,Section s,int x,int y,int w,int pad,Font bold)
+        {
+            int left=x+pad, inner=w-2*pad;
+            int title=HeightOf(s.Title,bold,inner)+pad*2;
+            Fill(g,Color.White,x,y,w,title);
+            Fill(g,s.Accent,x,y+pad,Math.Max(3,Font.Height/5),title-pad*2);
+            Print(g,s.Title,bold,s.Accent,left,y+pad,inner,title-pad);
+            y+=title;
+            if(string.IsNullOrEmpty(s.Text))return y;
+            int h=HeightOf(s.Text,Font,inner)+pad;
+            Fill(g,Color.White,x,y,w,h);
+            Print(g,s.Text,Font,Ink,left,y,inner,h);
+            return y+h;
+        }
+        int SkillColumns(Graphics g,int x0,int y,int width,int pad,Font bold)
+        {
+            int u=Font.Height, col=(width-2*pad)/3, inner=col-2*pad;
+            int h=HeightOf(traits,bold,width-2*pad)+2*pad;
+            Fill(g,Color.FromArgb(224,246,236),x0,y,width,h);
+            Print(g,traits,bold,Mint,x0+pad,y+pad,width-2*pad,h-pad);
+            y+=h+pad;
+            int valueWidth=Math.Max(3*u+pad/2,TextRenderer.MeasureText("99–99",bold,Size.Empty,Wrap).Width+pad);
+            int deltaWidth=Math.Max(3*u+pad/2,TextRenderer.MeasureText("Б +99",bold,Size.Empty,Wrap).Width+pad);
+            int labelWidth=pair?inner-2*valueWidth-deltaWidth:inner*58/100;
+            int titleWidth=pair?labelWidth:inner;
+            int titleH=sections.Take(3).Max(section=>HeightOf(section.Title,bold,titleWidth))+2*pad;
+            for(int i=0;i<3;i++)
+            {
+                int x=x0+i*(col+pad), left=x+pad;
+                Fill(g,Ink,x,y,col,titleH);
+                Print(g,sections[i].Title,bold,Color.White,left,y+pad,titleWidth,titleH-pad);
+                if(pair)
+                {
+                    int mid=y+(titleH-bold.Height)/2, v=left+labelWidth;
+                    Print(g,"А",bold,Color.White,v,mid,valueWidth,bold.Height+3,true);
+                    Print(g,"Б",bold,Color.White,v+valueWidth,mid,valueWidth,bold.Height+3,true);
+                    Print(g,"Δ",bold,Color.White,v+2*valueWidth,mid,deltaWidth,bold.Height+3,true);
+                }
+            }
+            y+=titleH;
+            int rightRows=Math.Max(sections[1].Rows.Count,sections[2].Rows.Count), rightBottom=y;
+            using(var underline=new Font(Font,FontStyle.Underline))
+            {
+                int n=sections.Take(3).Max(section=>section.Rows.Count);
+                for(int row=0;row<n;row++)
+                {
+                    int height=u+pad;
+                    for(int i=0;i<3;i++)
+                    {
+                        if(row>=sections[i].Rows.Count)continue;
+                        var m=sections[i].Rows[row];
+                        height=Math.Max(height,HeightOf(m.Name,m.Summary?bold:Font,labelWidth-pad)+pad);
+                    }
+                    for(int i=0;i<3;i++)
+                    {
+                        if(row>=sections[i].Rows.Count)continue;
+                        var m=sections[i].Rows[row];
+                        int x=x0+i*(col+pad), left=x+pad, v=left+labelWidth;
+                        Fill(g,m.Summary?Color.FromArgb(224,237,248):row%2==0?Color.White:Color.FromArgb(248,250,252),x,y,col,height);
+                        var font=m.Key?underline:m.Summary?bold:Font;
+                        int labelHeight=HeightOf(m.Name,font,labelWidth-pad);
+                        Print(g,m.Name,font,m.Key?Color.FromArgb(0,87,185):Ink,left,y+(height-labelHeight)/2,labelWidth-pad,labelHeight+2);
+                        if(!pair)Gauge(g,v,y,inner-labelWidth,height,m.A,bold,false);
+                        else
+                        {
+                            var a=SkillGuideV2.Band(m.A);
+                            var b=SkillGuideV2.Band(m.B);
+                            int diff=SkillGuideV2.Advantage(a,b), mid=y+(height-bold.Height)/2;
+                            string delta=a==null || b==null?"—":diff==0?(a[0]==a[1] && b[0]==b[1]?"=":"≈"):(diff>0?"А +":"Б +")+Math.Abs(diff);
+                            Print(g,m.A,bold,diff>0?Mint:Ink,v,mid,valueWidth,bold.Height+3,true);
+                            Print(g,m.B,bold,diff<0?Mint:Ink,v+valueWidth,mid,valueWidth,bold.Height+3,true);
+                            Print(g,delta,bold,diff==0?Muted:Mint,v+2*valueWidth,mid,deltaWidth,bold.Height+3,true);
+                        }
+                        if(g!=null)hints.Add(new KeyValuePair<Rectangle,string>(new Rectangle(x,y,col,height),m.Hint));
+                    }
+                    y+=height;
+                    if(row<rightRows)rightBottom=y;
+                }
+            }
+            // Goalies have just four mental and five physical skills. Use the
+            // two free spaces beside the lower technical rows for the summaries.
+            bool beside=sections[0].Rows.Count-rightRows>=4;
+            int w=beside?col:(width-pad)/2, top=(beside?rightBottom:y)+pad;
+            for(int i=3;i<sections.Count;i++)
+                y=Math.Max(y,Description(g,sections[i],x0+(i-3+(beside?1:0))*(w+pad),top,w,pad,bold));
+            return y+pad;
+        }
         int Render(Graphics g)
         {
             int u=Font.Height,pad=Math.Max(6,u/2),gap=pad;
             int width=Math.Max(18*u,Width-SystemInformation.VerticalScrollBarWidth-2*gap);
-            bool two=width>=u*45;
-            int col=(width-gap)/2;
-            int y0=AutoScrollPosition.Y;
-            int[] cursor={gap+y0,gap+y0};
+            if(traits!=null)width=Math.Max(width,MinColumnsWidth-2*gap);
+            int y0=AutoScrollPosition.Y,x0=gap+AutoScrollPosition.X;
             using(var bold=new Font(Font,FontStyle.Bold))
+                return (traits==null?Report(g,x0,gap+y0,width,pad,bold):SkillColumns(g,x0,gap+y0,width,pad,bold))-y0;
+        }
+        int Report(Graphics g,int x0,int top,int width,int pad,Font bold)
+        {
+            int gap=pad, u=Font.Height, col=(width-gap)/2;
+            bool two=width>=u*45;
+            int[] cursor={top,top};
             foreach(var s in sections)
             {
                 bool full=!two || (pair && s.Rows.Count>0);
                 int i=full?0:cursor[0]<=cursor[1]?0:1;
-                int x=gap+i*(col+gap), y=full?cursor.Max():cursor[i],w=full?width:col;
+                int x=x0+i*(col+gap), y=full?cursor.Max():cursor[i],w=full?width:col;
                 int left=x+pad, inner=w-2*pad;
-                int title=HeightOf(s.Title,bold,inner)+pad*2;
-                Fill(g,Color.White,x,y,w,title);
-                Fill(g,s.Accent,x,y+pad,Math.Max(3,u/5),title-pad*2);
-                Print(g,s.Title,bold,s.Accent,left,y+pad,inner,title-pad);
-                y+=title;
-                if(!string.IsNullOrEmpty(s.Text))
-                {
-                    int h=HeightOf(s.Text,Font,inner)+pad;
-                    Fill(g,Color.White,x,y,w,h);
-                    Print(g,s.Text,Font,Ink,left,y,inner,h);
-                    y+=h;
-                }
+                y=Description(g,s,x,y,w,pad,bold);
                 int row=0;
                 foreach(var m in s.Rows)
                 {
@@ -159,7 +244,7 @@ namespace HockeyOffice
                 cursor[i]=y+gap;
                 if(full)cursor[1]=cursor[0];
             }
-            return cursor.Max()-y0;
+            return cursor.Max();
         }
     }
 }

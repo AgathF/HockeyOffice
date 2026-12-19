@@ -23,7 +23,7 @@ namespace HockeyOffice
         internal static Career NewOffice31(int club,int? seed=null,bool solo73=false,bool forming23=false)
         {
             OpeningSkills341.Require();
-            // v3 supplies its own dated maps. Never overlay legacy HOCKEY_OPENING31 inputs.
+            // v4 supplies its own dated maps. Never overlay legacy HOCKEY_OPENING31 inputs.
             return New(club,seed,solo73 || club>=Registry7.First,forming23);
         }
         // Retained for the isolated historical position study only.

@@ -108,7 +108,9 @@ namespace HockeyOffice
             var r=p?.IceRole42;
             if(r==null)return 1;
             double x=Forward(p.Side,PuckX);
-            double intent=.074*r.Shoot-.038*r.Make;
+            // Initiative changes the decision to shoot, not shot quality.
+            double initiative=Clamp(((p.Snapshot42?.Initiative342??50)-50)/50.0,-1,1);
+            double intent=.074*r.Shoot-.038*r.Make+.09*initiative;
             if(r.Net>0 && x>50 && Math.Abs(PuckY-14)<5)intent+=.035*r.Net;
             if(r.Key=="screen" && x<45)intent-=.21;
             if(r.Key=="attack" && x<45)intent+=.06;
