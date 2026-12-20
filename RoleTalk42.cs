@@ -86,7 +86,7 @@ namespace HockeyOffice
             var use=p.Usage42?.Club==Club ? p.Usage42 : null;
             string s=role<0 ? "Роль пока не согласована. Можно обсудить её без нового контракта." :
                 "Обещанная роль · "+p.Role+"\r\n"+RoleTerms42(p.Position,role);
-            if(p.Letter64!=0)s=(p.Letter64==2?"Капитан команды":"Ассистент капитана")+"\r\n"+s;
+            if(p.Letter64!=0)s=Appointment344(p)+"\r\n"+s;
             s+="\r\nДоверие к владельцу "+p.TrustOwner+" · к тренеру "+p.TrustCoach+" · настроение "+Math.Round(p.Morale)+"/100";
             if (role>=0 && !Keeper42(p)) s+="\r\nДо 22 лет включительно и с 34 лет цель ниже на 30 с. При высокой конкуренции ещё на 30 с.";
             if (use?.Previous!=null)

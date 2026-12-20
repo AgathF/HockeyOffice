@@ -65,11 +65,11 @@ namespace HockeyOffice
                 var amount=Enumerable.Range(1,99).First(n=>!live.Players.Any(x=>x.Team==0 && x.Jersey==n));
                 Both("number",id,o=>o.With(amount));
                 Both("load",null,o=>o.With(1));
-                Both("focus",id,o=>o.With(2));Both("intensity",id,o=>o.With(2));
+                Both("focus",id,o=>o.Focus344("passing"));Both("intensity",id,o=>o.With(2));
                 Check(twin.Jersey==amount && twin.Jersey==player.Jersey && local.PracticePlan[0]==live.PracticePlan[0] &&
                     twin.Profile31.Focus==player.Profile31.Focus && twin.Intensity418==player.Intensity418,"training effects");
                 var oldFocus=twin.Profile31.Focus;
-                Check(!Decision231.SaveTraining(local,twin,Order.Local(local,"focus",id).With(4),
+                Check(!Decision231.SaveTraining(local,twin,Order.Local(local,"focus",id).Focus344("finishing"),
                     ()=>{throw new IOException("test");}).Ok && oldFocus==twin.Profile31.Focus,"failed save rolls back");
                 var roles=Tactic42.For(player.Position);
                 for(int phase=0;phase<3;phase++)Both("tactic",id,o=>o.With(phase,arg:roles[phase].Key));

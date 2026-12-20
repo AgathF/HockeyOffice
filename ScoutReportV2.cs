@@ -117,7 +117,7 @@ namespace HockeyOffice
                 possible==0?"Стоит начать переговоры. По рейтингу опережает конкурентов.":
                 "Вариант для ротации. Сравните зарплату с ближайшим конкурентом.";
             yield return new Section("Рекомендация",verdict,ClubUi.Mint);
-            yield return new Section("Общая оценка   /   "+Rating36(p),ClubNameV2(p)+"  ·  "+AgeText(p.AgeIn(SeasonYear))+"  ·  "+p.Position+"\r\n"+CurrentStats36(p));
+            yield return new Section("Общая оценка   /   "+Rating36(p),ClubNameV2(p)+"  ·  "+c.AgeText344+"  ·  "+p.Position+"\r\n"+CurrentStats36(p));
             yield return new Section("Сильные стороны",Edge(c,goalie,true),ClubUi.Mint);
             yield return new Section("Слабые стороны",Edge(c,goalie,false),System.Drawing.Color.Sienna);
             yield return new Section("Игровые специализации",Leaders(c,goalie));

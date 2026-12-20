@@ -68,7 +68,7 @@ namespace HockeyOffice
             Add("units",Units,d=>d.Units());
             Add("friendly",o=>Only(o,"pc") && o.Confirm,d=>d.Friendly());
             Add("goalie",o=>Only(o,o.Target==null?"":"t"),d=>d.Goalie());
-            Add("focus",o=>Only(o,"to"),d=>d.Focus());
+            Add("focus",o=>Only(o,"tab") && o.Ref23==OpeningSkills341.Schema && Token(o.Arg),d=>d.Focus());
             Add("intensity",o=>Only(o,"to"),d=>d.Intensity());
             Add("style",o=>Only(o,"o"),d=>d.Style());
             Add("load",o=>Only(o,"o"),d=>d.Load());

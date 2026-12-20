@@ -44,6 +44,15 @@ namespace HockeyOffice
                 Affiliate.All.Where(a => a.Parent < 0).Select(a => a.Id).ToArray();
         }
 
+        internal static bool BirthVhl344(Player p, out DateTime birth)
+        {
+            birth = default(DateTime);
+            return p.Id != null && p.Id.StartsWith("vhl",StringComparison.Ordinal)
+                && VhlSource41.Audit.TryGetValue(p.Id,out var row)
+                && DateTime.TryParseExact(row[2],"dd.MM.yyyy",System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None,out birth) && birth.Year==p.BirthYear;
+        }
+
         internal IEnumerable<Player> VhlPlayers41()
         {
             return Farm.Concat(Independent41);
@@ -67,7 +76,8 @@ namespace HockeyOffice
                 Player p = FromVhl(row,fresh && HasSkills341);
                 if (p.AgeIn(SeasonYear) >= 42) continue;
                 p.Source = Affiliate.NameOf(p.AffiliateId) + " · ВХЛ · "
-                    + (audit[11] == "1" && audit[6] == "" ? "резерв 0.40" : "заявка " + audit[6])
+                    + (p.Detailed341 ? "состав из RC6, дата заявки на старт не подтверждена" :
+                       audit[11] == "1" && audit[6] == "" ? "резерв 0.40" : "заявка " + audit[6])
                     + ". " + (row[7] == "0" ? "Нет игр ВХЛ в регулярном сезоне 2025/26."
                       : "2025/26 · " + row[7] + " игр · " + (p.Position == "Вратарь" ? row[8] + "% ОБ." : row[8] + " очк."))
                     + " Права и условия смоделированы.";
@@ -117,7 +127,7 @@ namespace HockeyOffice
             if (p.Discipline <= 0) PlayerModel.Prospect(p);
             p.PrepareDevelopment();
             p.PreparePhysique();
-            if (ProfileSchema31==2) p.Initialize31(Day);
+            if (ProfileSchema31==3) p.Initialize31(Day);
             (team < 0 ? Independent41 : Farm).Add(p);
             Route5(p,"выпуск МХЛ",team,team,History5.School(p.JuniorClub41),History5.Farm(affiliate,team),History5.M,History5.V,
                 p.VhlClass41<0?"менеджер":team>=0 && Managed(team)?"штаб":"ИИ");

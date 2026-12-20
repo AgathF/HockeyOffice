@@ -127,9 +127,9 @@ namespace HockeyOffice
             string result=Rules321.Outcome321(rng.NextDouble(),chance,early,outEarly,errors);
             bool anticipates=rng.NextDouble()<Math.Max(.12,Math.Min(.85,.45+.009*(decisive-75)));
             string move=lane<0?"финт влево":lane>0?"финт вправо":"прямой выход";
-            bool glove=model==null ? (target<0)==(k.Grip321!="R") : ((p.Side==0?target:-target)>0)==(k.Grip321=="L");
+            bool glove=((p.Side==0?target:-target)>0)==(k.Grip321=="L");
             string reply=outEarly?"покинул площадь рано":anticipates?(target==0?"сводит щитки":
-                model!=null && string.IsNullOrEmpty(k.Grip321)?"закрывает угол":
+                k.Grip321!="L" && k.Grip321!="R"?"закрывает угол":
                 glove?"ловушка":"блин"):"выкат навстречу";
             return new Attempt321 { ShotChance=chance,Series=series,Time=t,Side=p.Side,Shooter=p.Id,Keeper=k.Id,
                 Round=round,Move=move,Reply=reply,Result=result,Delay=delay,ShotX=shotX,Lane=lane,Target=target,

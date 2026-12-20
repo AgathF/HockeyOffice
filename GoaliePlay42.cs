@@ -34,7 +34,7 @@ namespace HockeyOffice
                 }
             double pressure = Clamp(1-(rivalTime-eta)/1.8,0,1);
             var skill = Episodes32[k];
-            double ability = .75*skill.Retrieve()+.25*skill.Value("g_composure");
+            double ability = .75*skill.Retrieve()+.25*skill.Value("g_concentration");
             double play = k.IceRole42?.Key=="stick" ? .79 : k.IceRole42?.Key=="safe" ? .19 : .46;
             MatchPlayer target=null, interceptor=null;
             double best=double.NegativeInfinity, risk=0, choice=0;

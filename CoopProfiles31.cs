@@ -63,7 +63,11 @@ namespace HockeyOffice
             bool reuse=comparison31!=null && !comparison31.IsDisposed && comparison31.Tag as string==id &&
                 comparison31.Home==State.Club;
             if(!reuse)comparison31?.Close();
-            var f=reuse?comparison31:new SkillWindow31(p,k=>Act("focus",id,k),
+            var reviewed=State;
+            var f=reuse?comparison31:new SkillWindow31(p,key=>{
+                    if(!offline && !Busy && State?.Club==reviewed.Club)
+                        Send23(Order.Make(reviewed,"focus",id).Focus344(key));
+                },
                 seasons:()=>Fetch(new Query { Kind="seasons51",Target=id })){Tag=id};
             f.Candidates36=People23;
             f.Shortlist36=watch;
@@ -92,7 +96,7 @@ namespace HockeyOffice
             var view=new ProfilePositions(text);
             view.Map.SetVisible(x,p.Position);
             string heading=p.Name+"    /    "+Rating82(p)+"\r\n"+(p.Group36??Team(p.Team))+"\r\n"+p.Position+"   ·   "+
-                SkillGuideV2.AgeText(p.Age)+"\r\n"+SkillGuideV2.Positions(x)+"   ·   "+Visible31.Hand(x,goalie);
+                (x.AgeText344??SkillGuideV2.AgeText(p.Age))+"\r\n"+SkillGuideV2.Positions(x)+"   ·   "+Visible31.Hand(x,goalie);
             view.Present(heading,heading+"\r\n"+(string.IsNullOrEmpty(x.CountryNote)?"":x.CountryNote+"\r\n")+
                 SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);

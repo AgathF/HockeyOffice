@@ -59,7 +59,7 @@ namespace HockeyOffice
         readonly string[][] seed=LeagueData.ReadRows("VhlReserve.csv").ToArray();
         internal ChooseLeague73(int initial=0,bool dynamic=false)
         {
-            Text="HockeyOffice 0.42 RC6 Staff   /   PlayerSkills v5.1   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+            Text="HockeyOffice 0.42 RC7 Skills   /   PlayerSkills v6   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
             ClientSize=new Size(1040,686);MinimumSize=new Size(770,540);BackColor=Color.White;
             var panel=Look73.Layout(new[]{54,53,0,95,34,52});
             var title=Look73.Title("Выберите лигу и клуб     /     1 августа 2026",17,true);
@@ -121,17 +121,16 @@ namespace HockeyOffice
             count.Text=v?"Всероссийская хоккейная лига   /   Кубок Петрова":"Континентальная хоккейная лига   /   Кубок Гагарина";
             table.Rows.Clear();int select=0;
             var imported=OpeningSkills341.Installed;
-            var khl=v || imported ? null : Career.New(0,72341,reference341:true);
             foreach(int t in (v?Registry7.Lower:Registry7.Opening).OrderBy(i=>Hockey.Clubs[i]))
             {
                 var a=Arena.All[t];var p=ClubProfile.All[t];int budget=p.Owner+p.Public;
                 var farm=Affiliate.All.SingleOrDefault(x=>x.Id==Registry7.VId(t));
-                var rank=(v?seed.Where(x=>int.Parse(x[4])==Registry7.Keys[t]).Select(x=>imported ? OpeningSkills341.OpeningRating("VHL",x[0]) : Career.FromVhl(x).Overall):
-                    imported ? OpeningSkills341.PreviewKhl(t) :
-                    khl.Players.Where(x=>x.Team==t).Select(x=>x.Overall)).OrderByDescending(x=>x).Take(20).DefaultIfEmpty().Average();
+                var rank=!imported?"—":(v
+                    ?seed.Where(x=>int.Parse(x[4])==Registry7.Keys[t]).Select(x=>OpeningSkills341.OpeningRating("VHL",x[0]))
+                    :OpeningSkills341.PreviewKhl(t)).OrderByDescending(x=>x).Take(20).DefaultIfEmpty().Average().ToString("0.0");
                 string status=!v || farm.Parent<0?"Самостоятельный":farm.Limit==40?"Фарм-клуб":"Партнёр";
                 string risk=budget<(v?410:910)?"Высокая":budget>(v?680:1320)?"Низкая":"Средняя";
-                int i=table.Rows.Add(Hockey.Clubs[t],a.City,a.Seats.ToString("N0"),rank.ToString("0.0"),budget,status,risk);
+                int i=table.Rows.Add(Hockey.Clubs[t],a.City,a.Seats.ToString("N0"),rank,budget,status,risk);
                 table.Rows[i].Tag=t;if(t==focus)select=i;
             }
             table.CurrentCell=table[0,select];Describe();

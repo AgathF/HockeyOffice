@@ -108,8 +108,8 @@ namespace HockeyOffice
             f.Name="Mentors42";
             var grid=new SortableTable {Dock=DockStyle.Fill,MultiSelect=false,FullRowSelect=true,HideSelection=false,
                 View=View.Details,BorderStyle=BorderStyle.None,BackColor=Color.White};
-            string[] columns={"Наставник","Возраст","Амплуа","Лидерство","Сильные стороны","Связь","Ученик"};
-            int[] widths={178,83,115,98,220,88,173};
+            string[] columns={"Наставник","Возраст","Амплуа","Командная игра","Сильные стороны","Связь","Ученик"};
+            int[] widths={173,80,113,139,205,74,164};
             for (int i=0;i<columns.Length;i++) grid.Columns.Add(columns[i],widths[i]);
             var ok=Primary42("Назначить");
             var footer=new FlowLayoutPanel { Dock=DockStyle.Bottom,AutoSize=true,Padding=new Padding(9,3,9,7),
@@ -118,11 +118,11 @@ namespace HockeyOffice
             var note=new TextBox {Dock=DockStyle.Bottom,Height=Math.Max(88,Font.Height*4+10),ReadOnly=true,
                 ForeColor=ink,BackColor=f.BackColor,Multiline=true,BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical};
             f.Controls.Add(grid); f.Controls.Add(note); f.Controls.Add(footer);
-            f.Controls.Add(Heading42(pupil.Name+"   /   "+pupil.Position+"   ·   "+(game.Date.Year-pupil.BirthYear)+
-                " г.     |     Один ученик у наставника, разница от 8 лет"));
+            f.Controls.Add(Heading42(pupil.Name+"   /   "+pupil.Position+"   ·   "+pupil.AgeText344(game.Date)+
+                "     |     Один ученик у наставника, разница от 8 лет по году рождения"));
             Func<Player> pick=()=>grid.SelectedItems.Count==1 ? Resolve42(RowId42(grid.SelectedItems[0].Tag)) : null;
             Func<Player,int> bond=m=>game.BondLevel(game.Bond(m.Id,pupil.Id));
-            Func<Player,bool> available=m=>m!=null && game.CanMentor(m,pupil) && bond(m)>=-6 && game.Players.Contains(m);
+            Func<Player,bool> available=m=>game.AvailableMentor344(m,pupil);
             Action describe=()=>{
                 var m=pick();
                 ok.Enabled=available(m);
@@ -133,8 +133,8 @@ namespace HockeyOffice
                     (m.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills)[strong] : "взаимодействие с партнёрами";
                 note.Text=(!ok.Enabled ? (bond(m)<-6?"Сначала нужно уладить разногласия.":"У наставника уже есть ученик.") :
                     m.Name+"  ·  Можно поработать над темой «"+area+"».")+
-                    "\r\nСовместные занятия ускоряют общий прогресс. Влияют отношения и командная игра наставника ("+m.Teamwork+
-                    "). Каждые пять занятий укрепляют связь."+(m.ReturnDay>game.Day?" Сейчас наставник травмирован.":"");
+                    "\r\nСовместные занятия ускоряют общий прогресс. Влияют отношения и командная игра наставника."+
+                    " Каждые пять занятий укрепляют связь."+(m.ReturnDay>game.Day?" Сейчас наставник травмирован.":"");
             };
             Action draw=()=>{
                 if (pupil.Team!=game.Club || !game.Players.Contains(pupil) || game.Date.Year-pupil.BirthYear>23 ||
@@ -143,15 +143,12 @@ namespace HockeyOffice
                 grid.BeginUpdate();
                 grid.ClearSort();
                 grid.Items.Clear();
-                foreach (var m in game.Players.Where(x=>x.Team==game.Club && !x.Retired && !x.Relief &&
-                    x.BirthYear>0 && pupil.BirthYear-x.BirthYear>=8)
-                    .OrderByDescending(available).ThenByDescending(x=>x.Position==pupil.Position)
-                    .ThenByDescending(x=>x.Teamwork).ThenByDescending(x=>x.Leadership))
+                foreach (var m in game.MentorOptions344(pupil))
                 {
                     var existing=game.Mentoring.FirstOrDefault(x=>x.Mentor==m.Id && x.Club==game.Club);
                     string[] skills=m.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills;
                     string strengths=String.Join(", ",Enumerable.Range(0,6).OrderByDescending(i=>m.Attributes[i]).Take(2).Select(i=>skills[i]));
-                    var row=new ListViewItem(new[]{m.Name,(game.Date.Year-m.BirthYear).ToString(),m.Position,m.Leadership.ToString(),
+                    var row=new ListViewItem(new[]{m.Name,m.DisplayAge344(game.Date).ToString(),m.Position,m.Position=="Вратарь"?"—":m.Teamwork.ToString(),
                         strengths,bond(m).ToString("+0;-0;0"),existing==null?"Свободен":Resolve42(existing.Student)?.Name ?? "Занят"})
                         { Tag=m,ForeColor=available(m)?ink:Color.DimGray,ToolTipText=strengths };
                     grid.Items.Add(row);

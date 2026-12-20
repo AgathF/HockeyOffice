@@ -34,7 +34,6 @@ namespace HockeyOffice
 			player.Overall = num;
 			player.Ceiling = Math.Min(99, num + 5);
 			player.Wage = weight;
-			player.Leadership = 50;
 			player.Discipline = 50;
 			player.Teamwork = 50;
 			player.FightTendency = 50;

@@ -164,7 +164,7 @@ namespace HockeyOffice
                     // A generated academy class has a birth year only. Use July 1
                     // for that class, never fill a missing real birthday this way.
                     if(!p.Id.StartsWith("intake-") && !p.Id.StartsWith("academy-") &&
-                       !p.Id.StartsWith("rookie-") && p.Profile31?.Model!="generated-2")continue;
+                       !p.Id.StartsWith("rookie-") && p.Profile31?.Model!="generated-3")continue;
                     b.Add(r=new Claim84{Id=p.Id,Name=p.Name,Born=p.BirthYear*10000+701,Source="Школа · дата оценочная"});
                 }
                 if(!CanDraft84(p,r,year))continue;

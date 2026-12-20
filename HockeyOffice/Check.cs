@@ -3111,7 +3111,9 @@ namespace HockeyOffice
 			Expect((from p in unique
 				group p by p.Position).All((IGrouping<string, Player> g) => g.Any((Player p) => p.Overall >= 86) && g.Any((Player p) => p.Overall < 75)), "positional spread");
 			Expect(unique.Select((Player p) => p.Discipline).Distinct().Count() > 30 && unique.Select((Player p) => p.Contact).Distinct().Count() > 55, "individuality");
-			Expect(career.Players.Single((Player p) => p.Id == "lis").Leadership >= 80, "leadership evidence");
+			Expect(Market6.Captain("lis",1) && !Market6.Captain("lis",0), "captain history is club specific");
+			Expect(career.Players.Single(p => p.Id == "lis").Letter64 == 0, "historic captain is not an appointment");
+			Expect(career.Players.Single(p => p.Id == "khl20955").Letter64 == 2, "current captain appointment");
 			Expect((from p in career.Players
 				where p.Team < 0
 				select p.Contact).Distinct().Count() >= 5 && career.Players.Where((Player p) => p.Team < 0).All((Player p) => AgentData.Rows.ContainsKey(p.Id)), "real agent profiles");
@@ -3895,7 +3897,11 @@ namespace HockeyOffice
 				}
 				Expect(periodGame2.Fights == 1 && periodGame2.FightSpirit[0] == 1 && matchPlayer.FightUntil == 390 && matchPlayer2.FightUntil == 390 && periodGame2.BoxVisits.Count((PenaltyVisit v) => v.Coincidental) == 2 && !periodGame2.Serving(1, 110).Any() && !periodGame2.Serving(0, 110).Any() && !periodGame2.Fight(100, rng, matchPlayer, matchPlayer2), "040 fight punishment and response");
 				Player coach = career2.Players.First((Player x) => x.Team == 0 && Health.Risk(x.Id + "mentor") < 70);
-				coach.Leadership = (coach.Teamwork = (coach.Discipline = (coach.HockeySense = 97)));
+				coach.Teamwork = coach.Discipline = coach.HockeySense = 97;
+				coach.Leadership = 1;
+				double coaching = Career.CoachingBasis344(coach);
+				coach.Leadership = 99;
+				Expect(coaching == 97 && Career.CoachingBasis344(coach) == coaching, "coach independent of legacy leadership");
 				career2.RetirePro(coach);
 				Expect(coach.Retired && !career2.PeopleMarket.Any((StaffCandidate s) => s.FromId == coach.Id) && career2.Graduates.Count == 1, "040 training year");
 				career2.SeasonYear++;

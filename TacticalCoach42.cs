@@ -113,7 +113,7 @@ namespace HockeyOffice
                 fixedRole[i]=pin!=null;
                 int spot=group==null?-1:Array.IndexOf(group.Ids,p.Id);
                 hands[i]=PublicPositions32.Hand(game,p);
-                var values=game.StaffVector42(p);
+                var values=p.Team==team ? game.StaffVector42(p) : null;
                 string job=state==0 && line>0?Career.Assignment(profile,p.Position,(line-1)*(p.Position=="Защитник"?2:3)+i):null;
                 scores[i]=new double[options.Length];grades[i]=new double[options.Length];
                 double high=double.MinValue;
@@ -244,16 +244,9 @@ namespace HockeyOffice
 
     public partial class Career
     {
-        // Each club knows its own roster at staff precision. Do not query another manager's scout.
-        internal byte[] StaffVector42(Player p)
-        {
-            if(p.Profile31==null)return null;
-            int span=StaffSkillSpan(p);
-            var points=p.Profile31.Points;
-            var result=new byte[points.Length];
-            for(int i=0;i<result.Length;i++)result[i]=(byte)((Low(points[i],span)+Math.Min(99,High(points[i],span)))/2);
-            return result;
-        }
+        // The club's coach sees the same current marks as its manager. Only
+        // read this vector for a member of this unit, never a transfer target.
+        internal byte[] StaffVector42(Player p) => p.Profile31?.Points;
 
         internal UnitRoles42 EvenPlan42(Player[] players,int style,int line=0) => new UnitRoles42(this,players,style,0,line:line);
 

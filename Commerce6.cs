@@ -70,11 +70,9 @@ namespace HockeyOffice
         static readonly Dictionary<string,string> Origins=new Dictionary<string,string> {
             {"zykov","Санкт-Петербург"},{"khl25400","Ярославль"},{"khl16365","Казань"}
         };
-        static readonly HashSet<string> Captains=new HashSet<string>(
-            LeagueData.ReadRows("PlayerContext.csv").Where(x=>x[1]=="captain").Select(x=>x[0]));
         internal static int Population(int t) => Markets.TryGetValue(Arena.All[t].City,out int x)?x:800;
         internal static bool Local(string id,int t) => Origins.TryGetValue(id,out string city) && Arena.All[t].City==city;
-        internal static bool Captain(string id) => Captains.Contains(id);
+        internal static bool Captain(string id,int team) => CaptainFacts344.At(id,team)?[2]=="C";
         internal static double Factor(int t)
         {
             int rivals=Arena.All.Take(t<Registry7.First?Registry7.First:Arena.All.Length).Count(a=>a.City==Arena.All[t].City)-1;
@@ -134,7 +132,7 @@ namespace HockeyOffice
             }
             double history=Math.Exp(-.42*Math.Max(0,SeasonYear-2026));
             double value=9+Math.Max(0,Math.Min(10,(age-18)*.9))-Math.Max(0,age-36)*1.1;
-            value+=history*(Math.Min(10,games*.16)+production+(Market6.Captain(p.Id)?7:0));
+            value+=history*(Math.Min(10,games*.16)+production+(Market6.Captain(p.Id,team)?7:0));
             if(SeasonYear>2026)
                 value+=Math.Min(11,p.LastSeasonGames*.2)+Math.Max(0,Math.Min(27,8+1.6*p.LastSeasonPerformance));
             if(marketRecords.TryGetValue(p.Id,out MarketRecord now))

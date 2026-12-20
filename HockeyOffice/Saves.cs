@@ -8,7 +8,7 @@ namespace HockeyOffice
 {
 	public partial class Career
     {
-        internal const int CurrentFormat84=3;
+        internal const int CurrentFormat84=4;
         [XmlAttribute] public int Format84;
     }
 
@@ -139,18 +139,7 @@ namespace HockeyOffice
 				{
 					item3.StartedDay = career.Day;
 				}
-				if (career.ProfileSchema31==0)
-                {
-                    career.StartProfiles31();
-                    career.PreviousSlot31=Path.GetFullPath(path);
-                }
-                if(career.Migrated342) career.PreviousSlot31=Path.GetFullPath(path);
-                if(career.SkillsVersion341==OpeningSkills341.Previous342 && !career.Compatible343)
-                {
-                    career.Preserve343=career.Compatible343=true;
-                    career.PreviousSlot31=Path.GetFullPath(path);
-                }
-                career.ValidateProfiles31();
+				career.ValidateProfiles31();
                 career.ValidateNhl82();
                 if(career.Format84<2 && career.HasNhl82){career.MigrateMinutes84();career.OpenDraftBook84(true);}
                 career.ValidateDraft84();

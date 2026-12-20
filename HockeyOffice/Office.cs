@@ -783,7 +783,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC6 Staff · КХЛ, ВХЛ и НХЛ · PlayerSkills v5.1 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC7 Skills · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name, bool dynamicLeagues=false)
@@ -1136,7 +1136,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC6 Staff · КХЛ, ВХЛ и НХЛ · PlayerSkills v5.1 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC7 Skills · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1466,7 +1466,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис 0.42 RC6 Staff · КХЛ, ВХЛ и НХЛ · PlayerSkills v5.1";
+			Text = "Клубный офис 0.42 RC7 Skills · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -2273,7 +2273,7 @@ namespace HockeyOffice
 				{
 					string visibleSkill = card.Skills[skill.Key];
 					string Forecast(bool peak) => Outlook33.Band(visibleSkill, skill.Key, p.Position,
-						p.AgeIn(game.SeasonYear), game.Mid36(p), usage, peak);
+						p.DisplayAge344(game.Date), game.Mid36(p), usage, peak);
 					sortableTable2.Items.Add(new ListViewItem(new[] {
 						skill.Name, visibleSkill, Forecast(false), Forecast(true)
 					}, section));
@@ -2820,7 +2820,7 @@ namespace HockeyOffice
 				}
 				else if (marketSkill.SelectedIndex > 0)
 				{
-					// Use precisely the same visible range as the 28/20 profile.
+					// Use precisely the same visible range as the 24/17 profile.
 					var skill=Skills31.For(item.Position=="Вратарь").FirstOrDefault(d=>d.Name==marketSkill.Text);
 					if(skill==null)continue;
 					int[] array = SkillGuideV2.Band(game.View31(item).Skills[skill.Key]);
@@ -2892,7 +2892,7 @@ namespace HockeyOffice
 		{
 			var visible = card36??game.View31(p);
 			string status = p.Team == game.Club ? game.HealthText(p) : game.ConditionV2(p);
-			string age = p.Team == game.Club ? "Физический пик около " + p.PhysicalPeak + " лет\r\n" : "";
+			string age = p.Team == game.Club ? p.PeakBand344 + "\r\n" : "";
 			string club = p.InSystem ? game.ClubNameV2(p) : game.World73 ? game.Card73(p) : "";
 			return PlayerHeading41(p) + "\r\n" + (club.Length>0 ? club + "\r\n" : "") +
 				SkillGuideV2.Positions(visible) + "  ·  " + Visible31.Hand(visible,p.Position=="Вратарь") + "\r\n" +
@@ -3035,7 +3035,7 @@ namespace HockeyOffice
 					{
 						item.Name,
 						item.Position,
-						item.AgeIn(game.SeasonYear).ToString(),
+						item.DisplayAge344(game.Date).ToString(),
 						item.Overall.ToString(),
 						((item.Position == "Вратарь") ? Hockey.GoalieSkills : Hockey.Skills)[num2] + "  " + item.Attributes[num2],
 						item.MeasurementsText()
@@ -3142,7 +3142,7 @@ namespace HockeyOffice
 			{
 				game.PruneMentors();
 				Player p = roster[select.SelectedIndex];
-				options = roster.Where((Player x) => game.CanMentor(x, p)).ToArray();
+				options = game.MentorOptions344(p).Where(x => game.AvailableMentor344(x,p)).ToArray();
 				mentors.Items.Clear();
 				mentors.Items.AddRange(options.Select((Player x) => x.Name).ToArray());
 				if (options.Length > 0)
@@ -4081,7 +4081,7 @@ namespace HockeyOffice
 								{
 									item.Name,
 									item.Position,
-									item.AgeIn(game.SeasonYear),
+									item.DisplayAge344(game.Date),
 									game.Rating36(item),
 									(view == 1) ? Affiliate.NameOf(item.AffiliateId) : Hockey.Clubs[item.Team],
 									item.Relief ? "Подмена" : (item.JuniorRights ? "Резерв" : item.Kind),
@@ -4178,7 +4178,7 @@ namespace HockeyOffice
                                     .OrderBy(p => game.PlayingV7(p)).ThenBy(p => p.Position).ThenByDescending(p => game.Mid36(p)).ThenBy(p=>p.Name))
                             {
                                 action2(skater, new object[]{ skater.Name, Affiliate.NameOf(game.PlayingV7(skater)), skater.Position,
-                                    skater.AgeIn(game.SeasonYear), skater.HeightCm, skater.WeightKg.ToString("F1"),
+                                    skater.DisplayAge344(game.Date), skater.HeightCm, skater.WeightKg.ToString("F1"),
                                     game.Rating36(skater), skater.Team < 0 ? "Самостоятельный" : Hockey.Clubs[skater.Team] });
                             }
                         }
@@ -6732,8 +6732,7 @@ namespace HockeyOffice
 			{
                 if(p.Profile31==null || index< -1 || index>=6)return;
                 string key=Skills31.Main(p.Profile31.Goalie,index);
-                int focus=key==null?-1:Array.FindIndex(p.Profile31.Keys,d=>d.Key==key);
-                Training231(p,NewOrder231("focus",p,focus));
+                Training231(p,NewOrder231("focus",p).Focus344(key));
 			}
 		}
 

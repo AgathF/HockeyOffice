@@ -3,11 +3,6 @@ using System.Drawing;
 using System.Windows.Forms;
 namespace HockeyOffice {
  internal partial class Office {
-    string ShortDevelopment41(Player p){
-        string line=game.DevelopmentText(p);
-        int start=line.IndexOf("физический пик",StringComparison.Ordinal);
-        return start<0?line:"Физический пик"+line.Substring(start+"физический пик".Length);
-    }
     internal void OpenRenewal41(Player p)=>RenewalDesk64(p,2);
     internal void RenewalDesk64(Player p,int initialYears){
         bool nhl=Nhl82.Is(p.Team);

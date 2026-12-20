@@ -58,6 +58,8 @@ namespace HockeyOffice
     public sealed class LiveSkill418
     {
         public string Id, Map;
+        // Host-only. An absent version is never interpreted as a 24-field skater.
+        public int Schema344, Recovery344;
         public byte[] Points;
         public long Prior;
         public double Fit;
@@ -113,6 +115,8 @@ namespace HockeyOffice
             foreach(var p in match.Squad)
             {
                 var player=players[p.Id];
+                if(player.Profile31!=null && player.Profile31.Goalie!=p.Goalie)
+                    throw new System.IO.InvalidDataException("Амплуа не совпадает с профилем матча.");
                 var s=new EpisodeSkills32(player.Profile31,PublicPositions32.Hand(career,player),
                     PublicPositions32.Recorded(career,player));
                 profiles.Add(p,s);
@@ -126,7 +130,8 @@ namespace HockeyOffice
             }
             if(match.Units418!=null) match.Live418=match.Squad.Select(p=>{
                 var v=players[p.Id].Profile31;
-                return new LiveSkill418 { Id=p.Id, Map=this[p].Map, Points=v==null?null:(byte[])v.Points.Clone(),
+                return new LiveSkill418 { Id=p.Id, Map=this[p].Map, Schema344=EpisodeSkills32.Schema344,
+                    Recovery344=v?.Recovery344??0, Points=v==null?null:(byte[])v.Points.Clone(),
                     Prior=v?.Missing341??0, Fit=p.Fit418, Initiative342=v?.Decisiveness342??50 };
             }).ToArray();
             match.Episodes32=this;
@@ -136,17 +141,20 @@ namespace HockeyOffice
         {
             game=match; Apply=true;
             for(int i=0;i<2;i++) for(int j=0;j<4;j++) Totals[i,j]=new EpisodeTotals32();
+            if(match.Live418==null || match.Live418.Length!=match.Squad.Count ||
+                match.Live418.Any(x=>x==null || string.IsNullOrEmpty(x.Id)) ||
+                match.Live418.Select(x=>x.Id).Distinct().Count()!=match.Live418.Length)
+                throw new System.IO.InvalidDataException("Повреждён состав матча.");
             var frozen=match.Live418.ToDictionary(x=>x.Id);
             foreach(var p in match.Squad)
             {
-                var v=frozen[p.Id];
-                if(!(v.Fit>0 && v.Fit<4) || v.Initiative342<1 || v.Initiative342>99 || v.Points!=null &&
-                    (v.Points.Length!=Skills31.For(p.Goalie).Length || v.Points.Any(x=>x<1 || x>99) || v.Prior<0 || (v.Prior>>v.Points.Length)!=0))
+                if(!frozen.TryGetValue(p.Id,out var v) || !(v.Fit>0 && v.Fit<4) ||
+                    v.Initiative342<1 || v.Initiative342>99 || !Skills31.ValidMap(v.Map) ||
+                    !Skills31.Hand(p.Grip321) || v.Points!=null && v.Points.Any(x=>x<1 || x>99))
                     throw new System.IO.InvalidDataException("Повреждён профиль матча.");
+                profiles.Add(p,new EpisodeSkills32(v,p.Goalie,p.Grip321));
                 p.Fit418=v.Fit;
                 p.LoadTactics42(v);
-                profiles.Add(p,new EpisodeSkills32(v.Points==null?null:new PlayerProfileV1 {
-                    Kind=p.Goalie?"G":"S",Points=v.Points,PriorMask=v.Prior },p.Grip321,v.Map));
                 p.SplitSkating342(profiles[p]);
             }
             match.Episodes32=this;

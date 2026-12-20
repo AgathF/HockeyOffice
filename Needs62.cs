@@ -34,7 +34,7 @@ namespace HockeyOffice
         internal int ObservationSpan62(Player p,int t)
         {
             if(t<0) return 10;
-            if(t==p.Team) return t==Club ? SkillSpan(p) : StaffSkillSpan(p);
+            if(t==p.Team) return 1;
             if(t==Club)
             {
                 var r=LeadingV2(p,true);
@@ -51,7 +51,7 @@ namespace HockeyOffice
             {
                 var v=report.Scan31;
                 int pad=AgePenaltyV2(report)/2;
-                return new ScoutSlice31 { Club=t, Id=p.Id, Day=v.Day, Kind=v.Kind, Map=v.Map, Hand=v.Hand,
+                return new ScoutSlice31 { Schema344=v.Schema344, Club=t, Id=p.Id, Day=v.Day, Kind=v.Kind, Map=v.Map, Hand=v.Hand,
                     FutureLow=v.FutureLow, FutureWidth=v.FutureWidth+2*pad,
                     Min=v.Min.Select(x=>(byte)Math.Max(1,x-pad)).ToArray(),
                     Max=v.Max.Select(x=>(byte)Math.Min(99,x+pad)).ToArray() };
@@ -78,7 +78,7 @@ namespace HockeyOffice
             if(Keeper42(p)) return p.Overall;
             var view=Observation62(p,t);
             if(view==null) return p.Overall;
-            var mid=view.Min.Select((n,i)=>(byte)((n+view.Max[i])/2)).ToArray();
+            var mid=view.Min.Select((n,i)=>(byte)((n+view.Max[i]+1)/2)).ToArray();
             return (power?power62:kill62).Score(mid)/100.0;
         }
 

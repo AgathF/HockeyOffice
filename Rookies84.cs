@@ -111,7 +111,7 @@ namespace HockeyOffice
             var tactic=Tactic42.Find(p.Position,style);
             double focus=4+9*rng.NextDouble();
             foreach(var skill in tactic.Grade.FactorsV2)
-                v.Points[skill.Key]=(byte)Skills341.Round(v.Points[skill.Key]+focus*skill.Value/26);
+                v.Points[skill.Key]=(byte)Skills341.Round(v.Points[skill.Key]+focus*skill.Value/(.26*tactic.Grade.Total344));
             if(!goalie && !defender)
             {
                 int draws=v.Find("faceoff").Index;
@@ -121,6 +121,7 @@ namespace HockeyOffice
                 v.Aggression342=Skills341.Round(v.Aggression342+14);
             double shift=target-Skills341.Level(p);
             for(int i=0;i<v.Points.Length;i++)v.Points[i]=(byte)Skills341.Round(v.Points[i]+shift);
+            v.Recovery344=Skills341.Round(v.Recovery344+shift);
             Skills341.Refresh(p);
             for(int i=0;i<6;i++)v.Original[i]=(byte)p.Attributes[i];
             p.StartingMarketRating=p.Overall;

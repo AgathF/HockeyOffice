@@ -25,7 +25,6 @@ namespace HockeyOffice
                 int n;
                 switch(input)
                 {
-                    case "leadership": n=p.Leadership; break;
                     case "discipline": n=p.Discipline; break;
                     case "teamwork": n=p.Teamwork; break;
                     case "hockey_sense": n=p.HockeySense; break;
@@ -45,27 +44,46 @@ namespace HockeyOffice
     {
         internal readonly string Key, Name;
         internal readonly bool Goalie;
+        internal readonly int Total344;
+        readonly string positions;
         readonly KeyValuePair<int,int>[] weights;
-        internal IEnumerable<KeyValuePair<int,int>> FactorsV2 { get { return weights.OrderByDescending(x=>x.Value); } }
-        internal Role31(string key,string name,string spec)
+        internal IEnumerable<KeyValuePair<int,int>> FactorsV2 => weights.OrderByDescending(x=>x.Value);
+        internal Role31(string key,string name,string spec,string positions,int denominator)
         {
-            Key=key; Name=name; Goalie=key=="G" || key.StartsWith("G_",StringComparison.Ordinal);
+            Key=key; Name=name; this.positions=positions; Goalie=positions=="G";
             var set=Skills31.For(Goalie);
             weights=spec.Split(' ').Select(term=>{
                 var kv=term.Split('=');
                 return new KeyValuePair<int,int>(set.Single(d=>d.Key==kv[0]).Index,int.Parse(kv[1]));
             }).ToArray();
-            if(weights.Sum(k=>k.Value)!=100 || weights.Select(k=>k.Key).Distinct().Count()!=weights.Length ||
+            Total344=weights.Sum(k=>k.Value);
+            if(Total344<=0 || Total344!=denominator || weights.Select(k=>k.Key).Distinct().Count()!=weights.Length ||
                 weights.Any(k=>k.Value<=0)) throw new InvalidDataException("Ошибка весов роли "+key);
         }
-        // Integer hundredths avoid rounding before two roles are compared.
-        internal int Cost343(int index) => weights.FirstOrDefault(x=>x.Key==index).Value;
-        internal int Score(byte[] points)
+        internal bool Applies344(string position)
         {
+            switch(position)
+            {
+                case "Нападающий": case "F": return positions.Contains("F");
+                case "Защитник": case "D": return positions.Contains("D");
+                case "Вратарь": case "G": return Goalie;
+                default: return false;
+            }
+        }
+        internal string Percent344(int numerator) => (100.0*numerator/Total344).ToString("0.#")+"%";
+        // Raw numerator only. For a paid step compare the two rounded scores.
+        internal int Cost343(int index) => weights.FirstOrDefault(x=>x.Key==index).Value;
+        int Sum(byte[] points)
+        {
+            if(points==null || points.Length!=Skills31.For(Goalie).Length)
+                throw new InvalidDataException("Несовместимый профиль для роли "+Key);
             int sum=0;
             foreach(var pair in weights) sum+=points[pair.Key]*pair.Value;
             return sum;
         }
+        // Positive half-up at hundredths for the game, at 4 decimals for Profiles6.tactic6.
+        internal int Score(byte[] points) => (200*Sum(points)+Total344)/(2*Total344);
+        internal int Rank344(byte[] points) => (20000*Sum(points)+Total344)/(2*Total344);
     }
 
     internal static partial class Skills31
@@ -96,10 +114,13 @@ namespace HockeyOffice
         [XmlAttribute] public long PriorMask;
         public SkillOrigin341 Origin341;
         [XmlAttribute] public int Aggression342=50, Decisiveness342=50, Communication342;
-        internal int Mark(string key) => Points[Find(key).Index];
+        // Private physiology lives only on the host. Day dates the source of the value.
+        [XmlAttribute] public int Recovery344;
+        [XmlAttribute] public string RecoveryGrade344;
+        internal int Mark(string key) => key==(Goalie?"g_recovery":"recovery") ? Recovery344 : Points[Find(key).Index];
         // E is an explicit group estimate in v3. In legacy profiles a missing measurement
         // was a placeholder, and must still yield zero contrast in a replay.
-        internal long Missing341 => Origin341==null && Model!="generated-2" ? PriorMask : 0;
+        internal long Missing341 => Origin341==null && Model!="generated-3" ? PriorMask : 0;
         [XmlAttribute] public string Map, Shoots, Catches, PositionSource;
         internal bool Goalie { get { return Kind=="G"; } }
         internal Skill31[] Keys { get { return Skills31.For(Goalie); } }
@@ -111,7 +132,7 @@ namespace HockeyOffice
         {
             if(p.Attributes==null || p.Attributes.Length!=6 || p.TrainingFocus < -1 || p.TrainingFocus>5)
                 throw new InvalidDataException("Неверные исходные навыки или цель тренировки у "+p.Id);
-            var v=new PlayerProfileV1 { Schema=2,Day=day,Kind=p.Position=="Вратарь"?"G":"S",
+            var v=new PlayerProfileV1 { Schema=3,Day=day,Recovery344=Skills341.Round(Math.Max(1,p.NaturalFitness)),RecoveryGrade344="E",Kind=p.Position=="Вратарь"?"G":"S",
                 Model="projection-1",Source="career-0.41",Confidence="low",Map="??????",
                 Aggression342=Skills341.Round(p.Contact),
                 Original=p.Attributes.Select(n=>(byte)Math.Min(100,Math.Max(0,n))).ToArray() };
@@ -128,12 +149,12 @@ namespace HockeyOffice
         internal void Check(Player p,int day)
         {
             bool detailed=Origin341!=null;
-            bool valid=detailed ? Confidence=="per-skill" && ((Model==OpeningSkills341.Schema && Source=="PlayerSkills-v5") ||
-                (Model==OpeningSkills341.Previous342 && Source=="PlayerSkills-v4") ||
-                (Model==OpeningSkills341.LegacySchema && Source=="PlayerSkills-v3")) :
+            bool valid=detailed ? Confidence=="per-skill" && Model==OpeningSkills341.Schema &&
+                    Source==(Origin341.Selection=="v6"?"PlayerSkills-v6":"PlayerSkills-v5.1/bridge") :
                 Confidence=="low" && ((Model=="projection-1" && Source=="career-0.41") ||
-                    (Model=="generated-2" && Source=="simulation"));
-            if(Schema!=2 || !valid || Aggression342<1 || Aggression342>99 || Decisiveness342<1 || Decisiveness342>99 ||
+                    (Model=="generated-3" && Source=="simulation"));
+            if(Schema!=3 || !valid || Recovery344<1 || Recovery344>99 || RecoveryGrade344==null ||
+                RecoveryGrade344.Length!=1 || !"ABCDE".Contains(RecoveryGrade344) || Aggression342<1 || Aggression342>99 || Decisiveness342<1 || Decisiveness342>99 ||
                 Communication342<0 || Communication342>99 || Kind!=(p.Position=="Вратарь"?"G":"S") || Day<0 || Day>day ||
                 Points==null || Points.Length!=Keys.Length ||
                 Points.Any(n=>n<1 || n>99) || Original==null || Original.Length!=6 || PriorMask<0 ||
@@ -213,14 +234,14 @@ namespace HockeyOffice
                 p.Initialize31(Day);
             }
             CheckSkills341();
-            ProfileSchema31=2;
+            ProfileSchema31=3;
             ReportProfiles31(true);
         }
         internal void ValidateProfiles31()
         {
             if(OpeningHash31!=null && OpeningHash31!=Dated31 && OpeningHash31!=Archive31 && !TrialV2)
                 throw new InvalidDataException("Неизвестный срез позиций.");
-            if(ProfileSchema31!=2) throw new InvalidDataException("Эта версия профилей не поддерживается. Нужна соответствующая сборка игры.");
+            if(ProfileSchema31!=3) throw new InvalidDataException("Эта версия профилей не поддерживается. Нужна соответствующая сборка игры.");
             if(Special418!=null && !Valid418(Special418.Groups)) throw new InvalidDataException("Повреждены составы спецбригад.");
             ReportProfiles31(false);
             CheckSkills341();

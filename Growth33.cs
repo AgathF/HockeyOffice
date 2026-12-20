@@ -141,18 +141,24 @@ namespace HockeyOffice
             var log = p.Log33(SeasonYear);
             log.LastAge=SeasonYear;
             bool goalie=p.Position=="Вратарь";
-            for(int i=0;i<6;i++)
+            var v=p.Profile31;
+            var old=p.Attributes;
+            if(v!=null)
             {
-                int n = Math.Min(p.Attributes[i]-1,Development33.Loss(p,SeasonYear,Skills31.Main(goalie,i)));
-                if(n<=0) continue;
-                p.Attributes[i]-=n;
-                Development33.Mark(log,Day,4,i);
+                foreach(var d in v.Keys)
+                    v.Points[d.Index]=(byte)Math.Max(1,v.Points[d.Index]-Development33.Loss(p,SeasonYear,d.Key));
+                // Keep the original Burst sample and pre-age fitness for the private field.
+                v.Recovery344=Math.Max(1,v.Recovery344-Development33.Loss(p,SeasonYear,goalie?"g_recovery":"recovery"));
             }
-            if(p.Profile31!=null)
-                foreach(var d in p.Profile31.Keys)
-                    p.Profile31.Points[d.Index]=(byte)Math.Max(1,p.Profile31.Points[d.Index]-
-                        Development33.Loss(p,SeasonYear,d.Key));
+            else
+            {
+                p.Attributes=(int[])old.Clone();
+                for(int i=0;i<6;i++)
+                    p.Attributes[i]=Math.Max(1,old[i]-Development33.Loss(p,SeasonYear,Skills31.Main(goalie,i)));
+            }
             Skills341.Refresh(p);
+            for(int i=0;i<6;i++)
+                if(p.Attributes[i]<old[i]) Development33.Mark(log,Day,4,i);
         }
 
         // Compare an available role with actual chances in the reserve. No hidden ceiling.

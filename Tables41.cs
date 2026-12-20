@@ -179,13 +179,10 @@ namespace HockeyOffice
 
         private string PlayerHeading41(Player p, string term = null)
         {
-            int age = p.AgeIn(game.SeasonYear);
-            string years = age % 100 >= 11 && age % 100 <= 14 ? "лет" :
-                age % 10 == 1 ? "год" : age % 10 >= 2 && age % 10 <= 4 ? "года" : "лет";
             if (term == null) term = game.ContractText41(p);
             string contract = term.Contains(".") ? "Контракт до " + term : "Статус · " + term;
             return p.Name + "  ·  " + game.Rating36(p) + "/100\r\n" +
-                p.Position + "  ·  " + (p.BirthYear > 0 ? "" : "≈") + age + " " + years + "\r\n" +
+                p.Position + "  ·  " + p.AgeText344(game.Date) + "\r\n" +
                 p.MeasurementsText() + "\r\n" + contract;
         }
 
@@ -195,7 +192,7 @@ namespace HockeyOffice
             string summary = PlayerHeading41(p, term);
             row.SubItems.Add(p.HeightCm.ToString());
             row.SubItems.Add(p.WeightKg.ToString("0.#"));
-            row.SubItems.Add(p.AgeIn(game.SeasonYear).ToString());
+            row.SubItems.Add(p.DisplayAge344(game.Date).ToString());
             row.SubItems.Add(term);
             row.ToolTipText = summary + (string.IsNullOrEmpty(row.ToolTipText) ? "" : "\r\n" + row.ToolTipText);
         }

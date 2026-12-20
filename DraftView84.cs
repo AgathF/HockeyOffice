@@ -52,7 +52,7 @@ namespace HockeyOffice
                 if(style==null && p.Profile31!=null && p.Team==Club)
                 {
                     var vector=p.Profile31.Points;
-                    style=Tactic42.For(p.Position).OrderByDescending(t=>t.Grade.Score(vector)).First().Title;
+                    style=Tactic42.Leading344(p.Position,vector).Title;
                 }
                 string access=p.Team>=0?"Действующий клуб сохраняется":"С 1 июля можно обсудить первый договор";
                 return new DraftRow84{Id=p.Id,Name=p.Name,Country=r.Country??ForeignQuota.Country(p),Age=age,Club=Where(p),

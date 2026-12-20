@@ -171,7 +171,7 @@ namespace HockeyOffice
                 if (!r.Strong)
                 {
                     reaction=r.Slump ? "«Мне сейчас нужна помощь, а не комплименты»." : "«Спасибо, но я могу лучше».";
-                    trust=r.Slump || p.Leadership>=75 ? -1 : 0;
+                    trust=r.Slump ? -1 : 0;
                 }
                 else if (guarded)
                 {
@@ -211,7 +211,7 @@ namespace HockeyOffice
                 {
                     reaction="«Согласен. Разберём эпизоды с тренером и выберем, что исправить».";
                     trust=receptive ? 2 : 1;
-                    morale=p.Leadership>=65 ? 1 : 0;
+                    morale=receptive ? 1 : 0;
                 }
             }
             double old=p.Morale;

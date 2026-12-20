@@ -286,10 +286,15 @@ namespace HockeyOffice
         internal Answer Focus()
         {
             var p=Projection.Visible23(game,club,o.Target);
-            if (p==null || p.Team!=club || p.Profile31==null || k< -1 || k>=p.Profile31.Keys.Length)
+            var v=p?.Profile31;
+            if (v==null || p.Team!=club || game.ProfileSchema31!=3 || v.Schema!=3 ||
+                game.SkillsVersion341!=o.Ref23 || v.Kind!=(p.Position=="Вратарь"?"G":"S"))
                 return Answer.No("Выберите навык игрока своего клуба.");
-            p.Focus31(k<0 ? null : p.Profile31.Keys[k].Key);
-            return Answer.Yes("Тренировки · "+p.Name+" · "+(k<0?"решение штаба":p.Profile31.Keys[k].Name));
+            var skill=v.Keys.FirstOrDefault(d=>d.Key==o.Arg);
+            if(skill==null && o.Arg!=Order.CoachFocus344)
+                return Answer.No("Навык недоступен для этого амплуа. Обновите карточку игрока.");
+            p.Focus31(skill?.Key);
+            return Answer.Yes("Тренировки · "+p.Name+" · "+(skill?.Name??"решение штаба"));
         }
 
         internal Answer Style()

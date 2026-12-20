@@ -92,7 +92,7 @@ namespace HockeyOffice
             // Coarse positional inference from the AI club's own observation only.
             if(band!=null && p.Position=="Нападающий")
             {
-                var pts=band.Min.Select((v,i)=>(byte)((v+band.Max[i])/2)).ToArray();
+                var pts=band.Min.Select((v,i)=>(byte)((v+band.Max[i]+1)/2)).ToArray();
                 return Centre419.Score(pts)>Forward419.Score(pts) ? "?1????" : "1?1???";
             }
             return "??????";

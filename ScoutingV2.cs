@@ -34,7 +34,7 @@ namespace HockeyOffice
         internal bool LocalReportV2(Report r,Player p)
         {
             return r.PlayerId==p.Id && r.ReadyDay<=Day && (r.Scan31==null ||
-                (r.Scan31.Club==Club && r.Scan31.Id==p.Id && r.Scan31.Kind==(p.Position=="Вратарь"?"G":"S")));
+                (r.Scan31.Schema344==3 && r.Scan31.Club==Club && r.Scan31.Id==p.Id && r.Scan31.Kind==(p.Position=="Вратарь"?"G":"S")));
         }
         internal Report LeadingV2(Player p,bool requireScan)
         {

@@ -20,7 +20,7 @@ namespace HockeyOffice
             Check(options.Any(p=>c.CapOrder82("send",p.Id)==null),"NHL roster");
         }
 
-        static void Transfer(Career c,Player p,int buyer)
+        internal static void Transfer(Career c,Player p,int buyer)
         {
             int from=p.Team;
             var row=c.InternationalRow85(p,buyer);

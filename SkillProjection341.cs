@@ -9,21 +9,24 @@ namespace HockeyOffice
     {
         [XmlAttribute] public string RatingId, SourceId, Role, Evidence, Selection;
         [XmlAttribute] public int StartAge343, Used100343, Lost343;
+        [XmlAttribute] public bool Conflict344;
+        [XmlAttribute] public int OpeningRecovery344;
         [XmlAttribute] public int Opening100, Role100, Baseline1000, Adjusted1000, Weight100000;
         internal double BaselinePotential => Baseline1000/1000.0;
         internal double AdjustedPotential => Adjusted1000/1000.0;
         internal void Check(Player p,PlayerProfileV1 v)
         {
-            if(v.Model==OpeningSkills341.Schema && ((Role!="G" && Role!="F" && Role!="D") || Baseline1000<Opening100*10 || StartAge343<0 || StartAge343>99 ||
-                Lost343<0 || Lost343>98 || Used100343<0 || Used100343>(Adjusted1000-Opening100*10)/10 ||
-                Skills341.Role(Role).Score(v.Points)>Opening100+Used100343))
+            if(v.Model!=OpeningSkills341.Schema || v.Schema!=3 || (Role!="G" && Role!="F" && Role!="D") ||
+                StartAge343<0 || StartAge343>99 || Lost343<0 || Lost343>98 || Used100343<0 ||
+                Used100343>Math.Max(0,Adjusted1000-Opening100*10)/10 ||
+                Skills341.Role(Role).Score(v.Points)>Opening100+Used100343)
                 throw OpeningSkills341.Invalid();
+            OpeningSkills341.Verify344(p,v,this);
             if(string.IsNullOrEmpty(RatingId) || string.IsNullOrEmpty(SourceId) ||
                 Role!=(v.Goalie?"G":p.Position=="Защитник"?"D":"F") || Opening100<100 || Opening100>9900 ||
                 Role100<100 || Role100>9900 || Evidence==null || Evidence.Length!=v.Points.Length ||
                 Evidence.Any(x=>"ABCDE".IndexOf(x)<0) || v.PriorMask!=Skills341.GroupMask(Evidence) ||
-                (OpeningSkills341.Modern(v.Model) ? Selection!=(v.Model==OpeningSkills341.Schema?"v5":"v4") || Opening100!=Role100 :
-                    Selection!="group" && Selection!="v3" && Selection!="faceoff") ||
+                Opening100!=Role100 || Conflict344!=(Baseline1000<Opening100*10) ||
                 !Skills341.ValidPotential(Baseline1000,Adjusted1000,Weight100000))
                 throw OpeningSkills341.Invalid();
         }
@@ -48,12 +51,13 @@ namespace HockeyOffice
         {
             bool g=r.Kind=="G";
             var origin=new SkillOrigin341 { RatingId=r.Rating,SourceId=r.Id,Role=r.Kind,Evidence=r.Grades,
-                StartAge343=r.StartAge,Selection=r.Selection,Opening100=r.Current100,Role100=r.Role100,Baseline1000=r.Base1000,
+                Conflict344=r.Conflict, OpeningRecovery344=r.Recovery, StartAge343=r.StartAge,Selection=r.Selection,Opening100=r.Current100,Role100=r.Role100,Baseline1000=r.Base1000,
                 Adjusted1000=r.Adjusted1000,Weight100000=r.Future100000 };
-            var v=new PlayerProfileV1 { Schema=2,Day=0,Kind=g?"G":"S",Model=OpeningSkills341.Schema,
-                Source="PlayerSkills-v5",Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
+            var v=new PlayerProfileV1 { Schema=3,Day=0,Kind=g?"G":"S",Model=OpeningSkills341.Schema,
+                Recovery344=r.Recovery,RecoveryGrade344=r.RecoveryGrade,
+                Source=r.Selection=="v6"?"PlayerSkills-v6":"PlayerSkills-v5.1/bridge",Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
                 PriorMask=GroupMask(r.Grades),Focus=Skills31.Main(g,p.TrainingFocus),Map=r.Map,
-                Shoots=g?null:r.Hand,Catches=g?r.Hand:null,PositionSource="PlayerSkills-v5/2026-08-01",
+                Shoots=g?null:r.Hand,Catches=g?r.Hand:null,PositionSource="PlayerSkills-v6/2026-08-01",
                 Aggression342=r.Aggression, Decisiveness342=r.Decisiveness,
                 Original=new byte[6] };
             v.Check(p,0);
@@ -69,7 +73,7 @@ namespace HockeyOffice
             p.StartingMarketRating=p.Overall;
         }
 
-        // F/D/G weights sum to 100. Only these integer marks enter Overall.
+        // Normalized role scores in hundredths. Only the current integer marks enter Overall.
         // Old opening values survive migration as archival information, never as offsets.
         internal static double Level(Player p)
         {
@@ -84,12 +88,12 @@ namespace HockeyOffice
             .Select(g=>g.Split(' ').Select(key=>Skills31.For(goalie).Single(d=>d.Key==key).Index).ToArray()).ToArray();
         static readonly int[][] field=Bars(false,
             "speed acceleration agility","long_shot finishing net_front","passing creativity off_puck",
-            "dribbling reception coordination","positioning stick_check shot_block concentration",
+            "dribbling dribbling reception reception reception agility","positioning stick_check shot_block concentration",
             "strength balance puck_battle");
         static readonly int[][] net=Bars(true,
-            "g_lateral g_balance","g_reaction g_glove g_blocker g_pads","g_stick g_behind_net",
+            "g_lateral g_balance","g_reaction g_hands g_hands g_pads","g_stick g_behind_net",
             "g_rebound_control g_puck_freeze","g_positioning g_shot_read g_pass_read g_concentration",
-            "g_post g_breakaway g_shootout g_composure");
+            "g_post g_breakaway g_shootout");
         internal static int[] Channels(bool goalie,byte[] marks)
         {
             var matrix=goalie?net:field;
@@ -119,13 +123,13 @@ namespace HockeyOffice
                 p.HockeySense=v.Mark("g_shot_read");
                 p.Teamwork=v.Communication342>0 ? v.Communication342 : 65;
                 p.NaturalFitness=Mean("g_endurance","g_recovery");
-                p.Discipline=65; p.Leadership=50; p.FaceoffRating=0;
+                p.Discipline=65; p.FaceoffRating=0;
                 p.Contact=9; p.Roughness=8; p.FightTendency=5;
             }
             else
             {
                 p.HockeySense=v.Mark("hockey_sense");
-                p.FaceoffRating=v.Mark("faceoff"); p.Leadership=v.Mark("leadership"); p.Discipline=v.Mark("discipline");
+                p.FaceoffRating=v.Mark("faceoff"); p.Discipline=v.Mark("discipline");
                 p.Teamwork=v.Mark("teamwork"); p.NaturalFitness=Mean("endurance","recovery");
                 // Contact affects attempts and penalties, not execution or skill ratings.
                 p.Contact=v.Aggression342;

@@ -6,13 +6,13 @@ using System.Xml.Serialization;
 namespace HockeyOffice
 {
     // Text only, no raw tendencies or host profile on the guest.
-    internal sealed partial class CardInfo { public string Traits342; }
+    internal sealed partial class CardInfo { public string Traits342, AgeText344, Position344, Development344; }
 
     // Private to the owning desk. The snapshot contains the interval itself,
     // never a pointer back to the current player or an RNG for reconstructing it.
     public sealed class ScoutSlice31
     {
-        [XmlAttribute] public int Day, Club;
+        [XmlAttribute] public int Day, Club, Schema344;
         [XmlAttribute] public string Id, Map, Hand, Kind;
         [XmlAttribute] public bool Migrated;
         [XmlAttribute] public int FutureLow, FutureWidth, Sample;
@@ -34,7 +34,7 @@ namespace HockeyOffice
             span=Math.Max(1,Math.Min(99,span));
             byte[] lo=v.Points.Select(x=>(byte)Bottom36(x,span)).ToArray();
             int low=Bottom36(Math.Min(99,Math.Max(1,p.Overall)),span);
-            return new ScoutSlice31 { Day=day, Club=club, Id=p.Id, Kind=v.Kind, Migrated=migrated,
+            return new ScoutSlice31 { Schema344=v.Schema, Day=day, Club=club, Id=p.Id, Kind=v.Kind, Migrated=migrated,
                 Min=lo, Max=lo.Select(x=>(byte)Top36(x,span)).ToArray(),
                 RatingLow36=(byte)low, RatingHigh36=(byte)Top36(low,span),
                 Behavior342=migrated ? (byte)0 : Visible31.Behavior(v),
@@ -42,7 +42,7 @@ namespace HockeyOffice
         }
         internal void Check(Report report,int club,int day)
         {
-            if(RatingLow36>RatingHigh36 || RatingHigh36>99 || (RatingLow36==0)!=(RatingHigh36==0) ||
+            if(Schema344!=3 || RatingLow36>RatingHigh36 || RatingHigh36>99 || (RatingLow36==0)!=(RatingHigh36==0) ||
                 FutureLow<0 || FutureLow>99 || Sample<0 || FutureWidth<0 || FutureWidth>99 ||
                 Id!=report.PlayerId || Club!=club || Day<0 || Day>day || report.ReadyDay>day ||
                 (Kind!="S" && Kind!="G") || !Skills31.ValidMap(Map) || !Skills31.Hand(Hand) ||
@@ -130,6 +130,8 @@ namespace HockeyOffice
         internal string Fill31(Player p,CardInfo card)
         {
             card.CountryNote=CountryCard64(p);
+            card.Position344=p.Position;
+            card.AgeText344=p.AgeText344(Date);
             var v=p.Profile31;
             bool owner=Club>=0 && p.Team==Club;
             bool goalie=p.Position=="Вратарь";
@@ -142,7 +144,18 @@ namespace HockeyOffice
                 view=ScoutSlice31.Make(p,Day,Club,PublicSpan36(p));
                 view.Map="??????"; view.Hand=null;
             }
-            if(owner && v!=null) card.Focus=v.Focus??"";
+            if(owner && v!=null)
+            {
+                card.Focus=v.Focus??"";
+                // Changes actually observed this season. Never expose a ceiling,
+                // a remaining budget, or the private physiological parameter.
+                var log=p.Progress33;
+                card.Development344=log!=null && log.Year==SeasonYear && (log.IceGains+log.PracticeGains+log.RustLosses>0)
+                    ? "За сезон   ·   матчи +"+log.IceGains+"   ·   занятия +"+log.PracticeGains+"   ·   простой −"+log.RustLosses
+                    : "За сезон пока нет изменений от матчей, тренировок и простоя";
+            }
+            else if(report!=null && view!=null)
+                card.Development344=ForecastV2(p);
             if(view!=null && (owner || report!=null))
                 card.Traits342=Visible31.Traits(view.Behavior342,goalie);
             card.Observed=view==null ? "Навыки не изучены" :
@@ -199,6 +212,7 @@ namespace HockeyOffice
         }
         internal static int[] RoleBand(CardInfo card,Role31 role)
         {
+            if(card.Position344!=null && !role.Applies344(card.Position344))return null;
             var defs=Skills31.For(role.Goalie);
             byte[] lo=new byte[defs.Length], hi=new byte[defs.Length];
             foreach(var d in defs)

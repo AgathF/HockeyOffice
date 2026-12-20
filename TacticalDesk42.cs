@@ -95,7 +95,7 @@ namespace HockeyOffice
             var phase=Phase.SelectedIndex;
             var plan=can ? career.Decision42(player,phase) : null;
             var options=Tactic42.For(player.Position).Select(r=>new { Role=r,Band=Visible31.RoleBand(card,r.Grade) })
-                .OrderByDescending(x=>x.Band==null?-1:(x.Band[0]+50)/100+(x.Band[1]+50)/100).ToArray();
+                .OrderByDescending(x=>x.Band==null?-1:x.Band[0]+x.Band[1]).ToArray();
             if(plan!=null)
             {
                 status.Text=plan.Unit+"    /    "+plan.Current.Name+"    ·    "+(plan.Pinned?"закреплено менеджером":"выбор тренера");
@@ -104,7 +104,7 @@ namespace HockeyOffice
             else
             {
                 status.Text=own ? "Пригодность по оценке штаба" : "Пригодность по открытым данным    /    "+card.Observed;
-                reason.Text=own ? "Назначение доступно в основном составе одиночной карьеры." :
+                reason.Text=own ? "Назначение доступно игрокам основного состава." :
                     (options.Any(x=>x.Band!=null)?"Учтены только доступные интервалы навыков. Задания чужого штаба закрыты.":
                     "Для оценки нужен отчёт скаута. Ниже описаны возможные задания для этого амплуа.");
             }
@@ -145,7 +145,7 @@ namespace HockeyOffice
             var defs=Skills31.For(r.Grade.Goalie);
             var factors=r.Grade.FactorsV2.Select(pair=>{
                 var d=defs[pair.Key];
-                return d.Name+" "+card.Skills[d.Key]+" ("+pair.Value+"%)";
+                return d.Name+" "+card.Skills[d.Key]+" ("+r.Grade.Percent344(pair.Value)+")";
             }).ToArray();
             key.Text="Ключевые навыки\r\n"+string.Join("   ·   ",factors.Take(3));
             second.Text="Дополнительно\r\n"+string.Join("   ·   ",factors.Skip(3));

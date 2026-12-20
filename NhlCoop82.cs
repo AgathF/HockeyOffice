@@ -303,8 +303,7 @@ namespace HockeyOffice
             {
                 UseWaitCursor=true;
                 var r=call(query);
-                if(r?.Protocol!=Wire.Protocol || r.Result==null || r.View==null ||
-                    r.View.League.Schema!=Wire.Fields || r.View.League.Policy!=Wire.Visibility)
+                if(r?.Protocol!=Wire.Protocol || r.Result==null || !Wire.Compatible344(r.View?.League))
                     throw new InvalidOperationException("Обновите кабинет менеджера.");
                 Render(r.View);
                 pending=null;

@@ -72,7 +72,10 @@ namespace HockeyOffice
                 table.Clear();table.Columns.Add("Показатель");
                 foreach(var c in list)table.Columns.Add(c.Name);
                 Row36("Клуб и лига",x=>x.Club);
+                Row36("Возраст",x=>x.Card.AgeText344??"—");
                 Row36("Рейтинг",x=>x.Rating);
+                Row36(goalie?"Ловушка":"Хват",x=>x.Card.Hand=="L"?(goalie?"левая":"левый"):
+                    x.Card.Hand=="R"?(goalie?"правая":"правый"):"нет данных");
                 Row36("По роли · "+Role.Text,x=>Visible31.Display(Visible31.RoleBand(x.Card,grade)),true);
                 var keys=grade.FactorsV2.Take(3).Select(x=>x.Key).ToArray();
                 foreach(var d in defs.OrderByDescending(d=>keys.Contains(d.Index)))

@@ -84,9 +84,9 @@ internal static class ViewerCheck31
                 publicDigest==LanSeries.Public(CoopChecks.See(room,b)),"changed secret altered public or comparison view");
             c.AsManager(1,()=>Check(viewer.For(p.Id)==null && new ManagerPositions31(c).For(p.Id).All(x=>x==PositionFit.Unknown),"viewer invalidated"));
             v.Map="?2?0??";v.Shoots="R";
-            CoopChecks.Send(room,b,CoopChecks.Act(room,b,"focus",p.Id,1),false);
+            CoopChecks.Send(room,b,CoopChecks.Act(room,b,"focus",p.Id).Focus344("reception"),false);
             CoopChecks.Send(room,a,CoopChecks.Act(room,a,"focus",p.Id,28),false);
-            CoopChecks.Send(room,a,CoopChecks.Act(room,a,"focus",p.Id,Array.FindIndex(Skills31.Skaters,d=>d.Key=="reception")));
+            CoopChecks.Send(room,a,CoopChecks.Act(room,a,"focus",p.Id).Focus344("reception"));
             Check(v.Focus=="reception" && Card(room,b,p).Focus==null,"focus authorization");
             CoopChecks.Send(room,b,CoopChecks.Act(room,b,"scout",p.Id,0));
             CoopChecks.Step(room,a,1);

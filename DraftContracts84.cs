@@ -148,8 +148,11 @@ namespace HockeyOffice
             {
                 var r=b.Find(p.Id);
                 Assert(seen.Add(p.Id) && r!=null && !p.Signed && !p.Retired && p.Team==-1 && r.Entry==0 &&
-                    !r.Ufa && p.Profile31!=null && (p.NhlId82==null ? p.Id.StartsWith("rook84-",StringComparison.Ordinal)
-                        : Identity82(p.NhlId82)?.PersonId==p.Id),"неподписанный игрок");
+                    !r.Ufa && p.Profile31!=null && (p.NhlId82==null
+                        ? p.Id.StartsWith("rook84-",StringComparison.Ordinal) && p.Profile31.Model=="generated-3"
+                        : Identity82(p.NhlId82)?.PersonId==p.Id && p.NhlModel82==OpeningSkills341.Schema &&
+                          p.Uses343 && Identity82(p.NhlId82).RatingId==p.Profile31.Origin341?.RatingId),
+                    "неподписанный игрок");
                 p.Profile31.Check(p,Day);p.Progress33?.Check(Day);
             }
             var pool=new HashSet<string>(StringComparer.Ordinal);

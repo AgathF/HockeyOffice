@@ -70,11 +70,11 @@ namespace HockeyOffice
             finally {list.EndUpdate();}
         }
 
-        internal SkillWindow31(PlayerRow player,Action<int> practice,Action previous=null,Action seasons=null)
+        internal SkillWindow31(PlayerRow player,Action<string> practice,Action previous=null,Action seasons=null)
         {
             id=player.Id;
             goalie=player.Position=="Вратарь";
-            roles=Skills31.Roles.Where(r=>r.Goalie==goalie).ToArray();
+            roles=Skills31.Roles.Where(r=>r.Applies344(player.Position)).ToArray();
             tasks36=Tactic42.For(player.Position);
             grades=roles.Concat(tasks36.Select(t=>t.Grade)).ToArray();
             defs=Skills31.For(goalie);
@@ -129,7 +129,8 @@ namespace HockeyOffice
             ranking.Controls.Add(jobs);
             FocusChoice=Choice(new[]{"Выбор штаба"}.Concat(defs.Select(d=>d.Name)),14*Unit);
             save=ClubUi.Button("Назначить",()=>{
-                if(!updating && FocusChoice.SelectedIndex>=0 && cards[id].Focus!=null) practice(FocusChoice.SelectedIndex-1);
+                if(!updating && FocusChoice.SelectedIndex>=0 && cards[id].Focus!=null) practice(
+                    FocusChoice.SelectedIndex==0 ? null : defs[FocusChoice.SelectedIndex-1].Key);
             },true);
             var foot=Row(ClubUi.Label("Тренировки"),FocusChoice,save);
             if(previous!=null)foot.Controls.Add(ClubUi.Button("Прогноз и телосложение",previous));
@@ -160,14 +161,15 @@ namespace HockeyOffice
             cards=views.Where(x=>people.ContainsKey(x.Id)).ToDictionary(x=>x.Id,StringComparer.Ordinal);
             if(!cards.ContainsKey(id)) { Close();return; }
             var card=cards[id];var p=people[id];
-            header.Text=p.Name+"    /    "+Club(p)+"    ·    "+AgeText(p.Age)+"    ·    Рейтинг  "+RatingText36(p)+
+            header.Text=p.Name+"    /    "+Club(p)+"    ·    "+(card.AgeText344??AgeText(p.Age))+"    ·    Рейтинг  "+RatingText36(p)+
                 (string.IsNullOrEmpty(card.CountryNote)?"":"    /    "+card.CountryNote);
             ice.SetVisible(card,p.Position);
             note.Text=p.Position+"   ·   "+Positions(card)+"   ·   "+Visible31.Hand(card,goalie)+
                 "\r\n"+(StateLine?.Invoke(id)??"Состояние и форма не переданы")+
                 "\r\n"+(card.Focus==null?card.Observed:"Точные оценки штаба   ·   "+card.Observed.Split('·').Last().Trim())+
                 "\r\nСпециализации   ·   "+Leaders(card,goalie)+
-                "\r\nКонтрактная роль   ·   "+(Contract?.Invoke(id)??"нет сведений");
+                "\r\nКонтрактная роль   ·   "+(Contract?.Invoke(id)??"нет сведений")+
+                (card.Development344==null?"":"\r\n"+card.Development344);
             FocusChoice.Enabled=save.Enabled=card.Focus!=null;
             FocusChoice.SelectedIndex=card.Focus==null ? -1 : Array.FindIndex(defs,d=>d.Key==card.Focus)+1;
             FocusChoice.Parent.Visible=card.Focus!=null || FocusChoice.Parent.Controls.Count>3;
@@ -226,10 +228,13 @@ namespace HockeyOffice
         {
             var p=people[key];var c=cards[key];
             string money=Money?.Invoke(key)??(p.Wage>0?p.Wage.ToString():"—");
-            return new Section(mark+"    "+p.Name+"   /   "+RatingText36(p)+"   ·   "+AgeText(p.Age),
+            string best=BestTactic344(c);
+            return new Section(mark+"    "+p.Name+"   /   "+RatingText36(p)+"   ·   "+(c.AgeText344??AgeText(p.Age)),
                 Club(p)+"  ·  "+p.Position+"  ·  "+Positions(c)+"\r\n"+
                 Visible31.Hand(c,goalie)+"  ·  Зарплата "+money+(money=="—"?"":money.StartsWith("$",StringComparison.Ordinal)?" млн USD / год":" млн ₽ / год")+"\r\n"+
-                (Stats?.Invoke(key)??"Нет статистики")+"\r\n"+c.Observed,mark=="А"?Blue:Mint);
+                (best==null?"":"По навыкам лучше всего подходит роль «"+best+"»\r\n")+
+                (Stats?.Invoke(key)??"Нет статистики")+"\r\n"+c.Observed+
+                (c.Development344==null?"":"\r\n"+c.Development344),mark=="А"?Blue:Mint);
         }
         void DrawDetail(bool reset=false)
         {
@@ -238,15 +243,24 @@ namespace HockeyOffice
             var grade=grades[Role.SelectedIndex];
             DrawWatch36(grade);
             var keySkills=grade.FactorsV2.Take(3).ToDictionary(x=>x.Key,x=>x.Value);
-            string Score(CardInfo c)=>Visible31.Display(Visible31.RoleBand(c,grade));
+            string Score(CardInfo c)
+            {
+                if(c.Position344!=null && !grade.Applies344(c.Position344))return "роль другого амплуа";
+                var band=Visible31.RoleBand(c,grade);
+                if(c.Focus!=null && band!=null && band[0]==band[1])return (band[0]/100m).ToString("F2");
+                return Visible31.Display(band);
+            }
             string Traits(CardInfo c)=>c.Traits342??(goalie?"Нет наблюдений о взаимодействии с защитой":"Нет наблюдений о стиле борьбы и инициативе");
             string traits=b==null?"Особенности   ·   "+Traits(a):
                 "Особенности А   ·   "+Traits(a)+"\r\nОсобенности Б   ·   "+Traits(b);
+            if(b==null && BestTactic344(a) is string best)
+                traits="Тактическая роль по навыкам   ·   "+best+"\r\n"+traits;
             clear.Visible=b!=null;
             string roleUse=Role.SelectedIndex<roles.Length?Uses[grade.Key]:tasks36[Role.SelectedIndex-roles.Length].Task;
-            string weights36=string.Join("   ·   ",grade.FactorsV2.Take(3).Select(x=>defs[x.Key].Name+" "+x.Value+"%"));
+            string weights36=string.Join("   ·   ",grade.FactorsV2.Take(3).Select(x=>defs[x.Key].Name+" "+grade.Percent344(x.Value)));
             selection.Text=b==null?"По роли   "+Score(a)+"    ·    "+roleUse+"\r\nСиним выделены    "+weights36+"    ·    Наведите курсор на навык":
-                "По роли    А   "+people[id].Name+"   "+Score(a)+"     /     Б   "+people[opponent].Name+"   "+Score(b)+"      ·      Δ минимальный перевес     ≈ диапазоны пересекаются";
+                "По роли    А   "+people[id].Name+"   "+Score(a)+"     /     Б   "+people[opponent].Name+"   "+Score(b)+"      ·      Δ минимальный перевес     ≈ диапазоны пересекаются"+
+                "\r\n"+Differences344(defs,a,b)+"    ·    Синим выделены ключевые навыки роли";
             var body=new List<Section>();
             var special=new List<Section>();
             if(b!=null)
@@ -272,7 +286,7 @@ namespace HockeyOffice
                         string av=a.Skills[d.Key], bv=b?.Skills[d.Key];
                         int weight;
                         bool key=keySkills.TryGetValue(d.Index,out weight);
-                        string hint=Hint(d)+(key?"\r\n"+grade.Name+" · вес "+weight+"%":"");
+                        string hint=Hint(d)+(key?"\r\n"+grade.Name+" · вес "+grade.Percent344(weight):"");
                         block.Add(d.Name,av,bv,hint,key:key);
                         Detail.Items.Add(new ListViewItem(new[]{d.Group,d.Name,av,bv??"—"})
                             { BackColor=d.Index%2==0?Paper:Color.White,ForeColor=key?Color.FromArgb(0,87,185):Ink,ToolTipText=hint });
@@ -282,15 +296,15 @@ namespace HockeyOffice
                             "Среднее скорости, ускорения и манёвренности. Не даёт дополнительного веса в рейтинге.",summary:true);
                     body.Insert(column++,block);
                 }
-                foreach(var r in roles.OrderByDescending(x=>((Visible31.RoleBand(a,x)?[0]??-150)+50)/100))
+                foreach(var r in roles.OrderByDescending(x=>Visible31.RoleBand(a,x)?[0]??-1))
                 {
                     string av=Visible31.Display(Visible31.RoleBand(a,r));
-                    string bv=b==null?null:Visible31.Display(Visible31.RoleBand(b,r));
+                    string bv=b==null?null:!r.Applies344(people[opponent].Position)?"—":Visible31.Display(Visible31.RoleBand(b,r));
                     string hint=RoleInfo(a,r);
                     if(b!=null)hint="А   "+hint+"\r\n\r\nБ   "+RoleInfo(b,r);
                     var block=new Section(Title(r),Uses[r.Key]);
                     var weights=r.FactorsV2.Select(x=>defs[x.Key]).ToArray();
-                    string explanation=string.Join("   ·   ",r.FactorsV2.Take(3).Select(x=>defs[x.Key].Name+" "+x.Value+"%"));
+                    string explanation=string.Join("   ·   ",r.FactorsV2.Take(3).Select(x=>defs[x.Key].Name+" "+r.Percent344(x.Value)));
                     block.Add("По навыкам",av,bv,hint,explanation+"\r\n"+(b==null?"":"А   ·   ")+"Сильнее   "+Edge(a,goalie,true,weights,1)+
                         "    /    Слабее   "+Edge(a,goalie,false,weights,1)+(b==null?"":"\r\nБ   ·   Сильнее   "+Edge(b,goalie,true,weights,1)+"    /    Слабее   "+Edge(b,goalie,false,weights,1)));
                     special.Add(block);
@@ -318,7 +332,7 @@ namespace HockeyOffice
                 (p.Name+" "+Club(p)).IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0)
                 .Select(p=>new{P=p,Card=Preview(p.Id)})
                 .Select(x=>new{x.P,x.Card,Band=x.Card==null?null:Visible31.RoleBand(x.Card,role)})
-                .OrderByDescending(x=>x.Band==null?x.P.Rating:(x.Band[0]+50)/100).ThenBy(x=>x.P.Name);
+                .OrderByDescending(x=>x.Band==null?-1:x.Band[0]).ThenBy(x=>x.P.Name);
             Ranking.BeginUpdate();
             try
             {
@@ -378,7 +392,7 @@ namespace HockeyOffice
         }
         SkillWindow31 DetailWindow342(Player p,out Action refresh)
         {
-            var f=new SkillWindow31(Summary31(p),k=>Training231(p,NewOrder231("focus",p,k)),()=>OpenLegacyAttributes(p),()=>OpenPlayerHistory(p));
+            var f=new SkillWindow31(Summary31(p),k=>Training231(p,NewOrder231("focus",p).Focus344(k)),()=>OpenLegacyAttributes(p),()=>OpenPlayerHistory(p));
             BindPlayerActions42(f.Ranking);
             f.Tag=p.Id;
             f.InstallTactics42((phase,key)=>Training231(p,NewOrder231("tactic",p,phase,arg:key)));
@@ -386,7 +400,7 @@ namespace HockeyOffice
             PlayerRow Row36(Player person)
             {
                 var row=Summary31(person);
-                row.Age=person.AgeIn(game.SeasonYear);
+                row.Age=person.DisplayAge344(game.Date);
                 row.Group36=game.ClubNameV2(person);
                 game.RatingBand36(person,out int low,out int high);
                 row.RatingText36=low==high?low.ToString():low+"–"+high;

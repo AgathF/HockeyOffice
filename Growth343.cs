@@ -10,7 +10,9 @@ namespace HockeyOffice
         internal int DevelopmentAge343(int year)
         {
             int age=Profile31?.Origin341?.StartAge343 ?? 0;
-            return Uses343 && age>0 ? age+year-2026 : AgeIn(year);
+            if(Uses343 && age>0) return age+year-2026;
+            if(Uses343 && Career.BirthVhl344(this,out _)) return DisplayAge344(new DateTime(year,8,1));
+            return AgeIn(year);
         }
 
         // Integer thousandths. Skill weights cost hundredths. Age/rust losses don't refill
@@ -29,12 +31,11 @@ namespace HockeyOffice
         internal bool CanPay343(int year)
         {
             var v=Profile31;
-            var role=Skills341.Role(v.Origin341.Role);
             int room=Room343;
             if(room<10) return false;
             foreach(var d in v.Keys)
             {
-                int w=role.Cost343(d.Index);
+                int w=Debit344(d.Index);
                 if(w>0 && w*10<=room && v.Points[d.Index]<99 &&
                    (v.Focus==d.Key || Development33.Curve(d.Key)!=Curve33.Trait) &&
                    Development33.Rate(this,year,d.Key)>-.8) return true;
@@ -42,11 +43,23 @@ namespace HockeyOffice
             return false;
         }
 
+        // The rounding residue belongs to this vector, not to the named skill.
+        // Re-evaluate the exact debit after every paid increment, including in one session.
+        internal int Debit344(int index)
+        {
+            var v=Profile31;
+            var role=Skills341.Role(v.Origin341.Role);
+            if(v.Points[index]>=99 || role.Cost343(index)==0) return 0;
+            var next=(byte[])v.Points.Clone();
+            next[index]++;
+            return role.Score(next)-role.Score(v.Points);
+        }
+
         internal bool Gain343(int index)
         {
             var v=Profile31;
             var o=v.Origin341;
-            int cost=Skills341.Role(o.Role).Cost343(index);
+            int cost=Debit344(index);
             if(v.Points[index]>=99 || cost<=0 || cost*10>Room343) return false;
             v.Points[index]++;
             o.Used100343+=cost;

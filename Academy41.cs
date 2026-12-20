@@ -81,7 +81,7 @@ namespace HockeyOffice
             else
             {
                 PlayerModel.Prospect(p);p.PrepareDevelopment();
-                if(ProfileSchema31==2) p.Initialize31(Day);
+                if(ProfileSchema31==3) p.Initialize31(Day);
             }
             p.PreparePhysique();
             Youth41.Add(p);

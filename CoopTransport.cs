@@ -485,7 +485,7 @@ namespace HockeyOffice
                     if(result.View!=null)
                     {
                         var league=result.View.League;
-                        if(league==null || league.Schema!=Wire.Fields || league.Policy!=Wire.Visibility ||
+                        if(!Wire.Compatible344(league) ||
                             (ticket!=null && league.Room!=ticket.Room))throw IpErrors.Refused("version");
                         var seat=league.Seats.SingleOrDefault(x=>x.Club==result.View.Club);
                         if(seat==null || (ticket!=null && seat.Slot!=ticket.Slot))throw IpErrors.Refused("version");

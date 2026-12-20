@@ -113,7 +113,7 @@ namespace HockeyOffice
             var route=ice.Around(from,target);
             if(route==null) { Returning322=null; return; }
             var skill=Episodes32[keeper322];
-            double speed=3.12+.016*(skill.Value("g_recovery")-78);
+            double speed=3.12+.016*(skill.Recovery344-78);
             double back=Run322(ice,route,when,Math.Max(2.1,speed));
             clip322.Back=(int)Math.Round(back*1000);
             Returning322=back>5?keeper322.Id:null;

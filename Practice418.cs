@@ -82,7 +82,7 @@ namespace HockeyOffice
                 detail+="\r\nВ составе КХЛ · большинство "+MatchPlayer.Clock(log.Power418)+
                     " · меньшинство "+MatchPlayer.Clock(log.Kill418)+". Эти минуты уже входят в общее время.";
             if(log!=null && log.PowerV24+log.KillV24>0)detail+="\r\nВХЛ · большинство "+MatchPlayer.Clock(log.PowerV24)+" · меньшинство "+MatchPlayer.Clock(log.KillV24);
-            if(p.Position=="Вратарь") return detail+"\r\nБоковое перемещение помогает после перевода. Контроль отскока ограничивает добивания.";
+            if(p.Position=="Вратарь") return detail+"\r\nБоковое перемещение помогает после перевода, баланс важен на добивании. Фиксация останавливает игру, контроль отскоков влияет на направление шайбы. За воротами важны выбор момента выхода и точность паса клюшкой.";
             var card=View31(p);
             string Band(string key)=>Visible31.Display(Visible31.RoleBand(card,Skills31.Roles.Single(r=>r.Key==key)));
             return detail+"\r\nБольшинство "+Band("PP")+" · пас и обработка помогают разыгрывать шайбу. Меньшинство "+

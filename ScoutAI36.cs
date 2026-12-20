@@ -42,7 +42,7 @@ namespace HockeyOffice
             // Dispatch excludes recently studied players. At most one retained
             // snapshot per target, and pending work never improves a bid.
             foreach(var r in desk.Reports)
-                if(r.PlayerId==p.Id && r.ReadyDay<=Day && r.Scan31?.Club==team &&
+                if(r.PlayerId==p.Id && r.ReadyDay<=Day && r.Scan31?.Schema344==3 && r.Scan31.Club==team &&
                     r.Scan31.Id==p.Id && r.Scan31.Kind==(Keeper42(p)?"G":"S"))return r;
             return null;
         }
@@ -71,7 +71,7 @@ namespace HockeyOffice
             var common=Board62();
             var desk=AiDeskFor36(team);
             if(desk==null || desk.Reports.Count==0)return common;
-            var studied=new HashSet<string>(desk.Reports.Where(r=>r.Scan31?.Club==team && r.ReadyDay<=Day)
+            var studied=new HashSet<string>(desk.Reports.Where(r=>r.Scan31?.Schema344==3 && r.Scan31.Club==team && r.ReadyDay<=Day)
                 .Select(r=>r.PlayerId));
             if(studied.Count==0)return common;
             return common.Concat(Players.Where(p=>p.Team<0 && studied.Contains(p.Id) && !p.Relief &&

@@ -5,7 +5,7 @@ param([Parameter(Mandatory=$true)][string]$WindowsDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
-if((Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim() -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff') {throw 'Expected the complete Windows RC4/RC5/RC6 directory'}
+if((Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim() -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills') {throw 'Expected the complete Windows RC4/RC5/RC6/RC7 directory'}
 $hashes=[ordered]@{
     'PublicPositions32.csv'='27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA'
     'OpeningSides32.dat'='D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443'
@@ -17,6 +17,16 @@ $hashes=[ordered]@{
 $bytes=@{}
 foreach($name in 'Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat'){
     $bytes[$name]=[IO.File]::ReadAllBytes((Join-Path $game $name))
+}
+$version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
+if($version -in '0.42.0-rc6-staff','0.42.0-rc7-skills'){
+    $hashes['LegacyRC6.bin']='1B108E1462F005715BE2139365F8749E68013DAAAB9847F1FE5D03F324217117'
+    $f=if($version -eq '0.42.0-rc6-staff'){'HockeyOffice.exe'}else{'LegacyRC6.bin'}
+    $bytes['LegacyRC6.bin']=[IO.File]::ReadAllBytes((Join-Path $game $f))
+}
+if($version -eq '0.42.0-rc7-skills'){
+    $hashes['Skills344.gz']='fceca0420c340a797cb8a92edc937cd2f1d5efe65c0e6b63c9b4957352aa3c51'
+    $bytes['Skills344.gz']=[IO.File]::ReadAllBytes((Join-Path $game 'Skills344.gz'))
 }
 $stream=[IO.File]::OpenRead((Join-Path $game 'HockeyOffice.exe'))
 try {
@@ -50,4 +60,4 @@ foreach($name in $plan.Keys){
     try { $out.Write($bytes[$name],0,$bytes[$name].Length) } finally { $out.Dispose() }
     if((Get-FileHash -LiteralPath $plan[$name]).Hash -ne $hashes[$name]){throw "Write failed $name"}
 }
-Write-Output "PASS six RC4 inputs match. Restored $($plan.Count) missing files."
+Write-Output "PASS $($hashes.Count) inputs match. Restored $($plan.Count) missing files."

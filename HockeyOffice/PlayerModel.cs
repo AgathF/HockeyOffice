@@ -73,7 +73,6 @@ namespace HockeyOffice
 			p.Discipline = Trait(65.0 + 0.56 * (double)(Health.Risk(p.Id + "discipline") - 50));
 			p.Roughness = (flag ? 8 : Trait(12.0 + 0.42 * (double)p.Contact + 0.38 * (double)(54 - p.Discipline)));
 			p.FightTendency = (flag ? 5 : Trait(0.45 * (double)p.Roughness + 0.3 * (double)(Health.Risk(p.Id + "fight") - 36)));
-			p.Leadership = Trait(44.0 + 0.56 * (double)(Health.Risk(p.Id + "lead") - 50));
 			p.Teamwork = Trait(55.0 + 0.5 * (double)(Health.Risk(p.Id + "team") - 50));
 		}
 
@@ -106,7 +105,6 @@ namespace HockeyOffice
 					p.Contact = (flag ? 9 : (flag2 ? 50 : 34));
 					p.Roughness = (flag ? 8 : 28);
 					p.FightTendency = (flag ? 5 : 15);
-					p.Leadership = 45;
 					p.Teamwork = 55;
 					p.Discipline = 64;
 					Finish(p);
@@ -195,7 +193,6 @@ namespace HockeyOffice
 				p.Discipline = Trait(66.0 - 31.0 * (num31 - (flag ? 0.08 : 0.72)) - 80.0 * num32 - 80.0 * num33 - (double)(3 * num35));
 				p.Roughness = (flag ? 8 : Trait(17.0 + 10.0 * num31 + 118.0 * num32 + 82.0 * num33 + (double)(10 * num34)));
 				p.FightTendency = (flag ? 5 : Trait(6.0 + 0.18 * (double)p.Contact + 105.0 * num32 + (double)(15 * Math.Min(2, val))));
-				p.Leadership = Trait(48.0 + Math.Min(11.0, num / 7.0) + (flag ? 0.0 : num6) + (double)(source.Any((string[] x) => x[1] == "captain") ? 31 : (source.Any((string[] x) => x[1] == "alternate") ? 19 : 0)));
 				p.Teamwork = Trait(54.0 + Math.Min(12.0, num / 8.0) + (flag ? 0.0 : (4.0 * (func(4, flag2 ? 0.68 : 1.04) - 0.8) + 2.0 * (func(9, flag2 ? 4 : 2) - (double)(flag2 ? 4 : 2)))) + 0.18 * (double)(p.Discipline - 60));
 				Finish(p);
 			}
@@ -210,7 +207,7 @@ namespace HockeyOffice
 		internal static string Report(Player p)
 		{
 			if(p.Detailed341) return LeagueAssessment.Basis(p);
-			if(p.Profile31?.Model=="generated-2") return "Игровая реконструкция профиля. Личные измерения отсутствуют.";
+			if(p.Profile31?.Model=="generated-3") return "Игровая реконструкция профиля. Личные измерения отсутствуют.";
 			if (p.Id.StartsWith("free"))
 			{
 				return p.Source + " Игровой профиль · контактность " + p.Contact + ", склонность к стычкам " + p.FightTendency + ".";

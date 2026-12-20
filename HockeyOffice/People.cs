@@ -19,7 +19,6 @@ namespace HockeyOffice
 			player.Known = known;
 			player.Attributes = skills;
 			player.Overall = Rating(pos, skills);
-			player.Leadership = character[0];
 			player.Discipline = character[1];
 			player.Teamwork = character[2];
 			player.FightTendency = character[3];

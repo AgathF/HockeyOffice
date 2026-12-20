@@ -100,6 +100,7 @@ namespace HockeyOffice
     internal sealed class PersonalPlayer23
     {
         public string[] Tasks, Selection;
+        public string[] MentorOptions344;
         public string Mentor, Role, Condition;
         public int Intensity;
         public bool Direct, Rehab, Unhappy;
@@ -216,6 +217,8 @@ namespace HockeyOffice
                     Tasks=Enumerable.Range(0,3).Select(p.Order42).ToArray(), Intensity=p.Intensity418,
                     Selection=Enumerable.Range(0,3).Select(i=>Assignment(p,i)).ToArray(),
                     Mentor=c.Mentoring.FirstOrDefault(x=>x.Club==c.Club && x.Student==p.Id)?.Mentor,
+                    // The client must not reconstruct eligibility from displayed ages.
+                    MentorOptions344=c.MentorOptions344(p).Where(m=>c.AvailableMentor344(m,p)).Select(m=>m.Id).ToArray(),
                     Role=p.Role,Condition=c.ConditionV2(p),Direct=p.CanGoDirect,Rehab=c.RehabLoan(p),
                     Unhappy=Career.WantsTrade42(p) || p.Morale<40
                 };

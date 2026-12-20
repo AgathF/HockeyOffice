@@ -1288,15 +1288,7 @@ namespace HockeyOffice
                     Against = source.Sum((MatchPlayer s) => s.Against)+lowerStats.Sum(s=>s.Against),
 					KillSeconds = source.Sum((MatchPlayer s) => s.KillSeconds)
 				}.Performance(item);
-				if (hashSet.Contains(item.Id))
-				{
-					item.CareerCups.Add(SeasonYear + 1);
-					item.Leadership = Math.Min(99, item.Leadership + 2);
-				}
-				if (develop && source.Any() && item.LastSeasonGames >= 20 && (item.Role == Hockey.Roles[2] || source.Average((MatchPlayer s) => s.IceSeconds) >= (double)((item.Position == "Вратарь") ? 3000 : 1080)))
-				{
-					item.Leadership = Math.Min(99, item.Leadership + 1);
-				}
+				if (hashSet.Contains(item.Id)) item.CareerCups.Add(SeasonYear + 1);
 			}
 			if (develop)
 			{
@@ -2500,7 +2492,6 @@ namespace HockeyOffice
 					Position = text,
 					Attributes = array,
 					Overall = People.Rating(text, array),
-					Leadership = 50,
 					Teamwork = 50,
 					Discipline = 50,
 					FightTendency = 50,
@@ -2619,21 +2610,44 @@ namespace HockeyOffice
 
 		internal double TeamClimate(int team)
 		{
-			Player[] array = Players.Where((Player p) => p.Team == team).ToArray();
-			if (array.Length == 0)
+			double weight = 0, total = 0;
+			foreach (var p in Players.Where(x => x.Team == team && !x.Retired))
 			{
-				return 0.0;
+				// Only the active appointment at this club can weight an existing bond.
+				int letter = p.Letter64;
+				double w = letter == 2 ? 1.10 : letter == 1 ? 1.05 : 1;
+				weight += w;
+				total += w * CoachRelation(p, team);
 			}
-			return array.Sum((Player p) => (double)CoachRelation(p, team) * (0.5 + (double)p.Leadership / 100.0 + ((p.Role == Hockey.Roles[2]) ? 0.35 : 0.0))) / array.Sum((Player p) => 0.5 + (double)p.Leadership / 100.0 + ((p.Role == Hockey.Roles[2]) ? 0.35 : 0.0));
+			return weight == 0 ? 0 : total / weight;
 		}
 
 		internal bool CanMentor(Player mentor, Player student)
 		{
-			if (mentor != null && student != null && mentor.Team == Club && student.Team == Club && mentor.BirthYear > 0 && student.BirthYear > 0 && Date.Year - student.BirthYear <= 23 && student.BirthYear - mentor.BirthYear >= 8)
+			if (mentor != null && student != null && !mentor.Retired && !mentor.Relief && !mentor.InSystem &&
+				!student.Retired && !student.Relief && mentor.Team == Club && student.Team == Club &&
+				mentor.BirthYear > 0 && student.BirthYear > 0 && Date.Year - student.BirthYear <= 23 &&
+				student.BirthYear - mentor.BirthYear >= 8)
 			{
 				return !Mentoring.Any((MentoringPair x) => x.Mentor == mentor.Id || x.Student == student.Id);
 			}
 			return false;
+		}
+
+		internal bool AvailableMentor344(Player mentor, Player pupil) =>
+			CanMentor(mentor, pupil) && Players.Contains(mentor)
+			&& BondLevel(Bond(mentor.Id, pupil.Id)) >= -6;
+
+		internal IEnumerable<Player> MentorOptions344(Player pupil)
+		{
+			if (pupil == null || pupil.Team != Club || pupil.BirthYear <= 0) return Enumerable.Empty<Player>();
+			return Players.Where(x => x.Team == Club && !x.Retired && !x.Relief && !x.InSystem &&
+					x.BirthYear > 0 && pupil.BirthYear - x.BirthYear >= 8)
+				.OrderByDescending(x => AvailableMentor344(x, pupil))
+				.ThenByDescending(x => x.Position == pupil.Position)
+				.ThenByDescending(x => x.Teamwork)
+				.ThenByDescending(x => BondLevel(Bond(x.Id, pupil.Id)))
+				.ThenBy(x => x.Id, StringComparer.Ordinal);
 		}
 
 		internal string LinkMentor(Player mentor, Player student)
@@ -3121,7 +3135,7 @@ namespace HockeyOffice
 			if(p.Profile31==null) PlayerModel.Prospect(p);
 			p.PrepareDevelopment();
 			p.PreparePhysique();
-            if (ProfileSchema31==2) p.Initialize31(Day);
+            if (ProfileSchema31==3) p.Initialize31(Day);
             (p.Team < 0 ? Independent41 : Farm).Add(p);
         }
 
@@ -4284,7 +4298,7 @@ namespace HockeyOffice
 
 		internal static Career New(int club, int? seed, bool solo73=false, bool forming23=false, bool reference341=false)
 		{
-			Career career = OpeningBase(solo73 && club>=Registry7.First?0:club,!reference341 && OpeningSkills341.Installed);
+			Career career = OpeningBase(solo73 && club>=Registry7.First?0:club,!reference341);
 			if (seed.HasValue)
 			{
 				career.BargainingSeed = seed.Value;
@@ -4619,26 +4633,6 @@ namespace HockeyOffice
 					item.AppearanceDays.Add(Day);
 				}
 			}
-		}
-
-		private int ObservationPoints(Player p)
-		{
-			int num = Math.Max(0, Day - p.ClubEntryDay);
-			return num + 4 * p.AppearanceDays.Count + ((!p.Signed) ? 14 : 0);
-		}
-
-		private int StaffSkillSpan(Player p)
-		{
-			int num = ObservationPoints(p);
-			if (num >= 84 && p.AppearanceDays.Count >= 5)
-			{
-				return 1;
-			}
-			if (num < 14)
-			{
-				return 4;
-			}
-			return 2;
 		}
 
 		public string ObservationSummary(Player p)
@@ -5744,7 +5738,7 @@ namespace HockeyOffice
 					if (num3 >= 0 && num3 <= Day && FindPro(value[0]) == null)
 					{
 						Player item = AgentForMarket82(value);
-						if (ProfileSchema31==2 && item.Profile31==null) InitializeAgent342(item);
+						if (ProfileSchema31==3 && item.Profile31==null) InitializeAgent342(item);
 						Players.Add(item);
 						num2++;
 					}
@@ -6066,12 +6060,13 @@ namespace HockeyOffice
 
 		internal string DevelopmentText(Player p)
 		{
-			p.PrepareDevelopment();
-			if (p.Team != Club && Best(p) == null && !p.Known)
-			{
-				return "Возрастная траектория пока не изучена.";
-			}
-			return ((p.BirthYear > 0) ? "Возраст в сезоне " : "Модельный возраст ") + p.AgeIn(SeasonYear) + " · физический пик около " + p.PhysicalPeak + " лет · сохранение формы " + VisibleAttribute(p, p.NaturalFitness) + " · чтение игры " + VisibleAttribute(p, p.HockeySense);
+			string age = p.AgeText344(Date);
+			if (p.Team != Club) return age + " · " + p.PeakBand344;
+			string observation = p.ReturnDay > Day ? "тренировки приостановлены" :
+				p.RehabDays > 0 ? "набирает форму после травмы" :
+				p.Progress33?.Year == SeasonYear ? "выходов на лёд за сезон · " + p.Progress33.Appearances :
+				"ещё нет наблюдений за сезон";
+			return age + " · " + p.PeakBand344 + " · " + observation;
 		}
 
 		internal void RegisterInjury(Player p, Injury injury, Random rng)
@@ -6279,7 +6274,6 @@ namespace HockeyOffice
 					player2.FightTendency = value.FightTendency;
 					player2.Discipline = value.Discipline;
 					player2.Teamwork = value.Teamwork;
-					player2.Leadership = Math.Max(1, Math.Min(99, player2.Leadership + value.Leadership - (player2.Id.StartsWith("free") ? value.Leadership : 50)));
 				}
 			}
 			PlayerModel036 = true;
@@ -7266,6 +7260,9 @@ namespace HockeyOffice
 			}
 		}
 
+		internal static double CoachingBasis344(Player p) =>
+			(23 * p.Teamwork + 22 * p.Discipline + 20 * p.HockeySense) / 65.0;
+
 		internal void RetirePro(Player p)
 		{
 			var retirement=p.Team>=0 && !p.JuniorRights ? Begin41("завершение карьеры",p,-1,automatic:true) : null;
@@ -7286,7 +7283,7 @@ namespace HockeyOffice
 			Log(p.Name + " завершил игровую карьеру.");
 			if (!p.Id.StartsWith("academy-") && !p.Id.StartsWith("intake-") && !p.Id.StartsWith("rookie-") && !(p.Id == "free1") && !(p.Id == "free2") && !(p.Id == "free3"))
 			{
-				double num = 0.35 * (double)p.Leadership + 0.23 * (double)p.Teamwork + 0.22 * (double)p.Discipline + 0.2 * (double)p.HockeySense;
+				double num = CoachingBasis344(p);
 				int num2 = Health.Risk(p.Id + "mentor");
 				if (!((double)num2 > num - 21.0) && !Graduates.Any((StaffCandidate x) => x.Name == p.Name) && !Candidates.Any((StaffCandidate x) => x.Name == p.Name))
 				{

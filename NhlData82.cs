@@ -242,7 +242,7 @@ namespace HockeyOffice
             if(p.Id!=person.PersonId || p.NhlId82!=null ||
                 (p.Profile31==null && !OpeningSkills341.TryApply(p,"NHL",person.CanonicalId)) ||
                 !p.Uses343 || p.Profile31.Origin341?.RatingId!=person.RatingId)
-                throw new InvalidDataException("Проверьте связь PlayerSkills v5.1 · "+person.NhlId+" · "+p.Name);
+                throw new InvalidDataException("Проверьте связь PlayerSkills v6 · "+person.NhlId+" · "+p.Name);
             SetNhlId82(p,r);
         }
 
@@ -391,7 +391,9 @@ namespace HockeyOffice
                 var person=Identity82(p.NhlId82);
                 if(person==null || person.NhlId!=p.NhlId82 || person.PersonId!=p.Id || !seen.Add(p.NhlId82))
                     throw new InvalidDataException("Неоднозначная личность НХЛ · "+p.Id);
-                if(SkillsHash341==OpeningSkills341.Digest && p.Profile31?.Origin341?.RatingId!=person.RatingId)
+                if(SkillsVersion341!=OpeningSkills341.Schema || SkillsHash341!=OpeningSkills341.Digest ||
+                    (p.NhlModel82!=null && p.NhlModel82!=OpeningSkills341.Schema) ||
+                    !p.Uses343 || p.Profile31.Origin341?.RatingId!=person.RatingId)
                     throw new InvalidDataException("Профиль не соответствует личности НХЛ · "+p.Id);
                 if(person.Camp=="projected_candidate" && (string.IsNullOrEmpty(p.NhlModel82) ||
                     p.Attributes==null || p.Attributes.Length!=6 || p.Profile31==null))

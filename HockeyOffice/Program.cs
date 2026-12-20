@@ -8,7 +8,13 @@ namespace HockeyOffice
 		[STAThread]
 		private static void Main(string[] args)
 		{
-			Application.EnableVisualStyles();
+            if(Array.IndexOf(args,"--rc6")>=0)
+            {
+                try { Legacy344.Run(Array.IndexOf(args,"--coop")>=0); }
+                catch(Exception ex) { MessageBox.Show(ex.Message,"Сравнение с RC6"); }
+                return;
+            }
+            Application.EnableVisualStyles();
 			Application.SetCompatibleTextRenderingDefault(false);
 			try
 			{
@@ -20,7 +26,7 @@ namespace HockeyOffice
 				}
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                     Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC6-Staff"));
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC7-Skills"));
 				if(args.Length==1 && args[0]=="--draft84-demo")
                 {
                     using(var demo=DraftDemo84.Window(DraftDemo84.Prepare()))Application.Run(demo);
@@ -33,10 +39,12 @@ namespace HockeyOffice
 					return;
 				}
                 // A Guest directory is deliberately missing all four private host inputs.
-                bool guest=Array.IndexOf(args,"--guest")>=0 ||
-                    Array.TrueForAll(new[]{"Skills343.gz","Nhl82.dat","Draft84.dat","History51.gz"},
+                bool guest=Array.IndexOf(args,"--guest")>=0 || System.IO.File.Exists(System.IO.Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,"Guest.txt")) &&
+                    Array.TrueForAll(new[]{"Skills344.gz","Nhl82.dat","Draft84.dat","History51.gz"},
                         name=>!System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name)));
                 if(guest){Application.Run(new CoopLobby(LanRoutes.Windows,true));return;}
+                OpeningSkills341.Require();
 				ArenaAudio.Start();
 				if (Array.IndexOf(args, "--coop") >= 0) Application.Run(new CoopLobby());
                 else

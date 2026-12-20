@@ -7,6 +7,22 @@ using System.Xml.Serialization;
 
 namespace HockeyOffice
 {
+    // A dated observation is local to the same player and club in the 2025/26
+    // register. It does not imply a current appointment or a sporting skill.
+    internal static class CaptainFacts344
+    {
+        static readonly ILookup<string,string[]> facts=LeagueData.ReadRows("Captains64.csv")
+            .Where(x=>x.Length>=6 && (x[2]=="C" || x[2]=="A") &&
+                (x[4]=="current" || x[4]=="history") &&
+                DateTime.TryParseExact(x[3],"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var when) &&
+                when>=new DateTime(2025,8,1) && when<Fixture.Start)
+            .ToLookup(x=>x[0],StringComparer.Ordinal);
+
+        internal static string[] At(string id,int team) => facts[id]
+            .Where(x=>x[1]==team.ToString(CultureInfo.InvariantCulture))
+            .OrderByDescending(x=>x[3],StringComparer.Ordinal).FirstOrDefault();
+    }
+
     // Private evidence for one uninterrupted spell. No rating, skill key or financial
     // decision is persisted here. The save owns this state, never a guest projection.
     public sealed class ClubSpell64
@@ -14,6 +30,8 @@ namespace HockeyOffice
         [XmlAttribute] public int Team, From, Seasons, Letter, Last=-1;
         [XmlAttribute] public double Duty, Work, Sample;
         [XmlAttribute] public bool Champion;
+        [XmlAttribute] public int LetterDay344=-1;
+        public bool ShouldSerializeLetterDay344() => Letter>0 && LetterDay344>=0;
     }
 
     public partial class Player
@@ -96,10 +114,6 @@ namespace HockeyOffice
         {
             if(Began64)return;
             Began64=true;
-            var facts=LeagueData.ReadRows("Captains64.csv").Where(x=>x.Length>=5 &&
-                (x[2]=="C" || x[2]=="A") && (x[4]=="current" || x[4]=="history") &&
-                DateTime.TryParseExact(x[3],"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var when) &&
-                when>=new DateTime(2025,8,1) && when<=Fixture.Start).ToLookup(x=>x[0]);
             var roster=Players.Concat(Farm).Concat(Reserve82).Where(p=>p.Team>=0 &&
                 !p.Retired && !p.Relief && !p.JuniorRights).ToArray();
             foreach(var p in roster)
@@ -111,8 +125,7 @@ namespace HockeyOffice
                 if(s.From==0 && (Day==0 || p.ClubEntryDay==0))
                 {
                     OpeningSpell64(p,s);
-                    var fact=facts[p.Id].Where(x=>x[1]==p.Team.ToString(CultureInfo.InvariantCulture))
-                        .OrderByDescending(x=>x[3],StringComparer.Ordinal).FirstOrDefault();
+                    var fact=CaptainFacts344.At(p.Id,p.Team);
                     if(fact!=null && !Keeper42(p))
                     {
                         int letter=fact[2]=="C"?2:1;
@@ -202,6 +215,29 @@ namespace HockeyOffice
         internal bool CanWear64(Player p)=>p!=null && p.Team>=0 && !Keeper42(p) && !p.Retired &&
             !p.InSystem && !p.Relief && !p.JuniorRights && p.WaiverUntil==0 && Players.Contains(p);
 
+        internal string Appointment344(Player p)
+        {
+            if(p.Letter64==0 || p.Team<0)return "";
+            var s=p.Current64;
+            string source="назначение в карьере";
+            if(s.LetterDay344>=0)source+=" от "+DateOf(s.LetterDay344);
+            else
+            {
+                var fact=CaptainFacts344.At(p.Id,p.Team);
+                if(fact!=null && fact[4]=="current" && Uri.TryCreate(fact[5],UriKind.Absolute,out var uri))
+                    source=uri.Host+" · "+fact[3];
+            }
+            return (s.Letter==2?"C · капитан":"A · ассистент капитана")+" · "+Hockey.Clubs[p.Team]+
+                " · "+SeasonName(SeasonYear)+" · "+source;
+        }
+
+        void SetLetter344(Player p,int letter)
+        {
+            var s=SpellFor64(p);
+            s.Letter=letter;
+            s.LetterDay344=letter==0?-1:Day;
+        }
+
         internal Answer AssignLetter64(Player p,int letter)
         {
             if(p==null || p.Team!=Club || (letter!=0 && !CanWear64(p)) || letter<0 || letter>2 || p.Letter64==letter)
@@ -209,8 +245,8 @@ namespace HockeyOffice
             var group=Players.Concat(Farm).Concat(Reserve82).Where(q=>q.Team==Club && !q.Retired && q.Letter64>0).ToArray();
             if(letter==1 && group.Count(q=>q.Letter64==1)>=2)
                 return Answer.No("Оба ассистента уже назначены. Сначала снимите букву с одного из них.");
-            if(letter==2)foreach(var old in group.Where(q=>q.Letter64==2))old.Current64.Letter=0;
-            SpellFor64(p).Letter=letter;
+            if(letter==2)foreach(var old in group.Where(q=>q.Letter64==2))SetLetter344(old,0);
+            SetLetter344(p,letter);
             return Answer.Yes(p.Name+(letter==2?" · капитан.":letter==1?" · ассистент капитана.":" · буква снята.")+
                 " Условия договора не меняются.");
         }
@@ -229,7 +265,7 @@ namespace HockeyOffice
                 {
                     int need=(letter==2?1:2)-holders.Count(x=>x.Letter64==letter);
                     foreach(var p in list.Where(x=>x.Letter64==0 && x.ReturnDay<=Day && x.RehabDays==0).Take(need))
-                        SpellFor64(p).Letter=letter;
+                        SetLetter344(p,letter);
                 }
             }
         }

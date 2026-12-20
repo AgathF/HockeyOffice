@@ -208,14 +208,15 @@ namespace HockeyOffice
 
         void Mentor23(PlayerRow pupil)
         {
-            var peers=State.League.Players.Where(p=>p.Team==State.Club && p.Age>=pupil.Age+8 &&
-                !State.Sport.Own.Values.Any(x=>x.Mentor==p.Id)).OrderByDescending(x=>x.Age).ToArray();
-            if(peers.Length==0){Info("Нет свободного наставника старше на восемь лет.",true);return;}
+            var reviewed=State;
+            if(!reviewed.Sport.Own.TryGetValue(pupil.Id,out var own))return;
+            var peers=own.MentorOptions344.Select(Person23).Where(p=>p!=null && p.Team==reviewed.Club).ToArray();
+            if(peers.Length==0){Info("Нет доступного наставника старше минимум на восемь лет и без конфликта с игроком.",true);return;}
             var pick=Choice(peers.Select(p=>p.Name+" · "+p.Position+" · "+p.Age),430);
             if(Edit23("Наставник · "+pupil.Name,Stack23(Row(pick),Row(ClubUi.Label("До 23 лет включительно. Учитываются отношения в команде."))),
                 "Связать пару",570,210))
             {
-                var o=Order.Make(State,"mentor",pupil.Id);o.Arg=peers[pick.SelectedIndex].Id;Send23(o);
+                var o=Order.Make(reviewed,"mentor",pupil.Id);o.Arg=peers[pick.SelectedIndex].Id;Send23(o);
             }
         }
 

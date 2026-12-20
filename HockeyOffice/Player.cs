@@ -76,7 +76,9 @@ namespace HockeyOffice
 
 		public int ReturnDay;
 
-		public int Leadership;
+		// Read-only compatibility with old XML. A letter is a club fact (Letter64).
+		[System.Web.Script.Serialization.ScriptIgnore] public int Leadership;
+		public bool ShouldSerializeLeadership() => false;
 
 		public int Discipline;
 
@@ -129,7 +131,7 @@ namespace HockeyOffice
 		[XmlAttribute]
 		public double FatChangeKg;
 
-		public int NaturalFitness;
+		[System.Web.Script.Serialization.ScriptIgnore] public int NaturalFitness;
 
 		public int PeakAge;
 
@@ -227,6 +229,10 @@ namespace HockeyOffice
 				return new BodyEffect(this);
 			}
 		}
+
+		internal static int ReferencePeak344(string position) => position == "Вратарь" ? 27 : position == "Защитник" ? 26 : 25;
+		internal int PositionPeak344 => ReferencePeak344(Position);
+		internal string PeakBand344 => "Ориентир пика для амплуа · " + PositionPeak344 + " лет";
 
 		internal int PhysicalPeak
 		{
@@ -396,13 +402,40 @@ namespace HockeyOffice
 			return year - ((BirthYear > 0) ? BirthYear : (2026 - (21 + Health.Risk(Id) % 12)));
 		}
 
+		// The birthday is used only for display. Career years, draft cutoffs and
+		// historical ages retain their own season conventions.
+		private int AgeOn344(DateTime date, out string basis)
+		{
+			if (Career.BirthVhl344(this, out var birth))
+			{
+				basis = "";
+				return date.Year - birth.Year - (date < birth.AddYears(date.Year - birth.Year) ? 1 : 0);
+			}
+			int start = Profile31?.Origin341?.StartAge343 ?? 0;
+			if (start > 0)
+			{
+				int year = date.Month < 8 ? date.Year - 1 : date.Year;
+				basis = date.Month == 8 && date.Day == 1 ? "" : " на 01.08." + year;
+				return start + year - 2026;
+			}
+			basis = BirthYear > 0 ? " в " + date.Year + " г." : " по модели";
+			return AgeIn(date.Year);
+		}
+
+		internal int DisplayAge344(DateTime date) => AgeOn344(date, out _);
+		internal string AgeText344(DateTime date)
+		{
+			int age = AgeOn344(date, out string basis);
+			return SkillGuideV2.AgeText(age) + basis;
+		}
+
 		internal void PrepareDevelopment()
 		{
 			if (NaturalFitness <= 0)
 			{
 				int num = ((Position == "Вратарь") ? Attributes[0] : ((Attributes[0] + Attributes[5]) / 2));
 				NaturalFitness = Math.Max(36, Math.Min(97, num + (Health.Risk(Id + "fitness") - 50) / 3));
-				PeakAge = ((Position == "Вратарь") ? 28 : ((Position == "Защитник") ? 26 : 25)) + Health.Risk(Id + "peak") % 5 - 2;
+				PeakAge = PositionPeak344;
 				HockeySense = Attributes[4];
 			}
 		}

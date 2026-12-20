@@ -28,21 +28,16 @@ namespace HockeyOffice
             {"off_puck","Открывание под передачу. Помогает выйти из зоны и принять шайбу."},
             {"creativity","Нестандартные решения. Влияет на передачу и исполнение буллита."},
             {"teamwork","Взаимодействие в звене. Влияет на поддержку партнёра и передачи."},
-            {"concentration","Удержание внимания. Учитывается при давлении и завершении атаки."},
-            {"composure","Устойчивость под давлением. Учитывается на точке, при броске и в серии буллитов."},
+            {"concentration","Внимание и хладнокровие под давлением, при броске и на вбрасывании."},
             {"discipline","Соблюдение задания. Входит в оценку прессинга и меньшинства."},
-            {"leadership","Организация партнёров. Важна при выборе капитана."},
             {"speed","Скорость на длинном отрезке после разгона."},
             {"acceleration","Набор скорости на первых метрах при старте или смене темпа."},
             {"agility","Способность быстро сменить направление движения."},
             {"balance","Устойчивость на коньках. Помогает защитить шайбу."},
             {"strength","Физическая мощь. Учитывается при защите шайбы и на точке."},
             {"endurance","Сохранение работоспособности. Влияет на готовность под нагрузкой и меньшинство."},
-            {"recovery","Способность восстанавливать силы. Помогает сохранять готовность под нагрузкой."},
-            {"coordination","Согласованность движений и ловкость рук при приёме, вбрасываниях и бросках."},
             {"puck_battle","Работа в единоборстве. Помогает защищать шайбу и поддерживать партнёров."},
-            {"g_glove","Работа ловушкой. Влияет на отражение бросков с учётом стороны атаки."},
-            {"g_blocker","Работа блином. Влияет на отражение бросков с учётом стороны атаки."},
+            {"g_hands","Общая техника отражения ловушкой и блином. Сторона ловушки указана отдельно."},
             {"g_pads","Работа ногами и закрытие просвета между щитками при бросках низом."},
             {"g_stick","Обработка шайбы клюшкой и точность первого паса."},
             {"g_behind_net","Решение выйти на заброс и подбор шайбы за воротами."},
@@ -54,13 +49,11 @@ namespace HockeyOffice
             {"g_shootout","Игра против исполнителя в серии. Главная составляющая отражения буллита."},
             {"g_shot_read","Распознавание броска. Учитывается, если ему не предшествовал поперечный пас."},
             {"g_pass_read","Предугадывание передачи. Помогает отразить бросок после поперечного паса."},
-            {"g_concentration","Удержание внимания. Влияет на первую попытку и фиксацию шайбы."},
-            {"g_composure","Действия под давлением. Учитывается при выходах один на один и буллитах."},
+            {"g_concentration","Внимание и хладнокровие при фиксации шайбы, в выходах один на один и буллитах."},
             {"g_reaction","Скорость ответа на бросок. Влияет на обычные броски и индивидуальные дуэли."},
             {"g_lateral","Смещение поперёк ворот. Помогает после поперечной передачи."},
-            {"g_balance","Гибкость и равновесие. Помогает на добивании и при фиксации шайбы."},
+            {"g_balance","Устойчивость после броска. Помогает при фиксации шайбы и на добивании."},
             {"g_endurance","Сохранение работоспособности. Основной компонент готовности под нагрузкой."},
-            {"g_recovery","Возврат в готовность. Влияет на повторный бросок и работу под нагрузкой."},
         };
         internal static string Hint(Skill31 d) => Hints[d.Key];
 
@@ -75,6 +68,8 @@ namespace HockeyOffice
         internal static string Digest(CardInfo card,bool goalie)
         {
             var lines=new List<string>{"Специализации · "+Leaders(card,goalie)};
+            string best=BestTactic344(card);
+            if(best!=null)lines.Add("Тактическая роль по навыкам · "+best);
             if(!goalie)lines.Add("Катание · среднее "+Skating(card));
             if(card.Traits342!=null)lines.Add("Особенности · "+card.Traits342);
             if(card.Skills.Values.Any(s=>s!="?"))
@@ -98,9 +93,6 @@ namespace HockeyOffice
             {"transition","Вывод шайбы из зоны. Для быстрого перехода в атаку."},
             {"point","Розыгрыш и бросок с дистанции. Для игры на синей линии."},
             {"shootout","Индивидуальные попытки. Для выбора исполнителя буллита."},
-            {"captain","Влияние на партнёров. Ориентир для выбора капитана."},
-            {"load","Работа при плотном календаре. Для распределения минут."},
-            {"G_load","Устойчивость при частых стартах. Для ротации вратарей."},
             {"G_PK","Перестроения и контроль отскоков. При частых удалениях."},
             {"G_solo","Индивидуальные дуэли. Для выходов один на один и серий буллитов."}
         };
@@ -138,10 +130,32 @@ namespace HockeyOffice
         internal static string Leaders(CardInfo c,bool goalie)
         {
             if(c.Observed?.Contains("устарело")==true)return "Оценка устарела";
-            var scores=Skills31.Roles.Where(r=>r.Goalie==goalie).Select(r=>new{Role=r,B=Visible31.RoleBand(c,r)})
-                .Where(x=>x.B!=null && x.B[1]-x.B[0]<=700).OrderByDescending(x=>(x.B[0]+50)/100).Take(2)
+            var scores=Skills31.Roles.Where(r=>r.Goalie==goalie && (c.Position344==null || r.Applies344(c.Position344))).Select(r=>new{Role=r,B=Visible31.RoleBand(c,r)})
+                .Where(x=>x.B!=null && x.B[1]-x.B[0]<=700).OrderByDescending(x=>x.B[0]).Take(2)
                 .Select(x=>Title(x.Role)+" "+Visible31.Display(x.B));
             return string.Join("   /   ",scores.DefaultIfEmpty("Нужны наблюдения"));
+        }
+        internal static string BestTactic344(CardInfo card)
+        {
+            if(card.Focus==null || card.Position344==null)return null;
+            var defs=Skills31.For(card.Position344=="Вратарь");
+            var marks=new byte[defs.Length];
+            foreach(var d in defs)
+                if(!card.Skills.TryGetValue(d.Key,out var text) || !byte.TryParse(text,out marks[d.Index]))
+                    return null;
+            return Tactic42.Leading344(card.Position344,marks).Title;
+        }
+        // A visible lead requires separated intervals. Tied or unknown ranges
+        // never break a tie in favour of the player's true value.
+        internal static string Differences344(Skill31[] defs,CardInfo a,CardInfo b)
+        {
+            var rows=defs.Select(d=>new {d.Name, Delta=Advantage(Band(a.Skills[d.Key]),Band(b.Skills[d.Key]))}).ToArray();
+            var leads=rows.Where(x=>x.Delta!=0).GroupBy(x=>x.Delta>0)
+                .OrderByDescending(g=>g.Key).Select(g=>g.OrderByDescending(x=>Math.Abs(x.Delta)).First())
+                .Select(x=>(x.Delta>0?"А":"Б")+"   "+x.Name+" +"+Math.Abs(x.Delta));
+            if(rows.Any(x=>x.Delta!=0))return "Наибольший перевес    "+string.Join("     /     ",leads);
+            return defs.All(d=>int.TryParse(a.Skills[d.Key],out _) && a.Skills[d.Key]==b.Skills[d.Key]) ?
+                "Все текущие оценки совпадают" : "По видимым оценкам явного перевеса нет";
         }
         internal static string Edge(CardInfo c,bool goalie,bool high,IEnumerable<Skill31> subset=null,int take=3)
         {
@@ -159,7 +173,7 @@ namespace HockeyOffice
             var defs=Skills31.For(r.Goalie);
             var factors=r.FactorsV2.Select(pair=>defs[pair.Key]).ToArray();
             return Uses[r.Key]+"\r\nВзвешенная оценка по границам видимых навыков.\r\n"+
-                string.Join(", ",r.FactorsV2.Select((x,i)=>(i>0 && i%4==0?"\r\n":"")+defs[x.Key].Name+" "+x.Value+"%"))+
+                string.Join(", ",r.FactorsV2.Select((x,i)=>(i>0 && i%4==0?"\r\n":"")+defs[x.Key].Name+" "+r.Percent344(x.Value)))+
                 "\r\nСильнее всего  ·  "+Edge(c,r.Goalie,true,factors,2)+
                 "\r\nСлабее всего  ·  "+Edge(c,r.Goalie,false,factors,2);
         }

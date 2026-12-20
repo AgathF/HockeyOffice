@@ -14,7 +14,7 @@ namespace HockeyOffice
         private const int MatchesTag = 0x31344D48; // HM41
         // New marker prevents old readers silently discarding historical results.
         private const int CompactTag = 0x32344D48; // HM42
-        private const int ProfileTag = 0x34344D48; // HM44 rejects lossy reads by 0.41.4
+        private const int ProfileTag = 0x35344D48; // HM45, profile schema 3 only
         private const int RollingTag = 0x33344D48; // HM43
         private const string ResultsName = "results.bin";
         private const int SheetTag = 0x31345348;   // HS41
@@ -396,74 +396,30 @@ namespace HockeyOffice
             }
         }
 
-        private static void CheckLegacy31(Career c)
-        {
-            if(c.ProfileSchema31!=0 || System.Linq.Enumerable.Any(c.Everyone31(),p=>p.Profile31!=null))
-                throw new InvalidDataException("Профиль не соответствует версии старого слота.");
-        }
-
-        private static void BeforeMigration84(Career c, Stream file)
-        {
-            if(c.Format84==Career.CurrentFormat84) return;
-            if(c.Format84<0 || c.Format84>Career.CurrentFormat84)
-                throw new InvalidDataException("Сохранение создано другой версией HockeyOffice.");
-            var disk=file as FileStream;
-            if(disk!=null)
-            {
-                // Keep the original bytes before touching profiles, rosters or the registry.
-                string backup=disk.Name+".pre-g85-"+Career.CurrentFormat84+".bak";
-                if(File.Exists(backup))
-                {
-                    if(File.GetLastWriteTimeUtc(backup)==File.GetLastWriteTimeUtc(disk.Name) &&
-                       new FileInfo(backup).Length==disk.Length && SameSlot84(disk.Name,backup)) return;
-                    backup+="."+Guid.NewGuid().ToString("N");
-                }
-                File.Copy(disk.Name,backup,false);
-            }
-        }
-
-        static bool SameSlot84(string a,string b)
-        {
-            using(var h=System.Security.Cryptography.SHA256.Create())
-            using(var left=File.OpenRead(a))
-            using(var right=File.OpenRead(b))
-                return System.Linq.Enumerable.SequenceEqual(h.ComputeHash(left),h.ComputeHash(right));
-        }
+        // A 24-byte vector may be an old goalie. Reject the old world before
+        // any migration, backup or roster repair. RC6 has its own decoder and directory.
+        private static InvalidDataException WrongWorld344() => new InvalidDataException(
+            "Нужна карьера RC7 с PlayerSkills v6. Копию прежней партии откройте через Start-RC6.cmd или Start-RC6-Coop.cmd.");
 
         private static Career Read41(Stream file)
         {
-            if (!Packed(file))
-            {
-                using (var xml = Reader(file))
-                {
-                    var legacy=(Career)new XmlSerializer(typeof(Career)).Deserialize(xml);
-                    CheckLegacy31(legacy);
-                    BeforeMigration84(legacy,file);
-                    return legacy;
-                }
-            }
+            if (!Packed(file)) throw WrongWorld344();
             using (var zip = new ZipArchive(file, ZipArchiveMode.Read, true))
             {
                 Career c;
                 using (var data = Part(zip, GameName).Open())
                 using (var xml = Reader(data)) c = (Career)Codec.Main.Deserialize(xml);
-                BeforeMigration84(c,file);
+                if(c.Format84!=Career.CurrentFormat84 || c.ProfileSchema31!=3 ||
+                    c.SkillsVersion341!=OpeningSkills341.Schema || c.SkillsHash341!=OpeningSkills341.Digest)
+                    throw WrongWorld344();
                 var matches = Part(zip, MatchesName);
                 int marker;
                 using (var data = matches.Open())
                 using (var input = new BinaryReader(data))
                 {
                     marker = input.ReadInt32();
-                    if (marker != MatchesTag && marker != CompactTag && marker != RollingTag && marker != ProfileTag)
-                        throw new InvalidDataException("Версия контейнера сохранения не поддерживается. Откройте его в исходной сборке.");
-                    if (marker == ProfileTag)
-                    {
-                        c.MigrateProfiles342();
-                        c.ValidateProfiles31();
-                    }
-                    else CheckLegacy31(c);
-                    if (marker == MatchesTag && zip.GetEntry(ResultsName) != null)
-                        throw new InvalidDataException(Broken);
+                    if (marker != ProfileTag) throw WrongWorld344();
+                    c.ValidateProfiles31();
                     int count = input.ReadInt32();
                     long left = matches.Length - 8;
                     if (count < 0 || count > left / 5) throw new InvalidDataException(Broken);
@@ -478,8 +434,7 @@ namespace HockeyOffice
                     }
                     if (left != 0 || data.ReadByte() != -1) throw new InvalidDataException(Broken);
                 }
-                if (marker == CompactTag || (marker == RollingTag || marker == ProfileTag)) ReadResults(c, zip, marker);
-                else ReadIndexG1(c, zip);
+                ReadResults(c, zip, marker);
                 return c;
             }
         }

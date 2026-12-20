@@ -188,13 +188,13 @@ namespace HockeyOffice
                 string id=v.Sport.Forwards.First();
                 var player=s.Model.FindPro(id);
                 Check(player.Detailed341 && Sport(local.FindPro(id))==Sport(player),"host player");
-                var request=Order.Make(v,"focus",id).With(2);
-                var solo=Decision231.Local(local,Order.Local(local,"focus",id).With(2));
+                var request=Order.Make(v,"focus",id).Focus344("passing");
+                var solo=Decision231.Local(local,Order.Local(local,"focus",id).Focus344("passing"));
                 var result=s.Handle(host,DeskCommands231.Request(request)).Result;
                 Check(solo.Ok && result.Ok && player.Profile31.Focus==local.FindPro(id).Profile31.Focus &&
                     solo.Text==result.Text && s.Handle(host,DeskCommands231.Request(request)).Result.Repeat,"shared decision");
                 var foreign=CoopChecks.See(s,guest);
-                CoopChecks.Send(s,guest,Order.Make(foreign,"focus",id).With(1),false);
+                CoopChecks.Send(s,guest,Order.Make(foreign,"focus",id).Focus344("reception"),false);
                 var reply=s.Handle(guest,new Query{Kind="card",Target=id});
                 string json=Wire.Json().Serialize(reply);
                 Check(reply.Card!=null && reply.Card.Notes231.Body==null &&

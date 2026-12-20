@@ -12,8 +12,8 @@ namespace HockeyOffice
         {
             if(p.Id==Skills31.Hold || p.Profile31!=null) return;
             bool goalie=p.Position=="Вратарь", defender=p.Position=="Защитник";
-            var v=new PlayerProfileV1 { Schema=2, Day=day, Kind=goalie?"G":"S",
-                Model="generated-2", Source="simulation", Confidence="low", Map="??????",
+            var v=new PlayerProfileV1 { Schema=3, Day=day, Kind=goalie?"G":"S",
+                Model="generated-3", Source="simulation", Confidence="low", Map="??????",
                 Focus=Skills31.Main(goalie,p.TrainingFocus), Original=new byte[6] };
             double Draw() => 10*(rng.NextDouble()+rng.NextDouble()-1);
             double move=Draw(), hands=Draw(), power=Draw(), read=Draw(), shot=Draw(),
@@ -43,7 +43,6 @@ namespace HockeyOffice
                     case "creativity": return .6*hands+.6*attack;
                     case "off_puck": return .6*read+.6*attack;
                     case "teamwork": case "g_pass_read": return .75*read+.3*patience;
-                    case "leadership": return patience+.5*motor;
                     case "concentration": case "g_concentration": return .6*patience+.5*read;
                     case "composure": case "g_composure": return patience+.2*hands;
                     case "discipline": return patience-.4*power;
@@ -63,13 +62,35 @@ namespace HockeyOffice
                     default: throw new ArgumentOutOfRangeException(nameof(key),key);
                 }
             }
-            v.Points=v.Keys.Select(d=>(byte)Skills341.Round(centre+Style(d.Key))).ToArray();
+            // Preserve each simulated RC6 draw and original integer mark. Only
+            // the stored vector changes. No additional noise or factual evidence.
+            int Old(string key) => Skills341.Round(centre+Style(key));
+            int Blend(string a,string b,int denominator) =>
+                ((denominator-1)*Old(a)+Old(b)+denominator/2)/denominator;
+            int Mark(string key)
+            {
+                switch(key)
+                {
+                    case "agility": return Blend(key,"coordination",defender?5:4);
+                    case "reception": return Blend(key,"coordination",defender?9:6);
+                    case "concentration": return Blend(key,"composure",4);
+                    case "g_concentration": return Blend(key,"g_composure",4);
+                    case "g_hands": return Blend("g_glove","g_blocker",2);
+                    default: return Old(key);
+                }
+            }
+            v.Recovery344=Old(goalie?"g_recovery":"recovery");
+            v.RecoveryGrade344="E";
+            v.Points=v.Keys.Select(d=>(byte)Mark(d.Key)).ToArray();
             v.PriorMask=(1L<<v.Keys.Length)-1;
             p.Profile31=v;
             Skills341.Refresh(p);
             for(int i=0;i<6;i++) v.Original[i]=(byte)p.Attributes[i];
             p.StartingMarketRating=p.Overall;
-            p.PeakAge=(goalie?28:defender?26:25)+rng.Next(-2,3);
+            // Preserve the opening simulation (including its age draw) and RNG
+            // position. Subsequent intake uses the position curve without jitter.
+            int oldPeak=(goalie?28:defender?26:25)+rng.Next(-2,3);
+            p.PeakAge=day==0 ? oldPeak : goalie?27:defender?26:25;
         }
     }
 

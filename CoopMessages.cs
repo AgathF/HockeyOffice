@@ -12,8 +12,12 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 6, Fields = 15, Visibility = 10;
+        // RC7. A focus order names its schema and skill. The 24/17 skill keys
+        // and observation rules also change what a client can render.
+        internal const int Protocol = 7, Fields = 16, Visibility = 11;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
+        internal static bool Compatible344(LeagueView view) =>
+            view!=null && view.Schema==Fields && view.Policy==Visibility && view.Skills344==OpeningSkills341.Schema;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
         {
@@ -41,6 +45,15 @@ namespace HockeyOffice
         public string Arg, Ref23;
         public string[] Take, Give;
         public bool Confirm;
+        // Arg and Ref23 are both covered by the existing receipt digest.
+        // A missing key must not silently cancel the current training focus.
+        internal const string CoachFocus344 = "@coach";
+        internal Order Focus344(string key)
+        {
+            Ref23=OpeningSkills341.Schema;
+            Arg=key??CoachFocus344;
+            return this;
+        }
         // Keep receipt digest v1 across wire protocol upgrades for migrated rooms.
         // Hash a fixed tuple. Framework reflection may return JSON members in a different order after GC.
         internal string Digest()
@@ -96,7 +109,7 @@ namespace HockeyOffice
     {
         public int Schema, Policy, Day, Year, Capacity;
         public long Version;
-        public string Room;
+        public string Room, Skills344;
         public SeatInfo[] Seats;
         public PlayerRow[] Players;
         public GameRow[] Games;
@@ -197,11 +210,11 @@ namespace HockeyOffice
         }
         internal static LeagueView Public(Career c)
         {
-            return new LeagueView { Schema=Wire.Fields, Policy=Wire.Visibility, Day=c.Day,
+            return new LeagueView { Schema=Wire.Fields, Policy=Wire.Visibility, Skills344=c.SkillsVersion341, Day=c.Day,
                 Year=c.SeasonYear, Capacity=c.Room.Capacity, Version=c.Room.Version, Room=c.Room.Id,
                 Seats=Seats(c.Room),
                 Players=c.PublicPool24().Select(p => new PlayerRow {
-                    Id=p.Id, Name=p.Name, Team=p.Team, Rights24=c.Rights73(p), LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
+                    Id=p.Id, Name=p.Name, Team=p.Team, Rights24=c.Rights73(p), LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1, Position=p.Position, Age=p.DisplayAge344(c.Date), Jersey=p.Jersey,
                     Listed=c.Advertised87(p), ForSale87=c.Ad87(p)?.Sale==true,
                     Wage=Nhl82.Is(p.Team) || c.Farm.Contains(p) || p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage,
                     // Ratings depend on the viewer. Populate only inside AsManager.
@@ -285,17 +298,14 @@ namespace HockeyOffice
             CardInfo result=null;
             c.AsManager(m.Club,()=>{
                 result=PlayerCard231(c,p);
-                if(!string.IsNullOrEmpty(p.NhlId82))result.Notes231.Sources=null;
+                // Keep the host's data provenance out of every wire card.
+                result.Notes231.Sources=null;
                 if(p.Team!=m.Club)
                 {
-                    result.Notes231.Sources=null;
                     result.Options36=Plans36(c,p);
                 }
                 if(Nhl82.Is(p.Team) || p.Team<0 && c.NhlMarket82(p))
                 {
-                    // Provenance is a research field. Never copy it from the
-                    // host adapter into a profile or the comparison feed.
-                    result.Notes231.Sources=null;
                     result.Contract=NhlMoney82.Caption(p.Team,result.Contract);
                     result.Notes231.Financial=NhlMoney82.Caption(p.Team,result.Notes231.Financial);
                     result.Talk=NhlMoney82.Caption(p.Team,result.Talk);

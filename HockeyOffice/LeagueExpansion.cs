@@ -53,7 +53,6 @@ namespace HockeyOffice
 			player.Overall = num2;
 			player.Ceiling = Math.Min(99, num2 + random.Next(3, 9));
 			player.Wage = num;
-			player.Leadership = 50;
 			player.Discipline = 50;
 			player.Teamwork = 50;
 			player.FightTendency = 50;

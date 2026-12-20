@@ -17,7 +17,7 @@ namespace HockeyOffice
             if(!int.TryParse(pair[0],out low) || !int.TryParse(pair.Last(),out high)) return "Нет оценки";
             var curve=Development33.Curve(key);
             if(curve==Curve33.Trait) return visible;
-            double pivot=position=="Вратарь" ? 28 : position=="Защитник" ? 26 : 25;
+            double pivot=Player.ReferencePeak344(position);
             double center=(low+high)*.5, best=center;
             double level=overall;
             for (int i=1;i<=(peak ? 10 : 2);i++)
@@ -86,7 +86,9 @@ namespace HockeyOffice
             intensity.SelectedIndex=p.Intensity418+1;
             var card=cards[id];
             double usage=Outlook33.Opportunity(p);
-            history.Text=career.Notes33(p)+"\r\nПрогноз по возрасту и текущей практике. Диапазон показывает возможный сценарий при наличии запаса роста.";
+            history.Text=career.DevelopmentText(p)+"\r\n"+career.Notes33(p)+
+                "\r\nДиапазоны рассчитаны по возрасту и игровой практике. Рост возможен при наличии запаса. "+
+                "Пик в таблице показывает лучший уровень навыка в этом сценарии.";
             projection.BeginUpdate();
             try
             {
@@ -94,7 +96,7 @@ namespace HockeyOffice
                 foreach(var d in defs)
                 {
                     string value=card.Skills[d.Key];
-                    Func<bool,string> band=peak=>Outlook33.Band(value,d.Key,p.Position,p.AgeIn(career.SeasonYear),p.Overall,usage,peak);
+                    Func<bool,string> band=peak=>Outlook33.Band(value,d.Key,p.Position,p.DisplayAge344(career.Date),p.Overall,usage,peak);
                     projection.Items.Add(new ListViewItem(new[]{d.Name,value,band(false),band(true)})
                         {BackColor=d.Index%2==0?ClubUi.Paper:Color.White});
                 }

@@ -240,7 +240,7 @@ namespace HockeyOffice
                 Response r=await Task.Run(()=>call(q));
                 if(IsDisposed || Disposing)return;
                 if(r==null || r.Protocol!=Wire.Protocol || r.Result==null)throw new InvalidOperationException("Неверная версия ответа.");
-                if(r.View!=null && (r.View.League.Schema!=Wire.Fields || r.View.League.Policy!=Wire.Visibility))
+                if(r.View!=null && !Wire.Compatible344(r.View.League))
                     throw new InvalidOperationException("Разные версии представления клуба.");
                 if(r.Lobby!=null)throw new InvalidOperationException("Участник не зарегистрирован.");
                 bool recovered=offline;

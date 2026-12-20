@@ -72,8 +72,8 @@ namespace HockeyOffice
                 {
                     string value;
                     s.Observed.TryGetValue(d.Key,out value);
-                    pts[d.Index]=(byte)Math.Round(Mid(value,s.Overall));
-                    if(d.Key==(goalie?"g_concentration":"composure")) stable=Measurements.Bound((pts[d.Index]-55)/40.0,0,1);
+                    pts[d.Index]=(byte)Skills341.Round(Mid(value,s.Overall));
+                    if(d.Key==(goalie?"g_concentration":"concentration")) stable=Measurements.Bound((pts[d.Index]-55)/40.0,0,1);
                 }
                 role=Skills31.Roles[k].Score(pts)/100.0;
                 if(observer>=0)

@@ -72,23 +72,21 @@ namespace HockeyOffice
             switch (key)
             {
                 case "acceleration": case "agility": case "endurance": case "recovery":
-                case "g_lateral": case "g_reaction": case "g_flexibility":
+                case "g_lateral": case "g_reaction":
                 case "g_recovery": case "g_endurance": return Curve33.Burst;
                 case "strength": case "balance": case "puck_battle": case "net_front":
                 case "shot_block": case "g_balance": return Curve33.Power;
-                case "speed": case "skating": case "coordination": case "dexterity":
-                case "g_glove": case "g_blocker": case "g_pads": return Curve33.Motor;
+                case "speed": case "g_hands": case "g_pads": return Curve33.Motor;
                 case "dribbling": case "reception": case "long_shot": case "finishing":
-                case "shootout": case "stick_check": case "g_stick": case "g_five_hole":
+                case "shootout": case "stick_check": case "g_stick":
                 case "g_rebound_control": case "g_puck_freeze": case "g_post":
                 case "g_breakaway": case "g_shootout": return Curve33.Craft;
                 case "passing": case "faceoff": case "hockey_sense": case "positioning":
-                case "off_puck": case "creativity": case "anticipation": case "g_angle":
+                case "off_puck": case "creativity":
                 case "g_behind_net": case "g_shot_read": case "g_pass_read":
                 case "g_positioning": return Curve33.Reading;
-                case "teamwork": case "concentration": case "leadership":
-                case "decisiveness": case "composure": case "discipline":
-                case "g_concentration": case "g_composure": case "g_communication": return Curve33.Mind;
+                case "teamwork": case "concentration": case "discipline":
+                case "g_concentration": return Curve33.Mind;
                 case "aggression": case "natural_fitness": return Curve33.Trait;
                 default: throw new ArgumentOutOfRangeException(nameof(key), key);
             }
@@ -248,7 +246,7 @@ namespace HockeyOffice
             if (p.ReturnDay > day || played) load = 0;
             if (p.RehabDays > 0) load = Math.Min(1,load);
             bool goalie = p.Position=="Вратарь";
-            double recovery = p.Profile31 == null ? p.NaturalFitness : p.Profile31.Mark(goalie ? "g_recovery" : "recovery");
+            double recovery = p.Profile31?.Recovery344 ?? p.NaturalFitness;
             double factor = Clamp(1 + .004*(recovery-72) + .002*(p.Profile31==null ? p.NaturalFitness-72 : p.Profile31.Mark(goalie ? "g_endurance" : "endurance")-72)
                 + .025*medicine + .032*recoveryRoom - .016*Math.Max(0,p.AgeIn(year)-30) - .023*p.RecoveryLoss
                 - .015*Math.Min(10,Math.Abs(p.ClockGap)) - .02*Math.Max(0,log.Acute-2), .58, 1.22);
