@@ -1,0 +1,126 @@
+﻿task;league;pos;metric;mask;train;val;test;eligible;fields
+A;KHL;D;blocks;base;91;31;25;1;games minutes
+A;KHL;D;blocks;first1;91;31;25;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;blocks;first5;91;31;25;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;blocks;rich;91;31;25;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;blocks;skew;91;31;25;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;pass;base;83;27;25;1;games minutes
+A;KHL;D;pass;first1;83;27;25;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;pass;first5;83;27;25;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;pass;rich;83;27;25;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;pass;skew;83;27;25;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;speed;base;84;26;24;1;games minutes
+A;KHL;D;speed;first1;84;26;24;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;speed;first5;84;26;24;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;speed;rich;84;26;24;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;D;speed;skew;84;26;24;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;blocks;base;146;48;53;1;games minutes
+A;KHL;F;blocks;first1;146;48;53;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;blocks;first5;146;48;53;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;blocks;rich;146;48;53;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;blocks;skew;146;48;53;1;draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;draw;base;59;18;15;1;games minutes
+A;KHL;F;draw;first1;59;18;15;1;blocks60 games goals60 minutes shifts60 shots60
+A;KHL;F;draw;first5;59;18;15;1;blocks60 games goals60 minutes shifts60 shots60
+A;KHL;F;draw;rich;59;18;15;1;blocks60 games goals60 minutes shifts60 shots60
+A;KHL;F;draw;skew;59;18;15;1;blocks60 games goals60 minutes shifts60 shots60
+A;KHL;F;pass;base;122;40;42;1;games minutes
+A;KHL;F;pass;first1;122;40;42;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;pass;first5;122;40;42;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;pass;rich;122;40;42;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;pass;skew;122;40;42;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;speed;base;137;43;50;1;games minutes
+A;KHL;F;speed;first1;137;43;50;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;speed;first5;137;43;50;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;speed;rich;137;43;50;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;KHL;F;speed;skew;137;43;50;1;blocks60 draws60 games goals60 minutes shifts60 shots60
+A;NHL;D;blocks;base;136;40;55;1;games minutes
+A;NHL;D;blocks;first1;136;40;55;1;games goals60 minutes shifts60 shots60
+A;NHL;D;blocks;first5;136;40;55;1;games goals60 minutes shifts60 shots60
+A;NHL;D;blocks;rich;136;40;55;1;games goals60 minutes shifts60 shots60
+A;NHL;D;blocks;skew;136;40;55;1;games goals60 minutes shifts60 shots60
+A;NHL;D;peak;base;120;38;52;1;games minutes
+A;NHL;D;peak;first1;120;38;52;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;D;peak;first5;120;38;52;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;D;peak;rich;120;38;52;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;D;peak;skew;120;38;52;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;blocks;base;263;85;83;1;games minutes
+A;NHL;F;blocks;first1;263;85;83;1;games goals60 minutes shifts60 shots60
+A;NHL;F;blocks;first5;263;85;83;1;games goals60 minutes shifts60 shots60
+A;NHL;F;blocks;rich;263;85;83;1;games goals60 minutes shifts60 shots60
+A;NHL;F;blocks;skew;263;85;83;1;games goals60 minutes shifts60 shots60
+A;NHL;F;draw;base;101;43;25;1;games minutes
+A;NHL;F;draw;first1;101;43;25;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;draw;first5;101;43;25;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;draw;rich;101;43;25;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;draw;skew;101;43;25;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;peak;base;242;81;71;1;games minutes
+A;NHL;F;peak;first1;242;81;71;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;peak;first5;242;81;71;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;peak;rich;242;81;71;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;F;peak;skew;242;81;71;1;blocks60 games goals60 minutes shifts60 shots60
+A;NHL;G;freeze;base;45;10;12;1;games shots_per_game
+A;NHL;G;freeze;first5;45;10;12;1;games home_share inner mean_angle_deg mean_distance_m shots_per_game tips wrist_snap
+A;NHL;G;freeze;rich;45;10;12;1;games home_share inner mean_angle_deg mean_distance_m shots_per_game tips wrist_snap
+A;NHL;G;repeat;base;45;10;12;1;games shots_per_game
+A;NHL;G;repeat;first5;45;10;12;1;games home_share inner mean_angle_deg mean_distance_m shots_per_game tips wrist_snap
+A;NHL;G;repeat;rich;45;10;12;1;games home_share inner mean_angle_deg mean_distance_m shots_per_game tips wrist_snap
+A;VHL;D;blocks;base;135;39;43;1;games minutes
+A;VHL;D;blocks;first1;135;39;43;1;draws60 games goals60 minutes shots60
+A;VHL;D;blocks;first5;135;39;43;1;draws60 games goals60 minutes shots60
+A;VHL;D;blocks;rich;135;39;43;1;draws60 games goals60 minutes shots60
+A;VHL;D;blocks;skew;135;39;43;1;draws60 games goals60 minutes shots60
+A;VHL;F;blocks;base;213;72;70;1;games minutes
+A;VHL;F;blocks;first1;213;72;70;1;draws60 games goals60 minutes shots60
+A;VHL;F;blocks;first5;213;72;70;1;draws60 games goals60 minutes shots60
+A;VHL;F;blocks;rich;213;72;70;1;draws60 games goals60 minutes shots60
+A;VHL;F;blocks;skew;213;72;70;1;draws60 games goals60 minutes shots60
+A;VHL;F;draw;base;76;31;24;1;games minutes
+A;VHL;F;draw;first1;76;31;24;1;blocks60 games goals60 minutes shifts60 shots60
+A;VHL;F;draw;first5;76;31;24;1;blocks60 games goals60 minutes shots60
+A;VHL;F;draw;rich;76;31;24;1;blocks60 games goals60 minutes shots60
+A;VHL;F;draw;skew;76;31;24;1;blocks60 games goals60 minutes shots60
+B;KHL;D;blocks;base;66;83;130;1;games minutes past_n past_rate
+B;KHL;D;blocks;rich;66;83;130;1;draws60 games minutes past_n past_rate
+B;KHL;D;pass;base;61;76;112;1;games minutes past_n past_rate
+B;KHL;D;pass;rich;61;76;112;1;blocks60 draws60 games minutes past_n past_rate
+B;KHL;D;speed;base;102;27;111;1;games minutes past_n past_rate
+B;KHL;D;speed;first5;102;27;111;1;away games median minutes past_n past_rate shifts
+B;KHL;D;speed;rich;102;27;111;1;away games median minutes past_n past_rate shifts
+B;KHL;F;blocks;base;126;136;218;1;games minutes past_n past_rate
+B;KHL;F;blocks;rich;126;136;218;1;draws60 games minutes past_n past_rate
+B;KHL;F;draw;base;46;45;75;1;games minutes past_n past_rate
+B;KHL;F;draw;rich;46;45;75;1;blocks60 games minutes past_n past_rate
+B;KHL;F;pass;base;106;105;165;1;games minutes past_n past_rate
+B;KHL;F;pass;rich;106;105;165;1;blocks60 draws60 games minutes past_n past_rate
+B;KHL;F;speed;base;177;41;188;1;games minutes past_n past_rate
+B;KHL;F;speed;first5;177;41;188;1;away games median minutes past_n past_rate shifts
+B;KHL;F;speed;rich;177;41;188;1;away games median minutes past_n past_rate shifts
+B;NHL;D;blocks;base;172;190;200;1;games minutes past_n past_rate
+B;NHL;D;blocks;rich;172;190;200;1;draws60 games goals60 minutes past_n past_rate shots60
+B;NHL;D;peak;base;154;170;178;1;games minutes past_n past_rate
+B;NHL;D;peak;rich;154;170;178;1;blocks60 draws60 games goals60 minutes past_n past_rate shots60
+B;NHL;F;blocks;base;321;335;362;1;games minutes past_n past_rate
+B;NHL;F;blocks;rich;321;335;362;1;draws60 games goals60 minutes past_n past_rate shots60
+B;NHL;F;draw;base;152;157;147;1;games minutes past_n past_rate
+B;NHL;F;draw;rich;152;157;147;1;blocks60 games goals60 minutes past_n past_rate shots60
+B;NHL;F;peak;base;300;317;332;1;games minutes past_n past_rate
+B;NHL;F;peak;rich;300;317;332;1;blocks60 draws60 games goals60 minutes past_n past_rate shots60
+B;NHL;G;freeze;base;52;8;62;1;games past_n past_rate shots_per_game
+B;NHL;G;freeze;first5;52;8;62;1;games home_share inner mean_angle_deg mean_distance_m past_n past_rate shots_per_game tips wrist_snap
+B;NHL;G;freeze;rich;52;8;62;1;games home_share inner mean_angle_deg mean_distance_m past_n past_rate shots_per_game tips wrist_snap
+B;NHL;G;repeat;base;52;8;62;1;games past_n past_rate shots_per_game
+B;NHL;G;repeat;first5;52;8;62;1;games home_share inner mean_angle_deg mean_distance_m past_n past_rate shots_per_game tips wrist_snap
+B;NHL;G;repeat;rich;52;8;62;1;games home_share inner mean_angle_deg mean_distance_m past_n past_rate shots_per_game tips wrist_snap
+B;VHL;D;blocks;base;79;15;149;1;games minutes past_n past_rate
+B;VHL;D;blocks;rich;79;15;149;1;draws60 games minutes past_n past_rate
+B;VHL;F;blocks;base;107;35;234;1;games minutes past_n past_rate
+B;VHL;F;blocks;rich;107;35;234;1;draws60 games minutes past_n past_rate
+B;VHL;F;draw;base;39;60;81;1;games minutes past_n past_rate
+B;VHL;F;draw;rich;39;60;81;1;games minutes past_n past_rate
+B_half;NHL;D;blocks;base;150;33;195;1;games minutes past_n past_rate
+B_half;NHL;D;blocks;rich;150;33;195;1;games goals60 minutes past_n past_rate shifts60 shots60
+B_half;NHL;F;blocks;base;269;63;358;1;games minutes past_n past_rate
+B_half;NHL;F;blocks;rich;269;63;358;1;games goals60 minutes past_n past_rate shifts60 shots60
+B_half;NHL;F;draw;base;101;26;142;1;games minutes opposition past_n past_rate
+B_half;NHL;F;draw;rich;101;26;142;1;blocks60 games goals60 minutes opposition past_n past_rate shifts60 shots60

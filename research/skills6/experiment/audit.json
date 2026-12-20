@@ -1,0 +1,59 @@
+{
+  "before": "831558dbaf23f4700da4329c5caf06a882f6e87196130ff2bc0cf86ef8158fe0",
+  "after": "831558dbaf23f4700da4329c5caf06a882f6e87196130ff2bc0cf86ef8158fe0",
+  "test_rows": 10782,
+  "comparisons": 125,
+  "trials": 495,
+  "catboost": false,
+  "locked": "7a0067a52f18cc68e112bc03fb7884ab79a8eeb9c0512deda2a4885a7b0154d7",
+  "parent": "08443ab389b0d097742ffa2543800e54598c2fbf",
+  "players": [
+    {
+      "task": "A",
+      "players": 342,
+      "specialists": 145,
+      "lower": 111,
+      "leaders": 19
+    },
+    {
+      "task": "B",
+      "players": 1352,
+      "specialists": 519,
+      "lower": 326,
+      "leaders": 98
+    },
+    {
+      "task": "B_half",
+      "players": 555,
+      "specialists": 243,
+      "lower": 123,
+      "leaders": 44
+    },
+    {
+      "task": "union",
+      "players": 1469,
+      "specialists": 556,
+      "lower": 379,
+      "leaders": 101
+    }
+  ],
+  "runs": 500,
+  "shortlist": 13,
+  "files": {
+    "Calibration.jsonl": "9d6002b8c6ea2f64c9320002a1692a516c32a07077894f63daace1ae19bd5f1f",
+    "Comparison.jsonl": "ebd2dbf7b43f2d582380632221b94c41e2df29b6257d0c7787472bb94807e37e",
+    "Coverage.jsonl": "2b84ddd2613bc2da633f155f0385984f415089ff14fc9fd6e9f6041a93093047",
+    "Design.jsonl": "6fcc7e961f6a91c8eb627038ddc492f0c0da0c31d8529035555433000b34f617",
+    "Effects.jsonl": "9df2ffec8d1f710190245aabcbf8eb2f3c67e78174c399caaedb4412fcf86ce6",
+    "Examples.jsonl": "7233018748fc50959e3a38a7b33c8265f48c09ff67246701eb85e2673fe8df0f",
+    "Metrics.jsonl": "2baaf2625e1cc4bda989d2614e6a01a079152986ca98725de3de33b235880da9",
+    "PairGaps.jsonl": "f86eb075ce551116585bb716ca2da6771e3a0544f77681b3bab0c5bdf53d6ec7",
+    "Repeatability.jsonl": "297cf4ea3380c14dcff65364c700b3eb83bbb1519bdbaae19502bf4cecda2b9b",
+    "Selection.jsonl": "a8e96f3b6bd8217233765e08dc4c7b7f714d7a9d16a55766cab70f84c21db16c",
+    "ShootoutAudit.jsonl": "66c774fe7c9ec5e1343b9e4f40a3a770b2e2f4f300103b1530fa4c5d6001f4bd",
+    "Split.jsonl": "dc8474c7101fa4e92e8b917f0d8f0d9b594a7db3139cddb0b5bc32034327035f",
+    "Subgroups.jsonl": "c134cbd7a7ee7c976ed27186b7937e78ad4da4007cebe140e2eccce259a0a6cc",
+    "Targets.jsonl": "fb7683ffb10a96e8a0aaeec10cca5f714a2eceb39ab7db0d719ef8476daabd8d",
+    "Transfers.jsonl": "447389cfb323628f0ed137f556c4c2e72ae5ca605236c862fb2da31e09befe27"
+  }
+}

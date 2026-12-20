@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>HockeyOffice · Проверка моделей v6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c43;background:#f1f5f7;font:16px/1.49 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e46;color:white;border-bottom:5px solid #22b7aa}main,.shell{max-width:1180px;margin:auto;padding:28px 34px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:650;letter-spacing:1px;text-transform:uppercase}
+.top span{color:#9edfdc}.tag{color:#0a736e;font-size:13px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4.2vw,48px);line-height:1.1;max-width:900px;margin:32px 0 15px;letter-spacing:-.03em}
+header p{max-width:845px;font-size:18px;color:#dce9f0}nav{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px}
+a{color:inherit;text-underline-offset:4px}nav a{font-size:14px;color:#b9f4ed;font-weight:600}section{margin-bottom:26px;padding:26px 28px;background:white;border-radius:12px;border:1px solid #d5e0e6}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.02em;line-height:1.25;margin:6px 0 13px}h3{font-size:18px;margin:21px 0 8px}p+p{margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:16px}
+.note,small,footer{font-size:14px;color:#4f6473}.note{margin:11px 0}.plot{padding:18px 20px;background:#f4f8fa;border-radius:9px}.plot strong{font-size:16px}
+.track{display:grid;grid-template-columns:90px minmax(0,1fr) 46px;align-items:center;gap:9px;font-size:14px;margin-top:11px}
+.track b{display:block;background:#00867e;height:14px;border-radius:2px}.track b.control{background:#405f80}.track b.lin{background:#768dab}
+.flag{margin-top:18px;padding:13px 15px;background:#fff5e0;border-left:4px solid #c77b23;border-radius:3px;color:#674113;font-size:15px}
+.filter{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 16px}.filter label{flex:1 1 155px;min-width:0}label{color:#365369;font-weight:600;font-size:13px;display:block}
+select,input,button{background:white;border:1px solid #b2c4cd;color:#17364f;border-radius:6px;font:inherit;font-size:15px;padding:9px}
+input,select{width:100%;margin-top:5px}input{max-width:440px;display:block}button{cursor:pointer;padding:7px 15px}button:hover{background:#e2f5f3}button:disabled{opacity:.5;cursor:default}
+.wrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;font-size:14px;width:100%}td,th{padding:10px 12px;text-align:right;border-bottom:1px solid #dae5eb;white-space:nowrap}th{font-weight:600;background:#eff4f7;color:#3b536a}
+td:first-child,th:first-child{text-align:left}tr.chosen td{background:#e4f6f2;color:#035b56;font-weight:600}.scrolltext td:nth-child(2){white-space:normal;text-align:left;min-width:220px}
+summary{cursor:pointer;font-weight:650;color:#0c615e;padding:12px 0}details{border-top:1px solid #dbe5e9;margin-top:15px}
+.foot{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.foot span{margin-right:auto}.foot button{font-size:14px}
+#examples td:first-child{text-align:left}.big{font-size:27px;font-weight:700;color:#08726d}.muted{color:#587286;font-size:14px}
+#scope{border-left:3px solid #1da595;padding-left:14px}footer{overflow-wrap:anywhere;padding:0 6px 16px}a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #ce8537}
+@media(max-width:780px){main,.shell{padding:18px 14px}section{padding:19px 14px}.grid{grid-template-columns:1fr;gap:14px}.filter label{flex:1 1 45%}nav{gap:14px}td,th{padding:8px}.track{grid-template-columns:80px minmax(0,1fr) 43px}.plot{padding:15px}}
+@media print{body{background:white}header{color:#142c43;background:white}header p,.top span{color:inherit}nav,button, input{display:none}section{break-inside:avoid}*{print-color-adjust:exact}main,.shell{padding:10px}.wrap{overflow:visible}table{font-size:10px}td,th{padding:4px}}
+</style></head>
+<body><header><div class="shell"><div class="top">HockeyOffice &nbsp; / &nbsp; PlayerSkills v6 <span>G3.4.4 &nbsp; · &nbsp; 20 декабря 2026</span></div>
+<h1>Насколько точно модели восстанавливают статистику хоккеистов?</h1>
+<p>По блокам нападающих удалось снизить среднюю ошибку. При этом модели сгладили различия между игроками. Рекомендация — оставить рейтинги v6 без прогнозов.</p>
+<nav><a href="#decision">Выводы</a><a href="#lab">125 сценариев</a><a href="#profiles">Индивидуальность</a><a href="#limits">Границы проверки</a></nav></div></header>
+<main><section id="decision"><div class="tag">01 &nbsp; / &nbsp; Практический результат</div>
+<h2>Блоки нападающих КХЛ за 60 минут</h2>
+<p>У 53 форвардов скрыли число блоков и все его производные. По остальной статистике сезона сеть снизила ошибку на 20% относительно среднего по амплуа. Преимущество перед регрессией пока не подтверждено.</p>
+<div class="grid">
+<div class="plot"><strong>Средняя абсолютная ошибка</strong>
+<div class="track">Среднее<div><b class="control" style="width:94.015%"></b></div>0,940</div>
+<div class="track">Ridge<div><b class="lin" style="width:79.355%"></b></div>0,794</div>
+<div class="track">Сеть<div><b style="width:74.978%"></b></div>0,750</div>
+<p class="note">Выигрыш сети относительно Ridge составил 0,044 блока. Интервал от −0,001 до 0,086 включает ноль.</p></div>
+<div class="plot"><strong>Средняя разница в 394 парах</strong>
+<div class="track">Факт<div><b class="control" style="width:92.47%"></b></div>1,110</div>
+<div class="track">Сеть<div><b style="width:33.93%"></b></div>0,407</div>
+<p class="note">В парах с разницей общей силы до двух баллов сеть в 123 случаях поменяла игроков местами по числу блоков. Общие участники делают пары зависимыми.</p></div></div>
+<div class="grid"><div><div class="big">13 из 81</div><b>Восстановление пропусков</b><p class="note">Десять вариантов по блокам и три по передачам прошли дополнительный отбор. Это повторные проверки одних и тех же хоккеистов с разным объёмом сведений.</p></div>
+<div><div class="big">0 из 44</div><b>Прогноз следующего отрезка</b><p class="note">Ни один выбранный на валидации метод одновременно не прошёл заданный порог и не обошёл лучший простой способ на тесте.</p></div></div>
+<div class="flag">По скорости КХЛ надёжнее опираться на собственные прошлые замеры. По вратарям НХЛ в тест восстановления вошло только 12 человек. У резервистов без матчей проверить точность нельзя.</div>
+</section>
+<section id="lab"><div class="tag">02 &nbsp; / &nbsp; Контрольные примеры</div>
+<h2>Сравнение на одних и тех же игроках</h2>
+<p>Выберите задачу и набор доступных сведений. Все примеры ниже относятся к игрокам с известным фактом. Прогнозы не записаны в игровые профили.</p>
+<noscript>Для выбора сценариев откройте файл в браузере с JavaScript. Все исходные таблицы сравнения есть в архиве исследования.</noscript>
+<div class="filter" id="filters"></div><div id="scope" aria-live="polite"></div>
+<div class="wrap" id="errors"></div><div id="reading" class="note"></div>
+<details><summary>Дополнительная статистика и выбор алгоритма</summary><div id="extra"></div></details>
+<details><summary>Крайние значения, разброс и повторяемость</summary><div id="spread"></div></details>
+<details><summary>Калибровка вероятностей, группы и обучение</summary><div id="groups"></div></details>
+<h3>Примеры с известным результатом</h3>
+<label>Поиск в текущей выборке<input type="search" id="query" placeholder="Фамилия или имя"></label>
+<div class="wrap" id="examples"></div><div class="foot"><span class="note" id="range"></span><button id="prev">Назад</button><button id="next">Дальше</button></div>
+</section>
+<section id="profiles"><div class="tag">03 &nbsp; / &nbsp; Проверка карточек</div>
+<h2>Что изменило сходство игроков</h2>
+<p>В исходной базе близкими по порогу 2,5 были 123 пары из 115 945. После сокращения осталось 24 навыка у полевых и 17 у вратарей. Число близких пар выросло до 275 и сохранилось после статистических правок. Точных дублей нет.</p>
+<div class="wrap" id="pairs"></div><p class="note">Меньшая дистанция означает более похожие профили. В последнем столбце показана операция с наименьшим знаковым вкладом в изменение дистанции в пробной схеме. Для пары с ростом дистанции все вклады могут быть положительными. При итоговом пересчёте веса уточнялись. Вклад моделей во все четыре состояния равен нулю.</p>
+<h3>Пять контрольных игроков КХЛ</h3>
+<div id="persons" class="wrap"></div><p class="note">Три оценки общей силы приведены отдельно от проверки скорости. В последних столбцах показан P90 матчевых пиков в км/ч для прогноза на следующий сезон с расширенными входами. Прочерк означает отсутствие игрока в этой контрольной выборке.</p>
+</section>
+<section id="limits"><div class="tag">04 &nbsp; / &nbsp; Как читать результат</div><h2>Что удалось проверить</h2>
+<p>В проверке участвовали 1 469 разных хоккеистов. Их 10 782 строки повторяются при смене набора сведений и показателя. Из 41 навыка только для шести нашлись измеримые связанные действия. Перевод в игровые баллы 1–99 остаётся непроверенным.</p>
+<p>В расчёте участвовали 125 линейных и логистических моделей и 375 запусков нейросети. Типичная выбранная эпоха — десятая. CatBoost недоступен в среде расчёта. Результатов для него нет.</p>
+<p>До открытия теста заданы минимум 30 игроков, снижение ошибки от 2% для MAE или от 0,1% для Brier и положительная нижняя граница 95% интервала. Дополнительно проверено, выбрали ли метод на валидации и обошёл ли он сильнейший простой контроль на тесте. Отбор по многим сценариям требует подтверждения на новом периоде.</p>
+<details><summary>Охват по 41 навыку</summary><div id="skills" class="wrap"></div></details>
+<details><summary>Ограничения выборки и методы</summary>
+<p>В задаче А алиасы объединены, игроки разделены на обучение, валидацию и тест в пропорции 60/20/20. В задаче Б доступна прошлая история того же человека. Часть протоколов уже использовалась в v2.1. Независимой второй проверки нет.</p>
+<p>Интервалы рассчитаны парным бутстрэпом по игрокам с 2 000 повторов. Прогнозы фиксированы. Ошибки вероятностей взвешены по попыткам. Пары с одним и тем же игроком не независимы. В моделях нет имени, цены, рейтинга или потенциала. Лиги не объединялись.</p>
+<p>Малая выборка не позволяет оценить переходы между лигами. Ни один участник буллитов не выполнил 20 попыток в каждом из двух окон. Данные вратарей отражают также работу обороны. Улучшение прогноза остановки игры не доказывает умение фиксировать шайбу конкретной рукой.</p>
+</details></section>
+<footer>Проверка на данных до 1 августа 2026 года · База и эксперимент разделены<br>SHA-256 архива базы до и после опыта &nbsp; 831558dbaf23f4700da4329c5caf06a882f6e87196130ff2bc0cf86ef8158fe0</footer></main>
+<script type="application/json" id="source">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),raw=JSON.parse($('source').textContent),cells=raw.cells;
+const esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const num=(n,d=3)=>n==null?'—':Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tbl=(heads,rows,marked=-1)=>'<table><thead><tr>'+heads.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i===marked?'chosen':'')+'">'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const names={A:'А · Восстановление',B:'Б · Следующий период',B_half:'Б · Отрезок НХЛ',KHL:'КХЛ',VHL:'ВХЛ',NHL:'НХЛ',F:'Нападающие',D:'Защитники',G:'Вратари',
+blocks:'Блоки за 60 минут',draw:'Вбрасывания',pass:'Точные передачи',speed:'Скорость P90',peak:'Максимум EDGE',freeze:'Остановка после сейва',repeat:'Повторный бросок',
+base:'Минимум',rich:'Расширенные',first5:'Первые 5 игр',first1:'Первая игра',skew:'По нагрузке',mean:'Среднее',shrunk:'Сглаженное прошлое',past:'Прошлое',prior50:'Сглаживание к 50%',half:'Поровну с прошлым',near40:'40 соседей',matchup:'Сила соперников',mlp:'Нейросеть',
+games:'число игр',minutes:'минуты за игру',shots60:'броски/60',goals60:'голы/60',shifts60:'смены/60',blocks60:'блоки/60',draws60:'вбрасывания/60',past_rate:'прошлый показатель',past_n:'объём прошлой выборки',away:'доля выездных матчей',median:'медиана пиков',shifts:'смены за матч',opposition:'сила прежних соперников',shots_per_game:'броски в створ за матч',inner:'доля ближних бросков',mean_angle_deg:'средний угол',mean_distance_m:'средняя дистанция',tips:'доля подставлений и рикошетов',wrist_snap:'доля кистевых и быстрых бросков',home_share:'домашняя доля сейвов',specialist:'Специалисты',top5:'Верхние 5%',lower:'Малая нагрузка'};
+const hidden={blocks:'число и частота блоков',speed:'пики скорости и трекинг',peak:'сезонный максимум и трекинг',draw:'исходы и частота вбрасываний',pass:'завершённые передачи и попытки',freeze:'остановки, повторы и соседние события',repeat:'остановки, повторы и соседние события'};
+const keys=['task','league','pos','metric','mask'],titles=['Задача','Лига','Амплуа','Показатель','Доступные данные'];
+let current,page=0,prob,places,label;
+keys.forEach((k,i)=>{const l=document.createElement('label'),s=document.createElement('select');s.id=k;l.textContent=titles[i];s.onchange=refresh;l.append(s);$('filters').append(l)});
+function refresh(){
+ let a=cells;
+ keys.forEach((k,i)=>{
+  const s=$(k),old=s.value,items=[...new Set(a.map(x=>x.d[k]))],defaults=['A','KHL','F','blocks','rich'];
+  s.innerHTML=items.map(v=>'<option value="'+esc(v)+'">'+esc(names[v])+'</option>').join('');
+  s.value=items.includes(old)?old:items.includes(defaults[i])?defaults[i]:items[0];
+  a=a.filter(x=>x.d[k]===s.value)
+ });
+ current=a[0];page=0;$('query').value='';
+ const {d,c,m,e,cal,groups,runs,repeat}=current;
+ prob=m[0].brier!=null;places=prob?6:3;label=k=>k==='linear'?(prob?'Логистическая':'Ridge'):names[k]||k;
+ const fmt=n=>num(n,places), unit=prob?'п. п.':m[0].unit;
+ const window=d.task==='A'?'Сезон 2025/26':d.task==='B_half'||d.pos==='G'?'Октябрь–декабрь 2025 → январь–апрель 2026':'Сезон 2024/25 → сезон 2025/26';
+ const exposure=c.denominator==='seconds'?num(c.exposure/60,0)+' минут':num(c.exposure,0)+(c.denominator==='games'?' наблюдений по матчам':d.pos==='G'?' сейвов':' попыток');
+ const title=names[d.league]+' · '+names[d.pos]+' · '+names[d.metric];
+ let caution='';
+ if(d.metric==='draw'&&d.league==='NHL'&&d.task==='B') caution='Дополнительный фильтр исключил 26 из 173 форвардов. Этот сезонный результат относится к оставшимся 147.';
+ if(d.metric==='draw'&&d.league!=='NHL') caution='По агрегатам нельзя разделить две стороны одного вбрасывания.'+(d.task==='B'&&d.league==='VHL'?' Минимум и расширенный набор здесь совпадают.':'');
+ if(d.mask==='skew')caution+=' Объём видимой истории определяется по полной сезонной нагрузке. Это условная имитация пропусков.';
+ if(d.test<30)caution+=' В контрольной группе менее 30 игроков. Вывод предварительный.';
+ $('scope').innerHTML='<b>'+esc(title)+'</b><p class="note">'+window+' · Обучение '+d.train+' · Валидация '+d.val+' · Тест '+d.test+' · '+exposure+'</p><p><b>Скрыто</b> — '+(d.task==='A'?hidden[d.metric]:'весь будущий отрезок')+'.<br><b>Входы</b> — '+esc(d.fields.split(' ').map(f=>names[f]||f).join(', '))+'.</p>'+(caution?'<p class="note">'+esc(caution)+'</p>':'');
+ $('errors').innerHTML=tbl(['Метод',prob?'Brier':'MAE, '+unit,'Выигрыш','95% интервал','ρ Спирмена','RMSE, '+unit],m.map(x=>[label(x.method),fmt(x.loss),fmt(x.gain),fmt(x.lower95)+' … '+fmt(x.upper95),num(x.spearman),num(x.rmse)]),m.findIndex(x=>x.method===c.selected));
+ $('reading').textContent='Выбор по валидации выделен цветом — '+label(c.selected)+'. Выигрыш рассчитан относительно контроля «'+label(c.control)+'». Плюс означает снижение ошибки. Лучший простой способ по факту — «'+label(c.best_control_test)+'». '+(prob?'Brier учитывает каждую попытку. RMSE рассчитана по долям игроков в процентных пунктах.':'Чем меньше MAE, тем точнее прогноз.');
+ const interval=(z,k)=>fmt(z[k])+' ['+fmt(z[k+'_lo'])+' … '+fmt(z[k+'_hi'])+']';
+ $('extra').innerHTML='<p class="note">Снижение ошибки и парный 95% интервал. В первом сравнении меняется только набор входных сведений. В остальных сравниваются методы на одинаковых входах.</p><div class="wrap">'+tbl(['Метод','К минимуму данных','К регрессии','К лучшему простому'],e.map(z=>[label(z.method),interval(z,'vs_base'),interval(z,'vs_linear'),interval(z,'vs_best')]))+'</div>';
+ const vals=(z,pre)=>[1,50,90,99].map(q=>num(z[pre+'_p'+q],2)).join(' / ');
+ $('spread').innerHTML='<p class="note">Смещение равно прогнозу за вычетом факта. Единица — '+unit+'. Квантили P1 / P50 / P90 / P99'+(prob?' в процентах':'')+'.</p><div class="wrap">'+tbl(['Метод','Разброс σ','Нижние 10%','Верхние 10%','Квантили'],[['Факт',num(m[0].sd_truth),'—','—',vals(m[0],'actual')],...m.map(z=>[label(z.method),num(z.sd_prediction),num(z.low_bias),num(z.high_bias),vals(z,'estimate')])])+'</div>'+(repeat?'<p class="note">Корреляция рангов с прошлыми наблюдениями '+num(repeat.rank_repeat)+'.</p>':'');
+ $('groups').innerHTML='<div class="wrap">'+tbl(['Группа','Метод','Игроков','σ факта','σ прогноза','MAE, '+unit],groups.map(z=>[label(z.group),label(z.method),z.players,num(z.sd_actual),num(z.sd_predicted),num(z.mae)]))+'</div>'+(prob?'<h3>Калибровка</h3><div class="wrap">'+tbl(['Метод','Группа','Игроков','Попыток','Прогноз, %','Факт, %'],cal.map(z=>[label(z.method),z.bin,z.players,z.n,num(100*z.forecast,2),num(100*z.observed,2)]))+'</div>':'<p class="note">Калибровка по попыткам применяется только к вероятностям.</p>')+'<h3>Настройки запусков</h3><div class="wrap">'+tbl(['Метод','Инициализация','Выбранный шаг','Всего шагов','Время, мс','Ошибка валидации'],runs.map(z=>[label(z.method),z.method==='mlp'?z.seed:'—',z.best_steps,z.trained,num(z.seconds*1000,2),fmt(z.val_loss)]))+'</div>';
+ examples()
+}
+function examples(){
+ const norm=x=>x.toLowerCase().replaceAll('ё','е'), q=norm($('query').value.trim()),a=current.x.filter(z=>norm(z[0]).includes(q));
+ const cnt=8,start=page*cnt,format=n=>num(n*(prob?100:1),3),sec=current.c.denominator==='seconds';
+ const u=prob?'%':current.m[0].unit;
+ $('examples').innerHTML=tbl(['Игрок',sec?'Минуты':current.d.pos==='G'?'Сейвы':prob?'Попытки':'Игры','Факт, '+u,'Контроль',label('linear'),'Нейросеть'],a.slice(start,start+cnt).map(z=>[z[0],sec?num(z[1]/60,1):z[1],...z.slice(2).map(format)]));
+ $('range').textContent=a.length?(start+1)+'–'+Math.min(start+cnt,a.length)+' из '+a.length:'Нет совпадений в этой выборке';
+ $('prev').disabled=!page;$('next').disabled=start+cnt>=a.length
+}
+$('query').oninput=()=>{page=0;examples()};$('prev').onclick=()=>{page--;examples()};$('next').onclick=()=>{page++;examples()};
+$('pairs').innerHTML=tbl(['Пара','Лига','v5.1','Проба','Сокращение','v6','Фактор в пробе'],raw.pairs.map(z=>[z.name_A+' / '+z.name_B,names[z.league],...['distance_v51','distance_trial','distance_reduced','distance_v6'].map(f=>num(z[f],2)),z.driver]));
+$('persons').innerHTML=tbl(['Игрок','v5.1','Сокращение','v6','Факт, км/ч','Ridge','Сеть'],raw.players.map(z=>[z[0],...z.slice(1).map(x=>num(x,2))]));
+$('skills').innerHTML=tbl(['Навык','Статус','Лиги','Сценарии'],raw.skills.map(z=>[z.label,z.status,z.leagues.split(' ').map(v=>names[v]).join(', ')||'—',z.cells]));
+refresh();
+</script></body></html>
