@@ -4662,8 +4662,15 @@ namespace HockeyOffice
 
 		public string VisibleFit(Player p, int style)
 		{
+			VisibleFitBand36(p, style, out int low, out int high);
+			return Range(low, high);
+		}
+
+		private void VisibleFitBand36(Player p, int style, out int low, out int high)
+		{
 			int span = Club >= 0 && p.Team == Club ? 1 : SkillSpan(p);
-			return Range(Hockey.Fit(p, style, v => SkillLow36(v, span)), Hockey.Fit(p, style, v => SkillHigh36(v, span)));
+			low = Hockey.Fit(p, style, v => SkillLow36(v, span));
+			high = Hockey.Fit(p, style, v => SkillHigh36(v, span));
 		}
 
 		private int RequestedWage(Player p, int years, int role)
@@ -5474,21 +5481,43 @@ namespace HockeyOffice
 		public string CoachOpinion(Player p)
 		{
 			if (p == null || p.Team == Club)
-			{
 				return "Выберите кандидата на усиление.";
-			}
-			if (!CanRegister(Club, p))
+
+			// A market route is not a keeper quota. Use the same public status as the editor.
+			bool international = !Domestic82(Club, p);
+			if (international)
 			{
-				return "В основной команде уже есть вратарь-легионер. Допускается только один.";
+				var row = OnInternationalMarket85(p, Club) ? InternationalRow85(p, Club) : null;
+				string issue = MarketRow85.Issue36(row);
+				if (issue != null) return issue;
+				if (row.CanRights) return "Сначала приобретите права НХЛ. Владелец — " + row.Rights + ".";
 			}
-			Player[] array = (from x in DepthChart(p.Position)
-				where x.ReturnDay <= Day
-				select x).ToArray();
-			int num = ((p.Position == "Нападающий") ? 12 : ((p.Position == "Защитник") ? 6 : 2));
-			Player[] array2 = ProjectUnit(Club, p.Position, Style, int.MaxValue, array.Concat(new Player[1] { p }));
-			int num2 = Array.IndexOf(array2, p) + 1;
-			string text = ((num2 <= Math.Max(1, num / 2)) ? "Хочу видеть его в составе" : ((num2 <= num) ? "Поддерживаю переход для ротации" : "Сейчас предпочту своих игроков"));
-			return "Дополнительная касса и мерч за год при полном сезоне • около " + Commercial(p, Club).ToString("F1") + " млн ₽. " + HeadName(Club) + ". " + text + ". " + p.Name + " — " + num2 + "-й кандидат на позиции «" + p.Position + "» при " + num + " местах в заявке. Система «" + Hockey.Styles[Style] + "» (" + Hockey.StyleKeys(p.Position, Style) + "), оценка совместимости " + VisibleFit(p, Style) + ". Предполагаемая задача: " + Assignment(HeadProfile(Club), p.Position, num2 - 1) + ((array.Length == 0) ? ". Позиция свободна." : (". Конкурент за место — " + array[Math.Min(array.Length - 1, Math.Max(0, num2 - 1))].Name + "."));
+			if (!Quota85(Club, p))
+				return Registration73(Club, p) ?? ForeignQuota.KeeperWarning;
+
+			// ProjectUnit is for the actual lineup. A manager may only compare the
+			// candidate's published bands with the club's own healthy players.
+			RatingBand36(p, out int low, out int high);
+			VisibleFitBand36(p, Style, out int fitLow, out int fitHigh);
+			var peers = Players.Where(x => x.Team == Club && x.Position == p.Position &&
+				!x.Retired && !x.Relief && x.ReturnDay <= Day)
+				.Select(x => new { Player = x, Score = CoachScore(x, Club, Style) })
+				.OrderByDescending(x => x.Score).ThenBy(x => x.Player.Id, StringComparer.Ordinal).ToArray();
+			// Same weights as CoachScore for an unfamiliar player. A tie favors the incumbent.
+			int Place(int rating, int fit) => 1 + peers.Count(x => x.Score >= .55 * rating + .35 * fit + .1 * fit);
+			int best = Place(high, fitHigh), worst = Place(low, fitLow);
+			int slots = RoleSlots(p.Position);
+			string verdict = worst <= Math.Max(1, slots / 2) ? "Хочу видеть его в составе" :
+				worst <= slots ? "Поддерживаю переход для ротации" :
+				best <= slots ? "Место в составе под вопросом" : "Сейчас предпочту своих игроков";
+			string role = best == worst ? " Возможная задача — " + Assignment(HeadProfile(Club), p.Position, best - 1) + "." : "";
+			if (peers.Length == 0) role += " Позиция свободна.";
+			else if (best == worst) role += " Конкурент за место — " + peers[Math.Min(peers.Length, best) - 1].Player.Name + ".";
+			return HeadName(Club) + ". " + verdict + ". " + p.Name + " · " + p.Position +
+				". Ориентировочное место в группе " + Range(best, worst) + ". В заявке мест " + slots + "." + role +
+				" Система «" + Hockey.Styles[Style] + "», совместимость " + Range(fitLow, fitHigh) + "." +
+				" Касса и мерч за полный сезон — около " + Commercial(p, Club).ToString("F1") + " млн ₽." +
+				(international ? " Условия и допуск проверьте на международном рынке." : "");
 		}
 
 		public int SystemFor(int team)

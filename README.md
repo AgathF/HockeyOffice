@@ -1,10 +1,10 @@
-# HockeyOffice 0.42 RC4 · предварительная проверка
+# HockeyOffice 0.42 RC4 Review · проверка тренерских советов
 
-**0.42.0-rc4-pretest** · 1 августа 2026 года · PlayerSkills v5.1 · КХЛ, ВХЛ и НХЛ.
+**0.42.0-rc4-review** · 1 августа 2026 года · PlayerSkills v5.1 · КХЛ, ВХЛ и НХЛ.
 
 Распакуйте полный Windows ZIP на каждом компьютере. Для независимой карьеры откройте **Start-HockeyOffice.cmd**. Для совместной игры хозяин запускает **Start-Coop.cmd**, приглашённый участник из отдельной папки Guest — **Start-Guest.cmd**. Сеть пока не проверялась.
 
-[Первые пять минут](First-5-minutes.txt) · [Сборка, результаты и ограничения RC4](docs/RC4-Pretest.md) · [Форма обратной связи](HockeyOffice-042-Feedback.txt)
+[Сценарии, исправление и совместимость](docs/RC4-Review.md) · [Первые пять минут](First-5-minutes.txt) · [Сборка, результаты и ограничения RC4](docs/RC4-Pretest.md) · [Форма обратной связи](HockeyOffice-042-Feedback.txt)
 
 ## Предыдущая сборка · RC3
 

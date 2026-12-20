@@ -74,7 +74,8 @@ namespace HockeyOffice
             var first=Inspect(false,out string va);
             var second=Inspect(true,out string vb);
             Require(va==vb,"identical serialized card except opinion "+stage);
-            Require((first!=second)==(stage=="before"),"RC4 reproduction "+stage+" different opinion="+(first!=second));
+            Require(first==second && first.Contains("Ориентировочное место") && first.Contains("совместимость"),
+                "no hidden tie breaker in either opinion "+stage);
         }
 
         static void CentreGap(Career c)
@@ -118,7 +119,7 @@ namespace HockeyOffice
                     var main=c.FindPro(Target);
                     var active=c.InternationalRow85(main,t);
                     string stop=c.CanClose85(main,t,active.Fee,active.Wage,active.Years,active.Role,false,c.Date.AddDays(2));
-                    Require(active.CanOffer && stop!=null && stop.Contains("25 млн") && c.CoachOpinion(main)==ForeignQuota.KeeperWarning,
+                    Require(active.CanOffer && stop!=null && stop.Contains("25 млн") && c.CoachOpinion(main).Contains("международном рынке") && !c.CoachOpinion(main).Contains("вратарь-легионер"),
                         "RC4 "+main.Name+" "+main.Id+" "+c.CoachOpinion(main)+" / "+stop);
                     Console.WriteLine($"{p.Name} {p.Id} {c.CoachOpinion(p)}\n{q.Name} {c.CoachOpinion(q)}");
                 }
@@ -143,7 +144,7 @@ namespace HockeyOffice
                 int seller=q.Team;
                 var outcome=Decision231.Local(c,domestic);
                 Console.WriteLine($"Domestic {q.Id}, wage {domestic.Amount}, fee {domestic.Fee}, check {block??"ok"} / {outcome.Ok} {outcome.Text}");
-                if(block!=null)Require(q.Team==seller && c.Money(t)==cash,"refused domestic terms leave registration and funds intact");
+                Require(domestic.Amount==58 && domestic.Fee==39 && block!=null && !outcome.Ok && outcome.Text==block && q.Team==seller && c.Money(t)==cash,"refused domestic terms leave registration and funds intact");
                 if(index==1){c.Day+=14;c.CoachMail62();Require(c.Inbox.Count(c.IsRequest62)==2,"reminder after 14 days");}
             }
         }

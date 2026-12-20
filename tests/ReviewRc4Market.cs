@@ -20,7 +20,7 @@ namespace HockeyOffice
             c.Day=c.PendingV2(p).ReadyDay;
             c.ScoutMorning36();
             var b=c.View31(p);
-            Require(b.Skills.Count==28 && Scouting36Checks.Spread(b)<Scouting36Checks.Spread(a),
+            Require(b.Skills.Count==28 && Scouting36Checks.Spread(b)<Scouting36Checks.Spread(a) && c.CoachOpinion(p).Contains(c.VisibleFit(p)),
                 $"{c.Date:yyyy-MM-dd} report {c.Rating36(p)} fit {c.VisibleFit(p)} "+SkillGuideV2.Leaders(b,false));
             Console.WriteLine($"faceoff {a.Skills["faceoff"]} -> {b.Skills["faceoff"]} / "+c.CoachOpinion(p));
             var away=NhlRules82.Team("CHI");
@@ -63,7 +63,7 @@ namespace HockeyOffice
             var desk=c.InternationalDesk85().Players;
             var blocked=desk.First(r=>r.Block36!=null && r.Block36.Contains("23 игрока") && c.Players.Contains(c.FindPro(r.Id)));
             var target=c.FindPro(blocked.Id);
-            Require(c.Players.Count(x=>x.Team==t)==23 && !blocked.CanOffer && blocked.Fee==0 && blocked.Wage==0,
+            Require(c.Players.Count(x=>x.Team==t)==23 && !blocked.CanOffer && blocked.Fee==0 && blocked.Wage==0 && c.CoachOpinion(target)==blocked.Block36,
                 Hockey.Clubs[t]+" "+target.Name+" "+target.Id+" "+blocked.Block36+" / "+c.CoachOpinion(target));
             var rights=desk.Where(r=>r.CanRights && !r.CanOffer && c.Players.Contains(c.FindPro(r.Id)))
                 .Where(r=>c.FindPro(r.Id).AgeIn(2026)>=18 && c.FindPro(r.Id).AgeIn(2026)<=24 &&
@@ -71,7 +71,7 @@ namespace HockeyOffice
                 .OrderBy(x=>x.Fee).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
             // Use an existing estimated claim in the opening data, not a fictional holder.
             var r0=rights.Single(r=>r.Id=="vhl37799");
-            Require(c.Draft84.Find(r0.Id).Review && r0.Rights.Contains("≈"),"estimated rights labelled");
+            Require(c.Draft84.Find(r0.Id).Review && r0.Rights.Contains("≈") && c.CoachOpinion(c.FindPro(r0.Id)).Contains(r0.Rights),"estimated rights labelled");
             var p=c.FindPro(r0.Id);
             int seller=c.Draft84.Find(p.Id).Owner,employer=p.Team;
             long cash=c.Money(t),other=c.Money(seller);

@@ -110,6 +110,9 @@ static class ReviewWindows
             Application.DoEvents();
             var text=Children(discuss).OfType<LinkLabel>().Single().Text;
             Check(text.Contains(p.Name) && text.Contains(c.CoachOpinion(p)),"discussion "+text);
+            bool corrected=File.ReadAllText("VERSION").Trim()=="0.42.0-rc4-review";
+            Check(corrected ? text.Contains("международном рынке") && text.Contains("совместимость") && !text.Contains("вратарь-легионер")
+                : text.Contains("вратарь-легионер"),"version-specific advice");
             Shot(discuss,"Coach");
             ToMarket(Children(discuss).OfType<Button>().Single(x=>x.Text=="К переговорам"),p,"discussion");
             // Prepare two genuine reports so that retaining the first selected row cannot pass.

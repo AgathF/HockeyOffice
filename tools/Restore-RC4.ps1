@@ -5,7 +5,7 @@ param([Parameter(Mandatory=$true)][string]$WindowsDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
-if((Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim() -ne '0.42.0-rc4-pretest') {throw 'Expected the complete Windows RC4 directory'}
+if((Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim() -notin '0.42.0-rc4-pretest','0.42.0-rc4-review') {throw 'Expected the complete Windows RC4 directory'}
 $hashes=[ordered]@{
     'PublicPositions32.csv'='27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA'
     'OpeningSides32.dat'='D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443'
