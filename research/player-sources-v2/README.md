@@ -1,10 +1,16 @@
 # HockeyOffice · PlayerSources v2
 
-## Контрольная точка 2.0-pre1 · 20 декабря 2026
+## Версия 2.0 · 20 декабря 2026
+
+[Отчёт о качестве](QUALITY.md) · [КХЛ](KHL-coverage.md) · [ВХЛ](VHL-coverage.md) · [НХЛ](NHL-coverage.md) · [История версий](CHANGELOG.md) · [Предложения после отзывов](G344.md)
+
+Исследование связывает 2 428 игроков с 48 навыками. Для 2 250 человек есть дополнительные данные сверх контекста. По 1 211 из 22 123 исходных подстановок E появился хотя бы один прямой, телеметрический или косвенный признак. Только семь из этих пар имеют прямые действия или измерения. Перенос в игру не выполнялся. Контрольная сборка RC4 [5710d14](https://github.com/AgathF/HockeyOffice/commit/5710d14a50258a2e7401b9d77a398032b73a2f79) остаётся в отдельной ветке.
+
+## Исходная выборка
 
 База v1 [11b3320](https://github.com/AgathF/HockeyOffice/commit/11b3320eb7793c0106c58e5d12ecba585aa9b9e6). Исследовательский срез до 01.08.2026 00:00 МСК. Оценки, составы и игра не меняются.
 
-Нужны соседние архивы [KHL Evidence v1](https://github.com/AgathF/HockeyOffice/commit/bfde58daf60b38144237fdeb716b86ec9ae149f3) с локальным Parquet, [PlayerSkills v5.1](https://github.com/AgathF/HockeyOffice/commit/de7601da82b420c93eae58d286f0cca9782f7704) с Profiles51 и Evidence в JSONL и зависимости hyparquet / hyparquet-writer из архива NHL v3. Используются Node 24, Python 3.12. Из этого каталога выполнить `node parquet.mjs inputs`, `python -B baseline.py`, затем `node parquet.mjs outputs`. Архивы и результаты ограничены локальным использованием.
+Нужны соседние архивы [KHL Evidence v1](https://github.com/AgathF/HockeyOffice/commit/bfde58daf60b38144237fdeb716b86ec9ae149f3) с локальным Parquet, [PlayerSkills v5.1](https://github.com/AgathF/HockeyOffice/commit/de7601da82b420c93eae58d286f0cca9782f7704) с Profiles51 и Evidence в JSONL и зависимости hyparquet / hyparquet-writer из архива NHL v3. Архивы и результаты ограничены локальным использованием.
 
 | Выборка | Полевые | Вратари | Скорость A | Подстановка E для игры клюшкой |
 |---|---:|---:|---:|---:|
@@ -14,4 +20,41 @@
 
 Проверены 3 760 профилей, 3 623 ключа личности, 2 428 клубных записей с разными rating_id. У 137 из них есть и другой ID. Для одинаковой пары rating_id × skill проверяется совпадение исходных оценок и свидетельств. В клубной части 65 960 пар, 144 строки аудита. Исключены 14 свободных агентов и 1 318 записей вне области старта НХЛ. Статус candidate_unverified сохранён у неподтверждённых кандидатов российских лиг, пустой стартовый клуб не восстанавливается из истории.
 
-Далее сверить исходные строки по протоколам, дополнить данные всех трёх лиг, проверить прирост по навыкам и подготовить книгу. Исходный уровень A пока не пересматривался.
+## Поиск и происхождение
+
+В локальной папке `outputs/player-sources-v2` находятся книга, CSV UTF-8 с BOM и разделителем точка с запятой, архив Parquet ZSTD и SHA-256. В книге откройте «Игроки», отфильтруйте фамилию, клуб или ID. Раздел «48 навыков» даёт ключ для поиска, «Примеры» показывает исходную строку, «Расхождения» — случаи, требующие проверки. Отзывы лучше вводить в копию книги, поскольку повторный выпуск обновит файл.
+
+В папке исследования достаточно выполнить `python -B lookup.py Абросимов speed --limit 3`. Можно передать игровой ID или rating_id, а без ключа навыка получить доступные поля. Для архива достаточно SQL-движка с поддержкой Parquet. Пример запроса из распакованного каталога на DuckDB
+
+```sql
+SELECT p.name, b.grade, f.observed_league, f.club, f.period, f.stage,
+       f.metric, f.value, f.unit, f.denominator, f.kind,
+       f.source_row, f.url, r.provider, r.version, f.fact_key
+FROM read_parquet('parquet/Players.parquet') p
+JOIN read_parquet('parquet/Baseline.parquet') b USING (rating_id)
+LEFT JOIN read_parquet('parquet/FactIndex.parquet') f USING (rating_id, skill)
+LEFT JOIN read_parquet('parquet/Registry.parquet') r ON f.source_id = r.source_id
+WHERE p.rating_id = 'abrosimov' AND b.skill = 'speed'
+ORDER BY f.period
+```
+
+| Таблица | Назначение |
+|---|---|
+| Start, Identities, Baseline | ID на старте, псевдонимы, категории A–E и признаки v5.1 |
+| PreviousFacts, PreviousSpeed, PreviousGoalies, PreviousLinks, PreviousConflicts | История Evidence v1. Прежние числа не прибавлять к повторным событиям |
+| Registry, AppliedSources, CatalogUsage, CatalogReuse, CatalogDerived, CatalogV51 | Ключ PS, группа DS, статусы, SHA или версия, происхождение и повторное использование |
+| FactIndex | Указатель по игроку и навыку. Поля table и table_row задают строку нормализованной таблицы с единицы до пересортировки. source_row и url задают адрес в источнике. fact_key действует внутри выпуска |
+| StatsKHL, GamesKHL, IdentityKHL, IdentityReview, ValidationKHL, SeasonKHL | Первичный разбор, календарь, сопоставление и результаты после сверки. Поздние решения о личности находятся в IdentityReview |
+| Players, SkillCoverage, LeagueCoverage, SpeedGaps, NoSignal | Все люди, пары, лиги и остаток. Пустое число не считается нулём |
+| Examples, Conflicts, GapsCheck, GapsFacts | Именные примеры, расхождения и точечные проверки вне основного охвата |
+
+Сезон в числовых полях задаётся годом начала. REG и PO относятся к регулярке и плей-офф. UNSPLIT сохраняется отдельно. Клуб события не означает регистрацию на старте. Для агрегата без матча game пуст. В поле denominator лежат соответственно попытки, секунды, игры или число интервалов, расшифровка зависит от metric. Нельзя складывать строки одного события или делить все значения на denominator, например медиану пауз. В [каталоге](catalog.md) описаны условия и общие поставщики.
+
+## Повторение
+
+Использовались Python 3.12.14, openpyxl 3.1.5 для чтения, Node 24.22.1, hyparquet 1.35.2, hyparquet-writer 0.18.10 и @oai/artifact-tool 2.8.119 для книги. Переменная HO_NODE задаёт путь к Node, NODE_PATH указывает на node_modules для книги, HO_PARQUET_DEPS задаёт папку с node_modules для Parquet. По умолчанию используется Research-NHL-v3/research/nhl/local/deps. Путь до общего каталога определяется относительно папки сценариев.
+
+1. Сохраните соседнюю структуру исследований из core.py. Дополнительно нужны CommunitySources v1, PlayerSources v1 с книгой, G3, G31, PlayerSkills v3 и v4 и NHL-Opening v3. Имена файлов и контрольные суммы указаны в CatalogInputs и таблицах отдельных модулей. Для точного повторения нужны локальные извлечения из [проверки пробелов](gaps.md), [ВХЛ](vhl.md) и [отчётов смен](nhl.md). Публичная копия без этих материалов недостаточна.
+2. Запустите `python -B run.py --offline` с сохранённым кэшем. Без этого флага недостающие открытые файлы GitHub загружаются с закреплённых коммитов и проверяются. При изменении SHA или содержания исходника проверка прервётся. Не отключайте проверки Python параметром -O. При обновлении используйте копию кэша, новый номер версии и перепроверьте даты, единицы и контрольные примеры.
+3. Этапы идут в порядке inputs, khl, vhl, nhl, index, parquet, excel, check, reports, deliver. Например, `python -B run.py --offline --start check` проверяет и упаковывает готовые таблицы. Для продолжения после загрузки модулей используйте `--start index`. Последний завершённый сценарий записывается в local/checkpoint.json. Повторный экспорт пропускает таблицу только при совпадении хешей входа и уже проверенного файла.
+4. Результаты находятся в local/parquet и outputs/player-sources-v2. manifest.json содержит поля, числа строк и SHA-256 отдельных таблиц. В ZIP находятся также отчёты и контрольные суммы кэша. В Git публикуются сценарии, собственные агрегаты и ссылки. MoneyPuck.com указан как первичный поставщик N10. Разрешение на распространение базы или применение этих исходников в коммерческом релизе не установлено.

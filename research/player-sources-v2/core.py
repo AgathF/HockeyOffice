@@ -38,6 +38,7 @@ def get(folder,f,repo,rev,path,blob):
     p=local/folder/f
     p.parent.mkdir(parents=True,exist_ok=True)
     if not p.exists():
+        if os.getenv('HO_OFFLINE')=='1':raise FileNotFoundError(p)
         url=f'https://raw.githubusercontent.com/{repo}/{rev}/{path}'
         with urllib.request.urlopen(url,timeout=100) as response:
             data=response.read()

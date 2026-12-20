@@ -35,6 +35,9 @@ def run():
     shifts=[];controls=0
     for side,team in [('TH','FLA'),('TV','CHI')]:
         url=f'https://www.nhl.com/scores/htmlreports/20252026/{side}020001.HTM'
+        digest={'TH':'331efcbf07f7d3ff458aae68f725b8728efe35db36217cac9977d8048fefadab',
+                'TV':'c3b0731bf6445ef6afd215b36970f2cad0d061f850ce4186a3c022e30d9e13b2'}
+        assert filehash(local/'nhl'/(side+'.txt'))==digest[side],url
         for line in (local/'nhl'/(side+'.txt')).read_text(encoding='utf8').splitlines():
             locator,s=line.split(': ',1);a=s.split()
             if ',' in s:
