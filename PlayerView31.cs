@@ -129,7 +129,7 @@ namespace HockeyOffice
         // CountryNote is public and independent of the scouting report.
         internal string Fill31(Player p,CardInfo card)
         {
-            card.CountryNote=ForeignQuota.Profile(p,SeasonYear);
+            card.CountryNote=CountryCard64(p);
             var v=p.Profile31;
             bool owner=Club>=0 && p.Team==Club;
             bool goalie=p.Position=="Вратарь";

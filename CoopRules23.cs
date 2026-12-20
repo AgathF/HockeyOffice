@@ -57,6 +57,9 @@ namespace HockeyOffice
             foreach(string k in new[]{"ready","cancel"}) Add(k,o=>Only(o,""),null,audience:Audience231.Turn);
             Add("skip",o=>Only(o,"oc") && o.Option>=1 && o.Option<=31,null,audience:Audience231.Turn);
             Add("number",o=>Only(o,"to"),d=>d.Number(),Impact231.Public);
+            Add("captain64",o=>Only(o,"t"),d=>d.Letter64(2));
+            Add("alternate64",o=>Only(o,"t"),d=>d.Letter64(1));
+            Add("removeLetter64",o=>Only(o,"t"),d=>d.Letter64(0));
             Add("tactic",o=>Only(o,"toa") && o.Option>=0 && o.Option<=2,d=>d.Tactic());
             Add("coachRoles",o=>Only(o,"t"),d=>d.CoachRoles());
             Add("line",o=>Only(o,"orp") && o.Role>=0 && o.Role<=1 && o.Take?.Length==3-o.Role,d=>d.Line());
@@ -116,6 +119,9 @@ namespace HockeyOffice
             RegisterInternational85();
             RegisterListings87();
             RegisterClub23();
+            // Read-only, so Confirm cannot satisfy both Only and the act route.
+            Add("brief64",o=>Only(o,"t") && (o.Target=="desk" || o.Target.Length==44),d=>Answer.No("Только консультация."),
+                route:"quote",preview:(d,r)=>d.Brief64(r));
         }
 
         static Answer ContractPreview(Decision231 d,Response r)=>d.PreviewContract(r.Card);

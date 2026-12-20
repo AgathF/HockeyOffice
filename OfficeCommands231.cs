@@ -34,6 +34,9 @@ namespace HockeyOffice
             switch(key)
             {
                 case "coachRoles":question=CoachQuestion;break;
+                case "captain64":question="Назначить капитаном вместо действующего? Условия договора сохраняются.";break;
+                case "alternate64":question="Назначить ассистентом капитана? Доступно два места.";break;
+                case "removeLetter64":question="Вывести игрока из капитанской группы? Условия договора сохраняются.";break;
                 case "list":
                     flag=(options & PlayerOptions231.InList)==0;
                     question=flag?"Предложить игрока другим клубам на 28 дней? Вы сами решите, принимать ли предложения.":"Снять с обмена?";break;

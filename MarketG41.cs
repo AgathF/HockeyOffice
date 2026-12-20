@@ -106,11 +106,17 @@ namespace HockeyOffice
             if(!Nhl82.Is(club))return market*(World73 && Lower7(club) ? (p.Overall>=81?.90:.68) : 1);
             // Anchor to the player's own recent contract. The shared valuation
             // keeps responding to role, age, usage and form.
-            int prior=Math.Max(p.Wage,p.StartingMarketWage);
+            int prior=Math.Max(p.Anchor64,p.StartingMarketWage);
             return Math.Max(NhlRules82.MinOffer(CapYear82),prior>0?.6*prior+.4*market:market);
         }
 
         internal int Demand41(Player p,int buyer,int years,int role,bool renewal)
+        {
+            int basis=BaseDemand64(p,buyer,years,role,renewal);
+            return renewal && buyer==p.Team ? basis+ImportanceFor64(p).Extra(basis) : basis;
+        }
+
+        internal int BaseDemand64(Player p,int buyer,int years,int role,bool renewal)
         {
             var f=Observe41(p,buyer);
             double fair=LeagueWage42(p,buyer);
@@ -122,7 +128,7 @@ namespace HockeyOffice
             double blocked=Measurements.Bound((rank+1.0)/RoleSlots(p.Position)-.5,-.4,1);
             int goal=Priority(p);
             double term=(years-2)*(f.Age<25 ? .04 : f.Age>=31 ? -.032 : -.01);
-            int feasible=CredibleRole42(p,buyer);
+            int feasible=CredibleRole42(p,buyer,renewal:renewal);
             int credible=Math.Min(role,feasible);
             double sensitivity=(goal==1 ? .052 : goal==0 ? .014 : .032)+(f.Age<=23 ? .010 : 0);
             double opportunity=(1-credible)*sensitivity + Math.Max(0,role-feasible)*.034;
@@ -133,7 +139,7 @@ namespace HockeyOffice
             double career=blocked*(goal==1 ? .14 : .052)-chance*(goal==2 || f.Age>=32 ? .075 : .018);
             double rate=1+term+opportunity+career+trust+(goal==0 ? .044 : 0)-fit-development;
             if(renewal) rate+=Math.Min(2,Misses42(p))*.035;
-            if(p.Team>=0)fair=Math.Max(fair,p.Wage*(renewal ? (f.Age>=34 ? .72 : .89) : 1));
+            if(p.Team>=0)fair=Math.Max(fair,p.Anchor64*(renewal ? (f.Age>=34 ? .72 : .89) : 1));
             if(!renewal && p.Team>=0)rate+=.075;
             // Concessions are bounded even for a perfect fit at a contender.
             int minimum=Nhl82.Is(buyer)?NhlRules82.MinOffer((renewal?p.ContractEnd41:CapYear82)+years-1):1;

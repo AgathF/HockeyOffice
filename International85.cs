@@ -82,9 +82,14 @@ namespace HockeyOffice
         static int Rubles85(int team,int wage)=>Nhl82.Is(team)?10*wage:wage;
         int CurrentRubles85(Player p)
         {
-            if(p.Team<0)return NhlMarket82(p)?p.Wage*10:p.Wage;
-            if(!Nhl82.Is(p.Team))return p.Wage;
-            return (int)Math.Ceiling(Rate82(p,CapYear82).Cost(Reserve82.Contains(p))/10000m);
+            // This is a negotiating reference only. Never reduce the actual
+            // guarantee, the two-way minor salary or the acquiring club's ledger.
+            if(p.Team<0)return NhlMarket82(p)?p.Anchor64*10:p.Anchor64;
+            if(!Nhl82.Is(p.Team))return p.Anchor64;
+            var rate=Rate82(p,CapYear82);
+            bool reserve=Reserve82.Contains(p);
+            long included=reserve && rate.TwoWay && !rate.Medical?0:100000L*p.Included64;
+            return (int)Math.Ceiling(Math.Max(0,rate.Cost(reserve)-included)/10000m);
         }
 
         // A scout can see the agent's demand, not the current private payroll or a latent skill.
@@ -115,7 +120,7 @@ namespace HockeyOffice
                 // Waiving a two-way contract also forfeits the prospect of a call-up.
                 var rate=Rate82(p,CapYear82);
                 double recall=(Lower7(team)?.54:.20)+.055*Math.Max(0,27-age);
-                floor=Math.Max(floor,Math.Max(rate.Due,rate.Net)/10000.0*Math.Min(.95,recall));
+                floor=Math.Max(floor,(Math.Max(rate.Due,rate.Net)-100000L*p.Included64)/10000.0*Math.Min(.95,recall));
             }
             if(!nhl && p.Team>=0 && !depth && !Refuses42(p) && p.ListedUntil42<=Day)
             {

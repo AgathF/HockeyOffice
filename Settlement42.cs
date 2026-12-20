@@ -30,12 +30,14 @@ namespace HockeyOffice
             {
                 int team=p.Team, entry=p.ClubEntryDay, location=p.LocationClub, jersey=p.Jersey;
                 var terms=p.TermsG41;
+                var spell=p.Spell64;
                 int sponsor=terms?.SponsorAd ?? 0, qualified=terms?.QualifiedAd ?? 0;
                 bool injury=terms?.InjuryCertificate ?? false, second=terms?.SecondTeamCertified ?? false;
                 var line=Line41(team,p);
                 long cap=line?.ReleasedCap ?? 0, ad=line?.ReleasedAd ?? 0;
                 undo.Push(() => {
                     p.Team=team;
+                    p.Spell64=spell;
                     p.ClubEntryDay=entry;
                     p.LocationClub=location;
                     p.Jersey=jersey;

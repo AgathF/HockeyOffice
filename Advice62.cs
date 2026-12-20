@@ -69,6 +69,13 @@ namespace HockeyOffice
                 a.Coach=coach; a.Dialogue=0; a.Deferred=null; a.DeferCount=0; a.Topic=null;
                 if(prior!=null) Resolve(prior,"Сменился главный тренер.");
             }
+            if(World73)
+            {
+                if(prior!=null && string.IsNullOrEmpty(prior.Resolution))
+                    Resolve(prior,"Штаб сверяет обращения по текущей заявке. Новые варианты доступны в консультации.");
+                StaffMail64();
+                return;
+            }
             if(prior!=null && string.IsNullOrEmpty(prior.Resolution))
             {
                 if(Day-prior.Day<28) return;

@@ -8,7 +8,8 @@ namespace HockeyOffice
 {
     internal sealed partial class CoopDesk
     {
-        void Negotiate23(PlayerRow p,bool discussion)=>Inspect23(p,card=>{
+        void Negotiate23(PlayerRow p,bool discussion)=>Negotiate64(p,discussion,0);
+        void Negotiate64(PlayerRow p,bool discussion,int initialYears)=>Inspect23(p,card=>{
             if(Market82(p))return;
             bool own=p.Team==State.Club;
             var kind=discussion?"role":own?"renew":"offer";
@@ -16,9 +17,10 @@ namespace HockeyOffice
             if(prior==null && card.LastSalary>0 && card.LastYears>=1 && card.LastYears<=4)
                 prior=new BidInfo { Salary=card.LastSalary,Term=card.LastYears,Fee=card.LastFee,Role=card.LastRole };
             var salary=Number(1,250,Math.Min(250,Math.Max(1,prior?.Salary??(p.Wage>0?p.Wage:(int)wage.Value))));
-            var term=Number(1,4,prior?.Term??(int)years.Value);
+            var term=Number(1,4,initialYears>0?initialYears:prior?.Term??(int)years.Value);
             var price=Number(0,10000,prior?.Fee??(int)fee.Value);
-            var promise=Choice(Hockey.Roles,230);promise.SelectedIndex=prior?.Role??role.SelectedIndex;
+            var promise=Choice(Hockey.Roles,230);
+            promise.SelectedIndex=prior?.Role??(kind=="renew"?card.RenewalRole64:null)??role.SelectedIndex;
             var note=TextArea();
             void Terms()
             {
@@ -36,7 +38,7 @@ namespace HockeyOffice
             panel.Controls.Add(Row(ClubUi.Label("Обещание по договору"),promise));
             if(!Edit23("Переговоры · "+p.Name,panel,"Получить предварительный ответ",710,435))return;
             Preview231(Order.Make(State,kind,p.Id).Terms(p.Team,(int)salary.Value,
-                (int)term.Value,promise.SelectedIndex,(int)price.Value));
+                (int)term.Value,promise.SelectedIndex,own || discussion?0:(int)price.Value));
         });
 
         void Release23(PlayerRow p)

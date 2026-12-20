@@ -13,14 +13,16 @@ namespace HockeyOffice
             Players.Concat(Farm.Where(p=>p.AffiliateId>0 && !p.Retired)):Players;
         internal IEnumerable<Player> Eligible73(int t)
         {
-            int age25=0,age29=0,imports=0,own=0,count=0;
+            int age25=0,age29=0,imports=0,importKeepers=0,own=0,count=0;
+            int keeperLimit=KeeperLimit64(t);
             var pool=LowerRoster7(Registry7.VId(t)).Where(x=>!x.Retired && x.WaiverUntil==0 && !x.JuniorRights)
                 .OrderBy(x=>x.ReturnDay>Day).ThenByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal);
             foreach(var p in pool)
             {
-                int age=p.AgeIn(SeasonYear);bool foreign=IsForeign(p);
-                if(count>=42 || p.Team==t && own>=32 || (foreign && (Keeper42(p) || imports>=5)) ||
+                int age=p.AgeIn(SeasonYear);bool foreign=CountsAt64(t,p);
+                if(count>=42 || p.Team==t && own>=32 || (foreign && (Keeper42(p) && importKeepers>=keeperLimit || imports>=ForeignQuota.Limit)) ||
                     (age>=25 && age25>=17) || (age>=29 && age29>=7))continue;
+                if(foreign && Keeper42(p))importKeepers++;
                 count++;if(p.Team==t)own++;if(foreign)imports++;if(age>=25)age25++;if(age>=29)age29++;
                 yield return p;
             }
@@ -28,15 +30,23 @@ namespace HockeyOffice
         internal string Registration73(int t,Player add,Player drop=null,bool loan=false)
         {
             if(!World73 || !Lower7(t) || add==null)return null;
+            if(loan && !Lower7(add.Team) && CountsAt64(add.Team,add))
+                return "КХЛ · российский клуб не может включить легионера в лист «Командированные».";
             return RosterLimits24(t,LowerRoster7(Registry7.VId(t)).Where(p=>p!=drop && p!=add && !p.JuniorRights).ToArray(),new[]{add},loan);
         }
         internal string RosterLimits24(int t,Player[] existing,Player[] incoming,bool loan=false)
         {
             if(existing.Length+incoming.Length>42 || existing.Count(p=>p.Team==t)+(loan?0:incoming.Length)>32)
                 return "ВХЛ · заняты места в заявке (32 своих, 42 с командированными).";
-            int foreign=incoming.Count(IsForeign);
-            if(foreign>0 && (incoming.Any(p=>Keeper42(p) && IsForeign(p)) || existing.Count(IsForeign)+foreign>5))
-                return "ВХЛ · до пяти легионеров, вратарь-легионер недоступен.";
+            int foreign=incoming.Count(p=>CountsAt64(t,p));
+            if(foreign>0)
+            {
+                int keepers=incoming.Count(p=>Keeper42(p) && CountsAt64(t,p));
+                if(keepers>0 && existing.Count(p=>Keeper42(p) && CountsAt64(t,p))+keepers>KeeperLimit64(t))
+                    return KeeperLimit64(t)==0?"ВХЛ · вратарь-легионер недоступен.":"ВХЛ · допускается один вратарь-легионер.";
+                if(existing.Count(p=>CountsAt64(t,p))+foreign>ForeignQuota.Limit)
+                    return "ВХЛ · до пяти легионеров в клубе с учётом командированных.";
+            }
             foreach(int age in new[]{25,29})
             {
                 int count=incoming.Count(p=>p.AgeIn(SeasonYear)>=age);
@@ -83,6 +93,7 @@ namespace HockeyOffice
                 while(game.NextPeriod()){}
                 card.A=game.Score[0];card.B=game.Score[1];card.Extra=game.Regulation[0]==game.Regulation[1];
                 FinishPlayedMatch(game);
+                CaptureLower64(game);
                 card.Full24=true;card.Sheet24=Sheets24.Pack(Projection.Squad24(game));
                 if(Room!=null)FinishManagerGame(game);
                 foreach(var sk in game.Squad.Where(s=>s.Played || s.IceSeconds>0))

@@ -155,6 +155,7 @@ namespace HockeyOffice
                 if(career.Format84<2 && career.HasNhl82){career.MigrateMinutes84();career.OpenDraftBook84(true);}
                 career.ValidateDraft84();
                 career.ValidateInternational85();
+                career.BeginImportance64();
                 return career;
 			}
 		}

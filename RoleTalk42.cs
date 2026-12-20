@@ -8,7 +8,9 @@ namespace HockeyOffice
     public partial class Career
     {
         // A season-long promise must still make sense once injured competitors return.
-        internal int CredibleRole42(Player p,int team,double? observedScore=null)
+        internal int RenewalRole64(Player p)=>CredibleRole42(p,p.Team,renewal:true);
+
+        internal int CredibleRole42(Player p,int team,double? observedScore=null,bool renewal=false)
         {
             int style=ClubStyle(team);
             Func<Player,double> fit=x=>x.Team==team && (x.Familiarity==null || x.Familiarity.Length<=style)
@@ -32,6 +34,14 @@ namespace HockeyOffice
                 if (bid.Role==2) leaders++;
                 core++;
             }
+            // Continuing a role occupies no extra slot. Still require sporting
+            // rank, and do not give this exception to a new promise or a move.
+            if(renewal && p.Team==team && !p.InSystem && Players.Contains(p))
+            {
+                int held=Promised42(p);
+                if(held==2 && ahead<leading)return 2;
+                if(held>=1 && ahead<regular && core>=regular && !(Keeper42(p) && leaders>0 && ahead>0))return 1;
+            }
             if (ahead>=regular || core>=regular) return 0;
             if (ahead<leading && leaders<leading) return 2;
             if (Keeper42(p) && leaders>0 && ahead>0) return 0;
@@ -46,7 +56,7 @@ namespace HockeyOffice
                 if (Refuses42(p)) return Conflict42(p);
                 int ask=RenewalAsk41(p,years,role);
                 return "Запрос агента "+(Nhl82.Is(Club)?NhlRules82.Usd(ask*100000L):ask+" млн ₽")+" за сезон.\r\n"+
-                    RenewPreview41(p,years,wage)+"\r\n"+RolePitch42(p,role);
+                    Motive64(p,years,role)+RenewPreview41(p,years,wage)+"\r\n"+RolePitch42(p,role,true);
             }
             if(HasNhl82 && !Domestic82(Club,p))return "Для переговоров и проверки прав откройте международный рынок.";
             if(Nhl82.Is(Club))
@@ -62,9 +72,9 @@ namespace HockeyOffice
                 RolePitch42(p,role)+"\r\n"+details;
         }
 
-        internal string RolePitch42(Player p,int role)
+        internal string RolePitch42(Player p,int role,bool renewal=false)
         {
-            int likely=CredibleRole42(p,Club);
+            int likely=renewal?RenewalRole64(p):CredibleRole42(p,Club);
             return RoleTerms42(p.Position,role)+"\r\nПриоритет — "+PlayerPriority(p)+". По составу — «"+Hockey.Roles[likely]+"»."+
                 (role>likely ? " Выше в ротации уже есть игроки или действующие обещания. Более громкая роль сама по себе не убедит агента." : "");
         }
@@ -76,6 +86,7 @@ namespace HockeyOffice
             var use=p.Usage42?.Club==Club ? p.Usage42 : null;
             string s=role<0 ? "Роль пока не согласована. Можно обсудить её без нового контракта." :
                 "Обещанная роль · "+p.Role+"\r\n"+RoleTerms42(p.Position,role);
+            if(p.Letter64!=0)s=(p.Letter64==2?"Капитан команды":"Ассистент капитана")+"\r\n"+s;
             s+="\r\nДоверие к владельцу "+p.TrustOwner+" · к тренеру "+p.TrustCoach+" · настроение "+Math.Round(p.Morale)+"/100";
             if (role>=0 && !Keeper42(p)) s+="\r\nДо 22 лет включительно и с 34 лет цель ниже на 30 с. При высокой конкуренции ещё на 30 с.";
             if (use?.Previous!=null)

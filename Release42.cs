@@ -190,6 +190,7 @@ namespace HockeyOffice
             Departures41.Add(q.Departure);
             Post(t,new ClubEntry { Day=Day, Settlement=q.Now, Bonus=q.Bonus, Description="Расторжение "+record.Id+" · "+p.Name });
             p.Team=-1;
+            p.Spell64=null;p.Included64=p.NextIncluded64=0;
             p.Signed=p.OpeningExempt=p.TwoWay=false;
             p.Years=p.ContractEnd41=p.ContractStartSeason=p.TopThreeBonus41=p.PaidBonus41=p.OpeningCommercial=0;
             p.NextWage41=p.NextTerm41=p.NextRole41=p.WaiverUntil=p.ShortUntil=p.Cooldown41=0;

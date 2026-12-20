@@ -12,7 +12,7 @@ namespace HockeyOffice
         None=0, Main=1, Renew=2, Contract=4, Mentor=8, Unmentor=16, Tactics=32,
         ResetRoles=64, Goalie=128, List=256, Sell=512, Promote=1024, Graduate=2048, Farm=4096,
         Scout=8192, Offer=16384, Swap=32768, Withdraw=65536, Watch=131072, InList=262144,
-        Free=524288, Train=1048576
+        Free=524288, Train=1048576, Captain64=2097152, Alternate64=4194304, RemoveLetter64=8388608
     }
 
     internal sealed partial class PlayerRow { public PlayerOptions231 Actions; }
@@ -24,7 +24,7 @@ namespace HockeyOffice
         public string[] Styles;
     }
 
-    internal sealed partial class CardInfo { public ProfileNotes231 Notes231; }
+    internal sealed partial class CardInfo { public ProfileNotes231 Notes231; public int? RenewalRole64; }
 
     internal static partial class Projection
     {
@@ -93,6 +93,12 @@ namespace HockeyOffice
                 return options;
             }
             bool farm=c.Farm.Contains(p);
+            if(p.Letter64>0)options|=PlayerOptions231.RemoveLetter64;
+            if(c.CanWear64(p))
+            {
+                if(p.Letter64!=2)options|=PlayerOptions231.Captain64;
+                if(p.Letter64!=1)options|=PlayerOptions231.Alternate64;
+            }
             if(p.Profile31!=null)options|=PlayerOptions231.Train;
             if(p.WaiverUntil==0 && p.NextWage41<=0 && p.Cooldown41<=c.Day && !Career.Refuses42(p) && c.RenewalRoster86(p))
                 options|=PlayerOptions231.Renew;
@@ -128,6 +134,7 @@ namespace HockeyOffice
             if(p.Team!=c.Club && !c.Managed(p.Team) && !p.InSystem && !p.JuniorRights &&
                 c.Domestic82(c.Club,p))result.Request=c.AskingTerms(p,2,1);
             result.Contract=p.Team==c.Club ? c.DealText41(p)+"\r\n"+c.RoleCard42(p) : c.ContractText41(p);
+            if(c.RenewalRoster86(p))result.RenewalRole64=c.RenewalRole64(p);
             var holder=c.Draft84?.Find(p.Id);
             if(holder?.Held==true)
                 result.Contract+="\r\nПрава НХЛ · "+Hockey.Clubs[holder.Owner]+" до 01.06."+holder.End+
@@ -158,6 +165,9 @@ namespace HockeyOffice
             Entry(PlayerOptions231.Tactics,"Тактическая роль…","tactic",add);
             Entry(PlayerOptions231.ResetRoles,DeskCommands231.CoachRoles,"coachRoles",add);
             Entry(PlayerOptions231.Main,"Изменить игровой номер","number",add);
+            Entry(PlayerOptions231.Captain64,"Назначить капитаном…","captain64",market);
+            Entry(PlayerOptions231.Alternate64,"Назначить ассистентом капитана…","alternate64",market);
+            Entry(PlayerOptions231.RemoveLetter64,"Снять капитанскую букву…","removeLetter64",market);
             Entry(PlayerOptions231.Renew,"Продлить контракт…","renew",add);
             Entry(PlayerOptions231.Contract,"Обсудить роль по контракту…","role",add);
             Entry(PlayerOptions231.Contract,"Похвалить за игровую форму…","praise",conversations);

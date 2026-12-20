@@ -97,6 +97,11 @@ namespace HockeyOffice
                 int total=sheet.Values.Where(s=>s.Goalie).Sum(s=>s.IceSeconds);
                 if (total==0 && !sheet.Values.Any(x=>x.IceSeconds>0)) continue;
                 var roster=Players.Where(x=>x.Team==team && !x.Retired && !x.Relief && !x.JuniorRights).ToArray();
+                foreach(var member in roster)
+                {
+                    sheet.TryGetValue(member.Id,out var row);
+                    RecordService64(member,row,total);
+                }
                 var depth=roster.Where(x=>x.ReturnDay<=Day && x.RehabDays<=0).ToLookup(x=>x.Position);
                 // A healthy demotion is a club decision. Medical assignments are excused.
                 var assigned=Farm.Where(x=>x.Team==team && !x.Retired && !x.Relief && !x.JuniorRights && Promised42(x)>=0);

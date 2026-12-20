@@ -38,7 +38,7 @@ namespace HockeyOffice
         {
             var f=new Form{Text="Рынок лиг",Font=new Font("Segoe UI",10),BackColor=Color.White,
                 ClientSize=new Size(1110,685),MinimumSize=new Size(835,565),StartPosition=FormStartPosition.CenterParent};
-            var layout=Look73.Layout(new[]{58,50,0,96,55});
+            var layout=Look73.Layout(new[]{58,50,0,119,55});
             var title=Look73.Title("",15,true);
             var toolbar=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,Padding=new Padding(0,5,0,0)};
             const int rightsScope=8, juniorScope=9, reserveScope=10;
@@ -75,7 +75,7 @@ namespace HockeyOffice
                 offer.Text=p==null?"Начать переговоры":DealCaption36(p);
                 details.Text=p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+(junior(p)?game.ClubNameV2(p):game.Card73(p))+
                     (p.Team>=0 && !rights && !p.InSystem?"    ·    "+game.ContractText41(p):"")+
-                    "\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(issue??game.Block87(p,game.Club)??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
+                    "\r\nДля вашего клуба · "+game.MarketCountry64(p,game.Club)+"\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(issue??game.Block87(p,game.Club)??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
             }
             void load()
             {

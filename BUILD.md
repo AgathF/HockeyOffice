@@ -1,4 +1,21 @@
-# HockeyOffice 0.42 RC5 · 0.42.0-rc5-leagues
+# HockeyOffice 0.42 RC6 · 0.42.0-rc6-staff
+
+На Windows с PowerShell 7.2+, Roslyn и .NET Framework 4.8 распакуйте Source и полный Windows ZIP в разные новые каталоги. В корне Source выполните команды ниже. Первая проверяет шесть входов по SHA-256 и восстанавливает только отсутствующие. Сборка из одного Guest невозможна.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC6'
+.\build.ps1 -Package
+~~~
+
+Полученные комплекты Windows и Guest лежат в artifacts. Для короткой офлайн-проверки выполните в этом же корне следующие команды. В них задействованы только подготовленные состояния, локальные формы и сессия в памяти.
+
+~~~powershell
+.\tools\Check-RC6.ps1 -Case Staff,Coaches,Finance,Importance,Quota,Coverage
+~~~
+
+[Отчёт, воспроизведение сравнения с RC5 и ограничения](docs/RC6-Staff.md). В рабочей копии Git команда .\tools\Verify-RC4.ps1 берёт исходники из индекса и сверяет структуру архивов, содержимое и контрольные суммы. Windows содержит закрытые базы. В публичный репозиторий не добавляйте их, каталог artifacts и тестовые профили.
+
+## Архив инструкций RC5 · 0.42.0-rc5-leagues
 
 В корне распакованного Source выполните в PowerShell 7.2+ на Windows с Roslyn и .NET Framework 4.8 две команды. Укажите папку распакованного Windows из RC4 Pretest, RC4 Review или RC5 Leagues. [Проверка совета тренера](docs/RC4-Review.md).
 

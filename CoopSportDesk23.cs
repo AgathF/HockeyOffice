@@ -229,6 +229,7 @@ namespace HockeyOffice
         {
             var mail=Selected(inbox) as Letter;
             if(mail?.Choices==null || mail.Choices.Length==0){Info("Выберите действующее обращение игрока.",true);return;}
+            if(mail.Staff64){Consult64(mail);return;}
             var options=Choice(mail.Choices,370);
             var text=TextArea();text.Text=mail.Body;
             var panel=new Panel();panel.Controls.Add(text);panel.Controls.Add(Row(options));

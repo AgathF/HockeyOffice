@@ -3782,16 +3782,19 @@ namespace HockeyOffice
         bool Quota85(int club,Player p,Player leaving=null)
         {
             if(World73 && Lower7(club))return Registration73(club,p,leaving)==null;
-            if (ForeignQuota.Applies(club) && !(p.Position != "Вратарь") && IsForeign(p))
+            if (p.Position == "Вратарь" && CountsAt64(club,p))
 			{
-				return !Players.Any((Player x) => x != leaving && x != p && x.Team == club && !x.Retired && x.Position == "Вратарь" && IsForeign(x));
+				return !Players.Any((Player x) => x != leaving && x != p && x.Team == club && !x.Retired && x.Position == "Вратарь" && CountsAt64(club,x));
 			}
 			return true;
 		}
 
 		internal IEnumerable<Player> ClubForeign()
 		{
-			return from g in Players.Where((Player p) => p.Team == Club && !p.Retired && IsForeign(p)).GroupBy(ForeignQuota.Key)
+			var roster = World73 && Lower7(Club)
+                ? LowerRoster7(Registry7.VId(Club)).Where(p=>!p.JuniorRights && p.WaiverUntil==0)
+                : Players.Where(p=>p.Team==Club && !p.Retired);
+            return from g in roster.Where(p=>CountsAt64(Club,p)).GroupBy(ForeignQuota.Key)
 				select (from p in g
 					orderby p.ReturnDay > Day, p.Id != g.Key
 					select p).First();
@@ -3802,10 +3805,10 @@ namespace HockeyOffice
 			return SelectSquad(Club, Style, (NextStartingGoalie == null) ? null : Players.FirstOrDefault((Player p) => p.Id == NextStartingGoalie));
 		}
 
-		private Player[] WithinLimit(Player[] ranked, int places, int limit)
+		private Player[] WithinLimit(int team, Player[] ranked, int places, int limit)
 		{
 			int used = 0;
-			return ranked.Where((Player p) => !IsForeign(p) || ++used <= limit).Take(places).ToArray();
+			return ranked.Where((Player p) => !CountsAt64(team,p) || ++used <= limit).Take(places).ToArray();
 		}
 
 		internal MatchSelection SelectSquad(int team, int style, Player starter)
@@ -3820,11 +3823,11 @@ namespace HockeyOffice
                 ? Eligible73(team).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && (p.AffiliateId==0 || p.AssignedDay<Day)).ToArray()
                 : ForeignQuota.Unique(Players.Where((Player p) => p.Team == team && !p.Retired && p.ReturnDay <= Day)).ToArray();
 			Func<string, Player[]> func = (string pos) => ProjectUnit(team, pos, style, int.MaxValue, pool.Where((Player p) => p.Position == pos));
-			bool flag = ForeignQuota.Applies(team);
+			bool flag = QuotaApplies64(team);
 			Player[] array = (from p in func("Вратарь")
 				orderby p == starter descending
 				select p).ToArray();
-			Player[] array2 = (flag ? WithinLimit(array, 2, 1) : array.Take(2).ToArray());
+			Player[] array2 = (flag ? WithinLimit(team, array, 2, KeeperLimit64(team)) : array.Take(2).ToArray());
 			Player[] forwards = func("Нападающий");
 			Player[] defence = func("Защитник");
 			MatchSelection matchSelection = new MatchSelection();
@@ -3832,17 +3835,17 @@ namespace HockeyOffice
 			matchSelection.Defenders = defence.Take(6).ToArray();
 			matchSelection.Keepers = array2;
 			MatchSelection matchSelection2 = matchSelection;
-			if (!flag || matchSelection2.All.Count(IsForeign) <= 5)
+			if (!flag || matchSelection2.All.Count(p=>CountsAt64(team,p)) <= 5)
 			{
 				return PlannedSquad41(team, matchSelection2,style);
 			}
-			int num = 5 - array2.Count(IsForeign);
+			int num = 5 - array2.Count(p=>CountsAt64(team,p));
 			int num2 = -1;
 			int num3 = int.MaxValue;
 			for (int num4 = 0; num4 <= num; num4++)
 			{
-				Player[] array3 = WithinLimit(forwards, 12, num4);
-				Player[] array4 = WithinLimit(defence, 6, num - num4);
+				Player[] array3 = WithinLimit(team, forwards, 12, num4);
+				Player[] array4 = WithinLimit(team, defence, 6, num - num4);
 				int num5 = array3.Length + array4.Length;
 				int num6 = array3.Select((Player p, int i) => Array.IndexOf(forwards, p) - i).Sum() + array4.Select((Player p, int i) => Array.IndexOf(defence, p) - i).Sum();
 				if (num5 > num2 || (num5 == num2 && num6 < num3))
@@ -3853,13 +3856,13 @@ namespace HockeyOffice
 					matchSelection2.Defenders = array4;
 				}
 			}
-			if (array2.Length == 2 && IsForeign(array2[1]) && num2 < 18)
+			if (array2.Length == 2 && CountsAt64(team,array2[1]) && num2 < 18)
 			{
-				Player player = array.Skip(1).FirstOrDefault((Player p) => !IsForeign(p));
+				Player player = array.Skip(1).FirstOrDefault((Player p) => !CountsAt64(team,p));
 				if (player != null)
 				{
-					Player[] array5 = WithinLimit(forwards, 12, matchSelection2.Forwards.Count(IsForeign) + 1);
-					Player[] array6 = WithinLimit(defence, 6, matchSelection2.Defenders.Count(IsForeign) + 1);
+					Player[] array5 = WithinLimit(team, forwards, 12, matchSelection2.Forwards.Count(p=>CountsAt64(team,p)) + 1);
+					Player[] array6 = WithinLimit(team, defence, 6, matchSelection2.Defenders.Count(p=>CountsAt64(team,p)) + 1);
 					if (array5.Length > matchSelection2.Forwards.Length || array6.Length > matchSelection2.Defenders.Length)
 					{
 						if (array5.Length > matchSelection2.Forwards.Length)
@@ -4309,6 +4312,7 @@ namespace HockeyOffice
 			career.HistoryStart5=0;
 			career.StartProfiles31();
             if(career.HasNhl82)career.OpenDraftBook84(false);
+            career.BeginImportance64();
 			career.AccrueRoster();
 			career.CheckFinanceDay41();
 			career.TrackOffice();
@@ -4488,6 +4492,7 @@ namespace HockeyOffice
             if(HasNhl82) PracticeReserve84();
 			Day++;
 			if(HasNhl82) DraftDay84();
+            CaptainDay64();
 			Remind5();
 			ReviewDeals41();
 			if (Day >= August(SeasonYear + 1))
@@ -5028,7 +5033,7 @@ namespace HockeyOffice
 				if(terms!=null){terms.SponsorAd=terms.QualifiedAd=0;terms.InjuryCertificate=terms.SecondTeamCertified=false;}
 			}
 			if(Room!=null && p.Team!=club && Managed(p.Team)) EndDeparting23(p,p.Team);
-            if (p.Team!=club) { p.Usage42=null; p.RoleReview=null; p.TrustOwner=p.TrustCoach=50; }
+            if (p.Team!=club) { p.Spell64=null; p.Usage42=null; p.RoleReview=null; p.TrustOwner=p.TrustCoach=50; }
 			if (Room != null && p.Team != club) RecordTransfer(p, club, dealId);
 			if (p.Team < 0 && club >= 0)
 			{

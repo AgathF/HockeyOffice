@@ -112,11 +112,10 @@ namespace HockeyOffice
         // A bridge is an AI fallback on 1 July, after the draft. Reserve
         // minimum salaries for the rest of the lineup, accounting for players
         // who already have a future contract and those signed earlier today.
-        bool Bridge86(Player p,bool reserve,int year)
+        bool Bridge86(Player p,bool reserve,int year,int offer)
         {
             int t=p.Team;
             if(reserve && p.AgeIn(year)>=29 || !reserve && (Managed(t) || p.AgeIn(year)>=38))return false;
-            int offer=Math.Max(NhlRules82.MinOffer(year),p.Wage);
             long amount=offer*100000L;
             long charge=ExtensionRate86(p,year,offer).Charge(reserve);
             var active=Main82(t).Where(x=>x!=p && (x.ContractEnd41+x.NextTerm41>year || Known82(x,year)!=null)).ToArray();
@@ -136,7 +135,8 @@ namespace HockeyOffice
             int year=Date.Year;
             foreach(int team in Nhl82.Teams)
             {
-                var signed=Players.Concat(Reserve82).Where(p=>p.Team==team&&!p.Retired).OrderByDescending(p=>p.Overall).ToArray();
+                var signed=Players.Concat(Reserve82).Where(p=>p.Team==team&&!p.Retired)
+                    .OrderByDescending(p=>p.Overall+(p.ContractEnd41<=year?Retain64(p):0)).ToArray();
                 foreach(var p in signed)
                 {
                     if(NextDeal82(p,year))continue;
@@ -144,20 +144,25 @@ namespace HockeyOffice
                     bool reserve=Reserve82.Contains(p);
                     // Bridge agreements are a simplification pending full RFA arbitration.
                     // Ordinary negotiated extensions take precedence over bridge offers.
-                    if(p.NextWage41>0 || Bridge86(p,reserve,year))
+                    int anchor=Math.Max(NhlRules82.MinOffer(year),p.Anchor64);
+                    int bridge=anchor+ImportanceFor64(p).Extra(anchor);
+                    if(p.NextWage41>0 || Bridge86(p,reserve,year,bridge))
                     {
                         bool negotiated=p.NextWage41>0;
-                        if(negotiated){p.Wage=p.NextWage41;p.Role=Hockey.Roles[p.NextRole41];}
-                        else p.Wage=Math.Max(NhlRules82.MinOffer(year),p.Wage);
-                        p.Years=negotiated?Math.Max(1,p.NextTerm41):1;
-                        p.Signed=true;p.ContractStartSeason=year;
-                        StartContract41(p);
+                        if(negotiated)ActivateExtension64(p,year);
+                        else
+                        {
+                            p.Wage=bridge;p.Years=1;
+                            p.Signed=true;p.ContractStartSeason=year;
+                            StartContract41(p,bridge-anchor);
+                        }
                         Route5(p,negotiated?"Продление":"Короткий договор НХЛ",team,team,Hockey.Clubs[team],Hockey.Clubs[team],"НХЛ","НХЛ");
                         continue;
                     }
                     EndPlayerCommitments(p);
                     if(reserve){Reserve82.Remove(p);Players.Add(p);}
                     p.Signed=false;p.Team=p.LocationClub=-1;p.Years=0;p.AffiliateId=0;
+                    p.Spell64=null;
                     Route5(p,"Истечение договора НХЛ",team,-1,Hockey.Clubs[team],"Свободный агент","НХЛ",null);
                     if(Managed(team))MailTo(team,"Спортивный отдел","Контракт истёк",p.Name+" вышел на рынок НХЛ.",Day);
                 }

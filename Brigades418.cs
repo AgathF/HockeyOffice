@@ -142,7 +142,9 @@ namespace HockeyOffice
             game.Units418=Enumerable.Range(0,2).SelectMany(side=>Pick418(
                 game.Squad.Where(p=>p.Side==side && !p.Goalie).Select(p=>players[p.Id]).ToArray(),
                 game.Systems[side],Request418(game.TeamAt(side)))).ToArray();
-            game.Results418=Enumerable.Range(0,8).Select(i=>new UnitResult418()).ToArray();
+            game.Results418=Enumerable.Range(0,8).Select(i=>new UnitResult418 {
+                CloseFaced64=game.TrackLocations && game.Spatial ? 0 : -1
+            }).ToArray();
             new EpisodeModel32(this,game,true);
             FreezeTactics42(game);
         }
@@ -151,6 +153,8 @@ namespace HockeyOffice
     public sealed class UnitResult418
     {
         [XmlAttribute] public int Seconds, Shots, Faced, Goals, Against;
+        // Legacy sheets have no locations broken down by unit. Zero is a measurement.
+        [XmlAttribute,System.ComponentModel.DefaultValue(-1)] public int CloseFaced64=-1;
         internal string Summary => MatchPlayer.Clock(Seconds)+" · броски "+Shots+"–"+Faced+
             " · голы "+Goals+"–"+Against+(Seconds>0?" · голы за 60 мин "+(Goals*3600.0/Seconds).ToString("F1")+
             " / "+(Against*3600.0/Seconds).ToString("F1"):"");
@@ -209,7 +213,15 @@ namespace HockeyOffice
                 if(active418[s]<0) continue;
                 var r=Results418[active418[s]];
                 if(s==side) { r.Shots++; if(goal) r.Goals++; }
-                else { r.Faced++; if(goal) r.Against++; }
+                else
+                {
+                    r.Faced++;
+                    if(goal) r.Against++;
+                    if(r.CloseFaced64<0)continue;
+                    var shot=Spatial && TrackLocations ? ShotLog.LastOrDefault() : null;
+                    if(shot==null || shot.Side!=side) r.CloseFaced64=-1;
+                    else if(!shot.Empty && (shot.Zone==2 || shot.Zone==3)) r.CloseFaced64++;
+                }
             }
         }
         internal string UnitReport418(int side)

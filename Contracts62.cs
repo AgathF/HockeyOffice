@@ -70,13 +70,13 @@ namespace HockeyOffice
             var shortlist=s.Roster.Where(p=>p.ContractEnd41==s.Year+1 && p.NextTerm41==0 &&
                 p.Cooldown41<=Day && !p.JuniorRights && !Refuses42(p) && p.Morale>=30 &&
                 !ListedByAi62(p) && (p.Overall>=80 || Promised42(p)>=1 || p.AgeIn(s.Year)<=23 && p.Overall>=74))
-                .OrderByDescending(p=>Rank419(p,t)+.12*ReplacementG41(p,null)+.035*a.Manager.Loyalty*
+                .OrderByDescending(p=>Rank419(p,t)+Retain64(p)+.12*ReplacementG41(p,null)+.035*a.Manager.Loyalty*
                     (Promised42(p)>0?1:0)).Take(4);
             foreach(var p in shortlist)
             {
                 int age=p.AgeIn(s.Year);
                 if((a.Course==Direction62.Rebuild || a.Course==Direction62.Youth) && age>=31) continue;
-                int role=CredibleRole42(p,t), years=Term62(t,p);
+                int role=RenewalRole64(p), years=Term62(t,p);
                 if(Promised42(p)>role && Misses42(p)>0) continue;
                 int cost=RenewalAsk41(p,years,role);
                 double ceiling=MarketWage(p)*(.99+.0017*a.Manager.Loyalty+(age<=24?.12:0));
@@ -89,6 +89,7 @@ namespace HockeyOffice
                     continue;
                 }
                 var d=Begin41("продление",p,t,automatic:true);
+                p.NextIncluded64=cost-BaseDemand64(p,t,years,role,true);
                 p.NextWage41=cost; p.NextTerm41=years; p.NextRole41=role;
                 Finish41(d,p);
                 Trace62(t,"продление · "+p.Name+" · "+cost+" млн × "+years+" · место в ротации");

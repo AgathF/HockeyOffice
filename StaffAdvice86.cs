@@ -10,6 +10,7 @@ namespace HockeyOffice
     {
         public string Id, Route, Reason, Terms;
         public bool Conditional;
+        internal string Conditions64;
         internal string Text => Reason+"\r\n"+Route+" · "+Terms;
     }
 
@@ -26,17 +27,18 @@ namespace HockeyOffice
 
         // The fit calculation uses our contracts only. An assigned player's
         // general position counts for depth, but not his parent's private map.
-        internal Need62 StaffNeeds86()
+        internal Need62 StaffNeeds86(Player[] eligible=null)
         {
             var s=new Snapshot62 {Team=Club,Year=PayrollYear86(Club),Target=ProfileFor(Club).Target,
-                Roster=Players.Where(p=>p.Team==Club && !p.InSystem && !p.Retired && !p.Relief).ToArray(),
+                Roster=(eligible?.AsEnumerable()??Players).Where(p=>p.Team==Club && !p.InSystem && !p.Retired && !p.Relief).ToArray(),
                 Reserve=Array.Empty<Player>(), Horizon=Array.Empty<Season62>()};
             var n=Needs62(s);
             // A missing shift is more urgent than an aging but full unit.
             for(int i=0;i<7;i++)n.Gap[i]+=10*Math.Max(0,Places86(i)-n.Filled[i]);
             if(Lower7(Club))
             {
-                foreach(var p in Farm.Where(p=>Loan24(p,Club) && p.ReturnDay<=Day))
+                foreach(var p in Farm.Where(p=>Loan24(p,Club) && p.ReturnDay<=Day &&
+                    (eligible==null || eligible.Contains(p))))
                 {
                     int slot=Enumerable.Range(0,7).Where(i=>Need62.Position(i)==p.Position)
                         .OrderByDescending(i=>n.Gap[i]).FirstOrDefault();
@@ -66,6 +68,13 @@ namespace HockeyOffice
             int slot=Enumerable.Range(0,7).Where(i=>Need62.Position(i)==p.Position)
                 .OrderByDescending(i=>needs.Gap[i]).First();
             int slots=Places86(slot);
+            string task=needs.Filled[slot]<slots?"Нужна глубина":"Усиление ротации";
+            return task+" · "+Need62.Names[slot]+". Своих здоровых на позиции "+needs.Filled[slot]+
+                " из "+slots+"."+StaffFit64(p,slot);
+        }
+
+        string StaffFit64(Player p,int slot)
+        {
             var report=LeadingV2(p,true);
             string source=p.Team==Club?"Наш игрок":report==null?"Публичная оценка":
                 "Отчёт от "+DateOf(report.ReadyDay)+(AgePenaltyV2(report)>0?" · устаревает":"");
@@ -73,9 +82,7 @@ namespace HockeyOffice
             string role=slot>=5?"":map==null || map[slot]=='?'?
                 (p.Team==Club?" Проверьте пригодность в звеньях.":" Уточните позицию у скаута."):
                 map[slot]>='1' && map[slot]<='3'?" Есть опыт на этой позиции.":" Проверьте совмещение позиций.";
-            string task=needs.Filled[slot]<slots?"Нужна глубина":"Усиление ротации";
-            return task+" · "+Need62.Names[slot]+". Своих здоровых на позиции "+needs.Filled[slot]+
-                " из "+slots+"."+role+" "+source+" · рейтинг "+Rating36(p)+", совместимость "+VisibleFit(p)+".";
+            return role+" "+source+" · рейтинг "+Rating36(p)+", совместимость "+VisibleFit(p)+".";
         }
 
         // Legal and financial preflight at the editor's opening terms. It must
@@ -90,6 +97,7 @@ namespace HockeyOffice
                 lead.Conditional=issue!=null;
                 string state=issue!=null?"Есть ограничение. "+issue:
                     p.Team!=t && LeadingV2(p,true)==null?"Сначала изучить.":"Можно обсудить сейчас.";
+                lead.Conditions64=((issue??"")+" "+price+" "+next).Trim();
                 lead.Terms=state+" "+price+" "+next+"\r\n"+(budget??Resources86());
                 return lead;
             }
@@ -173,9 +181,9 @@ namespace HockeyOffice
 
         // Shortlist before quoting. Rank on visible bands and our own reports,
         // never the AI's full scouting board or the opponent's depth chart.
-        internal StaffLead86[] StaffShortlist86()
+        internal StaffLead86[] StaffShortlist86(Need62 needs=null)
         {
-            var n=StaffNeeds86();
+            var n=needs??StaffNeeds86();
             int slot=n.Main;
             string position=Need62.Position(slot);
             string source(Player p)=>p.Team==Club?"свои":p.Team<0?"агенты":
@@ -190,7 +198,15 @@ namespace HockeyOffice
                 return .55*(lo+hi)/2+.45*(low+high)/2+role-.25*(hi-lo);
             }
             string budget=Resources86();
-            var pool=StaffPool86().Where(p=>p.Position==position && p.ReturnDay<=Day && p.WaiverUntil==0 &&
+            // A confirmed mismatch can never be the answer to an immediate slot
+            // shortage. An unknown position remains a scouting lead.
+            bool suitable(Player p)
+            {
+                if(needs==null || slot>=5)return true;
+                string map=p.Team==Club?Map419(p,Club):LeadingV2(p,true)?.Scan31?.Map;
+                return map==null || map[slot]!='0';
+            }
+            var pool=StaffPool86().Where(p=>p.Position==position && p.ReturnDay<=Day && p.WaiverUntil==0 && suitable(p) &&
                 (p.Team==Club || p.AffiliateId<=0) && (p.Team!=Club || p.LastFarmGame!=Day));
             var top=new List<StaffLead86>();
             foreach(var group in pool.GroupBy(source))

@@ -53,7 +53,7 @@ namespace HockeyOffice
             var roster = Players.Where(p=>p.Team==t && !p.Retired && !p.Relief).Except(leaving).Concat(joining).ToArray();
             if (fee>0 && Accounts[t].Unpaid73>0)return "Сначала погасите задержанные зарплаты.";
             if (FarmRoles.Any(pos=>!roster.Any(p=>p.Position==pos))) return "В составе не останется игроков одного из амплуа.";
-            if (ForeignQuota.Applies(t) && roster.Count(p=>p.Position=="Вратарь" && IsForeign(p))>1)
+            if (ForeignQuota.Applies(t) && roster.Count(p=>p.Position=="Вратарь" && CountsAt64(t,p))>1)
                 return ForeignQuota.KeeperWarning;
             var now = Limits41(t,leaving:leaving,joining:joining);
             var baseline = Limits41(t,registered:true);

@@ -58,7 +58,12 @@ namespace HockeyOffice
             if(reason==null && farms.Length==0)reason="Нет свободного места у партнёра ВХЛ.";
             if(reason!=null){yield return Choice(label+" · условия",reason);yield break;}
             foreach(var a in farms)
-                yield return Choice(label+" · "+a.Name+"…",WaiverText87(p)+" Партнёр — "+a.Name+".","down",option:a.Id);
+            {
+                string issue=Registration73(Registry7.VSlot(a.Id),p,loan:true);
+                yield return issue==null
+                    ? Choice(label+" · "+a.Name+"…",WaiverText87(p)+" Партнёр — "+a.Name+".","down",option:a.Id)
+                    : Choice(label+" · "+a.Name+" · условия",issue);
+            }
         }
 
         internal WaiverChoice87[] WaiverBoard87(int t)=>Players.Where(p=>p.Team==t)

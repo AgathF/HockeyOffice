@@ -178,7 +178,7 @@ namespace HockeyOffice
                         nhl && senior?"Условия действующего договора сохраняются при обмене.":
                         !senior?"У игрока нет доступного договора основной команды.":options.HasFlag(PlayerOptions231.Offer)?
                         "Предложение можно направить менеджеру клуба.":"Проверьте сроки регистрации, права на игрока и ограничения лиги.");
-                    MessageBox.Show(this,string.Join(Environment.NewLine,new[]{card.Contract,reason,card.Talk}
+                    MessageBox.Show(this,string.Join(Environment.NewLine,new[]{card.CountryNote,card.Contract,reason,card.Talk}
                         .Where(x=>!String.IsNullOrEmpty(x))),p.Name);
                 }));
                 var existing=state.Offers.FirstOrDefault(b=>b.Buyer==state.Club && b.Player==p.Id && b.Take==null && b.Seller>=0);

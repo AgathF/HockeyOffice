@@ -7,6 +7,8 @@ using static HockeyOffice.ClubUi;
 
 namespace HockeyOffice
 {
+    internal sealed partial class PlayerRow { public string Country64; }
+
     internal sealed partial class CoopDesk
     {
         internal readonly PositionMap RosterIce31=new PositionMap { Stacked=true };
@@ -20,7 +22,8 @@ namespace HockeyOffice
             strip.Controls.Add(RosterIce31);strip.Controls.Add(hand31);
             page.Controls.Add(strip);
             strip.Resize+=(s,e)=>{
-                int w=Math.Min(248,Math.Max(150,(strip.Height-52)*100/143));
+                int w=Math.Min(248,Math.Max(150,(strip.Height-160)*100/143));
+                hand31.MaximumSize=new Size(w-4,0);
                 strip.Width=w+12;
                 RosterIce31.SetBounds(6,5,w,(int)(w*1.43));
                 hand31.Location=new Point(8,RosterIce31.Bottom+3);
@@ -41,7 +44,8 @@ namespace HockeyOffice
             var card=new CardInfo { Hand=row[6].ToString() };
             for(int i=0;i<6;i++)card.Positions.Add(Skills31.Slots[i],row[i].ToString());
             RosterIce31.SetVisible(card,p.Position);
-            hand31.Text=Visible31.Hand(card,p.Position=="Вратарь");
+            hand31.Text=Visible31.Hand(card,p.Position=="Вратарь")+
+                (string.IsNullOrEmpty(p.Country64)?"":"\r\nДля вашего клуба\r\n"+p.Country64);
         }
         void ClearViews31()
         {
@@ -88,8 +92,9 @@ namespace HockeyOffice
             var view=new ProfilePositions(text);
             view.Map.SetVisible(x,p.Position);
             string heading=p.Name+"    /    "+Rating82(p)+"\r\n"+(p.Group36??Team(p.Team))+"\r\n"+p.Position+"   ·   "+
-                SkillGuideV2.AgeText(p.Age)+(string.IsNullOrEmpty(x.CountryNote)?"":"\r\n"+x.CountryNote)+"\r\n"+SkillGuideV2.Positions(x)+"   ·   "+Visible31.Hand(x,goalie);
-            view.Present(heading,heading+"\r\n"+SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
+                SkillGuideV2.AgeText(p.Age)+"\r\n"+SkillGuideV2.Positions(x)+"   ·   "+Visible31.Hand(x,goalie);
+            view.Present(heading,heading+"\r\n"+(string.IsNullOrEmpty(x.CountryNote)?"":x.CountryNote+"\r\n")+
+                SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
             var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};
             SportPresentation231.BindContract(price,text);

@@ -8,6 +8,7 @@ namespace HockeyOffice
         internal static string[] Replies232(ClubMessage m,bool includeStaff=true)
         {
             if(m==null || !string.IsNullOrEmpty(m.Resolution))return Array.Empty<string>();
+            if(m.Staff64!=null)return includeStaff?StaffReplies64(m):Array.Empty<string>();
             switch(m.Subject)
             {
                 case "Запрос на усиление":
@@ -36,6 +37,7 @@ namespace HockeyOffice
             return Decide232(actor,apply,t=>{
                 if(actor.Automatic || message==null || !Inbox.Contains(message) || !Replies232(message).Contains(choice))
                     return Denied232("Ответ уже недоступен.");
+                if(message.Staff64!=null)return StaffAnswer64(message,choice);
                 if(message.Subject=="Взаимопонимание в звене" && (!Players.Any(x=>x.Team==t && x.Id==message.PlayerId) ||
                     !Players.Any(x=>x.Team==t && x.Id==message.OfferedId)))return Denied232("Состав звена изменился.");
                 if(choice=="Отстранить главного тренера")

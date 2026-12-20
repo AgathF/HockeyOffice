@@ -21,5 +21,7 @@ namespace HockeyOffice
         public PackageBid42 Package42;
 
 		public string CoachAtIssue;
+
+		public StaffThread64 Staff64;
 	}
 }

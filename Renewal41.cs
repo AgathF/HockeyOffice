@@ -8,7 +8,8 @@ namespace HockeyOffice {
         int start=line.IndexOf("физический пик",StringComparison.Ordinal);
         return start<0?line:"Физический пик"+line.Substring(start+"физический пик".Length);
     }
-    internal void OpenRenewal41(Player p){
+    internal void OpenRenewal41(Player p)=>RenewalDesk64(p,2);
+    internal void RenewalDesk64(Player p,int initialYears){
         bool nhl=Nhl82.Is(p.Team);
         string title="Продление · "+p.Name;
         if(FocusPlayerDesk42(title,p))return;
@@ -17,12 +18,12 @@ namespace HockeyOffice {
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,42));table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,58));
         foreach(int px in new[]{0,42,42,42,177,46,74})table.RowStyles.Add(new RowStyle(px==0?SizeType.Percent:SizeType.Absolute,px==0?100:px));
         var head=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=table.BackColor,ForeColor=Color.FromArgb(17,54,90),Dock=DockStyle.Fill,BorderStyle=BorderStyle.None};
-        var years=new NumericUpDown{Minimum=1,Maximum=4,Value=2,Dock=DockStyle.Fill};
+        var years=new NumericUpDown{Minimum=1,Maximum=4,Value=initialYears,Dock=DockStyle.Fill};
         var cash=new NumericUpDown{Minimum=nhl?NhlRules82.MinOffer(p.ContractEnd41):1,Maximum=250,Dock=DockStyle.Fill};
         var role=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};
         
         role.Items.AddRange(Hockey.Roles);
-        role.SelectedIndex=game.CredibleRole42(p,p.Team);
+        role.SelectedIndex=game.RenewalRole64(p);
         var quote=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=table.BackColor,BorderStyle=BorderStyle.None,Dock=DockStyle.Fill,ForeColor=Color.FromArgb(9,72,109)};
         var result=new Label{Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
         var ok=new Button{Text="Подписать продление",BackColor=Color.FromArgb(14,79,130),ForeColor=Color.White,Dock=DockStyle.Fill,FlatStyle=FlatStyle.Flat};

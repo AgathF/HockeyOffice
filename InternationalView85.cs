@@ -72,7 +72,7 @@ namespace HockeyOffice
             if(right && access==null)access=Timing85(p,t,true,Date.AddDays(2));
             if(reason!=null && (!right || access!=null)){wage=0;fee=0;}
             string owner=r?.Held==true?(r.Review?"≈ ":"")+Hockey.Clubs[r.Owner]+" до 01.06."+r.End:"—";
-            string detail=Contract85(p)+" "+(reason??("Ориентир агента · "+Salary85(t,wage)+
+            string detail=MarketCountry64(p,t)+". "+Contract85(p)+" "+(reason??("Ориентир агента · "+Salary85(t,wage)+
                 " за сезон. "+(free?"Выбор через два дня.":"Требуется согласие клуба и игрока.")));
             if(right && access!=null)detail+=" "+access;
             if(right && access==null)detail+=" Передаются только права. Клуб, регистрация и договор не меняются.";

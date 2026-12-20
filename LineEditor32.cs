@@ -229,7 +229,7 @@ namespace HockeyOffice
                 var names = options.Select(p => {
                     int n = Array.IndexOf(unit, p);
                     return p.Name + "   ·   " + (n < 0 ? "Резерв" : Career.CombinationName(defence, n / width + 1))
-                        + (ForeignQuota.CountsFor(Club,p,Career.SeasonYear) ? "   ·   легионер" : "");
+                        + (Career.CountsAt64(Club,p) ? "   ·   легионер" : "");
                 }).ToArray();
                 heading.Text = Hockey.Clubs[Club] + "    /    " + Career.HeadName(Club) + "    /    " + Hockey.Styles[Career.Style];
                 coach.Text = "В заявке тренера     " + string.Join("      ", actual.Select((id, i) =>

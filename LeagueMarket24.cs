@@ -153,7 +153,7 @@ namespace HockeyOffice
                     var issue=RosterLimits24(team,pool.Except(added).ToArray(),added);
                     if(issue!=null)return issue;
                 }
-                else if(ForeignQuota.Applies(team) && pool.Count(p=>Keeper42(p) && IsForeign(p))>1)return ForeignQuota.KeeperWarning;
+                else if(ForeignQuota.Applies(team) && pool.Count(p=>Keeper42(p) && CountsAt64(team,p))>1)return ForeignQuota.KeeperWarning;
                 foreach(bool registered in new[]{true,false})
                 {
                     var cap=Limits41(team,registered:registered,leaving:lost,joining:added,agreed24:p=>terms[p.Id].Wage);

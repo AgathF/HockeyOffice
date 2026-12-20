@@ -68,7 +68,9 @@ namespace HockeyOffice
             if(age>=31 && years>=2 && credible>=1)premium-=.14;
             if(down && (LinkFor73(buyer)!=null || File7(buyer).Wants))premium-=.04;
             if(down && p.Overall>=81)premium+=.34;
-            double basis=down?Math.Max(p.Wage,ask*.82):Math.Max(p.Wage,ask*.91);
+            // The bargaining anchor excludes the former club's local share.
+            // Consent73 still protects every unit of the signed guarantee.
+            double basis=down?Math.Max(p.Anchor64,ask*.82):Math.Max(p.Anchor64,ask*.91);
             return Math.Max(down?1:age<=21?1:3,(int)Math.Ceiling(basis*Math.Max(.70,1+premium)));
         }
         string Consent73(Player p,int buyer,int wage,int years,int role,int ask)

@@ -12,7 +12,7 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        internal const int Protocol = 6, Fields = 14, Visibility = 10;
+        internal const int Protocol = 6, Fields = 15, Visibility = 10;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
@@ -225,6 +225,7 @@ namespace HockeyOffice
                 foreach(var p in c.PublicPool24())
                 {
                     rows[p.Id].Actions=Actions82(c,p);
+                    rows[p.Id].Country64=c.MarketCountry64(p,m.Club);
                     rows[p.Id].Block87=c.Block87(p,m.Club);
                     rows[p.Id].International36=c.OnInternationalMarket85(p,m.Club);
                     Ratings36(c,p,rows[p.Id]);
@@ -262,10 +263,10 @@ namespace HockeyOffice
                 v.Total=m.Feed.Count;
                 v.Feed=m.Feed.Skip(v.After).Take(500).ToArray();
                 v.Staff36=Staff36(c);
-                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
+                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Staff64=x.Staff64!=null, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
                     Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
                     Subject=x.Subject, Body=NhlMoney82.Caption(m.Club,x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution)), Read=x.Seen,
-                    Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().Take(250).ToArray();
+                    Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().OrderByDescending(x=>x.Day).Take(250).ToArray();
                 v.Offers=c.AgentOffers.Where(o => o.Club == m.Club && !o.Cross85).Select(o => new BidInfo {
                     Id=o.BidId, Player=o.PlayerId, Buyer=m.Club, Seller=-1, Fee=0,
                     Salary=o.Wage, Bonus=ContractPolicy42.Signing(o.Signing), Term=o.Years, Role=o.Role, Until=o.Due

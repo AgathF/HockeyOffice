@@ -61,8 +61,8 @@ namespace HockeyOffice
             if (injured != null) return injured.Name + " · ожидаемый допуск " + Return63(injured) + ".";
             var original = defence ? selected.Defenders : selected.Forwards;
             if (first + width > original.Length) return "Для этого номера не хватает доступных хоккеистов.";
-            bool quota = ForeignQuota.Applies(Club);
-            var remaining = original.Skip(first).Take(width).Except(wanted).OrderBy(p => quota && IsForeign(p)).ToArray();
+            bool quota = QuotaApplies64(Club);
+            var remaining = original.Skip(first).Take(width).Except(wanted).OrderBy(p => quota && CountsAt64(Club,p)).ToArray();
             next = (Player[])original.Clone();
             int spare = 0;
             for (int i = 0; i < original.Length; i++)
@@ -72,7 +72,7 @@ namespace HockeyOffice
             }
             var roster = selected.Keepers.Concat(defence ? selected.Forwards : selected.Defenders).Concat(next).ToArray();
             if (roster.Select(ForeignQuota.Key).Distinct().Count() != roster.Length) return "Хоккеист уже есть в заявке.";
-            if (quota && roster.Count(IsForeign) > ForeignQuota.Limit) return "В заявке окажется больше пяти легионеров. Замените одного из них.";
+            if (quota && roster.Count(p=>CountsAt64(Club,p)) > ForeignQuota.Limit) return "В заявке окажется больше пяти легионеров. Замените одного из них.";
             return null;
         }
 

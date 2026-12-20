@@ -86,9 +86,10 @@ namespace HockeyOffice
             var split=new SplitContainer { Orientation=Orientation.Horizontal,Dock=DockStyle.Fill,Height=400,SplitterDistance=176 };
             split.Panel1.Controls.Add(inbox);split.Panel2.Controls.Add(letter);
             messages.Controls.Add(split);
-            messages.Controls.Add(Row(Button("Ответить игроку",Reply23,true),Button("Ответить штабу",ClubMail23),Button("Прочитано",ReadMail),Button("Прочитать все",()=>Act("readAll")),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
+            messages.Controls.Add(Row(Button("Обсудить",Reply23,true),Button("Совет штаба",()=>Consult64(null)),Button("Почта клуба",ClubMail23),Button("Прочитано",ReadMail),Button("Прочитать все",()=>Act("readAll")),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
             inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
             inbox.DoubleClick+=(a,b)=>{
+                if(Selected(inbox) is Letter topic && topic.Staff64 && topic.Choices?.Length>0)Consult64(topic);
                 if(Selected(inbox) is Letter mail && mail.Subject=="Отчёт готов" && Person23(mail.Player) is PlayerRow p)
                     Report23(p);
                 if(Selected(inbox) is Letter notice && notice.Subject==Career.ListingSubject87 &&
@@ -256,6 +257,8 @@ namespace HockeyOffice
                         MessageBox.Show(this,r.Result.Text,"Ответ клуба",MessageBoxButtons.OK,
                             r.Result.Ok?MessageBoxIcon.Information:MessageBoxIcon.Warning);
                 }
+                else if(q.Kind=="quote" && q.Command.Kind=="brief64")
+                    BeginInvoke(new Action(()=>Present64(q.Command,r)));
                 else if(q.Kind=="quote")ConfirmQuote23(q.Command,r);
                 else if(recovered)Info("Связь восстановлена. Журнал и клуб обновлены.");
                 else if(q.Kind=="card")

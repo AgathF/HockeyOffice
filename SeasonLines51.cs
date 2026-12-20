@@ -48,8 +48,8 @@ namespace HockeyOffice
         }
     }
 
-    // Only the history view reads this pack. Rookie criteria, salary calculation
-    // and awards must keep using their independently versioned inputs.
+    // The host can seed RC6 club service once from dated club observations.
+    // Market wages, rookie criteria and awards retain their own versioned inputs.
     internal static class Archive51
     {
         const string Regular="Регулярка";
