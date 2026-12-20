@@ -9,6 +9,16 @@ namespace HockeyOffice
         {
             if(Managed(t)) return;
             var a=Accounts[t]; var f=a.Site63;
+            if(Nhl82.Is(t) && Day-August(SeasonYear)==2 && SchoolSpent41[t]==0 &&
+                Reserve82.Any(p=>p.Team==t && !p.Retired && p.AgeIn(SeasonYear)<23))
+            {
+                var s=SnapshotFor62(t);
+                Revisit62(s);
+                var course=Office62(t).Course;
+                double free=Math.Min(s.Low,s.Balance-ProtectedFunds(t));
+                if(course!=Direction62.Recovery && free>=45)
+                    Academy232(Computer232(t),free>110 && (course==Direction62.Rebuild || course==Direction62.Youth)?15:6,true);
+            }
             if(a.Work>=0 || Day-f.LastReview<60 || Day-f.LastOrder<235) return;
             int offset=Health.Risk("work/"+BargainingSeed+"/"+t);
             if((Day+offset)%86!=0) return;
@@ -22,6 +32,7 @@ namespace HockeyOffice
             f.LastReview=Day;
             var plan=Office62(t); var gm=plan.Manager;
             var s=SnapshotFor62(t);
+            if(Nhl82.Is(t))Revisit62(s);
             bool recovery=plan.Course==Direction62.Recovery;
             bool youth=plan.Course==Direction62.Youth || plan.Course==Direction62.Rebuild;
             bool win=plan.Course==Direction62.Cup || plan.Course==Direction62.Playoffs;
@@ -59,7 +70,7 @@ namespace HockeyOffice
                     if(score<=best) continue;
                     best=score; pick=k;
                     reason=Projects[k]+" · "+new[]{"стабильность","Кубок","плей-офф","молодёжь","перестройка","оздоровление"}[(int)plan.Course]+" · загрузка "+load.ToString("P0")+
-                        " · нагрузка "+exposure.ToString("N1")+" млн ₽ за 3 года";
+                        " · нагрузка "+ClubMoney86.Plan(t,exposure)+" "+ClubMoney86.Million(t)+" за 3 года";
                 }
             }
             if(pick>=0 && !Project232(Computer232(t),pick,true).Applied) return -1;

@@ -123,7 +123,9 @@ namespace HockeyOffice
                 Accounts[home].LastGate=Day;
                 if(!Alternative7(home))Building(home).Condition=Math.Max(30,Building(home).Condition-.16);
             }
-            if(g.Stage>0 && Offices7.Contains(away))RecordTrip(away,away,home);
+            // In a three-league world PlanTrip already posted travel when the
+            // next venue was confirmed, including a trip between two road games.
+            if(!World73 && g.Stage>0 && Offices7.Contains(away))RecordTrip(away,away,home);
             if(Managed(home) || Managed(away))
             {
                 string score=Hockey.Clubs[home]+"   "+g.A+":"+g.B+(g.Extra?" ОТ":"")+"   "+Hockey.Clubs[away];
@@ -131,8 +133,7 @@ namespace HockeyOffice
                 foreach(int participant in new[]{home,away})MailTo(participant,"ВХЛ",g.Stage==0?"Регулярный чемпионат":StageName(g.Stage+1),
                     score+"\r\nПротоколы и таблица доступны в календаре ВХЛ.",Day);
             }
-            if(g.Stage==4 && VhlGames.Count(x=>x.Year==g.Year && x.Stage==4 && x.Winner==g.Winner)==4)
-                Log("Кубок Петрова · "+Affiliate.NameOf(g.Winner)+" · "+SeasonName(g.Year));
+            if(g.Stage==4)CloseLower86(g);
         }
 
         internal long AdvanceDeduction7(int t)

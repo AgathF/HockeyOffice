@@ -12,7 +12,7 @@ namespace HockeyOffice
             var order=Order.ClubLocal231(game,key,salary,fee);
             var quote=ClubBoard23.Decision232(game.Local232(),key,order.ClubFields231(),false);
             if(!quote.Ok)return quote.Text;
-            var text=quote.Text+"\r\n\r\nВсего со счёта клуба будет списано "+quote.Cost.ToString("N0")+" ₽. Подписать договор?";
+            var text=quote.Text+"\r\n\r\nВсего со счёта клуба будет списано "+ClubMoney86.Cash(game.Club,quote.Cost)+". Подписать договор?";
             if(MessageBox.Show(owner,text,"Назначение в штаб",MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)
                 return "Назначение отменено.";

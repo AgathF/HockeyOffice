@@ -64,7 +64,8 @@ namespace HockeyOffice
         internal Return6[] Impact232(ClubActor232 actor,Player p,int salary,int fee)
         {
             if(!CanRead232(actor) || !ImpactCandidate232(p,actor.Team) || !Players.Contains(p) ||
-               salary<0 || salary>500 || fee<0 || fee>2000)return null;
+               salary<0 || salary>500 || fee<0 || fee>2000 ||
+               fee>0 && Nhl82.Is(actor.Team) && !Outside85(p,actor.Team))return null;
             return Evaluate6(actor.Team,p,salary,fee);
         }
 
@@ -91,8 +92,8 @@ namespace HockeyOffice
                     return Denied232("Проверьте доступ к коммерческому отделу.");
                 if(shirt.HasValue && (jersey==null || !ValidRetail232(0,shirt.Value)))
                     return Denied232("Цена игрового свитера от 1 000 до 15 000 ₽.");
-                return Plan232("Билет "+rates.Ticket+" ₽ · "+PricePlans[rates.Strategy]+" · питание "+rates.Food+
-                    " / "+rates.Drink+" ₽."+(auto==true?" Отдел сможет пересматривать цены.":""),()=>{
+                return Plan232("Билет "+ClubMoney86.Cash(t,rates.Ticket)+" · "+PricePlans[rates.Strategy]+" · питание "+ClubMoney86.Cash(t,rates.Food)+
+                    " / "+ClubMoney86.Cash(t,rates.Drink)+"."+(auto==true?" Отдел сможет пересматривать цены.":""),()=>{
                         rates.Write(a);
                         if(auto.HasValue) shop.DelegatePrices=auto.Value;
                         if(shirt.HasValue) SetRetail232(a,jersey,shirt.Value,jersey.Markdown);
@@ -158,7 +159,7 @@ namespace HockeyOffice
                 long cost=(long)units*item.Unit;
                 if(cost>0 && cost>Money(t))return Denied232("Недостаточно денег. Партия не оплачена.");
                 return Plan232(units==0?"Условия продажи сохранены.":
-                    item.Label+" · "+units+" шт. · оплата "+cost.ToString("N0")+" ₽.",()=>{
+                    item.Label+" · "+units+" шт. · оплата "+ClubMoney86.Cash(t,cost)+".",()=>{
                     if(units>0)
                     {
                         Post(t,new ClubEntry {Day=Day,Costs=cost,Description="Склад · "+item.Label+" × "+units,

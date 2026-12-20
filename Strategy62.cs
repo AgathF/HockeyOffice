@@ -84,12 +84,13 @@ namespace HockeyOffice
         internal Snapshot62 SnapshotFor62(int t,TableRow[] table=null)
         {
             Snapshot62 s;
-            if(table==null && snapshots62.TryGetValue(t,out s) && s.Year==FinanceYear41 &&
+            int fiscal=PayrollYear86(t);
+            if(table==null && snapshots62.TryGetValue(t,out s) && s.Year==fiscal &&
                 Day==s.Day) return s;
             var state=Office62(t);
             var team=Players.Where(p=>p.Team==t && !p.Relief && !p.Retired && !p.InSystem)
                 .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
-            var reserve=Farm.Where(p=>p.Team==t && !p.Relief && !p.Retired).ToArray();
+            var reserve=(Nhl82.Is(t)?Reserve82:Farm).Where(p=>p.Team==t && !p.Relief && !p.Retired).ToArray();
             var core=team.Take(12).ToArray();
             if(Nhl82.Is(t)) table=NhlStandings82(SeasonYear);
             else if(Lower7(t)) table=VhlTable(SeasonYear).Select(x=>new TableRow{Club=Registry7.VSlot(x.Id),Played=x.Games,Points=x.Points}).ToArray();
@@ -98,12 +99,12 @@ namespace HockeyOffice
             var a=Accounts[t];
             int interval=state.Year==SeasonYear ? row.Played-state.Games : 0;
             s=new Snapshot62 {
-                Team=t, Day=Day, Year=FinanceYear41, Roster=team, Reserve=reserve, Target=ProfileFor(t).Target,
+                Team=t, Day=Day, Year=fiscal, Roster=team, Reserve=reserve, Target=ProfileFor(t).Target,
                 Strength=core.Select(p=>p.Overall).DefaultIfEmpty(62).Average(),
-                Age=core.Select(p=>p.AgeIn(FinanceYear41)).DefaultIfEmpty(26).Average(),
-                Young=team.Concat(reserve).Count(p=>p.AgeIn(FinanceYear41)<=23 && p.Overall>=73),
+                Age=core.Select(p=>p.AgeIn(fiscal)).DefaultIfEmpty(26).Average(),
+                Young=team.Concat(reserve).Count(p=>p.AgeIn(fiscal)<=23 && p.Overall>=73),
                 Shallow=FarmRoles.Sum(pos=>Math.Max(0,RoleSlots(pos)-team.Count(p=>p.Position==pos && p.ReturnDay<=Day))),
-                Expiring=core.Count(p=>p.ContractEnd41+p.NextTerm41==FinanceYear41+1),
+                Expiring=core.Count(p=>p.ContractEnd41+p.NextTerm41==fiscal+1),
                 Injured=core.Count(p=>p.ReturnDay>Day),
                 Rank=Array.IndexOf(table,row)+1, Games=row.Played, Points=row.Points,
                 Trend=interval>=4 ? (row.Points-state.Points)/(2.0*interval)-.50 : 0,
@@ -118,12 +119,13 @@ namespace HockeyOffice
             return s;
         }
 
-        // Millions of roubles. Use gate net after rent and cost of goods. Sponsor renewals are uncertain.
+        // Millions of ledger units. The wage book is in whole USD for NHL clubs.
         Season62[] Budget62(Snapshot62 s,Outlook41 forecast)
         {
             int t=s.Team;
             var a=Accounts[t];
-            var contracts=ContractsOf41(t).ToArray();
+            bool nhl=Nhl82.Is(t);
+            var contracts=(nhl?Main82(t).Concat(Subs82(t)):ContractsOf41(t)).ToArray();
             var gates=a.Journal.Where(e=>e.Capacity>0 && e.Day<=Day).Reverse().Take(12).ToArray();
             double gate=gates.Length==0 ? (a.Ticket*Math.Max(0,Math.Min(Arena.All[t].Seats,Physical63(t))-PassDemand(t,a.Discount))*.78-MatchRent(t))/1e6
                 : gates.Average(e=>e.Net)/1e6;
@@ -134,9 +136,19 @@ namespace HockeyOffice
             for(int i=0;i<3;i++)
             {
                 int y=s.Year+i;
-                var r=result[i]=new Season62 {Year=y,Floor=Lower7(t)?0:KhlRules41.Floor(y),Ceiling=Cap73(t,y)};
-                r.Payroll=i==0 ? AnnualWages(t)/1e6 : OtherPayroll[t]+contracts.Sum(p=>WageAt41(p,y));
-                r.Cap=(i==0 ? Limits41(t,registered:true).Cap : FutureCap41(t,y))/1e6;
+                var r=result[i]=new Season62 {Year=y,Floor=nhl?(int)(NhlRules82.Lower(y)/100000):
+                    Lower7(t)?0:KhlRules41.Floor(y),Ceiling=Cap73(t,y)};
+                if(nhl)
+                {
+                    var ledger=Count82(t,y);
+                    r.Payroll=ledger.Cash/1e5;
+                    r.Cap=Math.Max(0,ledger.Used-ledger.Relief)/1e5;
+                }
+                else
+                {
+                    r.Payroll=i==0 ? AnnualWages(t)/1e6 : OtherPayroll[t]+contracts.Sum(p=>WageAt41(p,y));
+                    r.Cap=(i==0 ? Limits41(t,registered:true).Cap : FutureCap41(t,y))/1e6;
+                }
                 r.Expiring=contracts.Count(p=>p.ContractEnd41+p.NextTerm41==y+1);
                 r.Aging=s.Roster.Count(p=>p.AgeIn(y)>=(Keeper42(p)?34:32));
                 foreach(string pos in FarmRoles)
@@ -161,11 +173,11 @@ namespace HockeyOffice
                     r.Replacements+=replacement*Math.Max(0,vacancies-covered);
                 }
                 // Named hires are prepaid by the signing entry. Only plan renewals when due.
-                int start=(KhlRules41.Start(y)-Fixture.Start).Days, end=(KhlRules41.End(y)-Fixture.Start).Days;
+                int start=(PayrollStart86(t,y)-Fixture.Start).Days, end=(PayrollEnd86(t,y)-Fixture.Start).Days;
                 r.Staff=AnnualStaff(t)/1e6+StaffDeals.Where(d=>d.Club==t && d.Until<end &&
                     (d.Until>=Math.Max(start,Day) || i>0)).Sum(d=>d.Salary);
                 double committed=(a.Retail6?.Deals.Where(d=>d.Covers(y)).Sum(d=>d.Annual)??0)/1e6;
-                r.Income=support+(i==0 ? partners : committed+.65*Math.Max(0,partners-committed))+
+                r.Income=support+(i==0 ? partners : AdvanceDeduction7(t)/1e6+committed+.65*Math.Max(0,partners-committed))+
                     gate*HomeCount7(t)+PassSales(t,a.Discount)/1e6;
                 r.Operations=(AnnualOperations(t)+AnnualSiteCost63(t,start,end))/1e6+HomeCount7(t)*3.1+CampCost(t,a.CampMode)/1e6;
                 r.DebtService=i==0 ? forecast.LoanService/1e6 : Math.Min(60,loans)+

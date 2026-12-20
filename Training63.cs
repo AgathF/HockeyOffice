@@ -5,12 +5,15 @@ namespace HockeyOffice
 {
     public partial class Career
     {
-        double Practice63(Player p)
+        internal double Practice63(Player p)
         {
             int t=p.Team;
             if(t<0) return 1;
             double capacity=.042*Active63(t,Plan63.Base)+.031*Active63(t,Plan63.Ice)
                 +(Keeper42(p)?.056*Active63(t,Plan63.Keeper):0);
+            // School spending affects real reserve sessions, never fictitious AHL minutes.
+            if(Nhl82.Is(t) && p.AgeIn(SeasonYear)<23 && Reserve82.Contains(p))
+                capacity+=SchoolBoost41(t)-1+Junior63(p)-1;
             if(capacity<=0) return 1;
             // Staff have already set the ordinary practice rate. Only scale the increment.
             return 1+capacity*Measurements.Bound(TeachingGrade41(TeachingStaff41(t),p)/85,.55,1.08);
@@ -54,7 +57,7 @@ namespace HockeyOffice
             if(response<.23) return;
             injury.Reconditioning=Math.Max(2,(int)Math.Round(injury.Reconditioning*(1-.12*help*response)));
         }
-        internal int Rivals63(int t) => Offices7.Count(i=>i!=t && (Arena.All[t].City==Arena.All[i].City ||
+        internal int Rivals63(int t) => Offices7.Count(i=>i!=t && Nhl82.Is(i)==Nhl82.Is(t) && (Arena.All[t].City==Arena.All[i].City ||
             LeagueData.Distance(i,t)<310));
         internal double JuniorStaff63(int t) => Math.Min(96,48+.27*TeachingStaff41(t).Head+
             (Health.Risk("school/"+BargainingSeed+"/"+t)-50)*.21+9*Active63(t,Plan63.Tutors));

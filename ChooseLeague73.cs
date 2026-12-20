@@ -59,7 +59,7 @@ namespace HockeyOffice
         readonly string[][] seed=LeagueData.ReadRows("VhlReserve.csv").ToArray();
         internal ChooseLeague73(int initial=0,bool dynamic=false)
         {
-            Text="HockeyOffice 0.42 RC4   /   PlayerSkills v5.1   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+            Text="HockeyOffice 0.42 RC5   /   PlayerSkills v5.1   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
             ClientSize=new Size(1040,686);MinimumSize=new Size(770,540);BackColor=Color.White;
             var panel=Look73.Layout(new[]{54,53,0,95,34,52});
             var title=Look73.Title("Выберите лигу и клуб     /     1 августа 2026",17,true);

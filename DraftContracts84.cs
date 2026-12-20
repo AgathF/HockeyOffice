@@ -59,18 +59,25 @@ namespace HockeyOffice
 
         void ComputerContracts84()
         {
+            var people=People84().ToDictionary(p=>p.Id);
             foreach(var group in Draft84.Unsigned.Select(p=>new{p,r=Draft84.Find(p.Id)})
                 .Where(x=>x.r.Held && !Managed(x.r.Owner) && x.r.Passed==0).GroupBy(x=>x.r.Owner).ToArray())
             {
                 int team=group.Key,span=ScoutSpan84(team);
                 var depth=Main82(team).Concat(Subs82(team)).ToList();
-                var targets=group.OrderByDescending(x=>Estimate84(x.p,team,span)+(x.r.End==CapYear82+1?2:0)).ToArray();
+                var plan=DraftPlanFor86(team,people);
+                var targets=group.OrderByDescending(x=>Estimate84(x.p,team,span)+(x.r.End==CapYear82+1?2:0)+
+                    plan.Need[x.p.Position]*(1+plan.Pressure)).ThenBy(x=>x.p.Id,StringComparer.Ordinal).ToArray();
                 foreach(var x in targets)
                 {
                     bool scarce=depth.Count(p=>p.Position==x.p.Position)<RoleSlots(x.p.Position)+2;
-                    if(depth.Count>=40 || !scarce && Estimate84(x.p,team,span)<(x.r.End==CapYear82+1?69:73) ||
+                    double threshold=(x.r.End==CapYear82+1?69:73)-plan.Need[x.p.Position]-
+                        (x.r.Age(CapYear82)<=20?plan.Patience:0);
+                    if(depth.Count>=40 || !scarce && Estimate84(x.p,team,span)<threshold ||
                        EntryIssue84(x.r,x.p,team)!=null)continue;
                     Sign84(x.r,x.p);depth.Add(x.p);
+                    plan.Need[x.p.Position]=Math.Max(-2,plan.Need[x.p.Position]-.75);
+                    Trace62(team,"первый договор НХЛ · "+x.p.Name+" · резерв до 30.06."+x.p.ContractEnd41);
                 }
             }
         }

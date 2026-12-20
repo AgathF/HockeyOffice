@@ -109,6 +109,28 @@ namespace HockeyOffice
                 "Ведомость ведётся в USD. В общих редакторах одна расчётная единица соответствует 100 000 USD.",Day);
         }
 
+        // A bridge is an AI fallback on 1 July, after the draft. Reserve
+        // minimum salaries for the rest of the lineup, accounting for players
+        // who already have a future contract and those signed earlier today.
+        bool Bridge86(Player p,bool reserve,int year)
+        {
+            int t=p.Team;
+            if(reserve && p.AgeIn(year)>=29 || !reserve && (Managed(t) || p.AgeIn(year)>=38))return false;
+            int offer=Math.Max(NhlRules82.MinOffer(year),p.Wage);
+            long amount=offer*100000L;
+            long charge=ExtensionRate86(p,year,offer).Charge(reserve);
+            var active=Main82(t).Where(x=>x!=p && (x.ContractEnd41+x.NextTerm41>year || Known82(x,year)!=null)).ToArray();
+            var bench=Subs82(t).Where(x=>x!=p && (x.ContractEnd41+x.NextTerm41>year || Known82(x,year)!=null)).ToArray();
+            var kept=Count82(t,year,active,bench);
+            int missing=CapPositions82.Sum(role=>Math.Max(0,RoleSlots(role)-active.Count(x=>x.Position==role)-
+                (!reserve && p.Position==role?1:0)));
+            if(kept.Used+charge+missing*NhlRules82.Minimum(year)>NhlRules82.Upper(year))return false;
+            if(Managed(t) || reserve || p.AgeIn(year)<32 || kept.Floor<NhlRules82.Lower(year))return true;
+            var plan=Plan419(t);
+            return plan.Youth<=plan.Win || !bench.Any(x=>x.Position==p.Position && x.AgeIn(year)<=25 &&
+                x.ReturnDay<=Day && x.Overall>=p.Overall-2 && Rate82(x,year).Net<amount);
+        }
+
         void RenewNhl82()
         {
             int year=Date.Year;
@@ -122,8 +144,7 @@ namespace HockeyOffice
                     bool reserve=Reserve82.Contains(p);
                     // Bridge agreements are a simplification pending full RFA arbitration.
                     // Ordinary negotiated extensions take precedence over bridge offers.
-                    if(p.NextWage41>0 || (!Managed(team) && !reserve && p.AgeIn(year)<38) ||
-                       (reserve && p.AgeIn(year)<29))
+                    if(p.NextWage41>0 || Bridge86(p,reserve,year))
                     {
                         bool negotiated=p.NextWage41>0;
                         if(negotiated){p.Wage=p.NextWage41;p.Role=Hockey.Roles[p.NextRole41];}

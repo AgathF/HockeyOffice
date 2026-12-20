@@ -16,13 +16,13 @@ namespace HockeyOffice
             var active=book.Deals.Where(x=>x.Until>=c.SeasonYear).OrderBy(x=>x.Slot).ThenBy(x=>x.From).ToArray();
             if(a.Agreement>=0 && !active.Any(x=>x.Slot==0 && x.Covers(c.SeasonYear)))
                 TextLine("Прежний генеральный партнёр   •   "+Career.PartnerOptions[a.Agreement]+" до июля "+(a.ThroughSeason+1)+
-                    "   •   "+M(a.Guaranteed)+" млн ₽ в год",Ink,true);
+                    "   •   "+M(a.Guaranteed)+" "+Million+" в год",Ink,true);
             if(book.LegacyArenaUntil>=c.SeasonYear)
                 TextLine("Прежняя реклама на арене до 31.07."+(book.LegacyArenaUntil+1)+"   •   "+Career.SponsorNames[a.Sponsor],Ink);
             if(active.Length>0)
             {
                 Title("Действующие и продлённые договоры");
-                var signed=Table("Размещение|Бренд|Начало|До июля|Год, млн ₽|План|Факт",180,170);
+                var signed=Table("Размещение|Бренд|Начало|До июля|Год, "+Million+"|План|Факт",180,170);
                 signed.Columns[1].MinimumWidth=172;
                 foreach(var d in active)
                 {
@@ -36,7 +36,7 @@ namespace HockeyOffice
             if(offers.Length>0)
             {
                 Title("Предложения   /   одно соглашение на каждое место");
-                var table=Table("Размещение|Бренд|Сезонов|Год, млн ₽|План мест|С начала|До июля",235,166,true);
+                var table=Table("Размещение|Бренд|Сезонов|Год, "+Million+"|План мест|С начала|До июля",235,166,true);
                 table.Columns[1].MinimumWidth=185;
                 foreach(var d in offers) table.Rows.Add(d.Location,d.Name,d.Term,M(d.Annual),d.Target+"%",c.DateOf(d.Start),d.Until+1);
                 Fit(table);
@@ -71,12 +71,12 @@ namespace HockeyOffice
             if(pool.Length==0) {TextLine("Нет доступных кандидатов для оценки.",Muted);return;}
             var search=new TextBox {Width=178,AccessibleName="Поиск хоккеиста",Margin=new Padding(3,5,8,2)};
             var choice=Pick("Кандидат",new string[0],0,376);
-            var wage=Number("Зарплата, млн ₽",50,0,500,1);
-            var fee=Number("Компенсация, млн ₽",0,0,2000,1);
+            var wage=Number(NhlMoney82.Caption(t,"Зарплата, млн ₽"),50,0,500,1);
+            var fee=Number("Компенсация, млн RUB",0,0,2000,1);
             Row(Caption("Фамилия",Ink),search,choice);
             var filtered=pool;
             var calculate=Btn("Рассчитать",()=>{},true);
-            Row(Caption("Зарплата за сезон, млн ₽",Ink),wage,Caption("Компенсация, млн ₽",Ink),fee,calculate);
+            Row(Caption("Зарплата за сезон, млн ₽",Ink),wage,Caption("Компенсация, млн RUB",Ink),fee,calculate);
             var info=TextLine("",Teal,true);
             var g=Table("Сценарий|Зрители|Билеты|Маржа мерча|Зарплата|Выкуп|Эффект¹",184,172);
             var verdict=TextLine("",Ink,true);
@@ -90,7 +90,7 @@ namespace HockeyOffice
                 if(cases==null){info.Text="Проверьте игрока и условия.";return;}
                 var first=cases[0];
                 info.Text=p.Name+"   •   известность "+candidate.Fame+"/100   •   всплеск +"+
-                    Market6.Heat(candidate.Fame,0).ToString("N0")+"   •   суммы в млн ₽";
+                    Market6.Heat(candidate.Fame,0).ToString("N0")+"   •   суммы в "+Million;
                 foreach(var x in cases)
                 {
                     int i=g.Rows.Add(x.Name,Num(x.Crowd),M(x.Tickets),M(x.Goods),M(x.Wages),M(x.Fee),M(x.Net-first.Net));
@@ -100,8 +100,8 @@ namespace HockeyOffice
                 Fit(g);
                 var expected=cases[2];
                 verdict.Text="Диапазон эффекта   "+M(cases.Skip(1).Min(x=>x.Net)-first.Net)+" … "+
-                    M(cases.Skip(1).Max(x=>x.Net)-first.Net)+" млн ₽   •   ожидается "+M(expected.Net-first.Net)+
-                    (expected.Net>=first.Net?" млн ₽. В базовом сценарии переход окупается.":" млн ₽. Прямых доходов недостаточно.");
+                    M(cases.Skip(1).Max(x=>x.Net)-first.Net)+" "+Million+"   •   ожидается "+M(expected.Net-first.Net)+
+                    " "+Million+(expected.Net>=first.Net?". В базовом сценарии переход окупается.":". Прямых доходов недостаточно.");
                 verdict.ForeColor=expected.Net>=first.Net?Teal:Red;
                 note.Text="Прирост   •   "+Num(expected.Crowd-first.Crowd)+" посещений   •   билеты "+
                     Money(expected.Tickets-first.Tickets)+"   •   маржа мерча "+Money(expected.Goods-first.Goods);
@@ -116,12 +116,17 @@ namespace HockeyOffice
                 else evaluate();
             };
             search.TextChanged+=delegate{filter();};
-            choice.SelectedIndexChanged+=delegate{evaluate();};
+            choice.SelectedIndexChanged+=delegate{
+                fee.Enabled=choice.SelectedIndex>=0 && (!Nhl82.Is(t) || c.Outside85(filtered[choice.SelectedIndex].Player,t));
+                if(!fee.Enabled)fee.Value=0;
+                evaluate();
+            };
             foreach(var n in new[]{wage,fee}) n.ValueChanged+=delegate{
                 g.Rows.Clear();info.Text=note.Text="";verdict.Text="Условия изменены. Нажмите «Рассчитать».";
             };
             filter();
-            TextLine("¹ Разница с вариантом без покупки. Билеты и маржа мерча указаны за оставшиеся игры и недели. Зарплата пересчитана на оставшиеся дни договора до 31 мая, компенсация списывается целиком. Введённые суммы — ваш сценарий. Скрытые условия игроков не раскрываются.",Muted);
+            TextLine("¹ Разница с вариантом без покупки. Билеты и маржа мерча указаны за оставшиеся игры и недели. Оклад учтён до "+c.BudgetDate86(t)+". Компенсация списывается целиком."+
+                (Nhl82.Is(t)?" Внутри НХЛ денежного выкупа нет. В международных сделках 1 млн RUB равен 10 000 USD.":""),Muted);
             TextLine("Сценарии меняют интерес с учётом его затухания, конкуренции звёзд и уже занятых мест. Предполагаются одинаковые цены билетов, наличие товара и выпуск именного свитера. Без взносов, спортивного результата и новых рекламных договоров. Расчёт не создаёт заявку.",Muted);
         }
     }

@@ -34,6 +34,7 @@ namespace HockeyOffice
             var b=Draft84;var turn=b.Turn;
             int span=ScoutSpan84(Club);
             var people=People84().ToDictionary(x=>x.Id);
+            var plan=DraftPlanFor86(Club,people);
             var juniors=new HashSet<string>(Youth41.Select(x=>x.Id));
             var unsigned=new HashSet<string>(b.Unsigned.Select(x=>x.Id));
             string TeamName(int t)=>Nhl82.Is(t)?Hockey.Clubs[t]:"—";
@@ -48,7 +49,7 @@ namespace HockeyOffice
             {
                 int age=r.Age(b.Year),value=Estimate84(p,Club,span),risk=Risk84(p,age,span),wait=Wait84(p,age,value);
                 string style=string.IsNullOrEmpty(r.Style)?null:Rookies84.StyleLabel(r.Style);
-                if(style==null && p.Profile31!=null)
+                if(style==null && p.Profile31!=null && p.Team==Club)
                 {
                     var vector=p.Profile31.Points;
                     style=Tactic42.For(p.Position).OrderByDescending(t=>t.Grade.Score(vector)).First().Title;
@@ -60,7 +61,7 @@ namespace HockeyOffice
                     Ready=wait==0?"Сейчас":wait>=5?"5+ лет":"~"+wait+" г.",
                     Scout=Math.Max(1,value-span)+"–"+Math.Min(99,value+span),
                     Detail=access+". Возраст на 15 сентября. Право переговоров до 01.06."+(b.Year+(age==18?4:3))+
-                        ". Оценка скаутов учитывает неопределённость. Рост не гарантирован."};
+                        ". "+plan.Text(p.Position)};
             }
             DraftRow84 Right(Claim84 r)
             {
@@ -78,7 +79,7 @@ namespace HockeyOffice
                 }
                 if(r.Basis=="qualifying_offer")details+=" Срок оценочный.";
                 if(r.Review)details+=" Клуб и срок расчётные.";
-                if(own)details+=" Отказ сохраняет права до истечения срока.";
+                if(own && p!=null)details+=" "+plan.Text(p.Position);
                 return new DraftRow84{Id=r.Id,Name=p?.Name??r.Name,Year=r.Year,Position=p?.Position??"—",
                     Club=Where(p),Age=Date.Year-r.Born/10000-(Date.Month*100+Date.Day<r.Born%10000?1:0),Owner=TeamName(r.Owner),Until="01.06."+r.End,
                     Status=(r.Review?"≈ ":"")+status,Detail=details,CanSign=can,
@@ -88,7 +89,8 @@ namespace HockeyOffice
                 Name=x.Name??"—",Year=x.Year,Number=x.Number,Round=x.Round,Owner=TeamName(x.Owner),
                 Origin=TeamName(x.Original),Status=x.Method??(turn==x?"Сейчас выбирает":"Ожидание"),
                 Detail=x.Original<0?"Выбор до старта карьеры. Текущие права смотрите на вкладке «Права».":
-                    x.Original==x.Owner?"Собственный выбор.":"Первоначальный клуб · "+TeamName(x.Original)};
+                    (x.Original==x.Owner?"Собственный выбор.":"Первоначальный клуб · "+TeamName(x.Original)+".")+
+                    " Индекс ценности пика "+DraftPlan86.Value(x.Round,x.Number)+". Средний выбор первого раунда — 100."};
             var result=new DraftView84{Year=b.Year,Number=turn?.Number??0,Owner=turn?.Owner??-1,Auto=AutoDraft84,
                 CanPick=turn?.Owner==Club && !AutoDraft84};
             result.Picks=b.Picks.Where(x=>x.Year==b.Year).Select(Selection).ToArray();
@@ -99,7 +101,8 @@ namespace HockeyOffice
                 // conditional picks ahead of the actual order.
                 result.Picks=Enumerable.Range(1,7).SelectMany(round=>Nhl82.Teams.Select(t=>new DraftRow84{
                     Year=b.Year,Round=round,Owner=TeamName(PickOwners84.Owner(b.Year,round,t)),Origin=TeamName(t),
-                    Name="—",Status="До лотереи",Detail="Номер пока неизвестен. Условные передачи будут учтены после определения порядка."
+                    Name="—",Status="До лотереи",Detail="Индекс ценности пика ≈ "+DraftPlan86.Value(round)+
+                        ". Средний выбор первого раунда — 100. Условные передачи будут учтены после определения порядка."
                 })).OrderBy(x=>x.Round).ThenByDescending(x=>x.Owner==TeamName(Club)).ThenBy(x=>x.Origin).ToArray();
             }
             result.Pool=b.Pool.Where(people.ContainsKey).Select(id=>people[id]).Where(p=>CanDraft84(p,b.Find(p.Id),b.Year))
@@ -114,7 +117,8 @@ namespace HockeyOffice
             result.Summary=LotterySummary84(b.Year)+"   ·   "+(!ordered?
                 "Номера выборов определятся 27 июня. Пока показаны владельцы без условных передач.":
                 turn==null?"Драфт завершён. Откройте «Права».":"После выбора договор и клуб хоккеиста сохраняются.")+
-                "\r\nВаши права · "+b.Register.Count(r=>r.Owner==Club)+"   /   ≈ расчётные сведения   /   Оценки скаута ±"+span;
+                "\r\nОсталось выборов · "+plan.Picks+"  /  ценность ≈ "+plan.Capital+
+                "  /  прав · "+b.Register.Count(r=>r.Owner==Club)+"  /  ≈ оценка  /  скаут ±"+span;
             return result;
         }
     }

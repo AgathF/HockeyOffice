@@ -10,7 +10,7 @@ namespace HockeyOffice
         readonly DeskState6 commerceState=new DeskState6();
         void RenderCommerce6()
         {
-            if(game.Room!=null) {economyBody.Controls.Add(Line("Управление коммерцией G6 доступно в одиночной карьере."));return;}
+            if(game.Room!=null) {economyBody.Controls.Add(Line("В совместной карьере откройте «Мой клуб» → «Продажи», «Магазин» или «Партнёры»."));return;}
             economyBody.Controls.Add(new CommerceDesk6(game,commerceState,action=>Change(action)));
         }
         void CommerceLink6(FlowLayoutPanel parent,string title,int page)
@@ -46,8 +46,11 @@ namespace HockeyOffice
         readonly string[] pages={"Обзор","Матч и цены","Магазин","Спонсоры","Переход игрока"};
         int Span => Math.Max(815,body.ClientSize.Width-56);
         static string Num(long n) => n.ToString("N0");
-        static string M(long n) => (n/1e6).ToString("N2");
-        static string Money(long n) => Num(n)+" ₽";
+        string M(long n) => ClubMoney86.M(t,n);
+        string Money(long n) => ClubMoney86.Cash(t,n);
+        string Million => ClubMoney86.Million(t);
+        string Unit => ClubMoney86.Unit(t);
+        string EditorUnit => Nhl82.Is(t)?"×0,1 USD":"₽";
         static string Pct(double x) => x<0?"—":x.ToString("N1")+"%";
         static string On(bool on) => on?"вкл.":"выкл.";
 
@@ -102,7 +105,7 @@ namespace HockeyOffice
         }
 
         void Commit(Func<string> change) {save(()=>state.Notice=change());}
-        Label Caption(string text,Color color,bool bold=false) => new Label {Text=text,AutoSize=true,
+        Label Caption(string text,Color color,bool bold=false) => new Label {Text=NhlMoney82.Caption(t,text),AutoSize=true,
             ForeColor=color,UseMnemonic=false,Font=bold?new Font(Font,FontStyle.Bold):Font,Margin=new Padding(4,6,6,5)};
         Label TextLine(string text,Color color,bool bold=false)
         {
@@ -192,7 +195,7 @@ namespace HockeyOffice
             bool compare=before>=book.Since && until>before;
             var period=Pick("Период",new[]{"С начала сезона","Последние 30 дней"},state.Period);
             period.SelectedIndexChanged+=delegate {state.Period=period.SelectedIndex;ShowPage6(0);};
-            Row(period,Caption("Коммерция с "+c.DateOf(Math.Max(from,a.Opened))+"   •   млн ₽   •   "+Hockey.Clubs[t],Ink,true));
+            Row(period,Caption("Коммерция с "+c.DateOf(Math.Max(from,a.Opened))+"   •   "+Million+"   •   "+Hockey.Clubs[t],Ink,true));
             var metrics=Row();
             Metric("Выручка",M(now.Sales),metrics,Ink);
             Metric("Прямые расходы",M(now.Costs),metrics,Ink);
@@ -210,15 +213,15 @@ namespace HockeyOffice
             TextLine("¹ Прибыль за "+(state.Period==0?"тот же отрезок прошлого сезона":"предыдущие 30 дней")+
                 ". Прочерк означает, что полной истории нет.   ² Прибыль с текущей даты до 31.07."+(c.SeasonYear+1)+".",Muted);
             TextLine("До конца июля   •   выручка "+M(projection.Sales)+"   •   прибыль "+M(projection.Margin)+
-                "   •   поток "+M(projection.Cash)+" млн ₽   •   домашних игр "+projection.Games+
+                "   •   поток "+M(projection.Cash)+" "+Million+"   •   домашних игр "+projection.Games+
                 "   •   зрителей "+Num(projection.Crowd),Teal,true);
             TextLine("Текущая форма, опубликованные матчи и действующие договоры. Для автозаказа предполагается пополнение по спросу. Возможные штрафы, будущие концерты и ещё не назначенные серии не заложены.",Muted);
             TextLine("Закупки уменьшают кассу сразу. В расходы попадает стоимость проданного товара. Аренда, доля оператора и организация матча отнесены к билетам. Прибыль здесь до общехозяйственных расходов.",Muted);
             Title("Все операции клуба за период");
             var plan=c.Forecast41(t);
             TextLine("Поступления "+M(now.In)+"   •   выплаты "+M(now.Out)+"   •   изменение кассы "+M(now.ClubFlow)+
-                "   •   остаток "+M(c.Money(t))+"   •   долг "+M(a.Debt)+" млн ₽",Ink,true);
-            TextLine("Бюджет G4.1 на 31.05."+(c.FinanceYear41+1)+"   •   остаток "+M(plan.End)+" млн ₽. Это отдельная оценка с зарплатами и обслуживанием долга по средней кассе матчей. С коммерческим планом её складывать нельзя.",Muted);
+                "   •   остаток "+M(c.Money(t))+"   •   долг "+M(a.Debt)+" "+Million,Ink,true);
+            TextLine("Бюджет на "+c.BudgetDate86(t)+"   •   остаток "+M(plan.End)+" "+Million+". Это отдельная оценка с зарплатами и обслуживанием долга по средней кассе матчей. С коммерческим планом её складывать нельзя.",Muted);
             if(book.Since>from) TextLine("Себестоимость по статьям с "+c.DateOf(book.Since)+". В прежних матчах общие расходы показаны в строке билетов.",Red);
             TextLine("Отдел   •   цены "+On(book.DelegatePrices)+"   •   заказы "+On(book.AutoStock)+"   •   договоры "+On(book.DelegateDeals),Ink,true);
             foreach(var line in book.Log.Take(6)) TextLine(line,Muted);

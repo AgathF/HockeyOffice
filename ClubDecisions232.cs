@@ -22,7 +22,7 @@ namespace HockeyOffice
     {
         internal bool Ok, Applied, Pending;
         internal string Text;
-        // RUB. Delta is immediate. A pending appointment has zero delta and a conditional cost.
+        // Ledger units. Delta is immediate. A pending appointment has zero delta and a conditional cost.
         internal long Delta, Cost;
         internal int Until=-1;
         internal static ClubResult232 Refuse(string reason) => new ClubResult232 { Text=reason };
@@ -81,6 +81,7 @@ namespace HockeyOffice
                 if(!CanAct232(actor,area,settlement))
                     return ClubResult232.Refuse("Нет полномочий, день изменился или клуб уже готов.");
                 var plan=quote(actor.Team);
+                plan.Result.Text=NhlMoney82.Caption(actor.Team,plan.Result.Text);
                 if(apply && plan.Result.Ok)
                 {
                     plan.Commit();

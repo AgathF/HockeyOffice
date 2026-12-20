@@ -90,6 +90,9 @@ namespace HockeyOffice
         internal string PayInfo73(int t)
         {
             var a=Accounts[t];
+            if(Nhl82.Is(t))return "С начала учёта · начислено "+ClubMoney86.Cash(t,a.Accrued73)+
+                " · выплачено "+ClubMoney86.Cash(t,a.Paid73)+" · к сроку "+ClubMoney86.Cash(t,a.Accrued)+
+                " · просрочено "+ClubMoney86.Cash(t,a.Unpaid73);
             return "С начала учёта, млн ₽    •    начислено "+Amount41(a.Accrued73)+"    •    выплачено "+Amount41(a.Paid73)+
                 "    •    к сроку "+Amount41(a.Accrued)+"    •    просрочено "+Amount41(a.Unpaid73);
         }

@@ -144,7 +144,7 @@ namespace HockeyOffice
             var results = VhlGames.Where(g => g.Year == year).ToArray();
             foreach (var g in results) yield return g;
             if (year != SeasonYear || year == LegacyVhlYear41) yield break;
-            var next=NextCup73(Club);if(next!=null)yield return next;
+            foreach(var next in NextCups86())yield return next;
             if(FieldFor7(year)?.Custom==true)
             {
                 foreach(var g in LowerCalendar7(year))if(g.Day>=Day && g.Day>LastVhlDay41)yield return g;
@@ -181,18 +181,43 @@ namespace HockeyOffice
         {
             if(!World73 || !Lower7(team))return null;
             int id=Registry7.VId(team);
+            return NextCups86().FirstOrDefault(g=>g.Home==id || g.Away==id);
+        }
+        // The schedule belongs to the league. Every live series in the same
+        // round shares its next game date, regardless of who opens the page.
+        int nextDay86=-1,nextResults86,nextLast86;
+        VhlGame[] nextCups86;
+        internal VhlGame[] NextCups86()
+        {
+            if(nextCups86==null || nextDay86!=Day || nextResults86!=VhlGames.Count || nextLast86!=LastVhlDay41)
+            {
+                nextCups86=PendingCups86().ToArray();
+                nextDay86=Day;
+                nextResults86=VhlGames.Count;
+                nextLast86=LastVhlDay41;
+            }
+            return nextCups86;
+        }
+        IEnumerable<VhlGame> PendingCups86()
+        {
+            if(!World73 || SeasonYear==LegacyVhlYear41)yield break;
             int leap=FieldFor7()?.Custom!=true && DateTime.IsLeapYear(SeasonYear+1)?1:0;
             int start=August(SeasonYear)+leap;
-            if(Day-start<215 || Day-start>302)return null;
+            if(Day-start<215 || Day-start>302)yield break;
             foreach(int first in VhlRounds41)
             for(int j=0;j<=12;j+=2)
             {
                 int day=first+j;
                 if(start+day<Day || start+day==Day && LastVhlDay41>=Day)continue;
-                var match=CupPairs73(day).FirstOrDefault(g=>g.Home==id || g.Away==id);
-                if(match!=null){match.Day=start+day;return match;}
+                bool found=false;
+                foreach(var match in CupPairs73(day))
+                {
+                    found=true;
+                    match.Day=start+day;
+                    yield return match;
+                }
+                if(found)yield break;
             }
-            return null;
         }
         private IEnumerable<VhlGame> CupPairs73(int day)
         {

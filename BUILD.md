@@ -1,6 +1,6 @@
-# HockeyOffice 0.42 RC4 · 0.42.0-rc4-review
+# HockeyOffice 0.42 RC5 · 0.42.0-rc5-leagues
 
-В корне распакованного Source выполните в PowerShell 7.2+ на Windows с Roslyn и .NET Framework 4.8 две команды. Укажите папку распакованного Windows из RC4 Pretest или RC4 Review. [Проверка совета тренера](docs/RC4-Review.md).
+В корне распакованного Source выполните в PowerShell 7.2+ на Windows с Roslyn и .NET Framework 4.8 две команды. Укажите папку распакованного Windows из RC4 Pretest, RC4 Review или RC5 Leagues. [Проверка совета тренера](docs/RC4-Review.md).
 
 ```powershell
 .\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC4'

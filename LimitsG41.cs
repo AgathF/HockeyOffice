@@ -180,9 +180,9 @@ namespace HockeyOffice
             }
             return Reentry42(recipient,p,y,pkg.Cap);
         }
-        bool NewTwoWay41(Player p,int wage)
+        bool NewTwoWay41(Player p,int wage,int? firstSeason=null)
         {
-            return p.Id.StartsWith("rookie-") || (p.AgeIn(FinanceYear41)<=23 && wage<=18);
+            return p.Id.StartsWith("rookie-") || (p.AgeIn(firstSeason??FinanceYear41)<=23 && wage<=18);
         }
 
         // Section 57.10. A simulated statement uses accruals already posted in

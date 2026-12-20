@@ -5,7 +5,7 @@ using System.Xml.Serialization;
 
 namespace HockeyOffice
 {
-    // One account currency, amounts in whole units, as in ClubEntry.
+    // Currency identifies the display currency. Cash stays in ClubEntry units.
     public sealed class Commerce6
     {
         [XmlAttribute] public string Currency="RUB";
@@ -101,9 +101,15 @@ namespace HockeyOffice
         internal Commerce6 Shop6(int t)
         {
             var a=Accounts[t];
-            if(a.Retail6!=null) return a.Retail6;
+            string currency=Nhl82.Is(t)?"USD":"RUB";
+            if(a.Retail6!=null)
+            {
+                // RC4 labelled every store RUB. No historic numeric value is rescaled.
+                a.Retail6.Currency=currency;
+                return a.Retail6;
+            }
             // Do not pay anything or infer historical inventory when loading a pre-G6 career.
-            var book=new Commerce6 {Since=Day,LegacyArenaUntil=a.Started?SeasonYear:-1,
+            var book=new Commerce6 {Currency=currency,Since=Day,LegacyArenaUntil=a.Started?SeasonYear:-1,
                 AutoStock=!Managed(t),DelegateDeals=!Managed(t)};
             foreach(int k in new[]{0,2,3,4}) book.Items.Add(new Item6 {Kind=k,Label=Market6.Names[k],
                 Price=k==0?a.Shirt:Market6.Prices[k]});

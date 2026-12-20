@@ -261,10 +261,10 @@ namespace HockeyOffice
         internal Answer Renew()
         {
             var p=Projection.Visible23(game,club,o.Target);
-            if (p==null || p.Team!=club || p.Team!=o.Seller || o.Role!=k || p.JuniorRights ||
-                p.Cooldown41>game.Day || Career.Refuses42(p) || p.NextWage41>0 || k<0 || k>2 || o.Amount<1 ||
-                o.Amount>250 || o.Years<1 || o.Years>4 || o.Amount>game.FutureRoom41(p,o.Years))
+            if (p==null || p.Team!=club || p.Team!=o.Seller || o.Role!=k)
                 return Answer.No("Проверьте клуб, зарплату, повторное продление и будущий лимит.");
+            var issue=game.RenewalIssue86(p,o.Years,o.Amount,k);
+            if(issue!=null)return Answer.No(issue);
             return Answer.Yes(game.Renew41(p,o.Years,o.Amount,k));
         }
 

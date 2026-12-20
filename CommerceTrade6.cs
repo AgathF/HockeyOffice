@@ -21,7 +21,7 @@ namespace HockeyOffice
             discount.Enabled=a.PassYear!=c.SeasonYear;
             var plan=Pick("Режим",Career.PricePlans,a.PricePlan,185);
             var auto=Switch("Делегировать цены",book.DelegatePrices);
-            Row(Caption("Билет, ₽",Ink),ticket,Caption("Еда, ₽",Ink),food,Caption("Напиток, ₽",Ink),drink,
+            Row(Caption("Билет, "+EditorUnit,Ink),ticket,Caption("Еда, "+EditorUnit,Ink),food,Caption("Напиток, "+EditorUnit,Ink),drink,
                 Caption("Скидка, %",Ink),discount);
             Rates232 Values()=>new Rates232((int)ticket.Value,(int)food.Value,(int)drink.Value,
                 a.ParkingFee,plan.SelectedIndex,(int)discount.Value);
@@ -53,11 +53,11 @@ namespace HockeyOffice
             preview();
             TextLine("Прогноз выше проверяет введённую цену на свободные места. В динамическом режиме фактическая цена меняется с каждой волной. Проданные билеты остаются по прежней цене. Сравнение режимов есть в «Бюджете».",Muted);
             Title("Домашние матчи   /   план и факт");
-            var g=Table("Дата и соперник|Цена, ₽|Зрители¹|Факт|Касса¹, млн|Факт, млн|Еда, шт.|Напитки",220);
+            var g=Table("Дата и соперник|Цена, "+Unit+"|Зрители¹|Факт|Касса¹, млн|Факт, млн|Еда, шт.|Напитки",220);
             foreach(var e in a.Journal.Where(x=>x.Capacity>0).Reverse().Take(8))
             {
                 var r=e.Detail6;
-                g.Rows.Add(c.DateOf(e.Day).Substring(0,5)+"  "+Hockey.Clubs[e.Opponent],Num(e.Price),
+                g.Rows.Add(c.DateOf(e.Day).Substring(0,5)+"  "+Hockey.Clubs[e.Opponent],ClubMoney86.Value(t,e.Price),
                     r==null?"—":Num(r.Expected),Num(e.Crowd),r==null?"—":M(r.ExpectedGate),M(e.Tickets),
                     r==null?"—":Num(r.FoodUnits),r==null?"—":Num(r.Cups));
             }
@@ -75,14 +75,14 @@ namespace HockeyOffice
             Row(Caption("На складе "+Num(book.Items.Sum(x=>x.Stock))+" шт. на "+Money(c.StockValue6(t)),Ink,true),auto,
                 Btn("Сохранить режим",()=>Commit(()=>Decision231.ClubLocal(c,"store/auto",auto.Checked?1:0)),true));
             TextLine("Выберите товар. Для именных свитеров каждая строка относится к одному хоккеисту. Спрос показан в штуках до ограничения запасами.",Muted);
-            var g=Table("Товар / игрок|Спрос¹|Онлайн²|Цена, ₽|Затраты³|Остаток|Продано|Дефицит|Скидка",Math.Max(224,Font.Height*12),192,true);
+            var g=Table("Товар / игрок|Спрос¹|Онлайн²|Цена, "+Unit+"|Затраты³|Остаток|Продано|Дефицит|Скидка",Math.Max(224,Font.Height*12),192,true);
             int focus=0;
             foreach(var totals in report)
             {
                 var x=totals.Item;
                 int demand=totals.ArenaDemand,online=totals.WebDemand;
-                int i=g.Rows.Add(x.Label+(x.Active?"":" · ушёл"),next==null?"—":Num(demand),Num(online),Num(x.Retail),
-                    Num(x.Unit),Num(x.Stock),Num(totals.Arena+totals.Online),Num(totals.Lost),x.Markdown+"%");
+                int i=g.Rows.Add(x.Label+(x.Active?"":" · ушёл"),next==null?"—":Num(demand),Num(online),ClubMoney86.Value(t,x.Retail),
+                    ClubMoney86.Value(t,x.Unit),Num(x.Stock),Num(totals.Arena+totals.Online),Num(totals.Lost),x.Markdown+"%");
                 if(state.Item==(x.PlayerId??x.Label)) focus=i;
                 if(!x.Active || (x.Stock==0 && demand+online>0)) g.Rows[i].Cells[5].Style.ForeColor=Red;
             }
@@ -105,7 +105,7 @@ namespace HockeyOffice
                         "Закупка",MessageBoxButtons.YesNo)!=DialogResult.Yes) return "Заказ отменён.";
                 return Decision231.Local(c,order).Text;
             }),true);
-            Row(Caption("Цена, ₽",Ink),price,Caption("Скидка, %",Ink),off,Caption("Заказ, шт.",Ink),amount,manual,submit);
+            Row(Caption("Цена, "+EditorUnit,Ink),price,Caption("Скидка, %",Ink),off,Caption("Заказ, шт.",Ink),amount,manual,submit);
             var quote=TextLine("",Teal,true);
             var results=TextLine("",Muted);
             Action update=delegate {

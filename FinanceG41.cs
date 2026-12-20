@@ -38,14 +38,15 @@ namespace HockeyOffice
             var plan = new Outlook41 { LowDate=Date, Debt=a.Debt, End=Money(team)-upFront*Million41-settlement-a.Unpaid73 };
             plan.Low = plan.End;
             plan.Flow(Date, 0);
-            int year = FinanceYear41;
-            int days = KhlRules41.Days(year);
-            DateTime end = KhlRules41.End(year);
+            int year = PayrollYear86(team);
+            DateTime start = PayrollStart86(team,year);
+            DateTime end = PayrollEnd86(team,year);
+            int days = (end-start).Days;
             long salary = AnnualWages(team) + delta;
             long fixedCosts = AnnualStaff(team)/12 + AnnualOperations(team)/12;
             long income = MonthlyGuaranteed(team);
             long due = a.Accrued;
-            int elapsed = (Date-KhlRules41.Start(year)).Days+1;
+            int elapsed = (Date-start).Days+1;
             // Each active contract accrues separately. Allocate the fractional
             // rouble remainder to May so the forecast closes to the ledger.
             long accruedRates = Nhl82.Is(team)?salary*elapsed/days:OtherPayroll[team]*Million41*elapsed/days;
@@ -91,7 +92,7 @@ namespace HockeyOffice
                     if (game.Home == team) plan.Flow(date,gate-(ContractPolicy42.Bonuses ? 175000 : 0));
                     if (game.Away == team) plan.Flow(date,-3100000-(ContractPolicy42.Bonuses ? 175000 : 0));
                 }
-                due += Portion41(salary,(date-KhlRules41.Start(year)).Days,days);
+                due += Portion41(salary,(date-start).Days,days);
                 if (date.AddDays(1)==end && (outgoing!=null || incoming!=null || delta==0))
                     due += salary*elapsed/days-accruedRates;
                 if (date.Day == 1)
@@ -286,7 +287,10 @@ namespace HockeyOffice
             {
                 var window=RenewalWindow82(p);
                 if(window!=null)return window;
-                long space=Enumerable.Range(p.ContractEnd41,years).Min(y=>NhlRules82.Upper(y)-FutureCap41(p.Team,y,drop:p)/10-wage*100000L);
+                bool reserve=Reserve82.Contains(p);
+                long space=ExtensionSpace86(p,years,wage,reserve);
+                if(reserve)return "В резерве за сезон "+NhlRules82.Usd(ExtensionRate86(p,p.ContractEnd41,wage).Cost(true))+
+                    ". Под потолком от "+NhlRules82.Usd(space)+", при вызове от "+NhlRules82.Usd(ExtensionSpace86(p,years,wage,false))+".";
                 return "Свободно под потолком после продления от "+NhlRules82.Usd(space)+". За срок "+NhlRules82.Usd(wage*years*100000L)+".";
             }
             long remaining=long.MaxValue;

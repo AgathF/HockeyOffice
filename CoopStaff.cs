@@ -15,7 +15,7 @@ namespace HockeyOffice
             foreach(var b in c.StaffBids23.Where(x=>x.Team==t || x.Seller==t).ToArray())
             {
                 bool mine=b.Team==t;
-                var r=Row("Клуб "+Hockey.Clubs[b.Team]+" · компенсация "+b.Fee+" млн ₽. Без согласия владельца переход невозможен.",
+                var r=Row("Клуб "+Hockey.Clubs[b.Team]+" · компенсация "+ClubMoney86.Cash(t,Career.StaffCredit86(b.Team,t,b.Fee))+". Без согласия владельца переход невозможен.",
                     mine?"Моя заявка":"Запрос · "+Hockey.Clubs[b.Team],b.Name,Date(c.Day),mine?b.Salary.ToString():"—",
                     b.Accepted?"Согласовано":"Ожидание");
                 if(mine)Offer(r,"cancel-"+b.Id,"Отозвать заявку",(v,apply)=>c.AnswerBid232(actor,b,null,apply));
@@ -53,7 +53,7 @@ namespace HockeyOffice
             {
                 var d=c.StaffDeals.FirstOrDefault(x=>x.Name==p.Name);
                 if(d?.Club==t)continue;
-                int ask=c.Request23(p,d),fee=c.Fee23(p,d);
+                int ask=c.Request23(p,d),fee=c.Fee23(p,d,t);
                 var old=c.Post23(t,p.Role);
                 bool outside=d==null && p.Origin!=null;
                 var r=Row(Join("Оклад за 365 дней оплачивается сразу. Условия перепроверяются перед списанием.",

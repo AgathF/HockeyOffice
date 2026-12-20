@@ -15,7 +15,7 @@ namespace HockeyOffice
         readonly ListView lines23=Table("Сочетание|120","Игрок|200","Задача|140","ББ|135","БМ|135","По договору|120","Интенсивность|140"),
             reserve23=Table("Раздел|215","Игрок|220","Амплуа|135","Возраст|85","Рейт.|70","Клуб|174","Условия|185"),
             scouts23=Table("Хоккеист|210","Клуб|168","Амплуа|130","Лет|58","Рейт.|64","Скаут|154","Готовность|175","Интервал|94");
-        readonly ComboBox scope23=Choice(new[]{"Наблюдение","В работе","Отчёты","Весь рынок","Свободные агенты","Очередь"},172),
+        readonly ComboBox scope23=Choice(new[]{"Наблюдение","В работе","Отчёты","Весь рынок","Свободные агенты","Очередь","Совет штаба"},172),
             position23=Choice(new[]{"Любое амплуа","Нападающий","Защитник","Вратарь"},154),
             pool23=Choice(new[]{"Все","Фарм","МХЛ","Отказы","Выбор новичка"},162);
         readonly TextBox find23=Field(190,65), scoutText23=TextArea();
@@ -118,6 +118,7 @@ namespace HockeyOffice
             var v=State.Sport;
             var rows=new List<ListViewItem>();
             var reports=v.Reports.GroupBy(r=>r.Player).ToDictionary(g=>g.Key,g=>g.OrderByDescending(r=>r.Due).ToArray());
+            var advice=v.Advice86??Array.Empty<StaffLead86>();
             foreach(var p in People23().Where(p=>p.Rating>=min23.Value && p.Age<=maxAge23.Value &&
                 (position23.SelectedIndex<1 || p.Position==position23.Text) &&
                 (p.Name+" "+(p.Group36??Team(p.Team))).IndexOf(find23.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0))
@@ -125,13 +126,14 @@ namespace HockeyOffice
                 reports.TryGetValue(p.Id,out var items);
                 var r=items?.FirstOrDefault(x=>k==1?x.Started<=State.League.Day && x.Due>State.League.Day:
                     k==5?x.Started>State.League.Day:k!=2 || x.Due<=State.League.Day);
-                if(k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2 || k==5) && r==null ||
+                if(k==6 && !advice.Any(x=>x.Id==p.Id) || k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2 || k==5) && r==null ||
                     k==3 && p.Team==State.Club || k==4 && (p.Team>=0 || !p.Actions.HasFlag(PlayerOptions231.Free)))continue;
                 rows.Add(Item(p,p.Name,p.Group36??Team(p.Team),p.Position,p.Age,Rating82(p),r?.Author??"—",r==null?"Не изучен":
                     r.Started>State.League.Day?"Очередь · "+Date(r.Started):
                     r.Due>State.League.Day?"К "+Date(r.Due):Date(r.Due),r==null?"—":r.Width.ToString()));
             }
             Fill(scouts23,k==1 || k==5?rows.OrderBy(x=>reports[((PlayerRow)x.Tag).Id][0].Due):
+                k==6?rows.OrderBy(x=>Array.FindIndex(advice,a=>a.Id==((PlayerRow)x.Tag).Id)):
                 rows.OrderByDescending(x=>((PlayerRow)x.Tag).Rating),x=>((PlayerRow)x).Id);
             ScoutText23();
         }
@@ -139,6 +141,13 @@ namespace HockeyOffice
         void ScoutText23()
         {
             var p=Selected(scouts23) as PlayerRow;
+            if(scope23.SelectedIndex==6)
+            {
+                var suggestion=State.Sport.Advice86?.FirstOrDefault(x=>x.Id==p?.Id);
+                scoutText23.Text=suggestion==null?"Нет подходящих вариантов. Снимите фильтры или откройте «Весь рынок».":
+                    suggestion.Text+"\r\nПКМ — профиль, скаутинг и доступные действия.";
+                return;
+            }
             if(p==null){scoutText23.Text="Выберите «Весь рынок» для поиска игроков. ПКМ открывает действия.";return;}
             scoutText23.Text=String.Join("\r\n",State.Sport.Reports.Where(x=>x.Player==p.Id).OrderByDescending(x=>x.Due)
                 .Select(x=>(x.Started>State.League.Day?"В очереди":x.Due>State.League.Day?"В работе":"Готов")+

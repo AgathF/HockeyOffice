@@ -27,8 +27,8 @@ namespace HockeyOffice
         int y,w,last,focus;
         double scale;
         int Px(int units) => (int)Math.Round(units*scale);
-        static string M(long n) => (n/1e6).ToString("N2");
-        static string Money(long n) => M(n)+" млн ₽";
+        string M(long n) => ClubMoney86.M(t,n);
+        string Money(long n) => ClubMoney86.Amount(t,n);
         static string N(int n) => n.ToString("N0");
         static string Years(Estimate63 q) => double.IsInfinity(q.Payback)?"—":q.Payback.ToString("N1")+" г.";
         internal WorksDesk63(Career game,Browse63 view,Action<Func<string>> writer)
@@ -68,14 +68,14 @@ namespace HockeyOffice
         }
         Label LabelAt(Panel parent,string text,int x,int top,int width,int h,Font font,Color color,Color bg)
         {
-            var l=new Label {Text=text,UseMnemonic=false,Font=font,ForeColor=color,BackColor=bg,AutoEllipsis=true,
+            var l=new Label {Text=NhlMoney82.Caption(t,text),UseMnemonic=false,Font=font,ForeColor=color,BackColor=bg,AutoEllipsis=true,
                 TextAlign=ContentAlignment.MiddleLeft,Bounds=new Rectangle(x,top,width,h)};
             parent.Controls.Add(l);
             return l;
         }
         Button ButtonAt(Panel parent,string text,int x,int top,int width,int h,Action action,bool selected=false)
         {
-            var b=new Button {Text=text,UseMnemonic=false,Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat,
+            var b=new Button {Text=NhlMoney82.Caption(t,text),UseMnemonic=false,Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat,
                 Bounds=new Rectangle(x,top,width,h),Font=selected?bold:Font,BackColor=selected?teal:parent.BackColor,
                 TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(Px(8),0,0,0),ForeColor=selected?Color.White:ink};
             b.FlatAppearance.BorderSize=0;
@@ -100,7 +100,7 @@ namespace HockeyOffice
         {
             int width=TextRenderer.MeasureText(label,bold).Width+Px(40);
             var btn=ButtonAt(sheet,label,Px(20),y+Px(6),width,Px(36),delegate {
-                if(MessageBox.Show(this,confirmation,"Инфраструктура",MessageBoxButtons.YesNo,
+                if(MessageBox.Show(this,NhlMoney82.Caption(t,confirmation),"Инфраструктура",MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
                 if(after>=0) state.Page=after;
                 save(run);
@@ -162,15 +162,15 @@ namespace HockeyOffice
             if(page==3)
             {
                 TextRow("Медицинская служба   "+new[]{"штатная","расширенная","клиника"}[a.Medics]+"   ·   травмировано "+
-                    c.Players.Count(p=>p.Team==t && p.ReturnDay>c.Day)+"   ·   набор формы "+c.Players.Count(p=>p.Team==t && p.RehabDays>0),teal,true);
+                    c.Players.Concat(c.Reserve82).Count(p=>p.Team==t && p.ReturnDay>c.Day)+"   ·   набор формы "+c.Players.Concat(c.Reserve82).Count(p=>p.Team==t && p.RehabDays>0),teal,true);
                 TextRow("Врачи дают диапазон дат. Допуск к матчу и возвращение к оптимальной форме происходят отдельно.",muted);
             }
             if(page==4)
             {
-                TextRow("МХЛ   "+c.Youth41.Count(p=>p.Team==t)+" игроков   ·   наставники "+c.JuniorStaff63(t).ToString("N0")+
+                TextRow(c.AcademyLabel86(t)+"   ·   наставники "+c.JuniorStaff63(t).ToString("N0")+
                     "/100   ·   конкуренты в регионе "+c.Rivals63(t),teal,true);
-                TextRow("Эффект прошлых наборов "+a.Site63.Pipeline.ToString("P0")+" от максимума   ·   финансирование "+c.SchoolSpent41[t]+
-                    " млн ₽   ·   дополнительный лёд "+c.Stage63(t,Plan63.Ice)+"/2",muted);
+                TextRow("Эффект прошлых наборов "+a.Site63.Pipeline.ToString("P0")+ " от максимума   ·   финансирование "+Money(c.SchoolSpent41[t]*1000000L)+
+                    "   ·   дополнительный лёд "+c.Stage63(t,Plan63.Ice)+"/2",muted);
             }
         }
         string Level(int k)
@@ -200,16 +200,16 @@ namespace HockeyOffice
                 Padding=new Padding(Px(5),0,0,0)};
             grid.ColumnHeadersDefaultCellStyle=new DataGridViewCellStyle {Font=bold,BackColor=wash,
                 ForeColor=muted,SelectionBackColor=wash,SelectionForeColor=muted,Padding=new Padding(Px(4),0,0,0)};
-            var labels=page==0?new[]{"Проект","Уровень","млн ₽","Дни","Мест","Окупаемость"}:
-                new[]{"Проект","Уровень","млн ₽","Дни","Ввод","₽/мес."};
-            int[] widths={columns-Px(386),Px(80),Px(69),Px(54),Px(74),Px(109)};
+            var labels=page==0?new[]{"Проект","Уровень",ClubMoney86.Million(t),"Дни","Мест","Окупаемость"}:
+                new[]{"Проект","Уровень",ClubMoney86.Million(t),"Дни","Ввод",ClubMoney86.Unit(t)+"/мес."};
+            int[] widths={columns-Px(408),Px(80),Px(91),Px(54),Px(74),Px(109)};
             for(int i=0;i<labels.Length;i++)
                 grid.Columns.Add(new DataGridViewTextBoxColumn {HeaderText=labels[i],Width=widths[i],
                     SortMode=DataGridViewColumnSortMode.NotSortable});
             foreach(var q in estimates)
             {
                 int k=q.Kind;
-                int id=grid.Rows.Add(Career.Projects[k],Level(k),q.Cost/1000000,q.Days,page==0?N(q.Seats):c.Date.AddDays(q.Days).ToString("dd.MM"),page==0?Years(q):q.Monthly.ToString("N0"));
+                int id=grid.Rows.Add(Career.Projects[k],Level(k),M(q.Cost),q.Days,page==0?N(q.Seats):c.Date.AddDays(q.Days).ToString("dd.MM"),page==0?Years(q):ClubMoney86.Value(t,q.Monthly));
                 string issue=c.ProjectLimit(t,k);
                 if(issue=="Предел улучшений" || issue=="Ремонт не нужен" || issue=="Собственная арена уже построена" ||
                     issue=="Действуют особые права" || issue=="Только мобильная торговля" || issue=="Нужен договор с оператором")
@@ -258,14 +258,14 @@ namespace HockeyOffice
             string issue=c.ProjectLimit(t,k);
             bool full=issue=="Предел улучшений" || issue=="Ремонт не нужен";
             Heading(Career.Projects[k]+"    ·    "+(issue==""?"Можно начать":issue));
-            TextRow(project.Effect,ink);
+            TextRow(c.ProjectEffect86(t,k),ink);
             if(k>=Plan63.Base && k<Plan63.Operator && c.Level63(t,k)>0)
                 TextRow("Освоение уровня "+Math.Min(100,(c.Day-a.Site63.Opened[k])*100/90)+"%   ·   "+(project.Page==4?
                     "Результат учитывается при следующем выпуске.":"Отдача повышается постепенно."),teal);
             if(!full && issue!="Собственная арена уже построена" && issue!="Действуют особые права" &&
                 issue!="Только мобильная торговля" && issue!="Нужен договор с оператором")
             {
-                TextRow("При заказе "+Money(q.Now)+"   ·   содержание "+(q.Monthly>=0?"+":"")+q.Monthly.ToString("N0")+" ₽/мес."+
+                TextRow("При заказе "+Money(q.Now)+"   ·   содержание "+(q.Monthly>=0?"+":"")+ClubMoney86.Cash(t,q.Monthly)+"/мес."+
                     (q.Closed==0?"":"   ·   закроется "+N(q.Closed)+" мест"),teal,true);
                 TextRow("За год   /   прирост выручки "+Money(q.Revenue)+"   ·   чистый эффект "+Money(q.Contribution)+
                     "   ·   окупаемость "+(double.IsInfinity(q.Payback)?"не ожидается":Years(q)),ink);
@@ -285,23 +285,23 @@ namespace HockeyOffice
                     (k>=Plan63.Lease?"\r\nОбъекты старого участка будут утрачены.":"")+
                     (stress<0?"\r\nЕсть риск кассового разрыва.":""),()=>Decision231.ClubLocal(c,"works/"+ClubBoard23.WorkKey231(k,q.Cost,q.Days)),true,5);
             }
-            if(state.Page<=1) TextRow("Оценка на 34 домашних матча при текущем спросе. Срок учитывает стройку и потери мест, без процентов.",muted);
+            if(state.Page<=1) TextRow("Домашних матчей для расчёта при текущем спросе — "+c.HomeCount7(t)+". Срок учитывает стройку и потери мест, без процентов.",muted);
             if(state.Page==0 && c.Rights63(t)<=1)
                 ActionRow("Организовать концерт","Провести концерт? Износ арены 0,95.",()=>Decision231.ClubLocal(c,"venue/concert"),c.EventAllowed(t));
             if(state.Page==3)
             {
                 Heading("Возвращение в состав");
-                foreach(var p in c.Players.Where(x=>x.Team==t && (x.RehabDays>0 || x.ReturnDay>c.Day)))
+                foreach(var p in c.Players.Concat(c.Reserve82).Where(x=>x.Team==t && (x.RehabDays>0 || x.ReturnDay>c.Day)))
                     TextRow(p.Name+"   ·   "+(p.ReturnDay>c.Day?"прогноз допуска "+c.Return63(p):"набор формы ещё "+p.RehabDays+" дн. Дополнительный риск при высокой нагрузке."),ink);
                 TextRow("Финансирование врачей меняется в разделе «Болельщики и штаб».",muted);
             }
             if(state.Page==4)
             {
-                Heading("Подготовка до 31 июля   ·   МХЛ и резерв до 23 лет");
+                Heading("Подготовка до 31 июля   ·   "+(Nhl82.Is(t)?"резерв НХЛ":c.Lower7(t)?"свои молодые игроки ВХЛ":"МХЛ и резерв до 23 лет"));
                 foreach(int value in Career.SchoolLevels41.Where(x=>x>c.SchoolSpent41[t]))
                 {
                     int diff=value-c.SchoolSpent41[t];
-                    ActionRow("До "+value+" млн ₽   ·   доплата "+diff+" млн ₽","Направить "+diff+" млн ₽ школе?",()=>Decision231.ClubLocal(c,"health/school-"+value),c.Money(t)>=diff*1000000L);
+                    ActionRow("До "+Money(value*1000000L)+"   ·   доплата "+Money(diff*1000000L),"Направить "+Money(diff*1000000L)+" на подготовку?",()=>Decision231.ClubLocal(c,"health/school-"+value),c.Money(t)>=diff*1000000L);
                 }
             }
         }
@@ -319,7 +319,7 @@ namespace HockeyOffice
                 y+=Px(26);
                 TextRow("Ввод "+c.DateOf(a.Completion)+"   ·   "+(f.Price>0?"оплачено "+Money(f.Paid)+" из "+Money(f.Price):"оплачено до обновления")+
                     "   ·   временно закрыто "+f.Closed+" мест",ink);
-                TextRow(Plan63.All[a.Work].Effect,muted);
+                TextRow(c.ProjectEffect86(t,a.Work),muted);
                 foreach(var bill in c.Payments63(t)) TextRow(c.DateOf(bill.Key)+"    /    обязательный взнос "+Money(bill.Value),ink);
             }
             else TextRow("Сейчас нет активной стройки. Выберите проект в одном из разделов слева.",muted);
@@ -333,20 +333,19 @@ namespace HockeyOffice
         void Financing()
         {
             var forecast=c.Forecast41(t);
-            TextRow("Деньги клуба   "+Money(c.Money(t))+"    ·    резерв "+c.Reserve(t)+" млн ₽    ·    долг "+Money(a.Debt),teal,true);
+            TextRow("Деньги клуба   "+Money(c.Money(t))+"    ·    резерв "+Money(c.Reserve(t)*1000000L)+"    ·    долг "+Money(a.Debt),teal,true);
             TextRow("Содержание "+Money(c.MonthlyUpkeep(t))+" в месяц   ·   по стройке осталось "+Money(c.Outstanding63(t)),ink);
             TextRow("Минимум кассы "+c.DateOf((forecast.LowDate-Fixture.Start).Days)+"   /   "+Money(forecast.Low-forecast.Bids)+
                 " с учётом заявок"+(forecast.FirstShort.HasValue?"   ·   первый дефицит "+forecast.FirstShort.Value.ToString("dd.MM.yyyy"):""),forecast.Low<forecast.Bids?danger:teal,true);
             Heading("Финдиректор   /   прогноз остатка без плей-офф");
             foreach(var season in outlook.Horizon)
-                TextRow(Career.SeasonName(season.Year)+"     "+season.FreeCash.ToString("N1")+" млн ₽    ·    обслуживание долга и овердрафт "+
-                    season.DebtService.ToString("N1")+" млн ₽",season.FreeCash<0?danger:ink);
+                TextRow(c.SeasonPlan86(t,season),season.FreeCash<0?danger:ink);
             TextRow("При дефиците начисляется 1,8% в месяц. Каждые 14 дней в минусе падает мораль команды. Вложения не входят в потолок игроков.",muted);
             Heading("График платежей");
             foreach(var due in c.Payments63(t)) TextRow(c.DateOf(due.Key)+"   ·   строительство   "+Money(due.Value),ink);
-            TextRow("Кредит 120 млн ₽ на 24 месяца. В конце месяца 5 млн ₽ основного долга и 1% остатка. Всего процентов 15 млн ₽.",muted);
+            TextRow("Кредит "+Money(120000000)+" на 24 месяца. В конце месяца "+Money(5000000)+" основного долга и 1% остатка. Всего процентов "+Money(15000000)+".",muted);
             if(a.Debt==0)
-                ActionRow("Оформить кредит 120 млн ₽","Взять кредит на 24 месяца? Всего к возврату 135 млн ₽.",()=>Decision231.ClubLocal(c,"budget/loan"));
+                ActionRow("Оформить кредит "+Money(120000000),"Взять кредит на 24 месяца? Всего к возврату "+Money(135000000)+".",()=>Decision231.ClubLocal(c,"budget/loan"));
             long debt=a.Debt;
             DateTime d=new DateTime(c.Date.Year,c.Date.Month,1).AddMonths(1).AddDays(-1);
             if(a.LastMonth==c.Day && c.Date==d) d=d.AddDays(1).AddMonths(1).AddDays(-1);

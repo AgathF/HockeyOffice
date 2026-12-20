@@ -22,8 +22,15 @@ namespace HockeyOffice
         internal int Exit23(StaffContract contract)=>Severance62(contract);
         internal int Request23(StaffCandidate p,StaffContract deal)=>
             Math.Max(1,deal==null && p.Origin!=null?RequestedStaffSalary(p):p.Price);
-        internal int Fee23(StaffCandidate p,StaffContract deal)=>
-            deal!=null?AskFee(p,deal):p.Origin==null?0:OutsideFee(p);
+        // The proposal is entered in the buyer's payroll units. Compare bids
+        // and credit the seller at the same fixed game rate as G8.5.
+        internal static long StaffCredit86(int buyer,int seller,int fee)=>
+            Cost85(seller,Rubles85(buyer,fee));
+        internal int Fee23(StaffCandidate p,StaffContract deal,int buyer=-1)
+        {
+            if(deal==null)return p.Origin==null?0:OutsideFee(p);
+            return (int)Math.Ceiling(StaffCredit86(deal.Club,buyer<0?Club:buyer,AskFee(p,deal))/(decimal)Million41);
+        }
         internal int Renewal232(StaffContract d)=>Math.Max(1,Math.Max(d.Salary,NamedStaff41(d.Name)?.Price??0));
 
         internal ClubResult232 Contract232(ClubActor232 actor,StaffContract d,bool renew,bool apply)
@@ -111,7 +118,7 @@ namespace HockeyOffice
             else if(StaffBids23.Any(x=>x.Team==t && x.Role==p.Role))
                 return Denied232("Отзовите прежнюю заявку на эту должность в разделе «Штаб».");
 
-            int ask=Request23(p,source),buyout=Fee23(p,source);
+            int ask=Request23(p,source),buyout=Fee23(p,source,t);
             if(salary<ask)return Denied232("Встречный запрос · "+ask+" млн ₽ в год.");
             if(salary>Math.Max(ask,StaffMax232) || fee<0 || fee>FeeMax232)
                 return Denied232("Проверьте размер оклада и компенсации.");
@@ -129,7 +136,8 @@ namespace HockeyOffice
                     StaffBids23.Add(new StaffBid23 { Id=Guid.NewGuid().ToString("N"),Team=t,Day=Day,Name=p.Name,Role=p.Role,
                         Previous=old?.Name,PreviousUntil=old?.Until??-1,Salary=salary,Fee=fee,Seller=source?.Club??-1,Until=source?.Until??-1 });
                     if(consent) MailTo(source.Club,"Кадровая служба","Запрос на переход специалиста",
-                        Hockey.Clubs[t]+" предлагает "+fee+" млн ₽ за "+p.Name+". До перехода дня откройте «Мой клуб» → «Штаб». Без согласия перехода не будет.",Day);
+                        Hockey.Clubs[t]+" предлагает "+ClubMoney86.Cash(source.Club,StaffCredit86(t,source.Club,fee))+
+                        " за "+p.Name+". До перехода дня откройте «Мой клуб» → «Штаб». Без согласия перехода не будет.",Day);
                 },until:Day+365,cost:cost,pending:true);
 
             return Plan232(p.Name+" · до "+DateOf(Day+365)+" · оклад "+salary+" млн ₽, выкуп "+fee+
@@ -138,9 +146,10 @@ namespace HockeyOffice
                 {
                     if(consent) AsManager(source.Club,()=>RemoveStaff232(source));
                     else RemoveStaff232(source);
-                    if(fee>0)Post(source.Club,new ClubEntry{Day=Day,Other=fee*Million41,Description="Компенсация за "+p.Name});
+                    long received=StaffCredit86(t,source.Club,fee);
+                    if(received>0)Post(source.Club,new ClubEntry{Day=Day,Other=received,Description="Компенсация за "+p.Name});
                     MailTo(source.Club,"Кадровая служба","Переход согласован",
-                        p.Name+" · "+Hockey.Clubs[t]+" · получено "+fee+" млн ₽.",Day);
+                        p.Name+" · "+Hockey.Clubs[t]+" · получено "+ClubMoney86.Cash(source.Club,received)+".",Day);
                 }
                 if(fee>0)Post(t,new ClubEntry{Day=Day,StaffCost=fee*Million41,Description="Компенсация за "+p.Name});
                 if(old!=null)RemoveStaff232(old);
@@ -191,7 +200,7 @@ namespace HockeyOffice
                 {
                     var p=PeopleMarket.FirstOrDefault(x=>x.Name==group.Key);
                     bool taken=false;
-                    foreach(var b in group.Where(x=>Room.Members.Any(m=>m.Club==x.Team)).OrderByDescending(x=>x.Salary)
+                    foreach(var b in group.Where(x=>Room.Members.Any(m=>m.Club==x.Team)).OrderByDescending(x=>Rubles85(x.Team,x.Salary))
                         .ThenByDescending(x=>p!=null && p.Role==0?p.StyleRating(SystemFor(x.Team)):0)
                         .ThenBy(x=>Health.Risk(BargainingSeed+"/"+Day+"/"+x.Name+"/"+x.Team)).ThenBy(x=>x.Team))
                     {

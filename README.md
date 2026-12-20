@@ -1,4 +1,10 @@
-# HockeyOffice 0.42 RC4 Review · проверка тренерских советов
+# HockeyOffice 0.42 RC5 · карьера в трёх лигах
+
+**0.42.0-rc5-leagues** · отдельная тестовая сборка от RC4 Review. Старт 1 августа 2026 года, PlayerSkills v5.1. Для Windows распакуйте весь комплект и запустите **Start-HockeyOffice.cmd**. Для совместной карьеры используйте только одинаковые версии Windows и Guest.
+
+[Изменения и проверка](docs/RC5-Leagues.md) · [Установка и короткий маршрут](First-5-minutes.txt) · [Сборка](BUILD.md)
+
+## 0.42 RC4 Review · проверка тренерских советов
 
 **0.42.0-rc4-review** · 1 августа 2026 года · PlayerSkills v5.1 · КХЛ, ВХЛ и НХЛ.
 

@@ -84,7 +84,8 @@ namespace HockeyOffice {
         p.TwoWay=NewTwoWay41(p,p.Wage);
     }
     internal int RenewalAsk41(Player p,int years,int role) {
-        return Demand41(p,p.Team,years,role,true);
+        int ask=Demand41(p,p.Team,years,role,true);
+        return Nhl82.Is(p.Team)?Math.Max(ask,NhlRules82.MinOffer(p.ContractEnd41+years-1)):ask;
     }
     static int WageYear41(Player p,int end,out int ad){
         ad=0;
@@ -105,8 +106,12 @@ namespace HockeyOffice {
         }
         return min;
     }
-    internal string Renew41(Player p,int years,int wage,int role){
-        if(p==null||p.Team!=Club||p.Retired||p.JuniorRights||p.Relief||!ContractsOf41(Club).Contains(p))return "Игрок недоступен для продления.";
+    internal bool RenewalRoster86(Player p){
+        return p!=null && p.Team==Club && !p.Retired && !p.JuniorRights && !p.Relief &&
+            (Nhl82.Is(Club)?Players.Contains(p)||Reserve82.Contains(p):ContractsOf41(Club).Contains(p));
+    }
+    internal string RenewalIssue86(Player p,int years,int wage,int role){
+        if(!RenewalRoster86(p))return "Игрок недоступен для продления.";
         if(p.NextWage41>0)return "Продление уже подписано.";
         if(years<1||years>4||role<0||role>2||wage<1||wage>250)return "Проверьте параметры предложения.";
         if(Reserved85(p.Id))return "Сначала завершите или отмените международную заявку.";
@@ -115,7 +120,15 @@ namespace HockeyOffice {
         if(nhl && wage<NhlRules82.MinOffer(p.ContractEnd41+years-1))return "Предложение ниже минимальной ставки НХЛ.";
         if(Day<p.Cooldown41)return "Агент вернётся к переговорам "+DateOf(p.Cooldown41)+".";
         if(Refuses42(p))return "Игрок отказывается от продления. Сначала выполните договорённость о роли.";
-        if(wage>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>p.AgeIn(y)>20 && FutureCap41(p.Team,y,drop:p)+Reentry42(p.Team,p,y,wage*Million41)>Cap73(p.Team,y)*Million41))return "Предложение превышает доступный лимит будущего сезона.";
+        if(nhl ? ExtensionSpace86(p,years,wage,Reserve82.Contains(p))<0 :
+           wage>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>p.AgeIn(y)>20 && FutureCap41(p.Team,y,drop:p)+Reentry42(p.Team,p,y,wage*Million41)>Cap73(p.Team,y)*Million41))
+            return "Предложение превышает доступный лимит будущего сезона.";
+        return null;
+    }
+    internal string Renew41(Player p,int years,int wage,int role){
+        var issue=RenewalIssue86(p,years,wage,role);
+        if(issue!=null)return issue;
+        bool nhl=Nhl82.Is(p.Team);
         int ask=RenewalAsk41(p,years,role);
         if(wage<ask){
             if(wage<ask*.82){p.Cooldown41=Day+7;p.TrustOwner=Math.Max(0,p.TrustOwner-5);p.Morale=Math.Max(0,p.Morale-3);

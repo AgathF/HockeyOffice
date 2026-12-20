@@ -70,8 +70,11 @@ namespace HockeyOffice
                 (date.DayOfWeek==DayOfWeek.Monday || date.DayOfWeek==DayOfWeek.Thursday));
             // No second session after playing, sitting on the game roster, or
             // recovering with the first team on the same calendar date.
+            // ReportRecoveries runs once for both NHL pools at the start of
+            // the day. Do not decrement rehabilitation a second time here.
             int load=slot && !played && log.LastChance!=Day && p.ReturnDay<=Day
                 ? SafeLoad63(p,Math.Min(2,Work418(p,plan))) : 0;
+            if(p.RehabDays>0)load=Math.Min(load,1);
             p.Acclimate();
             p.ConditionBody(played,p.ReturnDay>Day,load);
             Recover63(p,load,0,played);

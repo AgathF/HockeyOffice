@@ -88,6 +88,13 @@ namespace HockeyOffice
             foreach(var f in Fixtures7(t,SeasonYear).Where(f=>f.Home==t &&
                 (f.Day>Day || (f.Day==Day && PendingFixtures)) && f.Day>Accounts[t].LastGate))
                 yield return Tuple.Create(f,Nhl82.Is(t)?NhlStage82(f):1);
+            if(Lower7(t))
+            {
+                var cup=NextCup73(t);
+                if(cup!=null && Registry7.VSlot(cup.Home)==t && cup.Day>Accounts[t].LastGate)
+                    yield return Tuple.Create(new Fixture{Day=cup.Day,Home=t,Away=Registry7.VSlot(cup.Away)},cup.Stage+1);
+                yield break;
+            }
             foreach(var s in (Nhl82.Is(t)?NhlBracket82(SeasonYear):Series).Where(s=>s.Champion()<0 && s.Venue()==t && s.NextDay()>=Day && s.NextDay()>Accounts[t].LastGate))
                 yield return Tuple.Create(new Fixture {Day=s.NextDay(),Home=t,Away=s.Home==t?s.Away:s.Home},s.Stage);
         }
@@ -146,16 +153,16 @@ namespace HockeyOffice
         // Assume available stock and subtract cost of goods sold, never gross shirt sales.
         internal Return6[] Evaluate6(int t,Player player,int annualMillions,int compensationMillions)
         {
-            int year=FinanceYear41;
-            int remaining=Math.Min(KhlRules41.Days(year),Math.Max(0,(KhlRules41.End(year)-Date).Days-1));
+            int year=PayrollYear86(t),days=PayrollDays86(t,year);
+            int remaining=Math.Min(days,Math.Max(0,(PayrollEnd86(t,year)-Date).Days-1));
             if(year!=SeasonYear) remaining=0;
             var rows=new[]{new Return6{Name="Без покупки"},new Return6{Name="Слабый интерес"},
                 new Return6{Name="Ожидаемый"},new Return6{Name="Ажиотаж"}};
             var extras=new Item6[4];
             for(int i=1;i<4;i++)
             {
-                rows[i].Wages=annualMillions*Million41*remaining/KhlRules41.Days(year);
-                rows[i].Fee=compensationMillions*Million41;
+                rows[i].Wages=annualMillions*Million41*remaining/days;
+                rows[i].Fee=Cost85(t,compensationMillions);
                 extras[i]=new Item6 {Kind=1,Price=Market6.Prices[1],PlayerId=player.Id,Arrived=Day,
                     UnavailableUntil=player.ReturnDay,Fame=Math.Min(100,(int)Math.Round(Fame6(player,t)*new[]{0,.70,1,1.22}[i]))};
             }

@@ -120,6 +120,10 @@ namespace HockeyOffice
         IEnumerable<Player> Internal62(Snapshot62 s)
         {
             int t=s.Team;
+            if(Nhl82.Is(t))
+                return s.Reserve.Where(p=>p.Team==Club && ReserveIssue36(p,true)==null &&
+                    Limits41(t,p,p,registered:true).Cap<=10*NhlRules82.Upper(CapYear82))
+                    .OrderByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
             var school=Youth41.Where(p=>p.Team==t && !p.Retired && p.AgeIn(SeasonYear)>=18 &&
                 Youth41.Count(q=>q.AffiliateId==p.AffiliateId && q.Position==p.Position)>RoleSlots(p.Position)+1);
             return s.Reserve.Where(p=>Day-p.AssignedDay>=7 || s.Shallow>0).Concat(school)

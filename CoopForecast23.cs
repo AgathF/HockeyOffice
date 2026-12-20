@@ -15,7 +15,7 @@ namespace HockeyOffice
                 var r=Row("При одинаковом календаре и ценах сравнивается изменение билетов и маржи мерча с расходами на договор.",
                     p.Name,p.Position,p.Team<0?"Свободен":Hockey.Clubs[p.Team],c.Fame6(p,t));
                 r.Key="quote/"+CandidateKey(p);r.Submit="Сравнить сценарии";
-                r.Fields=new[]{Num("Оклад, млн ₽",50,0,500),Num("Выкуп, млн ₽",0,0,2000)};
+                r.Fields=new[]{Num("Оклад, млн ₽",50,0,500),Num("Компенсация, млн RUB",0,0,Nhl82.Is(t) && !c.Outside85(p,t)?0:2000)};
             }
         }
 
@@ -31,11 +31,12 @@ namespace HockeyOffice
                 var a=game.Accounts[team];
                 var q=game.GateForecast232(actor,new Rates232(v[0],v[1],v[2],v[3],a.PricePlan,v[4]));
                 if(q==null || v[5]!=0)return bad;
-                report=Join("Стандарт "+Rub(v[0])+" · еда "+Rub(v[1])+" · напитки "+Rub(v[2])+" · парковка "+Rub(v[3]),
+                string cash(long n)=>ClubMoney86.Cash(team,n);
+                report=Join("Стандарт "+cash(v[0])+" · еда "+cash(v[1])+" · напитки "+cash(v[2])+" · парковка "+cash(v[3]),
                     a.PassYear==game.SeasonYear?"Продано абонементов "+q.Passes:
                         "Ожидается абонементов "+q.Passes+" при скидке "+v[4]+"%.",
                     q.Match==null?"Домашний матч ещё не назначен.":History5.Date(q.Match.Day)+" · "+Hockey.Clubs[q.Match.Opponent]+"\r\n"+
-                        GateReport(q.Match));
+                        GateReport(q.Match,team));
             }
             else
             {
@@ -45,11 +46,12 @@ namespace HockeyOffice
                 var scenarios=game.Impact232(actor,player,v[0],v[1]);
                 if(scenarios==null)return bad;
                 var first=scenarios[0];
-                report=player.Name+" · оклад "+v[0]+" млн ₽ за сезон · компенсация "+v[1]+" млн ₽\r\n"+
-                    "Изменение относительно варианта без покупки, млн ₽. Товары считаются доступными.\r\n"+
+                string m(long n)=>ClubMoney86.M(team,n);
+                report=player.Name+" · оклад "+ClubMoney86.Amount(team,v[0]*1000000L)+" за сезон · компенсация "+v[1]+" млн RUB\r\n"+
+                    "Изменение относительно варианта без покупки, "+ClubMoney86.Million(team)+". Товары считаются доступными.\r\n"+
                     string.Join("\r\n",scenarios.Select(x=>x.Name+" · зрители "+(x.Crowd-first.Crowd).ToString("N0")+
-                        " · билеты "+Mil(x.Tickets-first.Tickets)+" · маржа мерча "+Mil(x.Goods-first.Goods)+
-                        " · расходы "+Mil(x.Wages+x.Fee)+" · итог "+Mil(x.Net-first.Net)));
+                        " · билеты "+m(x.Tickets-first.Tickets)+" · маржа мерча "+m(x.Goods-first.Goods)+
+                        " · расходы "+m(x.Wages+x.Fee)+" · итог "+m(x.Net-first.Net)));
             }
             return new ClubResult232{Ok=true,Text=NhlMoney82.Caption(team,report)};
         }

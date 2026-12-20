@@ -75,7 +75,7 @@ namespace HockeyOffice
             f.Closed=0;
             SiteChanged63(team);
             if(Managed(team)) AsManager(team,()=>Unlock(42));
-            MailTo(team,"Инфраструктура","Объект готов",Projects[k]+" · "+DateOf(Day)+". "+Plan63.All[k].Effect,Day);
+            MailTo(team,"Инфраструктура","Объект готов",Projects[k]+" · "+DateOf(Day)+". "+ProjectEffect86(team,k),Day);
         }
 
         // Also applied to detached copies for projections. Never post, change another club or draw randomness here.
@@ -169,7 +169,7 @@ namespace HockeyOffice
         {
             int crowd=Math.Max(0,Math.Min(capacity,(int)Math.Round(audience)));
             var tickets=Tuple.Create(crowd,(long)site.Ticket*crowd,(long)site.Ticket*crowd/10);
-            return Arena6(t,Offices7.First(x=>x!=t),Day,1,site.Ticket,tickets,site,false,true,capacity);
+            return Arena6(t,Offices7.FirstOrDefault(x=>x!=t && Nhl82.Is(x)==Nhl82.Is(t) && Lower7(x)==Lower7(t)),Day,1,site.Ticket,tickets,site,false,true,capacity);
         }
         static long Sales63(ClubEntry e) => e.Tickets+e.Food+e.Drinks+e.Parking+e.Merch+e.Partners;
         static long Margin63(ClubEntry e) => e.Net-e.Detail6.GoodsCost;

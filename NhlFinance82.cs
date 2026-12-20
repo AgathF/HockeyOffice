@@ -185,16 +185,36 @@ namespace HockeyOffice
             return true;
         }
 
+        // The type of a future deal depends on the first season of that
+        // deal. Its reserve rate must not inherit the current ELC rate.
+        NhlPay82 ExtensionRate86(Player p,int year,int wage)
+        {
+            long amount=100000L*wage;
+            bool two=NewTwoWay41(p,wage,p.ContractEnd41);
+            long charge=year<p.ReturnUntil85?Math.Max(amount,p.ReturnCap85):amount;
+            return new NhlPay82{Id=p.Id,Name=p.Name,Team=p.Team,Year=year,End=p.ContractEnd41+p.NextTerm41,
+                Aav=amount,Cap=charge,Cash=amount,Base=amount,Minor=two?90000:0,TwoWay=two,
+                SummerLow=two?0:charge,SummerHigh=charge};
+        }
+
+        long ExtensionSpace86(Player p,int years,int wage,bool reserve)
+        {
+            return Enumerable.Range(p.ContractEnd41,years).Min(y=>NhlRules82.Upper(y)-
+                FutureCap41(p.Team,y,drop:p)/10-ExtensionRate86(p,y,wage).Charge(reserve));
+        }
+
         NhlPay82 Rate82(Player p,int year,int offer=0)
         {
             if(offer<=0)
             {
                 var a=Known82(p,year);
                 if(a!=null)return a;
+                if(year>=p.ContractEnd41 && year<p.ContractEnd41+p.NextTerm41 && p.NextWage41>0)
+                    return ExtensionRate86(p,year,p.NextWage41);
             }
-            long amount=100000L*(offer>0?offer:year<p.ContractEnd41?p.Wage:year<p.ContractEnd41+p.NextTerm41?p.NextWage41:0);
+            long amount=100000L*(offer>0?offer:year<p.ContractEnd41?p.Wage:0);
             long charge=amount>0 && year<p.ReturnUntil85?Math.Max(amount,p.ReturnCap85):amount;
-            bool two=p.TwoWay && offer<=0;
+            bool two=amount>0 && p.TwoWay && offer<=0;
             return new NhlPay82 {Id=p.Id,Name=p.Name,Team=p.Team,Year=year,End=p.ContractEnd41+p.NextTerm41,
                 Aav=amount,Cap=charge,Cash=amount,Base=amount,Minor=two?Minor84(p):0,TwoWay=two,
                 SummerLow=two?0:charge,SummerHigh=charge};
@@ -257,8 +277,7 @@ namespace HockeyOffice
         long Accrual82(int t)
         {
             int y=CapYear82;
-            var start=y==2026?Fixture.Start:new DateTime(y,7,1);
-            return Portion41(AnnualCash82(t),(Date-start).Days,(new DateTime(y+1,7,1)-start).Days);
+            return Portion41(AnnualCash82(t),(Date-PayrollStart86(t,y)).Days,PayrollDays86(t,y));
         }
 
         internal string RenewalWindow82(Player p)

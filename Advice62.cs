@@ -41,7 +41,8 @@ namespace HockeyOffice
             if(prospect!=null)
                 yield return new Advice62 {Topic="молодёжь",Id=prospect.Id,Priority=8,
                     Body=prospect.Name+" готов конкурировать за место в основе. Сейчас он "+(Youth41.Contains(prospect)?
-                        "в молодёжной команде. Сначала оформите выпуск в резерв.":"в фарме. Рассмотрите вызов на ближайшие матчи.")};
+                        "в молодёжной команде. Сначала оформите выпуск в резерв.":Nhl82.Is(Club)?
+                        "в резерве НХЛ. Проверьте стоимость вызова в ведомости.":"в фарме. Рассмотрите вызов на ближайшие матчи.")};
             var idle=s.Roster.FirstOrDefault(p=>p.ReturnDay<=Day && p.RehabDays==0 && Misses42(p)>0);
             if(idle!=null)
                 yield return new Advice62 {Topic="практика",Id=idle.Id,Priority=10,
@@ -83,7 +84,9 @@ namespace HockeyOffice
             if(next==null) return;
             if(!deferred) a.DeferCount=0;
             a.RequestDay=Day; a.Topic=next.Topic;
-            Receive(coach,"Запрос на усиление",next.Body+"\r\n\r\nСогласие подтвердит приоритет. Решение о сделке или перестановке остаётся за вами."+
+            string link=next.Topic=="центр" || next.Topic=="защита" || next.Topic=="молодёжь" ?
+                "\r\nСравните кандидатов и расходы в разделе "+(Room==null?"«Тренерский штаб» → «Обсудить кандидата».":"«Скаутинг» → «Совет штаба»."):"";
+            Receive(coach,"Запрос на усиление",next.Body+link+"\r\n\r\nСогласие подтвердит приоритет. Решение о сделке или перестановке остаётся за вами."+
                 "\r\nВзаимопонимание с тренером · "+(50+a.Dialogue)+"/100.",Day);
             var letter=Inbox.Last();
             letter.CoachAtIssue=coach; letter.PlayerId=next.Id;

@@ -96,7 +96,7 @@ namespace HockeyOffice
             }
             bool farm=c.Farm.Contains(p);
             if(p.Profile31!=null)options|=PlayerOptions231.Train;
-            if(!p.JuniorRights && p.NextWage41<=0 && p.Cooldown41<=c.Day && !Career.Refuses42(p) && (main||farm))
+            if(p.NextWage41<=0 && p.Cooldown41<=c.Day && !Career.Refuses42(p) && c.RenewalRoster86(p))
                 options|=PlayerOptions231.Renew;
             if(p.ReturnDay<=c.Day && p.LastFarmGame!=c.Day)
             {

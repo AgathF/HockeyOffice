@@ -65,22 +65,20 @@ namespace HockeyOffice
         {
             var b=Draft84;
             int span=ScoutSpan84(team);
-            int temperament=Health.Risk("style84"+team);
-            var depth=people.Values.Where(p=>!p.Retired && (p.Team==team || b.Find(p.Id)?.Owner==team))
-                .GroupBy(p=>p.Position).ToDictionary(g=>g.Key,g=>g.Sum(p=>p.Team==team?(p.AgeIn(b.Year)<32?1.0:.5):.35));
+            var plan=DraftPlanFor86(team,people);
+            double riskTolerance=.65*plan.Patience+.35*Office62(team).Manager.Risk/100;
             double Grade(Player p)
             {
                 var r=b.Find(p.Id);
                 int age=r.Age(b.Year),value=Estimate84(p,team,span);
                 int risk=Risk84(p,age,span),wait=Wait84(p,age,value);
-                int target=p.Position=="Вратарь"?4:p.Position=="Защитник"?11:19;
-                depth.TryGetValue(p.Position,out var filled);
-                double shortage=Math.Max(-2,Math.Min(3,5*(target-filled)/target));
-                double projection=(20-age)*(temperament<50?1.05:1.75);
+                plan.Need.TryGetValue(p.Position,out var shortage);
+                double projection=(20-age)*(.95+plan.Patience);
                 // No imported cross-league conversion factor for unsigned teenagers.
                 // The price of waiting on an existing contract reflects access only.
                 double delay=p.Team>=0?Math.Min(3,Math.Max(1,p.Years))*.75:0;
-                return value+projection+shortage-delay-risk*(1.1-.008*temperament)-wait*(1.0-.006*temperament);
+                return value+projection+shortage*(1+.35*plan.Pressure)-delay-
+                    risk*(1.1-.8*riskTolerance)-wait*(1.0-.6*plan.Patience+.25*plan.Pressure);
             }
             return b.Pool.Where(people.ContainsKey).Select(id=>people[id])
                 .Where(p=>CanDraft84(p,b.Find(p.Id),b.Year)).OrderByDescending(Grade)

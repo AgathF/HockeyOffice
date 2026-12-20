@@ -26,7 +26,7 @@ namespace HockeyOffice
                 var entry=new ClubEntry { Day=Day,Description="Концерт • доля организатора",
                     Events=(long)(Capacity(t)*(Rights63(t)==0?390:265)*building.Condition/100.0),
                     Costs=800000+Capacity(t)*52 };
-                return Plan232("Концерт · результат "+entry.Net.ToString("N0")+" ₽.",()=>{
+                return Plan232("Концерт · результат "+ClubMoney86.Cash(t,entry.Net)+".",()=>{
                     Accounts[t].EventMonth=DayMonth();
                     Post(t,entry);
                     building.Condition=Math.Max(30,building.Condition-.95);
@@ -43,8 +43,8 @@ namespace HockeyOffice
                 var a=Accounts[t]; var f=a.Site63;
                 long price=ProjectPrice(t,type)*Million41, advance=Advance63(t,type);
                 int end=Day+ProjectDays(t,type),closed=Closed63(t,type);
-                return Plan232(Projects[type]+" · первый платёж "+(advance/1e6).ToString("N2")+
-                    " млн ₽. Ввод "+DateOf(end)+".",()=>{
+                return Plan232(Projects[type]+" · первый платёж "+ClubMoney86.Cash(t,advance)+
+                    ". Ввод "+DateOf(end)+".",()=>{
                     f.Price=price; f.Paid=advance; f.PaidStages=1;
                     f.Start=f.LastOrder=Day; f.Closed=closed;
                     a.Work=type; a.Completion=end;
@@ -74,7 +74,7 @@ namespace HockeyOffice
                 int delta=amount-SchoolSpent41[t];
                 long cost=delta*Million41;
                 if(Money(t)<cost)return Denied232("Не хватает средств. Для перехода нужны ещё "+delta+" млн ₽.");
-                return Plan232("Школа · доплата "+delta+" млн ₽ до 31 июля "+(SeasonYear+1)+".",()=>{
+                return Plan232("Подготовка · доплата "+ClubMoney86.Amount(t,cost)+" до 31 июля "+(SeasonYear+1)+".",()=>{
                     Post(t,new ClubEntry {Day=Day,Investment=cost,Description="Академия · развитие игроков, сезон "+SeasonName(SeasonYear)});
                     SchoolSpent41[t]=amount;
                 },-cost,August(SeasonYear+1)-1);

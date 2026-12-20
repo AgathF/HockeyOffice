@@ -37,6 +37,9 @@ namespace HockeyOffice
     internal sealed class Division24
     {
         public string League,Cup;
+        public string[][] Champions86;
+        public int[] CurrentTeams86;
+        public int Stage86; // -2 closed, -1 break, otherwise the competition stage
         public RankRow[] Table;
         public Group82[] Groups;
         public StatRow[] Players;
@@ -162,8 +165,7 @@ namespace HockeyOffice
                     AddSeries(nhl,c.NhlBracket82(year));
                 }
                 var scheduled=c.VhlSchedule41(year).Where(g=>g.Day>c.Day || g.Day==c.Day && c.LastVhlDay41<c.Day);
-                var cup=c.Vhl7(year).Select(t=>c.NextCup73(t)).Where(g=>g!=null);
-                foreach(var g in scheduled.Concat(cup).GroupBy(Key24).Select(x=>x.First()))
+                foreach(var g in scheduled.GroupBy(Key24).Select(x=>x.First()))
                 {
                     var r=LowerGame24(g);r.Future24=true;r.Key=null;lower.Add(r);
                 }
@@ -173,8 +175,15 @@ namespace HockeyOffice
             {
                 var calendar=dates.OrderBy(g=>g.Day).ThenBy(g=>g.Home).ToArray();
                 var lines=stats.Rows.Where(x=>x.League==code && x.Games>0);
+                var champions=Champions86(c,code,year);
+                bool closed=champions.Any(r=>r[0]==Career.SeasonName(year));
+                int played=calendar.Where(g=>!g.Future24).Select(g=>g.Stage).DefaultIfEmpty(0).Max();
+                int next=calendar.Where(g=>g.Future24).Select(g=>g.Stage).DefaultIfEmpty(-1).First();
                 return new Division24{League=code,Cup=cupName,Table=table,Groups=Regions82(c,year,code,table,north),
-                    Calendar=calendar,
+                    Calendar=calendar,Champions86=champions,
+                    CurrentTeams86=code==History5.K?c.Khl7():code==History5.V?c.Vhl7():null,
+                    Stage86=closed?-2:year<c.SeasonYear?-1:played>1?Math.Max(played,next):
+                        played==0?0:next<0?-1:next,
                     Bracket=bracket?.Select(s=>new Series82{Stage=s.Stage,Home=s.Home,Away=s.Away,A=s.Wins(s.Home),B=s.Wins(s.Away),
                         Next=s.Champion()<0 && year==c.SeasonYear?s.NextDay():-1,Winner=s.Champion()}).ToArray(),
                     Players=lines.OrderByDescending(x=>x.Points).ThenByDescending(x=>x.Goals).Select(x=>new StatRow{

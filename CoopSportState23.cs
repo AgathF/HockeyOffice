@@ -91,6 +91,7 @@ namespace HockeyOffice
         public Reserve23[] Reserve;
         public PlayerRow[] Additional36;
         public Observation23[] Reports;
+        public StaffLead86[] Advice86;
         public string[] Units;
         public string Shapes,Pins;
         public Dictionary<string,PersonalPlayer23> Own=new Dictionary<string,PersonalPlayer23>();
@@ -188,6 +189,7 @@ namespace HockeyOffice
                 return group?.Get(p).Title;
             }
             var v=new SportView23 {
+                Advice86=c.StaffShortlist86(),
                 Watched=c.Watchlist.ToArray(),
                 Friendly=c.PendingFixtures || c.Played24(c.Club) ? null : c.Players.Where(x=>x.Team==c.Club &&
                     x.AppearanceDays.Contains(c.Day)).Select(x=>x.Id).ToArray(),
