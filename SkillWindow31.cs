@@ -160,7 +160,8 @@ namespace HockeyOffice
             cards=views.Where(x=>people.ContainsKey(x.Id)).ToDictionary(x=>x.Id,StringComparer.Ordinal);
             if(!cards.ContainsKey(id)) { Close();return; }
             var card=cards[id];var p=people[id];
-            header.Text=p.Name+"    /    "+Club(p)+"    ·    "+AgeText(p.Age)+"    ·    "+"Рейтинг  "+RatingText36(p);
+            header.Text=p.Name+"    /    "+Club(p)+"    ·    "+AgeText(p.Age)+"    ·    Рейтинг  "+RatingText36(p)+
+                (string.IsNullOrEmpty(card.CountryNote)?"":"    /    "+card.CountryNote);
             ice.SetVisible(card,p.Position);
             note.Text=p.Position+"   ·   "+Positions(card)+"   ·   "+Visible31.Hand(card,goalie)+
                 "\r\n"+(StateLine?.Invoke(id)??"Состояние и форма не переданы")+

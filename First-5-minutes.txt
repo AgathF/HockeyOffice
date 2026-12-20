@@ -1,5 +1,5 @@
 ﻿HOCKEYOFFICE   /   ПЕРВЫЕ ПЯТЬ МИНУТ
-0.42.0-rc5-leagues   •   1 августа 2026 года
+0.42.0-rc5-country   •   1 августа 2026 года
 PlayerSkills v5.1   •   28 навыков полевого игрока, 20 навыков вратаря
 История G5.1   •   NHL-Opening-v3   •   драфт G8.4
 
@@ -54,7 +54,7 @@ PlayerSkills v5.1   •   28 навыков полевого игрока, 20 н
 владельцу. Сохранения и приглашения нельзя выкладывать публично.
 
 Вставьте в адресную строку Проводника
-%LOCALAPPDATA%\HockeyOffice-042-RC5-Leagues\HockeyOfficePrototype\v0.10
+%LOCALAPPDATA%\HockeyOffice-042-RC5-Country\HockeyOfficePrototype\v0.10
 В папке club-<номер>-careers лежат auto-*.xml и save-*.xml. Сортируйте
 по дате изменения. Некоторые карьеры хранятся как club-<номер>.xml.
 Для отката закройте игру, сохраните копию профиля и вернитесь к прежней

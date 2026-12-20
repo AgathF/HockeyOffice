@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.42.0-rc5-leagues</Version>
+    <Version>0.42.0-rc5-country</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>

@@ -11,7 +11,64 @@ namespace HockeyOffice
 
 		private static readonly Dictionary<string, string[]> data = LeagueData.ReadRows("ForeignPlayers.csv").ToDictionary((string[] r) => r[0]);
 
-		internal static bool Applies(int team)
+		// A country alone does not establish IIHF eligibility or dual citizenship.
+        // Confirmed exemptions (including KAZ) and aliases remain in ForeignPlayers.csv.
+        static readonly Dictionary<string,string> countries = new Dictionary<string,string>(System.StringComparer.OrdinalIgnoreCase) {
+            {"RUS","Россия"},{"RU","Россия"},{"BLR","Беларусь"},{"BY","Беларусь"},{"KAZ","Казахстан"},
+            {"KGZ","Кыргызстан"},{"ARM","Армения"},{"USA","США"},{"CAN","Канада"},{"CHE","Швейцария"},
+            {"SUI","Швейцария"},{"AUT","Австрия"},{"AUS","Австралия"},{"CZE","Чехия"},{"DEU","Германия"},
+            {"GER","Германия"},{"DNK","Дания"},{"DEN","Дания"},{"FIN","Финляндия"},{"FRA","Франция"},
+            {"LVA","Латвия"},{"LAT","Латвия"},{"NOR","Норвегия"},{"SVK","Словакия"},{"SWE","Швеция"},
+            {"UKR","Украина"},{"JPN","Япония"},{"CHN","Китай"},{"GBR","Великобритания"},{"SVN","Словения"},
+            {"Белоруссия","Беларусь"},{"Российская Федерация","Россия"}
+        };
+        static readonly Dictionary<string,string> vhl = LeagueData.ReadRows("VhlAudit.csv")
+            .Where(r=>r.Length>8 && r[3]!="")
+            .SelectMany(r=>new[]{r[0],r[8]}.Where(id=>id!="").Select(id=>new{Id=id,Country=r[3]}))
+            .GroupBy(row=>row.Id).Where(g=>g.Select(row=>row.Country).Distinct().Count()==1)
+            .ToDictionary(g=>g.Key,g=>g.First().Country);
+
+        internal static string CountryName(string raw)
+        {
+            string key=(raw??"").Trim();
+            return countries.TryGetValue(key,out var name)?name:key;
+        }
+
+        internal static string DisplayCountry(Player p)
+        {
+            string name=CountryName(Country(p));
+            return name==""?"нет данных":name;
+        }
+
+        static bool Eaeu(string country)
+        {
+            return country=="Россия" || country=="Беларусь" || country=="Казахстан"
+                || country=="Армения" || country=="Кыргызстан";
+        }
+
+        static bool Imported(string country)
+        {
+            var name=CountryName(country);
+            return name!="" && name!="Россия" && name!="Беларусь";
+        }
+
+        internal static bool CountsFor(int club,Player p,int season)
+        {
+            return Applies(club) && Counts(p,season);
+        }
+
+        internal static string Profile(Player p,int season)
+        {
+            string country=CountryName(Country(p));
+            string label="Страна · "+(country==""?"нет данных":country);
+            if(p==null || p.Team<0)return label;
+            if(Nhl82.Is(p.Team))return label+"   ·   НХЛ без лимита на легионеров";
+            if(!Applies(p.Team))return label+"   ·   Российский лимит не действует";
+            if(country=="")return label;
+            return CountsFor(p.Team,p,season)?"Легионер · "+label:label+"   ·   Не занимает место легионера";
+        }
+
+        internal static bool Applies(int team)
 		{
 			if (team >= 0 && !Nhl82.Is(team) && team != 8 && team != 9)
 			{
@@ -30,7 +87,7 @@ namespace HockeyOffice
 					p.Id,
 					p.Name,
 					value[3],
-					(value[3] == "Россия" || value[3] == "Беларусь") ? "0" : "1",
+					Imported(value[3]) ? "1" : "0",
 					"",
 					""
 				};
@@ -45,9 +102,16 @@ namespace HockeyOffice
 		internal static bool Counts(Player p, int season)
 		{
 			string[] array = Record(p);
-			if (array==null && !string.IsNullOrEmpty(p?.NhlCountry82))
-                return p.NhlCountry82!="RUS" && p.NhlCountry82!="BLR" && p.NhlCountry82!="Россия" && p.NhlCountry82!="Беларусь";
-            if (array != null && array[3] == "1")
+			if(p==null)return false;
+            // Do not infer the eligibility of a dual national from the displayed country.
+            if(p.RussianCitizen85)return false;
+            if(array==null || AgentData.Rows.ContainsKey(p.Id??""))
+            {
+                string country=CountryName(Country(p));
+                if(Eaeu(country) && Eaeu(CountryName(p.EligibleNation85)))return false;
+                return Imported(country);
+            }
+            if (array[3] == "1")
 			{
 				if (!(array[5] == ""))
 				{
@@ -60,13 +124,11 @@ namespace HockeyOffice
 
 		internal static string Country(Player p)
 		{
-			if(!string.IsNullOrEmpty(p?.NhlCountry82))return p.NhlCountry82;
-			string[] array = Record(p);
-			if (array != null)
-			{
-				return array[2];
-			}
-			return "";
+			var record=Record(p);
+            if(record!=null && record[2]!="")return record[2];
+            if(!string.IsNullOrEmpty(p?.NhlCountry82))return p.NhlCountry82;
+            if(p?.Id!=null && vhl.TryGetValue(p.Id,out var country))return country;
+            return "";
 		}
 
 		internal static string Key(Player p)

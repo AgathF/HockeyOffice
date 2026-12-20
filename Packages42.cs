@@ -58,8 +58,7 @@ namespace HockeyOffice
             var now = Limits41(t,leaving:leaving,joining:joining);
             var baseline = Limits41(t,registered:true);
             long ceiling = SalaryCap*Million41;
-            if (ForeignQuota.Applies(t) && roster.Count(IsForeign)>ForeignQuota.Limit)
-                return "Исчерпан лимит легионеров. Измените состав пакета.";
+            // The five-player KHL limit is applied when selecting the match squad.
             if (now.Cap>ceiling || side.After.Cap>ceiling) return "Не хватает места под потолком при регистрации.";
             if (side.After.Floor<Minimum41(t) && side.After.Floor<baseline.Floor)
                 return "Зарплаты опустятся ниже 90% пола.";

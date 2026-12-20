@@ -78,7 +78,7 @@ namespace HockeyOffice
     }
     internal sealed partial class CardInfo
     {
-        public string Id, Forecast, Fit, Contract, Scout, Talk, Request, Observed, Hand, Focus;
+        public string Id, Forecast, Fit, Contract, Scout, Talk, Request, Observed, Hand, Focus, CountryNote;
         public Dictionary<string, string> Skills = new Dictionary<string, string>();
         public Dictionary<string, string> Positions = new Dictionary<string, string>();
     }

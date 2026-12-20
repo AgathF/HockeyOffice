@@ -194,7 +194,7 @@ namespace HockeyOffice
         {
             if(p.ReturnDay>Day || p.Relief || p.Retired || !CanRegister(t,p,leaving)) return false;
             var active=Players.Where(x=>x.Team==t && !x.Retired && !x.Relief && x!=leaving && x!=p);
-            if(IsForeign(p) && ForeignQuota.Applies(t) && active.Count(IsForeign)>=ForeignQuota.Limit) return false;
+            // CanRegister handles VHL registration and the KHL keeper restriction.
             int max=Keeper42(p)?3:p.Position=="Защитник"?9:16;
             return active.Count(x=>x.Position==p.Position)<max ||
                 (leaving?.Position==p.Position && p.Position!="Вратарь");

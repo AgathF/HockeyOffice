@@ -126,9 +126,10 @@ namespace HockeyOffice
         // The same allow-list serves WinForms and the wire. Unknown slots do
         // not expose whether a category is absent at the host or just private.
         // The extra confidence note belongs to the local player detail only.
-        // Leave the original scouting text and the shared card schema unchanged.
+        // CountryNote is public and independent of the scouting report.
         internal string Fill31(Player p,CardInfo card)
         {
+            card.CountryNote=ForeignQuota.Profile(p,SeasonYear);
             var v=p.Profile31;
             bool owner=Club>=0 && p.Team==Club;
             bool goalie=p.Position=="Вратарь";

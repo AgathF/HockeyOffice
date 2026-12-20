@@ -165,6 +165,9 @@ namespace HockeyOffice
     public partial class Player
     {
         [XmlAttribute] public string NhlId82, NhlModel82, NhlCountry82;
+        // Optional verified registration facts for imports, independent of the display country.
+        [XmlAttribute] public string EligibleNation85;
+        [XmlAttribute,DefaultValue(false)] public bool RussianCitizen85;
         [XmlAttribute,DefaultValue(0)] public int NhlPriorGames82, NhlPriorSixYears82;
         [XmlAttribute,DefaultValue(false)] public bool NhlPriorKnown82;
     }

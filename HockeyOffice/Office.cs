@@ -1634,13 +1634,13 @@ namespace HockeyOffice
 			players.MultiSelect = false;
 			players.HideSelection = false;
 			BuildMarket(tabPage2, tabs);
-			ActionAt(tabPage3, "Раздевалка", 351, 25, 172, delegate
+			ActionAt(tabPage3, "Раздевалка", 290, 25, 114, delegate
 			{
 				OpenRoom();
 			});
-			Label l2 = LabelAt(tabPage3, "Штаб клуба", 22, 23, 193, 44);
+			Label l2 = LabelAt(tabPage3, "Штаб клуба", 22, 23, 145, 44);
 			Title(l2, 16);
-			ActionAt(tabPage3, "Договоры и увольнения", 240, 25, 278, (s,e)=>OpenClub232("staff"));
+			ActionAt(tabPage3, "Договоры", 410, 25, 116, (s,e)=>OpenClub232("staff"));
 			ActionAt(tabPage3, "Обсудить кандидата", 745, 25, 229, delegate
 			{
 				ConsultHead();
@@ -1673,7 +1673,7 @@ namespace HockeyOffice
 				OpenStaffMarket();
 			});
 			Place(tabPage3, staffRoles, 23, 373, 925, 136);
-			ActionAt(tabPage3, "Легионеры", 229, 25, 111, delegate
+			quotaButton=ActionAt(tabPage3, "Легионеры", 169, 25, 115, delegate
 			{
 				OpenForeignDesk();
 			});
@@ -2623,7 +2623,8 @@ namespace HockeyOffice
             worldMarket85.Visible=game.HasNhl82;
 			finances.Text = Nhl82.Is(game.Club)?game.BudgetHeadline82():(game.Lower7(game.Club)?"На оклады: ":"Под потолком: ") + (game.Cap73(game.Club) - game.Payroll(game.Club)) + " млн ₽\r\nНа счету: " + game.Cash[game.Club] + " млн ₽";
 			string text = ((lastClub == game.Club && SelectedFrom(roster) != null) ? SelectedFrom(roster).Id : null);
-			roster.BeginUpdate();
+			quotaButton.Text=ForeignQuota.Applies(game.Club)?"Легионеры":"Страны";
+            roster.BeginUpdate();
 			ClearRosterRows();
 			foreach (Player p in from player2 in game.Players
 				where player2.Team == game.Club && (positionFilter.SelectedIndex == 0 || player2.Position == positionFilter.Text)
@@ -2635,7 +2636,7 @@ namespace HockeyOffice
 				ListViewItem listViewItem = new ListViewItem(new string[10]
 				{
 					p.Name,
-					game.IsForeign(p) ? "Легионер" : "",
+					ForeignQuota.CountsFor(game.Club,p,game.SeasonYear) ? "Легионер" : "",
 					flag ? ("≈ " + game.Return63(p)) : "Готов",
 					(!flag) ? "—" : ((injury == null) ? "Повреждение" : injury.Description),
 					p.Jersey.ToString(),
@@ -2645,7 +2646,7 @@ namespace HockeyOffice
 					game.VisibleWage41(p),
 					(p.ReturnDay > game.Day) ? game.Return63(p) : "Готов"
 				});
-				if (game.IsForeign(p))
+				if (ForeignQuota.CountsFor(game.Club,p,game.SeasonYear))
 				{
 					listViewItem.UseItemStyleForSubItems = false;
 					listViewItem.SubItems[1].ForeColor = Color.FromArgb(0, 83, 104);
@@ -2710,7 +2711,7 @@ namespace HockeyOffice
             lineReply.Text = string.Join("\r\n", new[]{ game.LineStatus(false, matchSelection), game.LineStatus(true, matchSelection) }.Where(s => s.Length > 0));
             DescribeSelection();
 			ResetPreview();
-			rosterNote.Text = Hockey.Clubs[game.Club] + " · " + game.Players.Count((Player player2) => player2.Team == game.Club) + " игроков · показано " + roster.Items.Count + (Nhl82.Is(game.Club)?"\r\n"+Nhl82.Division(game.Club)+"   ·   "+game.HeadName(game.Club):"\r\nЛегионеры · " + QuotaText(matchSelection));
+			rosterNote.Text = Hockey.Clubs[game.Club] + " · " + game.Players.Count((Player player2) => player2.Team == game.Club) + " игроков · показано " + roster.Items.Count + (Nhl82.Is(game.Club)?"\r\n"+Nhl82.Division(game.Club)+"   ·   "+game.HeadName(game.Club):"\r\n" + (ForeignQuota.Applies(game.Club)?"Легионеры · ":"") + QuotaText(matchSelection));
 			FillMarket(id);
 			style.SelectedIndex = game.Style;
 			staff.Text = "Главный тренер: " + game.HeadName(game.Club) + "\r\nТекущий стиль: " + Hockey.Styles[game.Style] + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string st, int i) => st + "   " + game.HeadStyle(game.Club, i) + "/100   ·   " + Hockey.StyleDetails[i]).ToArray()) + "\r\nГибкость " + game.HeadFlex(game.Club) + " · Общение с составом " + game.HeadCommunication(game.Club) + ". Общение и доверие состава влияют на исполнение тактики.";
@@ -4354,7 +4355,7 @@ namespace HockeyOffice
 
 		private string PositionLabel(Player p)
 		{
-			if (!game.IsForeign(p))
+			if (!ForeignQuota.CountsFor(p.Team,p,game.SeasonYear))
 			{
 				return p.Position;
 			}
@@ -4362,44 +4363,39 @@ namespace HockeyOffice
 		}
 
 		private string ForeignNote(Player p)
-		{
-			if (!game.IsForeign(p))
-			{
-				return "Не занимает место легионера";
-			}
-			string text = "Легионер · " + ForeignQuota.Country(p);
-			if (p.Team >= 0 && !ForeignQuota.Applies(p.Team))
-			{
-				text += " · в этом клубе без лимита";
-			}
-			if (p.Team != game.Club && game.Domestic82(game.Club,p) && !Nhl82.Is(game.Club) && !game.CanRegister(game.Club, p))
-			{
-				text += "\r\n"+(game.Registration73(game.Club,p)??"В основной команде уже есть вратарь-легионер. Допускается только один.");
-			}
-			return text;
-		}
+        {
+            string text=ForeignQuota.Profile(p,game.SeasonYear);
+            if(p.Team!=game.Club && ForeignQuota.Applies(game.Club) && game.IsForeign(p))
+            {
+                text+="\r\nВ ваш клуб · займёт место легионера";
+                if(game.Domestic82(game.Club,p) && !game.CanRegister(game.Club,p))
+                    text+="\r\n"+(game.Registration73(game.Club,p)??ForeignQuota.KeeperWarning);
+            }
+            return text;
+        }
 
-		private string QuotaText(MatchSelection selected)
+        private string QuotaText(MatchSelection selected)
 		{
 			int num = game.ClubForeign().Count();
 			string text = "В клубе " + num + "   ·   В заявке " + selected.All.Count(game.IsForeign);
 			if (!ForeignQuota.Applies(game.Club))
 			{
-				return text + "   ·   Российский лимит не действует";
+				return Nhl82.Is(game.Club) ? "НХЛ · лимита на легионеров нет" : "Российский лимит не действует";
 			}
 			if(game.World73 && game.Lower7(game.Club))return text+" из 5   ·   Вратари 0 из 0";
 			return text + " из " + 5 + "   ·   Вратари " + selected.Keepers.Count(game.IsForeign) + " из 1";
 		}
 
-		private void OpenForeignDesk()
+		private Button quotaButton;
+        private void OpenForeignDesk()
 		{
-			if (FocusDesk("Легионеры"))
+			if (FocusDesk("Страны и квоты"))
 			{
 				return;
 			}
 			Form form = new Form
 			{
-				Text = "Легионеры",
+				Text = "Страны и квоты",
 				ClientSize = new Size(822, 422),
 				MinimumSize = new Size(640, 350),
 				Font = Font,
@@ -4451,7 +4447,7 @@ namespace HockeyOffice
 			{
 				MatchSelection selected = game.ClubSelection();
 				bool flag = ForeignQuota.Applies(game.Club);
-				Player[] array = (from p in game.ClubForeign()
+				Player[] array = (from p in (flag ? game.ClubForeign() : game.Players.Where(x=>x.Team==game.Club && !x.Retired))
 					orderby selected.All.Contains(p) descending, p.Name
 					select p).ToArray();
 				Player player = SelectedFrom(list);
@@ -4468,7 +4464,7 @@ namespace HockeyOffice
 					ListViewItem listViewItem = new ListViewItem(new string[5]
 					{
 						player2.Name,
-						ForeignQuota.Country(player2),
+						ForeignQuota.DisplayCountry(player2),
 						player2.Position,
 						player2.Overall.ToString(),
 						text
@@ -4486,7 +4482,7 @@ namespace HockeyOffice
 					list.Items[0].Selected = true;
 				}
 				open.Enabled = SelectedFrom(list) != null;
-				note.Text = ((array.Length == 0) ? "В клубе нет легионеров. " : "") + (game.World73 && game.Lower7(game.Club)?"ВХЛ · до пяти полевых легионеров, вратарь-легионер не допускается. Лимиты заявки — 32 своих, всего 42, до 17 игроков 25+ и до семи игроков 29+.":flag ? "На матч можно заявить до пяти легионеров. Среди них может быть не более одного вратаря, включая запасного. Полевых игроков в клубе может быть больше. Состав пересчитывается перед матчем." : "Здесь показаны игроки, которые заняли бы место легионера при переходе в российский клуб. Для вашего клуба российская квота не действует.");
+				note.Text = ((flag && array.Length == 0) ? "В клубе нет легионеров. " : "") + (game.World73 && game.Lower7(game.Club)?"ВХЛ · до пяти полевых легионеров, вратарь-легионер не допускается. Лимиты заявки — 32 своих, всего 42, до 17 игроков 25+ и до семи игроков 29+.":flag ? "На матч можно заявить до пяти легионеров. Среди них может быть не более одного вратаря, включая запасного. Полевых игроков в клубе может быть больше. Состав пересчитывается перед матчем." : "Здесь показаны страны игроков состава. Российская квота для вашего клуба не действует.");
 			};
 			form.Controls.AddRange(new Control[4] { list, header, note, open });
 			ShowDesk(form, action);
@@ -6101,7 +6097,7 @@ namespace HockeyOffice
 				{
 					Player player = game.FindPro(sk.Id);
 					string text2 = ((!sk.Goalie) ? (sk.Defender ? ("Пара " + (1 + sk.Order / 2)) : ("Тройка " + (1 + sk.Order / 3))) : (sk.Played ? "Стартовый вратарь" : "Запасной вратарь"));
-					return text2 + "   ·   №" + sk.Jersey + " " + sk.Name + (game.IsForeign(player) ? " · легионер" : "") + string.Format("   ·   усталость {0:F0}/100   ·   {1}", player.Fatigue, Career.FormNames[player.FormTier()]);
+					return text2 + "   ·   №" + sk.Jersey + " " + sk.Name + (ForeignQuota.CountsFor(m.TeamAt(side),player,game.SeasonYear) ? " · легионер" : "") + string.Format("   ·   усталость {0:F0}/100   ·   {1}", player.Fatigue, Career.FormNames[player.FormTier()]);
 				});
 				MatchPlayer[] array = m.Squad.Where((MatchPlayer sk) => sk.Side == side && game.IsForeign(game.FindPro(sk.Id))).ToArray();
 				string text = (ForeignQuota.Applies(m.TeamAt(side)) ? ("Легионеры " + array.Length + " из " + 5 + "  ·  Вратари " + array.Count((MatchPlayer sk) => sk.Goalie) + (game.World73 && game.Lower7(m.TeamAt(side))?" из 0":" из 1")) : "Российский лимит не действует");
@@ -6171,7 +6167,7 @@ namespace HockeyOffice
 					};
 					Player[] keepers = (game.World73 && game.Lower7(game.Club)?game.Eligible73(game.Club):game.Players.Where(p=>p.Team==game.Club))
                     .Where(p=>p.Position=="Вратарь" && p.ReturnDay<=game.Day && (p.AffiliateId<=0 || p.AssignedDay<game.Day)).ToArray();
-					ComboBox choose = Choice(new string[1] { "Вратарь · выбор тренера" }.Concat(keepers.Select((Player p) => p.Name + (game.IsForeign(p) ? " · Л" : ""))).ToArray());
+					ComboBox choose = Choice(new string[1] { "Вратарь · выбор тренера" }.Concat(keepers.Select((Player p) => p.Name + (ForeignQuota.CountsFor(game.Club,p,game.SeasonYear) ? " · Л" : ""))).ToArray());
 					choose.Width = 176;
 					choose.SelectedIndex = Array.FindIndex(keepers, (Player p) => p.Id == game.NextStartingGoalie) + 1;
 					Button period = new Button

@@ -52,9 +52,7 @@ namespace HockeyOffice
             else
             {
                 if(!Quota85(t,p))return Registration73(t,p)??ForeignQuota.KeeperWarning;
-                if(ForeignQuota.Applies(t) && IsForeign(p) &&
-                    Players.Count(x=>x.Team==t && !x.Retired && IsForeign(x))>=ForeignQuota.Limit)
-                    return "Исчерпан лимит легионеров. Сначала освободите место.";
+                // KHL skaters count on the match sheet. Quota85 checks keepers and VHL registration.
             }
             string issue=Issue41(t,p,null,wage,years,fee:Nhl82.Is(t)?0:fee,automated:!Managed(t),international:true);
             if(issue!=null)return issue;
