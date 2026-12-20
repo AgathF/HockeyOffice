@@ -1,4 +1,38 @@
-# HockeyOffice 0.42 RC6 · 0.42.0-rc6-staff
+# HockeyOffice 0.42 RC7 Skills
+
+Нужны Windows, PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Распакуйте Source и полный комплект Windows **RC7** в отдельные чистые каталоги. В корне Source выполните
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC7'
+.\build.ps1 -Package
+~~~
+
+Проверяются восемь входов по SHA-256. Восстанавливаются два ресурса EXE, история, НХЛ, драфт, обе версии профилей и исходный исполняемый файл RC6. Изменённые входы скрипт не заменяет. Закрытые наборы не входят в Source и Guest. В Git команда `.\tools\Verify-RC4.ps1` создаёт Source по индексу и сверяет три ZIP. Держите частные материалы в artifacts.
+
+Для воспроизведения самой сборки базы вместо восстановления из Windows RC7 можно взять оригинальный Windows RC6 Staff. После восстановления семи входов запустите Python 3.12 с локальными кэшами обоих исследований. В каталоге v6 нужен также исходный ZIP с неизменённой контрольной суммой. Сжатие воспроизводится в исходной среде Python 3.12 с той же версией zlib.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC6'
+python -B tools\Pack-RC7.py --v5 '..\Research-PlayerSkills-v5\research\skills5\local' --v6 '..\Research-PlayerSkills-v6\research\skills6'
+.\build.ps1 -Package
+~~~
+
+## Только локальные проверки RC7
+
+Проверка запуска из Windows ZIP открывает исходное меню RC6, затем создаёт отдельную одиночную карьеру ВХЛ в тестовом каталоге. У второй команды входом служит стартовый country.hcoop из проверки Rc6Coverage, сгенерированный исходной сборкой RC6. Используйте именно тестовый файл. Рабочие слоты не требуются.
+
+~~~powershell
+.\tools\Check-RC7.ps1 -Startup
+.\tools\Check-RC7.ps1 -Rc6Fixture 'D:\Fixtures\RC6\country.hcoop' -Python 'python'
+~~~
+
+Один игровой проход сохраняет в новом каталоге artifacts два PNG и закрытую выгрузку loaded.tsv. Без соседних исследований используйте `-WithoutResearch`. Для независимой сверки уже полученной выгрузки служит `tools/Audit-RC7.py` с путём каталога проверки и параметрами --v6 (папка local/tables), --potential (Potential51.jsonl), --pairs (список 276 пар). Анализ не запускает игру. Сверка файла владельца выполняется только при его наличии. Старые массовые сценарии и команды сетевых испытаний ниже относятся к предыдущим этапам.
+
+[Сравнение, ограничения и версии](docs/RC7-Skills.md)
+
+## Архив инструкций RC6
+
+### HockeyOffice 0.42 RC6 · 0.42.0-rc6-staff
 
 На Windows с PowerShell 7.2+, Roslyn и .NET Framework 4.8 распакуйте Source и полный Windows ZIP в разные новые каталоги. В корне Source выполните команды ниже. Первая проверяет шесть входов по SHA-256 и восстанавливает только отсутствующие. Сборка из одного Guest невозможна.
 

@@ -117,9 +117,35 @@ for k,v in sorted(report.items()):
         print("min/avg/max",min(x),round(statistics.mean(x),4),max(x))
 require([report["All"][k] for k in "players skaters aliases conflicts above equal opened closed marks roles".split()]
         ==[2428,2175,15,458,455,14,106,15,56501,38263],"totals")
+# Gross headroom can be less than the cheapest observable increment.
+# This bound excludes age, focus, injuries, practice and playing time.
+weights={x["role"]:{k:int(v*2) for k,v in json.loads(x["new"]).items()}
+         for x in rows("Weights6") if x["role"] in ("F","D","G")}
+changed=[]
+for k,p in club.items():
+    oldroom=max(0,int(p["adjusted"])-10*level51[k])
+    room=int(p["room"])
+    if bool(oldroom)==bool(room):
+        continue
+    r=ratings[k]
+    w=weights[r["position"]]
+    total=sum(w.values())
+    s=sum(r[key]*n for key,n in w.items())
+    cost=min(10*((200*(s+n)+total)//(2*total)-level6[k]) for key,n in w.items() if r[key]<99 and n>0)
+    changed.append((k,r["league"],r["position"],int(p["age"]),int(p["peak"]),oldroom,room,cost))
+opened=[p for p in changed if p[6]>0]
+print("opened / closed thousandths",sum(x[6] for x in opened),sum(x[5] for x in changed),
+      "at least one affordable step",sum(x[6]>=x[7] for x in opened),
+      "before positional peak",sum(x[3]<x[4] for x in opened))
+with (work/"scale-only.csv").open("w",encoding="utf-8-sig",newline="") as out:
+    table=csv.writer(out,delimiter=";")
+    table.writerow("rating_id league position age peak room51_1000 room6_1000 minStep1000".split())
+    table.writerows(changed)
 free=[p for p in data if p["pool"]=="free"]
 require(len(free)==21 and sum(int(p["history"])>0 for p in free)==16 and
         sum(bool(p["rating"]) for p in free)==19,"FA history")
+audit={r["id"]:r["snapshot"] for r in csv.DictReader((here/"VhlAudit.csv").open(encoding="utf-8-sig"),delimiter=";")}
+print("VHL reference dates",Counter(audit.get(x["id"]) for x in ratings.values() if x["league"]=="VHL"))
 for p in free:
     a=before[p["id"]]
     require(p["birth"]==a.findtext("BirthYear") and p["position"]==a.findtext("Position"),"FA identity")

@@ -1,4 +1,12 @@
-# HockeyOffice 0.42 RC6 · штаб клуба и продления
+# HockeyOffice 0.42 RC7 Skills
+
+**Экспериментальная сборка 0.42.0-rc7-skills.** Сравнение готовой статистической схемы PlayerSkills v6 с [RC6 Staff](https://github.com/AgathF/HockeyOffice/commit/da27bcfd1229403a31756decf076650e3c341b24). Три лиги, 1 августа 2026 года, курс 100 ₽ за 1 USD. Основной релиз не меняется.
+
+Распакуйте Windows в новую папку. Для 24/17 начните новую карьеру через **Start-HockeyOffice.cmd** или **Start-Coop.cmd**. Гостю нужен Guest RC7 той же версии. Прежняя партия остаётся на 28/20 в режиме сравнения **Start-RC6.cmd** или **Start-RC6-Coop.cmd** с отдельной копией слота и гостем RC6.
+
+[Как начать](First-5-minutes.txt) · [Что изменилось и что проверено](docs/RC7-Skills.md) · [Сборка и тестовые данные](BUILD.md)
+
+## Архив · HockeyOffice 0.42 RC6 · штаб клуба и продления
 
 **0.42.0-rc6-staff** · отдельная сборка на базе [RC5 Country](https://github.com/AgathF/HockeyOffice/commit/2f768e4a1dd9447fb4ca03104e5ccb1ad1597568). Начало карьеры 1 августа 2026 года. PlayerSkills v5.1. Курс 100 ₽ за 1 USD.
 
