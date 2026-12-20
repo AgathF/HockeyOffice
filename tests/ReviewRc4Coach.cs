@@ -4,6 +4,15 @@ using System.Linq;
 
 namespace HockeyOffice
 {
+    public partial class Career
+    {
+        internal Order DomesticQuoteRc4(Player p)
+        {
+            return Order.Local(this,"offer",p.Id).Terms(p.Team,Quote(p,Club,false,2,1,0).Ask,2,1,
+                Quote(p,Club,true,2,1,0).Ask).Confirmed();
+        }
+    }
+
     internal static partial class ReviewRc4
     {
         const string Target="nhl:8482177", Reserve="nhl:8483567", Domestic="sko";
@@ -50,7 +59,7 @@ namespace HockeyOffice
                     string opinion=null;
                     c.AsManager(0,()=>{
                         c.RatingBand36(p,out int lo,out int hi);
-                        // No changed value is saved back. Both copies contain the same completed scan.
+                        // Same report state on both copies. Only this in-memory rating is varied.
                         p.Overall=high?hi:lo;
                         opinion=c.CoachOpinion(p);
                         Console.WriteLine($"{stage} {p.Id} {c.Date:yyyy-MM-dd} {c.Rating36(p)} fit {c.VisibleFit(p)} {opinion}");
@@ -85,6 +94,7 @@ namespace HockeyOffice
         {
             var start=Start();
             start.Day=3;
+            start.BargainingSeed=4204;
             CentreGap(start);
             Saves.Write(start,Slot("centre"));
             string body=null, advice=null, local=null;
@@ -128,6 +138,12 @@ namespace HockeyOffice
                     Require(cancel.Ok && !c.InternationalBids85.Any(),"withdraw");
                 }
                 Require(c.Money(t)==cash && p.Team==old,"no payment or transfer");
+                var domestic=c.DomesticQuoteRc4(q);
+                var block=c.BidIssue41(q,t,domestic.Amount,2,0,domestic.Fee);
+                int seller=q.Team;
+                var outcome=Decision231.Local(c,domestic);
+                Console.WriteLine($"Domestic {q.Id}, wage {domestic.Amount}, fee {domestic.Fee}, check {block??"ok"} / {outcome.Ok} {outcome.Text}");
+                if(block!=null)Require(q.Team==seller && c.Money(t)==cash,"refused domestic terms leave registration and funds intact");
                 if(index==1){c.Day+=14;c.CoachMail62();Require(c.Inbox.Count(c.IsRequest62)==2,"reminder after 14 days");}
             }
         }

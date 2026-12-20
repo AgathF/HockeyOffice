@@ -1,5 +1,5 @@
 #requires -Version 7.2
-param([ValidateSet('coach','privacy')][string[]]$Case=@('coach','privacy'))
+param([ValidateSet('coach','privacy','rights','move','limits','position')][string[]]$Case=@('coach','privacy','rights','move','limits','position'))
 $ErrorActionPreference='Stop'
 Push-Location (Split-Path $PSScriptRoot)
 $old=@{}

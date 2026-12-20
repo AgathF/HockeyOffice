@@ -29,6 +29,10 @@ namespace HockeyOffice
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
                 if(args.Contains("privacy")) Privacy();
                 if(args.Contains("coach")) Coach();
+                if(args.Contains("rights")) Rights();
+                if(args.Contains("move")) Move();
+                if(args.Contains("limits")) Limits();
+                if(args.Contains("position")) Position();
                 return 0;
             }
             catch(Exception e){Console.Error.WriteLine(e);return 1;}
