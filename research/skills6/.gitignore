@@ -1,0 +1,6 @@
+local/
+outputs/
+__pycache__/
+*.pyc
+node_modules/
+catboost_info/

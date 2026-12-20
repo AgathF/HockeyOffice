@@ -1,0 +1,49 @@
+﻿old;label;new;labels
+speed;Скорость;speed;Скорость
+acceleration;Ускорение;acceleration;Ускорение
+agility;Манёвренность;agility;Манёвренность
+endurance;Выносливость;endurance;Выносливость
+balance;Баланс;balance;Баланс
+strength;Сила;strength;Сила
+recovery;Восстановление;hidden_physiology;
+coordination;Координация;agility reception;Манёвренность · Обработка шайбы
+dribbling;Дриблинг;dribbling;Дриблинг
+reception;Обработка шайбы;reception;Обработка шайбы
+passing;Пас;passing;Пас
+long_shot;Дальний бросок;long_shot;Дальний бросок
+finishing;Завершение атаки;finishing;Завершение атаки
+net_front;Игра на пятаке;net_front;Игра на пятаке
+faceoff;Вбрасывания;faceoff;Вбрасывания
+stick_check;Отбор;stick_check;Отбор
+shot_block;Блокирование бросков;shot_block;Блокирование бросков
+puck_battle;Борьба за шайбу;puck_battle;Борьба за шайбу
+shootout;Буллиты;shootout;Буллиты
+hockey_sense;Чтение игры;hockey_sense;Чтение игры
+positioning;Выбор позиции в обороне;positioning;Выбор позиции в обороне
+off_puck;Открывание в атаке;off_puck;Открывание в атаке
+creativity;Импровизация;creativity;Импровизация
+teamwork;Командная игра;teamwork;Командная игра
+concentration;Концентрация;concentration;Концентрация
+composure;Самообладание;concentration;Концентрация
+discipline;Дисциплина;discipline;Дисциплина
+leadership;Лидерство;non_sport;
+g_stick;Игра клюшкой;g_stick;Игра клюшкой
+g_behind_net;Игра за воротами;g_behind_net;Игра за воротами
+g_rebound_control;Контроль отскоков;g_rebound_control;Контроль отскоков
+g_puck_freeze;Фиксация шайбы;g_puck_freeze;Фиксация шайбы
+g_glove;Ловушка;g_hands;Игра руками
+g_blocker;Блин;g_hands;Игра руками
+g_pads;Игра щитками;g_pads;Игра щитками
+g_positioning;Позиция и угол;g_positioning;Позиция и угол
+g_post;Игра у штанги;g_post;Игра у штанги
+g_breakaway;Выходы один на один;g_breakaway;Выходы один на один
+g_shootout;Буллиты;g_shootout;Буллиты
+g_shot_read;Чтение броска;g_shot_read;Чтение броска
+g_pass_read;Чтение передачи;g_pass_read;Чтение передачи
+g_concentration;Концентрация;g_concentration;Концентрация
+g_composure;Самообладание;g_concentration;Концентрация
+g_reaction;Реакция;g_reaction;Реакция
+g_lateral;Боковое перемещение;g_lateral;Боковое перемещение
+g_balance;Контроль тела;g_balance;Баланс
+g_endurance;Выносливость;g_endurance;Выносливость
+g_recovery;Восстановление;hidden_physiology;

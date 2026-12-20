@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HockeyOffice • Профили v6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122d41;background:#f2f5f6;font:15px/1.48 system-ui,sans-serif}
+header{background:#102e44;color:white;padding:18px 5%;font-weight:700;letter-spacing:1px}header b{color:#61dbc2}
+main{width:min(1190px,94%);margin:18px auto 60px}input,select{font:inherit;padding:12px;border:1px solid #b2c5ce;border-radius:6px;max-width:100%;background:white}
+#q{width:37%}#who{width:60%}h1{font-size:clamp(23px,3vw,34px);margin:12px 0 0}h2{font-size:19px;margin-top:24px}p{margin:6px 0 14px;color:#425f71}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:white}
+td,th{text-align:right;border-bottom:1px solid #dfe8ec;padding:7px 10px}th{background:#daecef;color:#12444a;font-size:13px}
+td:first-child,th:first-child{text-align:left}td:nth-child(4){color:#006c5a;font-weight:700}td:nth-child(5){font-size:12px;color:#61717d}
+.wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:25px}article{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+section{padding:10px 24px;border-left:4px solid #25a68d;background:white;border-radius:4px;flex:1}
+section b{display:block;font-size:26px}small{color:#416372}mark{background:#ffefd0;color:#774000;padding:2px 6px}
+@media(max-width:850px){.wrap{display:block}#q,#who{width:100%}td,th{padding:6px 4px}body{font-size:14px}}
+</style><header>HOCKEYOFFICE &nbsp; / &nbsp; <b>PLAYERSKILLS 6</b></header>
+<main><input id="q" placeholder="Фамилия, клуб, лига или ID" aria-label="Поиск"><select id="who" aria-label="Игрок"></select>
+<div id="profile"></div><p>Показаны данные до 1 августа 2026 года. Столбец «Схема» показывает эффект объединений до статистических поправок. Метка E обозначает подстановку в главном компоненте. Числа описывают игровой профиль. Величина запаса роста здесь не раскрывается.</p></main>
+<script>
+const data=__DATA__,q=document.querySelector('#q'),who=document.querySelector('#who'),profile=document.querySelector('#profile')
+function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+const fmt=x=>Number(x).toFixed(2).replace('.',',')
+function show(){
+ const a=data[who.value]
+ if(!a){profile.innerHTML='<p>Совпадений нет</p>';return}
+ let [id,n,l,c,p,b,m,v,disp,g,sk,roles,changes]=a
+ const box=(label,x)=>'<section><small>'+label+'</small><b>'+x+'</b></section>'
+ const table=(title,rows)=>'<h2>'+title+'</h2><table><thead><tr><th>Название</th><th>v5.1</th><th>Схема</th><th>v6</th><th>Опора</th></tr></thead><tbody>'+rows.map(([t,o,r,e,h])=>'<tr><td>'+esc(t)+'</td><td>'+esc(o)+'</td><td>'+r+'</td><td>'+(e!==r?'<mark>'+e+'</mark>':e)+'</td><td>'+esc(h)+'</td></tr>').join('')+'</tbody></table>'
+ profile.innerHTML='<h1>'+esc(n)+'</h1><p>'+[l,c,p,id].filter(Boolean).map(esc).join(' • ')+'</p><article>'+box('Сила v5.1',fmt(b))+box('После сокращения',fmt(m))+box('Сила v6',fmt(v))+box('На карточке',disp)+box('Подстановок E',g)+'</article><p>'+esc(changes||'Статистических поправок к сокращённой схеме нет.')+'</p><div class="wrap"><div>'+table('Навыки',sk)+'<p>Для объединения указаны два прежних значения. В полном журнале есть дробные оценки, источники и доли компонентов.</p></div><div>'+table('Роли и тактика',roles)+'</div></div>'
+}
+function norm(s){return s.toLowerCase().replaceAll('ё','е')}
+function search(){
+ let v=norm(q.value.trim());who.replaceChildren()
+ data.forEach((a,i)=>{let label=a.slice(0,5).filter(Boolean).join(' · ');if(norm(label).includes(v))who.add(new Option([a[1],a[3],a[2],a[4],a[0]].filter(Boolean).join(' · '),i))})
+ show()
+}
+who.onchange=show;q.oninput=search;search()
+</script></html>
