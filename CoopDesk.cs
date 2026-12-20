@@ -26,7 +26,7 @@ namespace HockeyOffice
             inbox=Table("Дата|110","Отправитель|178","Тема|345","Статус|96"),
             games=Table("Дата|110","Хозяева|175","Счёт|90","Гости|175","Этап|132","Протокол|143"),
             table=Table("№|55","Клуб|235","И|82","В|82","Шайбы|116","Очки|88");
-        readonly ComboBox filter=Choice(new[]{"Мой состав","Свободные агенты","Другие клубы","Все игроки","На обмене","Наблюдение","Недовольные"},170),
+        readonly ComboBox filter=Choice(new[]{"Мой состав","Свободные агенты","Другие клубы","Все игроки","Объявления","Наблюдение","Недовольные"},170),
             role=Choice(Hockey.Roles,156),
             style=Choice(Hockey.Styles,203), load=Choice(new[]{"Решает тренер"}.Concat(Career.Loads),164),
             price=Choice(Career.PricePlans,195);
@@ -91,6 +91,8 @@ namespace HockeyOffice
             inbox.DoubleClick+=(a,b)=>{
                 if(Selected(inbox) is Letter mail && mail.Subject=="Отчёт готов" && Person23(mail.Player) is PlayerRow p)
                     Report23(p);
+                if(Selected(inbox) is Letter notice && notice.Subject==Career.ListingSubject87 &&
+                    Person23(notice.Player) is PlayerRow own && own.Team==State.Club)Listing87(own,own.ForSale87);
             };
             var matches=Page("Матчи");
             matches.Controls.Add(games);

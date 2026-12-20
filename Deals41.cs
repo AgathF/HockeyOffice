@@ -112,6 +112,7 @@ namespace HockeyOffice {
     }
     internal string RenewalIssue86(Player p,int years,int wage,int role){
         if(!RenewalRoster86(p))return "Игрок недоступен для продления.";
+        if(p.WaiverUntil>0)return "До решения по отказам договор нельзя менять.";
         if(p.NextWage41>0)return "Продление уже подписано.";
         if(years<1||years>4||role<0||role>2||wage<1||wage>250)return "Проверьте параметры предложения.";
         if(Reserved85(p.Id))return "Сначала завершите или отмените международную заявку.";

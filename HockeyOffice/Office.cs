@@ -1574,9 +1574,12 @@ namespace HockeyOffice
 			{
 				OpenPlayerHistory(SelectedFrom(roster));
 			});
-			tradeButton82=ActionAt(tabPage, "Оценки клубов", 294, 482, 204, delegate
+			tradeButton82=ActionAt(tabPage, "Сделки и отказы ▾", 294, 482, 204, delegate
 			{
-				if(Nhl82.Is(game.Club))OpenTrade82();else OpenClubBids(SelectedFrom(roster));
+				var selected=SelectedFrom(roster);
+                if(selected!=null)ShowActions42(tradeButton82,new Point(0,tradeButton82.Height),selected.Id);
+                else if(Nhl82.Is(game.Club))OpenTrade82();
+                else MessageBox.Show(this,"Выберите хоккеиста в составе.");
 			});
 			ActionAt(tabPage, "Центр скаутинга", 520, 376, 215, delegate
 			{
@@ -1740,6 +1743,8 @@ namespace HockeyOffice
 			letters.DoubleClick+=(s,e)=>{
 				var msg=SelectedLetter;
 				if(msg?.Subject=="Отчёт готов")OpenScoutReportV2(Resolve42(msg.PlayerId));
+                if(msg?.Subject==Career.ListingSubject87 && Resolve42(msg.PlayerId) is Player own && own.Team==game.Club)
+                    Listing87(own,game.Ad87(own)?.Sale==true);
 				if(msg?.Subject?.StartsWith("Новые лимиты ·")==true)Budget5();
 				if(msg?.Subject?.StartsWith("Итоги сезона ·")==true)HistoryWindow5(1,year:History5.Year(msg.Day));
 			};
@@ -2539,7 +2544,7 @@ namespace HockeyOffice
 			Player player = SelectedFrom(roster);
 			ShowPortrait(player);
 			UpdatePositions(rosterMap, player);
-			rosterCard.Text = ((player == null) ? "Выберите хоккеиста." : ("№" + player.Jersey + " · " + CardText(player) + "\r\n"+(Nhl82.Is(player.Team)?"":game.MarketSummary(player)+"\r\n")+"Усталость " + player.Fatigue.ToString("F0") + "/100 · " + Career.FormNames[player.FormTier()] + "\r\n" + player.JetLagText() + "\r\nНастроение " + player.Morale.ToString("F1") + "/100\r\n" + game.CurrentStats36(player) + "\r\n" + game.ObservationSummary(player) + "\r\n" + game.RoleCard42(player) + (game.Listed42(player)?"\r\nНа обмене до "+game.DateOf(player.ListedUntil42):"")));
+			rosterCard.Text = ((player == null) ? "Выберите хоккеиста." : ("№" + player.Jersey + " · " + CardText(player) + "\r\n"+(Nhl82.Is(player.Team)?"":game.MarketSummary(player)+"\r\n")+"Усталость " + player.Fatigue.ToString("F0") + "/100 · " + Career.FormNames[player.FormTier()] + "\r\n" + player.JetLagText() + "\r\nНастроение " + player.Morale.ToString("F1") + "/100\r\n" + game.CurrentStats36(player) + "\r\n" + game.ObservationSummary(player) + "\r\n" + game.RoleCard42(player) + (game.Listed42(player)?(game.Ad87(player)?.Sale==true?"\r\nНа продаже до ":"\r\nНа обмене до ")+game.DateOf(player.ListedUntil42-1):"")));
 		}
 
 		private void LoadClub31(int idx)
@@ -2655,7 +2660,7 @@ namespace HockeyOffice
 					listViewItem.ToolTipText = listViewItem.SubItems[3].Text + " · ожидаемый допуск " + game.Return63(p);
 				}
 				listViewItem.Tag = p;
-				if (game.Listed42(p) && !flag) listViewItem.SubItems[2].Text="На обмен";
+				if (game.Listed42(p) && !flag) listViewItem.SubItems[2].Text=game.Ad87(p)?.Sale==true?"На продаже":"На обмен";
 				AddPlayerInfo41(listViewItem, p);
 				roster.Items.Add(listViewItem);
 				if (p.Id == text)
@@ -2920,8 +2925,12 @@ namespace HockeyOffice
 			bool flag3 = (numericUpDown3.Enabled = flag);
 			numericUpDown2.Enabled = flag3;
 			fee.Enabled = !Nhl82.Is(p.Team) && p.Team >= 0 && !p.Retired && p.Team != game.Club;
-			Talk talk = game.Talks.Find((Talk a) => a.PlayerId == p.Id);
-			send.Enabled = !p.Retired && p.Team != game.Club && (talk == null || talk.BlockedUntil <= game.Day);
+			send.Enabled=OfferIssue36(p)==null;
+            if(ExchangeOnly87(p))
+            {
+                send.Text="Предложить обмен";
+                wage.Enabled=years.Enabled=role.Enabled=fee.Enabled=false;
+            }
 			Preview();
 		}
 
@@ -2942,7 +2951,8 @@ namespace HockeyOffice
                 terms.Text=OfferIssue36(selected)??"Проверьте права, договор и условия в международных переговорах.";
                 return;
             }
-			if(Nhl82.Is(selected.Team)){terms.Text="Обмен игроками с сохранением договоров. Доплата за переход не предусмотрена.";return;}
+			if(game.Block87(selected,game.Club) is string restriction){terms.Text=restriction;return;}
+            if(Nhl82.Is(selected.Team)){terms.Text="Обмен игроками с сохранением договоров. Доплата за переход не предусмотрена.";return;}
             if(game.Desk73(selected.Team,game.Club)){terms.Text=game.Card73(selected)+"\r\nУсловия и обмен можно обсудить через «Рынок лиг».";return;}
 			string text = game.OfferStatus(selected);
             if (role.SelectedIndex<0) return;
@@ -3936,8 +3946,8 @@ namespace HockeyOffice
 					else if (view == 2)
 					{
 						act.Text = ((player != null && player.Claims.Contains(game.Club)) ? "Отозвать заявку" : "Подать заявку");
-						act.Enabled = player != null && game.MayClaim(player, game.Club);
-						info.Text = ((player == null) ? "Список отказов пуст. Заявки принимаются 48 часов, в этот период игрок не выходит на лёд." : (player.Name + " · " + Hockey.Clubs[player.Team] + " · " + game.VisibleWage41(player) + " млн ₽ в год. Условия сохраняются, компенсации нет. Решение " + game.DateOf(player.WaiverUntil) + ". Приоритет у клуба ниже в таблице. До 15 ноября учитывается прошлая регулярка, затем текущая. " + ((player.Team == game.Club) ? "Ваш игрок." : (act.Enabled ? "" : "Проверьте потолок, пол зарплат и легионеров."))));
+						act.Enabled = player != null && (player.Claims.Contains(game.Club) || (game.Lower7(game.Club)?game.ClaimIssue87(player,game.Club)==null:game.MayClaim(player, game.Club)));
+						info.Text = ((player == null) ? "Список отказов пуст. Заявки принимаются 48 часов, в этот период игрок не выходит на лёд." : (player.Name + " · " + Hockey.Clubs[player.Team] + " · " + game.VisibleWage41(player) + " млн ₽ в год. Условия сохраняются, компенсации нет. Решение " + game.DateOf(player.WaiverUntil) + (game.Lower7(game.Club)?". ВХЛ · до 15 января приоритет у новых клубов, затем у худших по прошлому сезону. С 15 января по текущей таблице. ":". Приоритет у клуба ниже в таблице. До 15 ноября учитывается прошлая регулярка, затем текущая. ") + ((player.Team == game.Club) ? "Ваш игрок." : (act.Enabled ? "" : "Проверьте потолок, пол зарплат и легионеров."))));
 					}
 					else if (view == 3)
 					{
@@ -4022,7 +4032,7 @@ namespace HockeyOffice
 						pos.Visible = view < 3 || view == 4 || view == 7 || view == 9;
 						only.Visible = view == 5 || view == 6 || view == 9;
 						string text = ((partners.Length == 0) ? "Внутренний резерв" : string.Join("   ·   ", partners.Select((Affiliate a) => a.Name + "  " + game.Farm.Count((Player x) => x.AffiliateId == a.Id && !x.JuniorRights) + "/" + a.Limit)));
-						banner.Text = Hockey.Clubs[game.Club] + "   /   " + game.DateOf(game.Day) + "     ·     Свободно на оклады " + (game.Cap73(game.Club) - game.Payroll(game.Club)) + " млн ₽\r\n" + text + "     ·     Список отказов   " + game.Farm.Count((Player p) => p.WaiverUntil > 0);
+						banner.Text = Hockey.Clubs[game.Club] + "   /   " + game.DateOf(game.Day) + "     ·     Свободно на оклады " + (game.Cap73(game.Club) - game.Payroll(game.Club)) + " млн ₽\r\n" + text + "     ·     Список отказов   " + game.WaiverPool87(game.Club).Count();
 						grid.BeginUpdate();
 						grid.ClearSort();
 						grid.Items.Clear();
@@ -4055,7 +4065,7 @@ namespace HockeyOffice
 						if (view <= 2)
 						{
 							action("Хоккеист|Амплуа|Возраст|Ур. КХЛ|Команда|Договор|млн ₽|Готовность", new int[8] { 183, 125, 75, 79, 148, 150, 65, 161 });
-							IEnumerable<Player> source2 = ((view == 0) ? game.Players.Where((Player p) => p.Team == game.Club) : ((view == 1) ? game.Farm.Where((Player p) => p.Team == game.Club) : game.Farm.Where((Player p) => p.WaiverUntil > 0)));
+							IEnumerable<Player> source2 = ((view == 0) ? game.Players.Where((Player p) => p.Team == game.Club) : ((view == 1) ? game.Farm.Where((Player p) => p.Team == game.Club) : game.WaiverPool87(game.Club)));
 							foreach (Player item in from p in source2.Where(matches)
 								orderby game.Mid36(p) descending, p.Name
 								select p)
@@ -4303,7 +4313,13 @@ namespace HockeyOffice
 			Action<bool> run = delegate(bool shortLoan)
 			{
 				Player p = pick();
-				if (p != null && (view != 0 || p.CanGoDirect || MessageBox.Show(f, p.Name + " · " + (shortLoan ? "Если через 21 день вы не вернёте игрока, он автоматически попадёт на отказы." : "Другие клубы смогут забрать хоккеиста без компенсации в течение 48 часов.") + " Продолжить?", "Список отказов", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
+                if(p!=null && view==2)
+                {
+                    var option=game.WaiverChoices87(p,game.Club).FirstOrDefault();
+                    if(option!=null)WaiverDesk87.Confirm(f,option,()=>{var text=Decide231(NewOrder231("claim",p,confirm:option.Submit));render();info.Text=text;});
+                    return;
+                }
+				if (p != null && (view != 0 || p.CanGoDirect || MessageBox.Show(f, p.Name + " · " + (shortLoan ? "Если через 21 день вы не вернёте игрока, он автоматически попадёт на отказы." : game.WaiverText87(p)) + " Продолжить?", "Список отказов", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
 				{
 					int page = view;
                     var order=page==0 ? NewOrder231(shortLoan?"rehab":"down",p,destination()) :
@@ -4356,7 +4372,7 @@ namespace HockeyOffice
 			{
 				text += " · в этом клубе без лимита";
 			}
-			if (p.Team != game.Club && !game.CanRegister(game.Club, p))
+			if (p.Team != game.Club && game.Domestic82(game.Club,p) && !Nhl82.Is(game.Club) && !game.CanRegister(game.Club, p))
 			{
 				text += "\r\n"+(game.Registration73(game.Club,p)??"В основной команде уже есть вратарь-легионер. Допускается только один.");
 			}
@@ -4818,6 +4834,8 @@ namespace HockeyOffice
 				{
                     if(game.HasNhl82 && !game.Domestic82(game.Club,p)){OpenNegotiation36(p);return;}
                     if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
+                    if(ExchangeOnly87(p)){OpenSwap(p);return;}
+                    if(game.Desk73(p.Team,game.Club) || game.Rights73(p)){OfferDesk73(p);return;}
                     var order=Contract231(p,"offer",(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value);
                     Confirm231(p,DeskCommands231.OfferText(order),order.Confirmed());
 				}

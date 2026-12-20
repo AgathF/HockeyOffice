@@ -114,6 +114,7 @@ namespace HockeyOffice
             RegisterNhl82();
             RegisterDraft84();
             RegisterInternational85();
+            RegisterListings87();
             RegisterClub23();
         }
 

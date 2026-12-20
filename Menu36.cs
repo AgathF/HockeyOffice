@@ -19,31 +19,18 @@ namespace HockeyOffice
             if(game.Youth41.Contains(p))
                 return "Игрок выступает в МХЛ. Сначала нужно определить его права после выпуска.";
             if(!game.Domestic82(game.Club,p))return InternationalIssue36(p);
-            if(game.Reserve82.Contains(p))
-                return "Игрок в резерве НХЛ. Обмен доступен после вызова в заявку.";
-            if(Nhl82.Is(p.Team))return game.Players.Contains(p)?null:"Хоккеиста нет в заявке клуба.";
-            if(game.World73 && p.Team>=0)
-            {
-                var block=game.Block73(p,p.Team);
-                if(block!=null)return block;
-                if(!game.Window73(p.Team,game.Club) && (!game.Rights73(p) || game.Cross73(p.Team,game.Club)))
-                    return "Окно переходов между клубами закрыто.";
-                if(game.Rights73(p) || game.Desk73(p.Team,game.Club))return null;
-            }
-            if(!game.Players.Contains(p) || p.JuniorRights || p.InSystem)
-                return "Для сделки нужен действующий договор в основной команде или доступные права клуба.";
-            if((Projection.Actions82(game,p) & PlayerOptions231.Offer)!=0)return null;
-            if(!game.RegistrationWindow42(game.Club,game.Date))return "Регистрация в лиге закрыта.";
-            var talk=game.Talks.FirstOrDefault(x=>x.PlayerId==p.Id && x.BlockedUntil>game.Day);
-            if(talk!=null)return "Вернуться к переговорам можно "+game.DateOf(talk.BlockedUntil)+".";
-            if(!game.CanRegister(game.Club,p))return "При нынешнем составе игрок не проходит ограничения заявки.";
-            return "Проверьте срок регистрации и паузу после последнего перехода игрока.";
+            return game.Block87(p,game.Club) is string reason && game.ExchangeIssue87(p,game.Club)!=null ? reason : null;
         }
+
+        bool ExchangeOnly87(Player p)=>p!=null && p.Team>=0 && p.Team!=game.Club &&
+            game.Domestic82(game.Club,p) && !Nhl82.Is(p.Team) && game.DirectIssue87(p,game.Club)!=null &&
+            game.ExchangeIssue87(p,game.Club)==null;
 
         string DealCaption36(Player p)
         {
             if(!game.Domestic82(game.Club,p))return InternationalRow36(p)?.Caption36??"Международный рынок";
             if(Nhl82.Is(p.Team))return "Обмен НХЛ";
+            if(ExchangeOnly87(p))return "Предложить обмен";
             if(game.Rights73(p))return "Приобрести права";
             if(p.Team<0)return "Предложить контракт";
             return game.Desk73(p.Team,game.Club)?"Покупка или обмен":"Начать переговоры";
@@ -56,6 +43,7 @@ namespace HockeyOffice
             if(issue!=null){MessageBox.Show(this,issue,p.Name);return;}
             if(!game.Domestic82(game.Club,p)){InternationalEditor36(p);return;}
             if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
+            if(ExchangeOnly87(p)){OpenSwap(p);return;}
             if(game.Rights73(p) || game.Desk73(p.Team,game.Club)){OfferDesk73(p);return;}
             ApproachPlayer(p);
             Activate();

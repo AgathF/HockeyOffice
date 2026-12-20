@@ -236,9 +236,17 @@ namespace HockeyOffice
             // The common projection already excludes league-incompatible commands.
             // Cross-league and NHL deals have their own editor and must not also
             // offer a second path via the domestic transfer form.
-            var visible=available;
+            var visible=available & ~(PlayerOptions231.List|PlayerOptions231.Sell);
+            if(own && main && !p.Retired && !p.Relief)
+            {
+                Main("Предложить продажу…",()=>Listing87(p,true));
+                Main("Выставить на обмен…",()=>Listing87(p,false));
+                if(!Nhl82.Is(clubId) && game.Ad87(p)==null)
+                    Market("Оценки клубов…",()=>OpenClubBids(p));
+            }
+            if(!p.Retired && !p.Relief)WaiverMenu87(p,Main);
             string issue=own?null:OfferIssue36(p);
-            if(!own && (issue!=null || !game.Domestic82(clubId,p) || game.Desk73(team,clubId)))
+            if(!own && (!game.Domestic82(clubId,p) || game.Desk73(team,clubId)))
                 visible&=~(PlayerOptions231.Offer|PlayerOptions231.Swap);
             SportPresentation231.Menu(visible,Main,Growth,Market,Open,Talk,!Nhl82.Is(clubId));
             if(own && !p.Retired && !p.Relief)
@@ -251,7 +259,7 @@ namespace HockeyOffice
                     var reason=game.ReserveIssue36(p,!main);
                     if(reason!=null)Market("Почему недоступен перевод?",()=>MessageBox.Show(this,reason,p.Name));
                     else Market(main?"В резерв НХЛ…":"В заявку НХЛ…",()=>
-                        Confirm231(p,main?"Перевести в резерв НХЛ с учётом правил заявки?":"Вызвать из резерва в заявку НХЛ?",
+                        Confirm231(p,main?game.WaiverText87(p):"Вызвать из резерва в заявку НХЛ?",
                             NewOrder231("cap82",p,arg:main?"send":"recall")));
                     Market("Показать в ведомости НХЛ",()=>CapForPlayer36(p));
                     if(main)Market("Обмены НХЛ…",()=>OpenTrade82(id));
@@ -261,7 +269,7 @@ namespace HockeyOffice
                     {
                         Market((p.CanGoDirect?"В фарм · ":"Через отказы · ")+a.Name+"…",()=>
                             Confirm231(p,"Перевести в «"+a.Name+"»? Зарплата остаётся в бюджете."+
-                                (p.CanGoDirect?"":"\r\nВ течение 48 часов другой клуб может забрать игрока без компенсации."),
+                                (p.CanGoDirect?"":"\r\n"+game.WaiverText87(p)),
                                 NewOrder231("down",p,a.Id)));
                         if(game.RehabLoan(p) && game.OpenWaiverDate && game.Date.AddDays(21)<=new DateTime(game.SeasonYear+1,1,23))
                             Market("На восстановление · "+a.Name+"…",()=>Confirm231(p,
@@ -279,18 +287,13 @@ namespace HockeyOffice
                     if(game.Best(p)!=null)Add(items,"Отчёт скаута",OpenScoutReportV2);
                 }
                 if(main)Add(items,"Совет тренера",x=>MessageBox.Show(this,game.CoachOpinion(x),x.Name));
-                if(!Nhl82.Is(clubId) && p.WaiverUntil>day && game.Farm.Contains(p))
-                {
-                    bool claimed=p.Claims.Contains(clubId);
-                    Add(items,claimed?"Отозвать заявку с отказов…":"Забрать с отказов…",x=>Confirm231(x,
-                        claimed?"Отозвать заявку?":"Заявиться на действующий договор игрока?",
-                        NewOrder231("claim",x,confirm:!claimed)));
-                }
-                if(issue==null && (visible & PlayerOptions231.Offer)==0)
+                if(issue==null && (visible & (PlayerOptions231.Offer|PlayerOptions231.Swap))==0)
                     Add(items,DealCaption36(p)+"…",OpenNegotiation36);
                 if(issue==null && main && game.Domestic82(clubId,p))
                     Add(items,"Запросить условия перехода",QuotePlayer36);
                 if(issue!=null)Add(items,"Почему недоступны переговоры?",x=>MessageBox.Show(this,issue,x.Name));
+                else if(game.Domestic82(clubId,p) && p.Team>=0 && (Nhl82.Is(team) || ExchangeOnly87(p)))
+                    Add(items,"Почему только обмен?",x=>MessageBox.Show(this,game.DirectIssue87(x,clubId)+" Отметьте встречный договор.",x.Name));
             }
             if (marketButton && !Nhl82.Is(clubId)) Add(items,"Список отказов",x=>OpenFarm(2));
             title.AutoSize=false;

@@ -240,6 +240,7 @@ namespace HockeyOffice
         {
             if(p.Team>=0)
             {
+                if(Nhl82.Is(buyer) || Nhl82.Is(p.Team))return "Используйте обмен НХЛ или международное освобождение.";
                 if(Cooling41(p))return "Клубы не обсуждают повторный переход в первые 28 дней.";
                 if(p.NextWage41>0)return "Уже есть продление. Возможен обмен с сохранением обоих договоров.";
                 string seller=Issue41(p.Team,null,p);

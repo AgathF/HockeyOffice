@@ -37,7 +37,7 @@ namespace HockeyOffice
         internal bool Available42(Player player, int team)
         {
             return player != null && player.Team == team && Players.Contains(player) && !player.Relief &&
-                !player.Retired && !player.InSystem && !player.JuniorRights && player.WaiverUntil <= Day &&
+                !player.Retired && !player.InSystem && !player.JuniorRights && player.WaiverUntil == 0 && !Reserved85(player.Id) &&
                 player.ContractEnd41 > FinanceYear41 && !Cooling41(player);
         }
 
@@ -58,6 +58,8 @@ namespace HockeyOffice
             var now = Limits41(t,leaving:leaving,joining:joining);
             var baseline = Limits41(t,registered:true);
             long ceiling = SalaryCap*Million41;
+            if (ForeignQuota.Applies(t) && roster.Count(IsForeign)>ForeignQuota.Limit)
+                return "Исчерпан лимит легионеров. Измените состав пакета.";
             if (now.Cap>ceiling || side.After.Cap>ceiling) return "Не хватает места под потолком при регистрации.";
             if (side.After.Floor<Minimum41(t) && side.After.Floor<baseline.Floor)
                 return "Зарплаты опустятся ниже 90% пола.";
@@ -139,7 +141,7 @@ namespace HockeyOffice
         internal PackageQuote42 Quote42(int partner, Player[] take, Player[] give, int fee)
         {
             var q=new PackageQuote42 {Partner=partner, Take=take, Give=give, Fee=fee, Day=Day};
-            if (partner<0 || !Offices7.Contains(partner) || partner==Club)
+            if (partner<0 || !Offices7.Contains(partner) || partner==Club || Nhl82.Is(Club) || Nhl82.Is(partner))
                 q.Issue="Выберите другой клуб КХЛ.";
             else if(Desk73(partner,Club))q.Issue="Для ВХЛ откройте «Рынок лиг» и согласуйте оба контракта.";
             else if (!WindowG41(Date)) q.Issue="Окно обменов закрыто до 1 июня.";
@@ -253,7 +255,7 @@ namespace HockeyOffice
         internal bool OfferPackage42()
         {
             if (!WindowG41(Date) || Inbox.Any(m=>m.Package42!=null && Day-m.Day<=5)) return false;
-            var own=Players.Where(p=>p.Team==Club && Available42(p,Club) && p.ReturnDay<=Day).ToList();
+            var own=Players.Where(p=>p.Team==Club && Available42(p,Club) && p.ReturnDay<=Day && Ad87(p)==null).ToList();
             foreach (int t in Offices7.Where(i=>!Nhl82.Is(i) && !Nhl82.Is(Club) && !Managed(i) && !Desk73(i,Club)).OrderBy(i=>(i+Day/14)%Accounts.Length))
             {
                 var theirs=Players.Where(p=>p.Team==t && Available42(p,t) && p.ReturnDay<=Day).ToList();

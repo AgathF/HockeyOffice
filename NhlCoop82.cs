@@ -59,9 +59,10 @@ namespace HockeyOffice
     {
         static void RegisterNhl82()
         {
+            Add("vhlwaiver87",o=>!Nhl82.Is(o.Club) && Only(o,"t"),d=>d.VhlWaiver87(),Impact231.Roster);
             Add("cap82",o=>Nhl82.Is(o.Club) &&
                 ((o.Arg=="auto" || o.Arg=="register")?Only(o,"a"):
-                (o.Arg=="send" || o.Arg=="recall" || o.Arg=="ltir") && Only(o,"ta")),
+                (o.Arg=="send" || o.Arg=="recall" || o.Arg=="ltir" || o.Arg=="claim87" || o.Arg=="unclaim87") && Only(o,"ta")),
                 d=>d.Cap82(),Impact231.Roster);
             Add("swap82",o=>Nhl82.Is(o.Club) && Only(o,"tab") && Token(o.Ref23) && o.Target!=o.Ref23 &&
                 (o.Arg=="offer" || o.Arg=="accept" || o.Arg=="reject" || o.Arg=="withdraw"),
@@ -94,7 +95,11 @@ namespace HockeyOffice
         {
             if(!game.HasNhl82 || !Nhl82.Is(club))return invalid;
             string issue=game.CapOrder82(o.Arg,o.Target);
-            return issue==null?Answer.Yes("НХЛ · заявка и ведомость обновлены."):Answer.No(issue);
+            if(issue!=null)return Answer.No(issue);
+            if(o.Arg=="claim87")return Answer.Yes("НХЛ · заявка с отказов подана до следующего утра.");
+            if(o.Arg=="unclaim87")return Answer.Yes("НХЛ · заявка отозвана.");
+            if(o.Arg=="send" && p!=null && p.WaiverUntil>game.Day)return Answer.Yes(game.WaiverText87(p));
+            return Answer.Yes("НХЛ · заявка и ведомость обновлены.");
         }
 
         internal Answer Swap82()
@@ -202,6 +207,12 @@ namespace HockeyOffice
                 var issue=InternationalIssue36(p);
                 if(issue==null)InternationalEditor36(p);
                 else Info(issue,true);
+                return true;
+            }
+            if(p.Block87!=null)
+            {
+                if((p.Actions & PlayerOptions231.Swap)!=0)PackageDialog23(p.Team,p.Id);
+                else Info(p.Block87,true);
                 return true;
             }
             if(p.Team<0 || !Nhl82.Is(p.Team) && !Nhl82.Is(State.Club))return false;

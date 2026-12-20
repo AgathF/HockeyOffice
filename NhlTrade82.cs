@@ -47,7 +47,7 @@ namespace HockeyOffice
             int team=mine.Team;
             double Merit(Player p)
             {
-                double talent=p.Team==team?p.Overall:Math.Round(p.Overall/3.0)*3;
+                double talent=p.Team==team?p.Overall:MarketRating36(team,p);
                 double familiarity=EstimatedFit(p,team,ClubStyle(team));
                 return talent*.78+familiarity*.22-.24*Math.Max(0,p.AgeIn(SeasonYear)-29)
                     -.33*Rate82(p,CapYear82).Net/1e6+.20*Math.Min(4,p.Years);
@@ -99,7 +99,13 @@ namespace HockeyOffice
             }
             MoveContracts82(a,b);
             Changed62(first,true);Changed62(second,true);
-            NhlOffers82.RemoveAll(x=>x.Give==a.Id || x.Take==a.Id || x.Give==b.Id || x.Take==b.Id);
+            foreach(var x in NhlOffers82.Where(x=>x.Give==a.Id || x.Take==a.Id || x.Give==b.Id || x.Take==b.Id).ToArray())
+            {
+                NhlOffers82.Remove(x);
+                if((x.Give==a.Id && x.Take==b.Id) || (x.Give==b.Id && x.Take==a.Id))continue;
+                foreach(int t in new[]{x.From,x.To})if(Managed(t))
+                    MailTo(t,"Обмены НХЛ","Пересмотрите предложение","Игрок сменил клуб. Заявка снята без расчёта. Выберите другой договор.",Day);
+            }
             string notice=a.Name+" → "+Hockey.Clubs[second]+", "+b.Name+" → "+Hockey.Clubs[first];
             Log("Обмен НХЛ · "+notice);
             foreach(int t in new[]{first,second})if(Managed(t))MailTo(t,"Обмены НХЛ","Обмен завершён",notice,Day);

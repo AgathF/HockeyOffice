@@ -12,12 +12,13 @@ namespace HockeyOffice
         public string Team,Stage,Summary,Issue,Detail;
         public long Used,Limit,Floor,Room;
         public NhlCapRow82[] Rows;
+        public WaiverChoice87[] Wire87;
     }
     public sealed class NhlCapRow82
     {
-        public string Name,Id,Status,Position,Notes;
+        public string Name,Id,Status,Position,Notes,Waiver87;
         public long Aav,Cap,Charge,Base,Cash,Kept;
-        public bool Active,Reserve,Eligible,Proxy;
+        public bool Active,Reserve,Eligible,Proxy,CanSend87;
     }
     public partial class Career
     {
@@ -53,7 +54,9 @@ namespace HockeyOffice
                     (eligible && a.LongTerm?" · возможен игровой сценарий LTIR без возврата до конца плей-офф":"");
                 if(down && !medical) note+="\r\n"+ReserveNote84(p);
                 list.Add(new NhlCapRow82 {Id=medical&&!eligible?null:a.Id,Name=a.Name,
-                    Status=state+Mark(a.Id),Position=p?.Position??"",Notes=note,Eligible=eligible,Proxy=a.Proxy,
+                    Status=p!=null && p.WaiverUntil>Day?"Отказы до "+DateOf(p.WaiverUntil):state+Mark(a.Id),
+                    Waiver87=!down && p!=null?WaiverText87(p):null,Position=p?.Position??"",Notes=note,Eligible=eligible,Proxy=a.Proxy,
+                    CanSend87=!medical && !down && ReserveIssue36(p,false)==null,
                     Active=!medical&&!down,Reserve=!medical&&down,Aav=a.Aav,Cap=a.Cap,Base=a.Base,Cash=a.Cost(down),
                     Charge=a.Charge(down),Kept=a.Kept});
             }
@@ -69,6 +72,7 @@ namespace HockeyOffice
             if(numbers.Bonuses>0)list.Add(new NhlCapRow82 {Name="Обязательства по старым договорам",Status="Сверх резерва",
                 Charge=numbers.Bonuses,Notes="Превышение над допустимым резервом 7,5%. В игре нет новых индивидуальных премий."});
             view.Rows=list.ToArray();
+            view.Wire87=WaiverPool87(t).Where(p=>p.Team!=t).SelectMany(p=>WaiverChoices87(p,t)).ToArray();
             view.Summary=view.Stage+"     •     "+numbers.Active+" в заявке     •     "+Money(view.Used)+" из "+Money(view.Limit)+
                 "     •     "+(view.Room<0?"сверх лимита ":"свободно ")+Money(Math.Abs(view.Room))+
                 "\r\nПол "+Money(numbers.Floor)+" / "+Money(view.Floor)+"     •     LTIR "+Money(numbers.Relief)+
@@ -125,6 +129,8 @@ namespace HockeyOffice
                 var buttons=new FlowLayoutPanel {Dock=DockStyle.Fill,WrapContents=false,AutoScroll=true};
                 layout.Controls.Add(buttons,0,6);
                 NhlCapRow82 Current()=>grid.SelectedItems.Count==1?(NhlCapRow82)grid.SelectedItems[0].Tag:null;
+                var wire=new Button{AutoSize=true,Height=33,Padding=new Padding(6,0,6,0),BackColor=Color.White,FlatStyle=FlatStyle.Flat};
+                wire.FlatAppearance.BorderColor=Color.FromArgb(163,181,201);
                 string Value(long n)=>n==0?"—":n.ToString("N0",System.Globalization.CultureInfo.GetCultureInfo("ru-RU"));
                 void Update(string id=null)
                 {
@@ -134,6 +140,7 @@ namespace HockeyOffice
                     issue.ForeColor=v.Room<0?Color.Firebrick:Color.FromArgb(8,94,83);
                     grid.BeginUpdate();grid.Items.Clear();note.Text="";
                     ListViewItem focus=null;
+                    wire.Text="Отказы НХЛ ("+v.Wire87.Length+")";
                     foreach(var row in v.Rows)
                     {
                         var item=new ListViewItem(new[]{row.Name,row.Status,row.Position,Value(row.Charge),
@@ -155,9 +162,9 @@ namespace HockeyOffice
                     buttons.Controls.Add(btn);
                     btn.Click+=(sender,e)=>{
                         string id=kind=="auto" || kind=="register"?null:Current()?.Id;
-                        string confirm=kind=="auto"?"Подобрать и подать заявку? При необходимости советник переведёт игроков в резерв. Для подтверждённого длительного отсутствия возможен игровой сценарий LTIR до конца плей-офф.":
+                        string confirm=kind=="auto"?"Подобрать и подать заявку? Советник переводит в резерв только без риска потери на отказах. Для подтверждённого длительного отсутствия возможен игровой сценарий LTIR до конца плей-офф.":
                             kind=="ltir"?"Подать заявление на исключение LTIR? Для игрока вне заявки моделируется разрешение на замену до конца плей-офф без права возврата. Это игровое допущение.":
-                            kind=="send"?"Перевести игрока в резерв? Для этого эксперимента предполагается прохождение применимой процедуры отказов.":null;
+                            kind=="send"?Current()?.Waiver87+"\r\n\r\nПродолжить перевод?":null;
                         if(confirm!=null && MessageBox.Show(f,confirm,label,MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
                         var error=command(kind,id);
                         if(error!=null){MessageBox.Show(f,error,label,MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
@@ -167,6 +174,32 @@ namespace HockeyOffice
                 }
                 var demote=AddButton("В резерв","send");
                 var recall=AddButton("В заявку","recall");
+                buttons.Controls.Add(wire);
+                wire.Click+=(s,e)=>{
+                    var options=refresh()?.Wire87;
+                    if(options==null || options.Length==0){MessageBox.Show(f,"Нет игроков для заявки. Отказы НХЛ длятся 24 часа.","Список отказов");return;}
+                    using(var w=new Form{Text="Отказы НХЛ · 24 часа",StartPosition=FormStartPosition.CenterParent,
+                        ClientSize=new Size(650,300),MinimumSize=new Size(545,288),Font=f.Font})
+                    {
+                        var names=new ComboBox{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
+                        var detail87=new Label{Dock=DockStyle.Fill,Padding=new Padding(15),TextAlign=ContentAlignment.MiddleLeft};
+                        var decide=new Button{Dock=DockStyle.Bottom,Height=40,DialogResult=DialogResult.OK};
+                        names.Items.AddRange(options.Select(x=>x.Name+"    ·    "+x.Label).ToArray());
+                        names.SelectedIndexChanged+=(a,b)=>{
+                            var o=options[names.SelectedIndex];
+                            decide.Text=o.Label;
+                            decide.Enabled=o.Kind!=null;
+                            detail87.Text=o.Text+"\r\n\r\nДо 1 ноября и вне регулярки приоритет по прошлой таблице. Иначе преимущество у клуба с меньшей долей набранных очков на момент помещения.";
+                        };
+                        names.SelectedIndex=0;
+                        w.Controls.Add(detail87);w.Controls.Add(names);w.Controls.Add(decide);
+                        if(w.ShowDialog(f)!=DialogResult.OK)return;
+                        var pick=options[names.SelectedIndex];
+                        string error=command(pick.Arg,pick.Id);
+                        if(error!=null)MessageBox.Show(f,error,"Отказы НХЛ");
+                        Update();
+                    }
+                };
                 var relief=AddButton("Заявить LTIR","ltir");
                 AddButton("Подбор советника","auto");
                 var submit=AddButton("Подать заявку","register");
@@ -174,7 +207,9 @@ namespace HockeyOffice
                 void Selection()
                 {
                     var row=Current();note.Text=row?.Notes;
-                    demote.Enabled=row?.Active==true;
+                    if(row?.Active==true && !row.CanSend87)note.Text=row.Waiver87+"\r\n"+row.Notes;
+                    demote.Enabled=row?.CanSend87==true;
+                    demote.Text=row?.Waiver87?.Contains("Список отказов НХЛ")==true?"На отказы…":"В резерв";
                     recall.Enabled=row?.Reserve==true;
                     relief.Enabled=row?.Eligible==true;
                 }

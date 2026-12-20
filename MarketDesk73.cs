@@ -75,7 +75,7 @@ namespace HockeyOffice
                 offer.Text=p==null?"Начать переговоры":DealCaption36(p);
                 details.Text=p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+(junior(p)?game.ClubNameV2(p):game.Card73(p))+
                     (p.Team>=0 && !rights && !p.InSystem?"    ·    "+game.ContractText41(p):"")+
-                    "\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(issue??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
+                    "\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(issue??game.Block87(p,game.Club)??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
             }
             void load()
             {

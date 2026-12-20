@@ -1334,14 +1334,16 @@ namespace HockeyOffice
 			Log("Началась предсезонка " + SeasonName(SeasonYear) + ". Календарь доступен в матч-центре.");
 		}
 
-		internal ClubBid BuyingPrice(Player p, int buyer)
+		internal ClubBid BuyingPrice(Player p, int buyer, bool advertised=true)
 		{
 			var result=new ClubBid { Buyer=buyer };
             if(p==null || p.Team<0 || p.Team==buyer || p.Relief || p.Retired || p.InSystem || !Window73(p.Team,buyer))
                 {result.Reason="Переход недоступен.";return result;}
+            if(p.WaiverUntil>0 || Reserved85(p.Id)){result.Reason="Игрок на отказах или согласовано освобождение.";return result;}
             if(Cooling41(p)){result.Reason="Недавний переход. Клуб вернётся к вопросу через 28 дней.";return result;}
             var decision=Assess419(buyer,null,p);
             result.Value=PurchaseBid419(p,buyer,-decision.Required,-decision.Depth);
+            if(advertised)result.Value=ListingPrice87(p,buyer,result.Value);
             var plan=Plan419(buyer);
             bool future=p.AgeIn(FinanceYear41)<=23 && decision.Contract<0 && plan.Youth>.35;
             if(!CanRegister(buyer,p))result.Reason=Registration73(buyer,p)??"В основной команде уже есть вратарь-легионер.";
@@ -2809,6 +2811,7 @@ namespace HockeyOffice
 
 		private void EndPlayerCommitments(Player p)
 		{
+			ClearAds87(p);
 			p.ListedUntil42=0;
 			p.Instructions42=null;
 			ForgetCombination(p);
@@ -3276,7 +3279,10 @@ namespace HockeyOffice
 			{
 				return "Игрок недоступен для перевода.";
 			}
-			if (!FarmSlot(p.Team, affiliate))
+			if (Nhl82.Is(p.Team) || Lower7(p.Team) || p.WaiverUntil>0)
+                return "Только клуб КХЛ направляет игрока в фарм. Проверьте владельца договора.";
+            if(p.ListedUntil42>Day && !shortLoan && !p.CanGoDirect)return "Прежде снимите объявление с рынка.";
+            if (!FarmSlot(p.Team, affiliate))
 			{
 				return "Нет места у партнёра ВХЛ.";
 			}
@@ -3341,7 +3347,7 @@ namespace HockeyOffice
 
 		internal bool MayClaim(Player p, int team)
 		{
-			if (p != null && Farm.Contains(p) && p.WaiverUntil > 0 && p.Team != team && !Lower7(team) && CanRegister(team, p) && Payroll(team) + TradeCharge41(team,p) <= Cap73(team))
+			if (p != null && Farm.Contains(p) && p.WaiverUntil > 0 && p.Team != team && !Nhl82.Is(team) && !Lower7(team) && CanRegister(team, p) && Payroll(team) + TradeCharge41(team,p) <= Cap73(team))
 			{
 				return !Cooling41(p) && Issue41(team,p)==null && Issue41(p.Team,null,p)==null;
 			}
@@ -3350,7 +3356,7 @@ namespace HockeyOffice
 
 		internal string Claim(Player p)
 		{
-			if (!MayClaim(p, Club) || Day >= p.WaiverUntil)
+			if (p==null || Day >= p.WaiverUntil || !p.Claims.Contains(Club) && !MayClaim(p, Club))
 			{
 				return "Проверьте срок, лимит легионеров, потолок и пол зарплат.";
 			}
@@ -3374,13 +3380,15 @@ namespace HockeyOffice
 				List<Player> players = Players;
 				Func<Player, bool> predicate = (Player x) => x.Team == t && x.Position == p.Position && x.ReturnDay <= Day;
 				int num = players.Count(predicate);
-				if (FitsRoster62(t,p) && num < RoleSlots(p.Position) + 1 && p.Wage <= MarketWage(p) + 4 && p.Overall >= ((num < RoleSlots(p.Position)) ? 66 : 76) && Cash[t] > Reserve(t) && MayClaim(p, t))
+				if (FitsRoster62(t,p) && num < RoleSlots(p.Position) + 1 && p.Wage <= MarketWage(p) + 4 && MarketRating36(t,p) >= ((num < RoleSlots(p.Position)) ? 66 : 76) && Cash[t] > Reserve(t) && MayClaim(p, t))
 				{
 					p.Claims.Add(t);
 				}
 			}
 			int num2 = source.Where((int num3) => p.Claims.Contains(num3) && MayClaim(p, num3)).DefaultIfEmpty(-1).First();
-			p.WaiverUntil = 0;
+			foreach (int t in p.Claims.Distinct().Where(t=>t!=num2))
+                MailTo(t,"Лига","Отказы · заявка не прошла",p.Name+(MayClaim(p,t)?" · выше приоритет другого клуба.":" · изменились условия регистрации."),Day,p.Id);
+            p.WaiverUntil = 0;
 			p.Claims.Clear();
 			p.WaiverRanks = null;
 			if (num2 < 0)
@@ -3396,6 +3404,7 @@ namespace HockeyOffice
 			Players.Add(p);
 			p.AffiliateId = 0;
 			MovePlayer(p, num2);
+            Acquired36(p,num2);
 			Finish41(claimDeal,p);
 			p.AppearanceDays.Clear();
 			p.ClubEntryDay = Day;
@@ -4487,6 +4496,7 @@ namespace HockeyOffice
 			}
 			ReleaseAgents040();
 			FarmMorning();
+            if(World73)ResolveWaivers87();
 			if(HasNhl82)FinanceDay82();
 			AccrueRoster();
 			FinanceDay();
@@ -5277,6 +5287,7 @@ namespace HockeyOffice
 
 		private void RunMarketDay()
 		{
+			ListingsDay87();
 			foreach (ClubMessage item in Inbox.Where((ClubMessage x) => x.Subject == "Предложение обмена" && string.IsNullOrEmpty(x.Resolution) && Day > x.Day + 5))
 			{
 				item.Resolution = "Срок предложения истёк";
@@ -5298,7 +5309,7 @@ namespace HockeyOffice
 				Dictionary<Player, double> own = candidates.ToDictionary((Player p) => p, (Player p) => TradeValue(p, buyer));
 				Dictionary<Player, double> other = candidates.ToDictionary((Player p) => p, (Player p) => TradeValue(p, Club));
 				var source = from wanted in candidates
-					where wanted.Team == Club
+					where wanted.Team == Club && Ad87(wanted)==null
 					from give in candidates
 					where give.Team == buyer && give.Position == wanted.Position && RivalPremium(give, Club) == 0
 					let gain = own[wanted] - own[give]

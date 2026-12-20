@@ -1,5 +1,5 @@
 #requires -Version 7.2
-param([string[]]$Case=@('Overview','World','Money','Advice'), [string]$Rc4Slot, [switch]$StartsOnly)
+param([string[]]$Case=@('Overview','World','Money','Advice','Paths','Listings','Waivers','Menus'), [string]$Rc4Slot, [switch]$StartsOnly)
 $ErrorActionPreference='Stop'
 Push-Location (Split-Path $PSScriptRoot)
 $old=@{}

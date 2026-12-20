@@ -75,6 +75,8 @@ namespace HockeyOffice
             string detail=Contract85(p)+" "+(reason??("Ориентир агента · "+Salary85(t,wage)+
                 " за сезон. "+(free?"Выбор через два дня.":"Требуется согласие клуба и игрока.")));
             if(right && access!=null)detail+=" "+access;
+            if(right && access==null)detail+=" Передаются только права. Клуб, регистрация и договор не меняются.";
+            if(!right && reason==null && !free)detail+=" Для перехода нужны освобождение и отдельный договор.";
             if(fee>0)detail+=" "+(right?"За права":"За освобождение")+" · "+Compensation85(fee)+".";
             if(r?.Review==true && r.Held)detail+=" ≈ Владелец и срок оценочные.";
             if(entry)detail+=" Первый договор НХЛ. Минимальная роль — резерв с отдельной ставкой, другие роли требуют места в заявке.";
@@ -84,7 +86,7 @@ namespace HockeyOffice
                     (p.AffiliateId>0?Affiliate.NameOf(p.AffiliateId):Hockey.Clubs[p.Team]),
                 Rights=owner,Detail=detail,Entry=entry,Wage=wage,Years=years,Role=role,Fee=fee,
                 Status=right && access==null?"Покупка прав":reason!=null?"Ограничение":free?"Свободный агент":"Запрос клубу",
-                Block36=right?access:reason,CanOffer=reason==null,CanRights=right && access==null};
+                Block36=right && access!=null?reason+" "+access:reason,CanOffer=reason==null,CanRights=right && access==null};
         }
 
         internal InternationalView85 InternationalDesk85()

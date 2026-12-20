@@ -179,7 +179,8 @@ namespace HockeyOffice
             if (wage < 1 || wage > SalaryCap || years < 1 || years > 4 || role < 0 || role > 2 ||
                 fee < 0 || fee > 10000 || bonus < 0 || bonus > 30 || (seller < 0 && fee != 0))
                 return "Проверьте параметры. Для свободного агента компенсация равна нулю.";
-            if (!CanRegister(buyer, p)) return "Нарушен лимит на вратарей-легионеров.";
+            if (seller>=0 && Nhl82.Is(buyer)) return "В НХЛ приобретение действующего договора возможно только через обмен.";
+            if (!CanRegister(buyer, p)) return Registration73(buyer,p)??"Игрок не проходит ограничения заявки. Проверьте лимиты или состав обмена.";
             var reason=BidIssue41(p,buyer,wage,years,bonus,fee);
             if(reason!=null)return reason;
             if (fee + bonus > Math.Max(0, Cash[buyer])) return "Компенсация превышает бюджет.";

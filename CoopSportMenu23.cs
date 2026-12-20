@@ -71,11 +71,6 @@ namespace HockeyOffice
                 Add("Выбрать новичка…",()=>ConfirmPlayer23(p,"Подписать новичка на два сезона за 3 млн ₽ в год?","draft"));
                 return menu;
             }
-            if(reserve!=null && p.Team!=state.Club)
-            {
-                Add(reserve.Claimed?"Отозвать заявку":"Забрать с отказов…",()=>ConfirmPlayer23(p,
-                    reserve.Claimed?"Отозвать заявку?":"Заявиться на действующий договор игрока?","claim",0,!reserve.Claimed));
-            }
             Add("Открыть профиль",()=>Inspect23(p));
             Add("Статистика по сезонам",()=>Fetch(new Query{Kind="seasons51",Target=p.Id}));
             Add("Характеристики и сравнение",()=>Compare23(p));
@@ -88,18 +83,29 @@ namespace HockeyOffice
             var growth=Group("Развитие и тренировки");
             var rosterActions=Group("Состав и трансферы");
             var talks=Group("Разговоры");
+            if(mine && senior)
+            {
+                Add("Предложить продажу…",()=>Listing87(p,true));
+                Add("Выставить на обмен…",()=>Listing87(p,false));
+            }
+            WaiverMenu87(p,Add);
+            if(!mine && !string.IsNullOrEmpty(p.Block87))
+                Add("Ограничения перехода",()=>Info(p.Block87));
             if(nhl)
             {
                 if(mine)
                 {
                     var row=state.Cap82?.Rows.FirstOrDefault(x=>x.Id==p.Id && (x.Active || x.Reserve));
-                    if(row!=null)rosterActions(row.Active?"В резерв НХЛ…":"В заявку НХЛ…",()=>{
-                        if(DeskCommands231.Confirm(this,p.Name,row.Active?"Перевести в резерв с учётом правил отказов?":"Вызвать из резерва в заявку НХЛ?"))
+                    if(row?.Active==true && !row.CanSend87)rosterActions("Почему недоступен перевод?",()=>Info(row.Waiver87));
+                    else if(row!=null)rosterActions(row.Active?"В резерв НХЛ…":"В заявку НХЛ…",()=>{
+                        if(DeskCommands231.Confirm(this,p.Name,row.Active?row.Waiver87:"Вызвать из резерва в заявку НХЛ?"))
                             Send23(Order.Make(state,"cap82",p.Id).With(arg:row.Active?"send":"recall"));
                     });
                     rosterActions("Заявка и ведомость НХЛ…",()=>OpenNhl82(false,p.Id));
                 }
-                if(senior)Add("Обмены НХЛ…",()=>OpenNhl82(true,p.Id));
+                if(senior && (mine || p.Block87==null))Add("Обмены НХЛ…",()=>OpenNhl82(true,p.Id));
+                if(senior && !mine && p.Block87==null)Add("Почему только обмен?",()=>Info(
+                    "Прямой денежный выкуп в НХЛ закрыт. В «Обменах НХЛ» выберите встречный договор."));
             }
             if(p.International36 && !mine)
             {
@@ -107,7 +113,7 @@ namespace HockeyOffice
                 if(issue==null)Add(InternationalRow36(p).Caption36+"…",()=>Market82(p));
                 else Add("Почему недоступны переговоры?",()=>MessageBox.Show(this,issue,p.Name));
             }
-            if(domestic)Add(p.Rights24?"Приобрести права…":"Рынок лиг · покупка или пакет…",()=>LeagueDialog24(p));
+            if(domestic && p.Block87==null)Add(p.Rights24?"Приобрести права…":"Рынок лиг · покупка или пакет…",()=>LeagueDialog24(p));
             v.Own.TryGetValue(p.Id,out var own);
             void Open(string key)
             {
@@ -147,6 +153,7 @@ namespace HockeyOffice
                 else if(!Nhl82.Is(state.Club) || !label.StartsWith("Расторгнуть"))rosterActions(label,action);
             }
             var options=domestic?p.Actions & ~(PlayerOptions231.Offer|PlayerOptions231.Swap):p.Actions;
+            options&=~(PlayerOptions231.List|PlayerOptions231.Sell);
             SportPresentation231.Menu(options,Add,growth,Market,Open,talks);
             if(own!=null)
             {
@@ -194,7 +201,7 @@ namespace HockeyOffice
             var rehab=new CheckBox{Text="На 21 день после травмы",Visible=own.Rehab,AutoSize=true};
             if(Edit23(p.Name,Stack23(Row(ClubUi.Label("Партнёр ВХЛ"),farms),Row(rehab),
                 Row(ClubUi.Label(own.Direct?"Прямой перевод. Зарплата остаётся в бюджете.":
-                "При обычном переводе другие клубы могут забрать игрока с отказов за 48 часов."))),
+                "48 ч без отзыва. Договор перейдёт без компенсации. Если заявок нет, игрок уйдёт в фарм."))),
                 "Перевести",660,240))
                 Act(rehab.Checked?"rehab":"down",p.Id,v.Farms[farms.SelectedIndex]);
         }

@@ -89,6 +89,7 @@ namespace HockeyOffice
         public string[] Watched, Forwards, Defenders, Keepers, Agreements, Destinations, Friendly;
         public int[] Farms,Buyers;
         public Reserve23[] Reserve;
+        public WaiverChoice87[] Waivers87;
         public PlayerRow[] Additional36;
         public Observation23[] Reports;
         public StaffLead86[] Advice86;
@@ -165,6 +166,7 @@ namespace HockeyOffice
             }
             else if(c.Players.Contains(p))
             {
+                card.Listing87=c.ListingView87(p);
                 var form=c.ReviewForm42(p);
                 card.Form23=form.Summary+"\r\n"+(form.Block??form.Reason);
                 card.Relations23=c.RoomReport(p);
@@ -190,6 +192,7 @@ namespace HockeyOffice
             }
             var v=new SportView23 {
                 Advice86=c.StaffShortlist86(),
+                Waivers87=c.WaiverBoard87(c.Club),
                 Watched=c.Watchlist.ToArray(),
                 Friendly=c.PendingFixtures || c.Played24(c.Club) ? null : c.Players.Where(x=>x.Team==c.Club &&
                     x.AppearanceDays.Contains(c.Day)).Select(x=>x.Id).ToArray(),
@@ -222,7 +225,8 @@ namespace HockeyOffice
                 return new Reserve23{Group=label,Youth=youth,Prospect=prospect,Until=p.WaiverUntil,
                     Claimed=p.Claims!=null && p.Claims.Contains(c.Club),Rights=p.JuniorRights,Person=person};
             }
-            var reserves=c.Farm.Where(p=>!p.Retired && !Nhl82.Is(c.Club) && (p.Team==c.Club || p.WaiverUntil>c.Day))
+            var reserves=c.Farm.Where(p=>!p.Retired && !Nhl82.Is(c.Club) && p.Team==c.Club)
+                .Concat(!Nhl82.Is(c.Club)?c.WaiverPool87(c.Club).Where(p=>!c.Farm.Contains(p) || p.Team!=c.Club):Enumerable.Empty<Player>())
                 .Select(p=>Row(p,p.WaiverUntil>c.Day?"Отказы · "+c.DateOf(p.WaiverUntil):Affiliate.NameOf(p.AffiliateId)))
                 .Concat(c.Youth41.Where(p=>p.Team==c.Club && !p.Retired).Select(p=>Row(p,"МХЛ",true))).ToList();
             if(Nhl82.Is(c.Club))

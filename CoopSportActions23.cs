@@ -158,6 +158,7 @@ namespace HockeyOffice
         internal Answer List()
         {
             if(!own || game.Listed42(p)==o.Confirm)return invalid;
+            if(game.Ad87(p)!=null)return Answer.No("Откройте объявление для просмотра и снятия.");
             var reply=game.ListForTrade42(p,o.Confirm);
             return game.Listed42(p)==o.Confirm ? Answer.Yes(reply) : Answer.No(reply);
         }
@@ -188,6 +189,11 @@ namespace HockeyOffice
 
         internal Answer Claim()
         {
+            if(game.Lower7(club))
+            {
+                string error=game.SetClaim87(o.Target,club,o.Confirm);
+                return error==null?Answer.Yes(o.Confirm?"ВХЛ · заявка подана.":"ВХЛ · заявка отозвана."):Answer.No(error);
+            }
             var listed=game.Farm.Find(x=>x.Id==o.Target && x.Team!=club && x.WaiverUntil>game.Day);
             if(listed==null || listed.Claims.Contains(club)==o.Confirm)return invalid;
             var reply=game.Claim(listed);

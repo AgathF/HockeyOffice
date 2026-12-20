@@ -202,7 +202,7 @@ namespace HockeyOffice
                 Seats=Seats(c.Room),
                 Players=c.PublicPool24().Select(p => new PlayerRow {
                     Id=p.Id, Name=p.Name, Team=p.Team, Rights24=c.Rights73(p), LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1, Position=p.Position, Age=p.AgeIn(c.SeasonYear), Jersey=p.Jersey,
-                    Listed=p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>c.Day && p.ClubEntryDay<=p.ListedUntil42-28,
+                    Listed=c.Advertised87(p), ForSale87=c.Ad87(p)?.Sale==true,
                     Wage=Nhl82.Is(p.Team) || c.Farm.Contains(p) || p.Team < 0 || c.Managed(p.Team) || p.TermsG41==null || p.TermsG41.Evidence=="model" ? 0 : p.Wage,
                     // Ratings depend on the viewer. Populate only inside AsManager.
                     Rating=0,
@@ -225,6 +225,7 @@ namespace HockeyOffice
                 foreach(var p in c.PublicPool24())
                 {
                     rows[p.Id].Actions=Actions82(c,p);
+                    rows[p.Id].Block87=c.Block87(p,m.Club);
                     rows[p.Id].International36=c.OnInternationalMarket85(p,m.Club);
                     Ratings36(c,p,rows[p.Id]);
                     if(p.AffiliateId>0)rows[p.Id].Group36=c.ClubNameV2(p);

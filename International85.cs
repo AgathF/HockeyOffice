@@ -150,7 +150,7 @@ namespace HockeyOffice
             if(p.Team<0)return 0;
             double years=Math.Min(3,Math.Max(1,p.Years));
             double share=Reserve82.Contains(p)?.15:.38+.15*years;
-            if(p.ListedUntil42>Day || Refuses42(p))share*=.65;
+            if(p.ListedUntil42>Day || Refuses42(p))share*=(Ad87(p)?.Percent??65)/100.0;
             else if(Reserve82.Contains(p) && age<=24)
             {
                 // A rebuilding organization loses both cheap depth and years of team control.
@@ -166,6 +166,7 @@ namespace HockeyOffice
             var r=Draft84.Find(p.Id);
             if((Nhl82.Is(buyer) || rights) && r?.Held==true && day>new DateTime(r.End,6,1))
                 return "Права истекут до регистрации. После 1 июня проверьте владельца.";
+            if(!rights && Nhl82.Is(p.Team) && TransferFreeze87(day))return FreezeNote87;
             if(!RegistrationWindow42(buyer,day) || (!rights && p.Team>=0 && !RegistrationWindow42(p.Team,day)))
                 return "К регистрации окно будет закрыто. Повторите после "+(rights || Nhl82.Is(buyer) || Nhl82.Is(p.Team)?"1 июля.":"1 июня.");
             if(!rights && p.Team>=0 && p.ContractEnd41>0 && day>=new DateTime(p.ContractEnd41,Nhl82.Is(p.Team)?7:6,1))
@@ -193,7 +194,7 @@ namespace HockeyOffice
             if(!Players.Contains(p) && !Reserve82.Contains(p))
                 return p.AffiliateId>0?"Аренда или командировка. Дождитесь отзыва владельцем.":"Сначала владелец должен зарегистрировать взрослый договор.";
             if(p.AgeIn(SeasonYear)<18)return "Международная регистрация доступна с 18 лет.";
-            if(p.InSystem || p.Relief || p.ShortUntil>Day || p.WaiverUntil>Day || p.JuniorRights)
+            if(p.InSystem || p.Relief || p.ShortUntil>Day || p.WaiverUntil>0 || p.JuniorRights)
                 return "Дождитесь окончания командировки, подмены или процедуры отказов.";
             if(p.NextWage41>0 || p.NextTerm41>0)return "Уже подписано продление. Вернитесь после начала нового договора.";
             var a=Identity82(p.NhlId82);

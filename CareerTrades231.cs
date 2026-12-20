@@ -26,6 +26,8 @@ namespace HockeyOffice
         {
             if(player?.Team!=c.Club || !c.Offices7.Contains(buyer) || c.Managed(buyer) || !c.Available42(player,c.Club))
                 return new ClubBid{Buyer=buyer,Reason="Выберите клуб ИИ и доступного игрока."};
+            if(c.Ad87(player)!=null)
+                return new ClubBid{Buyer=buyer,Reason="Выберите отклик в объявлении или сначала снимите его."};
             return c.BuyingPrice(player,buyer);
         }
 

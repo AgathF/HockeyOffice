@@ -32,13 +32,14 @@ namespace HockeyOffice
     public partial class Career
     {
         internal bool Listed42(Player p) => p.Team==Club && p.ListedBy42==Club &&
-            p.ListedUntil42>Day && p.ClubEntryDay<=p.ListedUntil42-28 && Players.Contains(p);
+            Advertised87(p) && Players.Contains(p);
 
         internal string ListForTrade42(Player p,bool list)
         {
             if (p.Team!=Club || !Players.Contains(p) ||
-                (list && (!WindowG41(Date) || !Available42(p,Club) || p.ReturnDay>Day)))
+                (list && ListingIssue87(p,false)!=null))
                 return "Игрок недоступен для обмена.";
+            if(!list)Listings87.RemoveAll(a=>a.Player==p.Id && a.Owner==Club);
             p.ListedUntil42=list ? Day+28 : 0;
             p.ListedBy42=Club;
             return list ? "Клубы могут предложить обмен в течение 28 дней, пока открыто окно переходов."

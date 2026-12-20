@@ -29,7 +29,7 @@ namespace HockeyOffice
         {
             if(p==null || owner<0 || p.Team!=owner || !Offices7.Contains(owner))return "Клуб не владеет контрактом или правами.";
             if(p.AffiliateId>0)return "Командирован. Переход обсуждается с владельцем после отзыва.";
-            if(p.Retired || p.Relief || p.WaiverUntil>Day || p.ShortUntil>Day)return "Нет допуска к постоянному переходу.";
+            if(p.Retired || p.Relief || p.WaiverUntil>0 || p.ShortUntil>Day)return "Нет допуска к постоянному переходу.";
             if(Cooling41(p))return "Пауза 28 дней после перехода.";
             if(Rights73(p))return null;
             if(p.JuniorRights || p.InSystem || !Players.Contains(p))return "Сначала урегулируйте статус прав.";
@@ -110,7 +110,7 @@ namespace HockeyOffice
             double basePrice=Math.Max(1,(level-60)*.85+(left-1)*1.8+Math.Max(0,25-age)*.9-Math.Max(0,age-30)*1.4);
             // The former club's reluctance to sell is not a benefit to the new employer.
             bool key=incoming==null && Players.Count(x=>x.Team==p.Team && !x.Retired && !x.Relief && !x.InSystem && x.Overall>p.Overall)<4;
-            double willingness=incoming!=null ? 1 : ListedByAi62(p)||Listed42(p)?.64:key?1.65:1;
+            double willingness=incoming!=null ? 1 : ListedByAi62(p)||Listed42(p)?(Ad87(p)?.Percent??64)/100.0:key?1.65:1;
             double control=left==1 ? .40+.60*Remaining419() : 1;
             basePrice=basePrice*control+Observe41(p,observer).ExpectedGain*(.5+Plan419(observer).Youth)*control;
             // A costly incoming contract is charged for its full term in LeaguePrice42.

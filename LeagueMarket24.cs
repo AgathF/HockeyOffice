@@ -219,6 +219,8 @@ namespace HockeyOffice
                 string failure=lost?"Выбрана другая заявка или участник пакета уже перешёл.":
                     Day>=b.Until?"Истёк срок согласования.":"Изменился владелец. Пересогласуйте сделку.";
                 if(!stale)AsManager(b.Desk42,()=>{
+                    failure=SettlementIssue87(b);
+                    if(failure!=null)return;
                     if(b.Kind42!=TermsKind42.League)
                     {
                         failure=RegisterDomestic42(b);

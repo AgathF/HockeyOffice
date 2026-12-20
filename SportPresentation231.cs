@@ -85,18 +85,16 @@ namespace HockeyOffice
                 if(!main)return options;
                 if(p.Team<0)options|=PlayerOptions231.Free;
                 if(p.JuniorRights)return options;
-                if(p.Team>=0 && window && (c.Managed(p.Team) || c.Available42(p,p.Team)))
+                if(p.Team>=0 && window && c.ExchangeIssue87(p,c.Club)==null)
                     options|=PlayerOptions231.Swap;
-                int due=c.BidDeadline231(p,c.Club);
-                if(window && (p.Team<0?c.RegistrationWindow42(c.Club,Fixture.Start.AddDays(due)):c.Managed(p.Team) || !c.Cooling41(p)) &&
-                    c.CanRegister(c.Club,p) && !c.Talks.Any(t=>t.PlayerId==p.Id && t.BlockedUntil>c.Day))
+                if(window && c.DirectIssue87(p,c.Club)==null)
                     options|=PlayerOptions231.Offer;
                 if(c.AgentOffers.Any(o=>o.Club==c.Club && o.PlayerId==p.Id))options|=PlayerOptions231.Withdraw;
                 return options;
             }
             bool farm=c.Farm.Contains(p);
             if(p.Profile31!=null)options|=PlayerOptions231.Train;
-            if(p.NextWage41<=0 && p.Cooldown41<=c.Day && !Career.Refuses42(p) && c.RenewalRoster86(p))
+            if(p.WaiverUntil==0 && p.NextWage41<=0 && p.Cooldown41<=c.Day && !Career.Refuses42(p) && c.RenewalRoster86(p))
                 options|=PlayerOptions231.Renew;
             if(p.ReturnDay<=c.Day && p.LastFarmGame!=c.Day)
             {

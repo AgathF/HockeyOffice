@@ -30,7 +30,6 @@ namespace HockeyOffice
             bool pro=Nhl82.Is(game.Club);
             draftButton82.Text=pro?(game.Draft84!=null?"Драфт и права НХЛ":"Заявка НХЛ"):"Выпускники школы";
             reserveButton82.Text=pro?"Резерв и лимиты":"ВХЛ и резерв";
-            tradeButton82.Text=pro?"Обмены НХЛ":"Оценки клубов";
             academyButton82.Text=pro?"Заявка НХЛ":"Академия";
             statsButton82.Text=game.HasNhl82?"Статистика лиг":"База КХЛ";
             wageLabel82.Text=pro?"× 100 тыс. $":"Зарплата, млн";
