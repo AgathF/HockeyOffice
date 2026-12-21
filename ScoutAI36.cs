@@ -98,6 +98,7 @@ namespace HockeyOffice
         internal void ScoutAiDay36()
         {
             Player[] pool=null;
+            HashSet<Player> membership=null;
             foreach(int team in Offices7.Where(t=>!Managed(t)))
             {
                 var desk=AiDeskFor36(team);
@@ -123,6 +124,7 @@ namespace HockeyOffice
                 desk.Reports.RemoveAll(r=>Day-r.ReadyDay>=120 || r.ReadyDay<=Day && r.Scan31==null);
                 if(pool==null)pool=Players.Where(p=>!p.Relief && !p.InSystem && !p.JuniorRights &&
                     !p.Retired && p.ReturnDay<=Day && p.Profile31!=null).ToArray();
+                if(membership==null)membership=new HashSet<Player>(pool);
                 // Choose targets from published information and roster gaps,
                 // before changing observer. No rival reports or ceiling access.
                 var own=pool.Where(p=>p.Team==team).ToLookup(p=>p.Position);
@@ -133,7 +135,7 @@ namespace HockeyOffice
                 var targets=pool.Where(p=>p.Team!=team && !seen.Contains(p.Id) &&
                         (Domestic82(team,p) ? p.Team<0 || nhl || ListedByAi62(p) || Cross73(team,p.Team) :
                             HasNhl82 && Outside85(p,team) && (p.Team<0 || p.Years<=1 || p.ListedUntil42>Day) &&
-                            CanNegotiate85(p,team)==null))
+                            CheckNegotiation85(p,team,false,membership)==null))
                     .OrderByDescending(p=>{
                         PublicBand36(p,out int lo,out int hi);
                         return .5*(lo+hi)+(need==p.Position?8:0)+(p.Team<0?5:ListedByAi62(p)?3:0)+

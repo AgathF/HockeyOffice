@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace HockeyOffice
@@ -27,11 +28,13 @@ namespace HockeyOffice
             if(!RegistrationWindow42(Nhl82.First,day))return;
             var pool=Players.Concat(Reserve82).Where(p=>!p.Retired && !p.Relief && !p.InSystem && p.ReturnDay<=Day &&
                 !p.JuniorRights && p.AgeIn(SeasonYear)>=18).ToArray();
+            HashSet<Player> membership=null;
             foreach(int t in Offices7.Where(x=>!Managed(x)))
             {
                 var gm=Office62(t).Manager;
                 if((Day+17*t)%(59-gm.Activity/4)!=0 || !RegistrationWindow42(t,day) ||
                     AgentOffers.Any(x=>x.Club==t) || InternationalBids85.Any(x=>x.Buyer==t) || Money(t)<=0)continue;
+                if(membership==null)membership=new HashSet<Player>(pool);
                 bool nhl=Nhl82.Is(t),lower=Lower7(t);
                 var club=Players.Where(x=>x.Team==t && !x.Retired && !x.Relief).ToLookup(x=>x.Position);
                 double Value(Player p)
@@ -50,7 +53,7 @@ namespace HockeyOffice
                     double home=!nhl && (p.NhlCountry82=="RUS" || p.NhlCountry82=="BLR" || p.LastMarket85==2)?3:0;
                     // Current payroll is private. Compare the same contract quote a manager can request.
                     bool rightsOnly=nhl && r?.Held==true && r.Owner!=t;
-                    if(CanNegotiate85(p,t,rightsOnly)!=null)return double.NegativeInfinity;
+                    if(CheckNegotiation85(p,t,rightsOnly,membership)!=null)return double.NegativeInfinity;
                     double cost=(rightsOnly?Price85(p,true):Rubles85(t,Ask85(p,t,2,1)))/(double)Math.Max(1,Rubles85(t,Cap73(t)));
                     double relocation=0;
                     if(!nhl && p.Team>=0 && !Reserve82.Contains(p) && !Refuses42(p) && p.ListedUntil42<=Day)

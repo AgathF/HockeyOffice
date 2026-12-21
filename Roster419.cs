@@ -155,8 +155,10 @@ namespace HockeyOffice
             if(cost<2 || !RegistrationWindow42(t,Date))return cost;
             var options=Farm.Where(q=>q.Team==t && !q.JuniorRights && q.WaiverUntil==0 && q.LastFarmGame!=Day && !q.Relief)
                 .Concat(Players.Where(q=>q.Team<0 && RegistrationWindow42(t,Date.AddDays(2)) && !Cooling41(q)))
-                .Where(q=>q!=incoming && q!=lost && q.Position==lost.Position && !q.Retired && q.ReturnDay<=Day && q.Overall>62 &&
-                    CanRegister(t,q,lost)).OrderByDescending(q=>q.Overall).ThenBy(q=>q.Id,StringComparer.Ordinal).Take(4);
+                .Where(q=>q!=incoming && q!=lost && q.Position==lost.Position && !q.Retired && q.ReturnDay<=Day && q.Overall>62)
+                // Apply the same pure registration predicate in rank order.
+                // Stop checking as soon as four legal alternatives are known.
+                .OrderByDescending(q=>q.Overall).ThenBy(q=>q.Id,StringComparer.Ordinal).Where(q=>CanRegister(t,q,lost)).Take(4);
             var proposed=leaving==null ? Limits41(t,incoming,lost,registered:true) :
                 Limits41(t,registered:true,leaving:leaving,joining:joining);
             foreach(var q in options)

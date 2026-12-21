@@ -37,9 +37,21 @@ namespace HockeyOffice
         {
             return Measurements.Bound(.007*(f.RoleScore-f.Rating),-.045,.045)+.045*(f.Stability-.5);
         }
+        // The injury journal appends completed assessments. Index references,
+        // not computed days, so medical estimates still use today's date.
+        ILookup<string,Injury> injuriesByPlayer41;
+        int injuryCount41=-1;
+        Injury newestInjury41;
         double ProfileEffect41(Player p,EconomicFactors41 f)
         {
-            double injury=Math.Min(.115, Injuries.Where(x=>x.PlayerId==p.Id && x.Day>=Day-480)
+            var last=Injuries.LastOrDefault();
+            if(injuryCount41!=Injuries.Count || newestInjury41!=last)
+            {
+                injuriesByPlayer41=Injuries.ToLookup(x=>x.PlayerId);
+                injuryCount41=Injuries.Count;
+                newestInjury41=last;
+            }
+            double injury=Math.Min(.115, injuriesByPlayer41[p.Id].Where(x=>x.Day>=Day-480)
                 .Sum(x=>Math.Max(0,Math.Min(Day,x.ReturnDay)-x.Day))*.0014);
             // The offers are sealed. Price the player once, compare actual bids at closing.
             return -injury;

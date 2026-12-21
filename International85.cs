@@ -181,6 +181,11 @@ namespace HockeyOffice
 
         // Read-only eligibility shared with the international desk, the GM and G3.6.
         internal string CanNegotiate85(Player p,int buyer,bool rights=false)
+            =>CheckNegotiation85(p,buyer,rights,null);
+
+        // Only a synchronous shortlist can reuse a snapshot of membership.
+        // Every command and settlement rechecks the live collections.
+        string CheckNegotiation85(Player p,int buyer,bool rights,HashSet<Player> shortlist)
         {
             if(!HasNhl82 || Draft84==null || !Offices7.Contains(buyer))return "В этой карьере нет международного рынка.";
             if(p==null || p.Retired || p.Profile31==null || p.Team==buyer)return "Игрок недоступен. Обновите рынок.";
@@ -196,7 +201,7 @@ namespace HockeyOffice
                 return null;
             }
             if(!Outside85(p,buyer))return "Используйте внутренний рынок или обмен своей лиги.";
-            if(!Players.Contains(p) && !Reserve82.Contains(p))
+            if(shortlist!=null?!shortlist.Contains(p):!Players.Contains(p) && !Reserve82.Contains(p))
                 return p.AffiliateId>0?"Аренда или командировка. Дождитесь отзыва владельцем.":"Сначала владелец должен зарегистрировать взрослый договор.";
             if(p.AgeIn(SeasonYear)<18)return "Международная регистрация доступна с 18 лет.";
             if(p.InSystem || p.Relief || p.ShortUntil>Day || p.WaiverUntil>0 || p.JuniorRights)

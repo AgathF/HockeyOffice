@@ -8,9 +8,17 @@ try {
     $source="artifacts/HockeyOffice-Source-$v.zip"
     $tree=git write-tree
     if($LASTEXITCODE) {throw 'Cannot determine tree'}
-    git -c core.autocrlf=true archive --format=zip "--output=$source" $tree
+    # The source delivery uses the receipts in Windows to restore the game.
+    # Historical research, per-player extracts and old debug output stay out.
+    $paths=@('.')
+    if($v -eq '0.42.0-rc9-integration'){
+        $paths+=@(':(exclude)research/**',':(exclude)KHL_2026-08-01_research.json',
+            ':(exclude)docs/*.csv',':(exclude)docs/*.log',':(exclude)docs/*.html',
+            ':(exclude)docs/*.png',':(exclude)docs/*.txt')
+    }
+    git -c core.autocrlf=true archive --format=zip "--output=$source" $tree -- @paths
     if($LASTEXITCODE) {throw 'Cannot package source'}
-    $expected=@(git ls-tree -r --name-only $tree)
+    $expected=@(git ls-files -- @paths)
     $digests=@()
     foreach($kind in 'Windows','Guest','Source') {
         $path="artifacts/HockeyOffice-$kind-$v.zip"
@@ -33,8 +41,11 @@ try {
                     'International85.cs','InternationalAi85.cs','InternationalDeals85.cs','InternationalSettlement85.cs',
                     'InternationalView85.cs','InternationalWindow85.cs',
                     'tests/International85Checks.cs','tests/GoalieNhl85Checks.cs','tests/Routes85Checks.cs','tests/Expiry85Checks.cs','tests/Desk85Checks.cs',
-                    'Draft84.cs','tests/Draft84Checks.cs','tools/Import-Draft84.mjs',
-                    'research/g84/PickOwners84.parquet','research/g84/DraftWeights84.parquet'
+                    'Draft84.cs','tests/Draft84Checks.cs','tools/Import-Draft84.mjs'
+                    if($v -eq '0.42.0-rc9-integration'){
+                        'docs/RC9-Integration.md','tests/Rc9Checks.cs','tests/Rc9Decade.cs','tests/Rc9Report.cs',
+                        'tools/Check-RC9.ps1','tools/Summarize-RC9.py','tools/RC9-runs.csv','HockeyOffice-RC9-Two-Players.txt'
+                    }else{'research/g84/PickOwners84.parquet','research/g84/DraftWeights84.parquet'}
                     if($v -in '0.42.0-rc8-pretest','0.42.0-rc9-integration'){
                         'OpeningRC8.cs','DevelopmentRC8.cs','tools/Pack-RC8.py','tools/Check-RC8.ps1','tools/Audit-RC8.py','tests/Rc8Snapshot.cs','tests/Rc8Pretest.cs','docs/RC8-Pretest.md'
                     }
@@ -43,7 +54,8 @@ try {
                         'tests/Rc7Skills.cs','tests/Rc7Cards.cs','tests/Rc7Career.cs','tests/Rc7Coop.cs','tests/Rc7Ice.cs'
                         'CountryFacts64.csv','Captains64.csv','StaffMail64.cs','StaffDesk64.cs','CoachSignals64.cs','FinanceSignals64.cs',
                         'Importance64.cs','docs/RC6-Staff.md','tests/Rc6Quota.cs','tests/Rc6Staff.cs','tests/Rc6Importance.cs',
-                        'tests/Rc6Coverage.cs','tests/Rc6Finance.cs','tools/Check-RC6.ps1','docs/RC6-Coverage.csv','docs/RC6-Sources.md'
+                        'tests/Rc6Coverage.cs','tests/Rc6Finance.cs','tools/Check-RC6.ps1','docs/RC6-Sources.md'
+                        if($v -ne '0.42.0-rc9-integration'){'docs/RC6-Coverage.csv'}
                     }
                     if($v -in '0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration') {
                         'docs/RC5-Leagues.md','docs/RC5-Sources.md','docs/RC5-World.md','docs/RC5-Finance.md','docs/Waivers87.md',
@@ -52,6 +64,12 @@ try {
                         'tools/Check-RC5.ps1','tests/Rc5Overview.cs','tests/Rc5World.cs','tests/Rc5Money.cs','tests/Rc5Advice.cs',
                         'tests/Rc5Paths.cs','tests/Rc5Listings.cs','tests/Rc5Waivers.cs','tests/Rc5Menus.cs'
                     }
+                }
+            }
+            if($v -eq '0.42.0-rc9-integration'){
+                if($kind -eq 'Windows'){$need+='HockeyOffice-RC9-Two-Players.txt'}
+                if($names -match '(^research/|_research[.]json|[.](parquet|jsonl)$|^docs/.*[.](csv|log|html|png|txt)$)'){
+                    throw "Research or legacy output in $kind"
                 }
             }
             foreach($n in $need) { if($n -cnotin $names){throw "Missing $kind $n"} }
