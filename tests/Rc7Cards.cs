@@ -117,13 +117,24 @@ namespace HockeyOffice
                 if(sheet.AutoScrollMinSize.Height>sheet.ClientSize.Height)
                     f.Height+=sheet.AutoScrollMinSize.Height-sheet.ClientSize.Height+8;
                 Application.DoEvents();
-                string file=goalie?"RC7-Goalies.png":"RC7-Skaters.png";
+                string file=goalie?"RC8-Goalies.png":"RC8-Skaters.png";
                 using(var bitmap=new Bitmap(f.Width,f.Height))
                 {
                     f.DrawToBitmap(bitmap,new Rectangle(Point.Empty,f.Size));
                     bitmap.Save(Path.Combine(output,file),System.Drawing.Imaging.ImageFormat.Png);
                 }
                 Console.WriteLine("PASS {0} · {1} skills · {2} · {3}",file,defs.Length,role,diff);
+                if(!goalie)
+                {
+                    var tabs=f.Controls.OfType<TabControl>().Single();
+                    tabs.SelectedTab=tabs.TabPages.Cast<TabPage>().Single(t=>t.Text=="Развитие");
+                    Application.DoEvents();
+                    using(var image=new Bitmap(f.Width,f.Height))
+                    {
+                        f.DrawToBitmap(image,new Rectangle(Point.Empty,f.Size));
+                        image.Save(Path.Combine(output,"RC8-Development.png"),System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
                 f.Close();
             }
         }

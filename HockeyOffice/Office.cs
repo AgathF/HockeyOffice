@@ -783,7 +783,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC7 Skills · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC8 Pretest · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name, bool dynamicLeagues=false)
@@ -1136,7 +1136,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC7 Skills · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC8 Pretest · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1466,7 +1466,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис 0.42 RC7 Skills · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
+			Text = "Клубный офис 0.42 RC8 Pretest · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -2246,7 +2246,7 @@ namespace HockeyOffice
 			sortableTable2.Columns.Add("Характеристика", 235);
 			sortableTable2.Columns.Add("Сейчас", 100);
 			sortableTable2.Columns.Add("Через 2 сезона", 155);
-			sortableTable2.Columns.Add("Пик за 10 лет", 162);
+			sortableTable2.Columns.Add("Лучший сценарий", 175);
 			TrackTable41(sortableTable2, "skills");
 			bool flag = p.Position == "Вратарь";
 			ListViewGroup listViewGroup = sortableTable2.Groups.Add("size", "Телосложение" + (p.HasMeasurements ? "" : " · игровая модель"));
@@ -2265,15 +2265,14 @@ namespace HockeyOffice
 				"—"
 			}, listViewGroup));
 			var card = game.View31(p);
-			double usage = p.Team == game.Club ? Outlook33.Opportunity(p) : .85;
+
 			foreach (var group in flag ? SkillGuideV2.Net : SkillGuideV2.Field)
 			{
 				var section = sortableTable2.Groups.Add(group[0].Group, group[0].Group);
 				foreach (var skill in group)
 				{
 					string visibleSkill = card.Skills[skill.Key];
-					string Forecast(bool peak) => Outlook33.Band(visibleSkill, skill.Key, p.Position,
-						p.DisplayAge344(game.Date), game.Mid36(p), usage, peak);
+					string Forecast(bool peak) => game.Scenario8(p,skill.Key,visibleSkill,peak);
 					sortableTable2.Items.Add(new ListViewItem(new[] {
 						skill.Name, visibleSkill, Forecast(false), Forecast(true)
 					}, section));
@@ -2285,7 +2284,7 @@ namespace HockeyOffice
 			textBox.ScrollBars = ScrollBars.Vertical;
 			textBox.Dock = DockStyle.Bottom;
 			textBox.Height = 151;
-			textBox.Text = (p.Team == game.Club ? game.Notes33(p) + "\r\n" : "") + (p.Team!=game.Club ? "Прогноз по диапазонам навыков. Для уточнения назначьте скаута." : PlayerModel.Report(p));
+			textBox.Text = (p.Team == game.Club ? Outlook8.Basis(game,p) + "\r\n" + game.Notes33(p) + "\r\n" : "") + (p.Team!=game.Club ? (game.ForecastV2(p)+" · Оценка скаута может измениться.") : PlayerModel.Report(p));
 			textBox.BackColor = Color.White;
 			TextBox value = textBox;
 			form2.Controls.Add(sortableTable2);

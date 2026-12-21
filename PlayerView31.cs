@@ -149,10 +149,7 @@ namespace HockeyOffice
                 card.Focus=v.Focus??"";
                 // Changes actually observed this season. Never expose a ceiling,
                 // a remaining budget, or the private physiological parameter.
-                var log=p.Progress33;
-                card.Development344=log!=null && log.Year==SeasonYear && (log.IceGains+log.PracticeGains+log.RustLosses>0)
-                    ? "За сезон   ·   матчи +"+log.IceGains+"   ·   занятия +"+log.PracticeGains+"   ·   простой −"+log.RustLosses
-                    : "За сезон пока нет изменений от матчей, тренировок и простоя";
+                card.Development344=Outlook8.Summary(p,SeasonYear);
             }
             else if(report!=null && view!=null)
                 card.Development344=ForecastV2(p);

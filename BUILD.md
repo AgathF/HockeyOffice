@@ -1,4 +1,36 @@
-# HockeyOffice 0.42 RC7 Skills
+# HockeyOffice 0.42 RC8 Pretest
+
+Для Windows нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Распакуйте Source и Windows именно RC8 в разные чистые каталоги. В корне Source выполните
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC8'
+.\build.ps1 -Package
+.\tools\Check-RC7.ps1 -Startup
+~~~
+
+Проверяются девять входов. Восьмёрка RC7 осталась прежней. Дополнение OpeningRC8.dat содержит даты рождения и назначения, применяется без изменения формата карьеры. Закрытые входы предоставляются с Windows. Сборка из одного Guest невозможна. В рабочей копии Git команда .\tools\Verify-RC4.ps1 собирает Source по индексу и сверяет пакеты. Проверка запуска использует временные профили.
+
+## Воспроизведение с локальными данными владельца
+
+Вместо восстановления из RC8 можно восстановить восемь входов из Windows RC7 и построить только дополнение из проверенной ведомости Decisions8.csv, размещённой в artifacts. Нужен Python 3.12. Для исследования и готовых данных используются соседние рабочие папки.
+
+~~~powershell
+python -B tools\Pack-RC8.py ..\Research-PlayerSources-v3\research\sources3\local\tables\GrowthGrowth.jsonl artifacts\Decisions8.csv artifacts\OpeningRC8.dat
+.\build.ps1 -Package
+~~~
+
+Проверка игровых сценариев запускается на тестовых копиях, оставляет новый каталог в artifacts и не открывает сетевых соединений. Используйте исходную фикстуру RC6 из Rc6Coverage и стартовую копию RC7. Параметр -WithoutResearch пропускает отдельную сверку с закрытыми таблицами. Если выгрузка players.csv уже есть, достаточно вызвать вторую команду с её каталогом, без повторного запуска игры.
+
+~~~powershell
+.\tools\Check-RC8.ps1 -Rc6Fixture 'D:\Fixtures\country.hcoop' -Rc7Fixture 'D:\Fixtures\opening.hcoop'
+python -B tools\Audit-RC8.py 'D:\Source\artifacts\rc8-test'
+~~~
+
+Параметры --rc7, --growth, --v6 и --potential задают путь к загруженным строкам RC7, датам, каталогу таблиц и прежнему исследованию. Для отдельной утверждённой поправки НХЛ выпустите следующий кандидат из копии. Сверьте ключи и схему 24/17, соберите согласованный пакет штатным сборщиком соответствующей версии, обновите его контрольные суммы и ожидаемые итоги только после анализа отличий. Повторно используйте независимый слой ВХЛ при тех же ключах. В этой версии не подменяйте файлы или контрольные суммы.
+
+[Изменения RC8 и ограничения](docs/RC8-Pretest.md)
+
+## Архив · сборка RC7 из её собственной ветки
 
 Нужны Windows, PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Распакуйте Source и полный комплект Windows **RC7** в отдельные чистые каталоги. В корне Source выполните
 

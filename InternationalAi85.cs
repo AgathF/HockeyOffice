@@ -12,11 +12,12 @@ namespace HockeyOffice
             var report=AiReport36(team,p);
             double prior=Measurements.Bound((87-rating)*.43,1,8);
             double youth=Measurements.Bound(((Keeper42(p)?28:26)-p.AgeIn(SeasonYear))/6.0,0,1);
-            if(report?.Scan31==null || report.Scan31.FutureLow<=0)return youth*prior;
+            if(report?.Scan31==null || report.Scan31.FutureLow<=0)return Outlook8.Estimate(p,team,SeasonYear,youth*prior);
             var scan=report.Scan31;
             double mid=SportingFactors419.Mid(FutureTextV2(scan.FutureLow,scan.FutureWidth),rating+prior);
             double confidence=Math.Min(.96,ScoutConfidence(team,p)/100.0)/(1+AgePenaltyV2(report));
-            return youth*Math.Min(14,Math.Max(0,mid-rating)*confidence+prior*(1-confidence));
+            return Outlook8.Estimate(p,team,SeasonYear,
+                youth*Math.Min(14,Math.Max(0,mid-rating)*confidence+prior*(1-confidence)));
         }
 
         internal void InternationalAi85()

@@ -26,7 +26,7 @@ namespace HockeyOffice
 				}
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                     Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC7-Skills"));
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC8-Pretest"));
 				if(args.Length==1 && args[0]=="--draft84-demo")
                 {
                     using(var demo=DraftDemo84.Window(DraftDemo84.Prepare()))Application.Run(demo);
@@ -45,6 +45,7 @@ namespace HockeyOffice
                         name=>!System.IO.File.Exists(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name)));
                 if(guest){Application.Run(new CoopLobby(LanRoutes.Windows,true));return;}
                 OpeningSkills341.Require();
+                Opening8.Require();
 				ArenaAudio.Start();
 				if (Array.IndexOf(args, "--coop") >= 0) Application.Run(new CoopLobby());
                 else

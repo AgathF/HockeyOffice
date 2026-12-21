@@ -406,7 +406,7 @@ namespace HockeyOffice
 		// historical ages retain their own season conventions.
 		private int AgeOn344(DateTime date, out string basis)
 		{
-			if (Career.BirthVhl344(this, out var birth))
+			if (Opening8.Birthday(this, out var birth) || Career.BirthVhl344(this, out birth))
 			{
 				basis = "";
 				return date.Year - birth.Year - (date < birth.AddYears(date.Year - birth.Year) ? 1 : 0);

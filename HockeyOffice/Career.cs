@@ -5378,9 +5378,7 @@ namespace HockeyOffice
 				return "Неизвестно";
 			}
 			string key=Skills31.Main(p.Position=="Вратарь",index);
-			string visible=p.Team==Club ? Skill(p,index) : View31(p).Skills[key];
-			return Outlook33.Band(visible,key,p.Position,p.AgeIn(SeasonYear),p.Overall,
-				p.Team==Club ? Outlook33.Opportunity(p) : .85,peak);
+			return Scenario8(p,key,View31(p).Skills[key],peak);
 		}
 
 		internal int[] FilterBand(Player p, string skill)
@@ -6064,7 +6062,7 @@ namespace HockeyOffice
 			if (p.Team != Club) return age + " · " + p.PeakBand344;
 			string observation = p.ReturnDay > Day ? "тренировки приостановлены" :
 				p.RehabDays > 0 ? "набирает форму после травмы" :
-				p.Progress33?.Year == SeasonYear ? "выходов на лёд за сезон · " + p.Progress33.Appearances :
+				p.Progress33?.Year == SeasonYear && (p.Progress33.Appearances+p.Progress33.Practices+p.Progress33.Misses)>0 ? "выходов на лёд за сезон · " + p.Progress33.Appearances :
 				"ещё нет наблюдений за сезон";
 			return age + " · " + p.PeakBand344 + " · " + observation;
 		}

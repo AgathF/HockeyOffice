@@ -62,7 +62,7 @@ function Invoke-HockeyBuild {
     if (Test-Path -LiteralPath $pack) {
         Copy-Item -LiteralPath $pack -Destination $dir -Force
     }
-    foreach($name in 'Skills344.gz','LegacyRC6.bin'){
+    foreach($name in 'OpeningRC8.dat','Skills344.gz','LegacyRC6.bin'){
         if(Test-Path "artifacts/$name"){Copy-Item "artifacts/$name" -Destination $dir -Force}
     }
     $history = Join-Path $PSScriptRoot 'artifacts/History51.gz'
@@ -96,7 +96,7 @@ function New-HockeyPackage {
     [void]$reader.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills344.gz")))
     $exe = @('HockeyOffice.exe')
     if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
-    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills344.gz','LegacyRC6.bin','Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + @($gameFiles | Where-Object { $_ -notin 'Start-Guest.cmd','Guest.txt' }))
+    Write-HockeyArchive $dir 'Windows' ($exe + @('OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + @($gameFiles | Where-Object { $_ -notin 'Start-Guest.cmd','Guest.txt' }))
     Write-HockeyArchive $dir 'Guest' ($exe + @('Start-Guest.cmd','Guest.txt','VERSION','THIRD_PARTY_NOTICES.md'))
 }
 
@@ -129,6 +129,7 @@ try {
     if ($Package -and (Get-FileHash 'artifacts/Skills343.gz').Hash -ne 'EDCC8732B36BFC4DAACC865F0C4C4472EEB225E562BCBD4B30BAB264718475B5') { throw 'Expected Skills343 v5.1' }
     if ($Package -and (Get-FileHash 'artifacts/Nhl82.dat').Hash -ne '5A07B43B7C1647BFC2130AF990E7E7A87D9B536A414B86AFB345CF465008CFDB') { throw 'Expected NHL-Opening-v3' }
     if ($Package -and (Get-FileHash 'artifacts/Draft84.dat').Hash -ne '3B2DEDAA055907D1E7C41974A98DD307DA0DA7B74A9FE371C6EFC93D118B65C9') { throw 'Expected Draft84 snapshot' }
+    if ($Package -and (Get-FileHash 'artifacts/OpeningRC8.dat').Hash -ne '97e93f81ec975f1a090456d26fc9d4f9ce234f48c358c95a47e2c5b54944b21b') { throw 'Expected RC8 opening supplement' }
     if ($Package -and (Get-FileHash 'artifacts/Skills344.gz').Hash -ne 'fceca0420c340a797cb8a92edc937cd2f1d5efe65c0e6b63c9b4957352aa3c51') { throw 'Expected Skills344 v6' }
     if ($Package -and (Get-FileHash 'artifacts/LegacyRC6.bin').Hash -ne '1B108E1462F005715BE2139365F8749E68013DAAAB9847F1FE5D03F324217117') { throw 'Expected frozen RC6 executable' }
     $sides = 'artifacts/OpeningSides32.dat'

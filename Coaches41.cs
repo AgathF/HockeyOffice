@@ -203,7 +203,7 @@ namespace HockeyOffice
             string label = p.Team == team ? "Штаб" : "Прогноз в вашем клубе";
             double learn = StyleLearning(team);
             string line = label + " · освоение стиля " + RateText41(learn);
-            if (!p.Detailed341 && p.Team == team && p.Overall >= p.Ceiling) return line + " · рост пока ограничен потенциалом.";
+            if (team>=0 && p.Team==team && !Outlook8.Possible(p,SeasonYear)) return line + " · цель занятий — поддержание формы.";
             double score = TeachingGrade41(t, p);
             if (p.Team == team && p.InSystem)
                 return line + (p.AgeIn(SeasonYear) > 26 ? " · с возрастом темп роста за минуты снижается." :

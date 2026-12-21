@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.42.0-rc7-skills</Version>
+    <Version>0.42.0-rc8-pretest</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>
@@ -47,6 +47,7 @@
     <Content Include="artifacts/History51.gz" Link="History51.gz" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/History51.gz')" />
     <Content Include="artifacts/Draft84.dat" Link="Draft84.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Draft84.dat')" />
     <Content Include="artifacts/Nhl82.dat" Link="Nhl82.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Nhl82.dat')" />
+    <Content Include="artifacts/OpeningRC8.dat" Link="OpeningRC8.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/OpeningRC8.dat')" />
     <Content Include="artifacts/Skills344.gz" Link="Skills344.gz" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Skills344.gz')" />
     <Content Include="@(GameFiles);@(GameData)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>

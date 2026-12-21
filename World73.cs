@@ -51,6 +51,10 @@ namespace HockeyOffice
                     StartContract41(p);p.TwoWay=loan;
                     p.Source+=" Принадлежность и оклад на старте RC2 рассчитаны.";
                 }
+            }
+            if(HasSkills341)ApplyOpening8();
+            foreach(int t in Vhl7())
+            {
                 OpenOffice7(t);
                 Accounts[t].LastDay=Day;
                 AddClass(t,true);

@@ -59,7 +59,7 @@ namespace HockeyOffice
         readonly string[][] seed=LeagueData.ReadRows("VhlReserve.csv").ToArray();
         internal ChooseLeague73(int initial=0,bool dynamic=false)
         {
-            Text="HockeyOffice 0.42 RC7 Skills   /   PlayerSkills v6   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+            Text="HockeyOffice 0.42 RC8 Pretest   /   PlayerSkills v6 · 24/17   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
             ClientSize=new Size(1040,686);MinimumSize=new Size(770,540);BackColor=Color.White;
             var panel=Look73.Layout(new[]{54,53,0,95,34,52});
             var title=Look73.Title("Выберите лигу и клуб     /     1 августа 2026",17,true);
@@ -126,7 +126,7 @@ namespace HockeyOffice
                 var a=Arena.All[t];var p=ClubProfile.All[t];int budget=p.Owner+p.Public;
                 var farm=Affiliate.All.SingleOrDefault(x=>x.Id==Registry7.VId(t));
                 var rank=!imported?"—":(v
-                    ?seed.Where(x=>int.Parse(x[4])==Registry7.Keys[t]).Select(x=>OpeningSkills341.OpeningRating("VHL",x[0]))
+                    ?Opening8.Preview(seed,Registry7.Keys[t])
                     :OpeningSkills341.PreviewKhl(t)).OrderByDescending(x=>x).Take(20).DefaultIfEmpty().Average().ToString("0.0");
                 string status=!v || farm.Parent<0?"Самостоятельный":farm.Limit==40?"Фарм-клуб":"Партнёр";
                 string risk=budget<(v?410:910)?"Высокая":budget>(v?680:1320)?"Низкая":"Средняя";

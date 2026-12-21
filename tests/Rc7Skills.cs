@@ -25,7 +25,7 @@ namespace HockeyOffice
 
         // Test an isolated RC6 fixture in the exact assembly shipped for comparison.
         // Edit a practice balance and the current vector in memory, then re-open a new slot.
-        static void Previous(string root)
+        internal static void Previous(string root)
         {
             string path=Path.Combine(root,"rc6.hcoop");
             var bin=Assembly.LoadFile(Legacy344.VerifiedFile());
@@ -50,7 +50,7 @@ namespace HockeyOffice
             Check((double)Field(check,"PracticeProgress")==12.25 &&
                 ((byte[])Field(Field(check,"Profile31"),"Points")).SequenceEqual(marks),"old changes lost");
             Reject(()=>Saves.Read(path),"old container in RC7");
-            Console.WriteLine("PASS RC6 copy 28/20 · edited mark, practice and reload · rejected by RC7");
+            Console.WriteLine("PASS RC6 copy 28/20 · edited mark, practice and reload · rejected by 24/17");
         }
 
         static void Export(Career c,string root)
@@ -92,7 +92,7 @@ namespace HockeyOffice
             Console.WriteLine("PASS loaded {0} entries · {1} statistical rows · {2} role scores",all.Length,rows,roles);
         }
 
-        static void Growth(Career c,string root)
+        internal static void Growth(Career c,string root)
         {
             var real=c.Players.Concat(c.Reserve82).Concat(c.Farm).Where(x=>x.Profile31?.Origin341?.Selection=="v6").ToArray();
             Player Find(string id)=>real.Single(x=>x.Profile31.Origin341.RatingId==id);
@@ -151,7 +151,7 @@ namespace HockeyOffice
             Console.WriteLine("PASS growth · rounded debit, no refunds, injury, exhaustion, save and reload");
         }
 
-        static void Paths(Career c)
+        internal static void Paths(Career c,bool paid=false)
         {
             var junior=Rookies84.Create(2028,11,4,4207,new HashSet<string>(),out _,out _,out _);
             var v=junior.Profile31;
@@ -173,10 +173,18 @@ namespace HockeyOffice
                 x.Profile31?.Origin341?.Selection=="v6" && !x.Retired && x.ReturnDay<=c.Day && !x.InSystem)
                 .First(x=>{
                     var row=c.InternationalRow85(x,buyer);
-                    return row.CanOffer && !row.Entry &&
+                    return (!paid || x.CanPay343(c.SeasonYear)) && row.CanOffer && !row.Entry &&
                         c.CanClose85(x,buyer,row.Fee,row.Wage,row.Years,row.Role,false,c.Date.AddDays(2))==null;
                 });
             var prior=moved.Profile31;
+            if(paid)
+            {
+                int budget=moved.Room343;
+                var skill=prior.Keys.First(d=>moved.Debit344(d.Index)>0 && moved.Debit344(d.Index)*10<=budget);
+                Check(moved.Gain343(skill.Index),"paid before transfer");
+                Skills341.Refresh(moved);
+                Check(moved.Room343<budget,"paid budget");
+            }
             var points=(byte[])prior.Points.Clone();
             int room=moved.Room343;
             Routes85Checks.Transfer(c,moved,buyer);

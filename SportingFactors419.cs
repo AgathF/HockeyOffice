@@ -93,7 +93,8 @@ namespace HockeyOffice
                 LoggedK=s.SecondsK, Vhl=s.SecondsV, Mhl=s.SecondsM, Practice=practice, Cups=s.Cups,
                 Load=s.Fatigue, Form=s.Rhythm, Acute=s.Acute, Stability=stable, Map=s.Positions,
                 RoleScore=role, Fit=fit,
-                ExpectedGain=youth*Math.Min(14,(room*confidence+prior*(1-confidence))*(1+.15*practice))
+                ExpectedGain=Outlook8.Estimate(p,observer,c.SeasonYear,
+                    youth*Math.Min(14,(room*confidence+prior*(1-confidence))*(1+.15*practice)))
             };
         }
     }

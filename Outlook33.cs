@@ -66,7 +66,7 @@ namespace HockeyOffice
             {
                 growth=new TabPage("Развитие") {BackColor=Color.White, Padding=new Padding(8)};
                 projection=new SortableTable();
-                SetList(projection,new[]{"Навык","Сейчас","Через 2 сезона","Пик за 10 сезонов"},new[]{248,93,136,157});
+                SetList(projection,new[]{"Навык","Сейчас","За 2 сезона","Лучший сценарий"},new[]{236,75,180,180});
                 history=new TextBox { ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,
                     Dock=DockStyle.Fill,BackColor=Color.White,ForeColor=ClubUi.Ink,BorderStyle=BorderStyle.None };
                 var split=new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=1, RowCount=2 };
@@ -85,10 +85,7 @@ namespace HockeyOffice
             }
             intensity.SelectedIndex=p.Intensity418+1;
             var card=cards[id];
-            double usage=Outlook33.Opportunity(p);
-            history.Text=career.DevelopmentText(p)+"\r\n"+career.Notes33(p)+
-                "\r\nДиапазоны рассчитаны по возрасту и игровой практике. Рост возможен при наличии запаса. "+
-                "Пик в таблице показывает лучший уровень навыка в этом сценарии.";
+            history.Text=career.DevelopmentText(p)+"\r\n"+Outlook8.Basis(career,p)+"\r\n"+career.Notes33(p);
             projection.BeginUpdate();
             try
             {
@@ -96,7 +93,7 @@ namespace HockeyOffice
                 foreach(var d in defs)
                 {
                     string value=card.Skills[d.Key];
-                    Func<bool,string> band=peak=>Outlook33.Band(value,d.Key,p.Position,p.DisplayAge344(career.Date),p.Overall,usage,peak);
+                    Func<bool,string> band=peak=>career.Scenario8(p,d.Key,value,peak);
                     projection.Items.Add(new ListViewItem(new[]{d.Name,value,band(false),band(true)})
                         {BackColor=d.Index%2==0?ClubUi.Paper:Color.White});
                 }

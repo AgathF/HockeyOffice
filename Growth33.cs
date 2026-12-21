@@ -202,11 +202,11 @@ namespace HockeyOffice
             {
                 note+="\r\nМинуты за сезон · "+(HasNhl82?"НХЛ "+log.SecondsN84/60+" · ":"")+"КХЛ "+log.SecondsK/60+" · ВХЛ "+log.SecondsV/60+" · МХЛ "+log.SecondsM/60+
                     ". Пропуски без травмы · "+log.Misses+".";
-                note+="\r\nИзменения базовых навыков за матчи +"+log.IceGains+", за занятия +"+log.PracticeGains+
+                note+="\r\nУспешные циклы за матчи +"+log.IceGains+", на занятиях +"+log.PracticeGains+
                     ", за простой −"+log.RustLosses+".";
                 if(log.LastChannel>=0 && log.LastChannel<6 && log.LastCause>0 && log.LastCause<=5)
                 {
-                    string[] reasons={"","игровая практика +1","тренировка +1","длительный простой −1","возрастное снижение","последствия травмы −1"};
+                    string[] reasons={"","игровая практика","тренировка","длительный простой −1","возрастное снижение","последствия травмы −1"};
                     note+="\r\nПоследнее изменение · "+DateOf(log.LastDay)+" · "+(p.Position=="Вратарь" ? Hockey.GoalieSkills : Hockey.Skills)[log.LastChannel]+
                         " · "+reasons[log.LastCause]+".";
                 }
