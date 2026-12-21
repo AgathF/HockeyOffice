@@ -14,9 +14,20 @@ function Read-Revision([string]$repo, [string[]]$paths) {
 $gamePaths = @('.',':!tests/RC12Checks',':!tools/RC12Checks',':!docs/RC12-Checks.md')
 $checkPaths = @('tests/RC12Checks','tools/RC12Checks')
 $version = (Get-Content -LiteralPath "$Game/VERSION" -Raw).Trim()
-if ($version -notin '0.42.0-rc11-finance','0.42.0-rc12-integration') { throw "Unsupported VERSION $version" }
+if ($version -notin '0.42.0-rc11-finance','0.42.0-rc12-integration','0.42.0-rc13-g43') { throw "Unsupported VERSION $version" }
 $finance = $version -eq '0.42.0-rc11-finance'
 $gameSha = Read-Revision $Game $gamePaths
+$rc13 = $version -eq '0.42.0-rc13-g43'
+if ($rc13) {
+    $revision = git -C $Game rev-parse HEAD
+    $gameTree = git -C $Game rev-parse 'HEAD^{tree}'
+    if ($revision -ne $gameSha -or $gameTree -ne '978c187397d37a44e1b0da9e5bc9358f06d7eeb4' -or
+        $gameSha -ne '7e46dbb19e521a7e1613d01f1c83105fdd4440ac') { throw 'Wrong RC13 commit or tree' }
+    $shipping = "$Data/artifacts/Play-RC13/HockeyOffice.exe"
+    if ((Get-FileHash $shipping).Hash -ne 'a36e546f3874152fea7a2bf069fd27f40345f1a18900e7bb0e2c6ff89b2c30a1') {
+        throw 'Use the tested unpacked RC13 Windows build'
+    }
+}
 if ($finance -and $gameSha -ne '740d1d3ddab2876c2d3f8121b0e55c370d4959d3') { throw 'Use the published Finance history' }
 if ($Preview) {
     $checkSha = git -C $root write-tree
@@ -33,7 +44,8 @@ try {
     foreach ($pair in @(@($Game,$gameSha,'game'),@($root,$checkSha,'checks'))) {
         $paths = if ($pair[2] -eq 'checks') { $checkPaths } else { $gamePaths }
         $zip = "$tmp/$($pair[2]).zip"
-        git -C $pair[0] -c core.autocrlf=false archive --format=zip --output=$zip $pair[1] -- @paths
+        $crlf = if ($rc13 -and $pair[2] -eq 'game') {'true'} else {'false'}
+        git -C $pair[0] -c "core.autocrlf=$crlf" archive --format=zip --output=$zip $pair[1] -- @paths
         if ($LASTEXITCODE) { throw 'git archive' }
         [IO.Compression.ZipFile]::ExtractToDirectory($zip,$stage,$true)
     }
@@ -61,9 +73,21 @@ try {
         Copy-Item -LiteralPath "$Data/$rel" -Destination "$stage/$rel"
     }
     $required['ClubFinance65.csv']='58d5639c8dec9a84de87ff3ec115412e7aed597d4a25e12fd0ee8a6db27cd0c5'
+    if ($rc13) {
+        $cf = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText("$stage/ClubFinance65.csv").Replace("`r`n","`n"))
+        if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($cf)) -ne $required['ClubFinance65.csv']) { throw 'Wrong normalized CF1' }
+        $required['ClubFinance65.csv']='84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0'
+    }
     if ((Get-FileHash -LiteralPath "$stage/ClubFinance65.csv").Hash -ne $required['ClubFinance65.csv']) { throw 'Wrong CF1' }
     $opts = @{ Study='HockeyOffice.Rc12CareerStudy' }
     if ($CompilerPath) { $opts.CompilerPath=$CompilerPath }
+    if ($rc13) {
+        # Rebuild the actual Windows entry point using precisely the same game sources.
+        $shippingOpts = @{}
+        if ($CompilerPath) { $shippingOpts.CompilerPath=$CompilerPath }
+        & "$stage/build.ps1" @shippingOpts
+        if ((Get-FileHash "$stage/artifacts/windows/HockeyOffice.exe").Hash -ne (Get-FileHash $shipping).Hash) { throw 'Game EXE mismatch' }
+    }
     & "$stage/build.ps1" @opts
     $bin = "$stage/artifacts/tests"
     $files = [ordered]@{}
@@ -74,6 +98,21 @@ try {
         if ($k -notin 'PublicPositions32.csv','OpeningSides32.dat' -and $files[$k] -ne $required[$k]) { throw "Missing runtime file $k" }
     }
     $pin = [ordered]@{ game=$gameSha; checks=$checkSha; preview=$Preview.IsPresent; version=$version; preliminary=$finance; finance='CF1'; inputs=$required; files=$files }
+    if ($rc13) {
+        $pin.tree=$gameTree
+        $pin.shipping=(Get-FileHash $shipping).Hash.ToLowerInvariant()
+        $assembly=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($shipping))
+        $pin.resources=[ordered]@{}
+        foreach ($name in $assembly.GetManifestResourceNames()) {
+            $s=$assembly.GetManifestResourceStream($name)
+            try { $pin.resources[$name]=(Get-FileHash -InputStream $s).Hash.ToLowerInvariant() } finally { $s.Dispose() }
+        }
+        foreach ($name in $files.Keys) {
+            if ($name -match '[.](dat|gz|json)$' -and (Get-FileHash (Join-Path (Split-Path $shipping) $name)).Hash -ne $files[$name]) {
+                throw "Windows input mismatch $name"
+            }
+        }
+    }
     $pin | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$bin/pin.json" -Encoding utf8
     $dest = "$build/bin-$([guid]::NewGuid().ToString('N'))"
     [IO.Directory]::Move($bin,$dest)

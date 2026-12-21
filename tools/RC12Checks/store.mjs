@@ -38,7 +38,14 @@ export function runtime(bin) {
   assert.equal(git(...checkRef),pin.checks,'Rebuild the study for this checks revision');
   assert(!git('status','--porcelain','--untracked-files=all','--','tests/RC12Checks','tools/RC12Checks')
     .split('\n').some(x=>x && (!pin.preview || !/^[MA] /.test(x))),'Uncommitted checks');
-  assert.equal(pin.version,pin.preliminary?'0.42.0-rc11-finance':'0.42.0-rc12-integration');
+  const rc13=pin.version==='0.42.0-rc13-g43';
+  if(rc13) {
+    assert(!pin.preliminary);
+    assert.equal(pin.game,'7e46dbb19e521a7e1613d01f1c83105fdd4440ac');
+    assert.equal(pin.tree,'978c187397d37a44e1b0da9e5bc9358f06d7eeb4');
+    assert.equal(pin.shipping,'a36e546f3874152fea7a2bf069fd27f40345f1a18900e7bb0e2c6ff89b2c30a1');
+    assert.equal(pin.inputs['ClubFinance65.csv'],'84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0');
+  } else assert.equal(pin.version,pin.preliminary?'0.42.0-rc11-finance':'0.42.0-rc12-integration');
   assert.equal(pin.finance,'CF1');
   for(const [key,value] of Object.entries(pin.files))
     assert.equal(digest(join(bin,key)),value,'Changed runtime input '+key);
@@ -48,6 +55,7 @@ export function runtime(bin) {
   const resources=execFileSync(exe,['inputs'],{cwd:bin,env,encoding:'utf8',windowsHide:true}).trim().split(/\r?\n/);
   assert.equal(resources.shift(),'version;'+pin.version,'Wrong study version');
   pin.embedded=Object.fromEntries(resources.map(x=>x.split(';').slice(1)));
+  if(rc13)assert.deepEqual(pin.embedded,pin.resources,'Windows and study resources differ');
   for(const [name,value] of Object.entries(pin.embedded))
     assert.equal(value,pin.inputs[name] || pin.files[name],'Embedded resource '+name);
   for(const [name,value] of Object.entries(pin.inputs))

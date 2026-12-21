@@ -56,6 +56,10 @@ namespace HockeyOffice
                 floor=n.Floor;minimum=summer || cup?0:NhlRules82.Lower(y);
                 cap=summer?lim.Cap/10:n.Used;ceiling=summer?NhlRules82.Upper(y)*11/10:n.Limit(y);
                 issue=c.CheckRegistration82(t)??"";
+                if(t==81 || t==58 || t==75 || issue!="" || summer && (n.Low!=lim.Cap/10 || cap>ceiling))
+                    Row("limits13",c.Day,t,period,n.Low,n.High,n.Used,n.Relief,n.Carry,n.Exception,
+                        n.Kept,n.Bought,n.Over,n.Bonuses,n.Cash,c.NhlPayroll82.Single(z=>z.Team==t).Filed);
+                if(summer)Check(lim.Cap==10*Math.Max(0,n.Low+n.Carry-n.Relief),"Summer adapter "+t);
                 if(issue!="" && !cup)recall=c.LegalRecall12(t,n);
                 // Only the submitted playoff group is subject to the playoff ceiling.
                 if(cup){cap=0;ceiling=0;}
@@ -81,6 +85,9 @@ namespace HockeyOffice
             bool control=opening || d==1 || c.Date.Day==1 || c.Date.AddDays(1).Day==1 || c.Date==NhlRules82.Filing(y) ||
                 c.Date==NhlRules82.Deadline(y) || (c.Date.Month==1 && c.Date.Day>=24 && c.Date.Day<=26) ||
                 c.Date==new DateTime(y+1,5,31) || c.Date==new DateTime(y+1,6,30) || d==Career.August(y+1)-1;
+            var upperFailures=new HashSet<int>(c.MatchesOn(d).Where(m=>m.Forfeit).SelectMany(m=>new[]{m.Home,m.Visitors}));
+            var lowerFailures=new HashSet<int>(c.VhlGames.Where(m=>m.Day==d && m.Forfeit24)
+                .SelectMany(m=>new[]{Registry7.VSlot(m.Home),Registry7.VSlot(m.Away)}));
             var seen=new HashSet<string>();
             foreach(int t in c.Offices7.OrderBy(t=>t))
             {
@@ -95,7 +102,8 @@ namespace HockeyOffice
                         e.Carry,e.Deferred,inspect?S(c.Carry12(t)):"",e.LastGame==d && e.UsedLast,e.Appearances,
                         e.LastGame==d && e.ShortLast,b.Year);
                 }
-                if(!inspect)continue;
+                // Include actual forfeits as well as scheduled controls.
+                if(!inspect && !lowerFailures.Contains(t) && !upperFailures.Contains(t))continue;
                 var active=Active(t);
                 Roster(t,active);
                 if(!august)continue;
@@ -166,6 +174,7 @@ namespace HockeyOffice
 
         static void Annual(int y)
         {
+            Audit13(y);
             var stats=new YearStats5(c,y);
             foreach(string l in leagues)
             {

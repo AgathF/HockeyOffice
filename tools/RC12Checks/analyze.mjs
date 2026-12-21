@@ -29,6 +29,7 @@ export function analyze(root,dir) {
   const rosters=new Map(),ice=new Map(),drafts=new Map(),moves=[],changes=[],seasons=new Map(),tables=new Map();
   const pairIds=new Set(),goalies=[],technical=[],floor=[],injuries=new Map(),checks=[],dayKeys=new Set();
   const iceIds=new Set(),exposures=new Map(),first=new Map(),boundaries=new Map(),annualFacts=[];
+  const post13=[],archive13=[],limits13=[],dates13=[];
   const lastGame=new Map(),workload=[],firstActive=new Map();
   let previous=null,head=null,paidCount=0,advances=0,nControl=0,verifiedTo=-1,matched=0,lateCount=0;
   function issue(d,why,club='',prev=previous){
@@ -53,6 +54,8 @@ export function analyze(root,dir) {
     const f=group(funds,y+'/'+t,()=>({y,t,id:x[3],currency,scale,opening:prev.balance,openDebt:prev.debt,
       openingAccrued:prev.accrued,low:prev.balance,first:'',income:0,expense:0,borrow:0,principal:0,aid:0,due:0,
       wages:0,obligations:0,stock:0,merch:0,partners:0,days:0}));
+    if(t===0 && (date(d).endsWith('07-31') || date(d).endsWith('08-01')))
+      dates13.push([date(d),balance,credit,debt,accruing,aid,borrow,principal,loans,drawn]);
     f.days++;
     f.low=Math.min(f.low,minimum);
     if(!f.first && (minimum<0 || debt>0))f.first=date(d);
@@ -141,6 +144,9 @@ export function analyze(root,dir) {
         advances++;dayKeys.add(d);
         group(days,+x[2]).push({d,ms:+x[3],exportMs:+x[4],boundary:+x[5],memory:+x[6],load:p.loadGroup});
         break;
+      case 'archive13':archive13.push(x.slice(2));ensure(+x[5]===0,'Replay window '+x[2]);break;
+      case 'post13':post13.push(x.slice(2));break;
+      case 'limits13':limits13.push(x.slice(1));break;
       case 'roster':roster(x,d);break;
       case 'medical':health(x,d);break;
       case 'injury':injuries.set(season(d),(injuries.get(season(d))||0)+1);break;
@@ -279,12 +285,14 @@ export function analyze(root,dir) {
   const ska=landmark && plan.id==='K1' && !provisional;
   const f5=[...funds.values()].filter(f=>f.t===0 && f.y<=2030);
   const loans=sum(f5.map(x=>x.borrow)),aid=sum(f5.map(x=>x.aid));
-  const noMask=ska && f5.length===5 && f5.every(f=>f.days===august(f.y+1)-august(f.y)) &&
+  const goals=ska && f5.length===5 && f5.every(f=>f.days===august(f.y+1)-august(f.y)) &&
     landmark.balance>=0 && landmark.debt===0 && !loans && !landmark.loans &&
-    !landmark.credit && f5.at(-1).debt===0 && f5.at(-1).balance>=aid && landmark.balance>=aid;
-  check('СКА на 01.08.2031',ska?noMask:null,landmark?
+    !landmark.credit && f5.at(-1).debt===0 && f5.at(-1).balance>=0;
+  const noMask=goals && f5.at(-1).balance>=aid && landmark.balance>=aid+dates13.find(x=>x[0]==='2031-08-01')[5];
+  check('СКА на 01.08.2031, без новых займов',ska?goals:null,landmark?
     'Касса '+landmark.balance+', просрочка '+landmark.debt+', займы '+loans+', помощь '+aid+' ₽':'До пятилетней границы');
-  if(ska && !noMask)issue(august(2031),'СКА, долг или дефицит на пятом году',0,points.filter(p=>p.to<august(2031)).at(-1));
+  if(ska)check('СКА без финансовой помощи',noMask,'Остаток на обеих границах за вычетом помощи');
+  if(ska && !goals)issue(august(2031),'СКА, долг или дефицит на пятом году',0,points.filter(p=>p.to<august(2031)).at(-1));
   check('Проверенные точки и дни',points.length?advances===through && !errors.some(r=>/Duplicate|gap|Opening|Changed|Unknown|Unexpected|Неполный|Process|Exception/.test(r[3])):null,
     'Ходов '+advances+', точек '+points.length+', незавершённых сегментов '+interrupted);
   check('Касса и начисления на измеренных датах',last.size?last.size===84 && !errors.some(r=>/Cash|Ledger|Currency|Help|obligation|payment|pair|day|Неполный/.test(r[3])):null,
@@ -311,6 +319,10 @@ export function analyze(root,dir) {
   fs.mkdirSync(dir);
   const out=(name,head,vals)=>csv(dir,name,head,vals);
   const financial='year slot club currency scale coverage days opening cash principalDebt overdue accruedNotDue netDebt income expenses borrowed repaid aid accrual due paid otherDue contractualDue operating adjusted minCash ticket partners stock merch firstGap deals loanCount';
+  out('limits13','day slot regime grossLow grossHigh projected relief carry emergency kept buyout overage legacyExcess annualCash filed',limits13);
+  out('archive13','year full compact misplaced',archive13);
+  out('post13','year dealDay source target seller buyer observedDays games regularSeconds playoffSeconds missingVhlSheets',post13);
+  out('ska13','date cash credit overdue accruedNotDue aidToday borrowedToday principalToday loanCount yearAid',dates13);
   out('finance',financial,finance);
   out('watch',financial,finance.filter(x=>['NWPG','K00','V96','V99'].includes(x[2])));
   out('timing','season coverage days missing duplicate load advance_s median_ms p95_ms boundary_ms observer_ms saves write_ms read_ms verify_ms bytes peakRSS managedBytes injuries',timings);
@@ -339,7 +351,7 @@ export function analyze(root,dir) {
   out('status','test result detail',checks);
   write(join(dir,'summary.json'),summary);
   const label=provisional?'Короткая проверка или сравнение. В итоговую выборку не входит.':'Основная серия. Статус задан отдельно по каждому критерию.';
-  const lines=['# RC12-Checks · '+plan.id+' · '+mode,'',label,'',
+  const lines=['# G4.3 · '+plan.id+' · '+mode,'',label,'',
     'Игра '+pin.version+' · '+pin.game,'','Стенд '+pin.checks+(pin.preview?' (дерево разработки)':''),'',
     'Последняя проверенная дата '+(summary.through||'отсутствует')+'. Ходов '+advances+', контрольных точек '+points.length+'.','',
     '| Проверка | Статус | Подробности |','|---|---|---|',...checks.map(r=>'| '+r.join(' | ')+' |'),'',
