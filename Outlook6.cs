@@ -145,7 +145,8 @@ namespace HockeyOffice
             int months=0;
             for(var d=Date.AddDays(1);d<Fixture.Start.AddDays(end);d=d.AddDays(1))
                 if(d.AddDays(1).Month!=d.Month) months++;
-            result.Rows[8].Add(months*PartnerMonth6(t),0);
+            result.Rows[8].Add(Active65?Finance65[t].Bills.Where(b=>b.Source=="ad" && b.Due<end).Sum(b=>b.Remaining):
+                months*PartnerMonth6(t),0);
             return result;
         }
 

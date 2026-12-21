@@ -477,12 +477,17 @@ namespace HockeyOffice
 			int num3 = game.Payroll(team);
 			var clubButton=new Button {Text="Мой клуб · управление и история",AutoSize=true};
 			clubButton.Click+=(sender,args)=>OpenClub232("budget");
-			flowLayoutPanel.Controls.Add(clubButton);
+			if(game.Active65)
+            {
+                clubButton.Text="Мой клуб · поручения, транши и помощь";
+                flowLayoutPanel.Controls.Add(Line(game.Headline65(team),num));
+            }
+            flowLayoutPanel.Controls.Add(clubButton);
 			Heading(flowLayoutPanel, "01    Сколько можно потратить");
 			Label label = Line("На счету   " + Rubles(game.Money(team)) + "      Резерв   " + Rubles(game.Reserve(team)*1000000L) + "      " + ((num2 >= 0) ? "Сверх текущего резерва   " : "Не хватает до резерва   ") + Rubles(Math.Abs(num2)), num);
 			label.ForeColor = ((num2 < 0) ? Color.Firebrick : Color.DarkGreen);
 			flowLayoutPanel.Controls.Add(label);
-			flowLayoutPanel.Controls.Add(Line("За месяц   •   стабильные поступления " + Rubles(game.MonthlyGuaranteed(team)) + "   /   обязательные расходы ≈ " + Rubles(game.MonthlyFixed(team)) + "\r\nРезерв покрывает часть расходов и разницу между ними и гарантиями. Касса матчей, перелёты, стройки и новые сделки в расчёт не входят.", num));
+			flowLayoutPanel.Controls.Add(Line((game.Active65?"Среднее за месяц   •   по договорам ":"За месяц   •   стабильные поступления ") + Rubles(game.MonthlyGuaranteed(team)) + "   /   обязательные расходы ≈ " + Rubles(game.MonthlyFixed(team)) + "\r\nРезерв покрывает часть расходов и разницу между ними и гарантиями. Касса матчей, перелёты, стройки и новые сделки в расчёт не входят.", num));
 			flowLayoutPanel.Controls.Add(Line(game.Funds86(team),num));
 			Label label2 = Line(game.BudgetText41(team),num);
 			if (game.Minimum41(team)>game.Limits41(team).Floor || num3>game.Cap73(team) || game.Forecast41(team).Low<0)
@@ -541,7 +546,7 @@ namespace HockeyOffice
 				flowLayoutPanel.Controls.Add(Line("Следующая домашняя игра пока не назначена. Режим можно выбрать заранее.", num));
 			}
 			flowLayoutPanel.Controls.Add(Line("Фиксированная цена берётся из «Продаж». В остальных режимах клуб пересчитывает цену каждой волны по спросу, дате, сопернику и темпу продаж. «Доход» выбирает максимальный расчётный итог среди пробных тарифов. Диапазон — от 75 до 150% базы с шагом округления 25 ₽ и ограничениями кассы. Проданные места сохраняют цену.", num));
-			flowLayoutPanel.Controls.Add(Line("Годовая поддержка   " + Rubles(game.AnnualSupport(team)+game.AdvanceDeduction7(team)) + "    •    Поправка правления   " + Rubles(b.SupportAdjustment) + "\r\nС 1 августа правление корректирует поддержку в пределах 25% базовой суммы по текущим расходам, доходам и запасу денег за вычетом долга.", num));
+			flowLayoutPanel.Controls.Add(Line(game.Active65?game.HelpText65(team):"Годовая поддержка   " + Rubles(game.AnnualSupport(team)+game.AdvanceDeduction7(team)) + "    •    Поправка правления   " + Rubles(b.SupportAdjustment) + "\r\nС 1 августа правление корректирует поддержку в пределах 25% базовой суммы по текущим расходам, доходам и запасу денег за вычетом долга.", num));
 			Button button = new Button();
 			button.Text = "Изменить базовые цены";
 			button.AutoSize = true;
@@ -610,20 +615,20 @@ namespace HockeyOffice
             if(Nhl82.Is(i))flowLayoutPanel.Controls.Add(ClubUi.Button("НХЛ · заявка и ведомость",OpenCap82,true));
             else flowLayoutPanel.Controls.Add(ClubUi.Button("Лицензирование и состав лиг",()=>OpenLicensing7(),true));
             if(game.World73)flowLayoutPanel.Controls.Add(ClubUi.Button("Статистика всех лиг",Overview24));
-			flowLayoutPanel.Controls.Add(Line(clubProfile.Source + "\r\nЦель — топ-" + clubProfile.Target + " регулярки. Доверие " + b.Trust + "/100.\r\nУчредители и регион   " + Rubles(game.AnnualSupport(i)+game.AdvanceDeduction7(i)) + " в год\r\nИгроки   " + Rubles(game.AnnualWages(i)) + " в год • начислено к выплате " + Rubles(b.Accrued) + "\r\nАппарат клуба   " + Rubles(game.AnnualStaff(i)) + " в год\r\nБаза и обеспечение   " + Rubles(game.AnnualOperations(i)) + " в год\r\nСодержание   " + Rubles(game.MonthlyUpkeep(i)) + " в месяц", width));
+			flowLayoutPanel.Controls.Add(Line(clubProfile.Source + "\r\nЦель — топ-" + clubProfile.Target + " регулярки. Доверие " + b.Trust + (game.Active65?"/100.\r\nБазовые договоры   ":"/100.\r\nУчредители и регион   ") + Rubles(game.AnnualSupport(i)+game.AdvanceDeduction7(i)) + " в год\r\nИгроки   " + Rubles(game.AnnualWages(i)) + " в год • начислено к выплате " + Rubles(b.Accrued) + "\r\nАппарат клуба   " + Rubles(game.AnnualStaff(i)) + " в год\r\nБаза и обеспечение   " + Rubles(game.AnnualOperations(i)) + " в год\r\nСодержание   " + Rubles(game.MonthlyUpkeep(i)) + " в месяц", width));
 			if (!string.IsNullOrEmpty(b.Review))
 			{
 				flowLayoutPanel.Controls.Add(Line(b.Review, width));
 			}
 			Heading(flowLayoutPanel, "02    Генеральный партнёр");
 			CommerceLink6(flowLayoutPanel, "Предложения и продление", 3);
-			flowLayoutPanel.Controls.Add(Line("Все гарантии клуба · " + Rubles(game.PartnerMonth6(i)) + " в месяц.", width));
+			flowLayoutPanel.Controls.Add(Line(game.Active65?game.Next65(i):"Все гарантии клуба · " + Rubles(game.PartnerMonth6(i)) + " в месяц.", width));
 			Heading(flowLayoutPanel, "03    Ликвидность");
-			flowLayoutPanel.Controls.Add(Line("Долг   " + Rubles(b.Debt) + " • " + b.DebtMonths + " мес. до погашения. Дней в минусе   " + b.RedDays + ". Овердрафт 1,8% в месяц. Кредит на 24 месяца под 1% в месяц, основной долг по 5 млн ₽.", width));
+			flowLayoutPanel.Controls.Add(Line("Долг   " + Rubles(b.Debt) + " • " + b.DebtMonths + " мес. до погашения. Дней в минусе   " + b.RedDays + ". Овердрафт 1,8% в месяц. Кредит на 24 месяца под 1% в месяц, основной долг по " + Rubles(game.Principal7(i)) + (game.Active65?" за месяц. Кредит выдаётся один раз за карьеру клуба.":" за месяц."), width));
 			Button button = new Button();
 			button.AutoSize = true;
-			button.Text = "Взять кредит 120 млн ₽";
-			button.Enabled = b.Debt == 0;
+			button.Text = "Взять кредит " + Rubles(Career.Loan232);
+			button.Enabled = game.Borrow232(game.Local232(),false).Ok;
 			Button button2 = button;
 			button2.Click += delegate
 			{
@@ -783,7 +788,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC11 Finance · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name, bool dynamicLeagues=false)
@@ -1136,7 +1141,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC11 Finance · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1466,7 +1471,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
+			Text = "Клубный офис 0.42 RC11 Finance · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);

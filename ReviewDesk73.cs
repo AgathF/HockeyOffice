@@ -28,7 +28,8 @@ namespace HockeyOffice
             actions.Controls.Add(Button7("Экономика клуба",economy));
             if(c.World73)actions.Controls.Add(Button7("Экстренная поддержка",()=>
             {
-                if(Confirm("Запросить до 60 млн ₽ на покрытие дефицита и задержек? Комиссия учитывает помощь."))
+                if(c.Active65 && c.Draw65(c.Club)==0){feedback.Text=c.HelpText65(c.Club);return;}
+                if(Confirm(c.Active65?c.HelpText65(c.Club)+" Подать запрос?":"Запросить до 60 млн ₽ на покрытие дефицита и задержек? Комиссия учитывает помощь."))
                 {feedback.Text=change(()=>Decision231.ClubLocal(c,"budget/rescue"));Reload();}
             }));
             a.Controls.Add(rating,0,0);a.Controls.Add(scores,0,1);a.Controls.Add(advice,0,2);

@@ -10,9 +10,9 @@ namespace HockeyOffice
         void Deals()
         {
             var auto=Switch("Делегировать договоры",book.DelegateDeals);
-            Row(Caption("Гарантии в месяц   "+Money(c.PartnerMonth6(t)),Teal,true),auto,
+            Row(Caption(c.Active65?"Платежи по договорам":"Гарантии в месяц   "+Money(c.PartnerMonth6(t)),Teal,true),auto,
                 Btn("Сохранить режим",()=>Commit(()=>Decision231.ClubLocal(c,"partners/auto",auto.Checked?1:0))));
-            TextLine("Отдел выбирает свободные места с 25 августа и затем в начале месяца. Гарантия поступает в конце каждого месяца, включая месяц подписания. Прежние договоры сохраняют свои условия.",Muted);
+            TextLine(c.Active65?"Платежи 28 августа, ноября, февраля и мая. Сумма за первый год пропорциональна дням договора. При подписании после мая расчёт 31 июля.":"Отдел выбирает свободные места с 25 августа и затем в начале месяца. Гарантия поступает в конце каждого месяца, включая месяц подписания. Прежние договоры сохраняют свои условия.",Muted);
             var active=book.Deals.Where(x=>x.Until>=c.SeasonYear).OrderBy(x=>x.Slot).ThenBy(x=>x.From).ToArray();
             if(a.Agreement>=0 && !active.Any(x=>x.Slot==0 && x.Covers(c.SeasonYear)))
                 TextLine("Прежний генеральный партнёр   •   "+Career.PartnerOptions[a.Agreement]+" до июля "+(a.ThroughSeason+1)+
@@ -53,7 +53,7 @@ namespace HockeyOffice
                     if(table.CurrentRow==null || table.Disposing) return;
                     var d=offers[table.CurrentRow.Index];
                     sign.Text=d.From>c.SeasonYear?"На следующий сезон":"Подписать";
-                    explain.Text=d.Name+"   •   "+Money(d.Annual/12)+" в месяц   •   возврат до "+Money(d.Annual*22/100)+" за полный год";
+                    explain.Text=d.Name+"   •   "+(c.Active65?Money(d.Annual)+" в год":Money(d.Annual/12)+" в месяц")+"   •   возврат до "+Money(d.Annual*22/100)+" за полный год";
                 };
                 table.CurrentCellChanged+=delegate{update();};
                 table.CurrentCell=table.Rows[0].Cells[0];table.Rows[0].Selected=true;update();

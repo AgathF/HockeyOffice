@@ -120,7 +120,7 @@ namespace HockeyOffice
         }
         int Share63(int t,ClubAccount a) => a.Site63.Venue==2?0:a.Site63.Level[Plan63.Operator]>0?18:
             a.Site63.Venue==1?36:ProfileFor(t).Share;
-        long RentAt63(int t,ClubAccount a) => (long)Rent63(t,a)*RentFactor63[a.Lease];
+        long RentAt63(int t,ClubAccount a) => Active65 && t==21 && Shared63(t) && !Alternative7(t)?6000000:(long)Rent63(t,a)*RentFactor63[a.Lease];
         int ShareAt63(int t,ClubAccount a) => Math.Max(0,Math.Min(95,Share63(t,a)+ShareOffset63[a.Lease]));
         long Service63(int t,ClubAccount a,int seats)
         {

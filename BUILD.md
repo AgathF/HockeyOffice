@@ -1,3 +1,40 @@
+# HockeyOffice 0.42.0-rc11-finance
+
+Для Windows нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Распакуйте Source и Windows в разные новые каталоги. Запустите из корня Source следующие команды.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC11-Finance'
+.\build.ps1 -Package
+.\tools\Check-RC7.ps1 -Startup
+~~~
+
+Проверяются девять ресурсов RC10. Их можно восстановить также из полного Windows 0.42.0-rc10-integration. Финансовая таблица уже в Source. Для запуска и сборки Python и Node не нужны. В рабочей копии Git команда .\tools\Verify-RC4.ps1 проверяет состав архивов и создаёт Source по текущему индексу. Заменяйте пути в примерах на свои.
+
+Для локальной проверки по разделам используйте отдельное окно PowerShell и чистый тестовый каталог. Модуль проверок создаёт временные слоты в artifacts.
+
+~~~powershell
+$env:HOCKEY_HOME = [IO.Directory]::CreateDirectory((Join-Path $PWD ('artifacts/qa-' + [guid]::NewGuid()))).FullName
+.\build.ps1 -Study HockeyOffice.FinanceChecks65
+.\artifacts\tests\Study.exe commerce debt room legacy
+~~~
+
+Для отдельного пересчёта по ранее записанным событиям нужны испытательные архивы RC9 в исходной структуре. Архивы слотов и журналы в Source не входят.
+
+~~~powershell
+.\build.ps1 -Study HockeyOffice.FinanceShadow65
+.\artifacts\tests\Study.exe ..\Work-042-RC9-Integration\artifacts artifacts\shadow65
+~~~
+
+Повторное построение ClubFinance65.csv требует проверенных входов исследования, Node 22.15+ с Zstandard и установленного hyparquet. В HO_PARQUET_DEPS задайте корень проекта с node_modules. Команда проверяет манифест, контрольные суммы, привязки, календарные итоги и кризисные примеры. Менять таблицу и её контрольную сумму в FinanceTerms65.cs нужно согласованно.
+
+~~~powershell
+node tools\Pack-Finance65.mjs ..\Research-ClubFinance-v1\research\ClubFinance-v1
+~~~
+
+[Условия сравнения и результаты](docs/RC11-Finance.md)
+
+## Архив · сборка RC10
+
 # HockeyOffice 0.42 RC10 Integration
 
 Для Windows нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Распакуйте Source и Windows именно RC10 в разные чистые каталоги. В корне Source выполните

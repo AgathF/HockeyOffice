@@ -18,25 +18,30 @@ namespace HockeyOffice
             var f=c.Forecast41(t);
             Title("Касса "+Cash86(cash)+"   ·   резерв "+Cash86(c.Reserve(t)*1000000L)+"   ·   доступно по прогнозу "+Cash86(f.Free),
                   "Статья|Сумма|Условия");
+            if(c.Active65)Desk65();
             Row(Join(c.Funds86(t),c.BudgetText41(t)),"Финансовый план",Cash86(f.End),"Прогноз на "+c.BudgetDate86(t));
             Row(Join(c.PayInfo73(t),"Единая зарплата. Персонал и объекты оплачиваются отдельно."),
                 "Игроки",Cash86(c.AnnualWages(t)),"В год");
             Row(Join(a.Review,"Доверие правления "+a.Trust+"/100. Цель в регулярке — топ-"+Career.ProfileFor(t).Target+"."),
-                "Учредители и регион",Cash86(c.AnnualSupport(t)+c.AdvanceDeduction7(t)),"За сезон, включая аванс");
+                c.Active65?"Базовые договоры":"Учредители и регион",Cash86(c.AnnualSupport(t)+c.AdvanceDeduction7(t)),c.Active65?"Учредители, регион, лига и медиаправа":"За сезон, включая аванс");
             Row("Отдельные наймы и компенсации см. в движении денег.","Аппарат клуба",Cash86(c.AnnualStaff(t)),"В год");
             Row("Экипировка, база и маркетинг","Обеспечение",Cash86(c.AnnualOperations(t)),"В год");
             Row("Включая медицинскую службу","Содержание",Cash86(c.MonthlyUpkeep(t)),"В месяц");
             Row("График доступен в разделе «Арена».","Строительство",Cash86(c.Outstanding63(t)),"Осталось выплатить");
-            var loan=Row("120 млн ₽ на 24 месяца. В месяц 5 млн ₽ основного долга и 1% остатка. Овердрафт 1,8% в месяц.",
-                "Кредит",Cash86(a.Debt),a.Debt>0?a.DebtMonths+" мес. до погашения":"Можно оформить");
-            if(c.Borrow232(actor,false).Ok)Offer(loan,"loan","Взять 120 млн ₽",(v,apply)=>c.Borrow232(actor,apply));
+            var loan=Row(ClubMoney86.Amount(t,Career.Loan232)+" на 24 месяца. В месяц "+ClubMoney86.Amount(t,c.Principal7(t))+
+                " основного долга и 1% остатка. Овердрафт 1,8% в месяц."+(c.Active65?" Кредит выдаётся один раз за карьеру клуба.":""),
+                "Кредит",Cash86(a.Debt),a.Debt>0?a.DebtMonths+" мес. до погашения":c.Active65 && c.Finance65[t].Loans>0?"Кредит использован":"Можно оформить");
+            if(c.Borrow232(actor,false).Ok)Offer(loan,"loan","Взять "+ClubMoney86.Amount(t,Career.Loan232),(v,apply)=>c.Borrow232(actor,apply));
             var due=Row(c.PayInfo73(t)+"\r\nПосле пополнения счёта долг гасится автоматически при обработке дня.",
                 "Просрочка зарплаты",Cash86(a.Unpaid73),"Дней в минусе "+a.OverdraftDays);
             if(c.Arrears232(actor,false).Ok)Offer(due,"due","Погасить из кассы",(v,apply)=>c.Arrears232(actor,apply));
+            if(!c.Active65)
+            {
             bool available=c.Support232(actor,false).Ok;
             var help=Row("При дефиците или задержке выплат. Помощь поступает в кассу, затем погашается долг игрокам.",
                 "Помощь учредителя","до 60 млн ₽",available?"Доступна":a.RescueYear73==c.SeasonYear?"Получена в этом сезоне":"Нет оснований");
             if(available)Offer(help,"rescue","Запросить помощь",(v,apply)=>c.Support232(actor,apply));
+            }
             var ride=Row("Экономичный маршрут дешевле, но игроки сильнее устают. Прямой рейс улучшает восстановление.",
                 "Поездки и отели","",Career.TransportOptions[a.Transport]);
             Offer(ride,"ride","Сохранить маршрут",(v,apply)=>c.Travel232(actor,v[0],apply),
@@ -45,6 +50,7 @@ namespace HockeyOffice
                 "Сборы 8–21 августа",Cash86(c.CampCost(t,a.CampMode)),Career.Camps[a.CampMode]);
             if(c.Camp232(actor,a.CampMode,false).Ok)Offer(camp,"camp","Выбрать сборы",(v,apply)=>c.Camp232(actor,v[0],apply),
                 Choice("Программа",a.CampMode,Career.Camps));
+            if(c.Active65)Schedule65();
         }
 
         void Wages()
@@ -81,7 +87,7 @@ namespace HockeyOffice
             foreach(var e in a.Journal.Where(x=>x.Day>=from && x.Day<end).Reverse())
             {
                 var s=new Summary6(); s.Add(e);
-                Row(Join(e.Description+" · "+Cash86(e.Net),e.Capacity>0?GateReport(e,t):"",
+                Row(Join(e.Description+" · "+Cash86(e.Net),Detail65(e.Trace65),e.Capacity>0?GateReport(e,t):"",
                     e.Salary+e.Insurance>0?"Оклады "+Cash86(e.Salary)+" · страхование "+Cash86(e.Insurance):"",
                     e.Interest>0?"Проценты "+Cash86(e.Interest):"",e.Investment>0?"Вложения "+Cash86(e.Investment):""),
                     Date(e.Day),e.Description,Cash86(s.In),Cash86(s.Out),Cash86(balance));
@@ -205,9 +211,9 @@ namespace HockeyOffice
         void Partners()
         {
             var shop=c.Shop6(t);
-            Title("Гарантии в месяц "+Cash86(c.PartnerMonth6(t))+"   ·   проверка посещаемости 31 июля",
+            Title((c.Active65?"Оплата 28.08, 28.11, 28.02 и 28.05":"Гарантии в месяц "+Cash86(c.PartnerMonth6(t)))+"   ·   проверка посещаемости 31 июля",
                 "Место|Партнёр|До июля|В год|Цель|Статус");
-            var auto=Row("С 25 августа отдел сможет выбирать договоры для свободных мест.",
+            var auto=Row(c.Active65?"Свободные места проверяются при следующем пересмотре.":"С 25 августа отдел сможет выбирать договоры для свободных мест.",
                 "Делегировать договоры",Yes(shop.DelegateDeals));
             Offer(auto,"auto","Сохранить режим",(v,apply)=>c.Delegate232(actor,Delegation232.Sponsors,v[0]==1,apply),Flag("Делегировать",shop.DelegateDeals));
             var promo=Row("Стоимость 3 млн ₽. Реклама ближайших трёх домашних матчей.","Реклама клуба","Осталось игр",a.Campaign);
@@ -216,9 +222,9 @@ namespace HockeyOffice
             {
                 bool offered=!shop.Deals.Contains(d);
                 double occupancy=c.Occupancy6(t,Math.Max(d.Start,Career.August(c.SeasonYear)));
-                var r=Row(Join("С сезона "+Career.SeasonName(d.From)+" · в месяц "+Cash86(d.Annual/12)+
+                var r=Row(Join("С сезона "+Career.SeasonName(d.From)+(c.Active65?" · оплата по графику с даты подписания":" · в месяц "+Cash86(d.Annual/12))+
                     " · заполнение "+(occupancy<0?"без матчей":occupancy.ToString("N1")+"%"),
-                    "При недоборе посещаемости возврат 22% гарантии за месяцы договора. Начисленный возврат "+Cash86(d.Fine)+"."),
+                    (c.Active65?"Возврат 22% полученной суммы при недоборе. Начислено ":"При недоборе посещаемости возврат 22% гарантии за месяцы договора. Начисленный возврат ")+Cash86(d.Fine)+"."),
                     d.Location,d.Name,d.Until+1,Cash86(d.Annual),d.Target+"%",offered?"Предложение":d.Missed?"Невыполнение":
                     d.From>c.SeasonYear?"На продление":d.Until<c.SeasonYear?"Завершён":"Подписан");
                 if(offered)Offer(r,SponsorKey231(d),

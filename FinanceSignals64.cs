@@ -63,7 +63,7 @@ namespace HockeyOffice
                     var relief=Support232(actor,false);
                     if(relief.Ok)
                         pitch.Options.Add(new StaffOption64 { Action="budget",Label="Проверить экстренную помощь",
-                            Detail="Доступно сейчас · учредитель может выделить "+cash(relief.Delta+relief.Cost)+
+                            Detail=Active65?HelpText65(t):"Доступно сейчас · учредитель может выделить "+cash(relief.Delta+relief.Cost)+
                                 ". На долги игрокам уйдёт "+cash(relief.Cost)+", в кассу поступит "+cash(relief.Delta)+
                                 ". Повторный запрос в этом сезоне будет закрыт." });
                     else
@@ -141,8 +141,9 @@ namespace HockeyOffice
                 .OrderByDescending(d=>d.Annual).FirstOrDefault();
             if(offer==null || !Sponsor232(actor,offer,false).Ok)return null;
             return new StaffOption64 { Action="sponsors",Label="Сравнить спонсоров",
-                Detail="Доступно сейчас · «"+offer.Name+"» до июля "+(offer.Until+1)+". По "+ClubMoney86.Cash(t,offer.Annual/12)+
-                    " в месяц, без аванса. Если заполнение ниже "+offer.Target+"%, возврат 22% за период." };
+                Detail="Доступно сейчас · «"+offer.Name+"» до июля "+(offer.Until+1)+". "+(Active65?
+                    ClubMoney86.Cash(t,offer.Annual)+" в год по графику":ClubMoney86.Cash(t,offer.Annual/12)+" в месяц, без аванса")+
+                    ". Если заполнение ниже "+offer.Target+"%, возврат 22% за период." };
         }
 
         StaffOption64 TicketOption64(ClubActor232 actor,out int matchDay)

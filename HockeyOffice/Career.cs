@@ -931,7 +931,7 @@ namespace HockeyOffice
 			double num7 = (Derby(i, opponent) ? 0.19 : 0.0) + ((stage > 1) ? (0.25 + 0.05 * (double)(stage - 2)) : (num6 * 0.1));
 			double num8 = 0.028 * demand.Home + 0.019 * demand.Away;
 			double num9 = (clubAccount.Loyalty - 55.0) / 100.0;
-			double num10 = 0.68 * (double)arena.Ticket + 0.32 * ((clubAccount.ReferencePrice == 0.0) ? ((double)arena.Ticket) : clubAccount.ReferencePrice);
+			double num10 = 0.68 * (Active65?Terms65.All[i].Ticket:(double)arena.Ticket) + 0.32 * ((clubAccount.ReferencePrice == 0.0) ? ((double)arena.Ticket) : clubAccount.ReferencePrice);
 			Random random = new Random(StringSeed(AudienceSeed + "|" + day + "|" + i + "|" + opponent + "|" + boxOffice.Round));
 			double num11 = (forecast ? 0.0 : ((random.NextDouble() + random.NextDouble() - 1.0) * 0.2));
 			double num12 = ((arena.Demand < 0.65) ? 0.766 : 0.695) * arena.Demand * interest * ((double)arena.Seats * Appeal63(Building(i))) * slice * Math.Exp(num7 + num8 + num9 * 0.5 + num11 + ((clubAccount.Campaign > 0) ? 0.115 : 0.0));
@@ -1019,12 +1019,14 @@ namespace HockeyOffice
 
 		internal long AnnualStaff(int i)
 		{
+            if(Active65)return Terms65.All[i].Staff;
 			if(Lower7(i))return (long)(12+ProfileFor(i).Media/3)*Million;
             return (long)(46 + ProfileFor(i).Media) * 1000000L;
 		}
 
 		internal long AnnualSupport(int i)
 		{
+            if(Active65)return Finance65[i].Income;
 			ClubProfile clubProfile = ProfileFor(i);
 			return (long)(clubProfile.Owner + clubProfile.Public) * 1000000L * (940 + Accounts[i].Trust) / 1000 + Accounts[i].SupportAdjustment - AdvanceDeduction7(i);
 		}
@@ -1040,6 +1042,7 @@ namespace HockeyOffice
 			{
 				option = Accounts[i].Lease;
 			}
+            if(Active65 && i==21 && Shared63(i) && !Alternative7(i))return 6000000;
 			return (long)Rent63(i,Accounts[i]) * RentFactor63[option];
 		}
 
@@ -1054,6 +1057,7 @@ namespace HockeyOffice
 
 		internal bool CanLease(int i)
 		{
+            if(Active65 && i==21 && Shared63(i) && !Alternative7(i))return false;
 			if (Rights63(i) != 0 && SiteData63(i).LockedUntil<=Day && Accounts[i].LeaseSeason != SeasonYear)
 			{
 				return Day < August(SeasonYear) + 25;
@@ -1304,6 +1308,7 @@ namespace HockeyOffice
 			var field7=Approved7();
 			SeasonYear++;
 			ApplyField7(field7);
+            NewYear65();
 			ForManagers(() => NextStartingGoalie = null);
 			ResetMarketSeason();
 			if (develop)
@@ -1405,8 +1410,9 @@ namespace HockeyOffice
 					continue;
 				}
 				clubAccount.LastDay = Day;
+                if(Active65)Payments65(i);
                 if((World73 || Room!=null) && clubAccount.Unpaid73>0)PayDue73(i,false);
-                if((World73 || Room!=null) && !Managed(i) && clubAccount.OverdraftDays>=30)Support232(Computer232(i),true);
+                if(!Active65 && (World73 || Room!=null) && !Managed(i) && clubAccount.OverdraftDays>=30)Support232(Computer232(i),true);
                 if (Date.Day == 1) PayDeferred42(i);
 				if (num == 0)
 				{
@@ -1462,6 +1468,11 @@ namespace HockeyOffice
 					PayMonth(i);
 					PayRoster(i);
 				}
+                if(Active65 && clubAccount.Unpaid73>0)
+                {
+                    PayWages65(i,false);
+                    if(!Managed(i) && Draw65(i)>0)Support232(Computer232(i),true);
+                }
 				if (Money(i) < 0)
 				{
 					clubAccount.RedDays++;
@@ -1484,7 +1495,7 @@ namespace HockeyOffice
 					clubAccount.OverdraftDays = 0;
 				}
 			}
-			if (Date.Month == 7 && Date.Day == 1 && Accounts.All((ClubAccount b) => b.PoolYear != SeasonYear))
+			if (!Active65 && Date.Month == 7 && Date.Day == 1 && Accounts.All((ClubAccount b) => b.PoolYear != SeasonYear))
 			{
 				DistributeFund();
 			}
@@ -1508,6 +1519,7 @@ namespace HockeyOffice
 
 		internal long AnnualOperations(int i)
 		{
+            if(Active65)return Terms65.All[i].Operations;
 			ClubProfile clubProfile = ProfileFor(i);
 			if(Lower7(i))return (long)(20+clubProfile.Media/2+Arena.All[i].Seats/400)*Million;
             return (long)(30 + clubProfile.Media * clubProfile.Media / 38 + Arena.All[i].Seats / 190) * 1000000L;
@@ -1518,6 +1530,13 @@ namespace HockeyOffice
 			ClubAccount clubAccount = Accounts[i];
 			if(clubAccount.LastMonth>=Day)return;
 			ClubProfile clubProfile = ProfileFor(i);
+            if(Active65)
+            {
+                Payments65(i);
+                Post(i,new ClubEntry{Day=Day,Costs=MonthlyUpkeep(i),Description="Содержание объектов"});
+            }
+            else
+            {
 			var funding=MonthlyFunding65(i);
             long num=funding.Total;
             long num2=funding.Region;
@@ -1542,6 +1561,7 @@ namespace HockeyOffice
 				Operations = AnnualOperations(i) / 12,
 				Description = "Экипировка, медицина, база и маркетинг"
 			});
+            }
 			long num3 = Math.Min(Principal7(i), clubAccount.Debt);
 			long num4 = clubAccount.Debt / 100 + Math.Max(0L, -Money(i)) * 18 / 1000;
 			if (num4 + num3 > 0)
@@ -1566,7 +1586,7 @@ namespace HockeyOffice
 			clubAccount.LastMonth = Day;
 			if (Managed(i) && Date.Month == 8)
 			{
-				MailTo(i, "Правление", "План на сезон", "Цель в общей таблице — место не ниже " + clubProfile.Target + ". Бюджет поддержки " + ClubMoney86.Amount(i,AnnualSupport(i)+AdvanceDeduction7(i)) + ". Проверьте партнёров, сборы и абонементы.", Day);
+				MailTo(i, "Правление", "План на сезон", "Цель в общей таблице — место не ниже " + clubProfile.Target + (Active65?". Базовые договоры ":". Бюджет поддержки ") + ClubMoney86.Amount(i,AnnualSupport(i)+AdvanceDeduction7(i)) + ". Проверьте партнёров, сборы и абонементы.", Day);
 			}
 		}
 
@@ -1595,6 +1615,7 @@ namespace HockeyOffice
 
 		internal long[] Outlook(double scale)
 		{
+            if(Active65)return Project65(Club,30,scale).Parts;
 			int i = Club;
 			ClubAccount clubAccount = Accounts[i];
 			long[] array = new long[9]
@@ -1682,6 +1703,7 @@ namespace HockeyOffice
 
 		internal void DistributeFund()
 		{
+            if(Active65)return;
 			if (Accounts.Any((ClubAccount b) => b.PoolYear == SeasonYear))
 			{
 				return;
@@ -1789,6 +1811,7 @@ namespace HockeyOffice
 					Description = "Сделки, штаб и скауты",
 					Other = (long)(Cash[team] - clubAccount.LastCash) * 1000000L
 				});
+                if(Active65)Stamp65(team,clubAccount.Journal.Last());
 				clubAccount.LastCash = Cash[team];
 			}
 		}
@@ -1801,6 +1824,7 @@ namespace HockeyOffice
 			Cash[team] = (int)Math.Floor((decimal)num / 1000000m);
 			clubAccount.LastCash = Cash[team];
 			clubAccount.Remainder = num - (long)Cash[team] * 1000000L;
+            if(Active65)Stamp65(team,entry);
 			clubAccount.Journal.Add(entry);
 		}
 
@@ -1877,11 +1901,12 @@ namespace HockeyOffice
 			{
 				ClubEntry clubEntry = Gate(home, match.Visitors, match.Day, match.Stage, match.Score[0] > match.Score[1]);
 				FinishGate6(home, match.Visitors, match.Stage, clubEntry);
+                if(Active65 && home==21 && Shared63(home) && !Alternative7(home))Tenant65(clubEntry);
 				Post(home, clubEntry);
 				AfterGate(home, clubEntry, match.Score[0] > match.Score[1]);
 				clubAccount.LastGate = match.Day;
 				PayBonus(match);
-				if (home == 21 && Shared63(home) && !Alternative7(home))
+				if (!Active65 && home == 21 && Shared63(home) && !Alternative7(home))
 				{
 					Post(0, new ClubEntry
 					{
@@ -3651,12 +3676,14 @@ namespace HockeyOffice
 
 		internal long MonthlyFixed(int i)
 		{
+            if(Active65)return Cost65(i);
 			ClubAccount clubAccount = Accounts[i];
 			return (AnnualWages(i) * 114 / 100 * 365 / PayrollDays86(i,PayrollYear86(i)) + AnnualStaff(i) + AnnualOperations(i)) / 12 + MonthlyUpkeep(i) + Math.Min(clubAccount.Debt, Principal7(i)) + clubAccount.Debt / 100 + Math.Max(0L, -Money(i)) * 18 / 1000;
 		}
 
 		internal long MonthlyGuaranteed(int i)
 		{
+            if(Active65)return Average65(i);
 			return AnnualSupport(i) / 12 + PartnerMonth6(i);
 		}
 
@@ -3726,6 +3753,7 @@ namespace HockeyOffice
 
 		internal void ReviewSupport(int team)
 		{
+            if(Active65){PlanYear65(team);return;}
 			ClubAccount clubAccount = Accounts[team];
 			ClubProfile clubProfile = ProfileFor(team);
 			ClubEntry[] source = clubAccount.Journal.Where((ClubEntry e) => e.Day >= August(SeasonYear - 1) && e.Day < Day).ToArray();

@@ -138,7 +138,7 @@ namespace HockeyOffice
 
         internal long AdvanceDeduction7(int t)
         {
-            if(t<Registry7.First || Leagues==null)return 0;
+            if(Active65 || Starting65 || t<Registry7.First || Leagues==null)return 0;
             if(World73)return SeasonYear==2026?120*Million:0;
             return Leagues.Seasons.FirstOrDefault(x=>x.K.Contains(t))?.Year==SeasonYear ? 120*Million:0;
         }

@@ -17,6 +17,7 @@ namespace HockeyOffice
         void StartWorld73(int selected)
         {
             World73=true;
+            Starting65=HasSkills341 && Environment.GetEnvironmentVariable("HOCKEY_FINANCE_RC10")!="1";
             Enable7(true);
             var field=FieldFor7();
             field.ManagedLinks=true;
@@ -74,6 +75,7 @@ namespace HockeyOffice
             Club=selected;Style=ClubStyle(selected);StarterScoutGranted=false;Scouts.Clear();GrantStarterScout();
             Inbox.Clear();
             InitBusiness();
+            StartFinance65();
             TakeOffice232(selected);
             Notice73();
         }
@@ -102,6 +104,7 @@ namespace HockeyOffice
         }
         internal void PayDue73(int t,bool current)
         {
+            if(Active65){PayWages65(t,current);return;}
             var a=Accounts[t];
             long due=current?a.Accrued:0;
             long total=due+a.Unpaid73;

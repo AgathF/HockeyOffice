@@ -197,6 +197,7 @@ namespace HockeyOffice
                 return Plan232(note,()=>{
                     var shop=Accounts[t].Retail6;
                     shop.Deals.Add(d);
+                    if(Active65)Signed65(t,d);
                     if(d.Slot==0 && d.From==SeasonYear) Activate6(t,d);
                     shop.Note(DateOf(Day)+" · "+note);
                 },until:August(d.Until+1)-1);
@@ -208,7 +209,7 @@ namespace HockeyOffice
         {
             return Decide232(actor,apply,t=>{
                 var a=Accounts[t];
-                if(a.Agreement>=0 || kind<0 || kind>2 || a.Retail6.Deals.Any(x=>x.Slot==0 && x.Until>=SeasonYear))
+                if(Active65 || a.Agreement>=0 || kind<0 || kind>2 || a.Retail6.Deals.Any(x=>x.Slot==0 && x.Until>=SeasonYear))
                     return Denied232("Контракт уже подписан или недоступен.");
                 long guarantee=PartnerBase(t,kind);
                 int year=SeasonYear+(kind==1?2:1);

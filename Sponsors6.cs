@@ -30,6 +30,7 @@ namespace HockeyOffice
             var shop=Shop6(t);
             var p=ProfileFor(t);
             double market=.77*(42+p.Media)+.23*(int.TryParse(Sponsors[t][3],out int amount) && amount>0?amount:80);
+            if(Active65)market=Terms65.All[t].Partner/1300000.0;
             double recent=Occupancy6(t,August(SeasonYear));
             double expected=recent<0?Arena.All[t].Demand*100:recent;
             double image=Market6.Factor(t)*(.93+.035*Market6.Reach(Interest6(t,Day))+.003*(a.Loyalty-55));
@@ -90,9 +91,10 @@ namespace HockeyOffice
                 if(!d.Missed) continue;
                 var date=Fixture.Start.AddDays(since);
                 int months=12-((date.Month+4)%12);
-                d.Fine=d.Annual/12*months*22/100;
+                d.Fine=Active65?Finance65[t].Bills.Where(b=>b.Source=="ad" && b.From==d.Name && b.Year==SeasonYear).Sum(b=>b.Paid)*22/100:
+                    d.Annual/12*months*22/100;
                 string message=d.Name+" · посещаемость "+occupancy.ToString("N1")+"% при плане "+d.Target+
-                    "%. Возврат "+d.Fine.ToString("N0")+" ₽. Следующие предложения будут дешевле.";
+                    "%. Возврат "+ClubMoney86.Cash(t,d.Fine)+". Следующие предложения будут дешевле.";
                 Post(t,new ClubEntry {Day=Day,Costs=d.Fine,Detail6=new Receipt6{Penalty=d.Fine},
                     Description="Возврат спонсору · "+d.Name});
                 shop.Note(DateOf(Day)+" · "+message);
@@ -112,7 +114,7 @@ namespace HockeyOffice
                 if(!Sponsor232(Computer232(t),best,true).Applied)continue;
                 var other=group.FirstOrDefault(x=>x!=best);
                 if(other!=null) Shop6(t).Note(best.Location+" · выбор "+best.Name+" при ожидаемых "+fill.ToString("N0")+
-                    "% мест. Альтернатива "+other.Name+" требует "+other.Target+"%, ставка "+Amount41(other.Annual)+" млн ₽.");
+                    "% мест. Альтернатива "+other.Name+" требует "+other.Target+"%, ставка "+ClubMoney86.Amount(t,other.Annual)+".");
             }
         }
         void CommerceDay6(int t)
@@ -144,7 +146,7 @@ namespace HockeyOffice
                 {
                     shop.LastReview=Day;
                     if(ai || shop.DelegatePrices) SetPrices6(t,profile);
-                    if(ai || (shop.DelegateDeals && elapsed>=24)) ChooseDeals6(t,profile);
+                    if(ai || (shop.DelegateDeals && (Active65 || elapsed>=24))) ChooseDeals6(t,profile);
                 }
                 WebWeek6(t,profile);
             }
@@ -158,7 +160,7 @@ namespace HockeyOffice
             double filled=last.Count==0?Arena.All[t].Demand:last.Average(e=>(double)e.Crowd/e.Capacity);
             double multiplier=new[]{.91,1,1.08,.96}[profile]+Math.Max(-.12,Math.Min(.10,(filled-.8)*.45));
             var actor=Computer232(t);
-            var rates=new Rates232(Math.Max(Rates232.TicketMin,Math.Min(Rates232.TicketMax,25*(int)Math.Round(Arena.All[t].Ticket*multiplier/25))),
+            var rates=new Rates232(Math.Max(Rates232.TicketMin,Math.Min(Rates232.TicketMax,25*(int)Math.Round((Active65?Terms65.All[t].Ticket:Arena.All[t].Ticket)*multiplier/25))),
                 (int)Math.Round(new[]{384,432,475,440}[profile]*multiplier),
                 (int)Math.Round(new[]{175,195,220,200}[profile]*multiplier),
                 a.Parking>0?(int)Math.Round(450*multiplier):a.ParkingFee,new[]{2,2,3,3}[profile],
@@ -167,7 +169,7 @@ namespace HockeyOffice
             foreach(var x in shop.Items.Where(x=>!x.Manual && x.Active))
                 Merchandise232(actor,x,(int)Math.Round(Market6.Prices[x.Kind]*multiplier),x.Markdown,0,false,true);
             shop.Note(Market6.Profiles[profile]+" · загрузка "+filled.ToString("P0")+
-                ", долг "+Amount41(a.Debt)+" млн ₽. Билет "+a.Ticket+" ₽, режим «"+PricePlans[a.PricePlan]+"». "+
+                ", долг "+ClubMoney86.Amount(t,a.Debt)+". Билет "+ClubMoney86.Cash(t,a.Ticket)+", режим «"+PricePlans[a.PricePlan]+"». "+
                 new[]{"Сохраняем доступные цены.","Учитываем кассу и загрузку.","Используем высокий спрос.","Сокращаем партии, бережём резерв."}[profile]);
         }
     }

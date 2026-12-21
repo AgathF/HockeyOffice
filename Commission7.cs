@@ -265,7 +265,7 @@ namespace HockeyOffice
             // Cash is a draw from the guaranteed annual commitment. The first
             // twelve monthly payments are reduced by the same amount.
             Accounts[t].Started=true;Accounts[t].Opened=Day;
-            Post(t,new ClubEntry{Day=Day,Founder=120*Million,Description="Аванс из годового финансирования"});
+            if(!Starting65)Post(t,new ClubEntry{Day=Day,Founder=120*Million,Description="Аванс из годового финансирования"});
             foreach(var p in Independent41.Where(p=>p.AffiliateId==Registry7.VId(t)).ToArray())
             {
                 Independent41.Remove(p);

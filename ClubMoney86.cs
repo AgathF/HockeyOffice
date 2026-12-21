@@ -35,7 +35,7 @@ namespace HockeyOffice
             long advance=AdvanceDeduction7(t);
             string money(long x)=>ClubMoney86.Amount(t,x);
             var sheet=Limits41(t,registered:true);
-            return "Касса "+money(Money(t))+" · бюджет учредителей на сезон "+money(AnnualSupport(t)+advance)+
+            return "Касса "+money(Money(t))+(Active65?" · базовые договоры на сезон ":" · бюджет учредителей на сезон ")+money(AnnualSupport(t)+advance)+
                 (advance>0?" (включая аванс "+money(advance)+")":"")+
                 "\r\nВыплаты игрокам по плану "+money(AnnualWages(t))+" · "+BudgetLabel73(t)+
                 " при регистрации "+money(sheet.Cap)+" / "+money(Cap73(t,PayrollYear86(t))*Million41)+

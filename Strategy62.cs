@@ -128,9 +128,9 @@ namespace HockeyOffice
             var contracts=(nhl?Main82(t).Concat(Subs82(t)):ContractsOf41(t)).ToArray();
             var gates=a.Journal.Where(e=>e.Capacity>0 && e.Day<=Day).Reverse().Take(12).ToArray();
             double gate=gates.Length==0 ? (a.Ticket*Math.Max(0,Math.Min(Arena.All[t].Seats,Physical63(t))-PassDemand(t,a.Discount))*.78-MatchRent(t))/1e6
-                : gates.Average(e=>e.Net)/1e6;
+                : gates.Average(e=>GateNet65(t,e))/1e6;
             double support=AnnualSupport(t)/1e6;
-            double partners=12*PartnerMonth6(t)/1e6;
+            double partners=(Active65?Finance65[t].Bills.Where(x=>x.Source=="ad" && x.Year==SeasonYear).Sum(x=>x.Value):12*PartnerMonth6(t))/1e6;
             double loans=s.Debt, cash=s.Balance;
             var result=new Season62[3];
             for(int i=0;i<3;i++)
@@ -180,12 +180,13 @@ namespace HockeyOffice
                 r.Income=support+(i==0 ? partners : AdvanceDeduction7(t)/1e6+committed+.65*Math.Max(0,partners-committed))+
                     gate*HomeCount7(t)+PassSales(t,a.Discount)/1e6;
                 r.Operations=(AnnualOperations(t)+AnnualSiteCost63(t,start,end))/1e6+HomeCount7(t)*3.1+CampCost(t,a.CampMode)/1e6;
+                if(Active65)r.Operations+=Finance65[t].Affiliate/1e6;
                 r.DebtService=i==0 ? forecast.LoanService/1e6 : Math.Min(60,loans)+
                     Enumerable.Range(0,12).Sum(m=>Math.Max(0,loans-5*m)*.01);
                 loans=i==0 ? forecast.Debt/1e6 : Math.Max(0,loans-60);
                 r.Space=r.Ceiling-r.Cap-r.Replacements;
                 cash=i==0 ? (forecast.End-forecast.Bids)/1e6 :
-                    cash+r.Income-r.Staff-r.Operations-r.DebtService-1.14*Math.Max(r.Floor,r.Payroll+r.Replacements);
+                    cash+r.Income-r.Staff-r.Operations-r.DebtService-(Active65?1+Terms65.All[t].Bps/10000.0:1.14)*Math.Max(r.Floor,r.Payroll+r.Replacements);
                 r.FreeCash=cash;
             }
             return result;

@@ -1,6 +1,6 @@
 namespace HockeyOffice
 {
-    // One read-only integration point for G6.5. PayMonth remains the sole payer.
+    // RC10 control only. New careers settle Bills through Payments65.
     internal struct Funding65
     {
         internal readonly long Total, Region, Partners;
@@ -11,6 +11,7 @@ namespace HockeyOffice
     {
         internal Funding65 MonthlyFunding65(int t)
         {
+            if(Active65)return new Funding65(0,0,0);
             var profile=ProfileFor(t);
             long month=AnnualSupport(t)/12;
             long region=month*profile.Public/(profile.Owner+profile.Public);

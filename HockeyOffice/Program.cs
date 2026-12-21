@@ -26,7 +26,7 @@ namespace HockeyOffice
 				}
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                     Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC10-Integration"));
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC11-Finance"));
 				if(args.Length==1 && args[0]=="--draft84-demo")
                 {
                     using(var demo=DraftDemo84.Window(DraftDemo84.Prepare()))Application.Run(demo);

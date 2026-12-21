@@ -34,6 +34,8 @@ namespace HockeyOffice
         internal Outlook41 Forecast41(int team, long delta=0, int upFront=0,
             Player[] outgoing=null, Player[] incoming=null, long settlement=0, string replacingBid=null)
         {
+            if(Active65)return Project65(team,delta:delta,upFront:upFront,players:(incoming?.Length??0)-(outgoing?.Length??0),
+                settlement:settlement,replacing:replacingBid).Plan;
             var a = Accounts[team];
             var plan = new Outlook41 { LowDate=Date, Debt=a.Debt, End=Money(team)-upFront*Million41-settlement-a.Unpaid73 };
             plan.Low = plan.End;

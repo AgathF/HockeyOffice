@@ -3,6 +3,7 @@ namespace HockeyOffice
 	public sealed class ClubEntry
 	{
 		public Receipt6 Detail6;
+        public Bill65 Trace65;
 
 		public int Signing;
 		public bool ExemptSigning41;

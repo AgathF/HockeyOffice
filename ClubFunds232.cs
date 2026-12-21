@@ -37,8 +37,11 @@ namespace HockeyOffice
         {
             return Decide232(actor,apply,t=>{
                 var a=Accounts[t];
+                if(Active65 && Finance65[t].Loans!=0)return Denied232("Разовый кредит этой карьеры уже использован.");
                 if(a.Debt!=0)return Denied232("Сначала погасите действующий кредит.");
-                return Plan232("Кредит 120 млн ₽ на 24 месяца. В месяц 5 млн ₽ и 1% остатка.",()=>{
+                return Plan232("Кредит "+ClubMoney86.Amount(t,Loan232)+" на 24 месяца. В месяц "+
+                    ClubMoney86.Amount(t,Principal7(t))+" и 1% остатка."+(Active65?" Доступен один раз за карьеру клуба.":""),()=>{
+                    if(Active65)Finance65[t].Loans++;
                     a.Debt=Loan232; a.DebtMonths=24;
                     Post(t,new ClubEntry {Day=Day,DebtFlow=Loan232,Description="Кредит на 24 месяца"});
                 },Loan232);
@@ -50,7 +53,7 @@ namespace HockeyOffice
             return Decide232(actor,apply,t=>{
                 long amount=DuePayment232(t,0,Money(t));
                 if(amount<=0)return Denied232("Нет просрочки или свободных денег.");
-                return Plan232("Погашение задолженности · "+amount.ToString("N0")+" ₽.",()=>PayDue73(t,false),-amount);
+                return Plan232("Погашение задолженности · "+ClubMoney86.Cash(t,amount)+".",()=>PayDue73(t,false),-amount);
             });
         }
 
@@ -61,6 +64,7 @@ namespace HockeyOffice
         {
             return Decide232(actor,apply,t=>{
                 var a=Accounts[t];
+                if(Active65)return Relief65(t);
                 long cash=Money(t);
                 if(a.RescueYear73==SeasonYear || cash>=0 && a.Unpaid73==0)
                     return Denied232("Экстренная поддержка доступна один раз за сезон при дефиците или задержке выплат.");

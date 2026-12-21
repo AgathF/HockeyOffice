@@ -19,10 +19,12 @@ namespace HockeyOffice
                 var a = Accounts[team];
                 int cash = Cash[team], last = a.LastCash, rows = a.Journal.Count;
                 long remainder = a.Remainder;
+                bool bought=Active65 && Finance65[team].Bought;
                 undo.Push(() => {
                     Cash[team] = cash;
                     a.LastCash = last;
                     a.Remainder = remainder;
+                    if(Active65)Finance65[team].Bought=bought;
                     a.Journal.RemoveRange(rows,a.Journal.Count-rows);
                 });
             }

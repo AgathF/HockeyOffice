@@ -97,6 +97,8 @@ namespace HockeyOffice
             var shop=Shop6(team);
             shop.AutoStock=shop.DelegateDeals=shop.DelegatePrices=false;
             Office62(team);
+            if(Active65 && Day==0 && (!Forming23 || Room!=null))MailTo(team,"Коммерческий отдел","До первого хода · партнёры и склад",
+                "Нет партнёров. Склад пуст. Откройте «Бюджет» → «Мой клуб». Поручите договоры, склад и цены по отдельности или ведите их вручную. Состав не меняет эти поручения.",Day);
         }
 
         internal ClubResult232 Delegate232(ClubActor232 actor,Delegation232 area,bool enabled,bool apply)
