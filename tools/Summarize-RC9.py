@@ -60,17 +60,31 @@ for run in grid:
     last=None
     before={}
     budgets={};contacts=set()
-    for tag in set(runs.values())|({'runD'} if key=='N3' else set()):
+    resumed={}
+    for y,tag in runs.items():
+        path=A/tag/key
+        config=(path/'config.txt').read_text(encoding='utf-8-sig').splitlines()
+        if len(config)<=5:continue
+        parent=Path(config[5])
+        if not parent.stem.startswith(('camp-','issue-','cup-')):continue
+        initial=read(path/'budget.csv')[0]
+        if initial[2]=='resume' and int(initial[1][:4])-int(int(initial[1][5:7])<8)==y:
+            assert parent.parent.name==key
+            resumed[y]=(parent.parent.parent.name,int(initial[0]))
+    def owner(y,day):
+        if y in resumed and day<resumed[y][1]:return resumed[y][0]
+        return runs.get(y)
+    for tag in set(runs.values())|{item[0] for item in resumed.values()}:
         path=A/tag/key
         for line in read(path/'budget.csv'):
             day=int(line[0])
             y=int(line[1][:4])-int(int(line[1][5:7])<8)
-            if (tag==runs.get(y) or tag=='runD' and key=='N3' and y==2027 and day<621):
+            if tag==owner(y,day):
                 budgets[day,int(line[3])]=line
         for r in read(path/'mail.csv'):
             day=int(r[0]);dt=opening+timedelta(days=day-1)
             y=dt.year-int(dt.month<8)
-            if tag==runs.get(y) or tag=='runD' and key=='N3' and y==2027 and day<=621:
+            if tag==owner(y,day-1):
                 contacts.add(tuple([day]+r[1:]))
     for y in range(2025,2026+len(runs)):
         tag=runs.get(y,'runA')
@@ -114,6 +128,19 @@ for run in grid:
         times=[r for r in read(A/tag/key/'timing.csv') if int(r[0])==y]
         assert len(times)==1
         z=times[0]
+        if y in resumed:
+            prev,boundary=resumed[y]
+            def daily(tag,lo,hi):
+                return [(int(b),float(v)) for year,b,v in read(A/tag/key/'daily.csv') if int(year)==y and lo<int(b)<=hi]
+            prefix=daily(prev,lo,boundary)
+            assert int(z[2])==hi-boundary
+            if prefix:
+                samples=prefix+daily(tag,boundary,hi)
+                assert [day for day,ms in samples]==list(range(lo+1,hi+1))
+                values=sorted(ms for day,ms in samples)
+                z[2:6]=[len(values),sum(values)/1000,median(values),values[(95*len(values)+99)//100-1]]
+            else:
+                assert key=='N3' and y==2027 and boundary==621
         full=int(z[2])==hi-lo
         assert int(z[1])==hi and int(z[14])==int(book[t][3])
         annual=sorted({d for d,j in budgets if lo<=d<hi})

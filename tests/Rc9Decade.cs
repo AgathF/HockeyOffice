@@ -9,9 +9,44 @@ using System.Threading;
 
 namespace HockeyOffice
 {
+    public partial class Career
+    {
+        // Test manager, explicitly opted in after a failed automatic filing.
+        // Use the public asking wage, one year and rotation. Never inspect a
+        // competing bid, take an unsigned player or apply the deal directly.
+        internal string DeskBid9()
+        {
+            int t=Club,y=CapYear82;
+            int left=(NhlRules82.Filing(y)-Date).Days;
+            if(!Nhl82.Is(t) || left>10 || left<3)return null;
+            var v=Count82(t,y);
+            long gap=NhlRules82.Lower(y)-v.Floor;
+            var own=AgentOffers.Where(o=>o.Club==t).ToArray();
+            if(gap<=0 || v.Active+own.Length>=23 || own.Any(o=>!o.Automatic41))return null;
+            int target=(int)Math.Ceiling(gap/100000m);
+            var candidates=Players.Where(p=>p.Team<0 && !p.InSystem && !p.Relief && !p.Retired && !p.JuniorRights &&
+                p.ReturnDay<=Day && Domestic82(t,p) && FitsRoster62(t,p) && !own.Any(o=>o.PlayerId==p.Id))
+                .OrderByDescending(p=>MarketRating36(t,p)-Math.Max(0,p.AgeIn(y)-32))
+                .ThenBy(p=>p.Id,StringComparer.Ordinal).Take(32);
+            foreach(var p in candidates)
+            {
+                int ask=Quote(p,t,false,1,0,0).Ask;
+                if(ask<target || ask>250 || v.Used+(ask+own.Sum(o=>o.Wage))*100000L>NhlRules82.Upper(y))continue;
+                var r=Decision231.Local(this,Order.Local(this,"offer",p.Id).Terms(-1,ask,1,0,0).Confirmed());
+                var sent=AgentOffers.FirstOrDefault(o=>o.PlayerId==p.Id && o.Club==t);
+                if(!r.Ok || sent==null)continue;
+                if(sent.Automatic41 || sent.Wage!=ask || sent.Years!=1 || sent.Due<=Day)
+                    throw new InvalidDataException("Expected pending ordinary offer");
+                return "manager bid "+p.Id+" gapUSD "+gap+" askUSD "+ask*100000L+" due "+sent.Due;
+            }
+            return "no ordinary offer at current asking wages, gapUSD "+gap;
+        }
+    }
+
     // One world per process. Daily commands, Advance and slot I/O are the production paths.
     internal static class Rc9Decade
     {
+        static bool desk;
         static string root;
         static Career c;
         static StreamWriter log;
@@ -48,6 +83,11 @@ namespace HockeyOffice
                 o.Years=c.Draft84.Year;
                 var r=Decision231.Local(c,o);
                 if(!r.Ok)throw new Exception(r.Text);
+            }
+            if(desk)
+            {
+                var message=c.DeskBid9();
+                if(message!=null)Trace(message);
             }
             var issue=c.CheckRegistration82(c.Club);
             if(issue==null)return;
@@ -127,6 +167,7 @@ namespace HockeyOffice
         {
             Thread.CurrentThread.CurrentCulture=CultureInfo.InvariantCulture;
             Console.OutputEncoding=Encoding.UTF8;
+            desk=args.Length>6 && args[6]=="desk";
             root=Path.GetFullPath(args[0]);
             if(Directory.Exists(root))throw new IOException("New directory required");
             Directory.CreateDirectory(root);
