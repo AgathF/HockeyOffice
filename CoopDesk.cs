@@ -194,6 +194,7 @@ namespace HockeyOffice
             if(feed.Count!=v.After)throw new InvalidOperationException("Ошибка порядка событий. Подключитесь заново.");
             feed.AddRange(v.Feed);
             var me=v.League.Seats.First(x=>x.Club==v.Club);
+            Text="Кабинет менеджера   /   "+Snapshots11.Version+"   /   "+Snapshots11.Label(v.League.Skills11,v.League.Opening11);
             header.Text=(v.Leagues24?.League??"КХЛ")+"  ·  "+Team(v.Club)+"   /   "+me.Name+"     ·     "+Date(v.League.Day)+(host?"     ·     Хост":"");
             money.Text="Касса "+v.Cash+" млн ₽      Ведомость "+v.Payroll+" / "+v.Cap+" млн ₽      Пол "+v.Floor+"      Далее   "+v.NextGame;
             Money82(v);

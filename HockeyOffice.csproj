@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.42.0-rc11-finance</Version>
+    <Version>0.42.0-rc12-integration</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>
@@ -37,17 +37,23 @@
     <Compile Include="tests/*.cs" Condition="'$(Study)' != ''"/>
     <!-- Only the shipping tables may enter the executable or game directory. -->
     <GameData Include="Age41.csv;AgentPool.csv;ArchivePlayers.csv;ArenaMap.csv;Arenas.csv;BaseProfiles.csv;Calendar.csv;ClubFinance65.csv;ClubOffices.csv;ClubProfiles.csv;CoachEvidence.csv;Contracts41.csv;RatesG41.csv;CupWinners.csv;ForeignPlayers.csv;CountryFacts64.csv;Captains64.csv;GoalieHistory.csv;HockeyBenchmarks.csv;Honours.csv;LeagueClubs.csv;LeaguePay.csv;LeaguePlayers.csv;LeagueScores_2026-12-06.csv;LeagueSkillInputs.csv;MarketLines.csv;MarketValidation.csv;MatchSheets.csv;Matches_2026-27.csv;OutsideCoaches.csv;Partners.csv;PlayerContext.csv;PlayerEvidence.csv;PlayerHistory.csv;PlayerMeasurements.csv;PlayerRates.csv;PortraitSources.csv;PreviousRegular.csv;SalaryYears41.csv;ScoringLeaders.csv;SeasonReview.csv;TeamCalibration.csv;VhlAudit.csv;Regions7.csv;VhlCalendar.csv;VhlClubs.csv;VhlReserve.csv;YouthCalendar.csv;YouthClubs.csv;YouthFull.csv"/>
+    <EmbeddedResource Include="artifacts/Snapshots11.json" LogicalName="Snapshots11.json"/>
     <EmbeddedResource Include="@(GameData)" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="PublicPositions32.csv" LogicalName="PublicPositions32.csv" Condition="Exists('PublicPositions32.csv')" />
     <EmbeddedResource Include="artifacts/OpeningSides32.dat" LogicalName="OpeningSides32.dat" Condition="Exists('artifacts/OpeningSides32.dat')" />
     <!-- The standalone compiler and ZIP builder use this same list. Keep patterns relative. -->
-    <GameFiles Include="Start-HockeyOffice.cmd;Start-Control-RC10.cmd;Start-RC6.cmd;Start-RC6-Coop.cmd;Start-Coop.cmd;Start-Guest.cmd;Demo/*.cmd;First-5-minutes.txt;HockeyOffice-RC11-Two-Players.txt;Guest.txt;HockeyOffice-042-Feedback.txt;VERSION;THIRD_PARTY_NOTICES.md"/>
+    <GameFiles Include="Start-HockeyOffice.cmd;Start-Control-RC10.cmd;Start-RC6.cmd;Demo/*.cmd;First-5-minutes.txt;HockeyOffice-042-Feedback.txt;VERSION;THIRD_PARTY_NOTICES.md"/>
     <GameFiles Include="Sound/click.mp3;Sound/close.mp3;Sound/goal.mp3;Sound/shot.mp3;Sound/sign.mp3;Sound/whistle.mp3"/>
     <GameFiles Include="AwardArt/*.jpg;Portraits/*.jpg"/>
     <Content Include="artifacts/History51.gz" Link="History51.gz" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/History51.gz')" />
     <Content Include="artifacts/Draft84.dat" Link="Draft84.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Draft84.dat')" />
     <Content Include="artifacts/Nhl82.dat" Link="Nhl82.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Nhl82.dat')" />
     <Content Include="artifacts/OpeningRC8.dat" Link="OpeningRC8.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/OpeningRC8.dat')" />
+    <Content Include="artifacts/Skills61.gz" Link="Skills61.gz" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Skills61.gz')" />
+    <Content Include="artifacts/Snapshots11.json" Link="Snapshots11.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Snapshots11.json')" />
+    <Content Include="artifacts/Opening11.dat" Link="Opening11.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Opening11.dat')" />
+    <Content Include="artifacts/Skills343.gz" Link="Skills343.gz" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Skills343.gz')" />
+    <Content Include="artifacts/LegacyRC6.bin" Link="LegacyRC6.bin" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/LegacyRC6.bin')" />
     <Content Include="artifacts/Skills344.gz" Link="Skills344.gz" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Skills344.gz')" />
     <Content Include="@(GameFiles);@(GameData)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>

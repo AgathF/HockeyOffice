@@ -1,4 +1,4 @@
-// Invoke only the two offline Windows entry points from a clean unpacked ZIP.
+// Offline Windows probes. --rc12 selects the three new solo starts.
 // Run as a separate .NET Framework executable. No guest or LAN calls.
 using System;
 using System.IO;
@@ -59,11 +59,12 @@ public sealed class StartupRC7 : MarshalByRefObject
         if(!(bool)Field(shop,"DelegateDeals") || (bool)Field(shop,"AutoStock") || (int)Field(copy,"Day")!=1 ||
             (int)Field(copy,"Format84")!=5 || ((System.Collections.ICollection)Field(shop,"Deals")).Count!=4)
             throw new Exception("Delegation / save round trip");
-        Console.WriteLine("PASS RC11 cold Windows ZIP, WinForms sponsor order, day 1, 4 offers signed, slot v5 reloaded");
+        Console.WriteLine("PASS RC12 cold Windows ZIP, WinForms sponsor order, day 1, 4 offers signed, slot v5 reloaded");
     }
 
-    public void Open(string exe,string home,bool legacy)
+    public void Open(string exe,string home,int team)
     {
+        bool legacy=team<0;
         if(Directory.GetFileSystemEntries(home).Length!=0) throw new InvalidDataException("Empty profile required");
         Environment.SetEnvironmentVariable("HOCKEY_HOME",home);
         bool picked=false,complete=false;
@@ -77,7 +78,7 @@ public sealed class StartupRC7 : MarshalByRefObject
                     if(w.GetType().Name=="ChooseLeague73" && !picked)
                     {
                         picked=true;
-                        if(!w.Text.Contains(legacy?"RC6 Staff":"RC11 Finance"))throw new Exception("Wrong engine "+w.Text);
+                        if(!w.Text.Contains(legacy?"RC6 Staff":"0.42.0-rc12-integration"))throw new Exception("Wrong engine "+w.Text);
                         if(legacy)
                         {
                             timer.Stop();complete=true;
@@ -85,10 +86,10 @@ public sealed class StartupRC7 : MarshalByRefObject
                             w.DialogResult=DialogResult.Cancel;
                             return;
                         }
-                        ((Button)Field(w,"lower")).PerformClick();
+                        if(team!=0)((Button)Field(w,team==35?"lower":"north")).PerformClick();
                         var grid=(DataGridView)Field(w,"table");
-                        if(grid.Rows.Count!=30)throw new Exception("Missing clubs");
-                        grid.CurrentCell=grid.Rows[3].Cells[0];
+                        if(grid.Rows.Count!=(team==0?22:team==35?30:32))throw new Exception("Missing clubs");
+                        grid.CurrentCell=grid.Rows.Cast<DataGridViewRow>().Single(r=>(int)r.Tag==team).Cells[0];
                         w.AcceptButton.PerformClick();
                     }
                     else if(w.GetType().Name=="Office" && picked)
@@ -98,9 +99,18 @@ public sealed class StartupRC7 : MarshalByRefObject
                         object c=Field(w,"game");
                         if(!slot.StartsWith(home+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase) ||
                             !File.Exists(slot) || (int)Field(c,"Day")!=0 || (int)Field(c,"ProfileSchema31")!=3 ||
-                            !w.Text.Contains("24/17") || (int)Field(c,"Club")<22 || (int)Field(c,"Club")>=52)
+                            !w.Text.Contains("24/17") || !w.Text.Contains("ClubFinance v1") || !w.Text.Contains("01.08.2026") ||
+                            !w.Text.Contains("v6.1 full") || !w.Text.Contains("RC8 + v2") || (int)Field(c,"Club")!=team)
                             throw new Exception("Wrong slot or profile");
                         complete=true;
+                        var players=(System.Collections.IEnumerable)Field(c,"Players");
+                        var player=players.Cast<object>().First(x=>(int)Field(x,"Team")==team);
+                        w.GetType().GetMethod("OpenAttributes",Flags).Invoke(w,new[]{player});
+                        Application.DoEvents();
+                        var card=Application.OpenForms.Cast<Form>().Single(x=>x.GetType().Name=="SkillWindow31");
+                        if((string)card.Tag!=(string)Field(player,"Id"))throw new Exception("Wrong player");
+                        card.Close();
+                        Console.WriteLine("PASS club "+team+" card "+Field(player,"Id"));
                         CheckFinance(c,home);
                         w.Close();
                     }
@@ -117,17 +127,22 @@ public sealed class StartupRC7 : MarshalByRefObject
     {
         var dir=AppDomain.CurrentDomain.BaseDirectory;
         string host=Path.Combine(dir,"HockeyOffice.exe");
-        var type=Assembly.LoadFile(host).GetType("HockeyOffice.Legacy344",true);
-        string previous=(string)type.GetMethod("VerifiedFile",Flags).Invoke(null,null);
+        bool three=args.Length>1 && args[1]=="--rc12";
+        string previous=null;
+        if(!three){
+            var type=Assembly.LoadFile(host).GetType("HockeyOffice.Legacy344",true);
+            previous=(string)type.GetMethod("VerifiedFile",Flags).Invoke(null,null);
+        }
         using(var timeout=new System.Threading.Timer(x=>Environment.Exit(3),null,155000,-1))
-        foreach(bool old in new[]{true,false})
+        foreach(int team in three?new[]{0,35,64}:new[]{-1,35})
         {
-            string root=Directory.CreateDirectory(Path.Combine(args[0],old?"old":"new")).FullName;
+            bool old=team<0;
+            string root=Directory.CreateDirectory(Path.Combine(args[0],old?"old":"club-"+team)).FullName;
             var domain=AppDomain.CreateDomain("isolated",null,new AppDomainSetup {ApplicationBase=dir});
             try
             {
                 var probe=(StartupRC7)domain.CreateInstanceFromAndUnwrap(typeof(StartupRC7).Assembly.Location,typeof(StartupRC7).FullName);
-                probe.Open(old?previous:host,root,old);
+                probe.Open(old?previous:host,root,team);
             }
             finally {AppDomain.Unload(domain);}
         }

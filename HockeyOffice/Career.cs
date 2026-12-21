@@ -4316,6 +4316,8 @@ namespace HockeyOffice
                 OpeningSkills341.Require();
                 career.SkillsVersion341=OpeningSkills341.Schema;
                 career.SkillsHash341=OpeningSkills341.InstalledDigest;
+                career.OpeningHash11=Snapshots11.UseMoves?Snapshots11.Delta:Snapshots11.Rc8;
+                career.DataStamp11=Snapshots11.Client;
             }
 			career.HasCalendar = true;
 			career.Club = club;

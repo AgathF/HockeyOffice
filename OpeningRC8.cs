@@ -25,7 +25,7 @@ namespace HockeyOffice
             byte[] raw=File.ReadAllBytes(Location);
             using(var sha=SHA256.Create())
                 if(!string.Equals(BitConverter.ToString(sha.ComputeHash(raw)).Replace("-",""),Digest,StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Проверьте файл OpeningRC8.dat в комплекте Windows RC10.");
+                    throw new InvalidDataException("Проверьте файл OpeningRC8.dat в комплекте Windows RC12 Integration.");
             foreach(var row in System.Text.Encoding.UTF8.GetString(raw).TrimEnd().Split('\n').Skip(1))
             {
                 var f=row.Split('|');
@@ -37,7 +37,7 @@ namespace HockeyOffice
         }
         internal static void Require()
         {
-            if(data.Value.Count!=2428)throw new InvalidDataException("Для новой карьеры нужен OpeningRC8.dat из комплекта Windows RC10.");
+            if(data.Value.Count!=2428)throw new InvalidDataException("Для новой карьеры нужен OpeningRC8.dat из комплекта Windows RC12 Integration.");
         }
         internal static bool Birthday(Player p,out DateTime birthday)
         {
@@ -51,6 +51,11 @@ namespace HockeyOffice
         internal static IEnumerable<Entry> Moves=>data.Value.Values.Where(r=>r.To!=0).OrderBy(r=>r.Source,StringComparer.Ordinal);
         internal static IEnumerable<int> Preview(string[][] seed,int team)
         {
+            if(Snapshots11.UseMoves)
+            {
+                foreach(var rating in Opening11.Preview(team))yield return rating;
+                yield break;
+            }
             foreach(string k in seed.Where(r=>int.Parse(r[4])==team).Select(r=>r[0])
                 .Concat(team==93?new[]{"sim100464","sim100465","sim100467"}:new string[0]))
             {
@@ -92,6 +97,7 @@ namespace HockeyOffice
                 p.Source="ВХЛ · на 01.08.2026 · "+Hockey.Clubs[Registry7.VSlot(r.To)]+
                     (loan?" · клуб КХЛ "+Hockey.Clubs[r.Parent]:"")+" · условия договора в игре расчётные.";
             }
+            ApplyOpening11(players);
         }
     }
 }

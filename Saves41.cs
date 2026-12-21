@@ -399,7 +399,7 @@ namespace HockeyOffice
         // A 24-byte vector may be an old goalie. Reject the old world before
         // any migration, backup or roster repair. RC6 has its own decoder and directory.
         private static InvalidDataException WrongWorld344() => new InvalidDataException(
-            "Нужна карьера RC7, RC8, RC9, RC10 или RC11 с PlayerSkills v6. Копию прежней партии откройте через Start-RC6.cmd или Start-RC6-Coop.cmd.");
+            "Нужна карьера RC7–RC12 с корректными данными PlayerSkills и ВХЛ. Для старой партии используйте Start-RC6.cmd.");
 
         private static Career Read41(Stream file)
         {
@@ -409,8 +409,9 @@ namespace HockeyOffice
                 Career c;
                 using (var data = Part(zip, GameName).Open())
                 using (var xml = Reader(data)) c = (Career)Codec.Main.Deserialize(xml);
-                if(c.Format84!=(c.Active65?5:Career.CurrentFormat84) || c.ProfileSchema31!=3 ||
-                    c.SkillsVersion341!=OpeningSkills341.Schema || c.SkillsHash341!=OpeningSkills341.Digest)
+                if(c.Format84!=(c.Active65?5:Career.CurrentFormat84))
+                    throw new InvalidDataException("Версия финансов не соответствует журналу карьеры.");
+                if(c.ProfileSchema31!=3 || !c.ValidData11)
                     throw WrongWorld344();
                 var matches = Part(zip, MatchesName);
                 int marker;

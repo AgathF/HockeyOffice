@@ -24,6 +24,7 @@ namespace HockeyOffice
     internal sealed class Query
     {
         public int Protocol=Wire.Protocol;
+        public string Client11=Snapshots11.Client;
         public string Kind, Target, Name, Candidate36;
         public int Club, After, Year;
         public long Version=-1;
@@ -220,6 +221,7 @@ namespace HockeyOffice
             {
                 if(lease==null || fault || Closed) throw new IOException("Партия остановлена.");
                 if(q==null || q.Protocol!=Wire.Protocol) return Fail("Нужна такая же версия протокола.");
+                if(q.Client11!=Snapshots11.Client)return Fail("Нужна та же сборка данных RC11, что у хозяина.");
                 if(a==null || a.Room!=Data.Id || (Lan && !Current(a))) return Fail("Нет доступа к партии.");
                 if(!Rules23.Valid(q))return Fail("Неизвестный запрос или недопустимые параметры.");
                 var m=Data.Members.Find(x=>x.Slot==a.Slot);

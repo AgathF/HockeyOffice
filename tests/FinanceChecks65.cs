@@ -15,6 +15,7 @@ namespace HockeyOffice
     internal static class FinanceChecks65
     {
         static string root;
+        static bool integration;
         static string Slot(string name)=>Path.Combine(root,name+".xml");
         static Career Fresh()=>Career.NewOffice31(0,42191,true);
         static void Validate(Career c)
@@ -110,7 +111,16 @@ namespace HockeyOffice
                 var copy=Saves.Read(Slot("delegated"));copy.FinanceDay();Validate(copy);
                 var s=copy.Accounts[0].Retail6;
                 Check(s.AutoStock && s.DelegatePrices && s.DelegateDeals && s.Deals.Count==4 && copy.Money(0)==c.Money(0),"reload");
-                copy.TestTenant65();copy.TestPayer65();
+                var founder=a.Journal.Single(e=>e.Trace65.Source=="owner");
+                var farm=a.Journal.Single(e=>e.Trace65.Source=="farm");
+                var peer=c.Accounts[41].Journal.Single(e=>e.Trace65.Source=="farm");
+                var ads=a.Journal.Where(e=>e.Trace65.Source=="ad").ToArray();
+                Check(founder.Day==9 && founder.Net==126000000 && farm.Day==11 && peer.Day==11 &&
+                    farm.Net==-50062500 && farm.Net+peer.Net==0 && farm.Trace65.Contract==peer.Trace65.Contract &&
+                    farm.Salary==0 && peer.Salary==0 && ads.Length==4 && ads.All(e=>e.Day==27 && e.Partners>0) &&
+                    ads.Select(e=>e.Trace65.Contract).Distinct().Count()==4,"dated money flows");
+                Console.WriteLine("PASS 10 Aug owner, 12 Aug both farm legs, 28 Aug every partner once");
+                if(!integration){copy.TestTenant65();copy.TestPayer65();}
             }
         }
 
@@ -145,8 +155,8 @@ namespace HockeyOffice
             Check(a.Journal.Sum(x=>x.Insurance)==23400000 && c.Money(0)==0 && c.Limits41(0).Cap==cap && c.Limits41(0).Floor==floor,"no duplicate insurance / cap");
             Saves.Write(c,Slot("aid"));c=Saves.Read(Slot("aid"));Validate(c);
             Check(!c.Support232(c.Local232(),true).Ok && c.Finance65[0].Drawn==120000000,"aid restored");
-            c.TestMore65();
-            Console.WriteLine("PASS maturity -> partial -> grant -> reload, no reinsurance, purchases, credit, board, change of league");
+            c.TestMore65(integration);
+            Console.WriteLine("PASS maturity -> partial -> grant -> reload, no duplicate insurance, credit, year switch");
         }
 
         static void Room()
@@ -182,18 +192,19 @@ namespace HockeyOffice
                 Console.WriteLine(root);
                 Environment.SetEnvironmentVariable("HOCKEY_HOME",root);
                 Environment.SetEnvironmentVariable("HOCKEY_FINANCE_RC10",null);
+                integration=args.Contains("rc12");
                 var c=Fresh();Terms(c);
                 Saves.Write(c,Slot("seed"));
                 if(args.Contains("commerce"))
                 {
                     var csv=new List<string>{"mode,date,contracts,ticket,partner_cash,stock_paid,merch,retail_net,cash,arrears"};
-                    foreach(int mode in new[]{0,1,2})Commerce(Saves.Read(Slot("seed")),mode,csv);
+                    foreach(int mode in integration?new[]{0,1}:new[]{0,1,2})Commerce(Saves.Read(Slot("seed")),mode,csv);
                     File.WriteAllLines(Path.Combine(root,"Commerce-RC11.csv"),csv);
                 }
                 if(args.Contains("debt"))
                 {
                     Debt(Saves.Read(Slot("seed")));
-                    c.TestNhl65();
+                    if(!integration)c.TestNhl65();
                 }
                 if(args.Contains("room"))Room();
                 if(args.Contains("legacy"))
@@ -202,6 +213,10 @@ namespace HockeyOffice
                     var old=Fresh();Check(!old.Active65 && old.Money(0)==340000000 && old.Money(82)==120000000,"RC10 mode");
                     Saves.Write(old,Slot("old"));Environment.SetEnvironmentVariable("HOCKEY_FINANCE_RC10",null);
                     var copy=Saves.Read(Slot("old"));Check(!copy.Active65 && copy.Money(82)==120000000,"old slots");
+                    if(integration)Check(copy.Format84==Career.CurrentFormat84 && copy.ValidData11 &&
+                        copy.DataStamp11==c.DataStamp11 && copy.SkillsHash341==Snapshots11.Full &&
+                        copy.OpeningHash11==Snapshots11.Delta && Rc11Checks.Signature(c)==Rc11Checks.Signature(copy),
+                        "control changed sporting start");
                     Console.WriteLine("PASS RC10 new-world control, no migration on load");
                 }
                 return 0;
@@ -268,7 +283,7 @@ namespace HockeyOffice
                 Borrow232(Computer232(t),true).Applied && Money(t)==opening+offer.Delta,"credit USD "+offer.Text);
             Console.WriteLine("PASS WPG salary rescue, credit, USD roundtrip, registration, 50.10(e) carry "+next);
         }
-        internal void TestMore65()
+        internal void TestMore65(bool firstOnly=false)
         {
             var a=Accounts[0];var actor=Local232();
             Check(Borrow232(actor,true).Ok,"loan");
@@ -288,6 +303,7 @@ namespace HockeyOffice
                 Money(0)==money && book.Affiliate==0 && Finance65[farm].Key==96 && Finance65[farm].Bills.Any(x=>x.Source=="league") &&
                 !Finance65[1].Bills.Any(x=>x.Year==SeasonYear && x.Source=="league"),"year switch "+string.Join("/",book.History.Count,book.Drawn,book.Bad,Money(0)-money,book.Affiliate,Finance65[farm].Key));
             Check(book.Left(a.Trust)==book.Limit+book.Limit/2-book.History[0].Drawn,"carry");
+            if(firstOnly)return;
             for(int i=0;i<2;i++){Day=August(++SeasonYear);PlanYear65(0);}
             Check(book.Bad==3 && book.Decision.Contains("рассмотрит") && Club==0 && Draw65(0)==0,"board review only");
         }

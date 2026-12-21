@@ -1,37 +1,41 @@
-# HockeyOffice 0.42.0-rc11-finance
+# HockeyOffice 0.42.0-rc12-integration
 
-Для Windows нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Распакуйте Source и Windows в разные новые каталоги. Запустите из корня Source следующие команды.
+Локальная сборка для одиночной карьеры на Windows. [Отчёт и параметры G4.3](docs/RC12-Integration.md) · [Маршрут на 10–15 минут](First-5-minutes.txt)
+
+## Сборка из пары архивов владельца
+
+Нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn из Visual Studio Build Tools. Распакуйте Source и Windows в разные новые каталоги. Из корня Source выполните следующие команды с путём к **распакованной Windows**.
 
 ~~~powershell
-.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC11-Finance'
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC12'
 .\build.ps1 -Package
-.\tools\Check-RC7.ps1 -Startup
 ~~~
 
-Проверяются девять ресурсов RC10. Их можно восстановить также из полного Windows 0.42.0-rc10-integration. Финансовая таблица уже в Source. Для запуска и сборки Python и Node не нужны. В рабочей копии Git команда .\tools\Verify-RC4.ps1 проверяет состав архивов и создаёт Source по текущему индексу. Заменяйте пути в примерах на свои.
+Вместо Windows RC12 для восстановления подойдёт Windows RC11-Data с набором full + v2. Проверяются 12 входов, в том числе квитанция Snapshots11.json внутри EXE и рядом с ним. ClubFinance65.csv есть в исходниках. Упаковка проверяет версию, ресурсы и записывает в artifacts только Windows ZIP. Папка с релизом и профили владельца сборке не нужны. Публичный репозиторий не содержит закрытых входов. Заменять их произвольными файлами или пересчитывать данные не требуется.
 
-Для локальной проверки по разделам используйте отдельное окно PowerShell и чистый тестовый каталог. Модуль проверок создаёт временные слоты в artifacts.
+Для сборки программы без упаковки достаточно .\build.ps1. В рабочей копии Git после подготовки индекса .\tools\Verify-RC4.ps1 создаёт Source по дереву индекса без локальных входов и проверяет состав и контрольные суммы двух архивов. Инструкции ниже раздела «Архив» относятся к прошлым версиям.
+
+## Короткие проверки RC12
+
+Каждая команда работает в отдельном каталоге artifacts и печатает его путь. Запускайте нужный раздел отдельно. Для сверки с готовыми таблицами нужны Python 3.12 и локальный корень с проверенными каталогами предшествующих версий и исследований. Исследования заново не строятся.
 
 ~~~powershell
-$env:HOCKEY_HOME = [IO.Directory]::CreateDirectory((Join-Path $PWD ('artifacts/qa-' + [guid]::NewGuid()))).FullName
-.\build.ps1 -Study HockeyOffice.FinanceChecks65
-.\artifacts\tests\Study.exe commerce debt room legacy
+$py = 'python'
+$inputs = 'F:\KHL'
+.\tools\Check-RC12.ps1 -Mode Zip -Python $py -Inputs $inputs
+.\tools\Check-RC12.ps1 -Mode Inputs
+.\tools\Check-RC12.ps1 -Mode Finance
 ~~~
 
-Для отдельного пересчёта по ранее записанным событиям нужны испытательные архивы RC9 в исходной структуре. Архивы слотов и журналы в Source не входят.
+Zip запускает Start-HockeyOffice.cmd с ключом --check-rc12. В закрытой проверке пустого профиля выбирается СКА с seed 4204. Отдельная проверка WinForms выбирает СКА, «Молот» и «Лос-Анджелес», открывает карточки, передаёт договоры отделу и читает сохранённый день. Inputs меняет только одноразовые копии ресурсов. Finance сопоставляет два варианта управления на одном K1 и проверяет долг, помощь, финансовую границу года и контрольный старт.
+
+Для Integration передайте путь, напечатанный режимом Zip, и проверенный каталог тестовых слотов **RC11-Finance** с файлами delegated.xml, partial.xml и aid.xml. Тест использует также RC10 artifacts/qa/k1.xml, RC11-Data artifacts/qa11/full.xml и Review-RC11-Data. Исходные файлы только копируются. Пример для локальных путей после задания переменных $zipRun и $financeFixtures.
 
 ~~~powershell
-.\build.ps1 -Study HockeyOffice.FinanceShadow65
-.\artifacts\tests\Study.exe ..\Work-042-RC9-Integration\artifacts artifacts\shadow65
+.\tools\Check-RC12.ps1 -Mode Integration -Python $py -Inputs $inputs -ZipRun $zipRun -FinanceFixtures $financeFixtures
 ~~~
 
-Повторное построение ClubFinance65.csv требует проверенных входов исследования, Node 22.15+ с Zstandard и установленного hyparquet. В HO_PARQUET_DEPS задайте корень проекта с node_modules. Команда проверяет манифест, контрольные суммы, привязки, календарные итоги и кризисные примеры. Менять таблицу и её контрольную сумму в FinanceTerms65.cs нужно согласованно.
-
-~~~powershell
-node tools\Pack-Finance65.mjs ..\Research-ClubFinance-v1\research\ClubFinance-v1
-~~~
-
-[Условия сравнения и результаты](docs/RC11-Finance.md)
+Результаты для владельца находятся в каталоге проверки. Compare-RC12.csv содержит строки по 84 клубам до и после дня. День 0 соответствует 1 августа 2026 года. Для НХЛ единица кассы равна 0,1 USD. Slots.csv содержит версии и отпечатки загрузки. Payroll.csv, Eight.csv, Transfers.csv и Depth.csv предназначены для сверки плательщиков, переходов и заявки. Не добавляйте контрольные слоты и индивидуальные выгрузки в Git.
 
 ## Архив · сборка RC10
 

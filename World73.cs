@@ -17,7 +17,7 @@ namespace HockeyOffice
         void StartWorld73(int selected)
         {
             World73=true;
-            Starting65=HasSkills341 && Environment.GetEnvironmentVariable("HOCKEY_FINANCE_RC10")!="1";
+            Starting65=HasSkills341 && Snapshots11.FinanceStart;
             Enable7(true);
             var field=FieldFor7();
             field.ManagedLinks=true;
@@ -75,7 +75,9 @@ namespace HockeyOffice
             Club=selected;Style=ClubStyle(selected);StarterScoutGranted=false;Scouts.Clear();GrantStarterScout();
             Inbox.Clear();
             InitBusiness();
+            // All opening rights, graduates and offices must exist before installing the ledgers.
             StartFinance65();
+            if(Starting65)throw new System.IO.InvalidDataException("Не удалось открыть все клубные бюджеты. Проверьте комплект RC12.");
             TakeOffice232(selected);
             Notice73();
         }

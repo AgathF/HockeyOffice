@@ -91,7 +91,7 @@ namespace HockeyOffice
             routes=network;
             ClubUi.Style(this,"Совместная карьера",900,602);
             MinimumSize=new Size(650,460);
-            var head=ClubUi.Banner(guestOnly?"RC11 Finance · v6 24/17    /    Подключение гостя":"RC11 Finance · v6 24/17    /    2–4 менеджера");
+            var head=ClubUi.Banner("RC12 Integration · "+(Snapshots11.UseFull?"6.1 full":"6")+" · "+(Snapshots11.UseMoves?"ВХЛ v2":"RC8")+(guestOnly?"   /   Гость":"   /   2–4 менеджера"));
             status.Dock=DockStyle.Bottom;status.AutoSize=false;status.Height=58;status.Padding=new Padding(10,8,6,2);
             status.ForeColor=Color.Firebrick;
             Controls.Add(Tabs); Controls.Add(status); Controls.Add(head);

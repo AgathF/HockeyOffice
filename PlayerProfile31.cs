@@ -150,7 +150,7 @@ namespace HockeyOffice
         {
             bool detailed=Origin341!=null;
             bool valid=detailed ? Confidence=="per-skill" && Model==OpeningSkills341.Schema &&
-                    Source==(Origin341.Selection=="v6"?"PlayerSkills-v6":"PlayerSkills-v5.1/bridge") :
+                    Source==Origin341.Source11 :
                 Confidence=="low" && ((Model=="projection-1" && Source=="career-0.41") ||
                     (Model=="generated-3" && Source=="simulation"));
             if(Schema!=3 || !valid || Recovery344<1 || Recovery344>99 || RecoveryGrade344==null ||

@@ -23,6 +23,15 @@ namespace HockeyOffice
         internal Terms65 Owner=>Transfer==0?null:All.Single(x=>x.Id==Parent);
         internal IEnumerable<Terms65> Children=>All.Where(x=>x.Parent==Id);
 
+        internal static void Require()
+        {
+            // Validate the shipped copy against the same normalized digest as the embedded terms.
+            var raw=Snapshots11.FileBytes("ClubFinance65.csv",128*1024);
+            var text=Encoding.UTF8.GetString(raw).TrimStart('\ufeff').Replace("\r\n","\n");
+            if(Snapshots11.Hash(Encoding.UTF8.GetBytes(text))!=Hash || All.Length!=84)
+                throw Snapshots11.Broken("ClubFinance65.csv");
+        }
+
         static Terms65[] Read()
         {
             string body;

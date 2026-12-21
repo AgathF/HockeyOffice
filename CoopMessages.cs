@@ -14,10 +14,11 @@ namespace HockeyOffice
     {
         // RC7. A focus order names its schema and skill. The 24/17 skill keys
         // and observation rules also change what a client can render.
-        internal const int Protocol = 7, Fields = 16, Visibility = 11;
+        internal const int Protocol = 7, Fields = 17, Visibility = 11;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal static bool Compatible344(LeagueView view) =>
-            view!=null && view.Schema==Fields && view.Policy==Visibility && view.Skills344==OpeningSkills341.Schema;
+            view!=null && view.Schema==Fields && view.Policy==Visibility && view.Skills344==OpeningSkills341.Schema &&
+            view.Client11==Snapshots11.Client && Snapshots11.Valid(view.Skills11,view.Opening11,view.World11);
         internal const int Limit = 8 * 1024 * 1024;
         internal static JavaScriptSerializer Json()
         {
@@ -109,7 +110,7 @@ namespace HockeyOffice
     {
         public int Schema, Policy, Day, Year, Capacity;
         public long Version;
-        public string Room, Skills344;
+        public string Room, Skills344, Client11, World11, Skills11, Opening11;
         public SeatInfo[] Seats;
         public PlayerRow[] Players;
         public GameRow[] Games;
@@ -211,6 +212,7 @@ namespace HockeyOffice
         internal static LeagueView Public(Career c)
         {
             return new LeagueView { Schema=Wire.Fields, Policy=Wire.Visibility, Skills344=c.SkillsVersion341, Day=c.Day,
+                Client11=Snapshots11.Client, World11=c.DataStamp11, Skills11=c.SkillsHash341, Opening11=c.OpeningHash11,
                 Year=c.SeasonYear, Capacity=c.Room.Capacity, Version=c.Room.Version, Room=c.Room.Id,
                 Seats=Seats(c.Room),
                 Players=c.PublicPool24().Select(p => new PlayerRow {
