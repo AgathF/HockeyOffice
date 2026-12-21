@@ -1,4 +1,46 @@
-# HockeyOffice 0.42 RC10 Integration
+# HockeyOffice 0.42.0-rc11-data
+
+Локальная сборка для владельца. Срез на 01.08.2026. Сводка, ограничения и проверка ведомости приведены в [RC11 Data](docs/RC11-Data.md).
+
+## Сборка из проверенных локальных входов
+
+Распакуйте Source этой ветки в чистый каталог. Нужны PowerShell 7.2+, .NET Framework 4.8, Roslyn и Python 3.12. Выполните в корне исходников. Параметр Inputs в проверках и --root в упаковщике указывают на каталог с отдельными исходными папками RC10, PlayerSkills v6, PlayerSkills v6.1 и VHL Opening v2. Копии установленных игр и личные профили не требуются.
+
+~~~powershell
+$ErrorActionPreference = 'Stop'
+$py = "$HOME\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'F:\KHL\Work-042-RC10-Integration\artifacts\windows'
+& $py -B .\tools\Pack-RC11.py --root F:\KHL --skills v61-full --opening v2
+if ($LASTEXITCODE) { throw 'RC11 data' }
+.\build.ps1 -Package
+~~~
+
+В каталоге artifacts появятся Windows и Guest. Открывайте Start-HockeyOffice.cmd из отдельной распакованной Windows. Гостевой ZIP не предназначен для самостоятельной карьеры. Режим RC6 изолирован. В рабочей копии Git после подготовки индекса команда `.\tools\Verify-RC4.ps1` сверяет состав, байты и контрольные суммы архивов и создаёт Source по индексу.
+
+### Независимый откат
+
+Для каждой пары используйте новый каталог исходников и отдельный каталог распаковки. Замените значения двух явных параметров в команде упаковщика. Оба снимка остаются в Windows для загрузки сохранений. Меняется только старт нового мира. Манифест нельзя подменять в уже собранной игре.
+
+| --skills | --opening | Новая карьера |
+| --- | --- | --- |
+| v61-full | v2 | Оба слоя RC11 Data |
+| v6 | v2 | Характеристики RC10, назначения v2 |
+| v61-full | rc8 | Характеристики full, назначения RC8 |
+| v6 | rc8 | Исходные данные RC10 |
+
+### Приёмка без сети
+
+~~~powershell
+.\tools\Check-RC11.ps1 -Mode Zip -Python $py -Inputs F:\KHL
+.\tools\Check-RC11.ps1 -Mode Game -Inputs F:\KHL
+.\tools\Check-RC11.ps1 -Mode Old -Inputs F:\KHL
+$run = Get-ChildItem .\artifacts -Directory -Filter 'rc11-Game-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+.\tools\Check-RC11.ps1 -Mode Variants -Python $py -Inputs F:\KHL -FullSlot (Join-Path $run.FullName 'full.xml')
+~~~
+
+Zip запускает Start-HockeyOffice.cmd --check-rc11 только в пустом отдельном профиле и сверяет данные новой игры. Game проверяет три лиги, общий обработчик команд и сохранения. Old требует локальных контрольных слотов RC6–RC10 и работает на копиях. Variants требует готового Source ZIP, проверяет три варианта отката и чтение сохранения full + v2. Выходы проверок остаются в новых каталогах artifacts. Не публикуйте контрольные слоты, выгрузки и снимки интерфейса.
+
+## Архив инструкций RC10 Integration
 
 Для Windows нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Распакуйте Source и Windows именно RC10 в разные чистые каталоги. В корне Source выполните
 

@@ -4,15 +4,15 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $v=(Get-Content VERSION -Raw).Trim()
-    $two=if($v -eq '0.42.0-rc10-integration'){'HockeyOffice-RC10-Two-Players.txt'}else{'HockeyOffice-RC9-Two-Players.txt'}
-    $hostFiles=@('OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','Nhl82.dat','History51.gz','Draft84.dat')
+    $two=if($v -eq '0.42.0-rc11-data'){'RC11-Local.txt'}elseif($v -eq '0.42.0-rc10-integration'){'HockeyOffice-RC10-Two-Players.txt'}else{'HockeyOffice-RC9-Two-Players.txt'}
+    $hostFiles=@('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','Nhl82.dat','History51.gz','Draft84.dat')
     $source="artifacts/HockeyOffice-Source-$v.zip"
     $tree=git write-tree
     if($LASTEXITCODE) {throw 'Cannot determine tree'}
     # The source delivery uses the receipts in Windows to restore the game.
     # Historical research, per-player extracts and old debug output stay out.
     $paths=@('.')
-    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration'){
+    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-data'){
         $paths+=@(':(exclude)research/**',':(exclude)KHL_2026-08-01_research.json',
             ':(exclude)docs/*.csv',':(exclude)docs/*.log',':(exclude)docs/*.html',
             ':(exclude)docs/*.png',':(exclude)docs/*.txt')
@@ -43,27 +43,31 @@ try {
                     'InternationalView85.cs','InternationalWindow85.cs',
                     'tests/International85Checks.cs','tests/GoalieNhl85Checks.cs','tests/Routes85Checks.cs','tests/Expiry85Checks.cs','tests/Desk85Checks.cs',
                     'Draft84.cs','tests/Draft84Checks.cs','tools/Import-Draft84.mjs'
-                    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration'){
+                    if($v -eq '0.42.0-rc11-data'){
+                        'Opening11.cs','Snapshots11.cs','OwnerStart11.cs','tests/Rc11Checks.cs','tests/Rc11Screens.cs',
+                        'tools/Pack-RC11.py','tools/Audit-RC11.py','tools/Check-RC11.ps1','docs/RC11-Data.md'
+                    }
+                    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-data'){
                         'docs/RC9-Integration.md','tests/Rc9Checks.cs','tests/Rc9Decade.cs','tests/Rc9Report.cs',
                         'tools/Check-RC9.ps1','tools/Summarize-RC9.py','tools/RC9-runs.csv',$two
-                        if($v -eq '0.42.0-rc10-integration'){
+                        if($v -in '0.42.0-rc10-integration','0.42.0-rc11-data'){
                             'docs/RC10-Integration.md','docs/RC10-Data.md','tests/Rc10Checks.cs','tests/Rc10Replay.cs',
                             'tests/Rc10Audit.cs','tests/Rc10Forfeits.cs','tools/Stage-RC10.py','tools/Followup-RC10.py',
                             'Emergency88.cs','Roster88.cs','GoalieGame88.cs','Funding65.cs'
                         }
                     }else{'research/g84/PickOwners84.parquet','research/g84/DraftWeights84.parquet'}
-                    if($v -in '0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration'){
+                    if($v -in '0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-data'){
                         'OpeningRC8.cs','DevelopmentRC8.cs','tools/Pack-RC8.py','tools/Check-RC8.ps1','tools/Audit-RC8.py','tests/Rc8Snapshot.cs','tests/Rc8Pretest.cs','docs/RC8-Pretest.md'
                     }
-                    if($v -in '0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration') {
+                    if($v -in '0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-data') {
                         'Legacy344.cs','Start-RC6.cmd','Start-RC6-Coop.cmd','tools/Pack-RC7.py','tools/Audit-RC7.py',
                         'tests/Rc7Skills.cs','tests/Rc7Cards.cs','tests/Rc7Career.cs','tests/Rc7Coop.cs','tests/Rc7Ice.cs'
                         'CountryFacts64.csv','Captains64.csv','StaffMail64.cs','StaffDesk64.cs','CoachSignals64.cs','FinanceSignals64.cs',
                         'Importance64.cs','docs/RC6-Staff.md','tests/Rc6Quota.cs','tests/Rc6Staff.cs','tests/Rc6Importance.cs',
                         'tests/Rc6Coverage.cs','tests/Rc6Finance.cs','tools/Check-RC6.ps1','docs/RC6-Sources.md'
-                        if($v -notin '0.42.0-rc9-integration','0.42.0-rc10-integration'){'docs/RC6-Coverage.csv'}
+                        if($v -notin '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-data'){'docs/RC6-Coverage.csv'}
                     }
-                    if($v -in '0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration') {
+                    if($v -in '0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-data') {
                         'docs/RC5-Leagues.md','docs/RC5-Sources.md','docs/RC5-World.md','docs/RC5-Finance.md','docs/Waivers87.md',
                         'CareerWorld86.cs','ClubMoney86.cs','StaffAdvice86.cs','DraftPlan86.cs','MarketPaths87.cs',
                         'Listings87.cs','ListingBidders87.cs','ListingDesk87.cs','WaiverDesk87.cs','WaiverRules87.cs','WaiverSettlement87.cs',
@@ -72,7 +76,7 @@ try {
                     }
                 }
             }
-            if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration'){
+            if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-data'){
                 if($kind -eq 'Windows'){$need+=$two}
                 if($names -match '(^research/|_research[.]json|[.](parquet|jsonl)$|^docs/.*[.](csv|log|html|png|txt)$)'){
                     throw "Research or legacy output in $kind"

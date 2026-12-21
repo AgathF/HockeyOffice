@@ -242,7 +242,7 @@ namespace HockeyOffice
             if(p.Id!=person.PersonId || p.NhlId82!=null ||
                 (p.Profile31==null && !OpeningSkills341.TryApply(p,"NHL",person.CanonicalId)) ||
                 !p.Uses343 || p.Profile31.Origin341?.RatingId!=person.RatingId)
-                throw new InvalidDataException("Проверьте связь PlayerSkills v6 · "+person.NhlId+" · "+p.Name);
+                throw new InvalidDataException("Проверьте связь PlayerSkills · "+person.NhlId+" · "+p.Name);
             SetNhlId82(p,r);
         }
 
@@ -250,7 +250,7 @@ namespace HockeyOffice
         {
             if(SeasonYear!=2026 || Day!=0 || August82.Count!=0 || Reserve82.Count!=0)
                 throw new InvalidOperationException("Срез НХЛ разрешён только при создании карьеры.");
-            if(SkillsVersion341!=OpeningSkills341.Schema || SkillsHash341!=OpeningSkills341.Digest)
+            if(!ValidData11)
                 throw OpeningSkills341.Invalid();
             var initial=NhlData82.Rows("PlayerAvailability").ToDictionary(r=>r["nhl_id"]);
             var players=Everyone31().ToDictionary(x=>x.Id,StringComparer.Ordinal);
@@ -392,7 +392,7 @@ namespace HockeyOffice
                 var person=Identity82(p.NhlId82);
                 if(person==null || person.NhlId!=p.NhlId82 || person.PersonId!=p.Id || !seen.Add(p.NhlId82))
                     throw new InvalidDataException("Неоднозначная личность НХЛ · "+p.Id);
-                if(SkillsVersion341!=OpeningSkills341.Schema || SkillsHash341!=OpeningSkills341.Digest ||
+                if(!ValidData11 ||
                     (p.NhlModel82!=null && p.NhlModel82!=OpeningSkills341.Schema) ||
                     !p.Uses343 || p.Profile31.Origin341?.RatingId!=person.RatingId)
                     throw new InvalidDataException("Профиль не соответствует личности НХЛ · "+p.Id);

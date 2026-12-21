@@ -9,7 +9,9 @@ namespace HockeyOffice
     {
         [XmlAttribute] public string RatingId, SourceId, Role, Evidence, Selection;
         [XmlAttribute] public int StartAge343, Used100343, Lost343;
-        [XmlAttribute] public bool Conflict344;
+        [XmlAttribute] public bool Conflict344, Full11;
+        public bool ShouldSerializeFull11()=>Full11;
+        internal string Source11 => Selection=="v6" ? (Full11?"PlayerSkills-v6.1-full":"PlayerSkills-v6") : "PlayerSkills-v5.1/bridge";
         [XmlAttribute] public int OpeningRecovery344;
         [XmlAttribute] public int Opening100, Role100, Baseline1000, Adjusted1000, Weight100000;
         internal double BaselinePotential => Baseline1000/1000.0;
@@ -50,12 +52,12 @@ namespace HockeyOffice
         internal static void Install(Player p,OpeningSkills341.Row r)
         {
             bool g=r.Kind=="G";
-            var origin=new SkillOrigin341 { RatingId=r.Rating,SourceId=r.Id,Role=r.Kind,Evidence=r.Grades,
+            var origin=new SkillOrigin341 { Full11=Snapshots11.UseFull,RatingId=r.Rating,SourceId=r.Id,Role=r.Kind,Evidence=r.Grades,
                 Conflict344=r.Conflict, OpeningRecovery344=r.Recovery, StartAge343=r.StartAge,Selection=r.Selection,Opening100=r.Current100,Role100=r.Role100,Baseline1000=r.Base1000,
                 Adjusted1000=r.Adjusted1000,Weight100000=r.Future100000 };
             var v=new PlayerProfileV1 { Schema=3,Day=0,Kind=g?"G":"S",Model=OpeningSkills341.Schema,
                 Recovery344=r.Recovery,RecoveryGrade344=r.RecoveryGrade,
-                Source=r.Selection=="v6"?"PlayerSkills-v6":"PlayerSkills-v5.1/bridge",Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
+                Source=origin.Source11,Confidence="per-skill",Origin341=origin,Points=(byte[])r.Points.Clone(),
                 PriorMask=GroupMask(r.Grades),Focus=Skills31.Main(g,p.TrainingFocus),Map=r.Map,
                 Shoots=g?null:r.Hand,Catches=g?r.Hand:null,PositionSource="PlayerSkills-v6/2026-08-01",
                 Aggression342=r.Aggression, Decisiveness342=r.Decisiveness,

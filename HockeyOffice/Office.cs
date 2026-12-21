@@ -783,7 +783,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+			Text = game.OfficeTitle11+"   /   "+SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name, bool dynamicLeagues=false)
@@ -944,7 +944,7 @@ namespace HockeyOffice
 			Label current = new Label
 			{
 				Dock = DockStyle.Top,
-				Height = 40,
+				Height = 67,
 				Padding = new Padding(9)
 			};
 			FlowLayoutPanel flowLayoutPanel = new FlowLayoutPanel();
@@ -1057,7 +1057,7 @@ namespace HockeyOffice
 			};
 			Action<string> render = delegate(string select)
 			{
-				current.Text = "Открыта: " + SlotName(game) + " · " + game.DateOf(game.Day);
+				current.Text = SlotName(game) + " · " + game.DateOf(game.Day) + Environment.NewLine + game.OfficeTitle11;
 				string[] array = ((previousSave == null) ? new string[0] : Enumerable.Range(0, 2).Select(previousSave).Where(File.Exists)
 					.ToArray());
 				IOrderedEnumerable<string> orderedEnumerable = Registry7.Opening.Concat(Registry7.Lower).Concat(Nhl82.Teams).SelectMany((int t) => Slots(t, true)).Concat(array).Distinct(StringComparer.OrdinalIgnoreCase)
@@ -1136,7 +1136,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+					Text = game.OfficeTitle11+"   /   "+SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1466,7 +1466,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
+			Text = Snapshots11.Title;
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);

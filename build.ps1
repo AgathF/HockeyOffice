@@ -39,6 +39,7 @@ function Invoke-HockeyBuild {
         if (Test-Path -LiteralPath 'artifacts/OpeningSides32.dat') {
             $flags += '/resource:artifacts/OpeningSides32.dat,OpeningSides32.dat'
         }
+        $flags += '/resource:artifacts/Snapshots11.json,Snapshots11.json'
         $flags += (Get-ChildItem -File -Path '*.cs','HockeyOffice/*.cs').FullName
         if ($Entry) { $flags += (Get-ChildItem -File -Path 'tests/*.cs').FullName }
         # The complete source list exceeds the Windows command line length.
@@ -62,7 +63,7 @@ function Invoke-HockeyBuild {
     if (Test-Path -LiteralPath $pack) {
         Copy-Item -LiteralPath $pack -Destination $dir -Force
     }
-    foreach($name in 'OpeningRC8.dat','Skills344.gz','LegacyRC6.bin'){
+    foreach($name in 'Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin'){
         if(Test-Path "artifacts/$name"){Copy-Item "artifacts/$name" -Destination $dir -Force}
     }
     $history = Join-Path $PSScriptRoot 'artifacts/History51.gz'
@@ -94,9 +95,13 @@ function New-HockeyPackage {
     # Verify the full pack and its canonical digest with the exact assembly being shipped.
     $reader=$assembly.GetType('HockeyOffice.OpeningSkills341',$true).GetMethod('Read',[Reflection.BindingFlags]'Static,NonPublic')
     [void]$reader.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills344.gz")))
+    $receipt=$assembly.GetType('HockeyOffice.Snapshots11',$true).GetProperty('Client',[Reflection.BindingFlags]'Static,NonPublic').GetValue($null)
+    if($receipt -ne (Get-FileHash "$dir/Snapshots11.json").Hash){throw 'Wrong RC11 snapshot receipt'}
+    $full=$assembly.GetType('HockeyOffice.OpeningSkills341',$true).GetMethod('ReadFull',[Reflection.BindingFlags]'Static,NonPublic')
+    [void]$full.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills61.gz")))
     $exe = @('HockeyOffice.exe')
     if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
-    Write-HockeyArchive $dir 'Windows' ($exe + @('OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + @($gameFiles | Where-Object { $_ -notin 'Start-Guest.cmd','Guest.txt' }))
+    Write-HockeyArchive $dir 'Windows' ($exe + @('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + @($gameFiles | Where-Object { $_ -notin 'Start-Guest.cmd','Guest.txt' }))
     Write-HockeyArchive $dir 'Guest' ($exe + @('Start-Guest.cmd','Guest.txt','VERSION','THIRD_PARTY_NOTICES.md'))
 }
 
@@ -120,7 +125,7 @@ function Write-HockeyArchive([string]$dir, [string]$kind, [string[]]$files) {
 try {
     $project = [xml](Get-Content -LiteralPath 'HockeyOffice.csproj' -Raw -Encoding UTF8)
     $version = (Get-Content -LiteralPath VERSION -Raw -Encoding UTF8).Trim()
-    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance|g341-skills|g342-skills|g343-skills|g82-nhl|g84-merge|g84-draft|g85-international|g36-scouting|pretest|review|leagues|country|staff|skills|integration))?)?$') { throw 'Invalid VERSION.' }
+    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance|g341-skills|g342-skills|g343-skills|g82-nhl|g84-merge|g84-draft|g85-international|g36-scouting|pretest|review|leagues|country|staff|skills|integration|data))?)?$') { throw 'Invalid VERSION.' }
     $fileVersion = '{0}.{1}' -f $Matches[1], [int]$Matches[2]
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }
@@ -132,6 +137,9 @@ try {
     if ($Package -and (Get-FileHash 'artifacts/OpeningRC8.dat').Hash -ne '97e93f81ec975f1a090456d26fc9d4f9ce234f48c358c95a47e2c5b54944b21b') { throw 'Expected RC8 opening supplement' }
     if ($Package -and (Get-FileHash 'artifacts/Skills344.gz').Hash -ne 'fceca0420c340a797cb8a92edc937cd2f1d5efe65c0e6b63c9b4957352aa3c51') { throw 'Expected Skills344 v6' }
     if ($Package -and (Get-FileHash 'artifacts/LegacyRC6.bin').Hash -ne '1B108E1462F005715BE2139365F8749E68013DAAAB9847F1FE5D03F324217117') { throw 'Expected frozen RC6 executable' }
+    if(!(Test-Path 'artifacts/Snapshots11.json')) {throw 'Choose the RC11 snapshots with tools/Pack-RC11.py first. See BUILD.md.'}
+    if ($Package -and (Get-FileHash 'artifacts/Opening11.dat').Hash -ne '0c1a02179cc71cdf41bbd606b404f840c0efc9fe611f192d9b284e805088a0ac') {throw 'Expected Opening11.dat VHL v2'}
+    if ($Package -and (Get-FileHash 'artifacts/Skills61.gz').Hash -ne '77c67f7aee6d1fd23746f98c490c7f5f2b9d69fff3f2e5909cb578f12b45b62f') {throw 'Expected Skills61.gz full'}
     $sides = 'artifacts/OpeningSides32.dat'
     if ($Package -and !(Test-Path -LiteralPath $sides)) { throw 'Opening v2 requires locally prepared grants (see docs/OpeningV2/README.md)' }
     if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }

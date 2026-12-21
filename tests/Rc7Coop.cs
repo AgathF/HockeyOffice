@@ -46,7 +46,7 @@ namespace HockeyOffice
             var away=c.Room.Members.Single(x=>x.Slot==guest.Slot);
             var json=Wire.Json();
             var view=CoopChecks.See(s,guest);
-            Check(Wire.Compatible344(view.League) && Wire.LanHello=="HO2.7.16.11" &&
+            Check(Wire.Compatible344(view.League) && Wire.LanHello=="HO2.7.17.11" &&
                 !s.Handle(guest,new Query{Protocol=6,Kind="sync"}).Result.Ok,"RC6 client not rejected");
             Check(!Wire.Compatible344(new LeagueView{Schema=Wire.Fields,Policy=Wire.Visibility,
                 Skills344="PlayerSkills-v5/28-20/2"}),"guest accepted an old host dictionary");
@@ -107,7 +107,7 @@ namespace HockeyOffice
             }
             finally {away.Private.Reports.Remove(report);}
             Check(c.Club==home.Club && home.Private==null,"host context");
-            Console.WriteLine("PASS RC7 7/16/11 · private cards 24/17, comparison, focus rights, revision, receipt");
+            Console.WriteLine("PASS RC7 7/17/11 · private cards 24/17, comparison, focus rights, revision, receipt");
         }
     }
 }

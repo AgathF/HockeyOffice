@@ -26,7 +26,7 @@ public sealed class StartupRC7 : MarshalByRefObject
                     if(w.GetType().Name=="ChooseLeague73" && !picked)
                     {
                         picked=true;
-                        if(!w.Text.Contains(legacy?"RC6 Staff":"RC10 Integration"))throw new Exception("Wrong engine "+w.Text);
+                        if(!w.Text.Contains(legacy?"RC6 Staff":"0.42.0-rc11-data"))throw new Exception("Wrong engine "+w.Text);
                         if(legacy)
                         {
                             timer.Stop();complete=true;
@@ -50,7 +50,7 @@ public sealed class StartupRC7 : MarshalByRefObject
                             !w.Text.Contains("24/17") || (int)Field(c,"Club")<22 || (int)Field(c,"Club")>=52)
                             throw new Exception("Wrong slot or profile");
                         complete=true;
-                        Console.WriteLine("PASS RC10 VHL solo office, day 0, schema 3, isolated save");
+                        Console.WriteLine("PASS RC11 VHL solo office, day 0, schema 3, isolated save");
                         w.Close();
                     }
                 }

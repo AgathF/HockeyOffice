@@ -63,7 +63,7 @@ namespace HockeyOffice
         static int Check(object raw,Type type)
         {
             var fields=raw as IDictionary<string,object>;
-            if(fields==null || (type==typeof(Query) && !fields.ContainsKey("Protocol")))throw Bad();
+            if(fields==null || (type==typeof(Query) && (!fields.ContainsKey("Protocol") || !fields.ContainsKey("Client11"))))throw Bad();
             int count=fields.Count;
             foreach(var pair in fields)
             {

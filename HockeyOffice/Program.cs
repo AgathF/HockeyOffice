@@ -26,7 +26,7 @@ namespace HockeyOffice
 				}
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOCKEY_HOME")))
                     Environment.SetEnvironmentVariable("HOCKEY_HOME", System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC10-Integration"));
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HockeyOffice-042-RC11-Data"));
 				if(args.Length==1 && args[0]=="--draft84-demo")
                 {
                     using(var demo=DraftDemo84.Window(DraftDemo84.Prepare()))Application.Run(demo);
@@ -46,7 +46,8 @@ namespace HockeyOffice
                 if(guest){Application.Run(new CoopLobby(LanRoutes.Windows,true));return;}
                 OpeningSkills341.Require();
                 Opening8.Require();
-				ArenaAudio.Start();
+				if(args.Length==1 && args[0]=="--check-rc11"){OwnerStart11.Run();return;}
+                ArenaAudio.Start();
 				if (Array.IndexOf(args, "--coop") >= 0) Application.Run(new CoopLobby());
                 else
                 {
@@ -56,7 +57,13 @@ namespace HockeyOffice
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(ex.Message, "Ошибка клубного офиса");
+				if(args.Length==1 && args[0]=="--check-rc11")
+                {
+                    Console.Error.WriteLine(ex);
+                    Environment.ExitCode=1;
+                    return;
+                }
+                MessageBox.Show(ex.Message, "Ошибка клубного офиса");
 			}
 		}
 	}

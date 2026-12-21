@@ -59,10 +59,15 @@ namespace HockeyOffice
         readonly string[][] seed=LeagueData.ReadRows("VhlReserve.csv").ToArray();
         internal ChooseLeague73(int initial=0,bool dynamic=false)
         {
-            Text="HockeyOffice 0.42 RC10 Integration   /   PlayerSkills v6 · 24/17   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+            Text=Snapshots11.Title+"   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
             ClientSize=new Size(1040,686);MinimumSize=new Size(770,540);BackColor=Color.White;
-            var panel=Look73.Layout(new[]{54,53,0,95,34,52});
-            var title=Look73.Title("Выберите лигу и клуб     /     1 августа 2026",17,true);
+            var panel=Look73.Layout(new[]{72,53,0,95,34,52});
+            var title=new Panel{Dock=DockStyle.Fill};
+            var headline=Look73.Title("Выберите лигу и клуб",16,true);
+            headline.Dock=DockStyle.Top;headline.Height=39;
+            var edition=Look73.Title(Snapshots11.Title,10);
+            edition.ForeColor=Look73.Mint;
+            title.Controls.Add(edition);title.Controls.Add(headline);
             var leagues=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};
             count.Width=480;count.Dock=DockStyle.None;count.Height=38;
             leagues.Controls.AddRange(new Control[]{top,lower,north,count});
