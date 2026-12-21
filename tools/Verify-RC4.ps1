@@ -13,7 +13,7 @@ try {
     # The source delivery uses the receipts in Windows to restore the game.
     # Historical research, per-player extracts and old debug output stay out.
     $paths=@('.')
-    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43'){
+    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
         $paths+=@(':(exclude)research/**',':(exclude)KHL_2026-08-01_research.json',
             ':(exclude)docs/*.csv',':(exclude)docs/*.log',':(exclude)docs/*.html',
             ':(exclude)docs/*.png',':(exclude)docs/*.txt')
@@ -42,8 +42,9 @@ try {
                     'InternationalView85.cs','InternationalWindow85.cs',
                     'tests/International85Checks.cs','tests/GoalieNhl85Checks.cs','tests/Routes85Checks.cs','tests/Expiry85Checks.cs','tests/Desk85Checks.cs',
                     'Draft84.cs','tests/Draft84Checks.cs','tools/Import-Draft84.mjs'
-                    if($v -eq '0.42.0-rc13-g43'){'tests/CapAudit13.cs','docs/RC13-G43.md'}
-                    if($v -in '0.42.0-rc12-integration','0.42.0-rc13-g43'){
+                    if($v -eq '0.42.0-rc13-g43-save'){'SaveNumber13.cs','tests/SaveNumber13Checks.cs','docs/RC13-Save.md'}
+                    if($v -in '0.42.0-rc13-g43','0.42.0-rc13-g43-save'){'tests/CapAudit13.cs','docs/RC13-G43.md'}
+                    if($v -in '0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
                         'docs/RC11-Finance.md','tools/Pack-Finance65.mjs','ClubFinance65.csv','FinanceLedger65.cs',
                         'FinanceTerms65.cs','FinanceDesk65.cs','FinanceForecast65.cs','tests/FinanceShadow65.cs','tests/FinanceChecks65.cs'
                         'Opening11.cs','Snapshots11.cs','OwnerStart11.cs','tests/Rc11Checks.cs','tests/Rc11Screens.cs',
@@ -51,27 +52,27 @@ try {
                         'docs/RC12-Integration.md','tests/Rc12Checks.cs','tools/Audit-RC12.py','tools/Check-RC12.ps1',
                         'tools/Startup-RC7.cs','Start-Control-RC10.cmd'
                     }
-                    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43'){
+                    if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
                         'docs/RC9-Integration.md','tests/Rc9Checks.cs','tests/Rc9Decade.cs','tests/Rc9Report.cs',
                         'tools/Check-RC9.ps1','tools/Summarize-RC9.py','tools/RC9-runs.csv'
-                        if($v -in '0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43'){
+                        if($v -in '0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
                             'docs/RC10-Integration.md','docs/RC10-Data.md','tests/Rc10Checks.cs','tests/Rc10Replay.cs',
                             'tests/Rc10Audit.cs','tests/Rc10Forfeits.cs','tools/Stage-RC10.py','tools/Followup-RC10.py',
                             'Emergency88.cs','Roster88.cs','GoalieGame88.cs','Funding65.cs'
                         }
                     }else{'research/g84/PickOwners84.parquet','research/g84/DraftWeights84.parquet'}
-                    if($v -in '0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43'){
+                    if($v -in '0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
                         'OpeningRC8.cs','DevelopmentRC8.cs','tools/Pack-RC8.py','tools/Check-RC8.ps1','tools/Audit-RC8.py','tests/Rc8Snapshot.cs','tests/Rc8Pretest.cs','docs/RC8-Pretest.md'
                     }
-                    if($v -in '0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43') {
+                    if($v -in '0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {
                         'Legacy344.cs','Start-RC6.cmd','Start-RC6-Coop.cmd','tools/Pack-RC7.py','tools/Audit-RC7.py',
                         'tests/Rc7Skills.cs','tests/Rc7Cards.cs','tests/Rc7Career.cs','tests/Rc7Coop.cs','tests/Rc7Ice.cs'
                         'CountryFacts64.csv','Captains64.csv','StaffMail64.cs','StaffDesk64.cs','CoachSignals64.cs','FinanceSignals64.cs',
                         'Importance64.cs','docs/RC6-Staff.md','tests/Rc6Quota.cs','tests/Rc6Staff.cs','tests/Rc6Importance.cs',
                         'tests/Rc6Coverage.cs','tests/Rc6Finance.cs','tools/Check-RC6.ps1','docs/RC6-Sources.md'
-                        if($v -notin '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43'){'docs/RC6-Coverage.csv'}
+                        if($v -notin '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){'docs/RC6-Coverage.csv'}
                     }
-                    if($v -in '0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43') {
+                    if($v -in '0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {
                         'docs/RC5-Leagues.md','docs/RC5-Sources.md','docs/RC5-World.md','docs/RC5-Finance.md','docs/Waivers87.md',
                         'CareerWorld86.cs','ClubMoney86.cs','StaffAdvice86.cs','DraftPlan86.cs','MarketPaths87.cs',
                         'Listings87.cs','ListingBidders87.cs','ListingDesk87.cs','WaiverDesk87.cs','WaiverRules87.cs','WaiverSettlement87.cs',
@@ -80,7 +81,7 @@ try {
                     }
                 }
             }
-            if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43'){
+            if($v -in '0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
                 if($names -match '(^research/|_research[.]json|[.](parquet|jsonl)$|^docs/.*[.](csv|log|html|png|txt)$)'){
                     throw "Research or legacy output in $kind"
                 }

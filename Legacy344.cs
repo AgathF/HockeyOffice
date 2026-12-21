@@ -22,7 +22,7 @@ namespace HockeyOffice
         {
             string path=VerifiedFile();
             var home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HockeyOffice-042-RC13-Comparison");
+                "HockeyOffice-042-RC13-Save-Comparison");
             Directory.CreateDirectory(home);
             Environment.SetEnvironmentVariable("HOCKEY_HOME",home);
             var domain=AppDomain.CreateDomain("RC6 comparison",null,new AppDomainSetup {

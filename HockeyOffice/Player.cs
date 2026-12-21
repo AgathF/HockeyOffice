@@ -16,11 +16,11 @@ namespace HockeyOffice
 
 		public List<int> CareerCups = new List<int>();
 
-		public double Fatigue;
+		[XmlIgnore] public double Fatigue;
 
-		public double Rhythm = 50.0;
+		[XmlIgnore] public double Rhythm = 50.0;
 
-		public double PracticeProgress;
+		[XmlIgnore] public double PracticeProgress;
 
 		public int LocationClub = -1;
 
@@ -46,7 +46,7 @@ namespace HockeyOffice
 
 		public int[] WaiverRanks;
 
-		public double MinutesCredit;
+		[XmlIgnore] public double MinutesCredit;
 
 		public string Id;
 
@@ -98,7 +98,7 @@ namespace HockeyOffice
 
 		public List<int> AppearanceDays = new List<int>();
 
-		public double Morale = 50.0;
+		[XmlIgnore] public double Morale = 50.0;
 
 		public int TrustOwner = 50;
 

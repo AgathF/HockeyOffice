@@ -21,7 +21,17 @@ namespace HockeyOffice
         [XmlAttribute] public int LastIce343 = -1;
         [XmlAttribute] public int LastGame = -1, LastRest = -1, LastChance = -1, LastAge = -1;
         [XmlAttribute] public int LastChannel = -1, LastCause, LastDay = -1;
-        [XmlAttribute] public double Rust, Acute;
+        [XmlIgnore] public double Rust, Acute;
+        [XmlAttribute("Rust")] public string RustXml13
+        {
+            get=>SaveNumber13.Encode(Rust);
+            set=>Rust=SaveNumber13.Decode(value);
+        }
+        [XmlAttribute("Acute")] public string AcuteXml13
+        {
+            get=>SaveNumber13.Encode(Acute);
+            set=>Acute=SaveNumber13.Decode(value);
+        }
         [XmlAttribute] public bool Consecutive;
 
         internal void Check(int day)
