@@ -1,0 +1,89 @@
+#requires -Version 7.2
+[CmdletBinding()]
+param([string]$Game = "$PSScriptRoot/../..", [string]$Data, [string]$CompilerPath, [switch]$Preview)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path "$PSScriptRoot/../..").Path
+$Game = (Resolve-Path -LiteralPath $Game).Path
+if (!$Data) { $Data = $Game }
+$Data = (Resolve-Path -LiteralPath $Data).Path
+function Read-Revision([string]$repo, [string[]]$paths) {
+    $id = git -C $repo log -1 --format=%H -- @paths
+    if ($LASTEXITCODE -or $id -notmatch '^[0-9a-f]{40}$') { throw "Missing commit in $repo" }
+    return $id
+}
+$gamePaths = @('.',':!tests/RC12Checks',':!tools/RC12Checks',':!docs/RC12-Checks.md')
+$checkPaths = @('tests/RC12Checks','tools/RC12Checks')
+$version = (Get-Content -LiteralPath "$Game/VERSION" -Raw).Trim()
+if ($version -notin '0.42.0-rc11-finance','0.42.0-rc12-integration') { throw "Unsupported VERSION $version" }
+$finance = $version -eq '0.42.0-rc11-finance'
+$gameSha = Read-Revision $Game $gamePaths
+if ($finance -and $gameSha -ne '740d1d3ddab2876c2d3f8121b0e55c370d4959d3') { throw 'Use the published Finance history' }
+if ($Preview) {
+    $checkSha = git -C $root write-tree
+    if ($LASTEXITCODE -or (git -C $root diff --name-only -- @checkPaths)) { throw 'Stage checks before preview' }
+} else {
+    $checkSha = Read-Revision $root $checkPaths
+    if ((git -C $root status --porcelain --untracked-files=all -- @checkPaths) -or $LASTEXITCODE) { throw 'Commit the checks before building' }
+}
+if ((git -C $Game diff --name-only HEAD -- @gamePaths) -or $LASTEXITCODE) { throw 'Commit the game first' }
+$build = [IO.Directory]::CreateDirectory("$root/artifacts/RC12Checks").FullName
+$tmp = [IO.Directory]::CreateDirectory("$build/temp-$([guid]::NewGuid().ToString('N'))").FullName
+$stage = "$tmp/src"
+try {
+    foreach ($pair in @(@($Game,$gameSha,'game'),@($root,$checkSha,'checks'))) {
+        $paths = if ($pair[2] -eq 'checks') { $checkPaths } else { $gamePaths }
+        $zip = "$tmp/$($pair[2]).zip"
+        git -C $pair[0] -c core.autocrlf=false archive --format=zip --output=$zip $pair[1] -- @paths
+        if ($LASTEXITCODE) { throw 'git archive' }
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip,$stage,$true)
+    }
+    # The unmodified study builder sees only top-level tests/*.cs. No install or package build.
+    Copy-Item -Path "$stage/tests/RC12Checks/*.cs" -Destination "$stage/tests"
+    [void][IO.Directory]::CreateDirectory("$stage/artifacts")
+    $required = [ordered]@{
+        'PublicPositions32.csv'='27cc6fc799fd2846ee1e6963abf0dd12926c8fb2c4ae27de7e483730d0e233ba'
+        'OpeningSides32.dat'='d84f99ab595b38d54359e75deae5177be934b4ec2f2b45e47897e1ea12f83443'
+        'Skills344.gz'='fceca0420c340a797cb8a92edc937cd2f1d5efe65c0e6b63c9b4957352aa3c51'
+        'OpeningRC8.dat'='97e93f81ec975f1a090456d26fc9d4f9ce234f48c358c95a47e2c5b54944b21b'
+        'Skills343.gz'='edcc8732b36bfc4daacc865f0c4c4472eeb225e562bcbd4b30bab264718475b5'
+        'History51.gz'='32d4edcf96fa59ee5733e84c5d0405e0ddc36ab1450a373d4f04714e05247b1f'
+        'Nhl82.dat'='5a07b43b7c1647bfc2130af990e7e7a87d9b536a414b86afb345cf465008cfdb'
+        'Draft84.dat'='3b2dedaa055907d1e7c41974a98dd307da0da7b74a9fe371c6efc93d118b65c9'
+    }
+    if (!$finance) {
+        $required['Skills61.gz']='77c67f7aee6d1fd23746f98c490c7f5f2b9d69fff3f2e5909cb578f12b45b62f'
+        $required['Opening11.dat']='0c1a02179cc71cdf41bbd606b404f840c0efc9fe611f192d9b284e805088a0ac'
+        $required['Snapshots11.json']='f937a3a536ec78c2136f00b6e5877f972d64f0f630f127e6f4d1f5de40ea7eb2'
+    }
+    foreach ($name in $required.Keys) {
+        $rel = if ($name -eq 'PublicPositions32.csv') { $name } else { "artifacts/$name" }
+        if ((Get-FileHash -LiteralPath "$Data/$rel").Hash -ne $required[$name]) { throw "Wrong snapshot $name" }
+        Copy-Item -LiteralPath "$Data/$rel" -Destination "$stage/$rel"
+    }
+    $required['ClubFinance65.csv']='58d5639c8dec9a84de87ff3ec115412e7aed597d4a25e12fd0ee8a6db27cd0c5'
+    if ((Get-FileHash -LiteralPath "$stage/ClubFinance65.csv").Hash -ne $required['ClubFinance65.csv']) { throw 'Wrong CF1' }
+    $opts = @{ Study='HockeyOffice.Rc12CareerStudy' }
+    if ($CompilerPath) { $opts.CompilerPath=$CompilerPath }
+    & "$stage/build.ps1" @opts
+    $bin = "$stage/artifacts/tests"
+    $files = [ordered]@{}
+    foreach ($file in Get-ChildItem -LiteralPath $bin -File | Where-Object Extension -In '.csv','.dat','.gz','.json','.exe') {
+        $files[$file.Name] = (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()
+    }
+    foreach ($k in $required.Keys) {
+        if ($k -notin 'PublicPositions32.csv','OpeningSides32.dat' -and $files[$k] -ne $required[$k]) { throw "Missing runtime file $k" }
+    }
+    $pin = [ordered]@{ game=$gameSha; checks=$checkSha; preview=$Preview.IsPresent; version=$version; preliminary=$finance; finance='CF1'; inputs=$required; files=$files }
+    $pin | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$bin/pin.json" -Encoding utf8
+    $dest = "$build/bin-$([guid]::NewGuid().ToString('N'))"
+    [IO.Directory]::Move($bin,$dest)
+    $pointer = "$build/$([guid]::NewGuid()).tmp"
+    Set-Content -LiteralPath $pointer -Value $dest -Encoding utf8
+    [IO.File]::Move($pointer,"$build/current", $true)
+    Write-Host "Study only. game $gameSha checks $checkSha. $dest"
+} finally {
+    $real = (Resolve-Path -LiteralPath $tmp).Path
+    if ((Split-Path -Parent $real) -eq $build -and (Split-Path -Leaf $real) -match '^temp-[a-f0-9]{32}$') {
+        Remove-Item -LiteralPath $real -Recurse -Force
+    }
+}
