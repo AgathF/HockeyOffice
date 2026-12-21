@@ -100,7 +100,7 @@ for run in grid:
         book={int(r[0]):r for r in R('club')}
         names={k:r[1] for k,r in book.items()}
         assert len(book)==84
-        if y==2025:team=names[t]
+        if y==2025:team=names[t];manager_id=t
         active={r[0]:(int(r[1]),r[2]) for r in R('active')}
         pool={r[0]:r for r in R('pool')}
         assert len(pool)==len(R('pool'))
@@ -147,6 +147,7 @@ for run in grid:
         assert annual and annual[0]==lo
         assert all((d,i) in budgets for d in annual for i in book)
         why=defaultdict(Counter)
+        active_case={}
         for d in annual:
             for i in book:
                 a=budgets[d,i]
@@ -161,14 +162,35 @@ for run in grid:
                 else:
                     if int(a[10])>int(a[11]):reason.append('лимит клуба ВХЛ' if l==V else 'потолок КХЛ')
                     if int(a[12])<int(a[13]):reason.append('промежуточный пол КХЛ')
-                if reason:
-                    why[i]['dates']+=1
-                    if int(a[14]):why[i]['diff']+=1
-                    short=' / '.join(reason)
-                    why[i][short.split('.')[0].split(' на ')[0].split(' не хватает')[0]]+=1
-                    control.append(dict(**base,проверка=current.isoformat(),лига=l,клуб=names[i],менеджер=int(i==t),
-                        валюта='USD' if l==N else 'RUB',зачёт=int(a[10])/unit,лимит=int(a[11])/unit,база_пола=int(a[12])/unit,
-                        минимум=int(a[13])/unit,причина=short))
+                if not reason:
+                    if i in active_case:
+                        active_case.pop(i)['следующая_проверка_без_отказа']=stamp(d)
+                    continue
+                why[i]['dates']+=1
+                if int(a[14]):why[i]['diff']+=1
+                short=' / '.join(reason)
+                why[i][short.split('.')[0].split(' на ')[0].split(' не хватает')[0]]+=1
+                # Consecutive observations are not independent infractions.
+                # Link each row to the first observation of this run and
+                # the first subsequent clear snapshot, if one exists.
+                previous_case=active_case.get(i)
+                amount=None
+                if short.startswith(('До пола','промежуточный пол')):
+                    amount=max(0,int(a[13])-int(a[12]))/unit
+                elif l!=N and int(a[10])>int(a[11]):
+                    amount=(int(a[10])-int(a[11]))/unit
+                control.append(dict(**base,проверка=current.isoformat(),лига=l,клуб=names[i],менеджер=int(i==t),
+                    валюта='USD' if l==N else 'RUB',зачёт=int(a[10])/unit,лимит=int(a[11])/unit,база_пола=int(a[12])/unit,
+                    минимум=int(a[13])/unit,причина=short,недобор_или_превышение=amount,
+                    первая_дата_ряда=previous_case['первая_дата_ряда'] if previous_case else stamp(d),
+                    подряд=1+previous_case['подряд'] if previous_case else 1,следующая_проверка_без_отказа=''))
+                active_case[i]=control[-1]
+        clear={}
+        for item in reversed(control):
+            if item['серия']!=key or item['год']!=period:break
+            k=item['клуб'],item['первая_дата_ряда']
+            if item['следующая_проверка_без_отказа']:clear[k]=item['следующая_проверка_без_отказа']
+            if k in clear:item['следующая_проверка_без_отказа']=clear[k]
         for i,b in book.items():
             l=last[i][2];unit=10 if l==N else 1
             ch=why[i];causes=[k+' ×'+str(v) for k,v in ch.items() if k not in ('nominal','dates','diff')]
@@ -180,7 +202,9 @@ for run in grid:
             if ch['nominal']:causes.append('выше номинала НХЛ без отказа регистратора')
             row=dict(**base,клуб=names[i],лига=l,следующая=book[i][2],менеджер=int(i==t),валюта='USD' if l==N else 'RUB',
                 начало=int(last[i][3])/unit,касса=int(b[3])/unit,долг=int(b[4])/unit,чистый_долг=(int(b[4])-int(b[3]))/unit,
-                просрочка=int(b[5])/unit,поток=value(i,3)/unit,журнал=value(i,18)/unit,зарплаты_выплачено=value(i,19)/unit,
+                просрочка=int(b[5])/unit,изменение_просрочки=value(i,5)/unit,
+                наступило_к_оплате=(value(i,19)+value(i,5))/unit,
+                поток_с_изменением_просрочки=(value(i,3)-value(i,5))/unit,поток=value(i,3)/unit,журнал=value(i,18)/unit,зарплаты_выплачено=value(i,19)/unit,
                 заимствовано=value(i,21)/unit,долговой_поток=value(i,20)/unit,помощь=value(i,22)/unit,проценты=value(i,25)/unit,
                 арена=value(i,26)/unit,поддержка=value(i,27)/unit,премии=value(i,23)/unit,подъёмные=value(i,24)/unit,
                 оклады_август=int(b[6])/unit,зачёт_август=int(b[7])/unit,лимит_август=int(b[8])/unit,
@@ -217,6 +241,8 @@ for run in grid:
         annualmail=sorted(r for r in contacts if lo<r[0]<=hi)
         viol=sum(x['дат_с_проблемами'] for x in clubs[-84:] if not x['менеджер'])
         errors=sum(x['расхождения'] for x in clubs[-84:])
+        assert manager_id==t and names[t]==team
+        assert viol==sum(not row['менеджер'] for row in control if row['серия']==key and row['год']==period)
         checks.append(dict(**base,клубов=len(book),архив_сезонов=int(world[17]),пиков=int(d[0]),номеров_драфта=int(d[1]),
             игроков_драфта=int(d[2]),чужих_пиков=int(d[3]),выбрано_менеджером=int(d[4]),неподписанных=int(d[5]),
             переходов_вверх=len(jumps),из_зависимых=sum(bool(x[1]) for x in jumps),зависимых_после=sum(x[2]=='True' for x in jumps),
@@ -250,7 +276,7 @@ for run in grid:
             inf=next(r for r in plays[-4:] if r['лига']==l)
             u=pos[l]
             records.append(dict(**base,лига=l,регулярка=len(reg),плей_офф=len(gs)-len(reg),чемпион=hist[7],
-                технические=sum(int(r[8]) for r in gs),средний_итог=mean(official),разброс_итога=pstdev(official),
+                технические=sum(int(r[8]) for r in gs),технические_регулярки=sum(int(r[8]) for r in reg),средний_итог=mean(official),разброс_итога=pstdev(official),
                 без_технических_и_решающей_буллита=mean(totals) if l!=V and totals else '',минимум_команды=min(perteam),максимум_команды=max(perteam),
                 **u,минуты_до22=inf['минуты_до22'],доля_минут=inf['доля_минут'],впервые_до22=inf['впервые_до22'],
                 драфт=int(d[0]) if l==N else '',контроль_ИИ=sum(x['дат_с_проблемами'] for x in clubs[-84:] if x['лига']==l and not x['менеджер']),

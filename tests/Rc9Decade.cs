@@ -14,24 +14,37 @@ namespace HockeyOffice
         // Test manager, explicitly opted in after a failed automatic filing.
         // Use the public asking wage, one year and rotation. Never inspect a
         // competing bid, take an unsigned player or apply the deal directly.
-        internal string DeskBid9()
+        internal string DeskBid9(bool depth)
         {
             int t=Club,y=CapYear82;
             int left=(NhlRules82.Filing(y)-Date).Days;
-            if(!Nhl82.Is(t) || left>10 || left<3)return null;
+            if(!Nhl82.Is(t) || left>(depth?58:10) || left<3 || Date<new DateTime(y,8,1))return null;
             var v=Count82(t,y);
             long gap=NhlRules82.Lower(y)-v.Floor;
             var own=AgentOffers.Where(o=>o.Club==t).ToArray();
             if(gap<=0 || v.Active+own.Length>=23 || own.Any(o=>!o.Automatic41))return null;
-            int target=(int)Math.Ceiling(gap/100000m);
+            int places=23-v.Active-own.Length;
+            long waiting=own.Sum(o=>o.Wage)*100000L;
+            if(depth && waiting>=gap)return null;
+            int target=(int)Math.Ceiling(depth?(gap-waiting)/(100000m*places):gap/100000m);
+            var positions=CapPositions82.Where(k=>Main82(t).Count(p=>p.Position==k)<RoleSlots(k)).ToArray();
             var candidates=Players.Where(p=>p.Team<0 && !p.InSystem && !p.Relief && !p.Retired && !p.JuniorRights &&
                 p.ReturnDay<=Day && Domestic82(t,p) && FitsRoster62(t,p) && !own.Any(o=>o.PlayerId==p.Id))
                 .OrderByDescending(p=>MarketRating36(t,p)-Math.Max(0,p.AgeIn(y)-32))
-                .ThenBy(p=>p.Id,StringComparer.Ordinal).Take(32);
-            foreach(var p in candidates)
+                .ThenBy(p=>p.Id,StringComparer.Ordinal);
+            // The summer desk divides the remaining gap over the remaining
+            // slots. Include veterans, prioritize missing positions, and do
+            // not change any quoted price to fit the floor.
+            var pool=depth?candidates.Select(p=>new{P=p,Ask=Quote(p,t,false,1,0,0).Ask})
+                .OrderByDescending(x=>positions.Contains(x.P.Position))
+                .ThenByDescending(x=>x.Ask>=target)
+                .ThenByDescending(x=>MarketRating36(t,x.P))
+                .ThenBy(x=>x.Ask>=target?x.Ask:-x.Ask)
+                .ThenBy(x=>x.P.Id,StringComparer.Ordinal).Select(x=>x.P):candidates.Take(32);
+            foreach(var p in pool)
             {
                 int ask=Quote(p,t,false,1,0,0).Ask;
-                if(ask<target || ask>250 || v.Used+(ask+own.Sum(o=>o.Wage))*100000L>NhlRules82.Upper(y))continue;
+                if((!depth && ask<target) || ask>250 || v.Used+(ask+own.Sum(o=>o.Wage))*100000L>NhlRules82.Upper(y))continue;
                 var r=Decision231.Local(this,Order.Local(this,"offer",p.Id).Terms(-1,ask,1,0,0).Confirmed());
                 var sent=AgentOffers.FirstOrDefault(o=>o.PlayerId==p.Id && o.Club==t);
                 if(!r.Ok || sent==null)continue;
@@ -46,7 +59,7 @@ namespace HockeyOffice
     // One world per process. Daily commands, Advance and slot I/O are the production paths.
     internal static class Rc9Decade
     {
-        static bool desk;
+        static bool desk,depth;
         static string root;
         static Career c;
         static StreamWriter log;
@@ -86,7 +99,7 @@ namespace HockeyOffice
             }
             if(desk)
             {
-                var message=c.DeskBid9();
+                var message=c.DeskBid9(depth);
                 if(message!=null)Trace(message);
             }
             var issue=c.CheckRegistration82(c.Club);
@@ -167,7 +180,8 @@ namespace HockeyOffice
         {
             Thread.CurrentThread.CurrentCulture=CultureInfo.InvariantCulture;
             Console.OutputEncoding=Encoding.UTF8;
-            desk=args.Length>6 && args[6]=="desk";
+            depth=args.Length>6 && args[6]=="summer";
+            desk=depth || (args.Length>6 && args[6]=="desk");
             root=Path.GetFullPath(args[0]);
             if(Directory.Exists(root))throw new IOException("New directory required");
             Directory.CreateDirectory(root);
