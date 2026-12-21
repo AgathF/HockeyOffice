@@ -4,7 +4,7 @@
 
 Распакуйте полный Windows ZIP в отдельную папку, откройте **Start-HockeyOffice.cmd** и создайте карьеру. У копии RC7 сохраняется состав из файла. Для продолжения 28/20 на копии слота используйте **Start-RC6.cmd**. Совместной карьере RC8 соответствуют **Start-Coop.cmd** и Guest RC8. Сетевые испытания отложены.
 
-[Маршрут на 12–15 минут](First-5-minutes.txt) · [Журнал проверок](docs/RC8-Pretest.md) · [Сборка](BUILD.md)
+[Маршрут на 12–15 минут](First-5-minutes.txt) · [Изменения](docs/RC8-Pretest.md) · [Проверка поставки](docs/RC8-Delivery.md) · [Сборка](BUILD.md)
 
 ## Архив · HockeyOffice 0.42 RC7 Skills
 
