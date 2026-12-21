@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HockeyOffice · Проверка блоков НХЛ · v6.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e40;background:#f3f6f7;font:16px/1.53 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#102e41;color:white;border-top:5px solid #23bb9a}
+main,header>div{max-width:1360px;margin:auto;padding:28px 4vw}h1{font-size:clamp(28px,4vw,48px);line-height:1.12;letter-spacing:-.03em;margin:20px 0 15px}
+header p{font-size:18px;color:#d9e8ef}h2{font-size:25px;line-height:1.25;letter-spacing:-.02em;margin:0 0 15px}p{max-width:95ch;margin:12px 0}a{color:#00685f;text-decoration-thickness:1px;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:22px}nav a{color:white;font-size:15px}
+section{margin:0 0 25px;padding:24px 26px;background:#fff;border:1px solid #d9e1e4;border-radius:12px}
+.sub{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;color:#7ce6ce}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);margin:28px 0 12px;gap:14px}
+.grid div{font-size:14px;border-top:1px solid #517081;padding-top:12px;color:#d9e8ef}
+.grid b{display:block;color:white;font-size:32px;line-height:1.2}
+.scroll{overflow:auto;max-height:68vh;border:1px solid #dbe5e8;border-radius:8px;margin:17px 0}
+table{width:100%;border-spacing:0;text-align:right;font-size:14px;white-space:nowrap}th,td{padding:10px 12px;border-bottom:1px solid #e3eaed}
+th{position:sticky;top:0;background:#204459;color:white;font-size:13px;font-weight:600;z-index:1}
+td:first-child,th:first-child{text-align:left}tbody tr:nth-child(even){background:#f3f7f8}tbody tr:hover{background:#e8f6f2}
+small,.note{display:block;font-size:13px;color:#526b78}small{font-size:12px}.pos{color:#006d59}.neg{color:#ab4435}
+aside{padding:15px 20px;background:#fff1d4;border-left:4px solid #d79325;margin-bottom:24px;border-radius:4px}
+button,input{font:inherit;font-size:14px;background:white;border:1px solid #aebfc8;border-radius:6px;padding:8px 11px;color:#163c51}
+button{cursor:pointer}button.active{background:#006c5f;color:white;border-color:#006c5f}input{width:245px;max-width:100%}.filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:15px}
+#count{font-size:14px;font-weight:bold;margin:0 5px}footer{font-size:13px;color:#526b78;overflow-wrap:anywhere}code{overflow-wrap:anywhere}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}section{padding:16px}main{padding:15px 3vw}th,td{padding:8px}header p{font-size:16px}}
+@media print{body,main,header,section,header p,.grid div,.grid b,.sub{background:white;color:black;padding:0;border:none}nav,.filters,#registry .scroll{display:none}.scroll{overflow:visible;max-height:none}th,td{font-size:10px;padding:5px;color:black;background:white}section{break-inside:avoid}a{color:black}#registry:after{content:"Поимённый список доступен в интерактивном отчёте и Excel."}}
+</style></head>
+<body><header><div><div class="sub">HockeyOffice &nbsp; / &nbsp; PlayerSkills v6.1 &nbsp; / &nbsp; Для владельца</div>
+<h1>Как пропущенные блоки повлияли на RC7</h1>
+<p>Протоколы НХЛ подтвердили необходимость исправить <b>908 из 909</b> спорных сезонных записей. У 396 игроков изменится хотя бы одна оценка роли и сила до сотых. У 74 изменится пригодность к закреплённой спортивной роли.</p>
+<div class="grid"><div><b>388</b>балл блокирования</div><div><b>14</b>ведущая тактика</div><div><b>31</b>целый рейтинг</div><div><b>245</b>запас роста</div><div><b>18 / 20</b>запас открылся / исчерпан</div></div>
+<nav><a href="#cases">Примеры</a><a href="#registry">Найти игрока</a><a href="#khl">КХЛ</a><a href="#cause">Матчи и источники</a><a href="#decision">Внедрение</a></nav></div></header>
+<main><aside><b>Рекомендация — принять полный пересчёт для сравнения.</b> Прямую замену в общей сборке пока исключить. Требуются решение владельца, проверка прав и отдельная версия загрузчика для новых карьер. Работающая v6 сохранена.</aside>
+<section id="cases"><h2>Что изменили новые нормы</h2>
+<p>Три значения в строке показывают исходную v6, исправленные суммы за оба сезона при прежних нормах и итог при пересчитанных нормах. Последние два столбца сравнивают исходное и итоговое состояния.</p>
+@@EXAMPLES@@
+<p>У Даути восстановлены 14 → 53 и 12 → 104 блока по двум сезонам. У Зигенталера — 62 → 106 и 7 → 151. Проба только за 2022/23 дала те же целые баллы, что и полный пересчёт. Промежуточный столбец показывает, насколько другой результат давала замена обоих сезонов без поправки норм.</p>
+<p>После восстановления блоков медиана защитников в 2022/23 выросла с 3,68 до 4,38 за 60 минут. При более высокой норме собственный прирост может оказаться ниже среднего. Поэтому балл блокирования вырос у 106 человек и снизился у 282. @@MEGNA@@</p>
+<p class="note">Поправки к собственным числителям получили 564 клубных игрока. 348 из них изменили балл блокирования. Ещё 40 изменили его только из-за норм. У 56 изменился выбор позиции, в том числе у восьми без изменения целого балла блокирования.</p></section>
+<section id="registry"><h2>У кого изменилась карточка</h2>
+<p>В начале списка — все 31 игрок, пересёкшие границу целого рейтинга. Внутри групп игроки отсортированы по величине изменения навыка. Зелёный цвет означает рост, красный — снижение. Клуб указан на старте RC7.</p>
+<div class="filters"><input type="search" id="search" placeholder="Игрок, клуб или ID" aria-label="Поиск игрока или клуба">
+<button class="active" data-key="">Все</button><button data-key="rating">Рейтинг · 31</button><button data-key="tactic">Тактика · 14</button><button data-key="high">80+ · 269</button>
+<button data-key="growth">Переход через ноль · 38</button><button data-key="indirect">Только нормы · 41</button><button data-key="khl">КХЛ · 24</button><span id="count" aria-live="polite">396 из 396</span></div>
+@@PLAYERS@@
+<p class="note">¹ Выбор позиции на льду. ² Пригодность к прежней спортивной роли. ³ Ориентир годовой зарплаты в млн ₽. Рыночная оценка изменилась у 31 человека. Договоры и стоимость сделок сохранены. Список включает 355 игроков с собственной поправкой и 41 с изменениями только из-за норм.</p>
+</section>
+<section id="khl"><h2>Восемь игроков КХЛ из первоначальной проверки</h2>
+@@KHL@@
+<p>@@KHLNOTES@@</p>
+<p>Поиск по историческому номеру НХЛ выявил ещё 59 сезонных наблюдений с российским ключом в формулах. По всей КХЛ у 34 игроков есть своя поправка, у 24 изменились баллы. ВХЛ и все 253 вратаря совпали с первым вариантом.</p></section>
+<section id="cause"><h2>Какие встречи выпали из статистики</h2>
+<p>В двух регулярках проверено 94 424 записи полевых и 73 989 их блоков. Число блоков каждого полевого в каждом матче совпало с числом его событий. Один блок вратаря отмечен отдельно. Выгрузка хранит блокирующего в <code>blockingPlayerId</code>. Поле команды события здесь указывает на бросавшую сторону.</p>
+<div class="scroll"><table><thead><tr><th>Регулярка</th><th>Пропущено игр</th><th>Хозяева · блоки</th><th>Гости · блоки</th><th>Даты</th><th>Номера игр</th></tr></thead><tbody>
+<tr><td>2021/22</td><td>178 из 1 312</td><td>2 347</td><td>2 543</td><td>120</td><td>2021020001–2021021301</td></tr>
+<tr><td>2022/23</td><td>260 из 1 312</td><td>3 880</td><td>4 048</td><td>131</td><td>2022020001–2022021310</td></tr></tbody></table></div>
+<p>Если в матче пропускались блоки сразу обеих команд, существует единственный набор из 438 встреч, который объясняет 12 818 из 12 820 недостающих блоков в лиге. Значения по краям диапазонов не означают пропуск всех игр между ними. В каждом сезоне затронуто 33 названия площадок. Все пропуски пришлись на 438 из 627 игр с LAK, NJD, SJS или TBL. В остальных 1 997 встречах пропусков этого типа нет.</p>
+<p>В <a href="https://github.com/andrewderango/IceAnalytics/blob/4b872de318455ebd6725770eeed6ec3794d4eb81/scraper.py#L15-L24">архиве IceAnalytics за 2023 год</a> четыре команды обозначались L.A, N.J, S.J и T.B. Уже до присвоения NHL ID в архиве были те же суммы. Связь со способом записи заметна. Доказательств, позволяющих назвать виновный код или конкретного поставщика, нет.</p>
+<p><a href="https://www.nhl.com/scores/htmlreports/20222023/PL020439.HTM">10 декабря в Монреале</a> у Даути четыре пропущенных блока, из них один в меньшинстве. <a href="https://www.nhl.com/scores/htmlreports/20222023/PL020382.HTM">3 декабря в Филадельфии</a> у Зигенталера пропущены четыре в равных составах. В <a href="https://www.nhl.com/scores/htmlreports/20222023/ES020690.HTM">матче 14 января</a> у каждого три личных блока и ни одной заблокированной собственной попытки. В сравнении использованы все составы, включая овертайм, без плей-офф и буллитов.</p>
+<h2>Четыре исключения из простой схемы</h2>
+<p>906 из 909 новых итогов совпали со сверкой <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a>. Для 905 строк дополнительно полностью сошлась реконструкция пропущенных матчей. В исходных 909 записях пропуски матчей объясняют 9 175 блоков. С учётом двух единичных остатков восстановлено 9 177.</p>
+<div class="scroll"><table><thead><tr><th>Игрок</th><th>PS-A05</th><th>MoneyPuck.com</th><th>НХЛ</th><th>Решение</th></tr></thead><tbody>
+<tr><td><a href="https://www.edgehalla.com/nhl/players/charlie-mcavoy-8479325/game-log/2021-22">Чарли Макэвой</a></td><td>121</td><td>130</td><td>130</td><td>+8 в пропусках, ещё +1 по протоколам</td></tr>
+<tr><td><a href="https://www.statmuse.com/nhl/player/ryan-poehling-9184/career-stats">Райан Пилинг</a></td><td>26</td><td>27</td><td>28</td><td>+2 по событиям</td></tr>
+<tr><td><a href="https://www.statmuse.com/nhl/player/michael-pezzetta-8427/career-stats">Майкл Пеццетта</a></td><td>8</td><td>9</td><td>8</td><td>Оставить 8</td></tr>
+<tr><td><a href="https://www.nhl.com/stats/skaters?filter=gamesPlayed%2Cgte%2C1&amp;gameType=2&amp;page=0&amp;pageSize=50&amp;report=realtime&amp;reportType=season&amp;seasonFrom=20222023&amp;seasonTo=20222023&amp;sort=hits">Брейден Макнэбб</a></td><td>174</td><td>197</td><td>198</td><td>+23 в пропусках, ещё +1 по протоколам</td></tr></tbody></table></div>
+<p>Точное происхождение двух единичных остатков неизвестно. Для 2023/24 в контрольном срезе одно расхождение из 671. У Райана Ньюджента-Хопкинса сезонный отчёт даёт 33 вместо 34. Строка оставлена за пределами пересчёта.</p>
+<p>Проверены 1 955 сочетаний игрока и сезона. Восемь нулевых выходов без смен исключены из числа игр. У 173 строк с переходами сложены только отрезки отдельных клубов. Из восьми исходных расхождений по числу игр семь потребовали исправить числитель, у Кэйла Флери сохранилось 14. Четыре разрыва между именем и ID у Астон-Риза и Жозефа восстановлены для проверки истории и оставлены вне модели. Показатели голов и силовых приёмов совпали по всем матчам, по броскам в створ осталось 41 расхождение. Сторонние навыки по ним не менялись.</p></section>
+<section><h2>Что осталось после округления</h2>
+<p>На тех же 1 625 наблюдениях исправлены 1 256 числителей. В расчёте норм участвуют 1 475 строк, из них 374 вне клубного набора. Прежние минуты и веса сохранены. При экспозиции от 69,6 минуты берётся медиана по сезону и амплуа. Вклад ограничивается 435 минутами за сезон, за каждый год до 2025-го вес умножается на 0,78. Блоки дают 8/98 общей силы защитника и 1/98 силы нападающего. Их сигнал участвует и в выборе позиции.</p>
+<p>У 157 игроков первый шаг изменил балл блокирования, а второй вернул исходное значение. В 216 из 654 профилей итоговую дробную разницу скрывает округление навыка. У 40 её поглотила граница шкалы, у одного — ограничитель поправки, у девяти совпал входной сигнал. Изменились 1 162 оценки спортивных и тактических ролей. В каждом из 396 затронутых профилей меняется пригодность к меньшинству. Лучшая спортивная роль из перечня модели сохранилась у всех.</p>
+<div class="scroll"><table><thead><tr><th>Вариант</th><th>Блоки</th><th>Выбор позиции</th><th>Сила</th><th>Рейтинг</th><th>Остаток</th><th>Пар &lt; 2 / &lt; 2,5</th></tr></thead><tbody>
+<tr><td>v6</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>44 / 276</td></tr>
+<tr><td>Прежние нормы</td><td>371</td><td>68</td><td>380</td><td>34</td><td>193</td><td>45 / 274</td></tr>
+<tr><td>Полный пересчёт</td><td>388</td><td>56</td><td>396</td><td>31</td><td>245</td><td>45 / 277</td></tr></tbody></table></div>
+<p>Сравнение выполнено на одних и тех же 113 963 парах. После повторного отбора по новой силе осталось 113 933 пары, показатели близости те же, полных дублей нет. В НХЛ стандартное отклонение у нападающих выросло с 8,696 до 8,787, у защитников с 8,787 до 8,951. По прежнему критерию специализации блоки выделяются у 31 нападающего вместо 32 и 32 защитников вместо 27.</p>
+<p>В исходной группе из 536 человек блоки меняются у 332, сила у 339, целый рейтинг у 28. Из 418 игроков этой группы с рейтингом 80+ изменились 250. Весь состав даёт 269 изменившихся игроков 80+, у 20 меняется целое значение. В 134 контрольных сравнениях оплаты число пар для разбора увеличилось с трёх до четырёх.</p></section>
+<section id="decision"><h2>Условия внедрения</h2>
+<p>Скорректированный потолок превышают 461 вместо 455 игроков. Появилось 20 новых превышений, устранено 14. Ещё у десяти сила точно равна пределу. Скрытый потенциал и прежние 25 поправок сохранены. Из 18 новых положительных остатков только 17 покрывают первый шаг. @@ROOM@@ Тренировки и возрастные кривые не менялись.</p>
+<p>Контроль без поправки воспроизвёл семь таблиц и прежний пакет RC7. При проекции кандидата в памяти поменялись 420 строк с повторными идентификаторами у 396 игроков. Применение и откат разницы проверены по SHA-256. Для старых карьер потребуется сохранять исходную версию, для новых — отдельно версионировать снимок, упаковщик и проверки загрузчика.</p>
+<p class="note">Старт 01.08.2026 00:00 МСК. Владелец получает кандидат для сравнения. Проверки игрового процесса и сети не выполнялись. Прогнозы ИИ, новые назначения ВХЛ и повторные надбавки к потенциалу исключены. <a href="https://github.com/justinjjlee/NHL-Analytics/tree/284cd9b7beace4c5a2a9ad4c6231d06f4bac2fad/latest">События и протоколы</a> отражают одну первичную статистику НХЛ. <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a> использован только для некоммерческого сравнения. Действуют <a href="https://www.nhl.com/info/terms-of-service">условия НХЛ</a>. Право на распространение не установлено. Полный журнал — 44 записи.</p></section>
+<footer>HockeyOffice · 21.12.2026 · исследование для владельца · research/player-skills-v61<br>Проверка данных <a href="https://github.com/AgathF/HockeyOffice/commit/e12274117845fc561fe1472f76beee7e0e128181">e12274117845fc561fe1472f76beee7e0e128181</a><br>Итог <a href="https://github.com/AgathF/HockeyOffice/commit/@@COMMIT@@">@@COMMIT@@</a></footer>
+</main><script>
+const search=document.querySelector('#search'), count=document.querySelector('#count'), buttons=[...document.querySelectorAll('button[data-key]')],rows=[...document.querySelectorAll('tr[data-group]')];
+const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
+let key='';
+function apply(){
+ const query=norm(search.value);
+ let n=0;
+ for(const r of rows){
+ r.hidden=!!((key&&!r.dataset.group.split(' ').includes(key))||!norm(r.cells[0].textContent).includes(query));
+ if(!r.hidden)n++;
+ }
+ count.textContent=n+' из '+rows.length;
+ for(const b of buttons){b.classList.toggle('active',b.dataset.key===key);b.setAttribute('aria-pressed',String(b.dataset.key===key))}
+}
+for(const b of buttons)b.addEventListener('click',()=>{key=b.dataset.key;apply()});
+search.addEventListener('input',apply);apply();
+</script></body></html>

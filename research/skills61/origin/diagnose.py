@@ -13,6 +13,9 @@ OUT = BASE / "local/origin"
 PS = BASE.parents[2] / "Research-NHL-v3/research/nhl/local/NHL-Opening-v3/raw/v1"
 V3 = BASE.parents[2] / "Research-PlayerSources-v3/research/sources3/local/validation"
 YRS = (2021, 2022)
+PRE = {2021: "8f29ab15ea59013e0b47a74a413e57a72509cc99",
+       2022: "54571fc3db0b03bc82deab1f239e6faa1aa0cbd9"}
+CLUB_CODES = {"L.A": "LAK", "N.J": "NJD", "S.J": "SJS", "T.B": "TBL"}
 BLOBS = {
     2021: ("4f77033d831dfe3a28319f35566c8f05ebc1f768", "f68435df556b956a10c0dd81f87f8f762d1c8e49"),
     2022: ("3b423a169af0d1a4955a93540204e14994ac655c", "1b62a7fb9c578be17e7a4be653da9bd813116a56"),
@@ -131,6 +134,25 @@ def history(y):
         hist["delta_" + key.lower().replace(" ", "_")] = int((d > 1e-5).sum())
     if y in YRS:
         assert all(not v for k, v in hist.items() if k.startswith("delta_"))
+        # Before the ID join, rows were combined by player across all clubs.
+        # The key below identifies archival records only, never a game player.
+        # It excludes blocks, the numeric ID, names, team and position.
+        pre = read_archive(OUT / f"pre{y}.csv", PRE[y])
+        keys = ["GP", "TOI", "Goals", "Total Assists", "Shots", "ixG", "iCF", "iFF",
+                "Giveaways", "Takeaways", "Hits", "Hits Taken"]
+        linked = pre.round({"TOI": 5}).merge(old.reset_index().round({"TOI": 5}),
+                                                 on=keys, validate="1:1", suffixes=("_pre", "_id"))
+        assert len(linked) == len(pre) == len(old)
+        assert (linked["Shots Blocked_pre"] == linked["Shots Blocked_id"]).all()
+        single = linked.loc[~linked.Team_pre.str.contains(",")]
+        pairs = single[["Team_pre", "Team_id"]].drop_duplicates()
+        assert len(pairs) == 32
+        assert {k: v for k, v in pairs.to_numpy() if k != v} == CLUB_CODES
+        linked = indexed(linked, "PlayerID")
+        old["original_clubs"] = linked.Team_pre.map(
+            lambda v: "|".join(sorted(CLUB_CODES.get(k, k) for k in v.split(", "))))
+        hist.update(pre_blob=PRE[y], before_id=len(linked), multiple=len(linked) - len(single),
+                    own_attempts_blocked=int((pre.iCF - pre.iFF).sum()))
     return direct, old, hist, aliases
 
 
@@ -146,6 +168,8 @@ def diagnosis(y, box, direct, old, risk):
     games_played = grouped.size()
     positive = sk.loc[sk.seconds > 0].groupby("playerId").size()
     assert (positive.loc[old.index] == old.GP).all()
+    teams = sk.loc[sk.seconds > 0].groupby("playerId").abbrev.agg(lambda v: "|".join(sorted(set(v))))
+    assert (teams.loc[old.index] == old.original_clubs).all()
     mat = sk.pivot(index="playerId", columns="gameid", values="blockedShots").fillna(0)
     # Only nonappearances are now 0. No missing observations in the input.
     assert (mat == mat.astype(int)).all().all()
@@ -166,7 +190,7 @@ def diagnosis(y, box, direct, old, risk):
     games["venue"] = meta.venue
     assert games.venue.notna().all()
     sk["drop"] = sk.gameid.map(games["drop"])
-    clubs = {"LAK", "NJD", "SJS", "TBL"}
+    clubs = set(CLUB_CODES.values())
     affected = games.home.isin(clubs) | games.away.isin(clubs)
     assert not games.loc[~affected, "drop"].any()
 
@@ -175,6 +199,8 @@ def diagnosis(y, box, direct, old, risk):
     pf["direct"] = pf.index.isin(direct.index).astype(int)
     pf["gp_in_box"] = games_played
     pf["gp_positive"] = positive
+    pf["pre_id_clubs"] = old.original_clubs
+    pf["own_attempts_blocked"] = old.iCF - old.iFF
     pf["blocks_box"] = grouped.blockedShots.sum()
     pf["missing_games"] = grouped["drop"].sum()
     pf["missing_with_blocks"] = sk.loc[(sk["drop"] == 1) & (sk.blockedShots > 0)].groupby("playerId").size().reindex(pf.index, fill_value=0)
@@ -218,8 +244,24 @@ def diagnosis(y, box, direct, old, risk):
         games=("drop", "size"), group_games=("affected", "sum"), omitted=("drop", "sum"))
     venues = calendar.groupby(["season", "venue"], as_index=False).agg(
         games=("drop", "size"), group_games=("affected", "sum"), omitted=("drop", "sum"))
+    multi = pf.loc[pf.pre_id_clubs.str.contains("|", regex=False)]
+    transfers = (sk.loc[sk.playerId.isin(multi.index) & (sk.seconds > 0)]
+                 .assign(omitted_blocks=lambda f: f.blockedShots * f["drop"])
+                 .groupby(["season", "playerId", "abbrev"], as_index=False)
+                 .agg(first_date=("gameDate", "min"), last_date=("gameDate", "max"),
+                      gp_club=("gameid", "size"), blocks_club=("blockedShots", "sum"),
+                      omitted_games=("drop", "sum"), omitted_blocks=("omitted_blocks", "sum"))
+                 .sort_values(["playerId", "first_date"]))
+    transfers["pre_id_clubs"] = transfers.playerId.map(multi.pre_id_clubs)
+    transfers["archive_label"] = transfers.playerId.map(direct.Team)
+    transfers["direct"] = transfers.playerId.map(multi.direct)
+    transfers["gp_season"] = transfers.playerId.map(multi.gp_ice)
+    transfers["blocks_season"] = transfers.playerId.map(multi.blocks_box)
+    assert (transfers.groupby("playerId").gp_club.sum().loc[multi.index] == multi.gp_ice).all()
+    assert (transfers.groupby("playerId").blocks_club.sum().loc[multi.index] == multi.blocks_box).all()
     return {"games": games.reset_index()[["season", "gameid", "drop", "gameDate", "home", "away", "venue"]],
             "players": pf.reset_index(), "isolation": pd.DataFrame(controls), "summary": pd.DataFrame([summary]),
+            "transfers": transfers,
             "venues": venues, "calendar": cal, "conflicts": review.reset_index()}
 
 
@@ -238,7 +280,13 @@ def main():
     assert frames["summary"].risk_exact.sum() == 905
     assert frames["summary"].risk_missing.sum() == 9175
     for name, frame in frames.items():
-        frame.to_csv(OUT / (name + ".csv"), index=False, lineterminator="\n")
+        path = OUT / (name + ".csv")
+        content = frame.to_csv(index=False, lineterminator="\n").encode("utf-8")
+        if path.exists() and path.read_bytes() == content:
+            continue
+        if name == "games" and path.exists():
+            pd.testing.assert_frame_equal(pd.read_csv(path), frame)
+        path.write_bytes(content)
     print(frames["summary"].to_string(index=False))
     print(frames["conflicts"].to_string(index=False))
 
