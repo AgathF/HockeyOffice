@@ -1,10 +1,10 @@
-﻿HOCKEYOFFICE   /   0.42.0-rc8-pretest   /   12–15 МИНУТ
+﻿HOCKEYOFFICE   /   0.42.0-rc9-integration   /   12–15 МИНУТ
 PlayerSkills v6 · 24 навыка полевого игрока и 17 навыков вратаря
 Старт 1 августа 2026 года, 00:00 МСК. Предварительная сборка для проверки.
 
 0–2 мин   Первый запуск
 Распакуйте весь Windows ZIP в новую папку. Запустите Start-HockeyOffice.cmd.
-В заголовке должны быть RC8 Pretest и PlayerSkills v6 · 24/17. Выберите
+В заголовке должны быть RC9 Integration и PlayerSkills v6 · 24/17. Выберите
 новую карьеру. Удобно разделиться. Тестер берёт «Сибирь» в КХЛ, владелец
 берёт «Лос-Анджелес Кингз» в НХЛ. Оба используют Windows, каждый у себя.
 Guest подходит только для подключения. Сеть на этом этапе не проверяем.
@@ -46,18 +46,22 @@ Guest подходит только для подключения. Сеть на
 
 Как продолжить старую карьеру безопасно
 Составы ВХЛ RC8 применяются только при создании карьеры. Возраст и
-подсказки работают и на копии RC7. При закрытой игре копируйте только
+подсказки работают и на копии RC7 и RC8. При закрытой игре копируйте только
 нужный тестовый слот или папку HockeyOfficePrototype в пустой профиль.
 Не заменяйте файлы в уже используемом профиле. Оригиналы оставьте на месте.
 
+RC8 · 24/17 · Start-HockeyOffice.cmd
+Из %LOCALAPPDATA%\HockeyOffice-042-RC8-Pretest
+в  %LOCALAPPDATA%\HockeyOffice-042-RC9-Integration
+
 RC7 · 24/17 · Start-HockeyOffice.cmd
 Из %LOCALAPPDATA%\HockeyOffice-042-RC7-Skills
-в  %LOCALAPPDATA%\HockeyOffice-042-RC8-Pretest
+в  %LOCALAPPDATA%\HockeyOffice-042-RC9-Integration
 
 RC6 · 28/20 · Start-RC6.cmd
 Из %LOCALAPPDATA%\HockeyOffice-042-RC6-Staff
-в  %LOCALAPPDATA%\HockeyOffice-042-RC8-Comparison
+в  %LOCALAPPDATA%\HockeyOffice-042-RC9-Comparison
 
 Для старой совместной карьеры RC6 предусмотрен Start-RC6-Coop.cmd и гость
-той же RC6. Для новой партии RC8 предусмотрен Start-Coop.cmd и Guest RC8.
+той же RC6. Для новой партии RC9 предусмотрен Start-Coop.cmd и Guest RC9.
 Существующие слоты автоматически не переносятся.

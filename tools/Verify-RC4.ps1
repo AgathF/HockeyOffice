@@ -35,17 +35,17 @@ try {
                     'tests/International85Checks.cs','tests/GoalieNhl85Checks.cs','tests/Routes85Checks.cs','tests/Expiry85Checks.cs','tests/Desk85Checks.cs',
                     'Draft84.cs','tests/Draft84Checks.cs','tools/Import-Draft84.mjs',
                     'research/g84/PickOwners84.parquet','research/g84/DraftWeights84.parquet'
-                    if($v -eq '0.42.0-rc8-pretest'){
+                    if($v -in '0.42.0-rc8-pretest','0.42.0-rc9-integration'){
                         'OpeningRC8.cs','DevelopmentRC8.cs','tools/Pack-RC8.py','tools/Check-RC8.ps1','tools/Audit-RC8.py','tests/Rc8Snapshot.cs','tests/Rc8Pretest.cs','docs/RC8-Pretest.md'
                     }
-                    if($v -in '0.42.0-rc7-skills','0.42.0-rc8-pretest') {
+                    if($v -in '0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration') {
                         'Legacy344.cs','Start-RC6.cmd','Start-RC6-Coop.cmd','tools/Pack-RC7.py','tools/Audit-RC7.py',
                         'tests/Rc7Skills.cs','tests/Rc7Cards.cs','tests/Rc7Career.cs','tests/Rc7Coop.cs','tests/Rc7Ice.cs'
                         'CountryFacts64.csv','Captains64.csv','StaffMail64.cs','StaffDesk64.cs','CoachSignals64.cs','FinanceSignals64.cs',
                         'Importance64.cs','docs/RC6-Staff.md','tests/Rc6Quota.cs','tests/Rc6Staff.cs','tests/Rc6Importance.cs',
                         'tests/Rc6Coverage.cs','tests/Rc6Finance.cs','tools/Check-RC6.ps1','docs/RC6-Coverage.csv','docs/RC6-Sources.md'
                     }
-                    if($v -in '0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest') {
+                    if($v -in '0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration') {
                         'docs/RC5-Leagues.md','docs/RC5-Sources.md','docs/RC5-World.md','docs/RC5-Finance.md','docs/Waivers87.md',
                         'CareerWorld86.cs','ClubMoney86.cs','StaffAdvice86.cs','DraftPlan86.cs','MarketPaths87.cs',
                         'Listings87.cs','ListingBidders87.cs','ListingDesk87.cs','WaiverDesk87.cs','WaiverRules87.cs','WaiverSettlement87.cs',
