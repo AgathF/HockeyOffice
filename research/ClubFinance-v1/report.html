@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HockeyOffice · Финансы клубов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15304a;background:#edf2f5;font:15px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}main,header>div{max-width:1260px;padding:24px 28px;margin:auto}header{background:#102e48;color:white;border-bottom:5px solid #2ab69d}header p{max-width:930px;color:#cfdee8;margin:5px 0}h1{font-size:clamp(25px,4vw,36px);line-height:1.2;letter-spacing:-.7px;margin:9px 0}h2{font-size:19px;line-height:1.3;margin:0 0 8px}p{margin:6px 0}small,.muted,label{font-size:13px;color:#496377}.tag{color:#8edfcf;letter-spacing:1.8px;font-size:12px;font-weight:700}section,article,.card{background:white;padding:19px 22px;border-radius:12px;border:1px solid #dae4ec;margin-bottom:16px;min-width:0}section{display:grid;grid-template-columns:1fr 2fr 2fr 2fr;gap:14px}label{font-weight:600;min-width:0}select{font:600 15px "Segoe UI",sans-serif;display:block;margin-top:5px;color:#15304a;width:100%;padding:10px 8px;border:1px solid #bcced9;border-radius:6px;background:#f8fafc}.kpi,.pair{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}.pair{grid-template-columns:1.35fr 1fr}.card b{display:block;font-size:clamp(21px,2.1vw,30px);margin:2px 0}.card span{font-size:14px;font-weight:600}.up,a{color:#00786f}.down{color:#b43e24}.accent{color:#915012}.flow{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap}td,th{padding:7px 10px;text-align:right;border-bottom:1px solid #e1e9ee}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#426078;background:#f2f6f9}tr.sel td{background:#def4ef;font-weight:600}svg{width:100%;margin:12px 0}svg text{font:13px "Segoe UI",sans-serif;fill:#415b70}.legend{display:flex;flex-wrap:wrap;gap:14px;font-weight:600;font-size:14px}.legend i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px}summary{cursor:pointer;font-weight:600}button{border:0;background:transparent;color:#075e74;text-align:left;font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}.scale{display:inline-block;vertical-align:middle;width:96px;position:relative;height:12px;background:linear-gradient(to right,#eef3f6 49.5%,#8ca1b1 49.5%,#8ca1b1 50.5%,#eef3f6 50.5%)}.scale i{position:absolute;height:100%}.facts td,.facts th{text-align:left;white-space:normal;vertical-align:top;min-width:115px;overflow-wrap:anywhere}.facts td:nth-child(2){min-width:240px}.facts td:nth-child(3){min-width:180px}.facts td:nth-child(4){min-width:190px}.facts small{display:block}.note{border-left:4px solid #078674;padding:5px 13px;background:#f0f8f6;margin:11px 0}.split{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}footer{color:#506777;font-size:13px;padding:3px 0 18px}
+@media(max-width:980px){.pair{grid-template-columns:1fr}.kpi,section{grid-template-columns:1fr 1fr}section{gap:10px}main,header>div{padding:16px}article,.card,section{padding:14px}.kpi{gap:8px}.pair{gap:0}}
+@media(max-width:520px){main{padding:10px}.card{margin-bottom:4px}.kpi{margin-bottom:12px}.card span,.card small{font-size:12px}.card{padding:11px}select{font-size:14px}.scale{width:48px}td,th{padding:6px;font-size:13px}svg text{font-size:17px}}
+@media(max-width:520px){section{grid-template-columns:1fr}section label{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center}section select{margin:0;padding:7px 4px}}
+</style>
+<header><div><div class="tag">HOCKEYOFFICE &nbsp; / &nbsp; CLUBFINANCE V1 &nbsp; · &nbsp; 01.08.2026</div>
+<h1>Сколько выдержит бюджет клуба?</h1><p>84 клуба · сезон 2026/27 · 12 сценариев. Сравните денежный поток, предел помощи и возможные задержки зарплат. Все прогнозы условные. Сведения из публикаций приведены отдельно внизу.</p></div></header>
+<main>
+<section>
+<label>Лига<select id="league"><option value="KHL">КХЛ</option><option value="VHL">ВХЛ</option><option value="NHL">НХЛ</option></select></label>
+<label>Клуб<select id="a"></select></label><label>Сравнить с<select id="b"></select></label><label>Сценарий<select id="s"></select></label>
+</section>
+<div class="kpi" id="kpi"></div>
+<div class="pair">
+<article><h2>Остаток после выплат</h2><p class="muted" id="unit"></p><div id="chart"></div><div id="profile"></div></article>
+<article><h2>Сальдо до экстренной помощи</h2><p class="muted">Выберите строку, чтобы пересчитать сравнение.</p><div class="flow" id="variants"></div></article>
+</div>
+<article><h2 id="ledger"></h2><div class="flow" id="rows"></div><p class="muted">Просрочка учитывается отдельно от остатка. Отрицательная касса означает незакрытую потребность по прочим обязательствам. Доступный резерв уже включён в начальный остаток.</p></article>
+<article><h2>Откуда взялся дефицит в RC9</h2>
+<div class="note"><b>СКА за пять полных сезонов.</b> В K1 средние поступления составили 1 701,9 млн ₽, обязательства — 1 921,6 млн ₽. Стенд пропустил спонсоров и мерч. Сопоставимые команды ИИ получали по этим статьям 261,6 млн ₽ в год за вычетом закупок, но у них среднее сальдо тоже отрицательное, −62,5 млн ₽. Для сравнения ниже использованы все доступные годы, включая шестой.</div>
+<p class="muted">В таблице учтены только годы в выбранной лиге. Показаны результаты существующих журналов. Прототип рассчитывает один условный сезон с другим составом затрат.</p><div class="flow" id="rcrows"></div></article>
+<article><div class="split"><div><h2 id="evtitle"></h2><p class="muted" id="evnote"></p></div><label>Публикации<select id="window"><option value="start">Доступные до старта</option><option value="later">Только для проверки</option><option value="all">Все наблюдения</option></select></label></div>
+<p class="muted">Суммы приведены в единицах источников. Показатели группы, клуба и команды могут пересекаться. Их нельзя складывать.</p><div class="flow" id="facts"></div></article>
+<footer>G6.5 · Проверено 21 декабря 2026 года. Оценки по клубам имеют низкую уверенность. Пропуски не означают нулевых поступлений. Для сверки модели и первичных наблюдений используйте таблицы Parquet и расчётные скрипты в архиве.</footer>
+</main>
+<script>
+const [P,S]=/*DATA*/;
+const $=x=>document.getElementById(x),A=$('a'),B=$('b'),L=$('league'),C=$('s'),W=$('window');
+const fmt=(x,n=1)=>x==null?'—':x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−');
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const cc=x=>'<span class="'+(x<0?'down':'up')+'">'+fmt(x)+'</span>';
+const months='Авг Сен Окт Ноя Дек Янв Фев Мар Апр Май Июн Июл'.split(' ');
+const table=(heads,rows,cls='')=>'<table class="'+cls+'"><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,...v])=>'<tr class="'+t+'">'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function setLeague(){
+ let list=Object.keys(P).filter(k=>P[k].league===L.value);
+ A.innerHTML=B.innerHTML=list.map(k=>'<option value="'+k+'">'+esc(P[k].name)+'</option>').join('');
+ A.value={KHL:'K00',VHL:'V79',NHL:'NWPG'}[L.value];B.value={KHL:'K14',VHL:'V96',NHL:'NTOR'}[L.value];render();
+}
+function graph(p,q,x,y){
+ const vals=[x,y].map(z=>z.months.map(m=>m[0])),max=Math.max(1,...vals.flat()),min=Math.min(0,...vals.flat()), range=max-min;
+ const X=i=>73+i*48,Y=v=>18+202*(max-v)/range,colors=['#00786f','#bd601d'];
+ let out='<svg role="img" aria-label="Остаток денег по месяцам" viewBox="0 0 630 257">';
+ for(let j=0;j<=4;j++){let v=min+range*j/4;out+='<path d="M66 '+Y(v)+'H614" stroke="#d7e2ea"/><text x="58" y="'+(Y(v)+5)+'" text-anchor="end">'+fmt(v,0)+'</text>'}
+ out+='<path d="M66 '+Y(0)+'H614" stroke="#8498aa" stroke-dasharray="4 3"/>';
+ months.forEach((v,i)=>out+='<text x="'+X(i)+'" y="245" text-anchor="middle">'+v+'</text>');
+ vals.forEach((row,j)=>{out+='<polyline stroke="'+colors[j]+'" stroke-width="3" '+(j?'stroke-dasharray="7 3"':'')+' fill="none" points="'+row.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>';
+ row.forEach((v,i)=>out+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.7" fill="'+colors[j]+'"><title>'+esc([p,q][j].name)+' · '+months[i]+' · '+fmt(v)+'</title></circle>')});
+ $('chart').innerHTML='<div class="legend">'+[p,q].map((r,i)=>'<span><i style="background:'+colors[i]+'"></i>'+esc(r.name)+'</span>').join('')+'</div>'+out+'</svg>';
+}
+function evidence(){
+ const p=P[A.value], data=p.facts.filter(f=>W.value==='all'||Boolean(f[8])===(W.value==='start'));
+ $('evtitle').textContent='Источники и оговорки · '+p.name;
+ $('evnote').textContent='Показано '+data.length+' из '+p.facts.length+' записей. Доступно до старта — '+p.dated_pre+'.';
+ const status={confirmed:'Из источника',estimate:'Оценка',unknown:'Неизвестно'};
+ $('facts').innerHTML=!data.length?'<p>В этом разделе записей нет.</p>':table(['Период','Показатель','Значение','Источник','Основание'],data.map(([season,m,v,n,cur,u,id,st,ok,note])=>{
+ const [title,url,d]=S[id],link=url.startsWith('https://')||url.startsWith('http://')?'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a>':esc(title);
+ return ['',esc(season),esc(v||m)+'<small>'+esc(m)+'</small>',(n==null?'—':n.toLocaleString('ru-RU',{maximumFractionDigits:6})+' '+esc(cur)+' '+esc(u))+'<small>'+status[st]+'</small>',link+'<small>'+esc(d||'Без даты')+(ok?'':' · проверка')+'</small>',esc(note)]}),'facts')
+}
+function render(){
+ let p=P[A.value],q=P[B.value],x=p.cases[C.value],y=q.cases[C.value],unit=L.value==='NHL'?'млн $':'млн ₽';
+ $('unit').textContent=unit+' на конец каждого месяца · август 2026 — июль 2027'+(L.value==='NHL'?' · 1 $ = 100 ₽':'');
+ $('kpi').innerHTML=[['Поступления','revenue'],['Расходы с капвложениями','outflow'],['Сальдо до помощи','net'],['Пик долга по зарплате','peak_arrears']].map(([t,k])=>'<div class="card"><span>'+t+' · '+unit+'</span><b class="'+(k==='net'&&x[k]<0||k==='peak_arrears'&&x[k]>0?'down':'')+'">'+fmt(x[k])+'</b><small>'+esc(q.name)+' &nbsp; '+fmt(y[k])+'</small></div>').join('');
+ graph(p,q,x,y);
+ const check={in_range:'в диапазоне',over:'выше потолка',under:'ниже пола',club_budget:'по смете клуба'};
+ $('profile').innerHTML='<h2>'+esc(p.name)+' · профиль '+p.grade+'</h2><p>'+esc(p.reason)+'.</p><p>Резерв на старте <b>'+fmt(p.opening_reserve)+'</b> '+unit+'. Экстренная помощь <b>'+fmt(x.emergency)+'</b> из '+fmt(p.emergency_limit)+' '+unit+'.</p><p>В среднем <b>'+fmt(x.attendance,0)+'</b> зрителей за игру. Ведомость <b>'+check[x.cap_check]+'</b>.</p><p class="muted">Класс A–D отражает предположение о ресурсе клуба. '+(p.hist_points?'Спрос учитывает опубликованную посещаемость.':'Для спроса взят сценарный ориентир.')+' Гарантированные взносы собственника в этих размерах не установлены.</p>';
+ $('profile').innerHTML+='<div class="note"><b>Порог базового плана.</b> Для безубыточности за год требуется '+fmt(p.core_break_even)+' '+unit+' основного финансирования при заложенных '+fmt(p.core)+'. Минимальный стартовый резерв без кассового разрыва по итогам месяцев — '+fmt(p.minimum_reserve)+' '+unit+'.</div>';
+ const max=Math.max(1,...[p,q].flatMap(o=>Object.values(o.cases).map(e=>Math.abs(e.net))));
+ $('variants').innerHTML=table(['Сценарий',esc(p.name),'',esc(q.name)],Object.entries(p.cases).map(([k,v])=>{let w=50*Math.abs(v.net)/max;
+ return [C.value===k?'sel':'','<button data-case="'+k+'">'+v.caption+'</button>',cc(v.net),'<span class="scale"><i style="width:'+w+'%;background:'+(v.net<0?'#bf5836':'#00786f')+';left:'+(v.net<0?50-w:50)+'%"></i></span>',cc(q.cases[k].net)]}));
+ $('ledger').textContent=p.name+' · '+x.caption.toLowerCase()+' · '+unit;
+ $('rows').innerHTML=table(['Месяц','Приход','Зарплаты к сроку','Прочие расходы','Капвложения и долг','Помощь','Касса','Просрочка'],x.months.map(([cash,due,inc,pay,other,f,em],i)=>['',months[i],fmt(inc),fmt(pay),fmt(other),fmt(f),fmt(em),cc(cash),due>0?'<b class="down">'+fmt(due)+'</b>':'—']));
+ $('rcrows').innerHTML=table(['Клуб','Управление','Лет','С задержкой','Долг в конце года','Среднее сальдо, '+unit], [p,q].flatMap(o=>o.rc.map(r=>['',esc(o.name),r.mode==='ai'?'ИИ':'Стенд',r.years,r.missed,r.late_end,cc(r.rc9_net)])));
+ evidence()
+}
+C.innerHTML=Object.entries(P.K00.cases).map(([k,v])=>'<option value="'+k+'">'+v.caption+'</option>').join('');
+L.onchange=setLeague;A.onchange=B.onchange=C.onchange=render;W.onchange=evidence;
+$('variants').onclick=e=>{if(e.target.dataset.case){C.value=e.target.dataset.case;render()}};
+setLeague()
+</script></html>

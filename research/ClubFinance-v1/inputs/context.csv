@@ -1,0 +1,14 @@
+club_id,season,metric,value,amount,currency,unit,source_id,status,confidence,notes
+K00,2025,group_profit,Газпром,1307000,RUB,million,C12,confirmed,medium,МСФО группы вне кассы клуба
+K20,2025,group_fcf,Роснефть,700000,RUB,million,C13,confirmed,high,Свободный денежный поток группы вне кассы клуба
+K01,2025-Q4,group_fcf,Северсталь,-8650,RUB,million,C14,confirmed,medium,За квартал вне кассы клуба
+K02,2025,group_profit,РЖД,2300,RUB,million,C15,confirmed,medium,МСФО группы вне кассы клуба
+K03,2025,group_profit,Татнефть,158620,RUB,million,C16,confirmed,medium,МСФО группы вне кассы клуба
+NNYR,2024/25,arena_food_profit_share,Доля от прибыли по питанию,50,,percent,C01,confirmed,high,Только игры клуба
+NNYR,2024/25,arena_suite_share,Лицензии на ложи и клубные зоны,32.5,,percent,C02,confirmed,high,Отдельный пул с несколькими получателями
+K14,2026/27,debt_update,Заявление о погашении основных долгов,,,,C21,confirmed,medium,Только проверка после среза
+V88,2024/25,venue_match_capacity,Матч с Норильском,200,,persons,C32,confirmed,medium,Малая площадка для сценария
+V103,2025/26,attendance_all,Регулярный чемпионат и плей-офф,2430,,persons,C34,estimate,medium,Все стадии
+V86,2025/26,capacity,Олимпиец,504,,persons,C36,confirmed,medium,Вместимость по карточке домашней игры
+V93,2025/26,capacity,Авангард,1200,,persons,C37,confirmed,medium,Вместимость по карточке домашней игры
+V94,2025/26,capacity,Партиком,600,,persons,C38,confirmed,medium,Вместимость по карточке домашней игры

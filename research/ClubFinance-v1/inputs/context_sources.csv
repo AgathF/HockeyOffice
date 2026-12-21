@@ -1,0 +1,42 @@
+source_id,url,title,published,checked,notes
+RC9,https://github.com/AgathF/HockeyOffice/commit/8843cc03e3b8c39f9d2f7baecfd498f264895a48,HockeyOffice RC9,2026-12-21,2026-12-21,Идентификаторы и настройки игры. Не исторические факты
+CF1,model.py,ClubFinance v1 • модель,2026-12-21,2026-12-21,Сценарные параметры и расчёт. Все суммы в миллионах если не указано иное
+PAY,extract.py,G4-Pay и NHL Opening v3,,2026-12-21,Агрегаты сценариев на 1 августа. Файлы и контрольные суммы в inventory.csv
+C01,https://www.sec.gov/Archives/edgar/data/1636519/000162828025046103/msgs-20251023.htm,MSG Sports • Arena License Agreements,2025-10-23,2026-12-21,Половина прибыли общественного питания. Общие суммы двух команд не отнесены к одной
+C02,https://www.sec.gov/Archives/edgar/data/1636519/000163651925000027/msgs-20250630_htm.xml,MSG Sports • FY2025 10-K,,2026-12-21,Доли лицензий на ложи в MSG. Дополнительная проверка
+C03,https://www.sec.gov/Archives/edgar/data/1952073/000162828025046267/msge-20251024.htm,MSG Entertainment • отчёт оператора,2025-10-24,2026-12-21,68.1 млн USD за обе команды. Не приписывать всю сумму Рейнджерс
+C04,https://www.nhl.com/news/nhl-rogers-announce-12-year-rights-deal,NHL • Rogers,2025-04-02,2026-12-21,11 млрд CAD за 12 лет с 2026/27. Не добавлять поверх нетто выручки
+C05,https://cdn.nhlpa.com/img/assets/file/NHLPA-NHL-MOU-June-27-2025.pdf,NHLPA • MOU 2025,2025-06-27,2026-12-21,Статьи 49 и 50. База перераспределения и проценты кассы плей-офф
+C06,https://www.nhl.com/news/nhl-nhlpa-announce-team-payroll-range-for-2026-27-season,NHL/NHLPA • лимиты,2026-05-06,2026-12-21,76.9–104 млн USD
+C07,https://www.nhl.com/news/nhl-releases-2026-27-regular-season-schedule,NHL • календарь,2026-07-16,2026-12-21,84 матча на команду
+C08,https://www.khl.ru/news/2025/04/07/544834.html,КХЛ • пол и потолок,2025-04-07,2026-12-21,525–950 млн RUB
+C09,https://moe-online.ru/news/sport/1253277,Буран • интервью,2026-03-17,2026-12-21,Ведомость игроков и жильё раздельно. Ориентир верхней и нижней границ ВХЛ
+C10,https://www.interfax.ru/business/1089705,Интерфакс • структура СКА,2026-05-15,2026-12-21,Доля и спонсор относятся к одной группе
+C11,https://www.dp.ru/a/2026/06/05/ska-v-novom-sezone-vnov-budet,Деловой Петербург • СКА Арена,2026-06-05,2026-12-21,Приобретение оператора
+C12,https://www.interfax.ru/amp/1086973,Интерфакс • Газпром МСФО,2026-04-30,2026-12-21,Способность поддержать и решение выделить деньги различны
+C13,https://rosneft.ru/press/releases/item/223841/,Роснефть • МСФО,2026-03-31,2026-12-21,Отчёт за 2025
+C14,https://www.interfax.ru/russia/1070784,Интерфакс • Северсталь,2026-02-03,2026-12-21,Влияние капвложений на доступные средства в 4 квартале
+C15,https://www.interfax.ru/business/1080326,Интерфакс • РЖД,2026-03-26,2026-12-21,Отчёт за 2025
+C16,https://www.interfax.ru/business/1077410,Интерфакс • Татнефть,2026-03-12,2026-12-21,Снижение прибыли группы не означает равного сокращения финансирования
+C17,https://mmk.ru/ru/press-center/news/mmk-opublikoval-godovoy-otchet-za-2025-god/,ММК • годовой отчёт,2026-06-01,2026-12-21,Периметр отчётности группы
+C18,https://www.rbc.ru/spb_sz/13/03/2026/69b34fb19a79477190c41296,РБК • СКА в 2025 году,2026-03-13,2026-12-21,Юрлицо. Информация о собственнике устарела к маю
+C19,https://sport.business-gazeta.ru/article/318349,Бизнес Online • сравнение затрат,2026-07-31,2026-12-21,Суммарные поступления включают кредиты. Разные контуры вертикали у клубов
+C20,https://prim.rbc.ru/prim/interview/30/04/2025/6811cd8b9a7947950500ff99,РБК • директор Адмирала,2025-04-30,2026-12-21,Спонсорский риск и ограничения билетной выручки
+C21,https://www.kommersant.ru/doc/8894320,Коммерсантъ • расчёты Уфы,2026-08-21,2026-12-21,Только последующая проверка
+C22,https://www.vedomosti.ru/business/articles/2015/05/15/hokkeinii-klub-ska-zarabotal-v-etom-sezone-uzhe-700-mln-rub,Ведомости • каналы продаж СКА,2015-05-15,2026-12-21,Исторический состав каналов. Суммы не перенесены
+C23,https://bo.nalog.gov.ru/search,ФНС • ГИР БО,,2026-12-21,Поиск по ИНН. Неполное раскрытие не означает нулевую выручку
+C24,https://github.com/zengm-games/zengm/blob/master/README.md,ZenGM • доступная реализация,,2026-12-21,Сопоставление стиля решений. Код не переносился
+C25,https://zengm.com/blog/2021/05/auto-ticket-prices/,ZenGM • автоцены,2021-05-25,2026-12-21,Одинаковая автоматика менеджера и ИИ
+C26,https://manuals.ootpdevelopments.com/index.php?man=ootp22&page=the_team_financial_model,OOTP • модель бюджета,,2026-12-21,Право расходования и выручка разведены
+C27,https://github.com/delafields/delafields.github.io/blob/master/big4league-attendance/README.md,Big Four • историческая посещаемость,,2026-12-21,Завершается в 2019. Не для старта
+C28,https://www.kaggle.com/kapastor/nhl-data/kernels,Kaggle • NHL Data,,2026-12-21,События 2015–19. Нет ведомости клуба
+C29,https://www.khl.ru/news/2026/09/10/565551.html,КХЛ • позднее решение,2026-09-10,2026-12-21,Контроль за пределами среза
+C30,https://www.khl.ru/news/2025/09/11/550043.html,КХЛ • распределение,2025-09-11,2026-12-21,ТВ и беттинг внутри суммы
+C31,https://www.sec.gov/Archives/edgar/data/2132873/000119312526402509/d127770dex991.htm,Rangers • отдельная отчётность после среза,,2026-12-21,Последующая проверка лицензий. Не используется на старте
+C32,https://www.championat.com/hockey/_highleague/tournament/6194/match/1204660/,ВХЛ • малая арена Магнитки,2025-03-12,2026-12-21,Площадка матча против Норильска. Не гарантия всех игр
+C33,https://www.nhl.com/news/nhl-sets-regular-season-attendance-record-in-2024-2025,NHL • сезон 2024/25,2025-04-18,2026-12-21,Средняя загрузка 96.9 процента
+C34,https://samara.mk.ru/sport/2026/06/01/samarskiy-csk-vvs-zanyal-9-mesto-po-sredney-poseshhaemosti-matchey-v-vkhl-20252026.html,МК Самара • аудитория ЦСК ВВС,2026-06-01,2026-12-21,34 встречи включая плей-офф
+C35,https://hctraktor.org/chelmet/media/news/88700-vkhl-25-26-match-49-chelmet-ska-vmf-/,Челмет • домашняя серия 2025/26,,2026-12-21,Свободный вход в регулярке прошлого сезона. Продление не подтверждено
+C36,https://www.championat.com/hockey/_highleague/tournament/6704/match/1266586/,Ижсталь • Торпедо-Горький,2025-12-01,2026-12-21,Дата онлайн-трансляции. Не гарантия площадки следующего сезона
+C37,https://www.championat.ru/hockey/_highleague/tournament/6704/match/1266444/,Омские Крылья • АКМ,2025-12-19,2026-12-21,Дата онлайн-трансляции. Не гарантия площадки следующего сезона
+C38,https://www.championat.com/hockey/_highleague/tournament/6996/match/1306580/,Рубин • Рязань-ВДВ,2026-03-28,2026-12-21,Дата онлайн-трансляции. Не гарантия площадки следующего сезона

@@ -1,0 +1,53 @@
+file,bytes,sha256,detail,use
+Arenas.csv,1547,81ff9713ed04679a787c3aaec803e6fee46ae34a3703471c1206286c6f2a756c,23,RC9 • структура и сравнение
+Partners.csv,929,621a2a20f41b979ac80d31b4a7c9b3475187e114cc614201d022341e9741ef8c,23,RC9 • структура и сравнение
+ClubProfiles.csv,3389,e254da555543a4e4e6fd0a2d7fac9d5e84f8c6455b7eb0fd121c428b77e94371,23,RC9 • структура и сравнение
+Regions7.csv,1589,9e4f5f0cc0bfb246e8a5b391d29a230b58cc3a55e81f7b9563ceeb3ed7b80395,31,RC9 • структура и сравнение
+LeagueClubs.csv,1280,36fb33c1382975c2ea83b009b488641649a72f09697991d5f4529851bebf159e,23,RC9 • структура и сравнение
+VhlClubs.csv,1662,7baf8f03bf2a78ee20b5a3248dcdb58affd55948dc0b0c8ac7b22a3ffca9feff,31,RC9 • структура и сравнение
+LeaguePay.csv,34789,2754831db175d249aa9c4336fd356bbe0c68448a58465c73ad8459fd79bf2cdd,365,RC9 • структура и сравнение
+LeaguePlayers.csv,36760,af89870ea59d10dde190a6ffb957d80cc3fb85470c3f00897831de06b2235d03,563,RC9 • структура и сравнение
+VhlAudit.csv,181876,e287435718fc45b455bf3a18ec49dec7c1f74077bbd6d411ecd41afe5da61823,910,RC9 • структура и сравнение
+SalaryYears41.csv,51083,ce16f5508a2d5841ab9a5dad3dd35bfc0b83080eb096f029286d99bb0c65d855,534,RC9 • структура и сравнение
+Contracts41.csv,35855,d222fa256d9651dfadfa4dd73d1542059e08739840abd5f9aba8f612934ce8d8,405,RC9 • структура и сравнение
+KHL_2026-08-01_research.json,324146,81a37575b286f859aaa4330a5512b1a3080d8a937a9e605316ddef8766506323,"['season', 'cutoff', 'description', 'sources', 'roster', 'freeAgentReview']",RC9 • структура и сравнение
+docs/pay-research.csv,8641,57d6f42b9f65b878a1b77210ff947a25e284463ce052ba41c7043156542295f5,27,RC9 • структура и сравнение
+docs/G62-Research.md,9971,558e91418132a7e7cd614c11ec34afafe765fa223d2eb3094acfadfb37629d84,30,RC9 • структура и сравнение
+docs/G63-Research.md,14137,0a33fe2528c77d0166d5ff1004e944f2a80822b23c0ac582572e81e4cd293438,32,RC9 • структура и сравнение
+docs/G7-Research.md,10904,c5336985a2ff7c0844618565f023ebabf53d0f18b330c27bed8563c5971ab9c1,37,RC9 • структура и сравнение
+docs/RC5-Sources.md,15593,cf5ce7cfa517ce8f39f4ebe2156dda55e88723816ea611d4132854ac18febb5d,42,RC9 • структура и сравнение
+docs/RC6-Sources.md,13617,f39757c5bf397698af1bb7ffaaa9abf1d115fdb42779f3002e95d4b9f4aa2e54,48,RC9 • структура и сравнение
+docs/RC5-Finance.md,5535,5c8d4291cfdd80e16ce576d6061cd98810a4b4596c02f0c0be164ad7a9d03932,23,RC9 • структура и сравнение
+docs/RC6-Finance.md,7807,e027dee4ea4e5e5c46358d7a3580d0681c2202be599e9d68a92d08e7c303a965,33,RC9 • структура и сравнение
+docs/NhlFinance82.md,12539,77d5c313bdebe3992716d77d17f71bacf4eceea9631affc338b1cc6f5b09182c,37,RC9 • структура и сравнение
+docs/Economy-0.30.md,19828,9e667c69b4e953ab1d2eedb4079af5e8dab9733ad8386a2b17f5026c3e067fb9,67,RC9 • структура и сравнение
+G6.md,18111,3db66f8f2d2e32f048f3816f32233bd1ddb3c7737f1a896014cf93dab0247b53,52,RC9 • структура и сравнение
+Commerce6.cs,10807,23f448c0e63c67ef338399e5794e721761356874f28648e68e60c9d842661434,210,RC9 • структура и сравнение
+Sponsors6.cs,9303,c8455f421af06e0d9de3ce222a32f238959706ba50df2b87d2a0f6bf22b0f6db,165,RC9 • структура и сравнение
+FinanceG41.cs,27640,9dbb66e092acb5b37b689b21f1ddf77d91c9b746fd654d62f561ac8513fc3751,398,RC9 • структура и сравнение
+HockeyOffice/Career.cs,292640,4524160137f7a20f22cd4f8e7f698239cbe4f73a99a3c096c45353750bfeb372,7732,RC9 • структура и сравнение
+NhlData82.cs,29200,302205be8eb2784dd23463adb109d1dc284fce6b9c880e3ba9208fc74ee18772,419,RC9 • структура и сравнение
+ClubMoney86.cs,4696,2d58908555f9ede1d2c6abc446c70a564b879fc1ad5a07011b1f64603e82af9b,72,RC9 • структура и сравнение
+NhlWorld82.cs,10097,555d1281d8973bee34bf2fd162fc9cdcb8878e20ea3944078396654ba4214871,176,RC9 • структура и сравнение
+LeagueRegistry7.cs,9670,9d848029edefd9cfbff1c000e04a0c26b423c0586a3e6fb9100b9b688c51fd5a,159,RC9 • структура и сравнение
+Research-G4-Pay/sources.csv,11682,320b24ec1bf16c17eb40f597ba75bafa2e8c7d7d9342c9e1673492a0add2d161,117,Аудит ранее собранных данных
+Research-G4-Pay/salaries.csv,796270,958c1b2c2e16fc94969d200a8929fbc38db5ac1d25cc00f3ddd4b01f010be333,2505,Аудит ранее собранных данных
+Research-G4-Pay/club-bridge.csv,2234,0baeda7f97eb1bc67c52f016e993a80a40176a34f6ab4a597d911dec51add085,23,Аудит ранее собранных данных
+Research-G4-Pay/coverage.csv,1881,df3151dc4d08df01b9f7427dfa9875e1b84762a27893a6451a7ab85346e2bd0c,29,Аудит ранее собранных данных
+Research-G4-Pay/G4-Pay.md,108871,c7ca399f50a42c7b6b7c0202ad8f93be963ba7f580cc33b37e3c460eb7e2242d,377,Аудит ранее собранных данных
+Research-NHL-v3/research/nhl/sources.csv,5059,155ef0f7c7d50c34e044f3cd9adfb1f59291fcf6e3a097074f1318568f5618bb,31,Аудит ранее собранных данных
+Research-NHL-v3/research/nhl/clubs/owners.csv,5118,ae35e270d9d2dc1c3c397b9952430fdfab477075ba356fdff99fbc867287ccef,33,Аудит ранее собранных данных
+Research-NHL-v3/research/nhl/clubs/attendance.csv,14112,8fd6dcffd0bffc51aa8c300877b3871f2352a2626d6aa51eba22fae5055d3ac4,97,Аудит ранее собранных данных
+Research-NHL-v3/research/nhl/clubs/arenas.csv,5475,171ab8478ff777b8d69e74b381a841e3aba730c1a936bd537ded6c2e7eaad848,33,Аудит ранее собранных данных
+Research-NHL-v3/research/nhl/local/NHL-Opening-v3/exports/NHL-Opening-v3.xlsx,747722,b10bfef888485f338f670f673cd85da5a44967be522ef52550dd092d38764abb,Клубы,Аудит ранее собранных данных
+Research-PlayerSources-v3/research/sources3/outputs/HockeyOffice-Registry-v3.csv,362925,8b20d5581f567cffa617fa6c84437aab9807dbc8bb86ba44b15fb66bb145e21f,792,Аудит ранее собранных данных
+Research-PlayerSources-v3/research/sources3/outputs/HockeyOffice-PlayerSources-v3.xlsx,725477,1309df78f0b8642646d2ad269432138852d5f06706171b4a93cde87742107c4f,Реестр,Аудит ранее собранных данных
+Research-KHL-Evidence-v1/research/khl-evidence/local/tables/Sources.jsonl,314397,9aa84e84a82ed4cefe13d2b04649d08784f76f5fc64de58407482d8440a361a9,872,Аудит ранее собранных данных
+Research-KHL-Evidence-v1/research/khl-evidence/local/parquet/Sources.parquet,12788,10358d2e22b94b97085cfb94f90679111082e0bed44bfc7bcbfee03277e84ec2,PAR1,Аудит ранее собранных данных
+Research/CommunitySources-v1/HockeyOffice-CommunitySources-v1.csv,40359,4453ac622152ac8dc9cff51fc072c377b400552d86a9444ba63e1746b0db5139,58,Аудит ранее собранных данных
+Research/CommunitySources-v1/HockeyOffice-CommunitySources-v1.xlsx,131685,3cc1c731896687a8105d8357d0c966de9bd5c5542da555a6a184b6df0dca9475,7 листов,Аудит ранее собранных данных
+Research-VHL-Opening-v2/research/vhl-opening-v2/summary.json,2071,3f92635af55b93d5cd5160d063c34fbc5cc8f1262d6cca73997e3e26f5ab68db,"['base', 'baseline', 'confidence', 'control', 'cutoff_exclusive', 'departure_no_destination']",Аудит ранее собранных данных
+Research-NHL-v3/research/nhl/local/NHL-Opening-v3/exports/csv/RegularSeasonCap.csv,13068,4780b10123e33cd7923cdc1d82566fe028eb9bf984b3896d9b5f0d869b332468,33,NHL • расчёт плановых обязательств
+Research-NHL-v3/research/nhl/local/NHL-Opening-v3/game_ready_v3/RegularSeasonCap.parquet,10849,30bdb9973c19f4d9ab4add035a35c432030b45460b5a823638c370f5b8c10c93,PAR1,NHL • расчёт плановых обязательств
+Research-NHL-v3/research/nhl/local/NHL-Opening-v3/exports/csv/ContractObligations.csv,858945,bb7c561d400d323f1012f0da1729d0bc416fef697c8e01a9a9fa35a61a846843,1307,NHL • расчёт плановых обязательств
+Research-NHL-v3/research/nhl/local/NHL-Opening-v3/game_ready_v3/ContractObligations.parquet,114241,a08bc75117218a137a4a855605201301bc5d6eb255b5ed002b91e89d8737d9b5,PAR1,NHL • расчёт плановых обязательств

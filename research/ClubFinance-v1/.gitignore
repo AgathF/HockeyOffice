@@ -1,0 +1,9 @@
+/outputs/*
+!/outputs/clubfinance-v1/
+/outputs/clubfinance-v1/*
+!/outputs/clubfinance-v1/parquet/
+!/outputs/clubfinance-v1/comparison.csv
+!/outputs/clubfinance-v1/scenarios.csv
+/local/
+/node_modules/
+__pycache__/

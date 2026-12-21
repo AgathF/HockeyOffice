@@ -1,0 +1,55 @@
+club_id,cash,cap,floor_base,active,reserve_cash,retained_cash,cash_proxies,review,scope
+K00,973.0,933.0,,24,,,,2,G4 comparison
+K01,599.0,550.0,,25,,,,1,G4 comparison
+K02,930.0,821.0,,23,,,,0,G4 comparison
+K03,838.0,774.0,,23,,,,0,G4 comparison
+K04,1007.0,950.0,,23,,,,0,G4 comparison
+K05,1020.0,949.0,,23,,,,1,G4 comparison
+K06,613.0,592.0,,26,,,,2,G4 comparison
+K07,662.0,618.0,,27,,,,1,G4 comparison
+K08,586.0,565.0,,22,,,,0,G4 comparison
+K09,861.0,772.0,,27,,,,4,G4 comparison
+K10,920.0,834.0,,25,,,,3,G4 comparison
+K11,615.0,561.0,,27,,,,0,G4 comparison
+K12,919.0,832.0,,25,,,,0,G4 comparison
+K13,559.0,525.0,,27,,,,1,G4 comparison
+K14,605.0,563.0,,28,,,,0,G4 comparison
+K15,633.0,600.0,,27,,,,2,G4 comparison
+K16,583.0,552.0,,25,,,,0,G4 comparison
+K17,747.0,692.0,,30,,,,1,G4 comparison
+K18,726.0,692.0,,26,,,,1,G4 comparison
+K19,826.0,792.0,,25,,,,2,G4 comparison
+K20,954.0,862.0,,23,,,,1,G4 comparison
+K21,793.0,753.0,,23,,,,5,G4 comparison
+NANA,99.69885,95.536605,95.536605,24,4.41885,0.0,0,0,NHL Opening v3 projection
+NBOS,105.915,98.273666,98.273666,23,7.6525,0.4875,0,0,NHL Opening v3 projection
+NBUF,102.148571,98.87711,98.87711,23,5.465,0.0,0,0,NHL Opening v3 projection
+NCAR,92.7143,95.865038,95.865038,24,2.4993,0.0,0,0,NHL Opening v3 projection
+NCBJ,91.3625,90.504999,90.504999,23,2.7525,0.0,0,1,NHL Opening v3 projection
+NCGY,91.7875,86.562916,86.562916,23,3.92,1.4,0,0,NHL Opening v3 projection
+NCHI,99.1675,91.127833,91.127833,24,2.6175,2.08,2,0,NHL Opening v3 projection
+NCOL,105.9025,104.470841,102.179,23,4.2025,0.0,0,0,NHL Opening v3 projection
+NDAL,106.6875,102.785333,100.705333,20,5.5825,0.0,0,0,NHL Opening v3 projection
+NDET,84.77,85.337082,85.337082,23,4.7525,0.0,0,0,NHL Opening v3 projection
+NEDM,107.1325,99.059166,98.809166,23,7.5625,0.0,3,0,NHL Opening v3 projection
+NFLA,119.59,103.893214,103.743214,21,9.065,0.0,0,0,NHL Opening v3 projection
+NLAK,107.9325,101.625,101.625,23,5.7825,0.0,0,0,NHL Opening v3 projection
+NMIN,107.8225,103.444166,103.444166,22,4.6975,0.0,0,0,NHL Opening v3 projection
+NMTL,99.987,95.870743,93.936333,23,3.8775,2.0,0,1,NHL Opening v3 projection
+NNJD,104.855,100.0,98.75,23,5.68,0.0,1,0,NHL Opening v3 projection
+NNSH,90.9195,96.191222,96.191222,23,4.4425,0.0,0,0,NHL Opening v3 projection
+NNYI,98.3625,100.615833,97.115833,24,6.1375,0.0,0,0,NHL Opening v3 projection
+NNYR,112.885,102.754167,102.754167,23,5.5675,0.0,0,0,NHL Opening v3 projection
+NOTT,104.35,99.5125,99.5125,23,6.175,0.875,0,0,NHL Opening v3 projection
+NPHI,94.285,88.6675,88.6675,23,4.815,0.0,0,0,NHL Opening v3 projection
+NPIT,87.282535,89.82236,89.82236,23,6.744425,0.0,0,0,NHL Opening v3 projection
+NSEA,86.565,85.594443,85.594443,23,3.99,0.0,0,0,NHL Opening v3 projection
+NSJS,96.633,96.836612,93.042918,24,3.925,2.338,0,0,NHL Opening v3 projection
+NSTL,104.5075,99.630832,99.630832,24,5.265,0.0,0,0,NHL Opening v3 projection
+NTBL,105.918895,100.381667,100.381667,23,6.0975,0.0,0,0,NHL Opening v3 projection
+NTOR,115.635,103.6395,103.6395,22,17.055,0.0,0,0,NHL Opening v3 projection
+NUTA,112.19,99.018,99.018,23,5.865,0.0,0,0,NHL Opening v3 projection
+NVAN,84.53,85.986666,85.986666,23,4.945,1.15,0,0,NHL Opening v3 projection
+NVGK,129.86583,112.21283,112.21283,22,6.85,0.0,0,0,NHL Opening v3 projection
+NWPG,103.625,98.069848,98.069848,23,4.37,0.0,0,0,NHL Opening v3 projection
+NWSH,119.44,103.317083,102.867083,23,7.215,0.0,0,0,NHL Opening v3 projection
