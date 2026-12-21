@@ -232,6 +232,7 @@ namespace HockeyOffice
                 if(!Offices7.Contains(p.Team))return "Прежний клуб не зарегистрирован. Проверьте состав лиг.";
                 if(Nhl82.Is(p.Team))
                 {
+                    if(OnCall88(p))return "Дождитесь окончания экстренного вызова.";
                     var rate=Rate82(p,CapYear82);
                     if(rate.Medical || Book82(p.Team).Exempt.Contains(p.Id))return "Сначала урегулируйте медицинское исключение НХЛ.";
                     if((rate.Clause??"").Contains("NMC") || (rate.Clause??"").Contains("NTC"))

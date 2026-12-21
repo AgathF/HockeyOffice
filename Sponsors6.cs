@@ -127,6 +127,15 @@ namespace HockeyOffice
                 if(general!=null) Activate6(t,general);
             }
             bool ai=!Managed(t);
+            if(!ai && elapsed==21)
+            {
+                bool empty=!shop.AutoStock && shop.Items.All(x=>x.Stock==0);
+                bool free=!shop.DelegateDeals && a.Agreement<0 && Offers6(t).Any(x=>x.Slot==0);
+                if(free || empty)MailTo(t,"Коммерческий отдел","Перед началом продаж",
+                    (free?"Нет генерального партнёра. В разделе «Партнёры» выберите предложение или поручите договоры отделу. ":"")+
+                    (empty?"Склад пуст. Для продаж мерча закажите первую партию или включите автозаказ. ":"")+
+                    "Помощь с составом не управляет коммерцией.",Day);
+            }
             bool review=Date.Day==1 || elapsed==24 || shop.LastReview<0 || (a.RedDays==1 && shop.LastReview<Day-1);
             if(review || shop.LastWeek<0 || Day-shop.LastWeek>=7)
             {

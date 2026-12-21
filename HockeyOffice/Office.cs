@@ -783,7 +783,7 @@ namespace HockeyOffice
 			RefreshAll(null);
 			Defaults();
 			Details();
-			Text = "Клубный офис 0.42 RC9 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+			Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 		}
 
 		internal void StartCareer(int team, string name, bool dynamicLeagues=false)
@@ -1136,7 +1136,7 @@ namespace HockeyOffice
 						game.CareerName = title.Text.Trim();
 					}
 					Saves.Write(game, activeSave);
-					Text = "Клубный офис 0.42 RC9 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
+					Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17 · " + SlotName(game);
 					render(activeSave);
 				});
 			};
@@ -1466,7 +1466,7 @@ namespace HockeyOffice
 		{
 			this.savePath = savePath;
 			this.previousSave = previousSave;
-			Text = "Клубный офис 0.42 RC9 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
+			Text = "Клубный офис 0.42 RC10 Integration · КХЛ, ВХЛ и НХЛ · PlayerSkills v6 · 24/17";
 			base.AutoScaleMode = AutoScaleMode.None;
 			Font = new Font("Segoe UI", 10f);
 			BackColor = Color.FromArgb(244, 246, 247);
@@ -3841,7 +3841,7 @@ namespace HockeyOffice
 			{
 				if (delegateDepth.Checked != game.DelegateDepth)
 				{
-					if (delegateDepth.Checked && MessageBox.Show(f, "Каждое лето штаб сможет продлевать на год договоры при дефиците позиции, вызывать резерв и искать свободных агентов при риске недобора до пола. Продажи и отказы останутся за вами.", "Помощь штаба", MessageBoxButtons.YesNo) != DialogResult.Yes)
+					if (delegateDepth.Checked && MessageBox.Show(f, "Каждое лето штаб сможет продлевать на год договоры при дефиците позиции, вызывать резерв и искать свободных агентов при нехватке вратарей, игроков на позиции или риске недобора до пола. Спонсоры и магазин настраиваются отдельно. Продажи и отказы останутся за вами.", "Помощь штаба", MessageBoxButtons.YesNo) != DialogResult.Yes)
 					{
 						delegateDepth.Checked = false;
 					}

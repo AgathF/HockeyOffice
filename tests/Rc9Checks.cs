@@ -56,8 +56,7 @@ namespace HockeyOffice
                 int t=g.Club;
                 Require(Nhl82.Is(t) && g.Date==new DateTime(2027,8,1) && !g.AgentOffers.Any(o=>o.Club==t),"clean NHL summer");
                 long cash=g.Money(t);
-                var prepare=typeof(Career).GetMethod("PrepareMarket82",BindingFlags.Instance|BindingFlags.NonPublic);
-                for(int i=0;i<2;++i)prepare.Invoke(g,new object[]{t,g.SeasonYear});
+                for(int i=0;i<2;++i)g.PlanRoster88(g.NhlPayroll82.Single(b=>b.Team==t));
                 var bids=g.AgentOffers.Where(o=>o.Club==t).ToArray();
                 Require(bids.Length==(allowed?1:0) && bids.All(o=>o.Due==g.Day+2 && o.Years==1 && o.Automatic41) &&
                     cash==g.Money(t),"consent "+allowed+" · one two-day bid at most, no advance payment");

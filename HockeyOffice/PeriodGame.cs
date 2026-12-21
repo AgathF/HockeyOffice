@@ -860,6 +860,7 @@ namespace HockeyOffice
 						Period = 2;
 						return;
 					}
+					ChangeInjured88(t,keepers);
 					if (flag2 && t > 3600 && (t - 3600) % 1200 == 0)
 					{
 						Horn321(t);
@@ -1353,7 +1354,7 @@ namespace HockeyOffice
 				Squad.Where((MatchPlayer p) => p.Side == 0 && p.Goalie).ToArray(),
 				Squad.Where((MatchPlayer p) => p.Side == 1 && p.Goalie).ToArray()
 			};
-			MatchPlayer[] array3 = array2.Select((MatchPlayer[] g) => g.Last((MatchPlayer p) => p.Played)).ToArray();
+			MatchPlayer[] array3 = array2.Select((MatchPlayer[] g) => g.Last((MatchPlayer p) => p.Played && !Out88(p.Id))).ToArray();
 			if (PlayingOvertime)
 			{
 				Period = 3;
@@ -1384,6 +1385,7 @@ namespace HockeyOffice
 				{
 					random = Interval(num4);
 				}
+				ChangeInjured88(num4,array3);
 				if (num4 >= PenaltyEnd)
 				{
 					InBox = null;

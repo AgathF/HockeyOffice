@@ -59,7 +59,7 @@ namespace HockeyOffice
     // One world per process. Daily commands, Advance and slot I/O are the production paths.
     internal static class Rc9Decade
     {
-        static bool desk,depth;
+        static bool desk,depth,commerce;
         static string root;
         static Career c;
         static StreamWriter log;
@@ -89,6 +89,7 @@ namespace HockeyOffice
         }
         static void Commands()
         {
+            if(commerce)Rc10Checks.DelegateCommerce(c);
             if(!Nhl82.Is(c.Club))return;
             if(!c.AutoDraft84)
             {
@@ -180,6 +181,7 @@ namespace HockeyOffice
         {
             Thread.CurrentThread.CurrentCulture=CultureInfo.InvariantCulture;
             Console.OutputEncoding=Encoding.UTF8;
+            commerce=args.Contains("commerce10");
             depth=args.Length>6 && args[6]=="summer";
             desk=depth || (args.Length>6 && args[6]=="desk");
             root=Path.GetFullPath(args[0]);
@@ -192,7 +194,7 @@ namespace HockeyOffice
                 File.WriteAllLines(Path.Combine(root,"config.txt"),args);
                 int t=int.TryParse(args[2],out int id)?id:NhlRules82.Team(args[2]);
                 bool dynamic=args[3]=="1";
-                if(args.Length>5)c=Saves.Read(args[5]);
+                if(args.Length>5 && args[5]!="commerce10")c=Saves.Read(args[5]);
                 else
                 {
                     c=Career.NewOffice31(t,int.Parse(args[1]),true);

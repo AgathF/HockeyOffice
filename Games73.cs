@@ -10,14 +10,18 @@ namespace HockeyOffice
         // The match runs on the same roster objects. An assigned player's
         // Team continues to point to his employer throughout the game.
         internal IEnumerable<Player> MatchPool73(int t)=>World73 && Lower7(t)?
-            Players.Concat(Farm.Where(p=>p.AffiliateId>0 && !p.Retired)):Players;
+            Players.Concat(Farm.Where(p=>p.AffiliateId>0 && !p.Retired)):starting88==null?(IEnumerable<Player>)Players:Players.Concat(starting88);
         internal IEnumerable<Player> Eligible73(int t)
         {
             int age25=0,age29=0,imports=0,importKeepers=0,own=0,count=0;
             int keeperLimit=KeeperLimit64(t);
             var pool=LowerRoster7(Registry7.VId(t)).Where(x=>!x.Retired && x.WaiverUntil==0 && !x.JuniorRights)
-                .OrderBy(x=>x.ReturnDay>Day).ThenByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal);
-            foreach(var p in pool)
+                .OrderBy(x=>x.ReturnDay>Day).ThenBy(x=>x.LastFarmGame==Day || x.AffiliateId>0 && x.AssignedDay>=Day)
+                .ThenByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal);
+            // Protect a legal starting goalie before skaters use the final age or import slot.
+            var starter=pool.FirstOrDefault(p=>Keeper42(p) && p.ReturnDay<=Day && p.LastFarmGame!=Day &&
+                (p.AffiliateId==0 || p.AssignedDay<Day) && (keeperLimit>0 || !CountsAt64(t,p)));
+            foreach(var p in starter==null?(IEnumerable<Player>)pool:new[]{starter}.Concat(pool.Where(x=>x!=starter)))
             {
                 int age=p.AgeIn(SeasonYear);bool foreign=CountsAt64(t,p);
                 if(count>=42 || p.Team==t && own>=32 || (foreign && (Keeper42(p) && importKeepers>=keeperLimit || imports>=ForeignQuota.Limit)) ||
@@ -67,7 +71,7 @@ namespace HockeyOffice
         {
             int home=Registry7.VSlot(card.Home),away=Registry7.VSlot(card.Away);
             bool[] ready=new[]{home,away}.Select(t=>{
-                var pool=Eligible73(t).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && p.AssignedDay<Day);
+                var pool=Eligible73(t).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && (p.AffiliateId==0 || p.AssignedDay<Day));
                 return pool.Any(Keeper42) && pool.Count(p=>!Keeper42(p))>=2;
             }).ToArray();
             if(!ready.All(x=>x))

@@ -47,7 +47,7 @@ namespace HockeyOffice
                 // The minor salary is below the buried threshold, with zero active charge.
                 if(Entry85(p,t) && role==0)
                     return Money(t)-Cost85(t,fee)<925000L?"Оставьте средства на ставку резерва.":null;
-                if(Main82(t).Count()>=MaxActive82(CapYear82))return "Заняты 23 места НХЛ. Переведите игрока в резерв.";
+                if(Count82(t,CapYear82).Active>=MaxActive82(CapYear82))return "Заняты 23 места НХЛ. Переведите игрока в резерв.";
             }
             else
             {

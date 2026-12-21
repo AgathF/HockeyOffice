@@ -171,18 +171,26 @@ namespace HockeyOffice
                 return "Согласовано международное освобождение. Сначала отмените запрос.";
             if(Nhl82.Is(t))
             {
+                if(add!=null && add.Team!=t && drop==null && Main82(t).Count()+Subs82(t).Count()>=50)
+                    return "В организации уже 50 договоров.";
                 if(fee!=0 || sendDown || rehab)return "Используйте обмены или резерв НХЛ.";
                 if(!international && add!=null && add.Team>=0 && add.Team!=t)
                     return drop==null?"Игрок НХЛ доступен только для обмена.":CanSwap82(add,drop);
                 if(add!=null && add.Team!=t && !RegistrationWindow42(t,Date))return "Окно регистрации НХЛ закрыто до 1 июля.";
                 if(wage>0 && wage<NhlRules82.MinOffer(CapYear82+Math.Max(0,term-1)))return "Предложение ниже минимального оклада НХЛ.";
+                if(add!=null && add.Team!=t && Book82(t)?.Emergency88?.Calls.Any(c=>c.Exception)==true)
+                {
+                    var before=Count82(t,CapYear82);
+                    var preview=Count82(t,CapYear82,Main82(t).Where(p=>p!=drop).Concat(new[]{add}),Subs82(t),add,wage);
+                    if(preview.Exception>before.Exception)return "Сделка увеличит перенос по 50.10(e).";
+                }
                 var test=Limits82(t,add,drop,wage,true,false,null,null);
                 if(test.Cap>10*NhlRules82.Upper(CapYear82) && test.Cap>=Limits41(t,registered:true).Cap)
                     return "Превышение потолка НХЛ на "+NhlRules82.Usd(test.Cap/10-NhlRules82.Upper(CapYear82))+". Проверьте заявку.";
                 if(drop!=null && test.Floor<Minimum41(t))return "Сумма окажется ниже пола НХЛ.";
                 if(Date<NhlRules82.Filing(CapYear82) && Limits82(t,add,drop,wage,false,false,null,null).Cap>11*NhlRules82.Upper(CapYear82))
                     return "Даже нижняя оценка превышает летний лимит НХЛ.";
-                if(add!=null && drop==null && add.Team!=t && Date>=NhlRules82.Filing(CapYear82) && Main82(t).Count()>=MaxActive82(CapYear82))
+                if(add!=null && drop==null && add.Team!=t && Date>=NhlRules82.Filing(CapYear82) && Count82(t,CapYear82).Active>=MaxActive82(CapYear82))
                     return "В заявке нет места. Переведите запасного в резерв.";
                 for(int y=CapYear82+1;y<CapYear82+term;y++)
                     if(Projection82(t,y,add,drop,wage,term)>10*NhlRules82.Upper(y))return "Превышение потолка НХЛ на сезон "+y+"/"+(y+1)%100+".";

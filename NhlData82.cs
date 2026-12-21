@@ -361,6 +361,7 @@ namespace HockeyOffice
                 SetStaffValue(role,team,assistant.Skill);
             }
             LoadCap82();
+            RegisterGoalies88();
         }
 
         // Validate the save itself. Never reimport people or replace ratings on load.
@@ -414,6 +415,7 @@ namespace HockeyOffice
                 p.Progress33?.Check(Day);
             }
             ValidateFinance82();
+            RegisterGoalies88();
         }
     }
 }

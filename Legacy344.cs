@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 
 namespace HockeyOffice
 {
-    // Do not load RC6 into the RC9 assembly context. The frozen engine keeps
+    // Do not load RC6 into the RC10 assembly context. The frozen engine keeps
     // its original serializer, math, match snapshots and cooperative protocol.
     internal static class Legacy344
     {
@@ -22,7 +22,7 @@ namespace HockeyOffice
         {
             string path=VerifiedFile();
             var home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HockeyOffice-042-RC9-Comparison");
+                "HockeyOffice-042-RC10-Comparison");
             Directory.CreateDirectory(home);
             Environment.SetEnvironmentVariable("HOCKEY_HOME",home);
             var domain=AppDomain.CreateDomain("RC6 comparison",null,new AppDomainSetup {

@@ -73,7 +73,10 @@ namespace HockeyOffice
                     bool scarce=depth.Count(p=>p.Position==x.p.Position)<RoleSlots(x.p.Position)+2;
                     double threshold=(x.r.End==CapYear82+1?69:73)-plan.Need[x.p.Position]-
                         (x.r.Age(CapYear82)<=20?plan.Patience:0);
-                    if(depth.Count>=40 || !scarce && Estimate84(x.p,team,span)<threshold ||
+                    double value=Estimate84(x.p,team,span);
+                    bool ready=value>=75 || value>=71 && x.r.End<=CapYear82+1;
+                    if(depth.Count>=50 || depth.Count>=44 && !scarce && !ready ||
+                       !scarce && value<threshold || Money(team)<925000L || Accounts[team].Unpaid73>0 ||
                        EntryIssue84(x.r,x.p,team)!=null)continue;
                     Sign84(x.r,x.p);depth.Add(x.p);
                     plan.Need[x.p.Position]=Math.Max(-2,plan.Need[x.p.Position]-.75);

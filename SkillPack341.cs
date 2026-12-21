@@ -27,7 +27,7 @@ namespace HockeyOffice
         static readonly Lazy<Store> data = new Lazy<Store>(()=>Read(File.ReadAllBytes(Location)));
         internal static void Require()
         {
-            if (!Installed) throw new InvalidDataException("Для карьеры RC9 нужен файл хозяина Skills344.gz версии 6 (24/17).");
+            if (!Installed) throw new InvalidDataException("Для карьеры RC10 нужен файл хозяина Skills344.gz версии 6 (24/17).");
             if (data.Value.Rows.Count!=3760 || InstalledDigest!=Digest) throw Invalid();
         }
         internal static InvalidDataException Invalid() =>

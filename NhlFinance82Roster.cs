@@ -69,7 +69,7 @@ namespace HockeyOffice
                         return "Плей-офф НХЛ · вызовите резервистов до полной заявки из 18 полевых и 2 вратарей.";
                 }
             }
-            long deficit=cost-NhlRules82.Upper(CapYear82);
+            long deficit=cost-NhlRules82.Upper(CapYear82)+Carry88(t,CapYear82);
             return deficit>0?"Состав плей-офф НХЛ выше потолка на "+NhlRules82.Usd(deficit)+". Измените заявку.":null;
         }
 
@@ -80,8 +80,8 @@ namespace HockeyOffice
                 foreach(string role in CapPositions82)
                 {
                     int need=RoleSlots(role)-Main82(t).Count(p=>p.Position==role && p.ReturnDay<=Day);
-                    foreach(var q in Subs82(t).Where(p=>p.ReturnDay<=Day && p.Position==role && !p.Retired && !Reserved85(p.Id))
-                        .OrderByDescending(p=>p.Overall).Take(Math.Max(0,need)).ToArray())SetActive82(q,true);
+                    foreach(var q in Subs82(t).Where(p=>p.Position==role && Ready88(p))
+                        .OrderByDescending(p=>p.Overall).Take(Math.Max(0,need)).ToArray())Change88(q,true);
                 }
             }
             return PlayoffIssue82(t,out _);
@@ -135,11 +135,15 @@ namespace HockeyOffice
             {
                 if(p==null || p.Team!=Club || !Reserve82.Contains(p) || p.ReturnDay>Day)
                     return "Этот игрок недоступен для вызова.";
-                return Main82(Club).Count()>=MaxActive82(CapYear82)
+                var before=Count82(Club,CapYear82);
+                if(before.Exception>0 && Count82(Club,CapYear82,Main82(Club).Concat(new[]{p}),Subs82(Club).Where(x=>x!=p)).Exception>before.Exception)
+                    return "Нельзя увеличивать перенос 50.10(e) обычным вызовом.";
+                return before.Active>=MaxActive82(CapYear82)
                     ? "В заявке нет места. Сначала переведите запасного в резерв." : null;
             }
             if(p==null || p.Team!=Club || !Players.Contains(p))return "Игрок отсутствует в заявке.";
             if(p.WaiverUntil>0)return "Идёт процедура отказов. Дождитесь решения "+DateOf(p.WaiverUntil)+".";
+            if(OnCall88(p))return "Экстренный вызов завершится по восстановлении позиции.";
             if(p.ListedUntil42>Day)return "Сначала снимите объявление с рынка.";
             if(!CanSend82(p))return "Перемещение невозможно из-за травмы или запрета NMC.";
             var window=NorthWindow87(p);
@@ -217,7 +221,7 @@ namespace HockeyOffice
             {
                 while(active.Count(p=>p.Position==role)<RoleSlots(role))
                 {
-                    var q=reserve.Where(p=>p.Position==role && p.ReturnDay<=Day).OrderBy(p=>Rate82(p,y).Net)
+                    var q=reserve.Where(p=>p.Position==role && Ready88(p)).OrderBy(p=>Rate82(p,y).Net)
                         .ThenByDescending(p=>p.Overall).FirstOrDefault();
                     if(q==null)return "В резерве нет доступного игрока позиции «"+role+"». Проверьте рынок.";
                     Move(q,true);
@@ -229,8 +233,8 @@ namespace HockeyOffice
                 if(Valid82(v,y)==null)break;
                 if(v.Active>MaxActive82(y) || v.Used>v.Limit(y))
                 {
-                    var candidates=active.Where(p=>CanSend82(p) && p.ListedUntil42<=Day && NorthWindow87(p)==null &&
-                        (!Managed(t) || Exempt87(p,out _)) && active.Count(q=>q.Position==p.Position)>RoleSlots(p.Position));
+                    var candidates=active.Where(p=>CanSend82(p) && !OnCall88(p) && p.ListedUntil42<=Day && NorthWindow87(p)==null &&
+                        (!Managed(t) || Exempt87(p,out _)) && active.Count(q=>q.Position==p.Position && q.ReturnDay<=Day)>RoleSlots(p.Position));
                     var down=candidates.Select(p=>new{P=p,Save=Rate82(p,y).Net-Rate82(p,y).Charge(true)})
                         .Where(x=>v.Active>MaxActive82(y) || x.Save>0)
                         .OrderBy(x=>x.P.Overall).ThenByDescending(x=>x.Save).ThenBy(x=>x.P.Id,StringComparer.Ordinal).FirstOrDefault();
@@ -243,8 +247,8 @@ namespace HockeyOffice
                 }
                 else
                 {
-                    if(active.Count>=MaxActive82(y))break;
-                    var up=reserve.Where(p=>p.ReturnDay<=Day).OrderByDescending(p=>Rate82(p,y).Net-Rate82(p,y).Charge(true)).FirstOrDefault();
+                    if(v.Active>=MaxActive82(y))break;
+                    var up=reserve.Where(Ready88).OrderByDescending(p=>Rate82(p,y).Net-Rate82(p,y).Charge(true)).FirstOrDefault();
                     if(up==null)break;
                     Move(up,true);
                 }
@@ -264,34 +268,6 @@ namespace HockeyOffice
             return null;
         }
 
-        // The floor is a reason to enter the existing two-day auction. No
-        // instant signing, unilateral waiver or change to a guaranteed wage.
-        void PrepareMarket82(int t,int y)
-        {
-            if((Managed(t) && !Assisted(t)) || AgentOffers.Any(o=>o.Club==t))return;
-            var v=Count82(t,y);
-            // Before the filing date a club may have more than 23 candidates.
-            // Leave room for the lost charge when a surplus slot goes down.
-            long shortfall=NhlRules82.Lower(y)-v.Floor+Math.Max(0,v.Active-23)*NhlRules82.Buried(y);
-            var needs=CapPositions82.Where(role=>Main82(t).Concat(Subs82(t))
-                .Count(p=>p.Position==role && p.ReturnDay<=Day)<RoleSlots(role)).ToArray();
-            if(shortfall<=0 && needs.Length==0)return;
-            if(v.Active>=23)shortfall+=NhlRules82.Buried(y);
-            var available=Players.Where(p=>p.Team<0 && !p.InSystem && !p.Relief && !p.Retired && !p.JuniorRights &&
-                p.ReturnDay<=Day && Domestic82(t,p) && FitsRoster62(t,p) && (needs.Length==0 || needs.Contains(p.Position)));
-            foreach(var p in available.OrderByDescending(p=>MarketRating36(t,p)-Math.Max(0,p.AgeIn(y)-32))
-                .ThenBy(p=>p.Id,StringComparer.Ordinal).Take(12))
-            {
-                int role=CredibleRole42(p,t);
-                int price=Quote(p,t,false,1,role,2).Accept;
-                int target=(int)Math.Ceiling(shortfall/100000m);
-                int wage=Math.Max(price,Math.Min(target,price+Math.Max(1,price/10)));
-                if(wage>250 || v.Used+wage*100000L>v.Limit(y))continue;
-                SubmitFreeAgentOffer(p,t,wage,1,role,automatic:true);
-                if(AgentOffers.Any(o=>o.Club==t))break;
-            }
-        }
-
         internal void FinanceDay82()
         {
             int y=CapYear82;
@@ -300,6 +276,7 @@ namespace HockeyOffice
                 int t=b.Team;
                 if(b.Year!=y)
                 {
+                    RenewEmergency88(b,y);
                     b.Year=y;b.Filed=0;b.Exempt.Clear();
                     b.LastChargeDay=-1;b.ChargeDays=0;b.ChargeTotal=0;
                     foreach(var p in Main82(t).Concat(Subs82(t)))NextDeal82(p,y);
@@ -308,7 +285,7 @@ namespace HockeyOffice
                     !Main82(t).Any(p=>p.Id==id && p.ReturnDay>Day));
                 if(Date==NhlRules82.Filing(y).AddDays(-10) && Managed(t))
                     MailTo(t,"Регистратор НХЛ","Заявка до 28 сентября",CapText82(t),Day);
-                if(Date<NhlRules82.Filing(y).AddDays(-2) && Date.Day%4==2)PrepareMarket82(t,y);
+                Morning88(b);
                 if(Date==NhlRules82.Filing(y).AddDays(-1) && (!Managed(t) || Assisted(t)) && Valid82(Count82(t,y),y)!=null)
                     Balance82(t,true);
                 if(Date<NhlRules82.Filing(y))continue;
@@ -320,17 +297,6 @@ namespace HockeyOffice
                 if(!Managed(t) || Assisted(t))
                 {
                     if(b.Filed!=y || CheckRegistration82(t)!=null)Balance82(t,true);
-                    // Healthy depth is opportunistic. Never demote an injured
-                    // player or waive a cap rule to create a match lineup.
-                    var active=Main82(t).ToList();
-                    foreach(var role in CapPositions82)
-                    {
-                        if(active.Count>=MaxActive82(y) || active.Count(p=>p.Position==role && p.ReturnDay<=Day)>=RoleSlots(role))continue;
-                        var bench=Subs82(t).ToList();
-                        var sub=bench.Where(p=>p.Position==role && p.ReturnDay<=Day && !Reserved85(p.Id)).OrderByDescending(p=>p.Overall)
-                            .FirstOrDefault(p=>Valid82(Count82(t,y,active.Concat(new[]{p}),bench.Where(q=>q!=p)),y)==null);
-                        if(sub!=null){SetActive82(sub,true);active.Add(sub);b.Filed=y;}
-                    }
                 }
                 else if(b.Filed!=y && CheckRegistration82(t)==null)b.Filed=y;
                 if(Date>NhlRules82.Filing(y) && b.LastChargeDay<Day)
@@ -340,26 +306,28 @@ namespace HockeyOffice
             }
         }
 
-        internal string CanSwap82(Player a,Player b)
+        internal string CanSwap82(Player a,Player b,bool fromReserve=false)
         {
             int y=CapYear82;
             if(a==null || b==null || a.Team==b.Team || !Nhl82.Is(a.Team) || !Nhl82.Is(b.Team) ||
-                !Players.Contains(a) || !Players.Contains(b) || a.Retired || b.Retired)return "Выберите двух игроков разных клубов НХЛ.";
+                !Players.Contains(a) || (fromReserve?!Reserve82.Contains(b) || Managed(b.Team) || Managed(a.Team):!Players.Contains(b)) || a.Retired || b.Retired)return "Выберите двух игроков разных клубов НХЛ.";
             if(Date>NhlRules82.Deadline(y))return "Окно обменов НХЛ закрыто до 1 июля.";
             if(Freeze87)return FreezeNote87;
             foreach(var p in new[]{a,b})
             {
                 if(Reserved85(p.Id))return "Согласовано международное освобождение. Сначала отмените запрос.";
                 if(p.WaiverUntil>0)return "Отказы НХЛ · дождитесь решения.";
+                if(OnCall88(p))return "Игрок экстренно вызван из резерва.";
                 if(p.ClaimedYear87==y)return "Игрок получен с отказов. Обмен станет доступен 1 июля.";
                 if(p.ReturnDay>Day || p.Relief || p.JuniorRights)return "Игрок недоступен для обмена.";
                 var clause=Rate82(p,y).Clause??"";
                 if(clause.Contains("NTC") || clause.Contains("NMC"))return "Для обмена требуется согласие игрока по NTC или NMC.";
                 var incoming=p==a?b:a;
                 var before=Count82(p.Team,y);
-                var after=Count82(p.Team,y,Main82(p.Team).Where(q=>q!=p).Concat(new[]{incoming}));
+                var after=Count82(p.Team,y,Main82(p.Team).Where(q=>q!=p).Concat(new[]{incoming}),Subs82(p.Team).Where(q=>q!=p));
+                if(after.Active>MaxActive82(y) && after.Active>before.Active)return "В заявке нет места для обмена.";
                 if(after.Goalies<2 || after.Defenders<6 || after.Forwards<12)return "Обмен оставит клуб без полного игрового состава.";
-                if(after.Used>after.Limit(y) && after.Used>=before.Used || after.Floor<NhlRules82.Lower(y) && after.Floor<before.Floor)
+                if(after.Exception>before.Exception || after.Used>after.Limit(y) && after.Used>=before.Used || after.Floor<NhlRules82.Lower(y) && after.Floor<before.Floor)
                     return "Обмен нарушит пределы заявки НХЛ. Проверьте ведомость обоих клубов.";
                 if(Date<NhlRules82.Filing(y) && after.Low>before.Low && after.Low>NhlRules82.Upper(y)*11/10+after.Relief)
                     return "Обмен превысит летний предел НХЛ даже при минимальной оценке.";

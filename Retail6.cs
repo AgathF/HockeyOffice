@@ -114,14 +114,15 @@ namespace HockeyOffice
         {
             var shop=Shop6(t);
             if(!shop.AutoStock && Managed(t)) return;
-            long surplus=Money(t)-Reserve(t)*Million41-Accounts[t].Debt/8;
+            long surplus=Money(t)-Reserve(t)*Million41-Accounts[t].Debt/8-Accounts[t].Unpaid73;
             if(surplus<=0) return;
             long free=Forecast41(t).Free;
             long budget=Math.Min(surplus/8,Math.Min(free/12+Math.Min(450000,surplus/50),
                 new long[]{1650000,3200000,6000000,450000}[profile]));
             if(budget<=0) return;
-            int games=Schedule(SeasonYear).Count(f=>f.Home==t && f.Day>=Day && f.Day<Day+7)
-                +Series.Count(s=>s.Champion()<0 && s.Venue()==t && s.NextDay()>=Day && s.NextDay()<Day+7);
+            // Use the club's own schedule. Commerce runs before today's fixtures.
+            int games=Fixtures7(t,SeasonYear).Count(f=>f.Home==t && f.Day>=Day && f.Day<Day+7 && f.Day>Accounts[t].LastGate);
+            games+=HomeDates6(t).Count(x=>x.Item2>=2 && x.Item1.Day>=Day && x.Item1.Day<Day+7);
             int crowd=(int)(Capacity(t)*Arena.All[t].Demand);
             var gate=Basket6(t,Day,crowd,false,true).ToDictionary(x=>x.Item,x=>x.Demand);
             var web=Basket6(t,Day,AudienceWeb6(t,Day),true,true);

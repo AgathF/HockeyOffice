@@ -17,6 +17,7 @@ namespace HockeyOffice
                                            g.Home == f.Away || g.Visitors == f.Away)) continue;
                 await OfficialMatch(NhlStage82(f), f.Home, f.Away, viewer);
             }
+            foreach(var b in NhlPayroll82)ChargeDay88(b);
         }
 
         private void ConfigurePuck82(PeriodGame game)

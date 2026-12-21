@@ -65,7 +65,7 @@ namespace HockeyOffice
             {
                 int count=Main82(t).Count();
                 if(count+Subs82(t).Count()>=50)reason="В НХЛ уже 50 договоров. Освободите место в организации.";
-                else if(count>=MaxActive82(CapYear82) && !entry)reason="В заявке уже 23 игрока. Сначала переведите запасного в резерв.";
+                else if(Count82(t,CapYear82).Active>=MaxActive82(CapYear82) && !entry)reason="В заявке уже 23 игрока. Сначала переведите запасного в резерв.";
             }
             if(reason==null && !Nhl82.Is(t) && !Quota85(t,p))reason=Registration73(t,p)??ForeignQuota.KeeperWarning;
             if(reason==null && wage>250)reason="Запрос выше допустимого оклада. Проверьте интерес после завершения договора.";

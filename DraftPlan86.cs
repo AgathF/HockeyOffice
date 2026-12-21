@@ -47,7 +47,7 @@ namespace HockeyOffice
             var squad=Main82(team).ToArray();
             var depth=Subs82(team).ToArray();
             var held=b.Register.Where(r=>r.Owner==team && r.Held && r.Basis!="qualifying_offer").ToArray();
-            var plan=new DraftPlan86{Year=y,Used=Count82(team,y,squad,depth).Used,Limit=NhlRules82.Upper(y),
+            var plan=new DraftPlan86{Year=y,Used=Count82(team,y,squad,depth).Used,Limit=NhlRules82.Upper(y)-Carry88(team,y),
                 Expiring=squad.Count(p=>p.ContractEnd41+p.NextTerm41<=y),Reserve=depth.Length,
                 Closing=held.Count(r=>r.End<=y)};
             void Include(int round,int number)
@@ -75,7 +75,12 @@ namespace HockeyOffice
                     p.ContractEnd41+p.NextTerm41<=y?.15:p.AgeIn(y)<=25?.65:.4);
                 double rights=held.Where(r=>people.TryGetValue(r.Id,out var p) && !p.Retired && p.Position==role)
                     .Sum(r=>r.End<=y?.1:.3);
-                plan.Need[role]=Measurements.Bound(5*(slots+1-retained-reserve-rights)/slots,-2,3);
+                // Count players likely to be under contract in the second season, too.
+                double next=squad.Concat(depth).Where(p=>p.Position==role && p.ContractEnd41+p.NextTerm41>y+1)
+                    .Sum(p=>p.AgeIn(y+1)>=(Keeper42(p)?35:33)?.55:p.ReturnDay>August(y+1)?.25:1);
+                double insurance=role=="Вратарь"?1.5:1;
+                double risk=Math.Min(1,Math.Max(0,slots-next-rights)/slots);
+                plan.Need[role]=Measurements.Bound(5*(slots+insurance-retained-reserve-rights)/slots+risk,-2,3);
             }
             var aim=Plan419(team);
             // Minimum replacements are a planning cushion. They are never posted

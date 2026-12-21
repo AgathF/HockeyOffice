@@ -27,6 +27,7 @@ namespace HockeyOffice
         [XmlAttribute] public int LastChargeDay=-1, ChargeDays;
         [XmlAttribute] public long ChargeTotal;
         public List<string> Exempt=new List<string>();
+        public GoalieOffice88 Emergency88;
     }
 
     internal static class NhlRules82
@@ -56,11 +57,11 @@ namespace HockeyOffice
 
     internal sealed class NhlTotals82
     {
-        internal long Salary, Kept, Bought, Over, Bonuses, Relief, Cash, Low, High;
+        internal long Salary, Kept, Bought, Over, Bonuses, Relief, Cash, Low, High, Carry, Exception;
         internal int Active, Goalies, Defenders, Forwards;
-        internal long Floor=>Salary+Kept+Bought;
+        internal long Floor=>Salary+Kept+Bought-Exception;
         internal long Used=>Floor+Over+Bonuses;
-        internal long Limit(int year)=>NhlRules82.Upper(year)+Relief;
+        internal long Limit(int year)=>NhlRules82.Upper(year)+Relief-Carry;
     }
 
     public partial class Career
@@ -211,7 +212,7 @@ namespace HockeyOffice
 
         long ExtensionSpace86(Player p,int years,int wage,bool reserve)
         {
-            return Enumerable.Range(p.ContractEnd41,years).Min(y=>NhlRules82.Upper(y)-
+            return Enumerable.Range(p.ContractEnd41,years).Min(y=>NhlRules82.Upper(y)-Carry88(p.Team,y)-
                 FutureCap41(p.Team,y,drop:p)/10-ExtensionRate86(p,y,wage).Charge(reserve));
         }
 
@@ -244,7 +245,8 @@ namespace HockeyOffice
         NhlTotals82 Count82(int t,int y,IEnumerable<Player> active=null,IEnumerable<Player> reserve=null,
             Player signing=null,int wage=0)
         {
-            var v=new NhlTotals82();
+            var v=new NhlTotals82 {Carry=Carry88(t,y)};
+            long exemptSalary=0;
             var office=Book82(t);
             foreach(var a in Other82(t,y))
             {
@@ -264,7 +266,10 @@ namespace HockeyOffice
             foreach(var p in active??Main82(t))
             {
                 var a=Rate82(p,y,p==signing?wage:0);
-                v.Active++;
+                if(!OnIr88(p,y))v.Active++;
+                if(office?.Year==y && office.Emergency88!=null &&
+                    office.Emergency88.Calls.Any(c=>c.Id==p.Id && c.Exception))
+                    exemptSalary+=a.Net;
                 if(p.Position=="Вратарь")v.Goalies++;else if(p.Position=="Защитник")v.Defenders++;else v.Forwards++;
                 v.Salary+=a.Net;v.Cash+=a.Due;v.Bonuses+=a.Bonus;
                 v.Low+=a.SummerLow;v.High+=a.SummerHigh;
@@ -278,6 +283,8 @@ namespace HockeyOffice
                 v.Low+=a.SummerLow;v.High+=a.SummerHigh;
             }
             v.Bonuses=Math.Max(0,v.Bonuses-NhlRules82.Upper(y)*75/1000);
+            // The uncovered part is a charge to next season, never a cash discount.
+            v.Exception=Math.Min(exemptSalary,Math.Max(0,v.Used-v.Limit(y)));
             v.Low+=v.Kept+v.Bought+v.Over+v.Bonuses;
             v.High+=v.Kept+v.Bought+v.Over+v.Bonuses;
             return v;
@@ -303,7 +310,7 @@ namespace HockeyOffice
         {
             var list=Main82(t).Where(p=>p!=add && p!=drop);
             if(add!=null && (wage<=0 || y<CapYear82+years))list=list.Concat(new[]{add});
-            return Count82(t,y,list,Subs82(t).Where(p=>p!=add && p!=drop),add,wage).Used*10;
+            return (Count82(t,y,list,Subs82(t).Where(p=>p!=add && p!=drop),add,wage).Used+Carry88(t,y))*10;
         }
 
         Limit41 Limits82(int t,Player add,Player drop,int wage,bool? registered,bool down,Player[] leaving,Player[] joining)
@@ -322,7 +329,7 @@ namespace HockeyOffice
             long used=summer?v.Low:v.Used;
             if(summer && y==2026 && b!=null && add==null && drop==null && leaving==null && joining==null && b.InitialCap==v.Used)
                 used=b.SummerMin;
-            return new Limit41 {Cap=10*Math.Max(0,used-v.Relief),Floor=10*v.Floor,Payroll=10*v.Cash};
+            return new Limit41 {Cap=10*Math.Max(0,used-v.Relief+v.Carry),Floor=10*v.Floor,Payroll=10*v.Cash};
         }
     }
 }

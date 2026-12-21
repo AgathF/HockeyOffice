@@ -39,7 +39,9 @@ namespace HockeyOffice
                 Stage=summer?"Межсезонье":Date==NhlRules82.Filing(y)?"Регистрация":Date<=new DateTime(y+1,4,10)?"Регулярный чемпионат":"Плей-офф"};
             var list=new List<NhlCapRow82>();
             string Money(long x)=>NhlRules82.Usd(x);
-            string Mark(string id)=>office.Exempt.Contains(id)?" · LTIR":"";
+            string Mark(string id)=>office.Exempt.Contains(id)?" · LTIR":office.Emergency88?.Ir.Contains(id)==true?" · IR":
+                office.Emergency88?.Calls.Any(c=>c.Id==id && c.Exception)==true?" · 50.10(e)":
+                office.Emergency88?.Calls.Any(c=>c.Id==id)==true?" · экстренный вызов":"";
             void Add(NhlPay82 a,Player p,bool down)
             {
                 bool medical=p==null;
@@ -82,12 +84,20 @@ namespace HockeyOffice
                 "Выплаты за год по текущему плану "+Money(numbers.Cash)+". Выплачено клубом с начала карьеры "+
                 Money(Accounts!=null && Accounts.Length>t && Accounts[t]!=null?Accounts[t].Paid73/10:0)+
                 ". Строки с «≈» используют оценку.";
+            var e=office.Emergency88;
+            if(e!=null)
+            {
+                var emergency=e.Emergency();
+                view.Detail+="\r\n"+emergency.Name+" · "+(e.Eligible(Day+1)?"зарегистрирован":"нет допуска")+
+                    " · сила "+emergency.Overall+" · игр "+e.Appearances+(e.UsedLast?" · повтор только при двух травмах в игре":"")+
+                    ". Снижение потолка "+Money(numbers.Carry)+", далее "+Money(Carry88(t,y+1))+".";
+            }
             view.Issue=Valid82(numbers,y)??(office.Filed==y?(summer?"План сохранён. Регистрация 28 сентября.":"Заявка принята.") :
                 summer?"Проект заявки укладывается в лимиты. Проверьте состав к 28 сентября.":"Состав укладывается в лимиты.");
             if(Date>new DateTime(y+1,4,10))
             {
                 string problem=PlayoffIssue82(t,out long cost);
-                view.Issue="Плей-офф · заявка на матч "+Money(cost)+" / "+Money(NhlRules82.Upper(y))+". "+
+                view.Issue="Плей-офф · заявка на матч "+Money(cost)+" / "+Money(NhlRules82.Upper(y)-numbers.Carry)+". "+
                     (problem??(SelectSquad(t,SystemFor(t),ManagerGoalie(t)).All.Count()==20
                         ?"Прогнозная двадцатка допущена."
                         :"Травмы, доступных замен нет. Заявка сокращена. При нехватке игроков для матча возможен технический результат."));
@@ -107,7 +117,7 @@ namespace HockeyOffice
             {
                 var layout=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(14)};
                 layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-                foreach(float h in new float[]{32,55,53,49,0,48,44})
+                foreach(float h in new float[]{32,55,100,49,0,48,44})
                     layout.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
                 f.Controls.Add(layout);
                 Label TextRow(int row,float size,bool bold=false)

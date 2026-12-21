@@ -399,7 +399,7 @@ namespace HockeyOffice
         // A 24-byte vector may be an old goalie. Reject the old world before
         // any migration, backup or roster repair. RC6 has its own decoder and directory.
         private static InvalidDataException WrongWorld344() => new InvalidDataException(
-            "Нужна карьера RC7, RC8 или RC9 с PlayerSkills v6. Копию прежней партии откройте через Start-RC6.cmd или Start-RC6-Coop.cmd.");
+            "Нужна карьера RC7, RC8, RC9 или RC10 с PlayerSkills v6. Копию прежней партии откройте через Start-RC6.cmd или Start-RC6-Coop.cmd.");
 
         private static Career Read41(Stream file)
         {

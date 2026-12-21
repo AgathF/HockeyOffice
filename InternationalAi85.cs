@@ -37,6 +37,7 @@ namespace HockeyOffice
                 if(membership==null)membership=new HashSet<Player>(pool);
                 bool nhl=Nhl82.Is(t),lower=Lower7(t);
                 var club=Players.Where(x=>x.Team==t && !x.Retired && !x.Relief).ToLookup(x=>x.Position);
+                var reserve=nhl?Subs82(t).Where(p=>p.ReturnDay<=Day+14 && !Reserved85(p.Id)).ToLookup(q=>q.Position):null;
                 double Value(Player p)
                 {
                     int age=p.AgeIn(SeasonYear);
@@ -54,6 +55,29 @@ namespace HockeyOffice
                     // Current payroll is private. Compare the same contract quote a manager can request.
                     bool rightsOnly=nhl && r?.Held==true && r.Owner!=t;
                     if(CheckNegotiation85(p,t,rightsOnly,membership)!=null)return double.NegativeInfinity;
+                    double transition=0;
+                    if(nhl && !rightsOnly && p.Team>=0)
+                    {
+                        bool vhl=Lower7(p.Team), own=r?.Held==true && r.Owner==t;
+                        bool seen=AiReport36(t,p)?.Scan31!=null;
+                        int seconds=(p.Progress33?.SecondsK??0)+(p.Progress33?.SecondsV??0);
+                        // Lower-league minutes without a report carry more translation risk.
+                        double risk=(vhl?2.6:.65)+(seen?0:vhl?1.8:.6);
+                        if(seconds>=18000 || p.AppearanceDays.Count>=20)risk*=.72;
+                        if(own)risk*=.65;
+                        double now=rating-risk;
+                        int blocked=reserve[p.Position].Count(q=>q.Overall>=now);
+                        bool need=ready+reserve[p.Position].Count()<slots;
+                        bool entry=Entry85(p,t);
+                        double growth=age<=24?ExpectedGain85(p,t,rating):0;
+                        bool path=age<=23 && (seen || own || seconds>=18000) &&
+                            now+Math.Min(6,growth)>=floor-1 && blocked<2 && (entry || now>=floor-2);
+                        if(!need && !path && now<floor-1 || vhl && now<floor-3 && !path)
+                            return double.NegativeInfinity;
+                        transition=risk+Math.Min(4,blocked*1.25)+(ready>=slots && !entry && now<floor?2:0);
+                        if(need && now>=floor-2)transition-=Keeper42(p)?2:1;
+                        if(ready<slots && !need)gap=2;
+                    }
                     double cost=(rightsOnly?Price85(p,true):Rubles85(t,Ask85(p,t,2,1)))/(double)Math.Max(1,Rubles85(t,Cap73(t)));
                     double relocation=0;
                     if(!nhl && p.Team>=0 && !Reserve82.Contains(p) && !Refuses42(p) && p.ListedUntil42<=Day)
@@ -70,7 +94,7 @@ namespace HockeyOffice
                     }
                     if(!nhl && p.Team<0 && IsForeign(p))
                         relocation+=(lower?11:2)*Math.Max(0,1.0-Math.Max(0,Day-p.ClubEntryDay)/100.0);
-                    return rating-floor+gap+time+future+expiry+home+(p.Team<0?1:0)-cost*(22+gm.Thrift*.12)-relocation;
+                    return rating-floor+gap+time+future+expiry+home+(p.Team<0?1:0)-cost*(22+gm.Thrift*.12)-relocation-transition;
                 }
                 var list=pool.Where(p=>Outside85(p,t) && (p.Team<0 || p.Years<=1 || p.ListedUntil42>Day ||
                     p.AgeIn(SeasonYear)<=24 || Reserve82.Contains(p) || Refuses42(p)))

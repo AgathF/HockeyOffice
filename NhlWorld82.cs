@@ -115,7 +115,8 @@ namespace HockeyOffice
         bool Bridge86(Player p,bool reserve,int year,int offer)
         {
             int t=p.Team;
-            if(reserve && p.AgeIn(year)>=29 || !reserve && ((Managed(t) && !Assisted(t)) || p.AgeIn(year)>=38))return false;
+            if(reserve && p.AgeIn(year)>=29 && !(Keeper42(p) && p.AgeIn(year)<35 &&
+               Main82(t).Concat(Subs82(t)).Count(x=>Keeper42(x) && x!=p && x.ContractEnd41+x.NextTerm41>year)<3) || !reserve && ((Managed(t) && !Assisted(t)) || p.AgeIn(year)>=38))return false;
             long amount=offer*100000L;
             long charge=ExtensionRate86(p,year,offer).Charge(reserve);
             var active=Main82(t).Where(x=>x!=p && (x.ContractEnd41+x.NextTerm41>year || Known82(x,year)!=null)).ToArray();
@@ -127,8 +128,12 @@ namespace HockeyOffice
             var kept=Count82(t,year,active,bench);
             int missing=CapPositions82.Sum(role=>Math.Max(0,RoleSlots(role)-active.Count(x=>x.Position==role)-
                 (!reserve && p.Position==role?1:0)));
-            if(kept.Used+charge+missing*NhlRules82.Minimum(year)>NhlRules82.Upper(year))return false;
-            if(Managed(t) || reserve || p.AgeIn(year)<32 || kept.Floor<NhlRules82.Lower(year))return true;
+            if(kept.Used+charge+missing*NhlRules82.Minimum(year)>kept.Limit(year))return false;
+            if(Managed(t) || reserve || p.AgeIn(year)<31)return true;
+            if(bench.Any(x=>x.Position==p.Position && x.AgeIn(year)<=24 && x.ReturnDay<=Day &&
+                x.Overall>=p.Overall-1 && Rate82(x,year).Net<=amount) &&
+                kept.Floor+RateFloor88(year,bench,p.Position)>=NhlRules82.Lower(year))return false;
+            if(kept.Floor<NhlRules82.Lower(year))return true;
             var plan=Plan419(t);
             return plan.Youth<=plan.Win || !bench.Any(x=>x.Position==p.Position && x.AgeIn(year)<=25 &&
                 x.ReturnDay<=Day && x.Overall>=p.Overall-2 && Rate82(x,year).Net<amount);

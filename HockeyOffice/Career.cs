@@ -1518,14 +1518,15 @@ namespace HockeyOffice
 			ClubAccount clubAccount = Accounts[i];
 			if(clubAccount.LastMonth>=Day)return;
 			ClubProfile clubProfile = ProfileFor(i);
-			long num = AnnualSupport(i) / 12;
-			long num2 = num * clubProfile.Public / (clubProfile.Owner + clubProfile.Public);
+			var funding=MonthlyFunding65(i);
+            long num=funding.Total;
+            long num2=funding.Region;
 			Post(i, new ClubEntry
 			{
 				Day = Day,
 				Founder = num - num2,
 				Region = num2,
-				Partners = PartnerMonth6(i),
+				Partners = funding.Partners,
 				Description = "Учредители, регион и спонсор"
 			});
 			Post(i, new ClubEntry
@@ -2103,7 +2104,7 @@ namespace HockeyOffice
 		{
 			List<Player> list = candidates.ToList();
 			CoachCard coach = HeadCard(team);
-			Dictionary<Player, double> baseScore = list.ToDictionary((Player p) => p, (Player p) => SelectionBase(p, team, style, coach));
+			Dictionary<Player, double> baseScore = list.ToDictionary((Player p) => p, (Player p) => SelectionBase(p, team, style, coach)+TrialScore88(p,team));
 			if (position == "Вратарь")
 			{
 				List<string> recent = (from x in MatchesOn(Day - 1).Where(m => m.Period == 3 && m.BenchVersion > 0).SelectMany(m => m.Squad)
@@ -4208,7 +4209,18 @@ namespace HockeyOffice
 				{
 					continue;
 				}
-				Injury injury = null;
+				var exit=match.Exits88?.FirstOrDefault(x=>x.Id==sk.Id);
+                if(exit!=null)
+                {
+                    var rng=new Random(unchecked(match.Seed+exit.Second*101+sk.Side));
+                    var hurt=Health.Diagnose(rng,sk.Id,match.Day);
+                    hurt.IncidentSecond=exit.Second;hurt.Source=exit.PlayedThrough?"Повреждение вратаря":"Замена вратаря в матче";
+                    RegisterInjury(player,hurt,rng);
+                    MailTo(player.Team,"Врач клуба","Травма вратаря",player.Name+" · "+hurt.Description+
+                        ". Ожидаемый допуск "+Return63(player)+".",Day,player.Id);
+                    continue;
+                }
+                Injury injury = null;
 				string text = "";
 				foreach (PenaltyVisit visit in involved[sk.Id])
 				{
@@ -4226,7 +4238,7 @@ namespace HockeyOffice
 						}
 					}
 				}
-				if (injury == null)
+				if (injury == null && !(sk.Goalie && match.Unfit88!=null))
 				{
 					injury = Health.Draw(random, sk, Development33.MatchRisk(player,match.Day,Active63(player.Team,Plan63.Monitor)), match.Day);
 				}
@@ -4517,6 +4529,7 @@ namespace HockeyOffice
 			FarmMorning();
             if(World73)ResolveWaivers87();
 			if(HasNhl82)FinanceDay82();
+            DomesticDepth88();
 			AccrueRoster();
 			FinanceDay();
 			Commission7();
@@ -5794,6 +5807,8 @@ namespace HockeyOffice
 				int num = periodGame2.TeamAt(i);
 				int num2 = styles[i];
 				MatchSelection matchSelection = SelectSquad(num, num2, goalies[i]);
+                if(matchSelection.Keepers.Length==0 && EmergencyStart88(num))
+                    matchSelection.Keepers=new[]{starting88.Single(p=>p.Team==num)};
 				array[i] = LineupProfile(num, num2, home, matchSelection);
 				periodGame2.Systems[i] = num2;
 				periodGame2.BenchProfile[i] = HeadProfile(num);
@@ -5922,6 +5937,7 @@ namespace HockeyOffice
 
 		private void FinishPlayedMatch(PeriodGame match)
 		{
+            RegisterPlayoffSub88(match);
 			if ((match.Home == Club || match.Visitors == Club) && !MatchDays.Contains(match.Day))
 			{
 				MatchDays.Add(match.Day);
@@ -6920,7 +6936,8 @@ namespace HockeyOffice
 				Period = 3
 			};
 			if(!Nhl82.Is(home)){ CoverGoal(home); CoverGoal(away); }
-			if (CanPlay(home, away))
+			else { BeforeGame88(home,stage,seed); BeforeGame88(away,stage,seed); }
+            if (CanStart88(home,stage) && CanStart88(away,stage))
 			{
 				bool mine = home == Club || away == Club;
 				Func<string, PeriodGame> lineup = delegate(string goalieId)
@@ -6935,11 +6952,11 @@ namespace HockeyOffice
 					{
 						array[(home != Club) ? 1 : 0] = Players.FirstOrDefault((Player p) => p.Id == goalieId && p.Team == Club && p.Position == "Вратарь" && p.ReturnDay <= Day);
 					}
-					PeriodGame periodGame2 = CreateMatch(home, away, new int[2]
+					PeriodGame periodGame2 = OfficialLine88(home, away, new int[2]
 					{
 						SystemFor(home),
 						SystemFor(away)
-					}, array, true, seed);
+					}, array, seed, stage);
 					periodGame2.Stage = stage;
 					return periodGame2;
 				};
@@ -6954,8 +6971,9 @@ namespace HockeyOffice
 			}
 			else
 			{
-				bool flag = EligibleOfficial(home);
-				bool flag2 = EligibleOfficial(away);
+				RecordShortage88(g);
+                bool flag = CanStart88(home,stage);
+				bool flag2 = CanStart88(away,stage);
 				int num = ((!flag) ? (flag2 ? 1 : (-1)) : 0);
 				g.Forfeit = true;
 				g.MatchPoints = new int[2];
@@ -6968,6 +6986,7 @@ namespace HockeyOffice
 				Games.Add(g);
 				Log("Технический результат · " + Hockey.Clubs[home] + " " + g.Score[0] + ":" + g.Score[1] + " " + Hockey.Clubs[away]);
 			}
+            Complete88(g);
 			SettleGate(g);
 			if(!Nhl82.Is(home))ForManagers(()=>PlayedForAwards(g));
 			RecordGame5(g);
@@ -6987,7 +7006,7 @@ namespace HockeyOffice
 		{
 			IEnumerable<Player> source = World73 && Lower7(team)?Eligible73(team).Where(p=>p.ReturnDay<=Day):
                 Players.Where((Player p) => p.Team == team && !p.Retired && p.ReturnDay <= Day);
-			if (source.Any((Player p) => p.Position == "Вратарь"))
+			if (EmergencyStart88(team) || source.Any((Player p) => p.Position == "Вратарь"))
 			{
 				return source.Where((Player p) => p.Position != "Вратарь").Select(ForeignQuota.Key).Distinct()
 					.Take(2)

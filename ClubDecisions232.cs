@@ -109,7 +109,7 @@ namespace HockeyOffice
                 {
                     case Delegation232.Prices: return Plan232("Управление ценами · "+mode,()=>shop.DelegatePrices=enabled);
                     case Delegation232.Stock: return Plan232("Автопополнение · "+mode,()=>shop.AutoStock=enabled);
-                    case Delegation232.Sponsors: return Plan232("Управление договорами · "+mode,()=>shop.DelegateDeals=enabled);
+                    case Delegation232.Sponsors: return Plan232("Управление договорами · "+mode,()=>{if(enabled && !shop.DelegateDeals)shop.LastReview=-1;shop.DelegateDeals=enabled;});
                     default: return Denied232("Неизвестный вид поручения.");
                 }
             });

@@ -102,6 +102,10 @@ namespace HockeyOffice
         internal readonly int[] Counts=new int[2];
         internal bool Extra;
         internal int PlanChanges;
+        internal void AddKeeper88(MatchPlayer p,LiveSkill418 frozen)
+        {
+            profiles.Add(p,new EpisodeSkills32(frozen,true,p.Grip321));
+        }
         internal EpisodeSkills32 this[MatchPlayer p] { get { return profiles[p]; } }
 
         internal EpisodeModel32(Career career,PeriodGame match,bool apply)
