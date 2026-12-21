@@ -181,7 +181,7 @@ namespace HockeyOffice
             var v=Count82(team,y,Main82(team).Concat(new[]{p}));
             if(v.Active>MaxActive82(y))return "Нет места в заявке НХЛ. Переведите другого игрока в резерв.";
             if(v.Used>v.Limit(y))return "Не хватает "+NhlRules82.Usd(v.Used-v.Limit(y))+" под потолком НХЛ.";
-            if(Date<NhlRules82.Filing(y) && v.Low>11*NhlRules82.Upper(y)/10+v.Relief)return "Нарушен летний предел НХЛ.";
+            if(Date<NhlRules82.Filing(y) && v.SummerGap(y)>0)return "Нарушен летний предел НХЛ.";
             for(int next=y+1;next<p.ContractEnd41+p.NextTerm41;next++)
                 if(Projection82(team,next,p,null,0,0)>10*NhlRules82.Upper(next))
                     return "Не хватает места под потолком на сезон "+SeasonName(next)+".";

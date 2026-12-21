@@ -1,3 +1,17 @@
+# HockeyOffice 0.42.0-rc13-g43
+
+Кандидат одиночной карьеры на Windows. [Изменения и проверка ведомостей](docs/RC13-G43.md).
+
+Распакуйте Windows и Source отдельно. Для игры запустите Start-HockeyOffice.cmd из Windows. Для сборки из Source используйте PowerShell 7.2+, .NET Framework 4.8 и Roslyn из Visual Studio Build Tools.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC13'
+.\build.ps1 -Package
+~~~
+
+Подходит прежняя Windows RC12 с теми же 12 входами. Из рабочего Git с подготовленным индексом выполните .\tools\Verify-RC4.ps1 для Source и SHA256. Проверка распакованного EXE в отдельном пустом профиле выполняется ключом --check-rc13 с новым путём HOCKEY_HOME. Запуск существующего слота для этой проверки запрещён. У игры отдельная папка HockeyOffice-042-RC13-G43. Сравнение архивных версий ниже относится к прежним сборкам.
+
+## Архив инструкций RC12
 # HockeyOffice 0.42.0-rc12-integration
 
 Локальная сборка для одиночной карьеры на Windows. [Отчёт и параметры G4.3](docs/RC12-Integration.md) · [Маршрут на 10–15 минут](First-5-minutes.txt)

@@ -71,7 +71,7 @@ namespace HockeyOffice
                 var key=NhlData82.Codes[b.Team-52];
                 Check(v.Used==b.InitialCap && v.Rows.Sum(r=>r.Charge)==v.Used &&
                     c.AnnualCash82(b.Team)==10*v.Rows.Sum(r=>r.Cash) &&
-                    c.Cap73(b.Team)==1144 && c.Limits41(b.Team,registered:true).Cap==10*v.Used,key+" projection");
+                    c.Cap73(b.Team)==1144 && c.Limits41(b.Team,registered:true).Cap==10*(v.Used+NhlRules82.Upper(2026)-v.Limit),key+" projection");
                 if(v.Room<0)Console.WriteLine("Opening excess USD: {0} {1}",key,-v.Room);
             }
             Check(c.CapView82(c.Club).Rows.Any(x=>x.Kept==1500000 && x.Charge==1500000),"Dallas retention");

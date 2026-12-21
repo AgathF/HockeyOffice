@@ -14,6 +14,10 @@ namespace HockeyOffice
         [XmlAttribute] public int Year, Team, Start, End, Retainer=-1;
         [XmlAttribute] public bool TwoWay, Proxy, UnknownCash, Medical, LongTerm, Outside;
         [XmlAttribute] public long Base, Cash, Minor, Aav, Cap, Kept, Bonus, SummerLow, SummerHigh;
+        // Keep the source cents through changes of assignment and a save/load.
+        // Old slots only recorded whole dollars and default to zero residue.
+        [XmlAttribute] public int SummerCents;
+        public bool ShouldSerializeSummerCents()=>SummerCents!=0;
         internal long Net => Cap-Kept;
         internal long Due => Cap<=0 ? Cash : Cash-(long)Math.Round((decimal)Cash*Kept/Cap);
         internal long Charge(bool down) => !down || Medical ? Net : Math.Max(0,(TwoWay?Minor:Net)-NhlRules82.Buried(Year));
@@ -34,6 +38,7 @@ namespace HockeyOffice
     {
         internal const long Ordinary=3973228;
         internal static long Upper(int year)=>year<=2026 ? 104000000 : 113500000;
+        internal static long SummerLimit(int year)=>Upper(year)*11/10;
         internal static long Lower(int year)=>year<=2026 ? 76900000 : 83900000;
         internal static long Minimum(int year)=>year<=2026 ? 850000 : year==2027 ? 900000 : year==2028 ? 950000 : 1000000;
         internal static int MinOffer(int year)=>(int)((Minimum(year)+99999)/100000);
@@ -61,6 +66,8 @@ namespace HockeyOffice
         internal int Active, Goalies, Defenders, Forwards;
         internal long Floor=>Salary+Kept+Bought-Exception;
         internal long Used=>Floor+Over+Bonuses;
+        internal long SummerCharge=>Math.Max(0,Low+Carry-Relief);
+        internal long SummerGap(int year)=>SummerCharge-NhlRules82.SummerLimit(year);
         internal long Limit(int year)=>NhlRules82.Upper(year)+Relief-Carry;
     }
 
@@ -99,6 +106,7 @@ namespace HockeyOffice
                     Bonus=NhlRules82.Amount(r,"performance_bonus_usd"),Retainer=NhlRules82.Team(r["retaining_club"]),
                     Kept=NhlRules82.Amount(r,"retained_cap_usd"),SummerLow=NhlRules82.Amount(r,"offseason_min_usd"),
                     SummerHigh=NhlRules82.Amount(r,"offseason_max_usd") };
+                a.SummerCents=(int)((decimal.Parse(r["offseason_min_usd"],CultureInfo.InvariantCulture)-a.SummerLow)*100m);
                 if(a.Net!=NhlRules82.Amount(r,"net_cap_usd") || (a.Kept>0 && a.Retainer<0))throw new InvalidOperationException("НХЛ · удержание "+key);
                 if(a.TwoWay && a.Minor<=0)a.Minor=90000;
                 opening.Add(key,a);
@@ -170,7 +178,7 @@ namespace HockeyOffice
                 NhlPayroll82.Select(b=>b.Team).Distinct().Count()!=32 ||
                 NhlPayBook82.Any(a=>a==null || !Nhl82.Is(a.Team) || a.Year<2026 ||
                     a.Cap<0 || a.Cap>100000000 || a.Cash<0 || a.Cash>100000000 ||
-                    a.Kept<0 || a.Kept>a.Cap || a.Kept>0 && !Nhl82.Is(a.Retainer) ||
+                    a.SummerCents < -50 || a.SummerCents>50 || a.Kept<0 || a.Kept>a.Cap || a.Kept>0 && !Nhl82.Is(a.Retainer) ||
                     a.Kind==null && string.IsNullOrEmpty(a.Id)) ||
                 NhlPayBook82.Count(a=>a.Year==2026 && a.Kind==null)!=1306 ||
                 NhlPayBook82.Where(a=>a.Kind==null).GroupBy(a=>new {a.Year,a.Id}).Any(g=>g.Count()!=1))
@@ -246,7 +254,20 @@ namespace HockeyOffice
             Player signing=null,int wage=0)
         {
             var v=new NhlTotals82 {Carry=Carry88(t,y)};
-            long exemptSalary=0;
+            long exemptSalary=0, cents=0, maximumBonus=0;
+            decimal minimumBonus=0;
+            // Summer includes all contracts, independent of camp assignments.
+            // Weight existing contingent charges by the same prior-service bounds.
+            void Summer(NhlPay82 a)
+            {
+                cents+=100*a.SummerLow+a.SummerCents;
+                v.High+=a.SummerHigh;
+                if(a.Bonus>0 && a.Net>0)
+                {
+                    minimumBonus+=a.Bonus*(a.SummerLow+a.SummerCents/100m)/a.Net;
+                    if(a.SummerHigh>0)maximumBonus+=a.Bonus;
+                }
+            }
             var office=Book82(t);
             foreach(var a in Other82(t,y))
             {
@@ -259,7 +280,7 @@ namespace HockeyOffice
                 else
                 {
                     v.Salary+=a.Charge(true);v.Cash+=a.Cost(true);
-                    v.Low+=a.SummerLow;v.High+=a.SummerHigh;
+                    Summer(a);
                     if(a.LongTerm && office?.Year==y && office.Exempt.Contains(a.Id))v.Relief+=a.Net;
                 }
             }
@@ -272,7 +293,7 @@ namespace HockeyOffice
                     exemptSalary+=a.Net;
                 if(p.Position=="Вратарь")v.Goalies++;else if(p.Position=="Защитник")v.Defenders++;else v.Forwards++;
                 v.Salary+=a.Net;v.Cash+=a.Due;v.Bonuses+=a.Bonus;
-                v.Low+=a.SummerLow;v.High+=a.SummerHigh;
+                Summer(a);
                 if(office?.Year==y && office.Exempt.Contains(p.Id) && p.ReturnDay>Day)
                     v.Relief+=Math.Min(a.Net,NhlRules82.Ordinary);
             }
@@ -280,13 +301,15 @@ namespace HockeyOffice
             {
                 var a=Rate82(p,y,p==signing?wage:0);
                 v.Salary+=a.Charge(true);v.Cash+=a.Cost(true);
-                v.Low+=a.SummerLow;v.High+=a.SummerHigh;
+                Summer(a);
             }
-            v.Bonuses=Math.Max(0,v.Bonuses-NhlRules82.Upper(y)*75/1000);
+            long cushion=NhlRules82.Upper(y)*75/1000;
+            v.Bonuses=Math.Max(0,v.Bonuses-cushion);
             // The uncovered part is a charge to next season, never a cash discount.
             v.Exception=Math.Min(exemptSalary,Math.Max(0,v.Used-v.Limit(y)));
-            v.Low+=v.Kept+v.Bought+v.Over+v.Bonuses;
-            v.High+=v.Kept+v.Bought+v.Over+v.Bonuses;
+            long fixedCost=v.Kept+v.Bought+v.Over;
+            v.Low=fixedCost+(long)Math.Round(cents/100m)+Math.Max(0,(long)Math.Round(minimumBonus)-cushion);
+            v.High+=fixedCost+Math.Max(0,maximumBonus-cushion);
             return v;
         }
 
@@ -317,7 +340,7 @@ namespace HockeyOffice
         {
             int y=CapYear82;
             var active=Main82(t).Where(p=>p!=add && p!=drop && (leaving==null || !leaving.Contains(p)));
-            var reserve=Subs82(t).Where(p=>p!=add && p!=drop);
+            var reserve=Subs82(t).Where(p=>p!=add && p!=drop && (leaving==null || !leaving.Contains(p)));
             if(joining!=null)active=active.Concat(joining);
             if(add!=null)
             {
@@ -325,11 +348,8 @@ namespace HockeyOffice
             }
             var v=Count82(t,y,active,reserve,add,wage);
             bool summer=!(registered??Date>=NhlRules82.Filing(y));
-            var b=Book82(t);
-            long used=summer?v.Low:v.Used;
-            if(summer && y==2026 && b!=null && add==null && drop==null && leaving==null && joining==null && b.InitialCap==v.Used)
-                used=b.SummerMin;
-            return new Limit41 {Cap=10*Math.Max(0,used-v.Relief+v.Carry),Floor=10*v.Floor,Payroll=10*v.Cash};
+            long used=summer?v.SummerCharge:Math.Max(0,v.Used-v.Relief+v.Carry);
+            return new Limit41 {Cap=10*used,Floor=10*v.Floor,Payroll=10*v.Cash};
         }
     }
 }

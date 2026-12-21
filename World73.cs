@@ -77,8 +77,9 @@ namespace HockeyOffice
             InitBusiness();
             // All opening rights, graduates and offices must exist before installing the ledgers.
             StartFinance65();
-            if(Starting65)throw new System.IO.InvalidDataException("Не удалось открыть все клубные бюджеты. Проверьте комплект RC12.");
+            if(Starting65)throw new System.IO.InvalidDataException("Не удалось открыть все клубные бюджеты. Проверьте комплект RC13.");
             TakeOffice232(selected);
+            if(HasNhl82)OpeningRelief13();
             Notice73();
         }
 

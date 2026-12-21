@@ -1,6 +1,6 @@
 using System.Reflection;
-[assembly: AssemblyTitle("HockeyOffice · 0.42 RC12 Integration · КХЛ, ВХЛ и НХЛ")]
+[assembly: AssemblyTitle("HockeyOffice · 0.42 RC13 G4.3 · КХЛ, ВХЛ и НХЛ")]
 [assembly: AssemblyProduct("Клубный офис КХЛ")]
-[assembly: AssemblyVersion("0.42.0.12")]
-[assembly: AssemblyFileVersion("0.42.0.12")]
-[assembly: AssemblyInformationalVersion("0.42.0-rc12-integration")]
+[assembly: AssemblyVersion("0.42.0.13")]
+[assembly: AssemblyFileVersion("0.42.0.13")]
+[assembly: AssemblyInformationalVersion("0.42.0-rc13-g43")]

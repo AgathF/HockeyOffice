@@ -190,7 +190,7 @@ namespace HockeyOffice
                 if(test.Cap>10*NhlRules82.Upper(CapYear82) && test.Cap>=Limits41(t,registered:true).Cap)
                     return "Превышение потолка НХЛ на "+NhlRules82.Usd(test.Cap/10-NhlRules82.Upper(CapYear82))+". Проверьте заявку.";
                 if(drop!=null && test.Floor<Minimum41(t))return "Сумма окажется ниже пола НХЛ.";
-                if(Date<NhlRules82.Filing(CapYear82) && Limits82(t,add,drop,wage,false,false,null,null).Cap>11*NhlRules82.Upper(CapYear82))
+                if(Date<NhlRules82.Filing(CapYear82) && Limits82(t,add,drop,wage,false,false,null,null).Cap>10*NhlRules82.SummerLimit(CapYear82))
                     return "Даже нижняя оценка превышает летний лимит НХЛ.";
                 if(add!=null && drop==null && add.Team!=t && Date>=NhlRules82.Filing(CapYear82) && Count82(t,CapYear82).Active>=MaxActive82(CapYear82))
                     return "В заявке нет места. Переведите запасного в резерв.";

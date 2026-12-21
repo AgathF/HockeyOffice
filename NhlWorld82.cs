@@ -99,6 +99,9 @@ namespace HockeyOffice
         internal void Welcome82()
         {
             if(!Nhl82.Is(Club))return;
+            var problem=SummerIssue13(Count82(Club,CapYear82),CapYear82);
+            if(problem!=null)Receive("Регистратор НХЛ","Превышен летний лимит",problem+
+                " В «Заявке НХЛ» выберите недоступного игрока и «Заявить LTIR», если есть основания. Разрешение в игре моделируется.",Day);
             int k=Club-Nhl82.First;
             Receive("Правление","План подготовки · "+Hockey.Clubs[Club],
                 Nhl82.Division(Club)+"  /  "+Arena.All[Club].Name+"  /  "+Arena.All[Club].Seats.ToString("N0")+" мест\r\n"+

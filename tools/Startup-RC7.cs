@@ -59,7 +59,7 @@ public sealed class StartupRC7 : MarshalByRefObject
         if(!(bool)Field(shop,"DelegateDeals") || (bool)Field(shop,"AutoStock") || (int)Field(copy,"Day")!=1 ||
             (int)Field(copy,"Format84")!=5 || ((System.Collections.ICollection)Field(shop,"Deals")).Count!=4)
             throw new Exception("Delegation / save round trip");
-        Console.WriteLine("PASS RC12 cold Windows ZIP, WinForms sponsor order, day 1, 4 offers signed, slot v5 reloaded");
+        Console.WriteLine("PASS RC13 cold Windows ZIP, WinForms sponsor order, day 1, 4 offers signed, slot v5 reloaded");
     }
 
     public void Open(string exe,string home,int team)
@@ -78,7 +78,7 @@ public sealed class StartupRC7 : MarshalByRefObject
                     if(w.GetType().Name=="ChooseLeague73" && !picked)
                     {
                         picked=true;
-                        if(!w.Text.Contains(legacy?"RC6 Staff":"0.42.0-rc12-integration"))throw new Exception("Wrong engine "+w.Text);
+                        if(!w.Text.Contains(legacy?"RC6 Staff":"0.42.0-rc13-g43"))throw new Exception("Wrong engine "+w.Text);
                         if(legacy)
                         {
                             timer.Stop();complete=true;

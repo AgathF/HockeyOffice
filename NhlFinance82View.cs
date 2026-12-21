@@ -10,7 +10,7 @@ namespace HockeyOffice
     public sealed class NhlCapView82
     {
         public string Team,Stage,Summary,Issue,Detail;
-        public long Used,Limit,Floor,Room;
+        public long Used,Limit,Floor,Room,SummerExcess;
         public NhlCapRow82[] Rows;
         public WaiverChoice87[] Wire87;
     }
@@ -36,7 +36,7 @@ namespace HockeyOffice
             bool summer=Date<NhlRules82.Filing(y);
             var view=new NhlCapView82 {Team=Hockey.Clubs[t],Used=numbers.Used,Limit=numbers.Limit(y),
                 Floor=NhlRules82.Lower(y),Room=numbers.Limit(y)-numbers.Used,
-                Stage=summer?"Межсезонье":Date==NhlRules82.Filing(y)?"Регистрация":Date<=new DateTime(y+1,4,10)?"Регулярный чемпионат":"Плей-офф"};
+                SummerExcess=summer?Math.Max(0,numbers.SummerGap(y)):0,Stage=summer?"Межсезонье · проект заявки":Date==NhlRules82.Filing(y)?"Регистрация":Date<=new DateTime(y+1,4,10)?"Регулярный чемпионат":"Плей-офф"};
             var list=new List<NhlCapRow82>();
             string Money(long x)=>NhlRules82.Usd(x);
             string Mark(string id)=>office.Exempt.Contains(id)?" · LTIR":office.Emergency88?.Ir.Contains(id)==true?" · IR":
@@ -79,8 +79,8 @@ namespace HockeyOffice
                 "     •     "+(view.Room<0?"сверх лимита ":"свободно ")+Money(Math.Abs(view.Room))+
                 "\r\nПол "+Money(numbers.Floor)+" / "+Money(view.Floor)+"     •     LTIR "+Money(numbers.Relief)+
                 "     •     будущий сезон "+Money(Projection82(t,y+1,null,null,0,0)/10);
-            view.Detail=(y==2026?"На 1 августа до льгот "+Money(office.SummerMin)+" – "+Money(office.SummerMax)+
-                " при лимите "+Money(114400000)+". Диапазон зависит от дней регистрации.\r\n":"")+
+            view.Detail=(summer?"Летняя оценка до льгот "+Money(numbers.Low)+" – "+Money(numbers.High)+
+                ". С учётом LTIR и переноса от "+Money(numbers.SummerCharge)+" из "+Money(NhlRules82.SummerLimit(y))+".\r\n":"")+
                 "Выплаты за год по текущему плану "+Money(numbers.Cash)+". Выплачено клубом с начала карьеры "+
                 Money(Accounts!=null && Accounts.Length>t && Accounts[t]!=null?Accounts[t].Paid73/10:0)+
                 ". Строки с «≈» используют оценку.";
@@ -92,7 +92,7 @@ namespace HockeyOffice
                     " · сила "+emergency.Overall+" · игр "+e.Appearances+(e.UsedLast?" · повтор только при двух травмах в игре":"")+
                     ". Снижение потолка "+Money(numbers.Carry)+", далее "+Money(Carry88(t,y+1))+".";
             }
-            view.Issue=Valid82(numbers,y)??(office.Filed==y?(summer?"План сохранён. Регистрация 28 сентября.":"Заявка принята.") :
+            view.Issue=SummerIssue13(numbers,y)??Valid82(numbers,y)??(office.Filed==y?(summer?"План сохранён. Регистрация 28 сентября.":"Заявка принята.") :
                 summer?"Проект заявки укладывается в лимиты. Проверьте состав к 28 сентября.":"Состав укладывается в лимиты.");
             if(Date>new DateTime(y+1,4,10))
             {
@@ -149,7 +149,7 @@ namespace HockeyOffice
                     var v=refresh(); if(v==null){f.Close();return;}
                     title.Text=v.Team+"    /    Заявка НХЛ    ·    USD";
                     summary.Text=v.Summary;detail.Text=v.Detail;issue.Text=v.Issue;
-                    issue.ForeColor=v.Room<0?Color.Firebrick:Color.FromArgb(8,94,83);
+                    issue.ForeColor=v.Room<0 || v.SummerExcess>0?Color.Firebrick:Color.FromArgb(8,94,83);
                     grid.BeginUpdate();grid.Items.Clear();note.Text="";
                     ListViewItem focus=null;
                     wire.Text="Отказы НХЛ ("+v.Wire87.Length+")";

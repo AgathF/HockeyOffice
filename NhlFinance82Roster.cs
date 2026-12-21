@@ -19,6 +19,35 @@ namespace HockeyOffice
                 ". Вызовите резервиста или заключите договор.";
             return null;
         }
+        string SummerIssue13(NhlTotals82 v,int year)
+        {
+            long excess=v.SummerGap(year);
+            return Date<NhlRules82.Filing(year) && excess>0
+                ? "Летний лимит превышен минимум на "+NhlRules82.Usd(excess)+". Проверьте основания LTIR или обмен. Резерв не уменьшает летний расчёт."
+                : null;
+        }
+
+        // This is a simulated decision, never an assertion of league approval.
+        // Only a reported, unavailable season-long hold can be used this way.
+        IEnumerable<NhlPay82> SeasonHolds13(int t,int y)
+        {
+            var b=Book82(t);
+            return Other82(t,y).Where(a=>a.Team==t && a.Outside && a.Medical && a.LongTerm && !b.Exempt.Contains(a.Id));
+        }
+        void OpeningRelief13()
+        {
+            if(Forming23)return;
+            foreach(var b in NhlPayroll82)
+            {
+                if(Managed(b.Team))continue;
+                foreach(var a in SeasonHolds13(b.Team,b.Year).ToArray())
+                {
+                    if(Count82(b.Team,b.Year).SummerGap(b.Year)<=0)break;
+                    b.Exempt.Add(a.Id);
+                }
+            }
+        }
+
         internal string CheckRegistration82(int team)
         {
             int y=CapYear82;
@@ -136,8 +165,12 @@ namespace HockeyOffice
                 if(p==null || p.Team!=Club || !Reserve82.Contains(p) || p.ReturnDay>Day)
                     return "Этот игрок недоступен для вызова.";
                 var before=Count82(Club,CapYear82);
-                if(before.Exception>0 && Count82(Club,CapYear82,Main82(Club).Concat(new[]{p}),Subs82(Club).Where(x=>x!=p)).Exception>before.Exception)
+                var after=Count82(Club,CapYear82,Main82(Club).Concat(new[]{p}),Subs82(Club).Where(x=>x!=p));
+                if(after.Exception>before.Exception)
                     return "Нельзя увеличивать перенос 50.10(e) обычным вызовом.";
+                if(Date>=NhlRules82.Filing(CapYear82) && Date<=new DateTime(CapYear82+1,4,10) &&
+                    after.Used>after.Limit(CapYear82) && after.Used>before.Used)
+                    return "Вызов превысит потолок НХЛ на "+NhlRules82.Usd(after.Used-after.Limit(CapYear82))+".";
                 return before.Active>=MaxActive82(CapYear82)
                     ? "В заявке нет места. Сначала переведите запасного в резерв." : null;
             }
@@ -165,7 +198,8 @@ namespace HockeyOffice
             switch(action)
             {
                 case "register":
-                    var issue=Valid82(Count82(t,y),y);
+                    var snapshot=Count82(t,y);
+                    var issue=SummerIssue13(snapshot,y)??Valid82(snapshot,y);
                     if(issue!=null)return issue;
                     b.Filed=y;
                     return null;
@@ -173,7 +207,7 @@ namespace HockeyOffice
                     return Balance82(t,true);
                 case "ltir":
                     if(string.IsNullOrEmpty(playerId) || b.Exempt.Contains(playerId))return "Нет новой заявки на LTIR.";
-                    bool full=Other82(t,y).Any(a=>a.Team==t && a.LongTerm && a.Id==playerId);
+                    bool full=SeasonHolds13(t,y).Any(a=>a.Id==playerId);
                     if(!full && (p==null || !Players.Contains(p) || !CanExempt82(t,p)))
                         return "Нужно подтверждённое длительное отсутствие на 24 дня и 10 игр или допуск на сезон.";
                     b.Exempt.Add(playerId);
@@ -201,10 +235,10 @@ namespace HockeyOffice
             if(active.Any(p=>p.WaiverUntil>0))return "Сначала дождитесь расчёта отказов.";
             var reserve=Subs82(t).ToList();
             var before=Count82(t,y,active,reserve);
-            var eligible=Other82(t,y).Where(a=>a.Team==t && a.LongTerm && !office.Exempt.Contains(a.Id)).ToList();
+            var eligible=SeasonHolds13(t,y).ToList();
             var exemptions=new List<string>();
             long benefit=0;
-            if(before.Used>before.Limit(y))
+            if(before.Used>before.Limit(y) || SummerIssue13(before,y)!=null)
                 foreach(var a in eligible){benefit+=a.Net;exemptions.Add(a.Id);}
             NhlTotals82 Plan()
             {
@@ -253,7 +287,8 @@ namespace HockeyOffice
                     Move(up,true);
                 }
             }
-            var issue=Valid82(Plan(),y);
+            var final=Plan();
+            var issue=SummerIssue13(final,y)??Valid82(final,y);
             if(issue!=null)return issue;
             if(active.Except(Main82(t)).Any(p=>Reserved85(p.Id)))return "Сначала завершите согласованный международный переход.";
             bool pending=false;
@@ -329,7 +364,7 @@ namespace HockeyOffice
                 if(after.Goalies<2 || after.Defenders<6 || after.Forwards<12)return "Обмен оставит клуб без полного игрового состава.";
                 if(after.Exception>before.Exception || after.Used>after.Limit(y) && after.Used>=before.Used || after.Floor<NhlRules82.Lower(y) && after.Floor<before.Floor)
                     return "Обмен нарушит пределы заявки НХЛ. Проверьте ведомость обоих клубов.";
-                if(Date<NhlRules82.Filing(y) && after.Low>before.Low && after.Low>NhlRules82.Upper(y)*11/10+after.Relief)
+                if(Date<NhlRules82.Filing(y) && after.SummerCharge>before.SummerCharge && after.SummerGap(y)>0)
                     return "Обмен превысит летний предел НХЛ даже при минимальной оценке.";
                 for(int next=y+1;next<incoming.ContractEnd41+incoming.NextTerm41;next++)
                     if(Projection82(p.Team,next,incoming,p,0,0)>10*NhlRules82.Upper(next))
