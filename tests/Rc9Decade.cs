@@ -81,6 +81,8 @@ namespace HockeyOffice
             Sample("aug");
             while(c.Day<until)
             {
+                if(Nhl82.Is(c.Club) && c.Date==NhlRules82.Filing(y).AddDays(-10))
+                    Saves.Write(c,Path.Combine(root,"camp-"+y+".xml"));
                 Commands();
                 var watch=Stopwatch.StartNew();
                 int before=c.Day;

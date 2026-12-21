@@ -28,6 +28,7 @@ namespace HockeyOffice
         }
         internal Answer License24()
         {
+            if(Nhl82.Is(club))return Answer.No("Лицензирование КХЛ доступно только клубам КХЛ и ВХЛ.");
             if(!game.Dynamic7 || game.Review7Now?.Stage==4 || game.Review7Now==null && game.Date>new DateTime(game.SeasonYear+1,3,1))
                 return Answer.No("Динамика выключена или приём документов завершён.");
             var f=game.File7(club);

@@ -46,6 +46,8 @@ namespace HockeyOffice
                 string deadline=review.Stage<=2?"До "+Deadline7.ToString("dd.MM.yyyy")+" подтвердите ресурсы и исправьте замечания.":
                     review.Stage==3?"Совет рассмотрит итоговые документы 15 апреля.":review.Summary;
                 ForManagers(()=>{
+                    // The Russian commission has no case for an NHL manager in a mixed world.
+                    if(Nhl82.Is(Club))return;
                     var mine=review.Cases.Single(x=>x.Team==Club);
                     if(review.Stage==1 && mine.Candidate)Receive("Комиссия КХЛ","Заявки до 1 марта","Подайте заявку в разделе лицензирования. "+mine.Reason,Day);
                     Receive("Финансовая комиссия",phase+" · "+SeasonName(y),mine.Decision+". "+mine.Reason+

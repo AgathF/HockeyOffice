@@ -53,7 +53,7 @@ namespace HockeyOffice
             Console.WriteLine("PASS RC6 copy 28/20 · edited mark, practice and reload · rejected by 24/17");
         }
 
-        static void Export(Career c,string root)
+        internal static void Export(Career c,string root)
         {
             var all=c.Everyone31().Concat(c.Reserve82).Concat(c.DeferredAgents84).Concat(c.Draft84.Unsigned).ToArray();
             int rows=0,roles=0;

@@ -115,11 +115,15 @@ namespace HockeyOffice
         bool Bridge86(Player p,bool reserve,int year,int offer)
         {
             int t=p.Team;
-            if(reserve && p.AgeIn(year)>=29 || !reserve && (Managed(t) || p.AgeIn(year)>=38))return false;
+            if(reserve && p.AgeIn(year)>=29 || !reserve && ((Managed(t) && !Assisted(t)) || p.AgeIn(year)>=38))return false;
             long amount=offer*100000L;
             long charge=ExtensionRate86(p,year,offer).Charge(reserve);
             var active=Main82(t).Where(x=>x!=p && (x.ContractEnd41+x.NextTerm41>year || Known82(x,year)!=null)).ToArray();
             var bench=Subs82(t).Where(x=>x!=p && (x.ContractEnd41+x.NextTerm41>year || Known82(x,year)!=null)).ToArray();
+            // Summer assistance may keep a starter for one year only at a thin position.
+            // Count contracts already renewed in this loop as well as future deals.
+            if(!reserve && Managed(t) && active.Concat(bench).Count(x=>x.Position==p.Position &&
+                x.ReturnDay<=Day)>=RoleSlots(p.Position))return false;
             var kept=Count82(t,year,active,bench);
             int missing=CapPositions82.Sum(role=>Math.Max(0,RoleSlots(role)-active.Count(x=>x.Position==role)-
                 (!reserve && p.Position==role?1:0)));

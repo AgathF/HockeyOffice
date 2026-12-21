@@ -253,7 +253,7 @@ namespace HockeyOffice
         // instant signing, unilateral waiver or change to a guaranteed wage.
         void PrepareMarket82(int t,int y)
         {
-            if(Managed(t) || AgentOffers.Any(o=>o.Club==t))return;
+            if((Managed(t) && !Assisted(t)) || AgentOffers.Any(o=>o.Club==t))return;
             var v=Count82(t,y);
             // Before the filing date a club may have more than 23 candidates.
             // Leave room for the lost charge when a surplus slot goes down.
@@ -294,7 +294,7 @@ namespace HockeyOffice
                 if(Date==NhlRules82.Filing(y).AddDays(-10) && Managed(t))
                     MailTo(t,"Регистратор НХЛ","Заявка до 28 сентября",CapText82(t),Day);
                 if(Date<NhlRules82.Filing(y).AddDays(-2) && Date.Day%4==2)PrepareMarket82(t,y);
-                if(Date==NhlRules82.Filing(y).AddDays(-1) && !Managed(t) && Valid82(Count82(t,y),y)!=null)
+                if(Date==NhlRules82.Filing(y).AddDays(-1) && (!Managed(t) || Assisted(t)) && Valid82(Count82(t,y),y)!=null)
                     Balance82(t,true);
                 if(Date<NhlRules82.Filing(y))continue;
                 if(Date>new DateTime(y+1,4,10))
