@@ -7,6 +7,18 @@ namespace HockeyOffice
 {
     internal static partial class Rc12CareerStudy
     {
+        // Advance can post today's trips before moving to tomorrow. Keep an
+        // append cursor per office, independent of the transaction's value date.
+        static readonly int[] seen13=new int[84];
+        static readonly long[] balance13=new long[84];
+        static void ResumeJournal13()
+        {
+            foreach(int t in c.Offices7)
+            {
+                seen13[t]=c.Accounts[t].Journal.Count;
+                balance13[t]=c.Money(t);
+            }
+        }
         static void Cash()
         {
             var legs=new List<Tuple<int,Bill65>>();
@@ -19,15 +31,18 @@ namespace HockeyOffice
                 Check(profile.Currency==(scale==10?"USD":"RUB") && ClubMoney86.Scale(t)==scale &&
                     profile.Id==b.Club && b.Key==Registry7.Keys[t],"Units or office "+t);
                 // Journals are append-only. Check all history in Validate65 at each checkpoint.
-                int i=a.Journal.Count;
-                while(i>0 && a.Journal[i-1].Day==c.Day)i--;
+                int i=seen13[t];
+                Check(i<=a.Journal.Count,"Journal truncated "+t);
+                long opening=c.Day==0?b.Opening:balance13[t];
                 long income=0,expense=0,loan=0,principal=0,aid=0,due=0,paid=0,stock=0,merch=0,partner=0,net=0;
                 long min=0,relative=0;
                 for(;i<a.Journal.Count;i++)
                 {
                     var e=a.Journal[i];var r=e.Trace65;
                     Check(r!=null && r.Currency==profile.Currency && r.Value==e.Net && r.Paid==e.Net &&
-                        ids.Add(r.Id) && r.LastPayment==c.Day,"Posting "+t);
+                        ids.Add(r.Id) && r.LastPayment==e.Day && e.Day<=c.Day &&
+                        e.Day>=Math.Max(0,c.Day-1),"Posting "+t);
+                    if(e.Day<c.Day)Row("offset13",c.Day,t,e.Day,e.Net,r.Id,r.Year);
                     // Gross sides of compound operations (gate income and expenses may coexist).
                     long credit=e.Founder+e.Region+e.League+e.Events+e.Passes+e.Tickets+e.Food+e.Drinks+
                         e.Merch+e.Parking+e.Partners+Math.Max(0,e.Other)-e.Rescue73;
@@ -46,6 +61,9 @@ namespace HockeyOffice
                         Row("payment",c.Day,t,r.Id,r.Source,r.Contract,r.Due,e.Net,e.Due73,e.Salary);
                 }
                 long cash=c.Money(t);
+                Check(opening+net==cash,"Unreconciled cash "+t);
+                seen13[t]=a.Journal.Count;
+                balance13[t]=cash;
                 Check(a.Accrued73==a.Accrued+a.Unpaid73+a.Paid73 &&
                     a.Unpaid73==-b.Bills.Where(p=>p.Source=="pay").Sum(p=>p.Remaining),"Wage balance "+t);
                 Check(!b.Bills.Any(p=>p.Source!="pay" && p.Due<=c.Day && p.Remaining!=0),"Unsettled bill "+t);

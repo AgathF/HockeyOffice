@@ -27,6 +27,7 @@ export function analyze(root,dir) {
   const errors=[],days=new Map(),funds=new Map(),last=new Map(),journal=new Set(),maturities=new Set();
   const observations=[],episodes=[],open=new Map(),medical=[],past=new Map(),games=new Map(),keys=new Set();
   const rosters=new Map(),ice=new Map(),drafts=new Map(),moves=[],changes=[],seasons=new Map(),tables=new Map();
+  const offsets13=[];
   const pairIds=new Set(),goalies=[],technical=[],floor=[],injuries=new Map(),checks=[],dayKeys=new Set();
   const iceIds=new Set(),exposures=new Map(),first=new Map(),boundaries=new Map(),annualFacts=[];
   const post13=[],archive13=[],limits13=[],dates13=[];
@@ -125,6 +126,10 @@ export function analyze(root,dir) {
             '8cb6c3bf599259d86b3b09e03a40045d0b72dcb91490e31eb219515e4b30df23') &&
           (pin.preliminary?!x[10] && !x[11]:x[10]===pin.inputs['Opening11.dat'] && x[11]===pin.inputs['Snapshots11.json']),
           'Opening mismatch');
+        break;
+      case 'offset13':
+        ensure(+x[3]===d-1,'Cash value date '+x[2]);
+        offsets13.push([date(d),x[2],date(+x[3]),...x.slice(4)]);
         break;
       case 'cash':cash(x,d);break;
       case 'pair':
@@ -322,6 +327,7 @@ export function analyze(root,dir) {
   out('limits13','day slot regime grossLow grossHigh projected relief carry emergency kept buyout overage legacyExcess annualCash filed',limits13);
   out('archive13','year full compact misplaced',archive13);
   out('post13','year dealDay source target seller buyer observedDays games regularSeconds playoffSeconds missingVhlSheets',post13);
+  out('offset13','observed slot valueDate netInternal posting fiscalYear',offsets13);
   out('ska13','date cash credit overdue accruedNotDue aidToday borrowedToday principalToday loanCount yearAid',dates13);
   out('finance',financial,finance);
   out('watch',financial,finance.filter(x=>['NWPG','K00','V96','V99'].includes(x[2])));

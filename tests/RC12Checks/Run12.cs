@@ -153,6 +153,7 @@ namespace HockeyOffice
                 Check(c.Format84>=5,"Old slot");
                 c.Validate65();
                 VerifySourceState(source);
+                ResumeJournal13();
                 Console.WriteLine(Line("resume",start,expected,"load_ms",Math.Round(loadMs)));
             }
             if(start==end)return;

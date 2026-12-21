@@ -38,12 +38,13 @@ export function runtime(bin) {
   assert.equal(git(...checkRef),pin.checks,'Rebuild the study for this checks revision');
   assert(!git('status','--porcelain','--untracked-files=all','--','tests/RC12Checks','tools/RC12Checks')
     .split('\n').some(x=>x && (!pin.preview || !/^[MA] /.test(x))),'Uncommitted checks');
-  const rc13=pin.version==='0.42.0-rc13-g43';
+  const save13=pin.version==='0.42.0-rc13-g43-save';
+  const rc13=save13 || pin.version==='0.42.0-rc13-g43';
   if(rc13) {
     assert(!pin.preliminary);
-    assert.equal(pin.game,'7e46dbb19e521a7e1613d01f1c83105fdd4440ac');
-    assert.equal(pin.tree,'978c187397d37a44e1b0da9e5bc9358f06d7eeb4');
-    assert.equal(pin.shipping,'a36e546f3874152fea7a2bf069fd27f40345f1a18900e7bb0e2c6ff89b2c30a1');
+    assert.equal(pin.game,save13?'e1e0e3c5a521f42669c2d6a4202c0d161d1e4afe':'7e46dbb19e521a7e1613d01f1c83105fdd4440ac');
+    assert.equal(pin.tree,save13?'7e5d2fc15530ba6480de36a47a4d7b215eb9bdfc':'978c187397d37a44e1b0da9e5bc9358f06d7eeb4');
+    assert.equal(pin.shipping,save13?'17db8b4120dd4b638f088669f1a298df0df4ba03045f49282ad071ee2fdd9479':'a36e546f3874152fea7a2bf069fd27f40345f1a18900e7bb0e2c6ff89b2c30a1');
     assert.equal(pin.inputs['ClubFinance65.csv'],'84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0');
   } else assert.equal(pin.version,pin.preliminary?'0.42.0-rc11-finance':'0.42.0-rc12-integration');
   assert.equal(pin.finance,'CF1');

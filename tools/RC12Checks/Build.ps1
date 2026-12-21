@@ -14,17 +14,20 @@ function Read-Revision([string]$repo, [string[]]$paths) {
 $gamePaths = @('.',':!tests/RC12Checks',':!tools/RC12Checks',':!docs/RC12-Checks.md')
 $checkPaths = @('tests/RC12Checks','tools/RC12Checks')
 $version = (Get-Content -LiteralPath "$Game/VERSION" -Raw).Trim()
-if ($version -notin '0.42.0-rc11-finance','0.42.0-rc12-integration','0.42.0-rc13-g43') { throw "Unsupported VERSION $version" }
+if ($version -notin '0.42.0-rc11-finance','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') { throw "Unsupported VERSION $version" }
 $finance = $version -eq '0.42.0-rc11-finance'
 $gameSha = Read-Revision $Game $gamePaths
-$rc13 = $version -eq '0.42.0-rc13-g43'
+$save13 = $version -eq '0.42.0-rc13-g43-save'
+$rc13 = $save13 -or $version -eq '0.42.0-rc13-g43'
 if ($rc13) {
     $revision = git -C $Game rev-parse HEAD
     $gameTree = git -C $Game rev-parse 'HEAD^{tree}'
-    if ($revision -ne $gameSha -or $gameTree -ne '978c187397d37a44e1b0da9e5bc9358f06d7eeb4' -or
-        $gameSha -ne '7e46dbb19e521a7e1613d01f1c83105fdd4440ac') { throw 'Wrong RC13 commit or tree' }
+    $expectedTree = if ($save13) {'7e5d2fc15530ba6480de36a47a4d7b215eb9bdfc'} else {'978c187397d37a44e1b0da9e5bc9358f06d7eeb4'}
+    $expectedSha = if ($save13) {'e1e0e3c5a521f42669c2d6a4202c0d161d1e4afe'} else {'7e46dbb19e521a7e1613d01f1c83105fdd4440ac'}
+    $expectedExe = if ($save13) {'17db8b4120dd4b638f088669f1a298df0df4ba03045f49282ad071ee2fdd9479'} else {'a36e546f3874152fea7a2bf069fd27f40345f1a18900e7bb0e2c6ff89b2c30a1'}
+    if ($revision -ne $gameSha -or $gameTree -ne $expectedTree -or $gameSha -ne $expectedSha) { throw 'Wrong RC13 commit or tree' }
     $shipping = "$Data/artifacts/Play-RC13/HockeyOffice.exe"
-    if ((Get-FileHash $shipping).Hash -ne 'a36e546f3874152fea7a2bf069fd27f40345f1a18900e7bb0e2c6ff89b2c30a1') {
+    if ((Get-FileHash $shipping).Hash -ne $expectedExe) {
         throw 'Use the tested unpacked RC13 Windows build'
     }
 }
