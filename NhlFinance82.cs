@@ -142,11 +142,23 @@ namespace HockeyOffice
             }
         }
 
+        // Irrespective of transfers these two obligations stay with their
+        // original identifiers. Like bySeason82, rebuild only from the slot.
+        Dictionary<string,int> externalThrough82,retainedThrough82;
+        bool Obligation82(string id,bool outside)
+        {
+            IndexCap82();
+            return id!=null && (outside?externalThrough82:retainedThrough82).TryGetValue(id,out int end) && end>=CapYear82;
+        }
         void IndexCap82()
         {
             if(bySeason82!=null)return;
             bySeason82=NhlPayBook82.Where(a=>a.Kind==null&&!a.Outside).GroupBy(a=>a.Year)
                 .ToDictionary(g=>g.Key,g=>g.ToDictionary(a=>a.Id));
+            externalThrough82=NhlPayBook82.Where(a=>a.Outside && a.Id!=null)
+                .GroupBy(a=>a.Id).ToDictionary(g=>g.Key,g=>g.Max(a=>a.Year));
+            retainedThrough82=NhlPayBook82.Where(a=>a.Kept>0 && a.Id!=null)
+                .GroupBy(a=>a.Id).ToDictionary(g=>g.Key,g=>g.Max(a=>a.Year));
             otherCosts82=NhlPayBook82.Where(a=>a.Kind!=null||a.Outside||a.Kept>0).ToLookup(a=>a.Year);
         }
 

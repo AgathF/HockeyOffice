@@ -45,7 +45,9 @@ namespace HockeyOffice
                         !packed.Contains("Ceiling") && !packed.Contains("Profile31"),"filtered guest JSON, "+bytes+" bytes");
                     var one=guest.League.Players.First(x=>x.Team==guest.Club && x.Rating>0);
                     var hidden=russian.League.Players.Single(x=>x.Id==one.Id);
-                    Check(hidden.Wage==0 && hidden.Rating==0 &&
+                    var band=SkillGuideV2.Band(hidden.RatingText36);
+                    Check(hidden.Wage==0 && band!=null && band[0]<band[1] && hidden.Rating==(band[0]+band[1])/2 &&
+                        Projection.Public(c).Players.All(x=>x.Rating==0) &&
                         !Query82(1,new Query{Kind="club23",Target="budget/0",Year=2026,Club=guest.Club}).Result.Ok,
                         "private payroll and rating");
                     Check(Query82(3,new Query{Kind="club23",Target="budget/0",Year=2026,Club=guest.Club}).Result.Ok &&

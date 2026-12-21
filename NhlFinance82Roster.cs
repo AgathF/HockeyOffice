@@ -53,7 +53,22 @@ namespace HockeyOffice
             cost=(b.ChargeDays>0?b.ChargeTotal/b.ChargeDays:OffRoster82(t))+
                 unit.All.Sum(p=>Rate82(p,CapYear82).Net);
             if(unit.Skaters.Count()!=18 || unit.Keepers.Length!=2)
-                return "Плей-офф НХЛ · вызовите резервистов до полной заявки из 18 полевых и 2 вратарей.";
+            {
+                // A forced injury shortage cannot be resolved by a transaction
+                // after the deadline. Keep the actual lineup and cap test. The
+                // exception is unavailable for an empty contract slot, a legal
+                // recall, or an incomplete selection of healthy players.
+                var signed=Main82(t).Where(p=>!p.Retired).ToArray();
+                foreach(var role in CapPositions82)
+                {
+                    int need=RoleSlots(role),selected=unit.All.Count(p=>p.Position==role);
+                    if(selected>=need)continue;
+                    if(signed.Count(p=>p.Position==role)<need ||
+                        signed.Count(p=>p.Position==role && p.ReturnDay<=Day)!=selected ||
+                        Subs82(t).Any(p=>p.Position==role && p.ReturnDay<=Day && !p.Retired && !Reserved85(p.Id)))
+                        return "Плей-офф НХЛ · вызовите резервистов до полной заявки из 18 полевых и 2 вратарей.";
+                }
+            }
             long deficit=cost-NhlRules82.Upper(CapYear82);
             return deficit>0?"Состав плей-офф НХЛ выше потолка на "+NhlRules82.Usd(deficit)+". Измените заявку.":null;
         }
@@ -65,7 +80,7 @@ namespace HockeyOffice
                 foreach(string role in CapPositions82)
                 {
                     int need=RoleSlots(role)-Main82(t).Count(p=>p.Position==role && p.ReturnDay<=Day);
-                    foreach(var q in Subs82(t).Where(p=>p.ReturnDay<=Day && p.Position==role)
+                    foreach(var q in Subs82(t).Where(p=>p.ReturnDay<=Day && p.Position==role && !p.Retired && !Reserved85(p.Id))
                         .OrderByDescending(p=>p.Overall).Take(Math.Max(0,need)).ToArray())SetActive82(q,true);
                 }
             }

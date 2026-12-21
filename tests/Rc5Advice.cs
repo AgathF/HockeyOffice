@@ -59,8 +59,10 @@ namespace HockeyOffice
                     c.AsManager(0,()=>{
                         var p=c.FindPro("nhl:8483567");
                         var row=c.StaffLeadFor86(p);
-                        Check(c.Reserve82.Contains(p) && !row.Conditional && row.Terms.Contains("21 млн") &&
-                            row.Terms.Contains(ClubMoney86.Amount(0,Career.Cost85(0,4))),row.Text);
+                        var proposal=c.InternationalRow85(p,c.Club);
+                        Check(c.Reserve82.Contains(p) && !row.Conditional && proposal.Fee>0 && proposal.Wage>0 &&
+                            row.Terms.Contains(proposal.Wage+" млн ₽ за сезон × "+proposal.Years) &&
+                            row.Terms.Contains(ClubMoney86.Amount(0,Career.Cost85(0,proposal.Fee))),row.Text);
                         c.OtherPayroll[0]+=57;
                         var limit=c.StaffLeadFor86(p);
                         c.OtherPayroll[0]-=57;

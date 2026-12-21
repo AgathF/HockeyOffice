@@ -51,9 +51,17 @@ namespace HockeyOffice
             }
             var issue=c.CheckRegistration82(c.Club);
             if(issue==null)return;
+            Saves.Write(c,Path.Combine(root,"issue-"+c.Day+".xml"));
             var answer=c.LocalCap82("auto",null);
             Trace("registration "+issue+" / "+(answer??"OK"));
-            if(c.CheckRegistration82(c.Club)!=null)throw new InvalidOperationException(answer??issue);
+            if(c.CheckRegistration82(c.Club)!=null)
+            {
+                foreach(var group in c.Players.Concat(c.Reserve82).Where(p=>p.Team==c.Club).GroupBy(p=>p.Position))
+                    Trace(group.Key+" active "+group.Count(p=>c.Players.Contains(p)&&p.ReturnDay<=c.Day)+
+                        " reserve "+group.Count(p=>c.Reserve82.Contains(p)&&p.ReturnDay<=c.Day)+
+                        " injured "+string.Join(",",group.Where(p=>p.ReturnDay>c.Day).Select(p=>p.ReturnDay-c.Day)));
+                throw new InvalidOperationException(answer??issue);
+            }
         }
         static void Sample(string tag)
         {
@@ -78,7 +86,7 @@ namespace HockeyOffice
             var path=Path.Combine(root,"year-"+y+".xml");
             if(File.Exists(path))throw new IOException("Choose a fresh continuation directory");
             Trace("start "+y+" "+Hockey.Clubs[c.Club]+" seed "+c.BargainingSeed+" dynamic "+c.Dynamic7);
-            Sample("aug");
+            Sample(c.Day==Career.August(y)?"aug":"resume");
             while(c.Day<until)
             {
                 if(Nhl82.Is(c.Club) && c.Date==NhlRules82.Filing(y).AddDays(-10))
@@ -88,6 +96,7 @@ namespace HockeyOffice
                 int before=c.Day;
                 c.Advance();
                 days.Add(watch.Elapsed.TotalMilliseconds);
+                Line("daily",y,c.Day,days.Last());
                 if(c.Day!=before+1)throw new Exception("Day interrupted");
                 foreach(var m in c.Inbox.Where(m=>m.Staff64!=null && m.Staff64.LastSent==c.Day))
                     Line("mail",c.Day,m.Staff64.Author,m.Staff64.Key,m.Staff64.Severity,m.Staff64.Until);
@@ -142,9 +151,13 @@ namespace HockeyOffice
                 }
                 if(c.BargainingSeed!=int.Parse(args[1]) || c.Club!=t || !c.HasNhl82 || !c.World73 ||
                     c.Dynamic7!=dynamic || c.Offices7.Distinct().Count()!=84 || !c.DelegateDepth ||
-                    c.Day!=Career.August(c.SeasonYear) || ContractPolicy42.Bonuses)throw new Exception("Wrong world");
+                    c.Day<Career.August(c.SeasonYear) || c.Day>=Career.August(c.SeasonYear+1) || ContractPolicy42.Bonuses)throw new Exception("Wrong world");
                 Trace("verified "+Hockey.Clubs[c.Club]);
-                while(c.SeasonYear<2026+int.Parse(args[4]))Season();
+                while(c.SeasonYear<2026+int.Parse(args[4]))
+                {
+                    if(File.Exists(Path.Combine(root,"stop-after-season")))return 0;
+                    Season();
+                }
                 return 0;
             }
             catch(Exception e){Trace(e.ToString());Console.Error.WriteLine(e);return 1;}

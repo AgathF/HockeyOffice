@@ -64,6 +64,33 @@ namespace HockeyOffice
             }
         }
 
+        static void Cup(string source)
+        {
+            var c=Saves.Read(source);
+            int t=c.Club;
+            var injured=c.Players.Where(p=>p.Team==t && p.ReturnDay>c.Day && p.Position=="Нападающий").ToArray();
+            Require(injured.Length==2 && !c.Reserve82.Any(p=>p.Team==t) && c.NhlNextCup82(t).Day==c.Day+1,"injury fixture");
+            var roster=Rc9Decade.Ledger(c);
+            Require(c.CheckRegistration82(t)==null && c.PlayoffIssue82(t,out var cost)==null &&
+                    cost<=NhlRules82.Upper(c.SeasonYear) && c.LocalCap82("auto",null)==null &&
+                    roster==Rc9Decade.Ledger(c),"depleted lineup, cap and contracts preserved");
+            var book=c.NhlPayroll82.Single(x=>x.Team==t);
+            long prior=book.ChargeTotal;
+            book.ChargeTotal+=book.ChargeDays*NhlRules82.Upper(c.SeasonYear);
+            Require(c.CheckRegistration82(t)?.Contains("потолка")==true,"short lineup still tested against cap");
+            book.ChargeTotal=prior;
+            var alt=injured.Last();
+            c.Players.Remove(alt);
+            Require(c.CheckRegistration82(t)!=null,"empty contract slot not excused");
+            c.Reserve82.Add(alt);alt.ReturnDay=c.Day;
+            Require(c.CheckRegistration82(t)!=null && c.LocalCap82("auto",null)==null && c.Players.Contains(alt),
+                "available substitute required and recalled");
+            c=Saves.Read(source);
+            c.Advance();
+            var m=c.SeasonMatches(c.SeasonYear).Single(x=>x.Day==c.Day && (x.Home==t || x.Visitors==t));
+            Require(!m.Forfeit && m.Period==3 && m.Stage>=2,"real playoff game after injury shortage");
+        }
+
         static void Slot(string root,string source)
         {
             var c=Saves.Read(source);
@@ -82,6 +109,7 @@ namespace HockeyOffice
             try
             {
                 if(args[0]=="hearing")Hearings(root);
+                else if(args[0]=="cup")Cup(args[1]);
                 else if(args[0]=="help")Help(args[1]);
                 else if(args[0]=="prior")Slot(root,args[1]);
                 else if(args[0]=="export")Rc7Skills.Export(Saves.Read(args[1]),root);

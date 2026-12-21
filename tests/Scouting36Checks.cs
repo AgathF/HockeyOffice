@@ -28,7 +28,7 @@ namespace HockeyOffice
         internal static void Exact(Career c,Player p)
         {
             var v=c.View31(p);
-            Verify(v.Skills.Count==(p.Position=="Вратарь"?20:28) &&
+            Verify(v.Skills.Count==(p.Position=="Вратарь"?17:24) &&
                 v.Skills.All(x=>x.Value==p.Profile31.Mark(x.Key).ToString()) &&
                 v.Positions.Count==6 && c.Rating36(p)==p.Overall.ToString() &&
                 c.Potential(p)!=p.Ceiling.ToString(),"own profile "+v.Skills.Count);
@@ -190,7 +190,7 @@ namespace HockeyOffice
             var tabs=skills.Controls.OfType<TabControl>().Single();
             var board=(ListView)skills.Controls.Find("WatchComparison36",true).Single();
             tabs.SelectedTab=(TabPage)board.Parent;
-            check(board.Columns.Count==6 && board.Items.Count==31,"four watched players + current, role and 28 skills");
+            check(board.Columns.Count==6 && board.Items.Count==29,"four watched players + current, role and 24 skills");
             Shot(skills,"Watch");tabs.SelectedIndex=0;
             skills.Compare(other.Id);
             check(skills.Detail.Columns[3].Text==other.Name,"lazy comparison");

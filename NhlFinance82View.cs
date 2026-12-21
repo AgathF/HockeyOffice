@@ -88,7 +88,9 @@ namespace HockeyOffice
             {
                 string problem=PlayoffIssue82(t,out long cost);
                 view.Issue="Плей-офф · заявка на матч "+Money(cost)+" / "+Money(NhlRules82.Upper(y))+". "+
-                    (problem??"Прогнозная двадцатка допущена.");
+                    (problem??(SelectSquad(t,SystemFor(t),ManagerGoalie(t)).All.Count()==20
+                        ?"Прогнозная двадцатка допущена."
+                        :"Травмы, доступных замен нет. Заявка сокращена. При нехватке игроков для матча возможен технический результат."));
             }
             return view;
         }

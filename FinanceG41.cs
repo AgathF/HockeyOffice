@@ -305,11 +305,32 @@ namespace HockeyOffice
             return "После продления под потолком от "+Amount41(remaining)+" млн ₽ ("+year+"/"+(year+1)%100+"). За срок "+(years*wage)+" млн ₽.";
         }
 
+        // The journal only appends complete entries or rolls back its tail. A new
+        // day, a new deal or a replacement of the tail invalidates this lookup.
+        readonly HashSet<string> cooled41=new HashSet<string>(StringComparer.Ordinal);
+        int cooledDay41=-1,cooledCount41=-1;
+        Decision41 cooledLast41;
         internal bool Cooling41(Player p)
         {
-            return p!=null && Transactions41.Any(x=>Day-x.Day<28 &&
-                (x.Kind=="спортивные права" || x.Kind=="переход" || x.Kind=="обмен" || x.Kind=="свободный агент" || x.Kind=="отказы") &&
-                (x.Player==p.Id || x.Other==p.Id || x.Public5?.Extra?.Any(a=>a.Player==p.Id)==true));
+            if(p==null)return false;
+            int n=Transactions41.Count;
+            var last=n==0?null:Transactions41[n-1];
+            if(cooledDay41!=Day || cooledCount41!=n || cooledLast41!=last)
+            {
+                cooled41.Clear();
+                foreach(var x in Transactions41)
+                    if(Day-x.Day<28 && (x.Kind=="спортивные права" || x.Kind=="переход" ||
+                        x.Kind=="обмен" || x.Kind=="свободный агент" || x.Kind=="отказы"))
+                    {
+                        cooled41.Add(x.Player);
+                        cooled41.Add(x.Other);
+                        if(x.Public5?.Extra!=null)foreach(var a in x.Public5.Extra)cooled41.Add(a.Player);
+                    }
+                cooledDay41=Day;
+                cooledCount41=n;
+                cooledLast41=last;
+            }
+            return cooled41.Contains(p.Id);
         }
         internal string SwapIssue41(Player a,Player b,int fee,bool checkPlan=true)
         {

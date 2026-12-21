@@ -43,7 +43,7 @@ namespace HockeyOffice
             section=8;
             RenderEconomy();
             Application.DoEvents();
-            CheckEconomy41.Verify(game!=null && economyBody.Controls.Count>0 && game.BudgetText41(game.Club).Contains("Оклады основы"),"Windows budget view");
+            CheckEconomy41.Verify(game!=null && economyBody.Controls.Count>0 && game.BudgetText41(game.Club).Contains("Зарплаты основы"),"Windows budget view");
             using(var bmp=new Bitmap(Width,Height))
             {
                 DrawToBitmap(bmp,new Rectangle(Point.Empty,Size));
@@ -122,9 +122,9 @@ namespace HockeyOffice
             check(own.NextWage41==ask && own.Wage==original && !Renew41(own,2,ask,1).Contains("Вступит"),"one future renewal "+reply);
             var free=Players.Where(p=>p.Team<0 && !p.Retired && p.Position=="Нападающий").OrderByDescending(p=>p.Overall).First();
             int bid=Math.Min(240,Math.Max(65,Demand41(free,Club,2,2,false)*2));
-            const int signing=3;
+            const int signing=0;
             var before=Limits41(Club);
-            check(SubmitFreeAgentOffer(free,Club,1,2,2).Contains("не соответствует"),"lowball rejected");
+            check(SubmitFreeAgentOffer(free,Club,1,2,2).Contains("не согласовал") && !AgentOffers.Any(o=>o.PlayerId==free.Id && o.Club==Club),"lowball rejected");
             var forecast=Limits41(Club,free,null,bid,signing);
             var money=Money(Club);
             reply=Offer(free,bid,2,2,0,signing);
@@ -174,7 +174,7 @@ namespace HockeyOffice
                 copy.Money(Club)==Money(Club) && copy.FindPro(own.Id).NextWage41==ask && copy.FindPro(free.Id).Wage==bid &&
                 copy.FindPro(leivo.Id).Wage==70 && copy.SeasonPay41.Count==SeasonPay41.Count,"save and load");
             copy.Advance();
-            check(copy.Accounts[Club].Journal.Count(e=>e.Signing==signing)==0,"no signing bonus after load");
+            check(copy.Accounts[Club].Journal.All(e=>e.Signing==0 && e.Bonus==0),"no signing bonus after load");
             var limitCase=copy.FindPro(get.Id);
             var sold=copy.FindPro(give.Id);
             check(copy.SwapIssue41(sold,limitCase,0)?.Contains("28 дней")==true,"immediate reverse refused after reload");
@@ -207,7 +207,7 @@ namespace HockeyOffice
             regular41[own.Id]=new Production41{Goals=10,Assists=15,Games=51};
             long cash=Money(Club);
             SettleExtras41(false);SettleExtras41(true,Club);SettleExtras41(false);SettleExtras41(true,Club);
-            check(Money(Club)==cash-9000000,"personal and team awards paid once each");
+            check(!ContractPolicy42.Bonuses && Money(Club)==cash && own.PaidBonus41==0,"legacy bonus fields cannot create a payment");
             long initial=Money(leivo.Team);
             TopBonus41();TopBonus41();
             check(Money(leivo.Team)==initial && leivo.PaidBonus41==0 && leivo.Wage==70,"Leivo 70, no conditional award");

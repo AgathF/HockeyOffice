@@ -206,7 +206,7 @@ namespace HockeyOffice
             if(p.LastMarket85==0 && a!=null && (a.Loan!=null || a.External) && (a.End>0?a.End:2027)>SeasonYear)
                 return "Внешний договор или аренда. Сначала дождитесь освобождения и подтверждения регистрации.";
             if(p.LastMarket85==0 && !string.IsNullOrEmpty(p.NhlId82) &&
-                NhlPayBook82.Any(x=>x.Outside && x.Id=="hold:"+p.NhlId82 && x.Year>=CapYear82))
+                Obligation82("hold:"+p.NhlId82,true))
                 return "Есть внешнее обязательство НХЛ. Дождитесь окончания договора.";
             if(p.LastMarket85==0 && (r?.Basis=="pair_review" || r?.Basis=="hold" || (a?.Held==true || a?.AgentStatus=="RFA" && p.Team<0) && r?.Held!=true && SeasonYear==2026))
                 return "Регистрация не подтверждена. Нужна сверка личности или прав.";
@@ -231,7 +231,7 @@ namespace HockeyOffice
                     if(rate.Medical || Book82(p.Team).Exempt.Contains(p.Id))return "Сначала урегулируйте медицинское исключение НХЛ.";
                     if((rate.Clause??"").Contains("NMC") || (rate.Clause??"").Contains("NTC"))
                         return "Есть NMC/NTC. Дождитесь окончания ограничения.";
-                    if(p.LastMarket85==0 && NhlPayBook82.Any(x=>x.Id==p.Id && x.Year>=CapYear82 && x.Kept>0))
+                    if(p.LastMarket85==0 && Obligation82(p.Id,false))
                         return "Есть удержание третьего клуба. Дождитесь завершения обязательства.";
                 }
                 if(LeagueBids24.Any(x=>x.Approved && x.All.Any(l=>l.Id==p.Id)))
