@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
+import {detail} from './detail.mjs';
+import {rollup} from './rollup.mjs';
 const [base,aggregate,out]=process.argv.slice(2,5).map(p=>path.resolve(p));
 const snapshot=process.argv[5]==='--snapshot';
 assert(process.argv.length===5||snapshot);
@@ -52,6 +54,7 @@ for(const plan of plans){
  assert(result.game===accept&&result.checks===pin.checks);
  const finance=data('finance'),calendar=data('seasons'),timing=data('timing'),ctl=data('controls');
  const limits=data('limits13'),med=data('health'),points=data('points');
+ const audit=detail(id,data,add,finance,ctl);
  const faults=[],verified=[],late=new Map(),lows=new Map(),balances=new Map(),journalIds=new Set();
  let rows=0,pairs=0,advanced=0,offsets=0,errorsCash=0,storage=0;
  for(const seg of fs.readdirSync(dir).filter(p=>/^segment-\d+$/.test(p)).sort()){
@@ -67,6 +70,7 @@ for(const plan of plans){
      storage+=fs.statSync(fileRows).size+(+seal[8]);
      for(const line of read(fileRows).split(/\r?\n/)){
        const x=line.split(';'),day=+x[1],t=+x[2];
+       audit.observe(x);
        if(x[0]==='day'){assert.equal(day,++advanced);continue}
        if(x[0]==='pair'){assert.equal(+x[6],-(+x[7]));assert.notEqual(x[4],x[5]);pairs++;continue}
        if(x[0]==='payment'){assert(!journalIds.has(x[3]));journalIds.add(x[3]);continue}
@@ -98,6 +102,7 @@ for(const plan of plans){
  assert.equal(result.days,last.d);assert.equal(advanced,last.d);assert.equal(rows,(advanced+1)*84);
  assert.equal(result.pairs,pairs);assert.equal(result.points,verified.length);
  assert.equal(result.payments,journalIds.size);
+ await audit.finish(dir,last,verified,faults);
  const checkedYears=[];
  for(let y=2026;y<=2035;y++){
    const year=calendar.filter(r=>+r.year===y), timingYear=timing.find(r=>+r.season===y);
@@ -122,7 +127,7 @@ for(const plan of plans){
     assert(Math.abs(f.principalDebt*1+(+f.overdue)-f.cash-f.netDebt)<.0001);
     assert(Math.abs(+f.opening+(+f.operating)+(+f.borrowed)-f.repaid+(+f.aid)-f.cash)<.0001);
     assert(Math.abs(+f.income-f.expenses-f.operating)<.0001);
-    const line={id,...f,firstNegativeCash:lows.get(key),firstUnpaid:late.get(key)};
+    const line={id,...f,...audit.columns(f),firstNegativeCash:lows.get(key),firstUnpaid:late.get(key)};
     add('Finance',line);
     if(['K00','V96','V99','NWPG'].includes(f.club))add('Watch',line);
  }
@@ -203,6 +208,7 @@ assert.equal(log.Years.length,10*log.Careers.length);
 assert.equal(log.Finance.filter(x=>x.year==='2026').length,log.Careers.length*84);
 for(const line of log.SKA??[])line.withoutAid=line.cash-line.aidSinceOpening;
 assert(log.Careers.every(r=>r.reconciliationErrors===0),'Recheck daily ledger');
+rollup(log,add,states,csv(join(aggregate,'youth.csv')),snapshot);
 fs.mkdirSync(out,{recursive:true});
 for(const [name,lines] of Object.entries(log))save(name,lines);
 console.log('Full careers',sum(log.Careers,r=>r.tenYears),'seasons',sum(log.Years,r=>r.verified),
