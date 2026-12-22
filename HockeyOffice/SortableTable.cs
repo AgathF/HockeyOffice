@@ -50,6 +50,28 @@ namespace HockeyOffice
 			base.ListViewItemSorter = null;
 		}
 
+        internal const string Pay14 = "Оклад / потолок НХЛ";
+        internal void Caption14(int index,string label)
+        {
+            if(column==index)caption=label;
+            Columns[index].Text=label+(column!=index?"":direction>0?" ▲":" ▼");
+        }
+
+        internal static int ComparePay14(string a,string b)
+        {
+            // Both bounds in millions of RUB at the game's fixed 100 RUB/USD.
+            decimal Bound(string text,bool high)
+            {
+                if(string.IsNullOrEmpty(text) || text=="—")return -1;
+                string[] parts=text.Split(' ')[0].Split('–');
+                decimal n;
+                return decimal.TryParse(parts[high?parts.Length-1:0].Replace(',','.'),NumberStyles.Number,
+                    CultureInfo.InvariantCulture,out n)?n*(text.EndsWith("USD",StringComparison.Ordinal)?100:1):-1;
+            }
+            int result=Bound(a,false).CompareTo(Bound(b,false));
+            return result!=0?result:Bound(a,true).CompareTo(Bound(b,true));
+        }
+
 		private static string SurnameFirst(string name)
 		{
 			int num = name.LastIndexOf(' ');
@@ -85,6 +107,7 @@ namespace HockeyOffice
 			ListViewItem listViewItem2 = (ListViewItem)b;
 			string text = listViewItem.SubItems[column].Text;
 			string text2 = listViewItem2.SubItems[column].Text;
+			if (caption == Pay14)return direction * ComparePay14(text,text2);
 			if (caption == "Контракт до")
 			{
 				text = text.TrimStart('≈', ' ');

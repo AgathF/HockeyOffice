@@ -166,6 +166,22 @@ namespace HockeyOffice
             return low + "–" + (low+spread-1);
         }
 
+        // Keep private wages out of both cells and sorting keys.
+        internal string MarketPay14(Player p)
+        {
+            string visible=VisibleWage41(p);
+            if(visible=="—")return visible;
+            return Nhl82.Is(p.Team) ? visible.TrimStart('$')+" млн USD" : visible+" млн ₽";
+        }
+
+        internal string RosterPay14(Player p)
+        {
+            string visible=VisibleWage41(p);
+            if(!Nhl82.Is(p.Team) || visible=="—" || p.Team!=Club)return visible.TrimStart('$');
+            var rate=Rate82(p,CapYear82);
+            return (rate.Proxy?"≈ ":"")+(rate.Charge(Reserve82.Contains(p))/1000000m).ToString("0.######");
+        }
+
         internal string PackageText41(Player p)
         {
             if (p.JuniorRights || p.Relief) return "Права клуба · договор основы ещё не заключён.";
@@ -175,7 +191,7 @@ namespace HockeyOffice
                 if(p.Team!=Club)return "НХЛ · до "+ContractText41(p)+" · нагрузка "+VisibleWage41(p)+" млн";
                 var a=Rate82(p,CapYear82);
                 return "До "+ContractText41(p)+" · "+(a.TwoWay?"двусторонний":"односторонний")+
-                    "\r\nОклад "+(a.Base>0?NhlRules82.Usd(a.Base):"уточняется")+" · выплаты "+(a.UnknownCash?"≈":"")+NhlRules82.Usd(a.Cost(Reserve82.Contains(p)))+
+                    "\r\nОклад "+(a.Base>0?NhlRules82.Usd(a.Base):"уточняется")+" · выплаты за год "+(a.UnknownCash?"≈":"")+NhlRules82.Usd(a.Cost(Reserve82.Contains(p)))+
                     "\r\nAAV "+NhlRules82.Usd(a.Aav)+" · под потолком "+(a.Proxy?"≈":"")+NhlRules82.Usd(a.Charge(Reserve82.Contains(p)))+
                     (a.Kept>0?" · удержано "+NhlRules82.Usd(a.Kept):"")+
                     (p.NextWage41>0?"\r\nПродлён с 01.07."+p.ContractEnd41+" по 30.06."+(p.ContractEnd41+p.NextTerm41)+" · "+NhlRules82.Usd(p.NextWage41*100000L):"");

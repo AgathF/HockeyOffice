@@ -50,8 +50,13 @@ namespace HockeyOffice
             scope.Width=203;clubs.Width=172;pos.Width=148;scope.SelectedIndex=initial;clubs.SelectedIndex=focus+1;pos.SelectedIndex=0;
             toolbar.Controls.AddRange(new Control[]{scope,clubs,pos,Look73.Title("Имя",10),search,guest,clear});
             toolbar.Controls[3].Width=55;toolbar.Controls[3].Height=28;
-            var grid=Look73.Table(new[]{"Хоккеист","Лига","Клуб","Амплуа","Лет","Ур.","Оклад, млн¹","Владелец","Переход"},
-                new[]{200,70,148,127,61,80,123,136,113});
+            var grid=Look73.Table(new[]{"Хоккеист","Лига","Клуб","Амплуа","Лет","Ур.",SortableTable.Pay14,"Владелец","Переход"},
+                new[]{200,70,148,127,61,80,220,136,113});
+            grid.SortCompare+=(s,e)=>{
+                if(e.Column.Index!=6)return;
+                e.SortResult=SortableTable.ComparePay14(e.CellValue1 as string,e.CellValue2 as string);
+                e.Handled=true;
+            };
             var details=Look73.Title("",10);details.BackColor=Look73.Pale;details.Padding=new Padding(12,2,3,2);
             var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true};
             var offer=Look73.Button("Начать переговоры",true);var open=Look73.Button("Профиль");
@@ -75,7 +80,7 @@ namespace HockeyOffice
                 offer.Text=p==null?"Начать переговоры":DealCaption36(p);
                 details.Text=p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+(junior(p)?game.ClubNameV2(p):game.Card73(p))+
                     (p.Team>=0 && !rights && !p.InSystem?"    ·    "+game.ContractText41(p):"")+
-                    "\r\nДля вашего клуба · "+game.MarketCountry64(p,game.Club)+"\r\n¹ НХЛ — USD, остальные лиги — ₽. "+(issue??game.Block87(p,game.Club)??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
+                    "\r\nДля вашего клуба · "+game.MarketCountry64(p,game.Club)+"\r\nНХЛ — нагрузка под потолком, другие лиги — оклад. "+(issue??game.Block87(p,game.Club)??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
             }
             void load()
             {
@@ -102,7 +107,7 @@ namespace HockeyOffice
                         bool rights=game.Rights73(p);
                         bool school=junior(p),reserve=Nhl82.Is(p.Team)&&game.Reserve82.Contains(p);
                         int i=grid.Rows.Add(p.Name,school?"МХЛ":t<0?"—":game.LeagueName7(t),school?History5.School(p.JuniorClub41):t<0?"Свободен":Hockey.Clubs[t],p.Position,
-                            p.AgeIn(game.SeasonYear),game.PublicRating82(p),school||rights||p.Team<0?"—":game.VisibleWage41(p),p.Team<0?"—":Hockey.Clubs[p.Team],
+                            p.AgeIn(game.SeasonYear),game.PublicRating82(p),school||rights||p.Team<0?"—":game.MarketPay14(p),p.Team<0?"—":Hockey.Clubs[p.Team],
                             school?"Академия":reserve?"Резерв":rights?"Права":p.AffiliateId>0?"Командир.":!game.Domestic82(game.Club,p)?"Международный":p.Team<0?"Контракт":game.Block73(p,p.Team)==null?"Переговоры":"Ограничен");
                         grid.Rows[i].Tag=p;if(old==p)index=i;
                     }

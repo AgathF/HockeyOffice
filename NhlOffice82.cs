@@ -34,8 +34,7 @@ namespace HockeyOffice
             statsButton82.Text=game.HasNhl82?"Статистика лиг":"База КХЛ";
             wageLabel82.Text=pro?"× 100 тыс. $":"Зарплата, млн";
             fee.Visible=feeLabel82.Visible=!pro;
-            players.Columns[players.Columns.Count-1].Text=pro?"Оклад, млн $":"Зарплата, млн ₽";
-            roster.Columns[8].Text=pro?"Оклад, млн $":"Зарплата, млн";
+            ((SortableTable)roster).Caption14(8,pro?"Под потолком, млн USD":"Зарплата, млн ₽");
         }
         void OpenCap82()=>CapForPlayer36(null);
         void CapForPlayer36(Player p)

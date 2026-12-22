@@ -1545,7 +1545,7 @@ namespace HockeyOffice
 			roster.Columns.Add("Амплуа", 111);
 			roster.Columns.Add("Ур.", 48);
 			roster.Columns.Add("Освоение", 87);
-			roster.Columns.Add("Зарплата, млн", 113);
+			roster.Columns.Add("Зарплата, млн ₽", 205);
 			roster.Columns.Add("Допуск", 85);
 			AddPlayerColumns41(roster, 6);
 			Place(tabPage, roster, 16, 60, 485, 360);
@@ -2654,7 +2654,7 @@ namespace HockeyOffice
 					p.Position,
 					p.Overall.ToString(),
 					game.FamiliarityText(p, game.Style),
-					game.VisibleWage41(p),
+					game.RosterPay14(p),
 					(p.ReturnDay > game.Day) ? game.Return63(p) : "Готов"
 				});
 				if (game.CountsAt64(game.Club,p))
@@ -2672,6 +2672,7 @@ namespace HockeyOffice
 					listViewItem.ToolTipText = listViewItem.SubItems[3].Text + " · ожидаемый допуск " + game.Return63(p);
 				}
 				listViewItem.Tag = p;
+				if (Nhl82.Is(p.Team)) listViewItem.ToolTipText=(listViewItem.ToolTipText+"\r\n"+game.PackageText41(p)).Trim();
 				if (game.Listed42(p) && !flag) listViewItem.SubItems[2].Text=game.Ad87(p)?.Sale==true?"На продаже":"На обмен";
 				AddPlayerInfo41(listViewItem, p);
 				roster.Items.Add(listViewItem);
@@ -2847,7 +2848,7 @@ namespace HockeyOffice
 				});
 				listViewItem.Tag = item;
 				AddPlayerInfo41(listViewItem, item);
-				listViewItem.SubItems.Add(game.VisibleWage41(item));
+				listViewItem.SubItems.Add(game.MarketPay14(item));
 				players.Items.Add(listViewItem);
 				if (item.Id == id || (id == null && players.Items.Count == 1))
 				{
@@ -4693,7 +4694,7 @@ namespace HockeyOffice
 				players.Columns.Add(array[i], array2[i]);
 			}
 			AddPlayerColumns41(players, 3);
-			players.Columns.Add("Зарплата, млн ₽",135);
+			players.Columns.Add(SortableTable.Pay14,220);
 			LabelAt(market, "Имя или фамилия", 12, 5, 183, 22);
 			Place(market, marketQuery, 12, 28, 186, 29);
 			LabelAt(market, "Амплуа", 207, 5, 129, 22);
@@ -5831,7 +5832,7 @@ namespace HockeyOffice
 			rosterList.Columns.Add("Хоккеист", 215);
 			rosterList.Columns.Add("Амплуа", 130);
 			rosterList.Columns.Add("Уровень", 80);
-			rosterList.Columns.Add(Nhl82.Is(clubId)?"Оклад, млн $":"Оклад, млн ₽", 128);
+			rosterList.Columns.Add(Nhl82.Is(clubId)?"Под потолком, млн USD":"Оклад, млн ₽", 207);
 			AddPlayerColumns41(rosterList, 2);
 			TrackTable41(rosterList, "club");
 			Button button = new Button();
@@ -5878,7 +5879,7 @@ namespace HockeyOffice
 						item.Name,
 						PositionLabel(item),
 						game.PublicRating82(item),
-						game.VisibleWage41(item)
+						game.RosterPay14(item)
 					})
 					{
 						Tag = item
