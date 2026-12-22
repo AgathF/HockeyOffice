@@ -39,29 +39,37 @@ namespace HockeyOffice
         void OpenCap82()=>CapForPlayer36(null);
         void CapForPlayer36(Player p)
         {
-            NhlCapDesk82.Show(this,()=>game.CapView82(game.Club),game.LocalCap82,BindPlayerActions42,p?.Id);
-            Change(()=>null);
+            NhlCapDesk82.Show(this,()=>game.CapView82(game.Club),(kind,id)=>{
+                if(!Writable14())return Busy14;
+                string error=game.LocalCap82(kind,id);
+                if(error==null)Change(()=>null);
+                return error;
+            },BindPlayerActions42,p?.Id);
         }
         void OpenDraft84()
         {
             var initial=Projection.Draft84(game,game.Club);
             if(initial==null){OpenCap82();return;}
-            using(var window=new DraftWindow84(game.Club,initial,(kind,id)=>Order.Local(game,kind,id),
-                order=>{
-                    var result=Decision231.Local(game,order);
-                    if(result.Ok && !result.Repeat)Change(()=>DeskCommands231.Notice(result));
-                    return result;
-                },()=>Projection.Draft84(game,game.Club)))
-                window.ShowDialog(this);
+            if(FocusDesk14(Desks.OfType<DraftWindow84>().FirstOrDefault()))return;
+            var window=new DraftWindow84(game.Club,initial,(kind,id)=>Order.Local(game,kind,id),
+                Submit14,()=>Projection.Draft84(game,game.Club));
+            ShowDesk(window,()=>window.Present(Projection.Draft84(game,game.Club)));
+        }
+
+        Answer Submit14(Order order)
+        {
+            if(!Writable14())return Answer.No(Busy14);
+            var result=Decision231.Local(game,order);
+            if(result.Ok && !result.Repeat)Change(()=>DeskCommands231.Notice(result));
+            return result;
         }
         void OpenTrade82(string focus=null)
         {
             NhlTradeDesk82.Show(this,()=>game.ExchangeView82(game.Club),(mine,theirs,action)=>{
                 var order=Order.Local(game,"swap82",mine).NhlSwap82(theirs,action);
-                var a=Decision231.Local(game,order);
+                var a=Submit14(order);
                 return a.Ok?null:a.Text;
             },focus);
-            Change(()=>null);
         }
     }
 }

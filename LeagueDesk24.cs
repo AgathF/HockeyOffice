@@ -156,7 +156,7 @@ namespace HockeyOffice
             }
             finally { if(!IsDisposed && !offline && !hotseat && !Busy)poll.Start(); }
         }
-        internal static bool Package24(Form owner,PlayerRow[] pool,Order order,NumericUpDown amount)
+        internal static bool Package24(Form owner,PlayerRow[] pool,Order order,NumericUpDown amount,Action<Form> local=null)
         {
             var panel=new TableLayoutPanel{ColumnCount=2,RowCount=4,Padding=new Padding(5)};
             var salary=Number(0,250,0);var term=Number(1,4,2);var role=Choice(Hockey.Roles,188);
@@ -184,7 +184,7 @@ namespace HockeyOffice
                 order.Take=Ids(take);order.Give=Ids(give);order.Target=order.Take.FirstOrDefault();order.Fee=(int)amount.Value;
                 if(order.Give.Length==0)order.Give=null;
                 return order.Take.Length>0 && order.Take.Length<=3 && (order.Give?.Length??0)<=3 && (order.Take.Length==1 || order.Give!=null);
-            });
+            },local);
         }
     }
 }

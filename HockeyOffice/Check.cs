@@ -2739,6 +2739,11 @@ namespace HockeyOffice
 					Expect(Saves.Read(func(0)).DraftYear == 2026, "selection saved");
 					Children(office).OfType<Button>().Single((Button b) => b.Text == "Следующий день").PerformClick();
 					Expect(office.busyDesk != null && !office.busyDesk.Modal && office.Enabled && form.Enabled, "live match independent title bars");
+                    var tabs14=Children(office).OfType<TabControl>().First(x=>x.TabPages.Count>5);
+                    Expect(tabs14.Enabled && listView.Enabled,"live match content enabled");
+                    tabs14.SelectedIndex=1;
+                    listView.Items[2].Selected=true;
+                    Expect(tabs14.SelectedIndex==1 && listView.Items[2].Selected,"live match tab and list input");
 					form.Close();
 					office.Close();
 					WaitForDay(office);

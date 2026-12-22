@@ -1,3 +1,18 @@
+# HockeyOffice 0.42.0-rc14-windows
+
+Ветка независимых окон одиночной карьеры. [Отчёт и повторение](docs/RC14-Windows.md) · [Инвентаризация](tools/Windows14.csv) · [Проверка за 7–9 минут](First-5-minutes.txt)
+
+Windows и Source распакуйте в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC14-Windows. Для воспроизведения из Source нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows из этой поставки и RC13-G43-Save содержат одинаковые 12 входных ресурсов.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC14'
+.\build.ps1 -Package
+~~~
+
+Проверка новой карьеры через Start-HockeyOffice.cmd --check-rc14 использует отдельный пустой профиль с суффиксом -Check. Для повторного запуска укажите новый временный LOCALAPPDATA в текущем процессе. С подготовленным индексом Git запустите .\tools\Verify-RC4.ps1 для Source и SHA256. Проверки окон проводят на отдельной распаковке, без общего запуска тестов.
+
+## Архив инструкций RC13
+
 # HockeyOffice 0.42.0-rc13-g43-save
 
 Исправление [точности XML](docs/RC13-Save.md). Для новой серии используйте профиль HockeyOffice-042-RC13-G43-Save. Сборка, восстановление и проверка остаются такими же, как описано ниже.

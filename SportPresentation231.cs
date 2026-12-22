@@ -242,12 +242,12 @@ namespace HockeyOffice
         internal static void Number(Form owner,PlayerRow player,IEnumerable<int> unavailable,Action<int> submit)
         {
             var taken=new HashSet<int>(unavailable);
-            using(var f=new Form{Text="Номер · "+player.Name,Font=owner.Font,StartPosition=FormStartPosition.CenterParent,
-                ClientSize=new Size(490,200),MinimumSize=new Size(410,225),MaximizeBox=false,MinimizeBox=false})
+            var f=new Editor14{Text="Номер · "+player.Name,Font=owner.Font,StartPosition=FormStartPosition.CenterParent,
+                ClientSize=new Size(490,200),MinimumSize=new Size(410,225),MaximizeBox=false,MinimizeBox=true};
             {
                 var value=ClubUi.Number(1,99,Math.Max(1,Math.Min(99,player.Jersey)));
-                var ok=ClubUi.Button("Назначить",()=>f.DialogResult=DialogResult.OK,true);
-                var cancel=ClubUi.Button("Отмена",()=>f.DialogResult=DialogResult.Cancel);
+                var ok=ClubUi.Button("Назначить",f.Accept14,true);
+                var cancel=ClubUi.Button("Отмена",f.Cancel14);
                 var text=new Label{Dock=DockStyle.Fill,Padding=new Padding(14,12,12,8),AutoEllipsis=true};
                 void Update()
                 {
@@ -261,7 +261,26 @@ namespace HockeyOffice
                 f.Controls.Add(ClubUi.Row(ClubUi.Label("Игровой номер"),value,ok,cancel));
                 f.AcceptButton=ok; f.CancelButton=cancel;
                 value.ValueChanged+=(s,e)=>Update(); Update();
-                if(f.ShowDialog(owner)==DialogResult.OK)submit((int)value.Value);
+                var office=owner as Office;
+                if(office==null)
+                {
+                    using(f)if(f.ShowDialog(owner)==DialogResult.OK)submit((int)value.Value);
+                    return;
+                }
+                var current=office.Current14(()=>office.Jersey14(player.Id)==player.Jersey);
+                void Review()
+                {
+                    if(!current()){ok.Enabled=false;text.Text=Office.Stale14;return;}
+                    taken=office.Taken14(player.Id);
+                    Update();
+                }
+                f.Accepted14=()=>{
+                    Review();
+                    if(!ok.Enabled || !office.Writable14())return;
+                    int number=(int)value.Value;
+                    f.Close();submit(number);
+                };
+                office.ShowDesk(f,Review);
             }
         }
     }

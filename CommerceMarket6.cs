@@ -43,9 +43,11 @@ namespace HockeyOffice
                 var sign=Btn("Подписать",delegate{
                     if(table.CurrentRow==null) return;
                     var d=offers[table.CurrentRow.Index];
-                    if(MessageBox.Show(this,d.Name+" · "+d.Location+"\r\nС "+c.DateOf(d.Start)+" по июль "+(d.Until+1)+
+                    string key="partners/"+ClubBoard23.SponsorKey231(d);
+                    Desk14.Ask(this,"Коммерческое соглашение",d.Name+" · "+d.Location+"\r\nС "+c.DateOf(d.Start)+" по июль "+(d.Until+1)+
                         ". Гарантия "+Money(d.Annual)+" в год. Загрузка не менее "+d.Target+"%. Заключить договор?",
-                        "Коммерческое соглашение",MessageBoxButtons.YesNo)==DialogResult.Yes) Commit(()=>Decision231.ClubLocal(c,"partners/"+ClubBoard23.SponsorKey231(d)));
+                        ()=>Commit(()=>Decision231.ClubLocal(c,key)),
+                        ()=>c.Offers6(t).Any(x=>"partners/"+ClubBoard23.SponsorKey231(x)==key && x.Annual==d.Annual && x.Target==d.Target));
                 },true);
                 var explain=Caption("",Ink,true);
                 Row(sign,explain);

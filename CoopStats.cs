@@ -124,7 +124,8 @@ namespace HockeyOffice
             var search=Field(166,60);var status=Label("",10,true);
             var upper=Row(division,yearPick,club,Label("Игрок"),search,status);
             f.Controls.Add(tabs);f.Controls.Add(upper);
-            f.Controls.Add(Banner("Обзор лиг   /   "+Career.SeasonName(data.Year)+"      ·      На "+Date(data.Through)));
+            var heading=Banner("Обзор лиг   /   "+Career.SeasonName(data.Year)+"      ·      На "+Date(data.Through));
+            f.Controls.Add(heading);
             var idList=new int[0];
             bool updating=false;
             Division24 current()=>data.Divisions[division.SelectedIndex];
@@ -152,12 +153,12 @@ namespace HockeyOffice
                         var summary=lines.Select(p=>name(p.Club)+"   ·   "+(p.Cup?"Плей-офф":"Регулярка")+"   ·   "+p.Games+" игр   ·   "+
                             (p.Keeper?p.Saves+" сейвов, пропущено "+p.Against:p.Goals+" + "+p.Assists+" = "+(p.Goals+p.Assists)+" очк."));
                         string about=junior==null?"Игрок вне текущей заявки.":junior.Position+"   ·   "+name(junior.Club)+"   ·   "+junior.Age+" лет";
-                        MessageBox.Show(f,about+"\r\n"+string.Join("\r\n",summary)+"\r\nСкаутинг и переговоры из этой заявки недоступны.",caption);
+                        Desk14.Note(f,about+"\r\n"+string.Join("\r\n",summary)+"\r\nСкаутинг и переговоры из этой заявки недоступны.",caption);
                         return;
                     }
                     if(k==1 && !person.Actions.HasFlag(PlayerOptions231.Scout))
                     {
-                        MessageBox.Show(f,"Для этого игрока сейчас недоступно задание скауту.");return;
+                        Desk14.Note(f,"Для этого игрока сейчас недоступно задание скауту.");return;
                     }
                     use(id,k);
                 }
@@ -323,6 +324,19 @@ namespace HockeyOffice
             };
             foreach(var input in new[]{club,stage,part,metric,region})input.SelectedIndexChanged+=(a,b)=>redraw();
             search.TextChanged+=(a,b)=>redraw();split.CheckedChanged+=(a,b)=>redraw();reset();
+            f.Tag=new Action<SeasonData,PlayerRow[]>((next,players14)=>{
+                if(next==null || division.SelectedIndex<0 || division.SelectedIndex>=next.Divisions.Length)return;
+                int t=team();string r=region.Text;
+                data=next;pool=players14;index36=pool.ToDictionary(p=>p.Id,StringComparer.Ordinal);
+                heading.Text="Обзор лиг   /   "+Career.SeasonName(data.Year)+"      ·      На "+Date(data.Through);
+                if(!idList.SequenceEqual(current().Table.Select(x=>x.Club)))
+                {
+                    reset();
+                    club.SelectedIndex=Array.IndexOf(idList,t)+1;
+                    region.SelectedIndex=Math.Max(0,region.Items.IndexOf(r));
+                }
+                redraw();
+            });
             f.FormClosed+=(a,b)=>{if(!tabs.TabPages.Contains(staff))staff.Dispose();};
             return f;
         }
@@ -340,7 +354,7 @@ namespace HockeyOffice
             var listed=LocalPool24();
             var pool=listed.Concat(Projection.Additional36(game,listed.Select(x=>x.Id))).ToArray();
             var view=CoopDesk.SeasonWindow24(Projection.Year(game,year),initial,pool,
-                id=>{var b=Projection.Replay(game,id);if(b!=null)new CoopReplay(b).Show(this);},
+                id=>{var b=Projection.Replay(game,id);if(b!=null)ShowDesk(new CoopReplay(b));},
                 (id,k)=>{
                     var p=Projection.Inspectable36(game,game.Club,id);
                     if(p==null)return;
@@ -348,10 +362,14 @@ namespace HockeyOffice
                     else if(k==1)OpenScoutPickerV2(p);
                     else if(k==3)OpenPlayerHistory(p);
                     else if(p.Team==game.Club && Projection.Actions82(game,p).HasFlag(PlayerOptions231.Renew))OpenRenewal41(p);
-                    else if(OfferIssue36(p) is string issue)MessageBox.Show(this,issue,p.Name);
+                    else if(OfferIssue36(p) is string issue)Desk14.Note(this,issue,p.Name);
                     else OpenNegotiation36(p);
                 },OpenSeason82,(list,point,id)=>ShowActions42(list,point,id));
-            view.Show(this);
+            ShowDesk(view,()=>{
+                var updated=LocalPool24();
+                ((Action<SeasonData,PlayerRow[]>)view.Tag)(Projection.Year(game,year),
+                    updated.Concat(Projection.Additional36(game,updated.Select(x=>x.Id))).ToArray());
+            });
         }
     }
 }

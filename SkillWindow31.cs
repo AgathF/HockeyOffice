@@ -175,19 +175,22 @@ namespace HockeyOffice
             FocusChoice.Parent.Visible=card.Focus!=null || FocusChoice.Parent.Controls.Count>3;
             FocusChoice.Visible=save.Visible=FocusChoice.Parent.Controls[0].Visible=card.Focus!=null;
             if(opponent!=null && !cards.ContainsKey(opponent)) opponent=null;
-            DrawDetail();if(Ranking.Parent!=null) DrawRanking();
+            DrawDetail();
+            if(Ranking.Parent!=null && Ranking.FindForm() is Form picker)
+                Office.Preserve14(picker,DrawRanking);
             updating=false;
         }
         string Club(PlayerRow p) {return ClubName?.Invoke(p.Id)??p.Group36??Team(p.Team);}
         string RatingText36(PlayerRow p)=>p.RatingText36??(p.Team==Home && Home>=0?p.Rating.ToString():"—");
         internal void Pick()
         {
-            if(candidates36!=null || cards==null)return;
+            if(candidates36!=null){Desk14.Raise(Ranking.FindForm());return;}
+            if(cards==null)return;
             // Build a shortlist only on request, never while opening a profile or
             // refreshing after a command. Detailed stats are fetched for the pair.
             candidates36=(Candidates36?.Invoke()??people.Values).Where(x=>x.Id!=id &&
                 (x.Position=="Вратарь")==goalie).ToArray();
-            using(var f=new Form())
+            var f=new Form();
             {
                 Style(f,"Выбор для сравнения",950,525);
                 f.AutoScaleMode=AutoScaleMode.None;
@@ -199,13 +202,23 @@ namespace HockeyOffice
                 f.MinimumSize=new Size(Unit*36,Unit*19);
                 pool.Visible=Home>=0;
                 f.Controls.Add(Ranking);f.Controls.Add(row);
-                f.Shown+=(s,e)=>{DrawRanking();filter.Focus();};
+                f.ActiveControl=filter;
+                f.Shown+=(s,e)=>DrawRanking();
                 f.AcceptButton=compare;
-                f.ShowDialog(this);
-                row.Controls.Remove(filter);row.Controls.Remove(pool);
-                row.Controls.Remove(compare);f.Controls.Remove(Ranking);
-                candidates36=null;previews36.Clear();Preview36=null;
+                f.FormClosing+=(s,e)=>{
+                    row.Controls.Remove(filter);row.Controls.Remove(pool);
+                    row.Controls.Remove(compare);f.Controls.Remove(Ranking);
+                    candidates36=null;previews36.Clear();Preview36=null;
+                };
+                Desk14.Lifetime(this,f);
+                Desk14.Open(this,f);
             }
+        }
+        internal void ReloadCandidates14()
+        {
+            if(candidates36==null || Candidates36==null)return;
+            previews36.Clear();
+            candidates36=Candidates36().Where(x=>x.Id!=id && (x.Position=="Вратарь")==goalie).ToArray();
         }
         void Choose()
         {
@@ -434,7 +447,10 @@ namespace HockeyOffice
                 f.Tactical.Refresh42(game,p,views[0]);
             }
             f.Select36=ShowPair36;
-            refresh=()=>ShowPair36(f.Opponent36);
+            refresh=()=>{
+                f.ReloadCandidates14();
+                ShowPair36(f.Opponent36);
+            };
             refresh();
             return f;
         }

@@ -46,7 +46,8 @@ namespace HockeyOffice
                 case "goalie":case "psychology":case "discuss":break;
                 default:throw new ArgumentException(key);
             }
-            if(question==null || Confirm(owner,name,question))send(key,flag);
+            if(question==null)send(key,flag);
+            else Desk14.Ask(owner,name,question,()=>send(key,flag));
         }
 
         internal static string[] Feedback=>new[]{"Похвалить за форму","Поддержать после спада","Вместе разобрать спад"};
@@ -66,6 +67,7 @@ namespace HockeyOffice
 
         string Decide231(Order order,Reviewed231 review=null)
         {
+            if(!Writable14())return Busy14;
             var result=Decision231.Local(game,order,review);
             string notice=DeskCommands231.Notice(result);
             if(result.Ok && !result.Repeat)return Change(()=>notice);
@@ -75,10 +77,10 @@ namespace HockeyOffice
 
         void Training231(Player player,Order order)
         {
-            if(game==null || Resolve42(player.Id)!=player)return;
+            if(!Writable14() || Resolve42(player.Id)!=player)return;
             var result=Decision231.SaveTraining(game,player,order,()=>Saves.Write(game,activeSave));
-            if(!result.Ok)MessageBox.Show(this,result.Text,"Тренировка и тактика");
-            else if(order.Kind=="tactic")RefreshAll(player.Id);
+            if(!result.Ok)Desk14.Note(this,result.Text,"Тренировка и тактика");
+            else if(order.Kind=="tactic"){Sync14(Selected?.Id);return;}
             RefreshDesks();
         }
 
@@ -123,9 +125,20 @@ namespace HockeyOffice
 
         void Confirm231(Player p,string message,Order order)
         {
-            if(!DeskCommands231.Confirm(this,"Подтверждение",p.Name+"\r\n\r\n"+message))return;
-            string text=Decide231(order);
-            if(!String.IsNullOrEmpty(text))MessageBox.Show(this,text,p.Name);
+            string key="ask/"+order.Kind+"/"+p.Id;
+            int version=edits14.TryGetValue(key,out var prior)?prior:0;
+            int team=p.Team,location=p.AffiliateId,until=p.ContractEnd41,basePay=p.Wage;
+            bool rights=p.JuniorRights;
+            Desk14.Ask(this,"Подтверждение",p.Name+"\r\n\r\n"+message,()=>{
+                // A second confirmation of this action must be reviewed again even if
+                // the first attempt was a rejected round of contract negotiations.
+                edits14[key]=version+1;
+                string text=Decide231(order);
+                if(!String.IsNullOrEmpty(text))Desk14.Note(this,text,p.Name);
+            },()=>Resolve42(p.Id)==p && team==p.Team && location==p.AffiliateId && rights==p.JuniorRights &&
+                until==p.ContractEnd41 && basePay==p.Wage && (!edits14.TryGetValue(key,out var next) || next==version) &&
+                (order.Kind!="offer" || Selected!=p || ((int)wage.Value==order.Amount && (int)years.Value==order.Years &&
+                    role.SelectedIndex==order.Role && (int)fee.Value==order.Fee)));
         }
     }
 

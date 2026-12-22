@@ -93,7 +93,7 @@ namespace HockeyOffice
 
         private void PlayerMouse42(object sender,MouseEventArgs e)
         {
-            if (game==null || busyDesk!=null || closingDesks || refreshing) return;
+            if (game==null || closingDesks || refreshing) return;
             var source=(Control)sender;
             if (source.IsDisposed || !source.ClientRectangle.Contains(e.Location)) return;
             if (e.Button==MouseButtons.Right)
@@ -135,7 +135,7 @@ namespace HockeyOffice
 
         private void ShowActions42(Control source,Point at,string id,bool marketButton=false)
         {
-            if (game==null || busyDesk!=null || closingDesks || refreshing) return;
+            if (game==null || closingDesks || refreshing) return;
             Player p=Resolve42(id);
             if (p==null) return;
 
@@ -163,11 +163,11 @@ namespace HockeyOffice
             {
                 var entry=new ToolStripMenuItem(text) { Padding=new Padding(9,2,9,2),Tag=id };
                 entry.Click+=(s,e)=>{
-                    if (IsDisposed || closingDesks || busyDesk!=null || game!=career || game.Club!=clubId ||
+                    if (IsDisposed || closingDesks || game!=career || game.Club!=clubId ||
                         game.Day!=day || Resolve42(id)!=p || p.Team!=team || p.AffiliateId!=location ||
                         main!=game.Players.Contains(p))
                     {
-                        if (!IsDisposed) MessageBox.Show(this,"Состав или дата изменились. Откройте меню заново.","Действие отменено");
+                        if (!IsDisposed) Desk14.Note(this,"Состав или дата изменились. Откройте меню заново.","Действие отменено");
                         return;
                     }
                     action(p);
@@ -257,7 +257,7 @@ namespace HockeyOffice
                 if(Nhl82.Is(clubId) && (main || game.Reserve82.Contains(p)))
                 {
                     var reason=game.ReserveIssue36(p,!main);
-                    if(reason!=null)Market("Почему недоступен перевод?",()=>MessageBox.Show(this,reason,p.Name));
+                    if(reason!=null)Market("Почему недоступен перевод?",()=>Desk14.Note(this,reason,p.Name));
                     else Market(main?"В резерв НХЛ…":"В заявку НХЛ…",()=>
                         Confirm231(p,main?game.WaiverText87(p):"Вызвать из резерва в заявку НХЛ?",
                             NewOrder231("cap82",p,arg:main?"send":"recall")));
@@ -286,14 +286,14 @@ namespace HockeyOffice
                     Add(items,caption+"…",x=>(ScoutPicker42??OpenScoutPickerV2)(x));
                     if(game.Best(p)!=null)Add(items,"Отчёт скаута",OpenScoutReportV2);
                 }
-                if(main)Add(items,"Совет тренера",x=>MessageBox.Show(this,game.CoachOpinion(x),x.Name));
+                if(main)Add(items,"Совет тренера",x=>Desk14.Note(this,game.CoachOpinion(x),x.Name));
                 if(issue==null && (visible & (PlayerOptions231.Offer|PlayerOptions231.Swap))==0)
                     Add(items,DealCaption36(p)+"…",OpenNegotiation36);
                 if(issue==null && main && game.Domestic82(clubId,p))
                     Add(items,"Запросить условия перехода",QuotePlayer36);
-                if(issue!=null)Add(items,"Почему недоступны переговоры?",x=>MessageBox.Show(this,issue,x.Name));
+                if(issue!=null)Add(items,"Почему недоступны переговоры?",x=>Desk14.Note(this,issue,x.Name));
                 else if(game.Domestic82(clubId,p) && p.Team>=0 && (Nhl82.Is(team) || ExchangeOnly87(p)))
-                    Add(items,"Почему только обмен?",x=>MessageBox.Show(this,game.DirectIssue87(x,clubId)+" Отметьте встречный договор.",x.Name));
+                    Add(items,"Почему только обмен?",x=>Desk14.Note(this,game.DirectIssue87(x,clubId)+" Отметьте встречный договор.",x.Name));
             }
             if (marketButton && !Nhl82.Is(clubId)) Add(items,"Список отказов",x=>OpenFarm(2));
             title.AutoSize=false;

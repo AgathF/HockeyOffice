@@ -19,6 +19,8 @@ namespace HockeyOffice
 		private int direction = 1;
 
 		private string caption;
+        internal int Sorted14=>column;
+        internal bool Descending14=>direction<0;
 
 		protected override void OnColumnClick(ColumnClickEventArgs e)
 		{

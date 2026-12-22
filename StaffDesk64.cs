@@ -7,7 +7,7 @@ namespace HockeyOffice
 {
     // One read-only consultation form. It returns a navigation request or a mail reply.
     // The chosen editor will ask for its own confirmation through the normal rules.
-    internal sealed class StaffDesk64 : Form
+    internal sealed class StaffDesk64 : Editor14
     {
         internal StaffOption64 Selected64;
         internal string Route64;
@@ -58,7 +58,7 @@ namespace HockeyOffice
                 var b=new Button{Text=title,AutoSize=true,Height=35,FlatStyle=FlatStyle.Flat,
                     Padding=new Padding(8,3,8,3),BackColor=primary?Color.FromArgb(15,86,127):Color.White,
                     ForeColor=primary?Color.White:Color.FromArgb(18,68,99)};
-                b.Click+=(s,e)=>{click();DialogResult=DialogResult.OK;};
+                b.Click+=(s,e)=>{click();Accept14();};
                 row.Controls.Add(b);return b;
             }
             var open=Link(actions,"Открыть вариант",()=>Route64=Selected64.Action,true);
@@ -99,21 +99,28 @@ namespace HockeyOffice
             var response64=Decision231.Estimate(game,Order.Local(game,"brief64",key));
             if(!response64.Result.Ok || response64.Briefs64.Length==0)
             {
-                MessageBox.Show(this,response64.Result.Ok?"У работающих специалистов нет срочных предложений. Для поиска кандидата откройте «Подбор».":response64.Result.Text,"Совет штаба");return;
+                Desk14.Note(this,response64.Result.Ok?"У работающих специалистов нет срочных предложений. Для поиска кандидата откройте «Подбор».":response64.Result.Text,"Совет штаба");return;
             }
-            using(var f=new StaffDesk64(Font,response64.Briefs64,m==null?Array.Empty<string>():Projection.Replies23(m)))
-            {
-                if(f.ShowDialog(this)!=DialogResult.OK)return;
-                if(f.Reply64>=0){Decide231(Order.Local(game,"reply",key).With(f.Reply64));return;}
-                OpenStaffOption64(f.Selected64,f.Route64);
-            }
+            var f=new StaffDesk64(Font,response64.Briefs64,m==null?Array.Empty<string>():Projection.Replies23(m));
+            var current=Current14(()=>m==null || game.Inbox.Contains(m));
+            f.Accepted14=()=>{
+                if(!current()){Desk14.Note(f,Stale14);return;}
+                if(f.Reply64>=0)
+                {
+                    if(!Writable14())return;
+                    Decide231(Order.Local(game,"reply",key).With(f.Reply64));
+                    f.Close();
+                }
+                else OpenStaffOption64(f.Selected64,f.Route64);
+            };
+            ShowDesk(f);
         }
         internal void OpenStaffOption64(StaffOption64 option,string action)
         {
             string section=StaffDesk64.Section(action);
             if(section!=null){OpenClub232(section);return;}
             var p=game.ScoutTarget36(option.PlayerId);
-            if(option.PlayerId!=null && p==null){MessageBox.Show(this,"Игрок больше недоступен.");return;}
+            if(option.PlayerId!=null && p==null){Desk14.Note(this,"Игрок больше недоступен.");return;}
             switch(action)
             {
                 case "pp":case "pk": ViewBrigades();break;

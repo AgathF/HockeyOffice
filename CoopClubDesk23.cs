@@ -93,6 +93,7 @@ namespace HockeyOffice
             MultiSelect=false,HideSelection=false,ForeColor=Ink,BorderStyle=BorderStyle.FixedSingle};
         readonly Button back,forward,submit;
         internal Action RefreshPage;
+        internal Action<ClubPage23,ClubRow23,string> EditLocal14;
         internal Action<ClubPage23,ClubRow23,int[]> Send;
         internal ClubPage23 Current;
         int offset;
@@ -130,14 +131,14 @@ namespace HockeyOffice
         internal void ShowPreview(string text,string title="Пробный расчёт · без изменений в кассе")
         {
             detail.Text=text;
-            using(var form=new Form{StartPosition=FormStartPosition.CenterParent,Size=new Size(650,385),
-                Font=Font,Text=title})
+            var form=new Form{StartPosition=FormStartPosition.CenterParent,Size=new Size(650,385),
+                Font=Font,Text=title};
             {
                 var report=TextArea();report.Text=text;
                 form.Controls.Add(report);
                 var done=ClubUi.Button("Закрыть",()=>form.Close());done.Dock=DockStyle.Bottom;
                 form.Controls.Add(done);form.CancelButton=done;
-                form.ShowDialog(this);
+                Desk14.Open(this,form);
             }
         }
         internal void SelectSection(string id){section.SelectedIndex=Array.IndexOf(ids,id);}
@@ -208,6 +209,7 @@ namespace HockeyOffice
             var row=(ClubRow23)Grid.SelectedItems[0].Tag;
             var page=Current;
             if(row.Key==null)return;
+            if(EditLocal14!=null){EditLocal14(page,row,Search);return;}
             int[] values;
             using(var form=new ClubEdit23(row))
             {
@@ -218,7 +220,7 @@ namespace HockeyOffice
         }
     }
 
-    internal sealed class ClubEdit23 : Form
+    internal sealed class ClubEdit23 : Editor14
     {
         readonly List<Func<int>> fields=new List<Func<int>>();
         internal ClubEdit23(ClubRow23 row)
@@ -229,7 +231,7 @@ namespace HockeyOffice
             MinimumSize=new Size(400,275);
             var edits=new Panel{AutoScroll=true,Dock=DockStyle.Fill};
             Controls.Add(edits);
-            var context=TextArea();
+            context=TextArea();
             context.Dock=DockStyle.Top;context.Height=130;
             context.Text=string.Join("   ·   ",row.Cells.Where(x=>!string.IsNullOrEmpty(x)))+"\r\n"+row.Info;
             Controls.Add(context);
@@ -254,10 +256,19 @@ namespace HockeyOffice
                 var line=Row(label,input);edits.Controls.Add(line);line.BringToFront();
             }
             Estimate(row,total);
-            var ok=ClubUi.Button(row.Submit,()=>DialogResult=DialogResult.OK,true);
-            var cancel=ClubUi.Button("Отмена",()=>DialogResult=DialogResult.Cancel);
+            var ok=ClubUi.Button(row.Submit,Accept14,true);
+            AcceptButton=ok;
+            var cancel=ClubUi.Button("Отмена",Cancel14);
             var buttons=Row(ok,cancel,total);buttons.Dock=DockStyle.Bottom;Controls.Add(buttons);
             CancelButton=cancel;
+        }
+        readonly TextBox context;
+        internal void Stale14(ClubRow23 fresh)
+        {
+            ((Button)AcceptButton).Enabled=false;
+            context.ForeColor=Color.Maroon;
+            context.Text=Office.Stale14+"\r\n"+(fresh==null?"Заново откройте решение в разделе «Мой клуб».":
+                string.Join(" · ",fresh.Cells)+"\r\n"+fresh.Info);
         }
         void Estimate(ClubRow23 row,Label hint)
         {

@@ -53,9 +53,9 @@ namespace HockeyOffice
         private void ShowMatchSummary(PeriodGame m)
         {
             string title = "Итоги матча · " + game.DateOf(m.Day) + " · " + Career.StageName(m.Stage) + " · " + ArchivedScore(m);
-            if (FocusDesk(title)) return;
+            if (FocusDesk14(Desks.FirstOrDefault(x=>x.Name=="SeasonMatchSummary" && x.Tag==m)))return;
             var form = new Form {
-                Name = "SeasonMatchSummary", Text = title,
+                Name = "SeasonMatchSummary", Text = title, Tag=m,
                 Font = Font, BackColor = Color.White, MinimumSize = new Size(490, 330)
             };
             var panel = new Panel { Dock = DockStyle.Fill, AutoScroll = true };

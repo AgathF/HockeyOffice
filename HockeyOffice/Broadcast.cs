@@ -304,7 +304,7 @@ namespace HockeyOffice
 				card.Show();
 				card.BringToFront();
 				resume.Text = (resumeClock ? "Продолжить" : "Закрыть");
-				resume.Focus();
+				if(card.FindForm()?.ContainsFocus==true)resume.Focus();
 				slide.Start();
 			}
 		}

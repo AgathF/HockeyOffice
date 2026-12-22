@@ -223,18 +223,15 @@ namespace HockeyOffice
                 kind=="pick84"?"Выбрать игрока «"+row.Name+"» под № "+option+"? Выбор окончательный. Контракт с его клубом сохраняется.":
                 option==1?"Предложить первый контракт игроку «"+row.Name+"»?\r\n\r\n"+row.Detail:
                 "Отказаться от подписания игрока «"+row.Name+"»? Штаб не подпишет его автоматически. До истечения прав можно передумать.";
-            if(!DeskCommands231.Confirm(this,"Драфт НХЛ · "+reviewed.Year,prompt) || IsDisposed || !Visible)return;
-            if(!ReferenceEquals(view,reviewed))
-            {
-                message.ForeColor=Color.Firebrick;
-                message.Text="Данные изменились во время подтверждения. Проверьте очередь и выберите действие заново.";
-                return;
-            }
-            var answer=submit(order);
-            Present(refresh());
-            if(IsDisposed || !Visible)return;
-            message.Text=DeskCommands231.Notice(answer);
-            message.ForeColor=answer.Ok?Look73.Mint:Color.Firebrick;
+            Desk14.Ask(this,"Драфт НХЛ · "+reviewed.Year,prompt,()=>{
+                var answer=submit(order);
+                if(Desk14.Host(this)==null)Present(refresh());
+                if(IsDisposed || !Visible)return;
+                message.Text=DeskCommands231.Notice(answer);
+                message.ForeColor=answer.Ok?Look73.Mint:Color.Firebrick;
+            },()=>view.Year==reviewed.Year && view.Number==reviewed.Number && view.Owner==reviewed.Owner &&
+                view.Auto==reviewed.Auto && (delegatePick || (SelectedRow()?.Id==row.Id &&
+                    SelectedRow().Status==row.Status && SelectedRow().Detail==row.Detail)));
         }
     }
 }

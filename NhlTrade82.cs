@@ -135,11 +135,11 @@ namespace HockeyOffice
     {
         internal static void Show(IWin32Window owner,Func<NhlExchange82> refresh,Func<string,string,string,string> command,string focus=null)
         {
-            using(var f=new Form{Text="Обмены НХЛ",StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10),
-                ClientSize=new Size(880,525),MinimumSize=new Size(780,480),BackColor=Color.White})
+            var f=new Form{Text="Обмены НХЛ",StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10),
+                ClientSize=new Size(880,525),MinimumSize=new Size(780,480),BackColor=Color.White};
             {
                 var panel=Look73.Layout(new[]{48,38,38,44,48,0,50,62});f.Controls.Add(panel);
-                var view=refresh();if(view==null)return;
+                var view=refresh();if(view==null){f.Dispose();return;}
                 panel.Controls.Add(Look73.Title(Hockey.Clubs[view.Team]+"   /   Обмен действующими контрактами",15,true),0,0);
                 ComboBox Box(int i){var b=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};panel.Controls.Add(b,0,i);return b;}
                 var mine=Box(1);var club=Box(2);var other=Box(3);
@@ -153,7 +153,13 @@ namespace HockeyOffice
                 note.BackColor=Look73.Pale;panel.Controls.Add(note,0,7);
                 int[] teams=Nhl82.Teams.Where(t=>t!=view.Team).OrderBy(t=>Hockey.Clubs[t]).ToArray();
                 club.Items.AddRange(teams.Select(t=>Hockey.Clubs[t]).ToArray());
-                void LoadPlayers(ComboBox box,int t){box.Items.Clear();box.Items.AddRange(view.Choices.Where(p=>p.Team==t).ToArray());if(box.Items.Count>0)box.SelectedIndex=0;}
+                void LoadPlayers(ComboBox box,int t)
+                {
+                    string id=(box.SelectedItem as NhlTradePlayer82)?.Id;
+                    var players=view.Choices.Where(p=>p.Team==t).ToArray();
+                    box.Items.Clear();box.Items.AddRange(players);
+                    if(players.Length>0)box.SelectedIndex=Math.Max(0,Array.FindIndex(players,p=>p.Id==id));
+                }
                 club.SelectedIndexChanged+=(s,e)=>LoadPlayers(other,teams[club.SelectedIndex]);
                 club.SelectedIndex=0;
                 void Redraw()
@@ -178,17 +184,29 @@ namespace HockeyOffice
                         a=x.From==view.Team?x.Give:x.Take;b=x.From==view.Team?x.Take:x.Give;
                     }
                     if(a==null || b==null)return;
-                    if((action=="offer" || action=="accept") && MessageBox.Show(f,"Подтвердить обмен? При согласии обеих сторон он будет проведён сразу.","Обмен НХЛ",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
-                    string result=command(a,b,action);
-                    note.Text=result??"Решение принято. Статус предложения обновлён.";
-                    view=refresh();Redraw();
+                    var left=view.Choices.FirstOrDefault(x=>x.Id==a);
+                    var right=view.Choices.FirstOrDefault(x=>x.Id==b);
+                    void Apply()
+                    {
+                        string result=command(a,b,action);
+                        note.Text=result??"Решение принято. Статус предложения обновлён.";
+                        if(Desk14.Host(f)==null){view=refresh();Redraw();}
+                    }
+                    if(action=="offer" || action=="accept")
+                        Desk14.Ask(f,"Обмен НХЛ",left?.Caption+"\r\n⇄ "+right?.Caption+
+                            "\r\nПодтвердить обмен? При согласии обеих сторон он будет проведён сразу.",Apply,
+                            ()=>view.Choices.Any(x=>x.Id==a && x.Caption==left?.Caption) &&
+                                view.Choices.Any(x=>x.Id==b && x.Caption==right?.Caption) &&
+                                (action!="offer" || ((mine.SelectedItem as NhlTradePlayer82)?.Id==a &&
+                                (other.SelectedItem as NhlTradePlayer82)?.Id==b)));
+                    else Apply();
                 }
                 offer.Click+=(s,e)=>Send("offer");yes.Click+=(s,e)=>Send("accept");no.Click+=(s,e)=>Send("reject");cancel.Click+=(s,e)=>Send("withdraw");
                 Redraw();
                 var target=view.Choices.FirstOrDefault(x=>x.Id==focus);
                 if(target!=null && target.Team==view.Team)mine.SelectedItem=target;
                 else if(target!=null){club.SelectedIndex=Array.IndexOf(teams,target.Team);other.SelectedItem=target;}
-                f.ShowDialog(owner);
+                Desk14.Open(owner,f,()=>{view=refresh();if(view==null)f.Close();else Redraw();});
             }
         }
     }

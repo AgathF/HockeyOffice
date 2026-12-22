@@ -13,7 +13,7 @@ namespace HockeyOffice
     {
         static void Check(bool ok,string detail)
         {
-            if(!ok)throw new InvalidDataException("RC13 · "+detail);
+            if(!ok)throw new InvalidDataException("RC14 · "+detail);
         }
 
         internal static void Run()
@@ -39,11 +39,11 @@ namespace HockeyOffice
                 timer.Start();
                 using(var office=new Office(Saves.FileFor,Saves.PreviousFileFor,4204))
                 {
-                    Check(picked,"Ожидался выбор клуба в пустом профиле.");
-                    office.Shown+=delegate {
+                    office.Opened14=delegate {
+                        Check(picked,"Ожидался выбор клуба в пустом профиле.");
                         office.ExportOpening11(root);
                         finished=true;
-                        office.BeginInvoke(new Action(office.Close));
+                        office.BeginInvoke(new Action(office.Exit14));
                     };
                     Application.Run(office);
                 }

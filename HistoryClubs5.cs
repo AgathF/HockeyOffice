@@ -85,7 +85,7 @@ namespace HockeyOffice
             if(!manager)
             {
                 Fill(clubPick,c.OfficeNames7().Concat(minors.Select(x=>x.Label)));clubPick.SelectedItem=Hockey.Clubs[firstTeam>=0?firstTeam:c.Club];
-                top.Controls.AddRange(new Control[]{Caption("Клуб"),clubPick,Button5("Карточка клуба",()=>{if(clubPick.SelectedIndex>=0 && clubPick.SelectedIndex<c.Offices7.Count())OpenClub(c.Offices7.ElementAt(clubPick.SelectedIndex));else MessageBox.Show(this,"Составы доступны в разделах резерва и академии.");})});
+                top.Controls.AddRange(new Control[]{Caption("Клуб"),clubPick,Button5("Карточка клуба",()=>{if(clubPick.SelectedIndex>=0 && clubPick.SelectedIndex<c.Offices7.Count())OpenClub(c.Offices7.ElementAt(clubPick.SelectedIndex));else Desk14.Note(this,"Составы доступны в разделах резерва и академии.");})});
                 Listen(clubPick);
             }
             var page=Page(manager?"Менеджер":"Клубы",()=>{

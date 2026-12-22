@@ -29,8 +29,8 @@ namespace HockeyOffice
             if(c.World73)actions.Controls.Add(Button7("Экстренная поддержка",()=>
             {
                 if(c.Active65 && c.Draw65(c.Club)==0){feedback.Text=c.HelpText65(c.Club);return;}
-                if(Confirm(c.Active65?c.HelpText65(c.Club)+" Подать запрос?":"Запросить до 60 млн ₽ на покрытие дефицита и задержек? Комиссия учитывает помощь."))
-                {feedback.Text=change(()=>Decision231.ClubLocal(c,"budget/rescue"));Reload();}
+                Confirm(c.Active65?c.HelpText65(c.Club)+" Подать запрос?":"Запросить до 60 млн ₽ на покрытие дефицита и задержек? Комиссия учитывает помощь.",
+                    ()=>{feedback.Text=change(()=>Decision231.ClubLocal(c,"budget/rescue"));Reload();});
             }));
             a.Controls.Add(rating,0,0);a.Controls.Add(scores,0,1);a.Controls.Add(advice,0,2);
             a.Controls.Add(pay,0,3);a.Controls.Add(actions,0,4);Tab("Три сезона").Controls.Add(a);
@@ -45,13 +45,13 @@ namespace HockeyOffice
         }
         void Agreement(bool end)
         {
-            if(end && !Confirm("Завершить соглашение и вернуть всех командированных владельцу контракта?"))return;
             int k=partner.SelectedIndex<0?-1:parents[partner.SelectedIndex];
             if(!end && k<0){feedback.Text="Нет свободного партнёра.";return;}
             var order=Order.Local(c,"affiliation").With(k,end);
             order.Amount=(int)places.Value;order.Years=(int)years.Value;
-            feedback.Text=change(()=>Decision231.Local(c,order).Text);
-            Reload();
+            void Apply(){feedback.Text=change(()=>Decision231.Local(c,order).Text);Reload();}
+            if(end)Confirm("Завершить соглашение и вернуть всех командированных владельцу контракта?",Apply);
+            else Apply();
         }
         static string Mark73(double x)=>x<0?"—":x.ToString("0.0");
         void Render73()

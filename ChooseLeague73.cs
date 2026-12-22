@@ -47,7 +47,7 @@ namespace HockeyOffice
         }
     }
 
-    internal sealed partial class ChooseLeague73:Form
+    internal sealed partial class ChooseLeague73:Editor14
     {
         internal int Team=-1;
         internal bool Dynamic=>dynamicLeague.Checked;
@@ -81,8 +81,8 @@ namespace HockeyOffice
             note=Look73.Title("",9);
             panel.Controls.Add(title,0,0);panel.Controls.Add(leagues,0,1);panel.Controls.Add(table,0,2);
             panel.Controls.Add(detail,0,3);panel.Controls.Add(note,0,4);panel.Controls.Add(bottom,0,5);Controls.Add(panel);
-            dynamicLeague.Checked=dynamic;dynamicLeague.CheckedChanged+=(o,x)=>Describe();start.Click+=(o,x)=>{Describe();if(Team>=0)DialogResult=DialogResult.OK;};
-            back.DialogResult=DialogResult.Cancel;AcceptButton=start;CancelButton=back;
+            dynamicLeague.Checked=dynamic;dynamicLeague.CheckedChanged+=(o,x)=>Describe();start.Click+=(o,x)=>{Describe();if(Team>=0)Accept14();};
+            back.Click+=(o,x)=>Cancel14();AcceptButton=start;CancelButton=back;
             top.Click+=(o,x)=>Populate(0);lower.Click+=(o,x)=>Populate(Registry7.Slot(105));
             // SelectionChanged can fire while CurrentRow still points at the previous club.
             table.CurrentCellChanged+=(o,x)=>Describe();

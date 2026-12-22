@@ -341,7 +341,6 @@ namespace HockeyOffice
 
 		internal Form busyDesk;
 
-		private readonly List<Control> pausedControls = new List<Control>();
 
 		private ScoutProfile CurrentScout
 		{
@@ -422,8 +421,7 @@ namespace HockeyOffice
 			var editor=new BrigadeEditor418(game,normalFont??Font,action=>Change(action));
 			editor.PlayerMenu42=(view,point,id)=>ShowActions42(view,point,id);
 			editor.Tactical42=OpenTactics42;
-			int day=game.Day;
-			ShowDesk(editor,()=>{ if (day!=game.Day || !editor.SameRoster42(game)) editor.Close(); else editor.UpdateRoles42(); });
+			ShowDesk(editor,()=>{ if (!editor.SameRoster42(game)) editor.Close(); else editor.UpdateRoles42(); });
 		}
 
 		private void OpenPsychologist()
@@ -464,7 +462,10 @@ namespace HockeyOffice
 				pick.Items[pick.SelectedIndex] = p.Name + "  ·  настроение " + p.Morale.ToString("F1") + "/100";
 			};
 			form2.Controls.Add(button2);
-			ShowDesk(form2);
+			ShowDesk(form2,()=>{
+                for(int i=0;i<roster.Length;i++)pick.Items[i]=roster[i].Name+"  ·  настроение "+roster[i].Morale.ToString("F1")+"/100";
+                button2.Enabled=pick.SelectedIndex>=0 && game.Players.Contains(roster[pick.SelectedIndex]) && roster[pick.SelectedIndex].Team==game.Club;
+            });
 		}
 
 		private void RenderBudget(ClubAccount b)
@@ -554,7 +555,7 @@ namespace HockeyOffice
 			button2.Click += delegate
 			{
 				section = 1;
-				RenderEconomy();
+                if(pages.SelectedTab==economyPage && (economyDirty14 || shownCareer!=game || rendered14!=section))RenderEconomy();
 			};
 			flowLayoutPanel.Controls.Add(button2);
 		}
@@ -632,10 +633,8 @@ namespace HockeyOffice
 			Button button2 = button;
 			button2.Click += delegate
 			{
-				if (MessageBox.Show(this, "Оформить кредит на 24 месяца?", "Кредит", MessageBoxButtons.YesNo) == DialogResult.Yes)
-				{
-					Decide231(Order.ClubLocal231(game,"budget/loan"));
-				}
+                Desk14.Ask(this,"Кредит","Оформить кредит на 24 месяца?",
+                    ()=>Decide231(Order.ClubLocal231(game,"budget/loan")),()=>game.Borrow232(game.Local232(),false).Ok);
 			};
 			flowLayoutPanel.Controls.Add(button2);
 			Heading(flowLayoutPanel2, "04    Права на арену");
@@ -773,6 +772,8 @@ namespace HockeyOffice
 
 		private void Activate(Career next, string path)
 		{
+			career14++;
+            edits14.Clear();
 			CloseDesks();
 			game = next;
 			BindPositionViewer();
@@ -1025,7 +1026,7 @@ namespace HockeyOffice
 				ForeColor = Color.Firebrick,
 				Enabled = false
 			};
-			flowLayoutPanel2.Controls.Add(ClubUi.Button(Nhl82.Is(game.Club)?"Заявка НХЛ":"Лицензирование",()=>{dialog.Close();if(Nhl82.Is(game.Club))OpenCap82();else OpenLicensing7();},true));
+			flowLayoutPanel2.Controls.Add(ClubUi.Button(Nhl82.Is(game.Club)?"Заявка НХЛ":"Лицензирование",()=>{if(Nhl82.Is(game.Club))OpenCap82();else OpenLicensing7();},true));
             flowLayoutPanel2.Controls.Add(button8);
 			flowLayoutPanel2.Controls.Add(button10);
 			flowLayoutPanel2.Controls.Add(remove);
@@ -1053,7 +1054,6 @@ namespace HockeyOffice
 			button6.Click += delegate
 			{
 				TabPage selectedTab = pages.SelectedTab;
-				dialog.Close();
 				ConfigurePage(this, TabKey(selectedTab), PageButtons(selectedTab), delegate
 				{
 					ScaleWorkspace();
@@ -1126,11 +1126,11 @@ namespace HockeyOffice
 			{
 				try
 				{
-					action();
+					if(Writable14())action();
 				}
 				catch (Exception ex)
 				{
-					MessageBox.Show(dialog, ex.Message, "Операция с сохранением");
+					Desk14.Note(dialog, ex.Message, "Операция с сохранением");
 				}
 			};
 			button2.Click += delegate
@@ -1183,12 +1183,10 @@ namespace HockeyOffice
 			{
 				attempt(delegate
 				{
-					using(var pick=new ChooseLeague73(team.SelectedIndex,leagues7.Checked))
-                    {
-                        if(pick.ShowDialog(dialog)!=DialogResult.OK)return;
-                        StartCareer(pick.Team,title.Text,pick.Dynamic);
-                        dialog.Close();
-                    }
+                    var pick=new ChooseLeague73(team.SelectedIndex,leagues7.Checked);
+                    string name=title.Text;
+                    pick.Accepted14=()=>attempt(()=>StartCareer(pick.Team,name,pick.Dynamic));
+                    ShowDesk(pick);
 				});
 			};
 			load.Click += delegate
@@ -1223,28 +1221,15 @@ namespace HockeyOffice
 					string text = (string)listViewItem.Tag;
 					string description = string.Join(" · ", from ListViewItem.ListViewSubItem v in listViewItem.SubItems
 						select v.Text);
-					try
-					{
-						if (DeleteSlot(text, stamps[text], (string notice) => MessageBox.Show(dialog, "Удалить без возможности восстановления?\r\n\r\n" + description + "\r\n\r\n" + notice, "Удаление сохранения", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
-						{
-							if (dialog.IsDisposed)
-							{
-								OpenCareerMenu();
-							}
-							else
-							{
-								render(activeSave);
-							}
-						}
-					}
-					catch
-					{
-						if (!dialog.IsDisposed)
-						{
-							render(activeSave);
-						}
-						throw;
-					}
+                    DateTime stamp=stamps[text];
+                    string forecast=null;
+                    // Inspect the exact same fallback path without deleting anything.
+                    DeleteSlot(text,stamp,n=>{forecast=n;return false;});
+                    Desk14.Ask(dialog,"Удаление сохранения","Удалить без возможности восстановления?\r\n\r\n"+
+                        description+"\r\n\r\n"+forecast,()=>attempt(()=>{
+                            if(!DeleteSlot(text,stamp,n=>n==forecast)){Desk14.Note(this,Stale14);return;}
+                            if(dialog.IsDisposed)OpenCareerMenu();else render(activeSave);
+                        }),()=>IsSaveFile(text) && File.GetLastWriteTimeUtc(text)==stamp);
 				});
 			};
 			list.DoubleClick += delegate
@@ -1285,22 +1270,7 @@ namespace HockeyOffice
 			list.Columns.Add("Клуб", 150);
 			list.Columns.Add("Оценка, млн ₽", 125);
 			list.Columns.Add("Возможность перехода", 270);
-			foreach (ClubBid item in from t in game.Offices7
-				where t != game.Club
-				select Decision231.SalePrice(game,p,t) into b
-				orderby b.Available descending, b.Value descending
-				select b)
-			{
-				list.Items.Add(new ListViewItem(new string[3]
-				{
-					Hockey.Clubs[item.Buyer],
-					item.Value.ToString(),
-					item.Reason ?? "Готов купить"
-				})
-				{
-					Tag = item
-				});
-			}
+
 			Button sell = new Button
 			{
 				Dock = DockStyle.Bottom,
@@ -1312,32 +1282,68 @@ namespace HockeyOffice
 			{
 				sell.Enabled = list.SelectedItems.Count == 1 && ((ClubBid)list.SelectedItems[0].Tag).Available;
 			};
+            var notes=new TextBox {Dock=DockStyle.Top,Height=138,Multiline=true,ReadOnly=true,
+                BackColor=Color.White,ScrollBars=ScrollBars.Vertical};
 			sell.Click += delegate
 			{
+                if(list.SelectedItems.Count!=1 || p.Team!=game.Club)return;
 				ClubBid bid = (ClubBid)list.SelectedItems[0].Tag;
-				if (MessageBox.Show(f, "Продать " + p.Name + " в " + Hockey.Clubs[bid.Buyer] + " за " + bid.Value + (game.Cross73(game.Club,bid.Buyer)?" млн ₽ при согласии игрока на новый контракт?\r\n":" млн ₽ с сохранением контракта?\r\n")+game.Preview41(null,p,0,0,0,-bid.Value), "Продажа игрока", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-				{
+                Desk14.Ask(f,"Продажа игрока","Продать " + p.Name + " в " + Hockey.Clubs[bid.Buyer] + " за " + bid.Value + (game.Cross73(game.Club,bid.Buyer)?" млн ₽ при согласии игрока на новый контракт?\r\n":" млн ₽ с сохранением контракта?\r\n")+game.Preview41(null,p,0,0,0,-bid.Value),()=>{
                     var decision=NewOrder231("sell",p,confirm:true);
                     decision.Seller=bid.Buyer;
                     decision.Fee=bid.Value;
                     Decide231(decision);
-					f.Close();
-				}
+                    if(p.Team!=game.Club)f.Close();else notes.Text=reply.Text;
+                },()=>{
+                    if(p.Team!=game.Club)return false;
+                    var offer=Decision231.SalePrice(game,p,bid.Buyer);
+                    return offer.Available && bid.Value==offer.Value;
+                });
 			};
 			f.Controls.Add(list);
 			f.Controls.Add(sell);
-			f.Controls.Add(new TextBox {
-				Dock=DockStyle.Top,Height=138,Multiline=true,ReadOnly=true,
-				BackColor=Color.White,ScrollBars=ScrollBars.Vertical,Text=game.MarketSummary(p)
-			});
-			ShowDesk(f);
+            f.Controls.Add(notes);
+            void ReloadBids()
+            {
+                list.BeginUpdate();
+                try
+                {
+                    sell.Enabled=false;
+                    list.Items.Clear();
+                    if(p.Team!=game.Club || !game.Players.Contains(p))
+                    {
+                        notes.Text=Stale14+" Игрок больше не в составе клуба.";
+                        return;
+                    }
+                    notes.Text=game.MarketSummary(p);
+                    foreach (ClubBid item in from t in game.Offices7
+                        where t != game.Club
+                        select Decision231.SalePrice(game,p,t) into b
+                        orderby b.Available descending, b.Value descending
+                        select b)
+                    {
+                        list.Items.Add(new ListViewItem(new string[3]
+                        {
+                            Hockey.Clubs[item.Buyer],
+                            item.Value.ToString(),
+                            item.Reason ?? "Готов купить"
+                        })
+                        {
+                            Tag = item
+                        });
+                    }
+                }
+                finally{list.EndUpdate();}
+            }
+            ReloadBids();
+            ShowDesk(f,ReloadBids);
 		}
 
 		private void OpenCoachCard(CoachCard card)
 		{
 			if (card == null)
 			{
-				MessageBox.Show(this, "Для этого специалиста пока нет исторического досье.", "Тренерский штаб");
+				Desk14.Note(this, "Для этого специалиста пока нет исторического досье.", "Тренерский штаб");
 				return;
 			}
 			Form form = new Form
@@ -1371,7 +1377,7 @@ namespace HockeyOffice
 					}
 					catch (Win32Exception)
 					{
-						MessageBox.Show(form, result.AbsoluteUri);
+						Desk14.Note(form, result.AbsoluteUri);
 					}
 				}
 			};
@@ -1529,7 +1535,7 @@ namespace HockeyOffice
 			{
 				if (!refreshing && game != null)
 				{
-					RefreshAll(null);
+                    Preserve14(this,()=>RefreshAll(Selected?.Id));
 				}
 			};
 			roster.View = View.Details;
@@ -1586,7 +1592,7 @@ namespace HockeyOffice
 				var selected=SelectedFrom(roster);
                 if(selected!=null)ShowActions42(tradeButton82,new Point(0,tradeButton82.Height),selected.Id);
                 else if(Nhl82.Is(game.Club))OpenTrade82();
-                else MessageBox.Show(this,"Выберите хоккеиста в составе.");
+                else Desk14.Note(this,"Выберите хоккеиста в составе.");
 			});
 			ActionAt(tabPage, "Центр скаутинга", 520, 376, 215, delegate
 			{
@@ -1621,7 +1627,7 @@ namespace HockeyOffice
 				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "KHL_2026-08-01_research.json");
 				if (!File.Exists(path))
 				{
-					MessageBox.Show(this, "Распакуйте файл базы рядом с приложением.", "База КХЛ");
+					Desk14.Note(this, "Распакуйте файл базы рядом с приложением.", "База КХЛ");
 				}
 				else
 				{
@@ -1670,7 +1676,7 @@ namespace HockeyOffice
 			ActionAt(tabPage3, "Обсудить смену стиля", 247, 316, 238, delegate
 			{
 				string text = Decide231(NewOrder231("style",option:style.SelectedIndex));
-				MessageBox.Show(this, text, "Ответ тренера");
+				Desk14.Note(this, text, "Ответ тренера");
 			});
 			ActionAt(tabPage3, "Встреча с психологом", 530, 316, 245, delegate
 			{
@@ -1720,7 +1726,7 @@ namespace HockeyOffice
 			{
 				if (!refreshing)
 				{
-					RefreshAll(null);
+                    Preserve14(this,()=>RefreshAll(Selected?.Id));
 				}
 			};
 			Place(inbox, letters, 15, 53, 546, 403);
@@ -1728,12 +1734,18 @@ namespace HockeyOffice
 			answer = ActionAt(inbox, "Принять к сведению", 580, 344, 202, delegate
 			{
 				ClubMessage msg = SelectedLetter;
-				if ((msg == null || !response.Visible || !(response.Text == "Отстранить главного тренера") || MessageBox.Show(this, "Расторгнуть контракт с " + msg.CoachAtIssue + "? До нового назначения командой будет управлять и. о.", "Смена тренера", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes) && msg != null)
-				{
-					if (msg.Staff64!=null) Consult64(msg);
-                    else if (msg.Package42!=null) OpenPackage42(msg);
-                    else Answer231(msg,msg.Subject=="Предложение обмена" ? "Принять обмен" : (response.Visible?response.Text:AnswerFor(msg)));
-				}
+                if(msg==null)return;
+                string choice=response.Visible?response.Text:AnswerFor(msg);
+                if(msg.Staff64!=null)Consult64(msg);
+                else if(msg.Package42!=null)OpenPackage42(msg);
+                else if(response.Visible && choice=="Отстранить главного тренера")
+                {
+                    var order=Mail231(msg,"reply",Array.IndexOf(Projection.Replies23(msg),choice));
+                    Desk14.Ask(this,"Смена тренера","Расторгнуть контракт с "+msg.CoachAtIssue+
+                        "? До нового назначения командой будет управлять и. о.",()=>Decide231(order),
+                        ()=>game.Inbox.Contains(msg) && game.HeadName(game.Club)==msg.CoachAtIssue);
+                }
+                else Answer231(msg,msg.Subject=="Предложение обмена"?"Принять обмен":choice);
 			});
 			decline = ActionAt(inbox, "Отказаться", 794, 344, 155, delegate
 			{
@@ -1942,6 +1954,7 @@ namespace HockeyOffice
 			{
 				if (!refreshing)
 				{
+                    if(Running14){refreshing=true;club.SelectedIndex=game.Club;refreshing=false;Writable14();return;}
 					OpenCareer(club.SelectedIndex);
 				}
 			};
@@ -1968,24 +1981,36 @@ namespace HockeyOffice
 				where Latest(t) != null
 				orderby File.GetLastWriteTimeUtc(Latest(t)) descending
 				select t).FirstOrDefault();
-			if(previousSave!=null && Latest(idx)==null)
-            {
-                using(var pick=new ChooseLeague73())
+            bool first14=previousSave!=null && Latest(idx)==null;
+            if(!first14)OpenCareer(idx);
+            Shown+=delegate {
+                if(!first14)
                 {
-                    if(pick.ShowDialog()!=DialogResult.OK){Shown+=(s,e)=>Close();return;}
-                    var fresh=Career.NewOffice31(pick.Team,openingSeed,solo73:true);
-                    fresh.Enable7(pick.Dynamic);string file=NewSlot(pick.Team,false);
-                    Saves.Write(fresh,file);Activate(fresh,file);
+                    ScaleWorkspace();RefreshAll(null);Defaults();Details();
+                    return;
                 }
-            }
-            else OpenCareer(idx);
-            base.Shown += delegate
-			{
-				ScaleWorkspace();
-				RefreshAll(null);
-				Defaults();
-				Details();
-			};
+                // No world exists yet. The picker and the camp list share the normal UI loop.
+                Hide();
+                var pick=new ChooseLeague73();
+                bool chosen=false;
+                pick.FormClosed+=(s,e)=>{if(!chosen && !closingDesks)BeginInvoke(new Action(Exit14));};
+                pick.Accepted14=()=>{
+                    if(chosen || pick.IsDisposed)return;
+                    try
+                    {
+                        var fresh=Career.NewOffice31(pick.Team,openingSeed,solo73:true);
+                        fresh.Enable7(pick.Dynamic);
+                        string file=NewSlot(pick.Team,false);
+                        Saves.Write(fresh,file);
+                        chosen=true;
+                        Activate(fresh,file);
+                        Show();Desk14.Raise(this);
+                        Opened14?.Invoke();
+                    }
+                    catch(Exception ex) when(!chosen){Desk14.Note(this,ex.Message,"Новая карьера");}
+                };
+                ShowDesk(pick);
+            };
 		}
 
 		private void CaptureLayout(Control parent)
@@ -2578,7 +2603,7 @@ namespace HockeyOffice
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(this, ex.Message, "Не удалось открыть карьеру");
+				Desk14.Note(this, ex.Message, "Не удалось открыть карьеру");
 				if (game == null)
 				{
 					Activate(Career.NewOffice31(idx,solo73:true), NewSlot(idx, false));
@@ -2592,6 +2617,7 @@ namespace HockeyOffice
 
 		private string Change(Func<string> action)
 		{
+			if(!Writable14())return Busy14;
 			string id = ((Selected == null) ? null : Selected.Id);
 			string text = action();
 			game.TrackOffice();
@@ -2601,10 +2627,9 @@ namespace HockeyOffice
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(this, "Сохранение не удалось: " + ex.Message);
+				Desk14.Note(this, "Сохранение не удалось: " + ex.Message);
 			}
-			RefreshAll(id);
-			RefreshDesks();
+			Sync14(id);
 			if (!string.IsNullOrEmpty(text))
 			{
 				reply.Text = text;
@@ -2770,13 +2795,14 @@ namespace HockeyOffice
 			if (lastDay != game.Day || lastClub != game.Club)
 			{
 				scoutReply.Text = "";
+                string oldDate=lastClub==game.Club && newsDay.SelectedIndex>0?newsDay.Text:null;
 				newsDay.BeginUpdate();
 				newsDay.Items.Clear();
 				for (int num3 = 0; num3 <= game.Day; num3++)
 				{
 					newsDay.Items.Add(game.Date.AddDays(-num3).ToString("dd.MM.yyyy"));
 				}
-				newsDay.SelectedIndex = 0;
+				newsDay.SelectedIndex = oldDate==null?0:Math.Max(0,newsDay.Items.IndexOf(oldDate));
 				newsDay.EndUpdate();
 			}
 			lastDay = game.Day;
@@ -3253,19 +3279,23 @@ namespace HockeyOffice
 			};
 		}
 
+        bool economyDirty14;
 		private void RenderEconomy()
 		{
 			if (game == null || pages.SelectedTab != economyPage)
 			{
+                economyDirty14=true;
 				return;
 			}
+			economyDirty14=false;
+            var restoreDraft=EconomyDraft14();
 			if (shownCareer != game)
 			{
 				selectedArena = game.Club;
 				statementYear = 0;
 				shownCareer = game;
 			}
-			game.Reconcile(game.Club);
+            if(!Running14)game.Reconcile(game.Club);
 			ClubAccount clubAccount = game.Accounts[game.Club];
 			summary.Text = Nhl82.Is(game.Club)?Hockey.Clubs[game.Club]+"   •   "+game.BudgetHeadline82().Replace("\r\n","   •   ")+"   •   Билет "+(clubAccount.Ticket/10m).ToString("N1")+" $":"   " + Hockey.Clubs[game.Club] + "     •     Счёт  " + Rubles(game.Money(game.Club)) + "     •     Свободно на оклады  " + (game.Cap73(game.Club) - game.Payroll(game.Club)) + " млн ₽     •     Билет  " + clubAccount.Ticket + " ₽";
 			for (int i = 0; i < sections.Length; i++)
@@ -3318,6 +3348,8 @@ namespace HockeyOffice
 				}
 				if (section == 9) RenderCommerce6();
                 if(Nhl82.Is(game.Club))Currency82(economyBody);
+                if(section==1)Track14(economyBody);
+                restoreDraft();
 			}
 			finally
 			{
@@ -3437,6 +3469,7 @@ namespace HockeyOffice
 				};
 				fields[num].AccessibleName = array2[num] + (Nhl82.Is(game.Club)?", ×0,1 USD за ":", рублей за ") + array3[num];
 				flowLayoutPanel3.Controls.Add(label);
+                fields[num].AccessibleName=array2[num];
 				flowLayoutPanel3.Controls.Add(fields[num]);
 				flowLayoutPanel3.Controls.Add(Line("₽  /  " + array3[num]));
 				flowLayoutPanel.Controls.Add(flowLayoutPanel3);
@@ -3478,6 +3511,7 @@ namespace HockeyOffice
 				flowLayoutPanel.Controls.Add(Line("Абонементы продаются 25 августа. Игр в пакете · "+game.HomeCount7(game.Club), 350));
 				NumericUpDown discount = new NumericUpDown
 				{
+                    AccessibleName="Скидка на абонемент",
 					Minimum = 0m,
 					Maximum = Rates232.DiscountMax,
 					Increment = 5m,
@@ -3758,16 +3792,10 @@ namespace HockeyOffice
 			button.Text = NhlMoney82.Caption(game.Club,"Предложить годовой оклад, млн ₽");
 			button.Enabled = game.CanApproach(p);
 			Button button2 = button;
-			string result = "";
-			button2.Click += delegate
-			{
-				result = ConfirmHire232(f,p,null,(int)pay.Value,game.Fee23(p,null));
-				info.Text = result;
-				if (game.HeadName(game.Club) == p.Name)
-				{
-					f.Close();
-				}
-			};
+            button2.Click+=(s,e)=>ConfirmHire232(f,p,null,(int)pay.Value,game.Fee23(p,null),result=>{
+                info.Text=result;
+                if(game.HeadName(game.Club)==p.Name)f.Close();
+            });
 			f.Controls.Add(pay);
 			f.Controls.Add(info);
 			f.Controls.Add(button2);
@@ -3849,14 +3877,15 @@ namespace HockeyOffice
 			{
 				if (delegateDepth.Checked != game.DelegateDepth)
 				{
-					if (delegateDepth.Checked && MessageBox.Show(f, "Каждое лето штаб сможет продлевать на год договоры при дефиците позиции, вызывать резерв и искать свободных агентов при нехватке вратарей, игроков на позиции или риске недобора до пола. Спонсоры и магазин настраиваются отдельно. Продажи и отказы останутся за вами.", "Помощь штаба", MessageBoxButtons.YesNo) != DialogResult.Yes)
-					{
-						delegateDepth.Checked = false;
-					}
-					else
-					{
-                        Decide231(NewOrder231("help",confirm:delegateDepth.Checked));
-					}
+                    bool requested=delegateDepth.Checked;
+                    delegateDepth.Checked=game.DelegateDepth;
+                    void ApplyHelp()
+                    {
+                        Decide231(NewOrder231("help",confirm:requested));
+                        if(!f.IsDisposed)delegateDepth.Checked=game.DelegateDepth;
+                    }
+                    if(requested)Desk14.Ask(f,"Помощь штаба","Каждое лето штаб сможет продлевать на год договоры при дефиците позиции, вызывать резерв и искать свободных агентов при нехватке вратарей, игроков на позиции или риске недобора до пола. Спонсоры и магазин настраиваются отдельно. Продажи и отказы останутся за вами.",ApplyHelp,()=>!game.DelegateDepth);
+                    else ApplyHelp();
 				}
 			};
 			flowLayoutPanel4.Controls.AddRange(new Control[7] { years, target, team, stage, pos, only, delegateDepth });
@@ -4332,15 +4361,19 @@ namespace HockeyOffice
                     if(option!=null)WaiverDesk87.Confirm(f,option,()=>{var text=Decide231(NewOrder231("claim",p,confirm:option.Submit));render();info.Text=text;});
                     return;
                 }
-				if (p != null && (view != 0 || p.CanGoDirect || MessageBox.Show(f, p.Name + " · " + (shortLoan ? "Если через 21 день вы не вернёте игрока, он автоматически попадёт на отказы." : game.WaiverText87(p)) + " Продолжить?", "Список отказов", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) == DialogResult.Yes))
-				{
+                if(p==null)return;
 					int page = view;
                     var order=page==0 ? NewOrder231(shortLoan?"rehab":"down",p,destination()) :
                         page==1 ? NewOrder231("promote",p) : NewOrder231("claim",p,confirm:!p.Claims.Contains(game.Club));
+                void ApplyMove()
+                {
                     string text=Decide231(order);
 					render();
 					info.Text = text + "\r\n" + info.Text;
-				}
+                }
+                if(page!=0 || p.CanGoDirect)ApplyMove();
+                else Desk14.Ask(f,"Список отказов",p.Name + " · " + (shortLoan ? "Если через 21 день вы не вернёте игрока, он автоматически попадёт на отказы." : game.WaiverText87(p)) + " Продолжить?",ApplyMove,
+                    ()=>p.Team==game.Club && !p.CanGoDirect && view==page && pick()==p && destination()==order.Option);
 			};
 			act.Click += delegate
 			{
@@ -4794,7 +4827,7 @@ namespace HockeyOffice
 			{
 				FinancialOpinion();
 			});
-			more.Click+=(s,e)=>{ if (Selected!=null) ShowActions42(more,new Point(0,more.Height),Selected.Id,true); else MessageBox.Show(this,"Выберите хоккеиста в таблице рынка."); };
+			more.Click+=(s,e)=>{ if (Selected!=null) ShowActions42(more,new Point(0,more.Height),Selected.Id,true); else Desk14.Note(this,"Выберите хоккеиста в таблице рынка."); };
 			Panel scroll = new Panel
 			{
 				AutoScroll = true
@@ -4999,7 +5032,7 @@ namespace HockeyOffice
 			string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LeagueScores_2026-12-06.csv");
 			if (!File.Exists(path))
 			{
-				MessageBox.Show(this, "Распакуйте таблицу счетов рядом с приложением.");
+				Desk14.Note(this, "Распакуйте таблицу счетов рядом с приложением.");
 				return;
 			}
 			int[][] array2 = (from l in File.ReadAllLines(path).Skip(1)
@@ -5019,7 +5052,7 @@ namespace HockeyOffice
 				int num4 = array2.Count(predicate);
 				text += string.Format("\r\n\r\n{0}:1 · победа хозяев {1:P2}, любой победитель {2:P2}.\r\nВ КХЛ с любым победителем {3} из {4} ({5:P2}).", goals, num2, num2 + num3, num4, array2.Length, (double)num4 / (double)array2.Length);
 			}
-			MessageBox.Show(this, text + "\r\n\r\nРедкие точные счета здесь оценены по независимому Пуассону с указанными средними. Основной прогноз дополнительно учитывает снижение темпа при равном счёте в последние 10 минут.", "Счета и результативность КХЛ");
+			Desk14.Note(this, text + "\r\n\r\nРедкие точные счета здесь оценены по независимому Пуассону с указанными средними. Основной прогноз дополнительно учитывает снижение темпа при равном счёте в последние 10 минут.", "Счета и результативность КХЛ");
 		}
 
 		private void OpenClubPlans()
@@ -5235,6 +5268,7 @@ namespace HockeyOffice
 
 		private void DisposeNotifications()
 		{
+            if(noticeOwner!=null){noticeOwner.NotifyAward=null;noticeOwner.NewAward=null;noticeOwner=null;}
 			notifications.Clear();
 			if (notice != null)
 			{
@@ -5348,13 +5382,15 @@ namespace HockeyOffice
 					BeginInvoke(new Action(DisplayAward));
 				}
 			};
-			toast.Show(this);
+			toast.Show();
 			duration.Start();
 		}
 
 		private void BuildAgenda()
 		{
-			Place(canvas, nextFixture, 17, 78, 419, 41);
+			Place(canvas, nextFixture, 17, 78, 327, 41);
+            windows14=ActionAt(canvas,"Окна",348,81,84,delegate{WindowList14(windows14);});
+            windows14.AccessibleDescription="Список открытых окон · F6";
 			decisions = ActionAt(canvas, "Дела клуба", 441, 81, 218, delegate
 			{
 				mailCategory.SelectedIndex = 0;
@@ -5387,7 +5423,7 @@ namespace HockeyOffice
 
 		private void RefreshAgenda()
 		{
-			advanceDay.Text = (game.PendingFixtures ? "Играть сегодня" : "Следующий день");
+			advanceDay.Text = Running14?"Только просмотр":(game.PendingFixtures ? "Играть сегодня" : "Следующий день");
 			Fixture fixture = game.NextClubGame();
 			nextFixture.Text = ((fixture == null) ? "Следующий матч клуба пока не назначен" : (game.DateOf(fixture.Day) + "   " + Hockey.Clubs[fixture.Home] + " — " + Hockey.Clubs[fixture.Away]));
 			if(game.Leagues!=null)nextFixture.Text=game.LeagueName7(game.Club)+"  ·  "+nextFixture.Text;
@@ -5397,22 +5433,32 @@ namespace HockeyOffice
 
 		private async void ManualDay(IWin32Window owner)
 		{
-			if (busyDesk == null)
+			if (!Running14)
 			{
 				if(game.PauseDraft84()!=null){OpenDraft84();return;}
-                if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue){MessageBox.Show(owner,issue,"Заявка НХЛ");OpenCap82();return;}
-				await game.AdvanceAsync((Func<string, PeriodGame> create) => ViewOfficial(owner, create));
-				Change(() => "");
-				FinishBusyDesk();
+                if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue){Desk14.Note(owner,issue,"Заявка НХЛ");OpenCap82();return;}
+				day14=true;
+                BusyState14();
+                try
+                {
+                    await game.AdvanceAsync(create=>ViewOfficial(owner,create));
+                    CommitDay14();
+                }
+                catch(Exception ex)
+                {
+                    FinishBusyDesk();
+                    Desk14.Note(this,ex.Message,"Не удалось завершить день");
+                }
 			}
 		}
 
 		private async void RunCalendar(IWin32Window owner, int? target)
 		{
+			if(Running14){Writable14();return;}
 			int end = target ?? (Career.August(game.SeasonYear + 1) + 65);
 			if (end <= game.Day)
 			{
-				MessageBox.Show(owner, "Выберите будущую дату этого сезона.", "Календарь");
+				Desk14.Note(owner, "Выберите будущую дату этого сезона.", "Календарь");
 				return;
 			}
 			Form f = new Form
@@ -5454,6 +5500,14 @@ namespace HockeyOffice
 					};
 					string reason = null;
 					int first = game.Day;
+                    bool ended=false;
+                    Action finish=()=>{
+                        if(ended)return;
+                        ended=true;
+                        timer.Stop();
+                        if(game.Day!=first)CommitDay14();
+                        else FinishBusyDesk();
+                    };
 					f.Controls.Add(status);
 					f.Controls.Add(bar);
 					f.Controls.Add(done);
@@ -5468,7 +5522,9 @@ namespace HockeyOffice
 					};
 					timer.Tick += delegate
 					{
-						if(game.PauseDraft84()!=null)reason=game.PauseDraft84();
+                        try
+                        {
+                        if(game.PauseDraft84()!=null)reason=game.PauseDraft84();
                         else if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue)reason="Проверьте заявку НХЛ. "+issue;
                         else if (target.HasValue)
 						{
@@ -5478,6 +5534,12 @@ namespace HockeyOffice
 						{
 							reason = game.AdvanceToEvent();
 						}
+                        }
+                        catch(Exception ex)
+                        {
+                            timer.Stop();
+                            reason="Расчёт остановлен. "+ex.Message;
+                        }
 						if (game.Day == end && reason == null)
 						{
 							reason = (game.PendingFixtures ? "Матчи на сегодня ещё не сыграны. Нажмите «Играть сегодня»." : "Выбранная дата достигнута.");
@@ -5486,7 +5548,7 @@ namespace HockeyOffice
 						{
 							timer.Stop();
 							done.Text = "Вернуться в клуб";
-							done.Focus();
+
 						}
 						else if ((game.Day - first) % 14 == 0)
 						{
@@ -5509,6 +5571,7 @@ namespace HockeyOffice
 							}
 						}
 						paint();
+                        if(reason!=null)finish();
 					};
 					f.Shown += delegate
 					{
@@ -5520,11 +5583,7 @@ namespace HockeyOffice
 						timer.Stop();
 					};
 					await RunBusyDesk(f);
-					if (game.Day != first)
-					{
-						Change(() => "");
-					}
-					FinishBusyDesk();
+                    finish();
 				}
 				finally
 				{
@@ -5962,7 +6021,12 @@ namespace HockeyOffice
 
 		public bool PreFilterMessage(ref Message msg)
 		{
-			if (busyDesk != null || Form.ActiveForm != this || pages == null)
+            if(msg.Msg==256 && msg.WParam.ToInt32()==(int)Keys.F6 && game!=null)
+            {
+                var source=Control.FromChildHandle(msg.HWnd)?.FindForm() ?? Form.ActiveForm;
+                if(source==this || Desks.Contains(source)){WindowList14(source);return true;}
+            }
+            if (Form.ActiveForm != this || pages == null)
 			{
 				return false;
 			}
@@ -5992,7 +6056,7 @@ namespace HockeyOffice
 
 		protected override void WndProc(ref Message msg)
 		{
-			if (busyDesk == null && msg.Msg == 793 && pages != null && Form.ActiveForm == this)
+			if (msg.Msg == 793 && pages != null && Form.ActiveForm == this)
 			{
 				int num = (int)((msg.LParam.ToInt64() >> 16) & 0xFFF);
 				if (num == 1 || num == 2)
@@ -6007,10 +6071,6 @@ namespace HockeyOffice
 
 		protected override bool ProcessCmdKey(ref Message msg, Keys keys)
 		{
-			if (busyDesk != null)
-			{
-				return base.ProcessCmdKey(ref msg, keys);
-			}
 			switch (keys)
 			{
 			case Keys.BrowserBack:
@@ -6125,7 +6185,10 @@ namespace HockeyOffice
 
 		private async Task<PeriodGame> ViewOfficial(IWin32Window owner, Func<string, PeriodGame> lineup)
 		{
-			PeriodGame match = lineup(game.NextStartingGoalie);
+			// The simulation is suspended on the UI thread after morning transactions.
+            // Refresh the roster before opening the viewer, without advancing or saving.
+            Sync14(Selected?.Id);
+            PeriodGame match = lineup(game.NextStartingGoalie);
 			Form f = new Form
 			{
 				Text = (Nhl82.Is(match.Home)?Nhl82.Stage(match.Stage):game.Lower7(match.Home)?(match.Stage==1?"ВХЛ":"Кубок Петрова"):Career.StageName(match.Stage)) + " · " + game.DateOf(game.Day) + " · При закрытии матч будет доигран автоматически",
@@ -6366,22 +6429,11 @@ namespace HockeyOffice
 
 		private void ConfigurePage(Form owner, string key, Button[] buttons, Action apply, bool match)
 		{
-			if (!match && FocusDesk("Настройки страницы"))
-			{
-				return;
-			}
-			if (match)
-			{
-				Form form = owner.OwnedForms.FirstOrDefault((Form x) => x.Text == "Настройки страницы");
-				if (form != null)
-				{
-					form.Activate();
-					return;
-				}
-			}
+            var existing=Desks.FirstOrDefault(x=>x.Name=="PageSettings14" && x.Tag==owner);
+            if(FocusDesk14(existing))return;
 			Form f = new Form
 			{
-				Text = "Настройки страницы",
+				Text = "Настройки страницы", Name="PageSettings14",Tag=owner,
 				StartPosition = FormStartPosition.CenterParent,
 				Font = Font,
 				ClientSize = new Size(610, 380)
@@ -6596,19 +6648,13 @@ namespace HockeyOffice
 			refresh(0);
 			f.FormClosed += delegate
 			{
-				if (busyDesk == null && !closingDesks && !base.IsDisposed && (!match || key == "test"))
+				if (!Running14 && !closingDesks && !base.IsDisposed && (!match || key == "test"))
 				{
 					Change(() => "");
 				}
 			};
-			if (match)
-			{
-				f.Show(owner);
-			}
-			else
-			{
-				ShowDesk(f);
-			}
+            if(match)Desk14.Lifetime(owner,f);
+            ShowDesk(f);
 		}
 
 		private void MatchPageSettings(Form f, FlowLayoutPanel actions, MatchIceView ice, SplitContainer split, string key, Timer timer, Action paint)
@@ -6785,27 +6831,28 @@ namespace HockeyOffice
 
 		private async void OpenMatch(bool test = false)
 		{
+			if(!test && Running14){Writable14();return;}
 			if (!test && game.PendingFixtures)
 			{
 				ManualDay(this);
 				return;
 			}
-			if(!test && (Nhl82.Is(game.Club)||Nhl82.Is(homeClub.SelectedIndex)||Nhl82.Is(awayClub.SelectedIndex))){MessageBox.Show(this,"Четыре предсезонных матча НХЛ назначены автоматически. Для игры без записи выберите тестовый матч.");return;}
+			if(!test && (Nhl82.Is(game.Club)||Nhl82.Is(homeClub.SelectedIndex)||Nhl82.Is(awayClub.SelectedIndex))){Desk14.Note(this,"Четыре предсезонных матча НХЛ назначены автоматически. Для игры без записи выберите тестовый матч.");return;}
 			PeriodGame existing = (test ? null : game.MatchesOn(game.Day).FirstOrDefault(g => (g.Stage == 0 && !Nhl82.Is(g.Home) || (g.Home == homeClub.SelectedIndex && g.Visitors == awayClub.SelectedIndex))));
 			if (!test && existing == null && game.MatchDays.Contains(game.Day) && !game.MatchesOn(game.Day).Any())
 			{
-				MessageBox.Show(this, "За сегодня уже заполнен ручной протокол. Для нового контрольного матча перейдите на следующий день.");
+				Desk14.Note(this, "За сегодня уже заполнен ручной протокол. Для нового контрольного матча перейдите на следующий день.");
 				return;
 			}
 			int home = ((homeClub.SelectedIndex < 0) ? game.Club : homeClub.SelectedIndex);
 			if (!test && existing == null && game.MatchesOn(game.Day).Any(g => (g.Home == home || g.Visitors == home || g.Home == awayClub.SelectedIndex || g.Visitors == awayClub.SelectedIndex)))
 			{
-				MessageBox.Show(this, "Один из клубов сегодня уже играл. Для повторной симуляции выберите «Новый тестовый матч».");
+				Desk14.Note(this, "Один из клубов сегодня уже играл. Для повторной симуляции выберите «Новый тестовый матч».");
 				return;
 			}
 			if (existing == null && !game.CanPlay(home, awayClub.SelectedIndex))
 			{
-				MessageBox.Show(this, "Для матча у каждого клуба должны быть здоровые вратарь и два полевых.");
+				Desk14.Note(this, "Для матча у каждого клуба должны быть здоровые вратарь и два полевых.");
 				return;
 			}
 			Player[] goalies = new Player[2];
@@ -6940,7 +6987,7 @@ namespace HockeyOffice
 				catch (Exception ex)
 				{
 					timer.Stop();
-					MessageBox.Show(dialog, "Не удалось сохранить матч: " + ex.Message);
+					Desk14.Note(dialog, "Не удалось сохранить матч: " + ex.Message);
 				}
 			};
 			Broadcast broadcast = null;
@@ -7055,10 +7102,8 @@ namespace HockeyOffice
 				ShowDesk(dialog);
 				return;
 			}
-			await RunBusyDesk(dialog);
-			RefreshAll(null);
-			RefreshDesks();
-			FinishBusyDesk();
+			try{await RunBusyDesk(dialog);Sync14(Selected?.Id);}
+            finally{FinishBusyDesk();}
 		}
 
 		private void OpenProgress(bool body = false)
@@ -7399,21 +7444,11 @@ namespace HockeyOffice
 			}
 			if (m == null || m.FrameCount == 0)
 			{
-				MessageBox.Show(owner, "Для повтора нужны записанные координаты. В новом матче сыграйте хотя бы пять секунд.");
+				Desk14.Note(owner, "Для повтора нужны записанные координаты. В новом матче сыграйте хотя бы пять секунд.");
 				return;
 			}
 			var form2 = new MotionReplay(m, MatchSpeeds, MatchIntervals);
-			if (Desks.Contains(owner as Form))
-			{
-				ShowDesk(form2, delegate
-				{
-					if (CurrentSummary(m) != null) form2.Close();
-				});
-			}
-			else
-			{
-				form2.Show(owner);
-			}
+            ShowDesk(form2,()=>{if(CurrentSummary(m)!=null)form2.Close();});
 		}
 
 		private Button RinkButton(Form owner, Func<PeriodGame> match)
@@ -8354,7 +8389,7 @@ namespace HockeyOffice
 					}
 					else
 					{
-						details.Text = ConfirmHire232(table.FindForm(),p,null,game.Request23(p,null),game.Fee23(p,null));
+                        ConfirmHire232(table.FindForm(),p,null,game.Request23(p,null),game.Fee23(p,null),result=>details.Text=result);
 					}
 				}
 			};
@@ -8410,8 +8445,7 @@ namespace HockeyOffice
 
 		private void NegotiateStaff(StaffCandidate p, StaffContract deal)
 		{
-			string result = "";
-			Form dlg = new Form
+            Form dlg = new Form
 			{
 				Text = "Переговоры · " + p.Name,
 				Font = Font,
@@ -8450,12 +8484,10 @@ namespace HockeyOffice
 			dlg.Controls.Add(button2);
 			button2.Click += delegate
 			{
-				result = ConfirmHire232(dlg,p,deal,(int)pay.Value,(int)fee.Value);
-				note.Text = result;
-				if (game.StaffDeals.Any((StaffContract d) => d.Club == game.Club && d.Name == p.Name))
-				{
-					dlg.Close();
-				}
+                ConfirmHire232(dlg,p,deal,(int)pay.Value,(int)fee.Value,result=>{
+                    note.Text=result;
+                    if(game.StaffDeals.Any(d=>d.Club==game.Club && d.Name==p.Name))dlg.Close();
+                });
 			};
 			ShowDesk(dlg);
 		}
@@ -8731,13 +8763,11 @@ namespace HockeyOffice
 			};
 			reset.Click += delegate
 			{
-				if (MessageBox.Show(dialog, "Сбросить достижения • " + mode.Text + "? Второй раздел сохранится.", "Сброс", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
-				{
-					return;
-				}
+                int target=mode.SelectedIndex;
+                Desk14.Ask(dialog,"Сброс","Сбросить достижения • "+mode.Text+"? Второй раздел сохранится.",()=>{
 				try
 				{
-					if (mode.SelectedIndex == 1)
+					if (target == 1)
 					{
 						medals.Reset();
 					}
@@ -8750,8 +8780,9 @@ namespace HockeyOffice
 				}
 				catch (Exception ex)
 				{
-					MessageBox.Show(dialog, ex.Message);
+					Desk14.Note(dialog, ex.Message);
 				}
+                },()=>mode.SelectedIndex==target);
 			};
 			update();
 			ShowDesk(dialog, update);
@@ -8763,43 +8794,30 @@ namespace HockeyOffice
 			{
 				throw new InvalidOperationException("Сначала завершите текущую игровую операцию.");
 			}
-			busyDesk = window;
-			foreach (Form item in Desks.Concat(new Form[1] { this }))
-			{
-				foreach (Control control in item.Controls)
-				{
-					if (control.Enabled)
-					{
-						pausedControls.Add(control);
-						control.Enabled = false;
-					}
-				}
-			}
-			TaskCompletionSource<bool> done = new TaskCompletionSource<bool>();
-			ShowDesk(window);
-			window.FormClosed += delegate
-			{
-				done.TrySetResult(true);
-			};
-			return done.Task;
-		}
+            busyDesk=window;
+            var done=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            window.FormClosed+=(s,e)=>done.TrySetResult(true);
+            try
+            {
+                BusyState14();
+                ShowDesk(window);
+                return done.Task;
+            }
+            catch{FinishBusyDesk();throw;}
+        }
 
-		private void FinishBusyDesk()
-		{
-			busyDesk = null;
-			foreach (Control pausedControl in pausedControls)
-			{
-				if (!pausedControl.IsDisposed)
-				{
-					pausedControl.Enabled = true;
-				}
-			}
-			pausedControls.Clear();
-			if (exitAfterDay && !base.IsDisposed)
-			{
-				BeginInvoke(new Action(base.Close));
-			}
-		}
+        private void FinishBusyDesk()
+        {
+            busyDesk=null;
+            day14=false;
+            if(IsDisposed || Disposing)return;
+            BusyState14();
+            if(exitAfterDay)
+            {
+                exitAfterDay=false;
+                BeginInvoke(new Action(Exit14));
+            }
+        }
 
 		internal void ShowDesk(Form window, Action refresh = null)
 		{
@@ -8813,18 +8831,24 @@ namespace HockeyOffice
 			window.StartPosition = FormStartPosition.Manual;
 			window.Size = new Size(Math.Min(workingArea.Width, window.Width), Math.Min(workingArea.Height, window.Height));
 			window.Location = new Point(Math.Max(workingArea.Left, Math.Min(workingArea.Right - window.Width, base.Left + (base.Width - window.Width) / 2 + num)), Math.Max(workingArea.Top, Math.Min(workingArea.Bottom - window.Height, base.Top + (base.Height - window.Height) / 2 + num)));
-			Desks.Add(window);
+			window.MinimizeBox=true;
+            window.ShowInTaskbar=true;
+            Desks.Add(window);
 			if (refresh != null)
 			{
 				sync.Add(window, refresh);
 			}
-			window.FormClosed += delegate
-			{
-				Desks.Remove(window);
-				sync.Remove(window);
-			};
+			void Forget(object sender,EventArgs args)
+            {
+                Desks.Remove(window);
+                sync.Remove(window);
+                window.Disposed-=Forget;
+                window.FormClosed-=Forget;
+            }
+            window.Disposed+=Forget;
+            window.FormClosed+=Forget;
 			BindPlayerActions42(window);
-			window.Show();
+			try{window.Show();}catch{window.Dispose();throw;}
 		}
 
 		private void CloseDesks()
@@ -8836,6 +8860,8 @@ namespace HockeyOffice
 			closingDesks = true;
 			try
 			{
+                currentActions42?.Close();
+                windowMenu14?.Close();
 				Form[] array = Desks.ToArray();
 				foreach (Form form in array)
 				{
@@ -8861,7 +8887,7 @@ namespace HockeyOffice
 				KeyValuePair<Form, Action> keyValuePair = array[i];
 				if (!keyValuePair.Key.IsDisposed && keyValuePair.Key.Visible)
 				{
-					keyValuePair.Value();
+					Preserve14(keyValuePair.Key,keyValuePair.Value);
 				}
 			}
 		}
@@ -8884,16 +8910,23 @@ namespace HockeyOffice
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
 			base.OnFormClosing(e);
-			if (!e.Cancel && busyDesk != null)
+			if(!e.Cancel && !exiting14 && e.CloseReason==CloseReason.UserClosing && game!=null && ShowInTaskbar)
+            {
+                e.Cancel=true;
+                Prompt14("Выход из игры",Running14?"Выйти после завершения текущей операции? При закрытии матча он будет доигран.":"Закрыть офис и все окна этой карьеры?",Exit14,null,true);
+                return;
+            }
+            if (!e.Cancel && busyDesk != null)
 			{
 				e.Cancel = true;
 				exitAfterDay = true;
 				Form pending = busyDesk;
 				BeginInvoke((Action)delegate
 				{
-					if (!pending.IsDisposed)
+					if (pending==busyDesk && !pending.IsDisposed)
 					{
 						pending.Close();
+                        if(!pending.IsDisposed)exitAfterDay=false;
 					}
 				});
 			}
@@ -8910,7 +8943,7 @@ namespace HockeyOffice
 
 		private void MarkSeen(ClubMessage m)
 		{
-			if (busyDesk != null || m == null || m.Seen || pages.SelectedTab != inbox || !base.Visible || refreshing)
+			if (Running14 || m == null || m.Seen || pages.SelectedTab != inbox || !base.Visible || refreshing)
 			{
 				return;
 			}

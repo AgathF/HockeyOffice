@@ -11,7 +11,7 @@ namespace HockeyOffice
         internal void OpenLicensing7(int initial=0)
         {
             var current=Desks.OfType<LeagueDesk7>().FirstOrDefault();
-            if(current!=null){current.Page(initial);current.Activate();return;}
+            if(current!=null){current.Page(initial);Desk14.Raise(current);return;}
             var desk=new LeagueDesk7(game,Font,x=>Change(x),t=>
             {
                 string message=game.AcceptJob7(t);
@@ -20,7 +20,7 @@ namespace HockeyOffice
                     string path=NewSlot(t,false);
                     Saves.Write(game,path);Activate(game,path);
                 }
-                else MessageBox.Show(this,message);
+                else Desk14.Note(this,message);
             },()=>OpenFarm(3),()=>OpenLeague(),()=>pages.SelectedTab=economyPage);
             desk.Page(initial);
             ShowDesk(desk,desk.Reload);
@@ -213,13 +213,13 @@ namespace HockeyOffice
                 var offer=c.Offers6(c.Club).Where(d=>d.Covers(y)).OrderByDescending(d=>d.Annual).FirstOrDefault();
                 if(offer!=null)controls.Controls.Add(Button7("Спонсор · "+Money(offer.Annual)+" млн/год",()=>
                 {
-                    if(Confirm(offer.Name+" · "+offer.Location+" до июля "+(offer.Until+1)+". Цель по заполняемости "+offer.Target+"%. Заключить договор?"))
-                        feedback.Text=change(()=>c.Sign6(c.Club,offer));
+                    Confirm(offer.Name+" · "+offer.Location+" до июля "+(offer.Until+1)+". Цель по заполняемости "+offer.Target+"%. Заключить договор?",
+                        ()=>feedback.Text=change(()=>Decision231.ClubLocal(c,"partners/"+ClubBoard23.SponsorKey231(offer))));
                 }));
             }
             controls.Controls.Add(Button7("Экономика клуба",economy));
         }
-        bool Confirm(string text)=>MessageBox.Show(this,text,"Решение менеджера",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;
+        void Confirm(string text,Action yes)=>Desk14.Ask(this,"Решение менеджера",text,yes);
         void Action7(string label,string kind,bool strong=false)
         {
             controls.Controls.Add(Button7(label,()=>
@@ -227,7 +227,7 @@ namespace HockeyOffice
                 string terms=kind=="loan"?"24 месяца, 5 млн ₽ в месяц и 1% остатка.":kind=="reschedule"?
                     "Основной платёж 2,5 млн ₽, проценты сохраняются.":kind=="economy"?
                     "Своя база, экономичный проезд и тариф на выручку.":kind=="rent"?"Оплата сразу за следующий сезон.":"";
-                if(Confirm(label+"? "+terms))feedback.Text=change(()=>Decision231.Local(c,Order.Local(c,"license24",kind).Confirmed()).Text);
+                Confirm(label+"? "+terms,()=>feedback.Text=change(()=>Decision231.Local(c,Order.Local(c,"license24",kind).Confirmed()).Text));
             },strong));
         }
         static string Money(long x)=>(x/1000000.0).ToString("N1");
@@ -259,7 +259,7 @@ namespace HockeyOffice
             foreach(var j in c.Vacancies7())
                 jobs.Controls.Add(Button7("Вакансия · "+Hockey.Clubs[j.Team],()=>
                 {
-                    if(Confirm("Перейти в "+Hockey.Clubs[j.Team]+"? Будет создан отдельный слот. Отчёты и переписка останутся в прежнем клубе."))employ(j.Team);
+                    Confirm("Перейти в "+Hockey.Clubs[j.Team]+"? Будет создан отдельный слот. Отчёты и переписка останутся в прежнем клубе.",()=>employ(j.Team));
                 }));
         }
         void RenderGames()

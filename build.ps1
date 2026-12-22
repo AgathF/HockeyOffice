@@ -96,8 +96,8 @@ function New-HockeyPackage {
     $reader=$assembly.GetType('HockeyOffice.OpeningSkills341',$true).GetMethod('Read',[Reflection.BindingFlags]'Static,NonPublic')
     [void]$reader.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills344.gz")))
     $receipt=$assembly.GetType('HockeyOffice.Snapshots11',$true).GetProperty('Client',[Reflection.BindingFlags]'Static,NonPublic').GetValue($null)
-    if($receipt -ne (Get-FileHash "$dir/Snapshots11.json").Hash){throw 'Wrong RC13 snapshot receipt'}
-    if($receipt -ne 'f937a3a536ec78c2136f00b6e5877f972d64f0f630f127e6f4d1f5de40ea7eb2'){throw 'RC13 requires full + v2'}
+    if($receipt -ne (Get-FileHash "$dir/Snapshots11.json").Hash){throw 'Wrong RC14 snapshot receipt'}
+    if($receipt -ne 'f937a3a536ec78c2136f00b6e5877f972d64f0f630f127e6f4d1f5de40ea7eb2'){throw 'RC14 requires full + v2'}
     $full=$assembly.GetType('HockeyOffice.OpeningSkills341',$true).GetMethod('ReadFull',[Reflection.BindingFlags]'Static,NonPublic')
     [void]$full.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills61.gz")))
     $exe = @('HockeyOffice.exe')
@@ -125,7 +125,7 @@ function Write-HockeyArchive([string]$dir, [string]$kind, [string[]]$files) {
 try {
     $project = [xml](Get-Content -LiteralPath 'HockeyOffice.csproj' -Raw -Encoding UTF8)
     $version = (Get-Content -LiteralPath VERSION -Raw -Encoding UTF8).Trim()
-    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance|g341-skills|g342-skills|g343-skills|g82-nhl|g84-merge|g84-draft|g85-international|g36-scouting|pretest|review|leagues|country|staff|skills|integration|finance|data|g43|g43-save))?)?$') { throw 'Invalid VERSION.' }
+    if ($version -notmatch '^(\d+\.\d+\.\d+)(?:-rc(\d+)(?:-(?:merge|lan|g23-sport|g23|g231|g232-club|g231-club|g24-leagues|g42-balance|g341-skills|g342-skills|g343-skills|g82-nhl|g84-merge|g84-draft|g85-international|g36-scouting|pretest|review|leagues|country|staff|skills|integration|finance|data|g43|g43-save|windows))?)?$') { throw 'Invalid VERSION.' }
     $fileVersion = '{0}.{1}' -f $Matches[1], [int]$Matches[2]
     if ($Package -and !(Test-Path -LiteralPath 'PublicPositions32.csv')) { throw 'Release requires PublicPositions32.csv (see BUILD.md)' }
     if ((Test-Path -LiteralPath 'PublicPositions32.csv') -and (Get-FileHash 'PublicPositions32.csv').Hash -ne '27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA') { throw 'Incorrect P1 reference' }

@@ -94,17 +94,33 @@ namespace HockeyOffice
             var off=Number("Уценка",item.Markdown,0,80,5);
             var amount=Number("Заказать штук",0,0,10000,10);
             var manual=Switch("Только вручную",item.Manual);
-            var submit=Btn("Применить и заказать",()=>Commit(delegate {
+            // The economy page may be rebuilt while a confirmation is open.
+            // Compare against the live product editor, never a disposed numeric control.
+            state.Matches14=(key,values)=>key=="store/"+ClubBoard23.ItemKey231(item) &&
+                values.Take(4).SequenceEqual(new[]{(int)price.Value,(int)off.Value,(int)amount.Value,manual.Checked?1:0});
+            state.ClearOrder14=()=>amount.Value=0;
+            amount.Disposed+=(s,e)=>{state.Matches14=null;state.ClearOrder14=null;};
+            var submit=Btn("Применить и заказать",delegate {
                 int units=(int)amount.Value;
                 string key="store/"+ClubBoard23.ItemKey231(item);
                 var order=Order.ClubLocal231(c,key,(int)price.Value,(int)off.Value,units,manual.Checked?1:0);
                 var quoteOrder=ClubBoard23.Decision232(actor,key,order.ClubFields231(),false);
-                if(!quoteOrder.Ok)return quoteOrder.Text;
-                if(quoteOrder.Cost>0 && quoteOrder.Cost>c.Money(t)-c.Reserve(t)*1000000L &&
-                    MessageBox.Show(this,"Партия затронет резерв клуба. Оплатить "+Money(quoteOrder.Cost)+"?",
-                        "Закупка",MessageBoxButtons.YesNo)!=DialogResult.Yes) return "Заказ отменён.";
-                return Decision231.Local(c,order).Text;
-            }),true);
+                if(!quoteOrder.Ok){Desk14.Note(this,quoteOrder.Text,"Закупка");return;}
+                var selected=item;
+                void Apply()=>Commit(()=>{
+                    var result=Decision231.Local(c,order);
+                    if(result.Ok && !result.Repeat)state.ClearOrder14?.Invoke();
+                    return result.Text;
+                });
+                if(units==0){Apply();return;}
+                var stock=item.Stock;
+                string risk=quoteOrder.Cost>c.Money(t)-c.Reserve(t)*1000000L?"Партия затронет резерв клуба. ":"";
+                Desk14.Ask(this,"Закупка",risk+"Заказать "+units+" шт. и оплатить "+Money(quoteOrder.Cost)+"?",Apply,()=>{
+                    var fresh=ClubBoard23.Decision232(actor,key,order.ClubFields231(),false);
+                    return fresh.Ok && fresh.Cost==quoteOrder.Cost && selected.Stock==stock &&
+                        state.Matches14?.Invoke(key,order.ClubFields231())==true;
+                });
+            },true);
             Row(Caption("Цена, "+EditorUnit,Ink),price,Caption("Скидка, %",Ink),off,Caption("Заказ, шт.",Ink),amount,manual,submit);
             var quote=TextLine("",Teal,true);
             var results=TextLine("",Muted);
@@ -127,6 +143,7 @@ namespace HockeyOffice
                     "\r\nИнтернет   "+Num(totals.Online)+" шт.   •   "+Money(totals.WebSales)+"   •   маржа "+Money(totals.WebMargin)+
                     "\r\nЗа сезон заказано "+Num(totals.Bought)+" шт.   •   на складе "+Money((long)item.Stock*item.Unit);
                 update();
+                Office.Track14(price.Parent);
             };
             foreach(var field in new[]{price,amount,off}) field.ValueChanged+=delegate{update();};
             g.CurrentCell=g.Rows[focus].Cells[0];

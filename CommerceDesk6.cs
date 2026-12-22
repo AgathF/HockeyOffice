@@ -27,6 +27,8 @@ namespace HockeyOffice
         internal int Page,Period;
         internal string Item,Notice;
         internal Career Career;
+        internal Func<string,int[],bool> Matches14;
+        internal Action ClearOrder14;
     }
 
     internal sealed partial class CommerceDesk6 : UserControl
@@ -100,6 +102,7 @@ namespace HockeyOffice
                     case 3: Deals();break;
                     case 4: Purchase();break;
                 }
+                if(page!=0)Office.Track14(body);
             }
             finally {body.ResumeLayout(true);}
         }
@@ -141,7 +144,7 @@ namespace HockeyOffice
             if(items.Length>0) box.SelectedIndex=Math.Max(0,Math.Min(items.Length-1,selected));
             return box;
         }
-        CheckBox Switch(string name,bool value) => new CheckBox {AutoSize=true,Checked=value,
+        CheckBox Switch(string name,bool value) => new CheckBox {AutoSize=true,AccessibleName=name,Checked=value,
             Text=name,Margin=new Padding(7,7,9,4),ForeColor=Ink};
         DataGridView Table(string headers,int height,int first=190,bool select=false)
         {

@@ -13,14 +13,10 @@ namespace HockeyOffice
         internal void OpenInternational85(string focusId=null)
         {
             var initial=Projection.International85(game,game.Club);
-            if(initial==null){MessageBox.Show(this,"Для международного рынка нужна карьера с НХЛ.");return;}
-            using(var window=new InternationalWindow85(game.Club,initial,(kind,id)=>Order.Local(game,kind,id),
-                order=>{
-                    var result=Decision231.Local(game,order);
-                    if(result.Ok && !result.Repeat)Change(()=>DeskCommands231.Notice(result));
-                    return result;
-                },()=>Projection.International85(game,game.Club),focusId))
-                window.ShowDialog(this);
+            if(initial==null){Desk14.Note(this,"Для международного рынка нужна карьера с НХЛ.");return;}
+            var window=new InternationalWindow85(game.Club,initial,(kind,id)=>Order.Local(game,kind,id),
+                Submit14,()=>Projection.International85(game,game.Club),focusId);
+            ShowDesk(window,()=>window.Present(Projection.International85(game,game.Club)));
         }
         readonly ComboBox filterClub73=Choice(new[]{"Все клубы"}.Concat(Hockey.Clubs).ToArray());
         internal bool Show73(Player p,int pool,int club)
@@ -130,7 +126,7 @@ namespace HockeyOffice
         }
         void MarketDesk73()
         {
-            if(!game.World73){MessageBox.Show(this,"Рынок двух лиг доступен в новой одиночной карьере RC2.");return;}
+            if(!game.World73){Desk14.Note(this,"Рынок двух лиг доступен в новой одиночной карьере RC2.");return;}
             if(FocusDesk("Рынок лиг"))return;
             var f=MarketWindow73(pool73.SelectedIndex,filterClub73.SelectedIndex-1);ShowDesk(f,(Action)f.Tag);
         }
@@ -141,11 +137,11 @@ namespace HockeyOffice
             if(!game.Domestic82(game.Club,p)){OpenInternational85(p.Id);return;}
             if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
             string block=game.Block73(p,p.Team);
-            if(block!=null){MessageBox.Show(this,block);return;}
+            if(block!=null){Desk14.Note(this,block);return;}
             bool rights=game.Rights73(p);int owner=p.Team,buyer=game.Club;
             var choices=game.Players.Where(x=>x.Team==buyer && game.Block73(x,buyer)==null).OrderBy(x=>x.Name).ToArray();
-            using(var f=new Form{Text="Согласование перехода",StartPosition=FormStartPosition.CenterParent,BackColor=Color.White,
-                Font=new Font("Segoe UI",10),ClientSize=new Size(850,540),MinimumSize=new Size(760,525)})
+            var f=new Form{Text="Согласование перехода",StartPosition=FormStartPosition.CenterParent,BackColor=Color.White,
+                Font=new Font("Segoe UI",10),ClientSize=new Size(850,540),MinimumSize=new Size(760,525)};
             {
                 var layout=Look73.Layout(new[]{50,60,55,61,61,0,54});f.Controls.Add(layout);
                 layout.Controls.Add(Look73.Title(p.Name+"     /     "+Hockey.Clubs[owner]+"   →   "+Hockey.Clubs[buyer],15,true),0,0);
@@ -170,19 +166,33 @@ namespace HockeyOffice
                 first.Enabled=!rights;layout.Controls.Add(first,0,3);layout.Controls.Add(second,0,4);
                 var response=Look73.Title("",11);response.BackColor=Look73.Pale;layout.Controls.Add(response,0,5);
                 var send=Look73.Button("Запросить ответ",true);var agree=Look73.Button("Подать заявку",true);var cancel=Look73.Button("Отмена");
-                cancel.DialogResult=DialogResult.Cancel;f.CancelButton=cancel;
+                cancel.Click+=(a,b)=>f.Close();f.CancelButton=cancel;
                 var package=Look73.Button("Обмен пакетом");
-            package.Visible=!rights && game.Desk73(buyer,owner);
-            package.Click+=(o,x)=>{
-                var order=NewOrder231("leagueTrade",p);order.Seller=owner;
-                if(!CoopDesk.Package24(f,LocalPool24(),order,ClubUi.Number(0,10000,(int)fee.Value)))return;
-                var preview=Decision231.Estimate(game,order);
-                if(!preview.Result.Ok){MessageBox.Show(f,preview.Result.Text,"Согласование пакета");return;}
-                if(!DeskCommands231.Confirm(f,"Регистрация при смене дня",preview.Preview))return;
-                var result=Decide231(order.Confirmed());f.Close();MessageBox.Show(this,result,"Центр регистрации");
-            };
-            layout.Controls.Add(line(send,agree,package,cancel),0,6);
+                package.Visible=!rights && game.Desk73(buyer,owner);
+                package.Click+=(o,x)=>{
+                    var order=NewOrder231("leagueTrade",p);order.Seller=owner;
+                    CoopDesk.Package24(f,LocalPool24(),order,ClubUi.Number(0,10000,(int)fee.Value),editor=>{
+                        var preview=Decision231.Estimate(game,order);
+                        if(!preview.Result.Ok){Desk14.Note(editor,preview.Result.Text,"Согласование пакета");return;}
+                        // Every review captures a new payload. A later edit may not rewrite a pending order.
+                        var reviewed=NewOrder231("leagueTrade",p);
+                        reviewed.Seller=order.Seller;reviewed.Amount=order.Amount;reviewed.Role=order.Role;
+                        reviewed.Years=order.Years;reviewed.Target=order.Target;reviewed.Take=order.Take;
+                        reviewed.Give=order.Give;reviewed.Fee=order.Fee;
+                        Desk14.Ask(editor,"Регистрация при смене дня",preview.Preview,()=>{
+                            string result=Decide231(reviewed.Confirmed());
+                            editor.Close();
+                            Desk14.Note(this,result,"Центр регистрации");
+                        },()=>{
+                            var fresh=Decision231.Estimate(game,reviewed);
+                            return fresh.Result.Ok && fresh.Preview==preview.Preview;
+                        });
+                    });
+                };
+                layout.Controls.Add(line(send,agree,package,cancel),0,6);
                 Player outgoing()=>swap.SelectedIndex<=0?null:choices[swap.SelectedIndex-1];
+                long reviewedBalance=0;
+                int reviewedDay=-1;
                 void reset()
                 {
                     agree.Enabled=false;response.ForeColor=Look73.Ink;
@@ -207,13 +217,37 @@ namespace HockeyOffice
                 role.SelectedIndexChanged+=(o,x)=>reset();other.SelectedIndexChanged+=(o,x)=>reset();
                 send.Click+=(o,x)=>{
                     var a=game.Check73(current());agree.Enabled=a.Accepted;
+                    reviewedDay=game.Day;reviewedBalance=game.Money(buyer);
                     response.ForeColor=a.Accepted?Look73.Mint:Color.Maroon;
                     response.Text=a.Reason??("Условия согласованы. После регистрации в кассе останется "+
                         Career.Amount41(game.Money(buyer)-(long)fee.Value*1000000)+" млн ₽. "+(rights?"Контракт не заключается.":"Оклад гарантирован. Премий нет."));
                 };
-                initial();agree.Click+=(o,x)=>{if(agree.Enabled){string result=Decide231(NewOrder231("leagueTrade",confirm:true),new Reviewed231{League=current()});
-                    if(p.Team==buyer || game.LeagueBids24.Any(b=>b.Buyer==buyer && b.Take.Any(l=>l.Id==p.Id))){f.Close();MessageBox.Show(this,result,"Центр регистрации");}else{response.Text=result;agree.Enabled=false;}}};
-                f.ShowDialog(this);
+                void Review()
+                {
+                    if(f.IsDisposed)return;
+                    bool available=Resolve42(p.Id)==p && p.Team==owner && game.Rights73(p)==rights &&
+                        !game.LeagueBids24.Any(b=>b.Buyer==buyer && b.Take.Any(l=>l.Id==p.Id));
+                    send.Enabled=package.Enabled=available;
+                    if(!available || agree.Enabled && (reviewedDay!=game.Day || reviewedBalance!=game.Money(buyer) ||
+                        !game.Check73(current()).Accepted))
+                    {
+                        agree.Enabled=false;
+                        response.ForeColor=Color.Maroon;
+                        response.Text=Stale14+(available?" Снова запросите ответ. Касса "+Career.Amount41(game.Money(buyer))+
+                            " млн ₽. "+(game.Check73(current()).Reason??""):" Переход недоступен либо заявка уже подана.");
+                    }
+                }
+                initial();
+                agree.Click+=(o,x)=>{
+                    Review();
+                    if(!agree.Enabled || !Writable14())return;
+                    agree.Enabled=false;
+                    string result=Decide231(NewOrder231("leagueTrade",confirm:true),new Reviewed231{League=current()});
+                    if(p.Team==buyer || game.LeagueBids24.Any(b=>b.Buyer==buyer && b.Take.Any(l=>l.Id==p.Id)))
+                    {f.Close();Desk14.Note(this,result,"Центр регистрации");}
+                    else response.Text=result;
+                };
+                ShowDesk(f,Review);
             }
         }
     }

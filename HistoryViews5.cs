@@ -23,7 +23,7 @@ namespace HockeyOffice
             awardsLeague.SelectedIndex=Nhl82.Is(c.Club) && c.HasNhl82?1:0;
             string khlHelp=help.Text;
             const string nhlHelp="Игра определяет победителей по статистике НХЛ. Арт Росс и Морис Ришар зависят от очков и голов в регулярке. Для остальных индивидуальных призов применяется оценка игрового вклада по амплуа и нагрузке. Статус новичка приблизительный, учитываются год рождения и известные предыдущие сезоны НХЛ.";
-            buttons.Controls.AddRange(new Control[]{awardsLeague,Button5("Критерии наград",()=>MessageBox.Show(this,awardsLeague.Text==History5.N?nhlHelp:Awards5.Criteria,"Как определяются победители")),
+            buttons.Controls.AddRange(new Control[]{awardsLeague,Button5("Критерии наград",()=>Desk14.Note(this,awardsLeague.Text==History5.N?nhlHelp:Awards5.Criteria,"Как определяются победители")),
                 Button5("Переходы сезона",()=>Navigate(0,Single)),Button5("Мой клуб",()=>Navigate(3,Single,c.Club)),Button5("Бюджет",()=>Budget(),true)});
             var page=Page("Итоги и награды",()=>{
                 int y=Single;

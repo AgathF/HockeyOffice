@@ -181,11 +181,12 @@ namespace HockeyOffice
                 string ask=kind==2?"Расторгнуть договор? Клуб не получит обратно внесённый оклад.":
                     (kind==1?"Продлить договор на год?":"Нанять скаута на год?")+
                     " Сразу спишется "+game.ScoutMoney36(s.Price)+".";
-                if(!DeskCommands231.Confirm(window,s.Name,ask))return;
-                if(!current())return;
-                string result=kind==2?FireScout36(s):kind==1?RenewScout36(s):HireScout231(s);
-                if(kind==0 && employed(s))specialists.SelectedItem=s;
-                if(!window.IsDisposed)detail.Notice(result);
+                int until=game.EmployedThrough(s);
+                Desk14.Ask(window,s.Name,ask,()=>{
+                    string result=kind==2?FireScout36(s):kind==1?RenewScout36(s):HireScout231(s);
+                    if(kind==0 && employed(s))specialists.SelectedItem=s;
+                    if(!window.IsDisposed)detail.Notice(result);
+                },()=>current() && game.EmployedThrough(s)==until);
             };
             hireNow.Click+=(a,b)=>contractAction(0);
             renew.Click+=(a,b)=>contractAction(1);
@@ -197,14 +198,22 @@ namespace HockeyOffice
                 string issue=game.AssignmentIssue(target,s,deep);
                 if(issue!=null){fill(false);return;}
                 var plan=plans[s];
-                if(plan.Cost>0 && !DeskCommands231.Confirm(window,target.Name,
+                void Apply()
+                {
+                    if(!current())return;
+                    string text=Scout231(s,target,deep);
+                    scoutReply.Text=text;
+                    if(game.PendingV2(target)!=null)window.Close();
+                    else detail.Notice(text);
+                }
+                if(plan.Cost<=0)Apply();
+                else Desk14.Ask(window,target.Name,
                     "Поручить углублённый анализ? "+s.Name+" подготовит отчёт к "+game.DateOf(plan.ReadyDay)+
-                    ". Сразу спишется "+game.ScoutMoney36(plan.Cost)+"."))return;
-                if(!current())return;
-                string text=Scout231(s,target,deep);
-                scoutReply.Text=text;
-                if(game.PendingV2(target)!=null)window.Close();
-                else detail.Notice(text);
+                    ". Сразу спишется "+game.ScoutMoney36(plan.Cost)+".",Apply,()=>{
+                        if(!current() || game.AssignmentIssue(target,s,deep)!=null)return false;
+                        var next=game.PlanV2(target,s,deep);
+                        return next.ReadyDay==plan.ReadyDay && next.Cost==plan.Cost;
+                    });
             };
             return ()=>fill(false);
         }

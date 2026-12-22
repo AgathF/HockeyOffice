@@ -245,7 +245,7 @@ namespace HockeyOffice
 				}
 				catch (Exception ex)
 				{
-					MessageBox.Show(parent, "Не удалось сохранить звук. " + ex.Message);
+					Desk14.Note(parent, "Не удалось сохранить звук. " + ex.Message);
 				}
 			};
 			Office office = parent as Office;

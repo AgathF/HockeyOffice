@@ -166,7 +166,7 @@ namespace HockeyOffice
                 if (!available(m)) { draw();return; }
                 string result=Decide231(NewOrder231("mentor",pupil,arg:m.Id));
                 if (!f.IsDisposed) note.Text=result;
-                else MessageBox.Show(this,result,pupil.Name);
+                else Desk14.Note(this,result,pupil.Name);
             };
             f.Shown+=(s,e)=>draw();
             ShowDesk(f,draw);

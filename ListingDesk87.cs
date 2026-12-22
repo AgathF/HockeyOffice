@@ -78,28 +78,34 @@ namespace HockeyOffice
 
     internal static class ListingDesk87
     {
-        internal static Order Show(Form owner,ListingView87 v,bool sale,Func<string,Order> create,Action alternate)
+        internal static Order Show(Form owner,ListingView87 v,bool sale,Func<string,Order> create,Action alternate,Action<Order> local=null,Func<bool> current=null)
         {
-            if(v==null){MessageBox.Show(owner,"Игрок недоступен. Проверьте владельца договора.");return null;}
+            if(v==null){Desk14.Note(owner,"Игрок недоступен. Проверьте владельца договора.");return null;}
             if(v.Legacy)
-                return DeskCommands231.Confirm(owner,v.Name,"Игрок уже выставлен на обмен в прежней версии. Снять старое объявление перед изменением условий?")
-                    ?create("list").With(confirm:false):null;
+            {
+                Order legacy=null;
+                Desk14.Ask(owner,v.Name,"Игрок уже выставлен на обмен в прежней версии. Снять старое объявление перед изменением условий?",
+                    ()=>{legacy=create("list").With(confirm:false);local?.Invoke(legacy);},current);
+                return legacy;
+            }
             if(v.Id==null && sale && !v.Nhl && v.SaleIssue!=null)
             {
-                MessageBox.Show(owner,v.SaleIssue+(v.Issue==null?" Доступен обмен.":""),v.Name);
+                Desk14.Note(owner,v.SaleIssue+(v.Issue==null?" Доступен обмен.":""),v.Name);
                 return null;
             }
-            if(v.Id==null && v.Issue!=null){MessageBox.Show(owner,v.Issue,v.Name);return null;}
+            if(v.Id==null && v.Issue!=null){Desk14.Note(owner,v.Issue,v.Name);return null;}
             if(v.Id==null && sale && v.Nhl)
             {
-                if(!DeskCommands231.Confirm(owner,v.Name,"Внутри НХЛ денежная покупка контракта недоступна. Предложить обмен игроками?"))return null;
-                sale=false;
+                Order next=null;
+                Desk14.Ask(owner,v.Name,"Внутри НХЛ денежная покупка контракта недоступна. Предложить обмен игроками?",
+                    ()=>next=Show(owner,v,false,create,alternate,local,current),current);
+                return next;
             }
             bool active=v.Id!=null;
             if(active)sale=v.Sale;
-            using(var f=new Form{Text=(sale?"Предложить продажу":"Выставить на обмен")+" · "+v.Name,
+            var f=new Form{Text=(sale?"Предложить продажу":"Выставить на обмен")+" · "+v.Name,
                 BackColor=Color.White,Font=new Font("Segoe UI",10),StartPosition=FormStartPosition.CenterParent,
-                ClientSize=active?new Size(935,550):new Size(750,323),MinimumSize=active?new Size(800,510):new Size(690,350)})
+                ClientSize=active?new Size(935,550):new Size(750,323),MinimumSize=active?new Size(800,510):new Size(690,350)};
             {
                 var panel=Look73.Layout(active?new[]{47,72,0,100,60}:new[]{47,48,48,0,56});
                 f.Controls.Add(panel);
@@ -118,7 +124,13 @@ namespace HockeyOffice
                     return box;
                 }
                 Order result=null;
-                void Done(Order o){result=o;f.Close();}
+                void Done(Order o)
+                {
+                    if(result!=null || f.IsDisposed)return;
+                    if(current!=null && !current()){Desk14.Note(f,Office.Stale14);return;}
+                    if(local!=null && !((Office)owner).Writable14())return;
+                    result=o;f.Close();local?.Invoke(o);
+                }
                 if(!active)
                 {
                     var duration=Options("28 дней","7 дней · срочно");
@@ -167,21 +179,29 @@ namespace HockeyOffice
                     void Respond(string action)
                     {
                         var b=Current();if(b==null)return;
-                        if(action=="accept" && !DeskCommands231.Confirm(f,v.Name,b.Buyer+" · "+b.Return+" · "+b.Money+
-                            "\r\n"+b.Effect+"\r\nПодтвердить сделку? Остальные отклики закроются после регистрации."))return;
                         var o=create("respond87").With(confirm:true,arg:action);o.Ref23=b.Id;
                         if(action=="counter")o.Fee=(int)amount.Value;
-                        Done(o);
+                        if(action=="accept")Desk14.Ask(f,v.Name,b.Buyer+" · "+b.Return+" · "+b.Money+
+                            "\r\n"+b.Effect+"\r\nПодтвердить сделку? Остальные отклики закроются после регистрации.",
+                            ()=>Done(o),()=>Current()?.Id==b.Id && (current==null || current()));
+                        else Done(o);
                     }
                     foreach(var b in v.Rows)grid.Rows[grid.Rows.Add(b.Buyer,b.Return,b.Money,b.Until)].Tag=b;
                     grid.SelectionChanged+=(s,e)=>Display();Display();
                     yes.Click+=(s,e)=>Respond("accept");no.Click+=(s,e)=>Respond("decline");counter.Click+=(s,e)=>Respond("counter");
                     cancel.Click+=(s,e)=>{
-                        if(!DeskCommands231.Confirm(f,v.Name,"Снять объявление и закрыть все отклики на него?"))return;
-                        var o=create("cancel87").Confirmed();o.Ref23=v.Id;Done(o);
+                        var o=create("cancel87").Confirmed();o.Ref23=v.Id;
+                        Desk14.Ask(f,v.Name,"Снять объявление и закрыть все отклики на него?",()=>Done(o),current);
                     };
                 }
-                f.ShowDialog(owner);
+                Desk14.Open(owner,f,()=>{
+                    if(current!=null && !current())
+                    {
+                        foreach(var button in panel.Controls.OfType<FlowLayoutPanel>()
+                            .SelectMany(row=>row.Controls.OfType<Button>()))button.Enabled=false;
+                        f.Text=v.Name+" · "+Office.Stale14;
+                    }
+                });
                 return result;
             }
         }
@@ -191,8 +211,16 @@ namespace HockeyOffice
     {
         internal void Listing87(Player p,bool sale)
         {
-            var o=ListingDesk87.Show(this,game.ListingView87(p),sale,kind=>Order.Local(game,kind,p.Id),()=>OpenTrade82(p.Id));
-            if(o!=null)MessageBox.Show(this,Decide231(o),"Объявления клуба");
+            var view=game.ListingView87(p);
+            var current=Current14(()=>{
+                var next=game.ListingView87(p);
+                return view!=null && next!=null && next.Id==view.Id && next.Legacy==view.Legacy &&
+                    next.Summary==view.Summary && next.Pending==view.Pending &&
+                    (view.Rows==null || next.Rows!=null && view.Rows.Select(x=>x.Id+x.Effect+x.Money)
+                        .SequenceEqual(next.Rows.Select(x=>x.Id+x.Effect+x.Money)));
+            });
+            ListingDesk87.Show(this,view,sale,kind=>Order.Local(game,kind,p.Id),()=>OpenTrade82(p.Id),
+                order=>Desk14.Note(this,Decide231(order),"Объявления клуба"),current);
         }
     }
 

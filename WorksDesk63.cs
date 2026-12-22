@@ -96,14 +96,14 @@ namespace HockeyOffice
             y+=Px(8);
             TextRow(text,ink,true);
         }
-        void ActionRow(string label,string confirmation,Func<string> run,bool enabled=true,int after=-1)
+        void ActionRow(string label,string confirmation,Func<string> run,bool enabled=true,int after=-1,Func<bool> valid=null)
         {
             int width=TextRenderer.MeasureText(label,bold).Width+Px(40);
             var btn=ButtonAt(sheet,label,Px(20),y+Px(6),width,Px(36),delegate {
-                if(MessageBox.Show(this,NhlMoney82.Caption(t,confirmation),"Инфраструктура",MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-                if(after>=0) state.Page=after;
-                save(run);
+                Desk14.Ask(this,"Инфраструктура",NhlMoney82.Caption(t,confirmation),()=>{
+                    if(after>=0)state.Page=after;
+                    save(run);
+                },valid);
             },true);
             btn.Enabled=enabled;
             y+=Px(48);
@@ -283,11 +283,14 @@ namespace HockeyOffice
                     project.Name+"   /   "+Money(q.Cost)+"\r\nВвод "+c.DateOf(c.Day+q.Days)+". Списать "+Money(q.Now)+" сейчас?"+
                     (q.Cost>q.Now?"\r\nОстаток по договору "+Money(q.Cost-q.Now)+" обязателен.":"")+
                     (k>=Plan63.Lease?"\r\nОбъекты старого участка будут утрачены.":"")+
-                    (stress<0?"\r\nЕсть риск кассового разрыва.":""),()=>Decision231.ClubLocal(c,"works/"+ClubBoard23.WorkKey231(k,q.Cost,q.Days)),true,5);
+                    (stress<0?"\r\nЕсть риск кассового разрыва.":""),()=>Decision231.ClubLocal(c,"works/"+ClubBoard23.WorkKey231(k,q.Cost,q.Days)),true,5,()=>{
+                        var fresh=c.EstimateWork63(t,k);
+                        return fresh.Cost==q.Cost && fresh.Now==q.Now && fresh.Days==q.Days && c.Money(t)>=fresh.Now;
+                    });
             }
             if(state.Page<=1) TextRow("Домашних матчей для расчёта при текущем спросе — "+c.HomeCount7(t)+". Срок учитывает стройку и потери мест, без процентов.",muted);
             if(state.Page==0 && c.Rights63(t)<=1)
-                ActionRow("Организовать концерт","Провести концерт? Износ арены 0,95.",()=>Decision231.ClubLocal(c,"venue/concert"),c.EventAllowed(t));
+                ActionRow("Организовать концерт","Провести концерт? Износ арены 0,95.",()=>Decision231.ClubLocal(c,"venue/concert"),c.EventAllowed(t),valid:()=>c.EventAllowed(t));
             if(state.Page==3)
             {
                 Heading("Возвращение в состав");
@@ -301,7 +304,7 @@ namespace HockeyOffice
                 foreach(int value in Career.SchoolLevels41.Where(x=>x>c.SchoolSpent41[t]))
                 {
                     int diff=value-c.SchoolSpent41[t];
-                    ActionRow("До "+Money(value*1000000L)+"   ·   доплата "+Money(diff*1000000L),"Направить "+Money(diff*1000000L)+" на подготовку?",()=>Decision231.ClubLocal(c,"health/school-"+value),c.Money(t)>=diff*1000000L);
+                    ActionRow("До "+Money(value*1000000L)+"   ·   доплата "+Money(diff*1000000L),"Направить "+Money(diff*1000000L)+" на подготовку?",()=>Decision231.ClubLocal(c,"health/school-"+value),c.Money(t)>=diff*1000000L,valid:()=>value-c.SchoolSpent41[t]==diff && c.Money(t)>=diff*1000000L);
                 }
             }
         }
@@ -345,7 +348,7 @@ namespace HockeyOffice
             foreach(var due in c.Payments63(t)) TextRow(c.DateOf(due.Key)+"   ·   строительство   "+Money(due.Value),ink);
             TextRow("Кредит "+Money(120000000)+" на 24 месяца. В конце месяца "+Money(5000000)+" основного долга и 1% остатка. Всего процентов "+Money(15000000)+".",muted);
             if(a.Debt==0)
-                ActionRow("Оформить кредит "+Money(120000000),"Взять кредит на 24 месяца? Всего к возврату "+Money(135000000)+".",()=>Decision231.ClubLocal(c,"budget/loan"));
+                ActionRow("Оформить кредит "+Money(120000000),"Взять кредит на 24 месяца? Всего к возврату "+Money(135000000)+".",()=>Decision231.ClubLocal(c,"budget/loan"),valid:()=>c.Borrow232(c.Local232(),false).Ok);
             long debt=a.Debt;
             DateTime d=new DateTime(c.Date.Year,c.Date.Month,1).AddMonths(1).AddDays(-1);
             if(a.LastMonth==c.Day && c.Date==d) d=d.AddDays(1).AddMonths(1).AddDays(-1);

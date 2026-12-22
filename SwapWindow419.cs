@@ -19,10 +19,10 @@ namespace HockeyOffice
                 .OrderBy(p=>p.Position!=target.Position).ThenBy(p=>p.Name).ToArray();
             if(own.Length==0)return;
             var title="Обмен · "+target.Name;
-            if(FocusDesk(title))return;
+            if(FocusPlayerDesk42(title,target))return;
             var navy=Color.FromArgb(21,51,81);
             var paper=Color.FromArgb(241,246,250);
-            var dialog=new Form { Text=title, Font=Font, BackColor=paper, ForeColor=navy,
+            var dialog=new Form { Text=title, Tag=target.Id, Font=Font, BackColor=paper, ForeColor=navy,
                 MinimumSize=new Size(525,485), ClientSize=new Size(660,500) };
             var grid=new TableLayoutPanel { Dock=DockStyle.Fill, Padding=new Padding(17),
                 ColumnCount=2, RowCount=7, BackColor=paper };

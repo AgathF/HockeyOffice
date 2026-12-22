@@ -217,6 +217,7 @@ namespace HockeyOffice
         void Describe()
         {
             var row=Selected;
+            notice.Text="";
             bool contract=row?.CanOffer==true,claim=row?.CanRights==true;
             terms.Visible=offer.Visible=rights.Visible=quote.Visible=!Inbox;
             accept.Visible=cancel.Visible=edit.Visible=Inbox;
@@ -261,7 +262,7 @@ namespace HockeyOffice
 
         void Decide(string kind)
         {
-            var row=Selected;var reviewed=view;
+            var row=Selected;
             if(row==null || string.IsNullOrEmpty(Key(row)))return;
             var order=kind=="intl85"?ContractOrder36():create(kind,Key(row));
             if(order==null)return;
@@ -288,15 +289,16 @@ namespace HockeyOffice
                     break;
                 default:return;
             }
-            if(!DeskCommands231.Confirm(this,Text,prompt) || IsDisposed || !Visible)return;
-            if(!ReferenceEquals(view,reviewed))
-            {
-                Message("Данные изменились во время подтверждения. Проверьте условия и повторите решение.",true);
-                return;
-            }
-            var answer=send(order);
-            Present(read());
-            if(!IsDisposed && Visible)Message(DeskCommands231.Notice(answer),!answer.Ok);
+            bool wasInbox=Inbox;
+            var terms14=new[]{(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value};
+            Desk14.Ask(this,Text,prompt,()=>{
+                var answer=send(order);
+                if(Desk14.Host(this)==null)Present(read());
+                if(!IsDisposed && Visible)Message(DeskCommands231.Notice(answer),!answer.Ok);
+            },()=>Inbox==wasInbox && Selected!=null && Key(Selected)==Key(row) && Selected.Club==row.Club &&
+                Selected.Status==row.Status && Selected.Detail==row.Detail && Selected.Wage==row.Wage &&
+                Selected.Fee==row.Fee && Selected.Years==row.Years && Selected.Role==row.Role &&
+                terms14.SequenceEqual(new[]{(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value}));
         }
     }
 }

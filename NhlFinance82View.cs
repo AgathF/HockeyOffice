@@ -111,9 +111,9 @@ namespace HockeyOffice
         internal static void Show(IWin32Window owner,Func<NhlCapView82> refresh,Func<string,string,string> command,
             Action<ListView> bind36=null,string focus36=null)
         {
-            using(var f=new Form{Text="НХЛ · регистрация и ведомость в USD",StartPosition=FormStartPosition.CenterParent,
+            var f=new Form{Text="НХЛ · регистрация и ведомость в USD",StartPosition=FormStartPosition.CenterParent,
                 Font=new Font("Segoe UI",9.5f),MinimumSize=new Size(880,570),ClientSize=new Size(1150,705),
-                BackColor=Color.FromArgb(242,246,250)})
+                BackColor=Color.FromArgb(242,246,250)};
             {
                 var layout=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(14)};
                 layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
@@ -177,10 +177,20 @@ namespace HockeyOffice
                         string confirm=kind=="auto"?"Подобрать и подать заявку? Советник переводит в резерв только без риска потери на отказах. Для подтверждённого длительного отсутствия возможен игровой сценарий LTIR до конца плей-офф.":
                             kind=="ltir"?"Подать заявление на исключение LTIR? Для игрока вне заявки моделируется разрешение на замену до конца плей-офф без права возврата. Это игровое допущение.":
                             kind=="send"?Current()?.Waiver87+"\r\n\r\nПродолжить перевод?":null;
-                        if(confirm!=null && MessageBox.Show(f,confirm,label,MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
-                        var error=command(kind,id);
-                        if(error!=null){MessageBox.Show(f,error,label,MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
-                        Update(id);
+                        void Send()
+                        {
+                            var error=command(kind,id);
+                            if(error!=null){Desk14.Note(f,error,label);return;}
+                            if(Desk14.Host(f)==null)Update(id);
+                        }
+                        if(confirm==null)Send();
+                        else
+                        {
+                            var prior=Current();
+                            string stamp=summary.Text;
+                            Desk14.Ask(f,label,confirm,Send,()=>summary.Text==stamp && (id==null ||
+                                (Current()?.Id==id && prior.Waiver87==Current().Waiver87 && prior.Status==Current().Status)));
+                        }
                     };
                     return btn;
                 }
@@ -189,13 +199,13 @@ namespace HockeyOffice
                 buttons.Controls.Add(wire);
                 wire.Click+=(s,e)=>{
                     var options=refresh()?.Wire87;
-                    if(options==null || options.Length==0){MessageBox.Show(f,"Нет игроков для заявки. Отказы НХЛ длятся 24 часа.","Список отказов");return;}
-                    using(var w=new Form{Text="Отказы НХЛ · 24 часа",StartPosition=FormStartPosition.CenterParent,
-                        ClientSize=new Size(650,300),MinimumSize=new Size(545,288),Font=f.Font})
+                    if(options==null || options.Length==0){Desk14.Note(f,"Нет игроков для заявки. Отказы НХЛ длятся 24 часа.","Список отказов");return;}
+                    var w=new Form{Text="Отказы НХЛ · 24 часа",StartPosition=FormStartPosition.CenterParent,
+                        ClientSize=new Size(650,300),MinimumSize=new Size(545,288),Font=f.Font};
                     {
                         var names=new ComboBox{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
                         var detail87=new Label{Dock=DockStyle.Fill,Padding=new Padding(15),TextAlign=ContentAlignment.MiddleLeft};
-                        var decide=new Button{Dock=DockStyle.Bottom,Height=40,DialogResult=DialogResult.OK};
+                        var decide=new Button{Dock=DockStyle.Bottom,Height=40};
                         names.Items.AddRange(options.Select(x=>x.Name+"    ·    "+x.Label).ToArray());
                         names.SelectedIndexChanged+=(a,b)=>{
                             var o=options[names.SelectedIndex];
@@ -205,11 +215,27 @@ namespace HockeyOffice
                         };
                         names.SelectedIndex=0;
                         w.Controls.Add(detail87);w.Controls.Add(names);w.Controls.Add(decide);
-                        if(w.ShowDialog(f)!=DialogResult.OK)return;
-                        var pick=options[names.SelectedIndex];
-                        string error=command(pick.Arg,pick.Id);
-                        if(error!=null)MessageBox.Show(f,error,"Отказы НХЛ");
-                        Update();
+                        var host=Desk14.Host(f);
+                        var current=host?.Current14();
+                        void ReviewWire()
+                        {
+                            var pick=options[names.SelectedIndex];
+                            bool valid=(current==null || current()) && refresh().Wire87.Any(x=>x.Id==pick.Id &&
+                                x.Arg==pick.Arg && x.Kind==pick.Kind && x.Text==pick.Text);
+                            decide.Enabled=pick.Kind!=null && valid;
+                            if(!valid)detail87.Text=Office.Stale14;
+                        }
+                        names.SelectedIndexChanged+=(a,b)=>ReviewWire();
+                        decide.Click+=(a,b)=>{
+                            ReviewWire();
+                            if(!decide.Enabled || host!=null && !host.Writable14())return;
+                            var pick=options[names.SelectedIndex];
+                            string error=command(pick.Arg,pick.Id);
+                            if(error!=null){Desk14.Note(w,error,"Отказы НХЛ");return;}
+                            w.Close();
+                            if(host==null)Update();
+                        };
+                        Desk14.Open(f,w,ReviewWire);
                     }
                 };
                 var relief=AddButton("Заявить LTIR","ltir");
@@ -228,8 +254,7 @@ namespace HockeyOffice
                 grid.SelectedIndexChanged+=(s,e)=>Selection();
                 bind36?.Invoke(grid);
                 f.Shown+=(s,e)=>{Update(focus36);Selection();};
-                if(bind36!=null)f.Activated+=(s,e)=>{if(grid.Items.Count>0)Update(Current()?.Id);};
-                f.ShowDialog(owner);
+                Desk14.Open(owner,f,()=>{Update(Current()?.Id);Selection();});
             }
         }
     }

@@ -40,7 +40,7 @@ namespace HockeyOffice
         {
             if(p==null)return;
             var issue=OfferIssue36(p);
-            if(issue!=null){MessageBox.Show(this,issue,p.Name);return;}
+            if(issue!=null){Desk14.Note(this,issue,p.Name);return;}
             if(!game.Domestic82(game.Club,p)){InternationalEditor36(p);return;}
             if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
             if(ExchangeOnly87(p)){OpenSwap(p);return;}
@@ -56,7 +56,7 @@ namespace HockeyOffice
             string quote=Nhl82.Is(p.Team) ? "Обмен с сохранением договора. "+game.ContractText41(p) :
                 game.Desk73(p.Team,game.Club) ? game.Card73(p)+"\r\n"+game.ReportTerms(p) :
                 Estimate231(Contract231(p,"offer",Math.Max(1,(int)wage.Value),2,1));
-            MessageBox.Show(this,quote,p.Name+" · условия перехода");
+            Desk14.Note(this,quote,p.Name+" · условия перехода");
         }
     }
 }

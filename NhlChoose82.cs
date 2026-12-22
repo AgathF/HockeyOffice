@@ -46,8 +46,8 @@ namespace HockeyOffice
         {
             if(!Nhl82.Is(Team))return;
             string code=NhlData82.Codes[Team-Nhl82.First];
-            using(var form=new Form{Text=Hockey.Clubs[Team]+"   /   Кандидаты на 1 августа 2026",Font=Font,ClientSize=new Size(850,590),
-                StartPosition=FormStartPosition.CenterParent,BackColor=Color.White})
+            var form=new Form{Text=Hockey.Clubs[Team]+"   /   Кандидаты на 1 августа 2026",Font=Font,ClientSize=new Size(850,590),
+                StartPosition=FormStartPosition.CenterParent,BackColor=Color.White};
             {
                 var layout=Look73.Layout(new[]{48,0,45});
                 var grid=Look73.Table(new[]{"Игрок","Амплуа","Прогноз","Срок, лет","Нагрузка, млн $"},new[]{240,110,142,110,162});
@@ -56,7 +56,10 @@ namespace HockeyOffice
                 var rows=NhlData82.Rows("Camp").Where(r=>r["club"]==code).OrderBy(r=>r["group"]=="regular"?0:r["group"]=="bench"?1:2).ThenBy(r=>r["name"]);
                 foreach(var r in rows)grid.Rows.Add(r["name"],r["position"],r["group"]=="regular"?"Основа":r["group"]=="bench"?"Запас":"Резерв",r["years"],Cash82(r["net"]));
                 layout.Controls.Add(Look73.Title("Прогноз заявки. Нагрузка показана до применения исключений для резервистов.",10),0,2);
-                form.Controls.Add(layout);form.ShowDialog(this);
+                form.Controls.Add(layout);
+                Desk14.Lifetime(this,form);
+                var office=Desk14.Host(this);
+                if(office!=null)office.ShowDesk(form);else form.Show();
             }
         }
     }

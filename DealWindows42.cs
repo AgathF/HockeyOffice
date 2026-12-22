@@ -46,7 +46,7 @@ namespace HockeyOffice
             var q=game.FromLetter42(letter);
             if (q.Us==null)
             {
-                MessageBox.Show(this,q.Issue,"Предложение обмена");
+                Desk14.Note(this,q.Issue,"Предложение обмена");
                 return;
             }
             PackageWindow42(q.Partner,q.Take,q.Give,q.Fee,letter);
@@ -56,8 +56,9 @@ namespace HockeyOffice
         {
             string title="Обмен · "+Hockey.Clubs[partner]+(letter==null ? "" : " · предложение от "+History5.Date(letter.Day));
             if (letter==null && take.Length==1) title+=" · "+take[0].Name;
-            if (letter!=null && FocusDesk(title)) return;
+            if (letter!=null && FocusDesk14(Desks.FirstOrDefault(x=>x.Name=="Letter42" && x.Tag==letter))) return;
             var dialog=DealWindow42(title,1140,710);
+            if(letter!=null){dialog.Name="Letter42";dialog.Tag=letter;}
             int day=game.Day;
             var layout=new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=2, RowCount=6 };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
@@ -195,11 +196,11 @@ namespace HockeyOffice
                     advice.Text="Отказ · "+reason+"\r\n"+string.Join("\r\n",advice.Lines.Where(line=>!line.StartsWith("Отказ · ")));
                     return;
                 }
-                if (MessageBox.Show(dialog,"Провести обмен?\r\n"+left.Text+"\r\n⇄\r\n"+right.Text+"\r\n"+Career.Payment42(q.Fee),
-                    "Подтверждение",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-                string result=Decide231(Package231(partner,q.Take,q.Give,q.Fee,letter).Confirmed(),new Reviewed231{Package=q});
-                if (q.Take.All(p=>p.Team==game.Club)) dialog.Close();
-                else advice.Text=result;
+                Desk14.Ask(dialog,"Подтверждение","Провести обмен?\r\n"+left.Text+"\r\n⇄\r\n"+right.Text+"\r\n"+Career.Payment42(q.Fee),()=>{
+                    string result=Decide231(Package231(partner,q.Take,q.Give,q.Fee,letter).Confirmed(),new Reviewed231{Package=q});
+                    if(q.Take.All(p=>p.Team==game.Club))dialog.Close();
+                    else advice.Text=result;
+                },()=>submit.Enabled && current!=null && q.Fee==current.Fee && q.Take.SequenceEqual(current.Take) && q.Give.SequenceEqual(current.Give));
             };
             RefreshQuote();
             ShowDesk(dialog,RefreshQuote);
@@ -208,8 +209,9 @@ namespace HockeyOffice
         private void OpenRelease42(Player player)
         {
             string title="Расторжение · "+player.Name;
-            if (FocusDesk(title)) return;
+            if (FocusPlayerDesk42(title,player)) return;
             var dialog=DealWindow42(title,665,515);
+            dialog.Tag=player.Id;
             var mode=Choice(new[]{"По инициативе клуба","По соглашению сторон"});
             mode.Width=238;
             mode.SelectedIndex=0;
@@ -258,13 +260,12 @@ namespace HockeyOffice
             agent.Click+=(s,e)=>percent.Value=quote.Ask;
             confirm.Click+=(s,e)=>{
                 var offer=quote;
-                if (MessageBox.Show(dialog,offer.Terms+"\r\nРасторгнуть договор с игроком "+player.Name+"?",
-                    "Подтверждение",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-                var decision=NewOrder231("release",player,offer.Percent,true);
-                decision.Role=offer.Mutual?1:0;
-                string result=Decide231(decision,new Reviewed231{Release=offer});
-                if (player.Team<0) dialog.Close();
-                else details.Text=result;
+                Desk14.Ask(dialog,"Подтверждение",offer.Terms+"\r\nРасторгнуть договор с игроком "+player.Name+"?",()=>{
+                    var decision=NewOrder231("release",player,offer.Percent,true);
+                    decision.Role=offer.Mutual?1:0;
+                    string result=Decide231(decision,new Reviewed231{Release=offer});
+                    if(player.Team<0)dialog.Close();else details.Text=result;
+                },()=>confirm.Enabled && quote.Terms==offer.Terms && quote.Mutual==offer.Mutual && quote.Percent==offer.Percent);
             };
             UpdateTerms();
             ShowDesk(dialog,UpdateTerms);

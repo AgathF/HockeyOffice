@@ -1,32 +1,75 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace HockeyOffice
 {
     internal partial class Office
     {
-        string ConfirmHire232(IWin32Window owner,StaffCandidate p,StaffContract source,int salary,int fee)
+        void ConfirmHire232(IWin32Window owner,StaffCandidate p,StaffContract source,int salary,int fee,Action<string> finish)
         {
             var key=ClubBoard23.StaffKey231(game,p,source);
             var order=Order.ClubLocal231(game,key,salary,fee);
             var quote=ClubBoard23.Decision232(game.Local232(),key,order.ClubFields231(),false);
-            if(!quote.Ok)return quote.Text;
+            if(!quote.Ok){finish(quote.Text);return;}
             var text=quote.Text+"\r\n\r\nВсего со счёта клуба будет списано "+ClubMoney86.Cash(game.Club,quote.Cost)+". Подписать договор?";
-            if(MessageBox.Show(owner,text,"Назначение в штаб",MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)
-                return "Назначение отменено.";
-            return Decide231(order);
+            Desk14.Ask(owner,"Назначение в штаб",text,()=>finish(Decide231(order)),()=>{
+                var update=ClubBoard23.Decision232(game.Local232(),key,order.ClubFields231(),false);
+                return update.Ok && update.Cost==quote.Cost && update.Text==quote.Text;
+            });
         }
 
         void OpenClub232(string section)
         {
             if(game==null || game.Room!=null)return;
-            using(var window=new ClubWindow232(game,section,action=>Change(action)))
+            var window=new ClubWindow232(game,section,action=>Change(action)){Font=Font};
+            window.Panel232.EditLocal14=EditClub14;
+            ShowDesk(window,window.Reload232);
+        }
+
+        readonly System.Collections.Generic.Dictionary<string,int> edits14=new System.Collections.Generic.Dictionary<string,int>();
+
+        void EditClub14(ClubPage23 page,ClubRow23 row,string search)
+        {
+            string key=row.Key;
+            int Version()=>edits14.TryGetValue(key,out var n)?n:0;
+            int start=Version();
+            var form=new ClubEdit23(row);
+            var current=Current14(()=>start==Version());
+            ClubRow23 Read()=>ClubBoard23.Read232(game.Local232(),page.Section,page.Year,search,page.Offset)?.Rows.FirstOrDefault(x=>x.Key==key);
+            bool same(ClubRow23 next)=>next!=null && next.Submit==row.Submit && next.Cells.SequenceEqual(row.Cells)
+                && next.Info==row.Info && next.Fields.Length==row.Fields.Length &&
+                next.Fields.Select((x,i)=>{
+                    var y=row.Fields[i];
+                    return x.Label==y.Label && x.Min==y.Min && x.Max==y.Max && x.Value==y.Value &&
+                        (x.Options??new string[0]).SequenceEqual(y.Options??new string[0]);
+                }).All(x=>x);
+            void Review()
             {
-                window.Font=Font;
-                window.ShowDialog(this);
+                var next=current()?Read():null;
+                if(!same(next))form.Stale14(next);
             }
+            form.Accepted14=()=>{
+                bool preview=key.StartsWith("quote/");
+                if(!preview && !Writable14())return;
+                var next=current()?Read():null;
+                if(!same(next)){form.Stale14(next);return;}
+                int[] values=form.Values();
+                if(preview)
+                {
+                    var report=ClubBoard23.Quote232(game.Local232(),key.Substring(6),values);
+                    Desk14.Note(this,report.Text,"Пробный расчёт");
+                    return;
+                }
+                var order=Order.ClubLocal231(game,key,values);
+                var result=Decision231.Local(game,order);
+                if(!result.Ok || result.Repeat){Desk14.Note(this,DeskCommands231.Notice(result));return;}
+                edits14[key]=start+1;
+                form.Close();
+                Change(()=>result.Text);
+            };
+            ShowDesk(form,Review);
         }
     }
 
@@ -55,8 +98,9 @@ namespace HockeyOffice
             Reload232();
         }
 
-        void Reload232()
+        internal void Reload232()
         {
+            Panel232.Seasons(game.SeasonYear);
             var view=ClubBoard23.Read232(game.Local232(),Panel232.Section,Panel232.Year,Panel232.Search,Panel232.Offset);
             if(view==null)Panel232.Block();
             else Panel232.Display(view,false);

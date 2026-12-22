@@ -34,7 +34,7 @@ namespace HockeyOffice
                 Button("Спецбригады",Units23),Button("Вернуть тренеру",Reset23),Button("Контрольный матч",()=>{
                     if(Nhl82.Is(State.Club))Info("Предсезонные матчи назначены. Расписание открывается в разделе «НХЛ».");
                     else Friendly23();
-                })));
+            })));
             var reserve=Page("Резерв");
             reserve.Controls.Add(reserve23);
             reserve.Controls.Add(Row(pool23,Button("Действия ▾",()=>OpenMenu23(reserve23),true),reserveNote82));
@@ -195,24 +195,31 @@ namespace HockeyOffice
             try { return Editor24(this,title,content,accept,w,h,valid); }
             finally { if(!IsDisposed && !offline && !hotseat)poll.Start(); }
         }
-        static bool Editor24(Form owner,string title,Control content,string accept,int w,int h,Func<bool> valid)
+        static bool Editor24(Form owner,string title,Control content,string accept,int w,int h,Func<bool> valid,Action<Form> local=null)
         {
-            using(var f=new Form())
+            var f=new Editor14();
+            Style(f,title,w,h);
+            f.MinimumSize=new Size(435,235); f.Padding=new Padding(8);
+            f.AutoScroll=true;
+            f.Size=new Size(Math.Min(f.Width,Screen.FromControl(owner).WorkingArea.Width),
+                Math.Min(f.Height,Screen.FromControl(owner).WorkingArea.Height));
+            var ok=ClubUi.Button(accept,()=>{
+                if(valid==null || valid())f.Accept14();
+                else Desk14.Note(f,"Проверьте выбор игроков и заполните все места.","Состав");
+            },true);
+            var close=ClubUi.Button("Закрыть",f.Cancel14);
+            var bar=Row(ok,close);bar.Dock=DockStyle.Bottom;
+            content.Dock=DockStyle.Fill;
+            f.Controls.Add(content);f.Controls.Add(bar);
+            f.CancelButton=close;
+            if(local!=null)
             {
-                Style(f,title,w,h);
-                f.MinimumSize=new Size(435,235); f.Padding=new Padding(8);
-                f.AutoScroll=true;
-                f.Size=new Size(Math.Min(f.Width,Screen.FromControl(owner).WorkingArea.Width),
-                    Math.Min(f.Height,Screen.FromControl(owner).WorkingArea.Height));
-                var ok=ClubUi.Button(accept,()=>{
-                    if(valid==null || valid())f.DialogResult=DialogResult.OK;
-                    else MessageBox.Show(f,"Проверьте выбор игроков и заполните все места.","Состав");
-                },true);
-                var close=ClubUi.Button("Закрыть",()=>f.DialogResult=DialogResult.Cancel);
-                var bar=Row(ok,close);bar.Dock=DockStyle.Bottom;
-                content.Dock=DockStyle.Fill;
-                f.Controls.Add(content);f.Controls.Add(bar);
-                f.CancelButton=close;
+                f.Accepted14=()=>local(f);
+                Desk14.Open(owner,f);
+                return false;
+            }
+            using(f)
+            {
                 var accepted=f.ShowDialog(owner)==DialogResult.OK;
                 f.Controls.Remove(content);
                 owner.BeginInvoke(new Action(content.Dispose));

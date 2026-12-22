@@ -75,8 +75,8 @@ namespace HockeyOffice
     {
         internal static void Confirm(IWin32Window owner,WaiverChoice87 choice,Action send)
         {
-            if(choice.Kind==null)MessageBox.Show(owner,choice.Text,choice.Name);
-            else if(DeskCommands231.Confirm(owner,choice.Name,choice.Text+"\r\n\r\n"+choice.Label.TrimEnd('…')+"?"))send();
+            if(choice.Kind==null)Desk14.Note(owner,choice.Text,choice.Name);
+            else Desk14.Ask(owner,choice.Name,choice.Text+"\r\n\r\n"+choice.Label.TrimEnd('…')+"?",send);
         }
     }
 
