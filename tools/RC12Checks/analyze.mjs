@@ -19,6 +19,14 @@ function example(root,p,d,conf){
     'node '+runner+' start '+quote(root+'-new-'+d)+' --id='+conf.plan.id+' --mode='+conf.mode+' --until='+date(Math.min(31,d));
 }
 
+// The authoritative record is the unique game. Older technical rows can be missing,
+ // doubled (0:0), or identify the wrong side. Use them only for the reason.
+export function forfeit14(x) {
+  const [,d,l,s,h,a,f,g,flag]=x;
+  if(flag!=='1')return null;
+  const known=[f,g].every(v=>/^\d+$/.test(v)) && +f!==+g;
+  return [d,known?(+f<+g?h:a):'-1',s,known?'См. протокол':'Разбор · исход неоднозначен',l,h,a];
+}
 export function analyze(root,dir) {
   const {manifest,points,events}=chain(root);
   const {conf,kind}=manifest;
@@ -110,7 +118,14 @@ export function analyze(root,dir) {
     const line=group(games,[season(d),league,Math.min(+stage,2)].join('/'),
       ()=>({n:0,gf:0,ga:0,technical:0,home:0,metrics:Array.from({length:10},()=>[0,0])}));
     line.n++;
-    if(+forfeit){line.technical++;issue(d,'Технический результат '+league+' '+h+'–'+a,+gf===0?h:a);return;}
+    if(+forfeit){
+      const record=forfeit14(x);
+      assert(record,'Unexpected Forfeit flag');
+      technical.push(record);
+      line.technical++;
+      issue(d,'Технический результат '+league+' '+h+'–'+a+(record[1]==='-1'?' · разбор':''),record[1]);
+      return;
+    }
     line.gf+=+gf;line.ga+=+ga;line.home+=Number(+gf>+ga);
     x.slice(9).forEach((value,i)=>{if(value!==''){line.metrics[i][0]+=+value;line.metrics[i][1]++;}});
   }
@@ -162,7 +177,13 @@ export function analyze(root,dir) {
         workload.push([date(d),+t>=52?'НХЛ':'КХЛ',t,Math.min(+x[3],2),gap,...x.slice(4)]);
         break;
       }
-      case 'technical':technical.push(x.slice(1));break;
+      case 'technical':{
+        const [,,loser,stage,reason,l,h,a]=x;
+        const match=technical.find(r=>r[0]===x[1] && r[1]===loser && r[2]===stage &&
+          (!l || r[4]===l && r[5]===h && r[6]===a));
+        if(match && reason && loser!=='-1')match[3]=reason;
+        break;
+      }
       case 'ebug':goalies.push(x.slice(1));break;
       case 'active':group(rosters,d+'/'+x[3]).push({id:x[4],role:x[5],age:+x[6],rating:+x[7]});break;
       case 'season':{
@@ -343,7 +364,7 @@ export function analyze(root,dir) {
     episodes.map(o=>[o.t,o.y,o.league,o.code,o.first,o.last,o.count,o.closed,o.denial,o.preventable]));
   out('health','date slot cbaYear ir leftIR calls returned activeCalls exceptionCalls carryUSD deferredUSDDays nextUSD ebugUsed appearances short',medical);
   out('goalies','day slot benchOnly onIce goalieSeconds',goalies);
-  out('technical','day slot stage reason',technical);
+  out('technical','day slot stage reason league home away',technical);
   out('annualFloor','year slot closed lowDays capDays finalBase levy',floor);
   out('active','date league role count medianAge meanAge young youngShare rated86 rated90',development);
   out('ice','year league stage role players minutes youngMinutes youngShare unknownAgeMinutes firstObserved',minutes);

@@ -154,10 +154,10 @@ namespace HockeyOffice
                         Row("ebug",d,t,e.LastGame==d && e.UsedLast && !played,played,
                             sk.Where(p=>p.Side==side && p.Goalie && p.Played).Sum(p=>p.IceSeconds));
                     }
-                    if(m.Forfeit && m.Score[side]==0)
-                        Row("technical",d,t,m.Stage,north?c.NhlPayroll82.Single(b=>b.Team==t).Emergency88.Reason:
-                            "КХЛ: нет кода причины в протоколе");
                 }
+                Technical14(d,north?History5.N:History5.K,m.Stage,m.Home,m.Visitors,m.Score[0],m.Score[1],m.Forfeit,
+                    t=>m.Shootout?"Буллиты · см. протокол":north?c.NhlPayroll82.Single(b=>b.Team==t).Emergency88.Reason:
+                        "КХЛ · нет кода причины в протоколе");
             }
             foreach(var v in c.VhlGames.Where(g=>g.Day==d))
             {
@@ -165,11 +165,32 @@ namespace HockeyOffice
                 Row("game",d,History5.V,v.Stage+1,Registry7.VSlot(v.Home),Registry7.VSlot(v.Away),v.A,v.B,
                     v.Forfeit24,"",sk.Length==0?"":S(sk.Sum(p=>p.Shots)),sk.Length==0?"":S(sk.Sum(p=>p.Saves)),
                     "","","","","","","");
-                if(v.Forfeit24)
-                    foreach(int t in new[]{v.A==0?Registry7.VSlot(v.Home):-1,v.B==0?Registry7.VSlot(v.Away):-1}.Where(t=>t>=0))
-                        Row("technical",d,t,v.Stage+1,"ВХЛ: до матча недоступен вратарь или два полевых. Нужен предматчевый состав");
+                Technical14(d,History5.V,v.Stage+1,Registry7.VSlot(v.Home),Registry7.VSlot(v.Away),v.A,v.B,v.Forfeit24,
+                    t=>"ВХЛ · проверьте предматчевый состав");
             }
             if(august && !opening)Annual(y-1);
+        }
+
+        static void Technical14(int d,string league,int stage,int home,int away,int a,int b,bool flag,Func<int,string> reason)
+        {
+            if(!flag)return;
+            int loser=a==b?-1:a<b?home:away;
+            Row("technical",d,loser,stage,loser<0?"Разбор · нет подтверждённого проигравшего":reason(loser),league,home,away);
+        }
+
+        static void CheckForfeit14()
+        {
+            using(var buffer=new System.IO.MemoryStream())
+            {
+                log=new System.IO.StreamWriter(buffer,Utf8);
+                foreach(var test in new[]{(4,5,true),(4,5,false),(0,5,true),(5,0,true),(0,0,true)})
+                    Technical14(1,"N",1,56,67,test.Item1,test.Item2,test.Item3,t=>"test");
+                log.Flush();
+                var lines=Utf8.GetString(buffer.ToArray()).Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries);
+                Check(string.Join(",",lines.Select(l=>l.Split(';')[2]))=="56,56,67,-1","Forfeit flag / side");
+                log.Dispose();log=null;
+                Console.WriteLine("PASS Forfeit 4:5 +/- 0:5 5:0 0:0");
+            }
         }
 
         static void Annual(int y)

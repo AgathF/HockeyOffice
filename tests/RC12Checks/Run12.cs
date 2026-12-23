@@ -208,6 +208,7 @@ namespace HockeyOffice
             try
             {
                 Check(Environment.GetEnvironmentVariable("HOCKEY_FINANCE_RC10")==null,"Legacy override");
+                if(args.Length==1 && args[0]=="check-forfeit"){CheckForfeit14();return 0;}
                 if(args.Length==1 && args[0]=="inputs"){Inputs();return 0;}
                 if(args.Length==3 && args[0]=="compare"){Compare(args[1],args[2]);return 0;}
                 Check(args.Length==14,"Use tools/RC12Checks/rc12.mjs");
