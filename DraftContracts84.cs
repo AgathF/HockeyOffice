@@ -75,7 +75,7 @@ namespace HockeyOffice
                         (x.r.Age(CapYear82)<=20?plan.Patience:0);
                     double value=Estimate84(x.p,team,span);
                     bool ready=value>=75 || value>=71 && x.r.End<=CapYear82+1;
-                    if(depth.Count>=50 || depth.Count>=44 && !scarce && !ready ||
+                    if(depth.Count>=50 || !scarce && ReserveContract15(team,depth.Count) || depth.Count>=44 && !scarce && !ready ||
                        !scarce && value<threshold || Money(team)<925000L || Accounts[team].Unpaid73>0 ||
                        EntryIssue84(x.r,x.p,team)!=null)continue;
                     Sign84(x.r,x.p);depth.Add(x.p);

@@ -5436,7 +5436,7 @@ namespace HockeyOffice
 			if (!Running14)
 			{
 				if(game.PauseDraft84()!=null){OpenDraft84();return;}
-                if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue){Desk14.Note(owner,issue,"Заявка НХЛ");OpenCap82();return;}
+                if(Nhl82.Is(game.Club) && game.RegistrationForAdvance15(game.Club) is string issue){Desk14.Note(owner,issue,"Заявка НХЛ");OpenCap82();return;}
 				day14=true;
                 BusyState14();
                 try
@@ -5525,7 +5525,7 @@ namespace HockeyOffice
                         try
                         {
                         if(game.PauseDraft84()!=null)reason=game.PauseDraft84();
-                        else if(Nhl82.Is(game.Club) && game.CheckRegistration82(game.Club) is string issue)reason="Проверьте заявку НХЛ. "+issue;
+                        else if(Nhl82.Is(game.Club) && game.RegistrationForAdvance15(game.Club) is string issue)reason="Проверьте заявку НХЛ. "+issue;
                         else if (target.HasValue)
 						{
 							game.AdvanceToward(end);
@@ -6290,9 +6290,18 @@ namespace HockeyOffice
 					{
 						render();
 					};
-					choose.SelectedIndexChanged += delegate
-					{
-						match = lineup((choose.SelectedIndex == 0) ? null : keepers[choose.SelectedIndex - 1].Id);
+					int acceptedKeeper=choose.SelectedIndex;
+                    choose.SelectedIndexChanged += delegate
+                    {
+                        if(choose.SelectedIndex==acceptedKeeper)return;
+                        try { match = lineup((choose.SelectedIndex == 0) ? null : keepers[choose.SelectedIndex - 1].Id); }
+                        catch(InvalidOperationException ex) when(Nhl82.Is(match.Home) && match.Stage>1)
+                        {
+                            choose.SelectedIndex=acceptedKeeper;
+                            Desk14.Note(f,ex.Message,"Заявка НХЛ");
+                            return;
+                        }
+                        acceptedKeeper=choose.SelectedIndex;
 						forecast = MatchForecast(match);
 						render();
 					};

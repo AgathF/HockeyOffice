@@ -105,6 +105,12 @@ namespace HockeyOffice
 
         bool CanStart88(int t,int stage)
         {
+            if(stage>0 && Nhl82.Is(t) && Main82(t).Any(p=>p.WaiverUntil>0))
+            {
+                var fit=Main82(t).Where(p=>p.ReturnDay<=Day && p.WaiverUntil==0).ToArray();
+                return (fit.Any(Keeper42) || Standby88(t,stage)!=null) &&
+                    fit.Where(x=>!Keeper42(x)).Select(ForeignQuota.Key).Distinct().Take(2).Count()==2;
+            }
             if(EligibleOfficial(t))return true;
             return Standby88(t,stage)!=null && Main82(t).Where(x=>!Keeper42(x) && x.ReturnDay<=Day)
                 .Select(ForeignQuota.Key).Distinct().Take(2).Count()==2;
@@ -116,9 +122,9 @@ namespace HockeyOffice
             if(stage>1)
             {
                 if(Help88(t))FilePlayoff82(t,true);
-                else Cover88(b,false,true);
                 return;
             }
+            if(Help88(t) && MatchIssue15(t,stage)!=null)RepairRegistration15(b,true);
             // Warm-up comes after normal travel and roster calls.
             Cover88(b,true,true);
             var keeper=Main82(t).Where(p=>Keeper42(p) && p.ReturnDay<=Day)

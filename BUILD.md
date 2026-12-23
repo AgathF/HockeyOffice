@@ -1,3 +1,18 @@
+# HockeyOffice 0.42.0-rc15-nhl
+
+Одиночная карьера на Windows. [Проверка допуска НХЛ и передача интегратору](docs/RC15-NHL.md) · [Первые шаги](First-5-minutes.txt).
+
+Распакуйте Windows и Source в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC15-NHL. Для сборки нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows RC15-NHL и RC14-Integration содержат одинаковые 12 исходных ресурсов.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC15-NHL'
+.\build.ps1 -Package
+~~~
+
+Проверка старта через Start-HockeyOffice.cmd --check-rc15 использует отдельный пустой профиль с суффиксом -Check. При повторе назначьте новый временный LOCALAPPDATA в этом процессе. Для выпуска Source и SHA256 из рабочей копии Git подготовьте индекс и запустите .\tools\Verify-RC4.ps1.
+
+## Архив инструкций RC14
+
 # HockeyOffice 0.42.0-rc14-integration
 
 [Результаты интеграции и повторение проверок](docs/RC14-Integration.md) · [НХЛ](docs/RC14-NHL.md) · [ВХЛ и финансы](docs/RC14-Finance.md) · [Окна](docs/RC14-Windows.md) · [Первые шаги](First-5-minutes.txt)

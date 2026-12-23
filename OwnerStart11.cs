@@ -13,7 +13,7 @@ namespace HockeyOffice
     {
         static void Check(bool ok,string detail)
         {
-            if(!ok)throw new InvalidDataException("RC14 · "+detail);
+            if(!ok)throw new InvalidDataException("RC15 · "+detail);
         }
 
         internal static void Run()

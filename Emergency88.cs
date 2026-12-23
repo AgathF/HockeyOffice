@@ -172,7 +172,11 @@ namespace HockeyOffice
             if(room<0 && !medical)return false;
             var charges=options.Select(p=>new{P=p,After=Count82(t,y,next.Concat(new[]{p}),subs.Where(other=>other!=p))})
                 .Where(x=>x.After.Floor>=Math.Min(v.Floor,NhlRules82.Lower(y))).ToList();
-            var selected=charges.FirstOrDefault(x=>x.After.Used<=x.After.Limit(y) && x.After.Exception<=baseCost.Exception);
+            var ordinary=charges.Where(x=>x.After.Used<=x.After.Limit(y) && x.After.Exception<=baseCost.Exception).ToArray();
+            var selected=ordinary.FirstOrDefault(x=>!medical || FeasibleCall15(b,x.P));
+            // A forecast risk alone cannot qualify a recall for 50.10(e)
+            // or justify opening an LTIR case that is unnecessary today.
+            if(selected==null && ordinary.Length!=0)return false;
             bool exception=false;
             if(selected==null && medical && regular)
             {

@@ -3857,16 +3857,20 @@ namespace HockeyOffice
 		}
 
 		internal MatchSelection SelectSquad(int team, int style, Player starter)
+            => SelectPool15(team,style,starter,null);
+
+        private MatchSelection SelectPool15(int team,int style,Player starter,IEnumerable<Player> recalls)
 		{
             if(team!=Club && Managed(team))
             {
                 MatchSelection selected=null;
-                AsManager(team,()=>selected=SelectSquad(team,style,starter));
+                AsManager(team,()=>selected=SelectPool15(team,style,starter,recalls));
                 return selected;
             }
 			Player[] pool = World73 && Lower7(team)
                 ? Eligible73(team).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && (p.AffiliateId==0 || p.AssignedDay<Day)).ToArray()
-                : ForeignQuota.Unique(Players.Where((Player p) => p.Team == team && !p.Retired && p.ReturnDay <= Day)).ToArray();
+                : ForeignQuota.Unique((recalls==null?Players:Players.Concat(recalls)).Where(p => p.Team == team && !p.Retired &&
+                    p.ReturnDay <= Day && (!Nhl82.Is(team) || p.WaiverUntil==0))).ToArray();
 			Func<string, Player[]> func = (string pos) => ProjectUnit(team, pos, style, int.MaxValue, pool.Where((Player p) => p.Position == pos));
 			bool flag = QuotaApplies64(team);
 			Player[] array = (from p in func("Вратарь")
@@ -4527,6 +4531,7 @@ namespace HockeyOffice
 		internal async Task AdvanceAsync(OfficialViewer viewer, bool beforeFixtures = false)
 		{
             if(PauseDraft84() is string draftIssue) throw new InvalidOperationException(draftIssue);
+            if(HasNhl82 && !PendingFixtures)PrepareAdvance15();
 			if (PendingFixtures)
 			{
 				PendingFixtures = false;
@@ -6972,31 +6977,43 @@ namespace HockeyOffice
 			};
 			if(!Nhl82.Is(home)){ CoverGoal(home); CoverGoal(away); }
 			else { BeforeGame88(home,stage,seed); BeforeGame88(away,stage,seed); }
-            if (CanStart88(home,stage) && CanStart88(away,stage))
-			{
-				bool mine = home == Club || away == Club;
-				Func<string, PeriodGame> lineup = delegate(string goalieId)
-				{
-					Player[] array = new Player[2];
-					if (Room != null)
-                    {
-                        array[0] = ManagerGoalie(home);
-                        array[1] = ManagerGoalie(away);
-                    }
-                    else if (mine)
-					{
-						array[(home != Club) ? 1 : 0] = Players.FirstOrDefault((Player p) => p.Id == goalieId && p.Team == Club && p.Position == "Вратарь" && p.ReturnDay <= Day);
-					}
-					PeriodGame periodGame2 = OfficialLine88(home, away, new int[2]
-					{
-						SystemFor(home),
-						SystemFor(away)
-					}, array, seed, stage);
-					periodGame2.Stage = stage;
-					return periodGame2;
-				};
-				PeriodGame periodGame = ((mine && viewer != null) ? (await viewer(lineup)) : lineup(NextStartingGoalie));
-				g = periodGame;
+            string homeIssue=MatchIssue15(home,stage),awayIssue=MatchIssue15(away,stage);
+            bool homeReady=homeIssue==null && CanStart88(home,stage);
+            bool awayReady=awayIssue==null && CanStart88(away,stage);
+            bool mine = home == Club || away == Club;
+            PeriodGame Lineup(string goalieId)
+            {
+                var starters=new Player[2];
+                if(Room!=null)
+                {
+                    starters[0]=ManagerGoalie(home);
+                    starters[1]=ManagerGoalie(away);
+                }
+                else if(mine)
+                    starters[home==Club?0:1]=Players.FirstOrDefault(p=>p.Id==goalieId && p.Team==Club &&
+                        p.Position=="Вратарь" && p.ReturnDay<=Day);
+                return OfficialLine88(home,away,new[]{SystemFor(home),SystemFor(away)},starters,seed,stage);
+            }
+            PeriodGame initial=null;
+            if(homeReady && awayReady && Nhl82.Is(home) && stage>0)
+            {
+                initial=Lineup(NextStartingGoalie);
+                homeIssue=MatchIssue15(home,stage,initial);
+                awayIssue=MatchIssue15(away,stage,initial);
+                homeReady=homeIssue==null;
+                awayReady=awayIssue==null;
+            }
+            if(homeReady && awayReady)
+            {
+                PeriodGame CheckedLine(string id)
+                {
+                    if(initial!=null && id==NextStartingGoalie)return initial;
+                    var line=Lineup(id);
+                    var issue=MatchIssue15(home,stage,line)??MatchIssue15(away,stage,line);
+                    if(issue!=null)throw new InvalidOperationException(issue);
+                    return line;
+                }
+                g=mine && viewer!=null?await viewer(CheckedLine):CheckedLine(NextStartingGoalie);
 				Arrive(g);
 				while (g.NextPeriod())
 				{
@@ -7007,9 +7024,7 @@ namespace HockeyOffice
 			else
 			{
 				RecordShortage88(g);
-                bool flag = CanStart88(home,stage);
-				bool flag2 = CanStart88(away,stage);
-				int num = ((!flag) ? (flag2 ? 1 : (-1)) : 0);
+                int num=homeReady?0:awayReady?1:-1;
 				g.Forfeit = true;
 				g.MatchPoints = new int[2];
 				if (num >= 0)
@@ -7018,6 +7033,8 @@ namespace HockeyOffice
 					g.MatchPoints[num] = 2;
 				}
 				g.Regulation = (int[])g.Score.Clone();
+                if(!homeReady)Denied15(g,home,homeIssue);
+                if(!awayReady)Denied15(g,away,awayIssue);
 				Games.Add(g);
 				Log("Технический результат · " + Hockey.Clubs[home] + " " + g.Score[0] + ":" + g.Score[1] + " " + Hockey.Clubs[away]);
 			}

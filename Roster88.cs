@@ -174,7 +174,11 @@ namespace HockeyOffice
             int left=(NhlRules82.Filing(y)-Date).Days;
             if(!Help88(t) || Date>NhlRules82.Deadline(y) || Managed(t) && left<0)return;
             bool camp=left>=0;
-            if((left==1 || left==0) && !Managed(t) && TradeFloor14(t,y))return;
+            if(camp && left<=30 && !Managed(t))
+            {
+                if(left>1)PlanFloor15(b);
+                else if(TradeLimit15(t,y))return;
+            }
             if(camp && left<=10 || !camp && Day%7==t%7)
             {
                 var current=Count82(t,y);
@@ -205,7 +209,8 @@ namespace HockeyOffice
             int places=23-(camp?Math.Max(v.Active,active.Length):v.Active)-pending.Length;
             bool chronic=wants.Any(r=>depth.Count(p=>p.Position==r && p.ReturnDay<=Day+21)<RoleSlots(r));
             if(places<=0 && pending.Length==0 && (gap>0 || crisis) && left<=11 && Trim88(t,true))return;
-            bool canPay=Money(t)>0 && Accounts[t].Unpaid73==0 && depth.Length+pending.Length<50;
+            bool canPay=Available14(t)>0 && Accounts[t].Unpaid73==0 && depth.Length+pending.Length<50;
+            places=Math.Min(places,50-depth.Length-pending.Length);
             if(places>0 && canPay)
             {
                 int target=(int)Math.Ceiling(gap/(100000m*places));
@@ -216,7 +221,7 @@ namespace HockeyOffice
                     !pending.Any(o=>o.PlayerId==p.Id))
                     .Select(p=>new{P=p,Ask=Quote(p,t,false,1,0,0).Ask,Grade=MarketRating36(t,p)})
                     .Where(x=>x.Ask<=250 && v.Used+waiting+x.Ask*100000L<=v.Limit(y) &&
-                        Money(t)>=x.Ask*Million41/12)
+                        Available14(t)>=x.Ask*Million41/12)
                     .OrderByDescending(x=>crisis && Keeper42(x.P))
                     .ThenByDescending(x=>wants.Contains(x.P.Position) && depth.Count(q=>q.Position==x.P.Position && q.ReturnDay<=Day+2)<RoleSlots(x.P.Position))
                     .ThenByDescending(x=>x.Ask>=target)

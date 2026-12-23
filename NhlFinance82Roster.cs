@@ -78,47 +78,6 @@ namespace HockeyOffice
             return total+Subs82(t).Sum(p=>Rate82(p,CapYear82).Charge(true));
         }
 
-        internal string PlayoffIssue82(int t,out long cost)
-        {
-            var b=Book82(t);
-            var unit=SelectSquad(t,SystemFor(t),ManagerGoalie(t));
-            cost=(b.ChargeDays>0?b.ChargeTotal/b.ChargeDays:OffRoster82(t))+
-                unit.All.Sum(p=>Rate82(p,CapYear82).Net);
-            if(unit.Skaters.Count()!=18 || unit.Keepers.Length!=2)
-            {
-                // A forced injury shortage cannot be resolved by a transaction
-                // after the deadline. Keep the actual lineup and cap test. The
-                // exception is unavailable for an empty contract slot, a legal
-                // recall, or an incomplete selection of healthy players.
-                var signed=Main82(t).Where(p=>!p.Retired).ToArray();
-                foreach(var role in CapPositions82)
-                {
-                    int need=RoleSlots(role),selected=unit.All.Count(p=>p.Position==role);
-                    if(selected>=need)continue;
-                    if(signed.Count(p=>p.Position==role)<need ||
-                        signed.Count(p=>p.Position==role && p.ReturnDay<=Day)!=selected ||
-                        Subs82(t).Any(p=>p.Position==role && p.ReturnDay<=Day && !p.Retired && !Reserved85(p.Id)))
-                        return "Плей-офф НХЛ · вызовите резервистов до полной заявки из 18 полевых и 2 вратарей.";
-                }
-            }
-            long deficit=cost-NhlRules82.Upper(CapYear82)+Carry88(t,CapYear82);
-            return deficit>0?"Состав плей-офф НХЛ выше потолка на "+NhlRules82.Usd(deficit)+". Измените заявку.":null;
-        }
-
-        string FilePlayoff82(int t,bool advisor)
-        {
-            if(advisor)
-            {
-                foreach(string role in CapPositions82)
-                {
-                    int need=RoleSlots(role)-Main82(t).Count(p=>p.Position==role && p.ReturnDay<=Day);
-                    foreach(var q in Subs82(t).Where(p=>p.Position==role && Ready88(p))
-                        .OrderByDescending(p=>p.Overall).Take(Math.Max(0,need)).ToArray())Change88(q,true);
-                }
-            }
-            return PlayoffIssue82(t,out _);
-        }
-
         bool CanExempt82(int team,Player p)
         {
             if(p.ReturnDay<=Day || p.Team!=team || Reserved85(p.Id))return false;
@@ -276,7 +235,8 @@ namespace HockeyOffice
                     var candidates=Down14(t,active,Day);
                     var down=candidates.Select(p=>new{P=p,Save=Rate82(p,y).Net-Rate82(p,y).Charge(true)})
                         .Where(x=>v.Active>MaxActive82(y) || x.Save>0)
-                        .OrderByDescending(x=>Date>=NhlRules82.Filing(y) && Exempt87(x.P,out _))
+                        .OrderByDescending(x=>v.Floor-x.Save>=NhlRules82.Lower(y))
+                        .ThenByDescending(x=>Date>=NhlRules82.Filing(y) && Exempt87(x.P,out _))
                         .ThenBy(x=>x.P.Overall).ThenByDescending(x=>x.Save).ThenBy(x=>x.P.Id,StringComparer.Ordinal).FirstOrDefault();
                     if(down==null)
                     {
@@ -343,15 +303,17 @@ namespace HockeyOffice
                 if(Date<NhlRules82.Filing(y))continue;
                 if(Date>new DateTime(y+1,4,10))
                 {
-                    if(NhlNextCup82(t)?.Day==Day && (!Managed(t) || Assisted(t)))FilePlayoff82(t,true);
+                    int? next=NhlNextCup82(t)?.Day;
+                    if((next==Day || next==Day+1) && Help88(t))FilePlayoff82(t,true);
                     continue;
                 }
+                PlanWindow15(b);
                 PlanReturns14(b);
                 if(!Managed(t) || Assisted(t))
                 {
                     if(b.Filed!=y || CheckRegistration82(t)!=null)
                     {
-                        var error=Balance82(t,true);
+                        var error=RepairRegistration15(b,false);
                         if(error!=null && Managed(t) && CheckRegistration82(t)!=null)
                             ReturnNotice14(t,"Заявка НХЛ · требуется решение",error+" "+ReturnHelp14(t));
                     }

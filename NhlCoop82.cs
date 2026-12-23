@@ -119,7 +119,7 @@ namespace HockeyOffice
             if(!game.HasNhl82)return null;
             foreach(var owner in Data.Members.Where(x=>(all || x==requester) && Nhl82.Is(x.Club)))
             {
-                string issue=game.CheckRegistration82(owner.Club);
+                string issue=game.RegistrationForAdvance15(owner.Club);
                 if(issue==null)continue;
                 return owner==requester?issue:"Проверьте заявку НХЛ в клубе «"+Hockey.Clubs[owner.Club]+"».";
             }
