@@ -33,7 +33,8 @@ export function rollup(log,add,states,youth,snapshot){
       status:s.status,issues:s.issues});
     if(!c)continue;
     assert.equal(c.days,+s.days);
-    assert.equal(c.technical,log.technical?.filter(x=>x.id===c.id).length??0);
+    assert.equal(c.technical,log.Forfeits?.filter(x=>x.id===c.id).length??0);
+    assert.equal(c.zeroScoreRows,log.technical?.filter(x=>x.id===c.id).length??0);
     const ledger=fiscal.filter(x=>x.id===c.id);
     assert.equal(sum(ledger,x=>x.days),c.rows);
     assert.equal(sum(ledger,x=>x.newDelays),log.Arrears?.filter(v=>v.id===c.id).length??0);

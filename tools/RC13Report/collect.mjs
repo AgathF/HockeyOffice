@@ -117,7 +117,8 @@ for(const plan of plans){
  const source=fail?verified.filter(v=>v.d<bad).at(-1):null;
  add('Careers',{id,source:snapshot?'snapshot':'matrix',seed:plan.seed,club:plan.club,dynamic:plan.dynamic,through:iso(last.d),days:last.d,
    tenYears:Number(checkedYears.length===10),verifiedYears:checkedYears.length,points:verified.length,
-   matches:result.matches,official:sum(data('balance').filter(x=>+x.stage>0),x=>x.games),technical:result.technical,issues:result.issues,
+   matches:result.matches,official:sum(data('balance').filter(x=>+x.stage>0),x=>x.games),
+   technical:audit.technical(),zeroScoreRows:result.technical,issues:result.issues,
    stopDay:bad,stopDate:fail?iso(bad):'',replayFrom:source?iso(source.d):'',status:last.status,
    rows,pairs,payments:journalIds.size,priorDayPostings:offsets,reconciliationErrors:errorsCash,
    sizeMiB:round(storage/1048576),slotMiB:round(points.at(-1).bytes/1048576)});

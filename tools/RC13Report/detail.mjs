@@ -15,7 +15,7 @@ export function detail(id,data,add,finance,ctl) {
   const prior=new Map(),yearly=new Map(),first=new Map(),monthly=new Map(),debts=new Map();
   const games=new Map(),seen=new Set(),beginnings=new Map(),health=new Map(),reasons=[];
   const cuts=new Map(watch.map(t=>[t,[]]));
-  const gamesByDay=new Map(),liquid=[],fiscal=new Map();
+  const gamesByDay=new Map(),forfeits=[],liquid=[],fiscal=new Map();
   const clubAt=new Map(finance.map(f=>[+f.slot,f.club]));
   const bySlot=new Map(ctl.map(x=>[x.day+'/'+x.slot,x]));
   let managed;
@@ -62,6 +62,7 @@ export function detail(id,data,add,finance,ctl) {
     }
     if(kind==='game'){
       const m={d,l:ts,stage:+x[3],home:+x[4],away:+x[5],h:+x[6],a:+x[7],forfeit:+x[8]};
+      if(m.forfeit)forfeits.push({...m,shootout:x[9]});
       for(const team of [m.home,m.away]){
         get(games,team,()=>[]).push(m);gamesByDay.set(ds+'/'+team,m);
       }
@@ -127,12 +128,23 @@ export function detail(id,data,add,finance,ctl) {
         repeated:net.repeats??0,zeroGoalieSeconds:net.zero??0});
     }
     for(const r of data('transfers'))add('FollowingSeason',{id,...r});
-    for(const f of data('technical')){
-      const m=gamesByDay.get(f.day+'/'+f.slot),c=bySlot.get(f.day+'/'+f.slot);
-      assert(m?.forfeit&&c);
-      add('Forfeits',{id,date:date(+f.day),league:m.l,slot:f.slot,club:clubAt.get(+f.slot),stage:f.stage,
-        opponent:m.home===+f.slot?m.away:m.home,reason:f.reason,goalies:c.goalies,defenders:c.defenders,
-        forwards:c.forwards,injured:c.injured,flags:c.observations,recall:Number(!!c.legalRecall)});
+    // Sport12 emits a technical row per zero-scoring side only. A shootout
+    // forfeit may have two nonzero scores. Count the game flag exactly once.
+    const zeroRows=data('technical');
+    for(const f of zeroRows){
+      const m=gamesByDay.get(f.day+'/'+f.slot);
+      assert(m?.forfeit&&+f.stage===m.stage&&(m.home===+f.slot?m.h:m.a)===0);
+    }
+    assert.equal(forfeits.length,sum(data('balance'),r=>r.technical));
+    for(const m of forfeits){
+      const loser=m.h===m.a?null:m.h<m.a?m.home:m.away;
+      const c=bySlot.get(m.d+'/'+loser);
+      const rows=zeroRows.filter(f=>+f.day===m.d&&[m.home,m.away].includes(+f.slot));
+      assert.equal(rows.length,Number(m.h===0)+Number(m.a===0));
+      add('Forfeits',{id,date:date(m.d),league:m.l,stage:m.stage,home:clubAt.get(m.home),away:clubAt.get(m.away),
+        homeGoals:m.h,awayGoals:m.a,shootout:m.shootout,loser:clubAt.get(loser),zeroScoreRows:rows.length,
+        recordedReason:rows.find(f=>+f.slot===loser)?.reason,goalies:c?.goalies,defenders:c?.defenders,
+        forwards:c?.forwards,injured:c?.injured,flags:c?.observations,recall:c?Number(!!c.legalRecall):''});
     }
     for(const r of data('incidents')){
       if(!['registration','cap','floor','places','quota','clubBudget'].includes(r.code))continue;
@@ -181,5 +193,5 @@ export function detail(id,data,add,finance,ctl) {
     r.bench+=+x.benchOnly;r.played+=+x.onIce;r.repeats+=Number(!!used&&!!r.previous);
     r.zero+=Number(+x.goalieSeconds===0);r.previous=used;
   }
-  return {observe,finish,columns:f=>fiscal.get(episodeKey(f.slot,f.year))};
+  return {observe,finish,columns:f=>fiscal.get(episodeKey(f.slot,f.year)),technical:()=>forfeits.length};
 }
