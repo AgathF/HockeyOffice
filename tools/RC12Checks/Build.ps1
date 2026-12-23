@@ -1,6 +1,9 @@
 #requires -Version 7.2
 [CmdletBinding()]
-param([string]$Game = "$PSScriptRoot/../..", [string]$Data, [string]$CompilerPath, [switch]$Preview)
+param([string]$Game = "$PSScriptRoot/../..", [string]$Data, [string]$CompilerPath, [switch]$Preview,
+      [ValidateSet('decade','four')][string]$Profile='decade',
+      [string]$AcceptedGame,[string]$ExpectedVersion,[string]$Windows,[string]$ExeSha256,
+      [string]$FinanceSha256,[ValidateRange(1,99)][int]$FinanceVersion=1)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $Game = (Resolve-Path -LiteralPath $Game).Path
@@ -14,9 +17,23 @@ function Read-Revision([string]$repo, [string[]]$paths) {
 $gamePaths = @('.',':!tests/RC12Checks',':!tools/RC12Checks',':!docs/RC12-Checks.md')
 $checkPaths = @('tests/RC12Checks','tools/RC12Checks')
 $version = (Get-Content -LiteralPath "$Game/VERSION" -Raw).Trim()
-if ($version -notin '0.42.0-rc11-finance','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') { throw "Unsupported VERSION $version" }
+$four=$Profile -eq 'four'
+if (!$four -and $version -notin '0.42.0-rc11-finance','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') { throw "Unsupported VERSION $version" }
 $finance = $version -eq '0.42.0-rc11-finance'
 $gameSha = Read-Revision $Game $gamePaths
+if ($four) {
+    $gameTree = git -C $Game rev-parse 'HEAD^{tree}'
+    if ($version -cne $ExpectedVersion -or $version -cnotmatch '^0\.42\.0-rc14(?:-[a-z0-9.-]+)?$' -or
+        $AcceptedGame -cnotmatch '^[0-9a-f]{40}$' -or $gameSha -cne $AcceptedGame -or
+        (git -C $Game rev-parse HEAD) -cne $AcceptedGame -or $gameTree -cnotmatch '^[0-9a-f]{40}$') { throw 'Wrong RC14 game revision or version' }
+    $shipping = Join-Path (Resolve-Path -LiteralPath $Windows).Path 'HockeyOffice.exe'
+    if ($ExeSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash $shipping).Hash -ne $ExeSha256 -or
+        (Get-Content "$Windows/VERSION" -Raw).Trim() -cne $version -or
+        (Get-FileHash "$Windows/LegacyRC6.bin").Hash -ne '1b108e1462f005715be2139365f8749e68013daaab9847f1fe5d03f324217117') {throw 'Wrong RC14 Windows build'}
+    if ($FinanceSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash "$Game/ClubFinance65.csv").Hash -ne $FinanceSha256) {
+        throw 'Wrong RC14 finance input'
+    }
+}
 $save13 = $version -eq '0.42.0-rc13-g43-save'
 $rc13 = $save13 -or $version -eq '0.42.0-rc13-g43'
 if ($rc13) {
@@ -40,14 +57,15 @@ if ($Preview) {
     if ((git -C $root status --porcelain --untracked-files=all -- @checkPaths) -or $LASTEXITCODE) { throw 'Commit the checks before building' }
 }
 if ((git -C $Game diff --name-only HEAD -- @gamePaths) -or $LASTEXITCODE) { throw 'Commit the game first' }
-$build = [IO.Directory]::CreateDirectory("$root/artifacts/RC12Checks").FullName
+$kit=if($four){'RC14Checks'}else{'RC12Checks'}
+$build = [IO.Directory]::CreateDirectory("$root/artifacts/$kit").FullName
 $tmp = [IO.Directory]::CreateDirectory("$build/temp-$([guid]::NewGuid().ToString('N'))").FullName
 $stage = "$tmp/src"
 try {
     foreach ($pair in @(@($Game,$gameSha,'game'),@($root,$checkSha,'checks'))) {
         $paths = if ($pair[2] -eq 'checks') { $checkPaths } else { $gamePaths }
         $zip = "$tmp/$($pair[2]).zip"
-        $crlf = if ($rc13 -and $pair[2] -eq 'game') {'true'} else {'false'}
+        $crlf = if (($rc13 -or $four) -and $pair[2] -eq 'game') {'true'} else {'false'}
         git -C $pair[0] -c "core.autocrlf=$crlf" archive --format=zip --output=$zip $pair[1] -- @paths
         if ($LASTEXITCODE) { throw 'git archive' }
         [IO.Compression.ZipFile]::ExtractToDirectory($zip,$stage,$true)
@@ -81,10 +99,15 @@ try {
         if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($cf)) -ne $required['ClubFinance65.csv']) { throw 'Wrong normalized CF1' }
         $required['ClubFinance65.csv']='84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0'
     }
+    if ($four) {
+        $required['ClubFinance65.csv']=$FinanceSha256.ToLowerInvariant()
+        $header=(Get-Content -LiteralPath "$stage/ClubFinance65.csv" -TotalCount 1).Split(',')[0]
+        if ($header -cne "CF$FinanceVersion") { throw 'Wrong finance version' }
+    }
     if ((Get-FileHash -LiteralPath "$stage/ClubFinance65.csv").Hash -ne $required['ClubFinance65.csv']) { throw 'Wrong CF1' }
     $opts = @{ Study='HockeyOffice.Rc12CareerStudy' }
     if ($CompilerPath) { $opts.CompilerPath=$CompilerPath }
-    if ($rc13) {
+    if ($rc13 -or $four) {
         # Rebuild the actual Windows entry point using precisely the same game sources.
         $shippingOpts = @{}
         if ($CompilerPath) { $shippingOpts.CompilerPath=$CompilerPath }
@@ -101,7 +124,14 @@ try {
         if ($k -notin 'PublicPositions32.csv','OpeningSides32.dat' -and $files[$k] -ne $required[$k]) { throw "Missing runtime file $k" }
     }
     $pin = [ordered]@{ game=$gameSha; checks=$checkSha; preview=$Preview.IsPresent; version=$version; preliminary=$finance; finance='CF1'; inputs=$required; files=$files }
-    if ($rc13) {
+    if ($four) {
+        $pin.profile='four'
+        $pin.finance="CF$FinanceVersion"
+        $pin.lastDay=1461
+        $pin.starts=(Get-FileHash "$PSScriptRoot/runs-four.csv").Hash.ToLowerInvariant()
+        $pin.legacy=(Get-FileHash "$Windows/LegacyRC6.bin").Hash.ToLowerInvariant()
+    }
+    if ($rc13 -or $four) {
         $pin.tree=$gameTree
         $pin.shipping=(Get-FileHash $shipping).Hash.ToLowerInvariant()
         $assembly=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($shipping))

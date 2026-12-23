@@ -22,7 +22,7 @@ export function proof(rt,root) {
     const dir=join(root,label,'segment');
     fs.mkdirSync(dir,{recursive:true});
     const result=spawnSync(rt.exe,[dir,selection,identity(conf),'delegated',String(seed),'0','0','7','8','7',
-      cut.link,slot(cut),cut.sha,'short'],{env:rt.env,cwd:rt.bin,encoding:'utf8',windowsHide:true});
+      cut.link,slot(cut),cut.sha,'short',...(rt.pin.profile==='four'?[rt.pin.finance]:[])],{env:rt.env,cwd:rt.bin,encoding:'utf8',windowsHide:true});
     assert.equal(result.status,1);
     const reason=read(join(dir,'error.txt')).split(/\r?\n/)[0];
     assert.match(reason,label==='foreign-seed'?/Wrong seed/:/snapshot/);

@@ -2,20 +2,23 @@
 import fs from 'node:fs';
 import { join,resolve } from 'node:path';
 import assert from 'node:assert/strict';
-import { plans, runtime, config, create, launch, chain, fork, identity, date, day, end, rows, validSlot,
+import { runtime, config, create, launch, chain, fork, identity, date, day, horizon, schedule, rows, validSlot,
   slot, json, write } from './store.mjs';
 import { history, median, csv } from './history.mjs';
 import { analyze } from './analyze.mjs';
+import { totals14, passed14 } from './summary14.mjs';
 import { proof } from './proof.mjs';
 
 const [action='verify',...args]=process.argv.slice(2);
 const pathArg=args.length && !args[0].startsWith('--')?args.shift():null;
 const opts={};
 for(const arg of args){
-  const m=/^--(id|until|point|interval|mode|accept|out|load|rc9|rc11|bin|seed)=(.+)$/.exec(arg);
+  const m=/^--(id|until|point|interval|mode|accept|out|load|rc9|rc11|bin|seed|profile)=(.+)$/.exec(arg);
   assert(m && !Object.hasOwn(opts,m[1]),'Bad or repeated option '+arg);
   opts[m[1]]=m[2];
 }
+const profile=opts.profile??'decade';
+assert(['four','decade'].includes(profile),'Expected --profile=four or decade');
 const root=pathArg?resolve(pathArg):null;
 const output=()=>{assert(opts.out,'Supply --out=<fresh directory>');return resolve(opts.out);};
 const interval=+(opts.interval??30);
@@ -54,7 +57,7 @@ function report(dir,out) {
     if(!fs.existsSync(out))fs.mkdirSync(out);
     const quote=s=>"'"+s.replaceAll("'","''")+"'";
     const cmd=prev && bad>prev.to?'node '+quote(process.argv[1])+' replay '+quote(dir)+' --point='+date(prev.to)+
-      ' --until='+date(bad)+' --out='+quote(dir+'-retry')+(conf.full?' --accept='+conf.pin.game:''):
+      ' --until='+date(bad)+' --out='+quote(dir+'-retry')+(conf.full?' --accept='+conf.pin.game:'')+(conf.pin.profile==='four'?' --profile=four':''):
       'node '+quote(process.argv[1])+' inspect '+quote(dir);
     csv(out,'damage','career date reason lastVerified reproduce',[[conf.plan.id,bad===null?'':date(bad),e.message,prev?slot(prev):'',cmd]]);
     throw e;
@@ -70,6 +73,7 @@ function inspect() {
   console.log(a.filter(x=>['opening','failure','state'].includes(x[0]) || x[0]==='roster' && x[18]).map(x=>x.join(';')).join('\n'));
 }
 function matrix(rt) {
+  const {plans,end}=horizon(rt.pin);
   assert(!opts.id && !opts.mode && !opts.seed && until===undefined && point===null,'Matrix always runs all nine approved starts');
   assert(!rt.pin.preliminary && !rt.pin.preview && rt.pin.game===accept && /^[a-f0-9]{40}$/.test(accept),
     'Matrix disabled. A matching --accept=<integrated SHA> and full data are required');
@@ -88,7 +92,12 @@ function matrix(rt) {
       else {
         const {manifest,points}=chain(dest);
         assert(manifest.kind==='original' && identity(manifest.conf)===identity(expected),'Different attempt');
-        if(points.at(-1)?.to===end){validSlot(points.at(-1));continue;}
+        if(points.at(-1)?.to===end){
+          const last=points.at(-1);
+          validSlot(last);rows(last);
+          assert(last.status==='annual','Not a completed season boundary');
+          continue;
+        }
       }
       launch(rt,dest,end,interval,accept,load);
     } catch(e){failed.push(plan.id);console.error(plan.id,e.message);}
@@ -98,6 +107,10 @@ function matrix(rt) {
 }
 function aggregate(out) {
   const m=json(join(root,'matrix.json'));
+  const selected=horizon(m.pin);
+  const {plans,end,years,dates}=selected;
+  assert.equal(profile,selected.name,'Different aggregate profile');
+  assert.deepEqual(m.plans,plans,'Matrix starts differ');
   assert(!m.pin.preliminary && !m.pin.preview && m.accept===m.pin.game);
   fs.mkdirSync(out);
   const cases=[],youth=[],all=[];
@@ -110,24 +123,34 @@ function aggregate(out) {
     try {
       const s=report(dir,join(out,p.id));
       all.push(s);
-      cases.push([p.id,s.issues?'не пройдено':s.days===end && s.seasonsConfirmed===30?'пройдено':'не проверялось',
+      cases.push([p.id,s.issues?'не пройдено':passed14(s,selected)?'пройдено':'не проверялось',
         s.through,s.days,s.issues]);
     } catch(e){cases.push([p.id,'не пройдено','','',e.message]);}
   }
-  for(const league of ['КХЛ','ВХЛ','НХЛ'])for(const d of ['2031-08-01','2036-08-01']){
+  for(const league of ['КХЛ','ВХЛ','НХЛ'])for(const d of dates.map(y=>y+'-08-01')){
     const pairs=all.map(s=>{
       const pick=at=>s.development.find(r=>r[0]===at && r[1]===league)?.[7];
       return [pick('2026-08-01'),pick(d)];
     }).filter(a=>a.every(Number.isFinite));
     const a=median(pairs.map(r=>r[0])),b=median(pairs.map(r=>r[1]));
-    youth.push([league,d,pairs.length,a,b,league==='КХЛ' && pairs.length===9?(b>=.8*a?'пройдено':'не пройдено'):'не проверялось']);
+    youth.push([league,d,pairs.length,a,b,years===10 && league==='КХЛ' && pairs.length===9?(b>=.8*a?'пройдено':'не пройдено'):'не проверялось']);
   }
   csv(out,'careers','id status through days issues',cases);
   csv(out,'youth','league date pairedRuns baseline current khlThreshold',youth);
+  if(years===4){
+    csv(out,'economy','career year slot club currency cash principal overdue income expense borrowed aid due paid adjusted',
+      all.flatMap(s=>s.economy.map(r=>[s.career,...r])));
+    csv(out,'youngMinutes','career year league minutes u22Minutes share unknownMinutes',
+      all.flatMap(s=>s.youngMinutes.map(r=>[s.career,...r])));
+    const results=totals14(all,selected);
+    write(join(out,'totals.json'),results);
+    console.log(results);
+    if(!results.passed)process.exitCode=1;
+  }
   console.table(cases);
 }
 function execute(){
-  if(action!=='verify')assert(root,'Supply a directory');
+  if(!['verify','plan'].includes(action))assert(root,'Supply a directory');
   if(action==='history'){
     assert(opts.rc9 && opts.rc11,'Provide --rc9 and --rc11 artifacts directories');
     return history(root,resolve(opts.rc9),resolve(opts.rc11));
@@ -135,7 +158,13 @@ function execute(){
   if(action==='analyze')return print(report(root,output()));
   if(action==='aggregate')return aggregate(output());
   if(action==='inspect')return inspect();
-  const rt=runtime(opts.bin);
+  if(action==='plan'){
+    const selected=schedule(profile);
+    console.log(JSON.stringify({...selected,until:date(selected.end),mode:'delegated',careerSeasons:selected.years*selected.plans.length},null,2));
+    return;
+  }
+  const rt=runtime(opts.bin,profile);
+  const {end}=horizon(rt.pin);
   const {pin}=rt;
   console.log(pin.version,pin.game,'checks',pin.checks,pin.preview?'staged tree':'commit',
     pin.preliminary?'PRELIMINARY v6 / RC8':'v6.1 full / Opening v2',pin.finance);

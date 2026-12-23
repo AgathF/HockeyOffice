@@ -30,9 +30,37 @@ assert.equal(new Set(plans.map(p=>p.id)).size,9);
 assert.equal(new Set(plans.map(p=>p.seed)).size,9);
 assert.equal(hash(plans.map(p=>[p.id,p.seed,p.club,p.dynamic].join(',')).join('\n')),
   '1b9d8319e3acf2cb525a457eaef0260810037c66be8ed698272e851c4d44dbe8','RC9 matrix changed');
-export function runtime(bin) {
-  bin=resolve(bin || read(join(repo,'artifacts/RC12Checks/current')));
+export const fourEnd=august(2030);
+export const fourPlans=read(join(here,'runs-four.csv')).split(/\r?\n/).slice(1).map((s,i)=>{
+  const [id,seed,club,dynamic,start,year3,year4,...extra]=s.split(',');
+  const base=plans[i];
+  assert.deepEqual([id,+seed,club,+dynamic,start],[base.id,base.seed,base.club,base.dynamic,base.start]);
+  assert(!extra.length && year3===date(august(2029)) && year4===date(fourEnd));
+  return {id,seed:+seed,club,dynamic:+dynamic,start,year3,year4};
+});
+assert.equal(fourPlans.length,9);
+assert.equal(fourEnd,1461);
+export function schedule(profile) {
+  assert(['four','decade'].includes(profile),'Unknown profile');
+  return profile==='four'
+    ? {name:'four',years:4,end:fourEnd,plans:fourPlans,dates:[2027,2028,2029,2030]}
+    : {name:'decade',years:10,end,plans,dates:[2031,2036]};
+}
+export function horizon(pin) {
+  if(pin.profile==='four'){
+    assert(pin.lastDay===fourEnd && /^0\.42\.0-rc14(?:-[a-z0-9.-]+)?$/.test(pin.version) &&
+      !pin.preliminary && /^CF[1-9]\d?$/.test(pin.finance),'Wrong four-season build');
+    return schedule('four');
+  }
+  assert(pin.profile===undefined && !pin.version.includes('-rc14'),'Unknown profile');
+  return schedule('decade');
+}
+export function runtime(bin,profile='decade') {
+  bin=resolve(bin || read(join(repo,profile==='four'?'artifacts/RC14Checks/current':'artifacts/RC12Checks/current')));
   const pin=json(join(bin,'pin.json'));
+  const selected=horizon(pin);
+  assert.equal(selected.name,profile,'Wrong profile for this binary');
+  const four=selected.name==='four';
   const checkRef=pin.preview?['write-tree']:['log','-1','--format=%H','--','tests/RC12Checks','tools/RC12Checks'];
   const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8',windowsHide:true}).trim();
   assert.equal(git(...checkRef),pin.checks,'Rebuild the study for this checks revision');
@@ -40,14 +68,19 @@ export function runtime(bin) {
     .split('\n').some(x=>x && (!pin.preview || !/^[MA] /.test(x))),'Uncommitted checks');
   const save13=pin.version==='0.42.0-rc13-g43-save';
   const rc13=save13 || pin.version==='0.42.0-rc13-g43';
-  if(rc13) {
+  if(four) {
+    for(const v of [pin.game,pin.tree,pin.checks])assert.match(v,/^[a-f0-9]{40}$/);
+    for(const v of [pin.shipping,pin.inputs['ClubFinance65.csv']])assert.match(v,/^[a-f0-9]{64}$/);
+    assert.equal(pin.legacy,'1b108e1462f005715be2139365f8749e68013daaab9847f1fe5d03f324217117');
+    assert.equal(pin.starts,digest(join(here,'runs-four.csv')),'Wrong starts file');
+  } else if(rc13) {
     assert(!pin.preliminary);
     assert.equal(pin.game,save13?'e1e0e3c5a521f42669c2d6a4202c0d161d1e4afe':'7e46dbb19e521a7e1613d01f1c83105fdd4440ac');
     assert.equal(pin.tree,save13?'7e5d2fc15530ba6480de36a47a4d7b215eb9bdfc':'978c187397d37a44e1b0da9e5bc9358f06d7eeb4');
     assert.equal(pin.shipping,save13?'17db8b4120dd4b638f088669f1a298df0df4ba03045f49282ad071ee2fdd9479':'a36e546f3874152fea7a2bf069fd27f40345f1a18900e7bb0e2c6ff89b2c30a1');
     assert.equal(pin.inputs['ClubFinance65.csv'],'84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0');
   } else assert.equal(pin.version,pin.preliminary?'0.42.0-rc11-finance':'0.42.0-rc12-integration');
-  assert.equal(pin.finance,'CF1');
+  if(!four)assert.equal(pin.finance,'CF1');
   for(const [key,value] of Object.entries(pin.files))
     assert.equal(digest(join(bin,key)),value,'Changed runtime input '+key);
   const exe=join(bin,'Study.exe');
@@ -56,7 +89,7 @@ export function runtime(bin) {
   const resources=execFileSync(exe,['inputs'],{cwd:bin,env,encoding:'utf8',windowsHide:true}).trim().split(/\r?\n/);
   assert.equal(resources.shift(),'version;'+pin.version,'Wrong study version');
   pin.embedded=Object.fromEntries(resources.map(x=>x.split(';').slice(1)));
-  if(rc13)assert.deepEqual(pin.embedded,pin.resources,'Windows and study resources differ');
+  if(rc13 || four)assert.deepEqual(pin.embedded,pin.resources,'Windows and study resources differ');
   for(const [name,value] of Object.entries(pin.embedded))
     assert.equal(value,pin.inputs[name] || pin.files[name],'Embedded resource '+name);
   for(const [name,value] of Object.entries(pin.inputs))
@@ -71,7 +104,7 @@ export function runtime(bin) {
   return {bin,pin,exe,env};
 }
 export function config(rt,id,mode='delegated',full=false) {
-  const plan=plans.find(p=>p.id===id);
+  const plan=horizon(rt.pin).plans.find(p=>p.id===id);
   assert(plan && ['delegated','commerce10','manual'].includes(mode),'Unknown career or mode');
   assert(!full || (!rt.pin.preliminary && !rt.pin.preview && mode==='delegated'),'Full run requires accepted RC12');
   return {format:'rc12.1',plan,mode,full,depth:true,draft:id[0]==='N',sponsors:mode!=='manual',stock:mode!=='manual',
@@ -98,6 +131,8 @@ export function rows(p) {
 export function chain(root,through=null) {
   const manifest=json(join(root,'run.json'));
   const conf=manifest.conf;
+  const profile=horizon(conf.pin);
+  assert.deepEqual(conf.plan,profile.plans.find(p=>p.id===conf.plan.id),'Wrong plan for profile');
   const stamp=identity(conf);
   const points=[],events=[];
   const names=segments(root);
@@ -108,7 +143,7 @@ export function chain(root,through=null) {
     const run=files.includes('segment.json')?json(join(dir,'segment.json')):null;
     const complete=files.includes('exit.json')?json(join(dir,'exit.json')):null;
     const error=files.includes('error.txt')?read(join(dir,'error.txt')).split(/\r?\n/)[0]:null;
-    if(run)assert(run.parent===link && run.from===prev && run.identity===stamp,'Segment parent '+name);
+    if(run)assert(run.until<=(conf.full?profile.end:31) && run.parent===link && run.from===prev && run.identity===stamp,'Segment parent '+name);
     const unsealed=files.filter(f=>f.startsWith('pending-')).length;
     for(const f of files.filter(x=>pointRE.test(x)).sort()){
       const path=join(dir,f),seal=join(path,'seal');
@@ -135,7 +170,7 @@ export function launch(rt,root,until,interval=30,accept='',loadGroup='unknown') 
   if(full)assert.equal(accept,rt.pin.game,'Require --accept=<game SHA> to run the full matrix');
   const head=points.at(-1),from=head?.to??-1,parent=head?.link??'root';
   assert(Number.isInteger(interval) && interval>=1 && interval<=366,'Interval 1..366');
-  assert(Number.isInteger(until) && until>from && until<=(full?end:31),'Invalid target or short-run limit');
+  assert(Number.isInteger(until) && until>from && until<=(full?horizon(conf.pin).end:31),'Invalid target or short-run limit');
   assert(!fs.existsSync(join(root,'STOP')),'Remove the STOP marker before resuming');
   if(head) {
     validSlot(head);
@@ -159,7 +194,8 @@ export function launch(rt,root,until,interval=30,accept='',loadGroup='unknown') 
     loadGroup,started:new Date().toISOString()});
   fs.renameSync(join(segment,'segment.tmp'),join(segment,'segment.json'));
   const args=[segment,rt.pin.preliminary?'finance':'full',key,mode,p.seed,p.club,p.dynamic,from,until,interval,
-    parent,head?slot(head):'-',head?.sha??'-',full?'accepted':'short'].map(String);
+    parent,head?slot(head):'-',head?.sha??'-',full?(rt.pin.profile==='four'?'accepted4':'accepted'):'short'].map(String);
+  if(rt.pin.profile==='four')args.push(rt.pin.finance);
   const result=spawnSync(rt.exe,args,{cwd:rt.bin,env:rt.env,stdio:'inherit',windowsHide:true});
   const after=chain(root).points.at(-1);
   const marker=join(segment,'exit.tmp');
