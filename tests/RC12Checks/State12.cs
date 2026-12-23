@@ -105,6 +105,7 @@ namespace HockeyOffice
                     var a=g.Accounts[t];var b=g.Finance65[t];
                     h.Put(t,g.Money(t),a.Debt,a.DebtMonths,a.Unpaid73,a.Accrued73,a.Accrued,a.Paid73,a.Trust);
                     h.Record(b);
+                    h.Record(b.Request14);
                     foreach(var x in b.Bills)h.Record(x);
                     foreach(var x in b.History)h.Record(x);
                     foreach(var e in a.Journal){h.Record(e);h.Record(e.Trace65);h.Record(e.Detail6);}

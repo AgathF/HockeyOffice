@@ -69,6 +69,7 @@ export function runtime(bin,profile='decade') {
   const save13=pin.version==='0.42.0-rc13-g43-save';
   const rc13=save13 || pin.version==='0.42.0-rc13-g43';
   if(four) {
+    if(pin.version==='0.42.0-rc14-integration')assert.equal(pin.ledger,2,'RC14 integration ledger');
     for(const v of [pin.game,pin.tree,pin.checks])assert.match(v,/^[a-f0-9]{40}$/);
     for(const v of [pin.shipping,pin.inputs['ClubFinance65.csv']])assert.match(v,/^[a-f0-9]{64}$/);
     assert.equal(pin.legacy,'1b108e1462f005715be2139365f8749e68013daaab9847f1fe5d03f324217117');

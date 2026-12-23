@@ -139,7 +139,7 @@ export function analyze(root,dir) {
       case 'opening':
         head=+x[3];
         ensure(d===0 && +x[2]===plan.seed && +x[5]===plan.dynamic && +x[6]===1 &&
-          +x[7]===+conf.draft && +x[12]===Number(pin.finance.slice(2)) && x[9]===(pin.preliminary?
+          +x[7]===+conf.draft && +x[12]===(pin.ledger??Number(pin.finance.slice(2))) && x[9]===(pin.preliminary?
             '8bab020b209b02660f9eef7df434e9a74a1431a1b91f97c389759aebcd96c2a2':
             '8cb6c3bf599259d86b3b09e03a40045d0b72dcb91490e31eb219515e4b30df23') &&
           (pin.preliminary?!x[10] && !x[11]:x[10]===pin.inputs['Opening11.dat'] && x[11]===pin.inputs['Snapshots11.json']),
@@ -215,6 +215,7 @@ export function analyze(root,dir) {
       case 'move':moves.push(x.slice(2));break;
       case 'change':changes.push(x.slice(1));break;
       case 'failure':issue(d,x[2],head);break;
+      case 'audit14':ensure(pin.ledger===2,'Unexpected integration observation');break;
       case 'state':break;
       default:throw new Error('Unknown row '+x[0]);
     }

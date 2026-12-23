@@ -126,6 +126,7 @@ try {
     $pin = [ordered]@{ game=$gameSha; checks=$checkSha; preview=$Preview.IsPresent; version=$version; preliminary=$finance; finance='CF1'; inputs=$required; files=$files }
     if ($four) {
         $pin.profile='four'
+        if ($version -ceq '0.42.0-rc14-integration') { $pin.ledger=2 }
         $pin.finance="CF$FinanceVersion"
         $pin.lastDay=1461
         $pin.starts=(Get-FileHash "$PSScriptRoot/runs-four.csv").Hash.ToLowerInvariant()

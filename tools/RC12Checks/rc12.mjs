@@ -8,12 +8,14 @@ import { history, median, csv } from './history.mjs';
 import { analyze } from './analyze.mjs';
 import { totals14, passed14 } from './summary14.mjs';
 import { proof } from './proof.mjs';
+import { Worker } from 'node:worker_threads';
+import os from 'node:os';
 
 const [action='verify',...args]=process.argv.slice(2);
 const pathArg=args.length && !args[0].startsWith('--')?args.shift():null;
 const opts={};
 for(const arg of args){
-  const m=/^--(id|until|point|interval|mode|accept|out|load|rc9|rc11|bin|seed|profile)=(.+)$/.exec(arg);
+  const m=/^--(id|until|point|interval|mode|accept|out|load|rc9|rc11|bin|seed|profile|workers)=(.+)$/.exec(arg);
   assert(m && !Object.hasOwn(opts,m[1]),'Bad or repeated option '+arg);
   opts[m[1]]=m[2];
 }
@@ -72,8 +74,11 @@ function inspect() {
   console.log(manifest.conf.plan,manifest.kind,manifest.conf.mode,slot(last),last.sha);
   console.log(a.filter(x=>['opening','failure','state'].includes(x[0]) || x[0]==='roster' && x[18]).map(x=>x.join(';')).join('\n'));
 }
-function matrix(rt) {
+async function matrix(rt) {
   const {plans,end}=horizon(rt.pin);
+  const workers=+(opts.workers??1);
+  assert(Number.isInteger(workers) && workers>=1 && workers<=plans.length);
+  if(workers>1)assert(profile==='four' && load==='parallel' && rt.pin.ledger===2);
   assert(!opts.id && !opts.mode && !opts.seed && until===undefined && point===null,'Matrix always runs all nine approved starts');
   assert(!rt.pin.preliminary && !rt.pin.preview && rt.pin.game===accept && /^[a-f0-9]{40}$/.test(accept),
     'Matrix disabled. A matching --accept=<integrated SHA> and full data are required');
@@ -82,9 +87,12 @@ function matrix(rt) {
     fs.mkdirSync(root);
     write(join(root,'matrix.json'),spec);
   } else assert.deepEqual(json(join(root,'matrix.json')),spec,'Different matrix or build');
-  const failed=[];
-  for(const plan of plans) {
+  const failed=[],queue=plans.slice();
+  let stopping=false;
+  async function next() {
+   while(queue.length && !stopping) {
     if(fs.existsSync(join(root,'STOP')))break;
+    const plan=queue.shift();
     const dest=join(root,plan.id);
     const expected=config(rt,plan.id,'delegated',true);
     try {
@@ -99,10 +107,26 @@ function matrix(rt) {
           continue;
         }
       }
-      launch(rt,dest,end,interval,accept,load);
+      if(workers===1)launch(rt,dest,end,interval,accept,load);
+      else await new Promise((ok,fail)=>{
+        const w=new Worker(new URL('./worker14.mjs',import.meta.url),{
+          workerData:{bin:rt.bin,pin:rt.pin,dest,end,interval,accept,load}});
+        w.once('error',fail);
+        w.once('exit',code=>code===0?ok():fail(Error('Worker exit '+code)));
+      });
     } catch(e){failed.push(plan.id);console.error(plan.id,e.message);}
-    if(fs.existsSync(join(dest,'STOP')))break;
+    if(fs.existsSync(join(dest,'STOP')))stopping=true;
+   }
   }
+  const pool=[];
+  for(let n=0;n<workers && queue.length;n++){
+    if(n>0){
+      await new Promise(r=>setTimeout(r,3000));
+      if(os.freemem()<4*2**30 || fs.statfsSync(root).bavail*fs.statfsSync(root).bsize<30*2**30)break;
+    }
+    pool.push(next());
+  }
+  await Promise.all(pool);
   if(failed.length)throw Error('Stopped careers '+failed.join(','));
 }
 function aggregate(out) {
@@ -209,5 +233,5 @@ function execute(){
   }
   throw Error('Expected verify, start, resume, inspect, replay, proof, history, analyze, matrix, resume-matrix or aggregate');
 }
-try {execute();}
+try {await execute();}
 catch(e){console.error(e.message);process.exitCode=1;}

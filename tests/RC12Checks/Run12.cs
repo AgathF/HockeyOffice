@@ -19,6 +19,10 @@ namespace HockeyOffice
         static int club, seed, start, end, interval;
         static bool dynamic;
         static int financeVersion=1;
+        // The schedule source (CF1) and the serialized book have separate schemas.
+        static readonly bool Integrated = FileVersionInfo.GetVersionInfo(typeof(Career).Assembly.Location)
+            .ProductVersion=="0.42.0-rc14-integration";
+        static int LedgerVersion => Integrated ? 2 : financeVersion;
         static Career c;
         static StreamWriter log;
         static readonly Stopwatch wall = Stopwatch.StartNew();
@@ -70,7 +74,8 @@ namespace HockeyOffice
                 day<Career.August(g.SeasonYear+1) && g.Room==null && g.HasNhl82 && g.World73 &&
                 g.Offices7.Distinct().Count()==84 && !ContractPolicy42.Bonuses,"Day or world");
             Check(g.BargainingSeed==seed && g.Club==club && g.Dynamic7==dynamic,"Wrong seed / club / dynamic");
-            Check(g.Active65 && g.Finance65.Length==84 && g.Finance65.All(x=>x.Version==financeVersion),"Inactive G6.5");
+            int ledger=LedgerVersion;
+            Check(g.Active65 && g.Finance65.Length==84 && g.Finance65.All(x=>x.Version==ledger),"Inactive G6.5 or wrong ledger schema");
             const string raw61="8cb6c3bf599259d86b3b09e03a40045d0b72dcb91490e31eb219515e4b30df23";
             const string raw6="8bab020b209b02660f9eef7df434e9a74a1431a1b91f97c389759aebcd96c2a2";
             const string moves="0c1a02179cc71cdf41bbd606b404f840c0efc9fe611f192d9b284e805088a0ac";
@@ -170,7 +175,7 @@ namespace HockeyOffice
                 }
                 int previous=c.Day,y=c.SeasonYear;
                 var clock=Stopwatch.StartNew();
-                c.Advance();
+                AdvanceObserved14();
                 double elapsed=clock.Elapsed.TotalMilliseconds;
                 clock.Restart();
                 World(c,previous+1);
@@ -220,6 +225,8 @@ namespace HockeyOffice
                 }
                 if(args.Length==1 && args[0]=="check-forfeit"){CheckForfeit14();return 0;}
                 if(args.Length==1 && args[0]=="inputs"){Inputs();return 0;}
+                if(args.Length==3 && args[0]=="beyond14"){Beyond14(args[1],args[2]);return 0;}
+                if(args.Length==3 && args[0]=="direct14"){Direct14(args[1],args[2]);return 0;}
                 if(args.Length==3 && args[0]=="compare"){Compare(args[1],args[2]);return 0;}
                 Check(args.Length==14 || args.Length==15,"Use tools/RC12Checks/rc12.mjs");
                 if(args.Length==15)
