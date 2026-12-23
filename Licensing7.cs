@@ -146,7 +146,7 @@ namespace HockeyOffice
             long dues=f.Overdue+Math.Max(0,f.WageArrears)+(b?.Accrued??0);
             long debt=Math.Min(v.Debt,12*Principal7(t))+v.Debt*12/100;
             long signed=senior?Sponsorship7(t,next):0;
-            v.Funds=(senior?AnnualSupport(t)+AdvanceDeduction7(t)+signed:f.Backing)+v.Cash-dues;
+            v.Funds=(senior?AnnualSupport(t)+AdvanceDeduction7(t)+signed:f.Backing)+v.Cash-dues-(Active65?Reserved14(t):0);
             // Do not count projected ticket sales as signed sponsor guarantees.
             v.Receipts=(long)v.Potential*stadium.Ticket*34*65/100;
             long fixedCost=senior?AnnualStaff(t)+AnnualOperations(t)+AnnualSiteCost63(t,August(next),August(next+1))+34*site.MatchRent:245*Million;

@@ -16,7 +16,7 @@ namespace HockeyOffice
         }
     }
 
-    internal enum Delegation232 { None, Prices, Stock, Sponsors }
+    internal enum Delegation232 { None, Prices, Stock, Sponsors, FarmAid }
 
     internal sealed class ClubResult232
     {
@@ -55,6 +55,7 @@ namespace HockeyOffice
             if(!actor.Automatic) return CanRead232(actor) && (settlement || actor.Member?.Ready!=true);
             if(actor.Member!=null || Forming23)return false;
             if(!Managed(actor.Team))return true;
+            if(area==Delegation232.FarmAid)return Active65 && Finance65[actor.Team].DelegateFarm14;
             var shop=Accounts[actor.Team].Retail6;
             return shop!=null && (area==Delegation232.Prices && shop.DelegatePrices ||
                 area==Delegation232.Stock && shop.AutoStock || area==Delegation232.Sponsors && shop.DelegateDeals);
@@ -96,6 +97,7 @@ namespace HockeyOffice
         {
             var shop=Shop6(team);
             shop.AutoStock=shop.DelegateDeals=shop.DelegatePrices=false;
+            if(Active65)Finance65[team].DelegateFarm14=false;
             Office62(team);
             if(Active65 && Day==0 && (!Forming23 || Room!=null))MailTo(team,"Коммерческий отдел","До первого хода · партнёры и склад",
                 "Нет партнёров. Склад пуст. Откройте «Бюджет» → «Мой клуб». Поручите договоры, склад и цены по отдельности или ведите их вручную. Состав не меняет эти поручения.",Day);
@@ -109,6 +111,12 @@ namespace HockeyOffice
                 string mode=enabled?"включено":"выключено";
                 switch(area)
                 {
+                    case Delegation232.FarmAid:
+                        if(!Active65 || !Khl7().Contains(t))return Denied232("Только для головного клуба.");
+                        return Plan232("Решения по помощи фарму · "+mode,()=>{
+                            Finance65[t].DelegateFarm14=enabled;
+                            Finance65[t].Version=2;
+                        });
                     case Delegation232.Prices: return Plan232("Управление ценами · "+mode,()=>shop.DelegatePrices=enabled);
                     case Delegation232.Stock: return Plan232("Автопополнение · "+mode,()=>shop.AutoStock=enabled);
                     case Delegation232.Sponsors: return Plan232("Управление договорами · "+mode,()=>{if(enabled && !shop.DelegateDeals)shop.LastReview=-1;shop.DelegateDeals=enabled;});

@@ -43,15 +43,16 @@ namespace HockeyOffice
                 long category(string source)=>b.Bills.Where(x=>x.Source==source).Sum(x=>x.Value);
                 Check(a.Retail6.LegacyArenaUntil<2026 && c.Offers6(t).Select(x=>x.Slot).Distinct().Count()==4,"four free slots "+p.Id);
                 Check(a.Ticket==p.Ticket && a.Journal.All(x=>x.Founder==0) && b.Drawn==0 && c.AdvanceDeduction7(t)==0,"opening "+p.Id);
-                Check(category("owner")+category("region")+Math.Max(0,category("farm"))==p.Core,"core "+p.Id);
+                long core=c.Lower7(t)?Base14.Support(p):p.Core;
+                Check(category("owner")+category("region")+Math.Max(0,category("farm"))==core,"core "+p.Id);
                 Check(-category("staff")==p.Staff && -category("operations")==p.Operations,"costs "+p.Id);
                 Check(category("national")+category("local")+category("other")==p.NetMedia && category("league")==p.League,"media");
                 Check(b.Bills.All(x=>x.Remaining==x.Value && x.Year==2026) && category("ad")==0,"no speculative ads "+p.Id);
-                Check(b.Income==p.Core+p.League+p.NetMedia,"no budget receipt");
+                Check(b.Income==core+p.League+p.NetMedia,"no budget receipt");
             }
             Check(all.Select(x=>x.Id).Distinct().Count()==all.Length,"contract IDs");
             var pairs=all.Where(x=>x.Source=="farm").GroupBy(x=>x.Contract+"/"+x.Due).ToList();
-            Check(pairs.Count==28 && pairs.All(g=>g.Count()==2 && g.Sum(x=>x.Value)==0),"28 farm legs");
+            Check(pairs.Count==44 && pairs.All(g=>g.Count()==2 && g.Sum(x=>x.Value)==0),"44 farm instalments");
             Check(Terms65.Part(101,4,3)==26 && Terms65.Part(-101,4,3)==-26,"rounding");
             Check(Career.Cost85(82,100)==10000000 && Career.Cost85(0,100)==100000000 &&
                 10000000/ClubMoney86.Scale(82)==1000000 && Terms65.All[82].Ticket/ClubMoney86.Scale(82)==108.8m,"FX / seat");
@@ -66,7 +67,7 @@ namespace HockeyOffice
             var p0=Terms65.All[0];
             Check(p0.Plan(2026,false,-1,p0.Children,p0.External,150000000).Where(x=>x.Source=="owner").Sum(x=>x.Value)
                 ==p0.External-150000000,"advance offsets receipts once");
-            Console.WriteLine("PASS 84 plans, 7 farm pairs, final remainder, advance, FX, ticket, July, line 100+50+0");
+            Console.WriteLine("PASS 84 plans, 11 farm pairs, final remainder, advance, FX, ticket, July, line 100+50+0");
         }
 
         static void Commerce(Career c,int mode,List<string> csv)
@@ -99,8 +100,8 @@ namespace HockeyOffice
             }
             Validate(c);
             var books=c.Finance65;
-            Check(books[0].Bills.Where(b=>b.Source=="farm").Sum(b=>b.Paid)==-50062500 &&
-                books[41].Bills.Where(b=>b.Source=="farm").Sum(b=>b.Paid)==50062500,"SKA -> VMF");
+            Check(books[0].Bills.Where(b=>b.Source=="farm").Sum(b=>b.Paid)==-(Base14.Farm(Terms65.All[41],0)/4) &&
+                books[41].Bills.Where(b=>b.Source=="farm").Sum(b=>b.Paid)==(Base14.Farm(Terms65.All[41],0)/4),"SKA -> VMF");
             Check(a.Journal.Sum(e=>e.Founder)==126000000 && a.Journal.Sum(e=>e.StaffCost)==Terms65.All[0].Staff/12,"one month");
             Check((mode==0 && shop.Deals.Count==0 && a.Journal.Sum(e=>e.Partners+(e.Detail6?.StockPaid??0))==0) ||
                 (mode!=0 && shop.Deals.Count==4 && a.Journal.Sum(e=>e.Partners)>0 && a.Journal.Sum(e=>e.Detail6?.StockPaid??0)>0),"commerce "+mode);
@@ -116,7 +117,7 @@ namespace HockeyOffice
                 var peer=c.Accounts[41].Journal.Single(e=>e.Trace65.Source=="farm");
                 var ads=a.Journal.Where(e=>e.Trace65.Source=="ad").ToArray();
                 Check(founder.Day==9 && founder.Net==126000000 && farm.Day==11 && peer.Day==11 &&
-                    farm.Net==-50062500 && farm.Net+peer.Net==0 && farm.Trace65.Contract==peer.Trace65.Contract &&
+                    farm.Net==-(Base14.Farm(Terms65.All[41],0)/4) && farm.Net+peer.Net==0 && farm.Trace65.Contract==peer.Trace65.Contract &&
                     farm.Salary==0 && peer.Salary==0 && ads.Length==4 && ads.All(e=>e.Day==27 && e.Partners>0) &&
                     ads.Select(e=>e.Trace65.Contract).Distinct().Count()==4,"dated money flows");
                 Console.WriteLine("PASS 10 Aug owner, 12 Aug both farm legs, 28 Aug every partner once");
@@ -135,7 +136,7 @@ namespace HockeyOffice
             var f=c.Project65(0,30);
             Check(f.Plan.FirstShort==c.Date && f.Reason=="просроченная зарплата" && f.Parts.Take(8).Sum()==f.Plan.End &&
                 f.Parts[4]+f.Plan.Payroll+f.Plan.Charges+f.Plan.Severance==
-                    -120000000-Terms65.All[0].Staff/12-Terms65.All[0].Operations/12-50062500,
+                    -120000000-Terms65.All[0].Staff/12-Terms65.All[0].Operations/12-(Base14.Farm(Terms65.All[41],0)/4),
                 "opening debt reconciliation "+f.Reason+" "+string.Join("/",f.Parts)+" payroll "+f.Plan.Payroll+" tax "+f.Plan.Charges);
             Saves.Write(c,Slot("partial"));c=Saves.Read(Slot("partial"));
             c.PayDue73(0,false);a=c.Accounts[0];b=c.Finance65[0];

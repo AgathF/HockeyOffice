@@ -343,7 +343,7 @@ namespace HockeyOffice
             Heading("Финдиректор   /   прогноз остатка без плей-офф");
             foreach(var season in outlook.Horizon)
                 TextRow(c.SeasonPlan86(t,season),season.FreeCash<0?danger:ink);
-            TextRow("При дефиците начисляется 1,8% в месяц. Каждые 14 дней в минусе падает мораль команды. Вложения не входят в потолок игроков.",muted);
+            TextRow((c.Active65?"Проценты начисляются только по кредиту.":"При дефиците начисляется 1,8% в месяц.")+" Каждые 14 дней в минусе падает мораль команды. Вложения не входят в потолок игроков.",muted);
             Heading("График платежей");
             foreach(var due in c.Payments63(t)) TextRow(c.DateOf(due.Key)+"   ·   строительство   "+Money(due.Value),ink);
             TextRow("Кредит "+Money(120000000)+" на 24 месяца. В конце месяца "+Money(5000000)+" основного долга и 1% остатка. Всего процентов "+Money(15000000)+".",muted);

@@ -192,7 +192,7 @@ namespace HockeyOffice
                         return "Есть проданные места в закрываемом секторе";
                 }
             }
-            return Money(t)<Advance63(t,k) ? "Недостаточно денег на первый платёж" : "";
+            return Available14(t)<Advance63(t,k) ? "Недостаточно денег на первый платёж" : "";
         }
     }
 }

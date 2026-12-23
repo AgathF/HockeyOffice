@@ -1,8 +1,8 @@
-# HockeyOffice 0.42.0-rc14-windows
+# HockeyOffice 0.42.0-rc14-finance
 
-Ветка независимых окон одиночной карьеры. [Отчёт и повторение](docs/RC14-Windows.md) · [Инвентаризация](tools/Windows14.csv) · [Проверка за 7–9 минут](First-5-minutes.txt)
+Экономика ВХЛ и расчёты с головными клубами. [Результаты и команды повторения](docs/RC14-Finance.md) · [Сравнение по лигам](tools/Finance14.csv) · [Проверка окон](First-5-minutes.txt) · [Основа Windows](docs/RC14-Windows.md)
 
-Windows и Source распакуйте в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC14-Windows. Для воспроизведения из Source нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows из этой поставки и RC13-G43-Save содержат одинаковые 12 входных ресурсов.
+Windows и Source распакуйте в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC14-Finance. Для воспроизведения из Source нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows из этой поставки, RC14-Windows и RC13-G43-Save содержат одинаковые 12 входных ресурсов.
 
 ~~~powershell
 .\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC14'

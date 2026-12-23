@@ -41,7 +41,7 @@ namespace HockeyOffice
                     return Denied232("Договор уже не действует.");
                 if(renew && d.Until>Day+365)return Denied232("Продление доступно в последний год.");
                 int cost=renew?Renewal232(d):Severance62(d);
-                if(cost>0 && cost*Million41>Money(t))return Denied232("На счёте недостаточно денег.");
+                if(cost>0 && cost*Million41>Available14(t))return Denied232("На счёте недостаточно денег.");
                 int end=renew?d.Until+365:Day;
                 string note=(renew?"Продление до "+DateOf(end):"Расторжение")+" · "+d.Name;
                 return Plan232(note+" · "+cost+" млн ₽.",()=>{
@@ -130,7 +130,7 @@ namespace HockeyOffice
                 return Denied232("Нет согласия владельца на переход.");
             int exit=Severance62(old),total=salary+fee+exit;
             long cost=total*Million41;
-            if(Money(t)<cost)return Denied232("На договор, компенсации и замену нужно "+total+" млн ₽.");
+            if(Available14(t)<cost)return Denied232("На договор, компенсации и замену нужно "+total+" млн ₽.");
             if(pending)
                 return Plan232(p.Name+" · заявка до конца дня. При успехе будет списано "+total+" млн ₽.",()=>{
                     StaffBids23.Add(new StaffBid23 { Id=Guid.NewGuid().ToString("N"),Team=t,Day=Day,Name=p.Name,Role=p.Role,

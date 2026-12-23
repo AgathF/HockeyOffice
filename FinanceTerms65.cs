@@ -78,6 +78,7 @@ namespace HockeyOffice
             switch(code){
                 case "owner":return "Взнос учредителя";
                 case "region":return "Регион";
+                case "farmAid":return "Целевая помощь фарм-клубу";
                 case "farm":return "Финансирование фарм-клуба";
                 case "league":return "Распределение КХЛ";
                 case "national":return "НХЛ · чистая доля лиги";
@@ -106,7 +107,8 @@ namespace HockeyOffice
             }
         }
 
-        internal List<Bill65> Plan(int y,bool lower,int parent,IEnumerable<Terms65> farms,long external,long advance=0)
+        internal List<Bill65> Plan(int y,bool lower,int parent,IEnumerable<Terms65> farms,long external,long advance=0,
+            Func<Terms65,int,long> funding=null)
         {
             var list=new List<Bill65>();
             Split(list,y,Slot,"owner",external,Quarterly?4:10,Quarterly?3:1);
@@ -118,8 +120,8 @@ namespace HockeyOffice
             Split(list,y,Slot,"national",National,4,3);
             Split(list,y,Slot,"local",Local,4,3);
             Split(list,y,Slot,"other",Other,12);
-            if(parent>=0)Split(list,y,Slot,"farm",Transfer,4,3,0,12,parent);
-            foreach(var farm in farms)Split(list,y,Slot,"farm",-farm.Transfer,4,3,0,12,farm.Slot);
+            if(parent>=0)Split(list,y,Slot,"farm",funding?.Invoke(this,parent)??Transfer,4,3,0,12,parent);
+            foreach(var farm in farms)Split(list,y,Slot,"farm",-(funding?.Invoke(farm,Slot)??farm.Transfer),4,3,0,12,farm.Slot);
             Split(list,y,Slot,"staff",-Staff,12,1,0,25);
             Split(list,y,Slot,"operations",-Operations,12,1,0,25);
             return list;
@@ -149,6 +151,8 @@ namespace HockeyOffice
         [XmlAttribute] public string Id,Contract,From,To,Source,Currency;
         [XmlAttribute] public int Year,Accrued,Due,LastPayment=-1,Peer=-1;
         [XmlAttribute] public long Value,Paid;
+        [XmlAttribute] public bool Warned14;
+        public bool ShouldSerializeWarned14()=>Warned14;
         public long Remaining=>Value-Paid;
         internal string Title=>Source=="ad"?"Партнёр · "+From:Terms65.Label(Source);
     }

@@ -68,7 +68,7 @@ namespace HockeyOffice
             for (int year=FinanceYear41+1; year<end; year++)
                 if (FuturePackage42(t,year,leaving,joining)>KhlRules41.Ceiling(year)*Million41)
                     return "Превышен потолок будущего сезона "+year+"/"+(year+1)+".";
-            if (fee>0 && side.Money<0) return "Недостаточно денег на доплату.";
+            if (fee>0 && Available14(t)<fee*Million41) return "Недостаточно денег на доплату.";
             if (!Managed(t))
             {
                 if (fee>0 && side.Money<ProtectedFunds(t)*Million41) return "Доплата затронет резерв клуба.";

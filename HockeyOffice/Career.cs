@@ -1306,6 +1306,7 @@ namespace HockeyOffice
 			});
 			Series = new List<CupSeries>();
 			var field7=Approved7();
+            CloseAugust14();
 			SeasonYear++;
 			ApplyField7(field7);
             NewYear65();
@@ -1487,7 +1488,7 @@ namespace HockeyOffice
 					}
 					if (clubAccount.RedDays == 1 && Managed(i))
 					{
-						MailTo(i, "Финансовый директор", "Кассовый разрыв", "Баланс отрицательный. За овердрафт начисляется 1,8% в месяц. Сверьте расходы и условия кредита.", Day);
+						MailTo(i, "Финансовый директор", "Кассовый разрыв", Active65?"Касса отрицательна. Проценты идут только по кредиту. Сверьте ведомость и график поступлений.":"Баланс отрицательный. За овердрафт начисляется 1,8% в месяц. Сверьте расходы и условия кредита.", Day);
 					}
 				}
 				else
@@ -1495,6 +1496,7 @@ namespace HockeyOffice
 					clubAccount.OverdraftDays = 0;
 				}
 			}
+			if(Active65)ReviewRequests14();
 			if (!Active65 && Date.Month == 7 && Date.Day == 1 && Accounts.All((ClubAccount b) => b.PoolYear != SeasonYear))
 			{
 				DistributeFund();
@@ -1563,7 +1565,7 @@ namespace HockeyOffice
 			});
             }
 			long num3 = Math.Min(Principal7(i), clubAccount.Debt);
-			long num4 = clubAccount.Debt / 100 + Math.Max(0L, -Money(i)) * 18 / 1000;
+			long num4 = Interest14(clubAccount.Debt,Money(i));
 			if (num4 + num3 > 0)
 			{
 				Post(i, new ClubEntry
@@ -4546,6 +4548,7 @@ namespace HockeyOffice
 			RecoverMorale();
 			PracticeDay();
             if(HasNhl82) PracticeReserve84();
+            Sweep14();
 			Day++;
 			if(HasNhl82) DraftDay84();
             CaptainDay64();
@@ -4582,7 +4585,8 @@ namespace HockeyOffice
 		{
 			await PlayLeagueDay(viewer);
             await LowerEvening73(viewer);
-            if(HasNhl82){ await PlayNhl82(viewer); AdvanceNhlCup82(); NhlMarketDay82(); }
+            Sweep14();
+            if(HasNhl82){ await PlayNhl82(viewer); AdvanceNhlCup82(); Sweep14(); NhlMarketDay82(); }
 			YouthDay41();
 			TopBonus41();
 			ForManagers(TrackDevelopment);
@@ -4591,6 +4595,7 @@ namespace HockeyOffice
 			ResolveAgents();
             if(HasNhl82){ResolveInternational85();InternationalAi85();}
 			MarketDay62();
+            Sweep14();
 			CheckFinanceDay41();
             ForManagers(CoachMail62);
         }

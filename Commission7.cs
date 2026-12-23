@@ -128,7 +128,11 @@ namespace HockeyOffice
             foreach(var v in r.Cases)
             {
                 int t=v.Team;
-                if(down.Contains(t))v.Decision="Отказ КХЛ · допуск в ВХЛ";
+                if(down.Contains(t))
+                {
+                    v.Decision="Отказ КХЛ · допуск в ВХЛ";
+                    if(Active65 && Managed(t))MailTo(t,"Бухгалтерия","Подготовка к переходу в ВХЛ",LowerWarning14(t,r.Year+1),Day);
+                }
                 else if(up.Contains(t))v.Decision="Принят в КХЛ";
                 else if(v.Candidate && v.Offered && v.Ready)v.Decision="Резерв · нет места";
                 else if(!v.Candidate && (v.Hard || v.Review72))
@@ -231,6 +235,7 @@ namespace HockeyOffice
                 {
                     p.LeagueRequest7=t+1;p.Morale=Math.Max(0,p.Morale-4);
                 }
+                if(Active65 && Managed(t))MailTo(t,"Бухгалтерия","Лимит после перехода в ВХЛ",LowerWarning14(t,SeasonYear),Day);
                 if(Managed(t))
                     MailTo(t,"Агенты","Запросы на переход в КХЛ",string.Join(", ",Players.Where(p=>p.Team==t && p.LeagueRequest7==t+1)
                         .Select(p=>p.Name).DefaultIfEmpty("Пока запросов нет"))+". Действующие контракты сохранены. Рассмотрите предложения на рынке.",Day);
