@@ -90,7 +90,7 @@ namespace HockeyOffice
                 int cost=RenewalAsk41(p,years,role);
                 double ceiling=MarketWage(p)*(.99+.0017*a.Manager.Loyalty+(age<=24?.12:0));
                 if(a.Course==Direction62.Recovery) ceiling=Math.Min(ceiling,p.Wage);
-                if(cost>250 || cost>ceiling || RenewalRisk14(p,cost) || !Sustainable62(s,p,cost,years,true) ||
+                if(cost>250 || cost>ceiling || !RenewalRoom15(p,cost) || RenewalRisk14(p,cost) || !Sustainable62(s,p,cost,years,true) ||
                     cost>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>
                         p.AgeIn(y)>20 && FutureCap41(t,y,drop:p)+Reentry42(t,p,y,cost*Million41)>Cap73(t,y)*Million41))
                 {

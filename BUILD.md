@@ -1,3 +1,18 @@
+# HockeyOffice 0.42.0-rc15-rosters
+
+[Результаты и команды проверок RC15](docs/RC15-Rosters.md) · [Журнал изменений](CHANGELOG.md) · [Первые шаги](First-5-minutes.txt)
+
+Для игры распакуйте Windows в новую папку и запустите Start-HockeyOffice.cmd. У версии свой профиль в %LOCALAPPDATA%\HockeyOffice-042-RC15-Rosters. Для сборки распакуйте Source отдельно. Нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn. Все 12 ресурсов совпадают с RC14 Integration.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC15'
+.\build.ps1 -Package
+~~~
+
+Проверка Start-HockeyOffice.cmd --check-rc15 требует пустого профиля с суффиксом -Check. Для повторного запуска задайте отдельный временный LOCALAPPDATA в текущем процессе. В рабочей копии Git команда .\tools\Verify-RC4.ps1 создаёт Source по подготовленному индексу, проверяет оба ZIP и записывает SHA-256 в artifacts.
+
+## Архив инструкций RC14
+
 # HockeyOffice 0.42.0-rc14-integration
 
 [Результаты интеграции и повторение проверок](docs/RC14-Integration.md) · [НХЛ](docs/RC14-NHL.md) · [ВХЛ и финансы](docs/RC14-Finance.md) · [Окна](docs/RC14-Windows.md) · [Первые шаги](First-5-minutes.txt)

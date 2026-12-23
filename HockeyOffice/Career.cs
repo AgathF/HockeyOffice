@@ -3058,6 +3058,11 @@ namespace HockeyOffice
 		{
 			foreach (int t in Offices7.Where((int num5) => !Nhl82.Is(num5) && (!Managed(num5) || Assisted(num5))))
 			{
+                if(Active65 && Lower7(t)){
+                    var pool=FillReserve15(t,DomesticPool15(t),true);
+                    if(Shortage15(pool)=="")FillReserve15(t,pool,false);
+                    continue;
+                }
 				string[] farmRoles = FarmRoles;
 				foreach (string pos in farmRoles)
 				{
@@ -3471,7 +3476,8 @@ namespace HockeyOffice
 			{
 				return "В основной команде уже есть вратарь-легионер. Допускается только один.";
 			}
-			string issue=relief ? null : Issue41(team,p,p,p.JuniorRights ? p.Wage : 0,p.Years);
+			if(World73 && (automatic || relief || !Managed(team)) && !RecallSafe15(p))return "Игрок нужен клубу ВХЛ для заявки.";
+			string issue=relief ? null : Issue41(team,p,p,p.JuniorRights ? p.Wage : 0,p.Years,automated:automatic);
 			if(issue!=null)return issue;
 			LeaveAffiliate24(p);
 			var call=Begin41(relief ? "подмена" : "вызов",p,team,automatic:automatic || relief || !Managed(team));
@@ -3513,7 +3519,7 @@ namespace HockeyOffice
 				return;
 			}
 			Player player = (from p in Farm
-				where p.Team == team && p.Position == "Вратарь" && p.ReturnDay <= Day && p.WaiverUntil == 0 && p.LastFarmGame != Day && CanRegister(team, p)
+				where p.Team == team && p.Position == "Вратарь" && !p.Retired && p.ReturnDay <= Day && p.WaiverUntil == 0 && p.LastFarmGame != Day && CanRegister(team, p) && (!World73 || RecallSafe15(p))
 				orderby (double)p.Overall * p.Efficiency() descending
 				select p).FirstOrDefault();
 			if (player != null)
@@ -3865,8 +3871,9 @@ namespace HockeyOffice
                 return selected;
             }
 			Player[] pool = World73 && Lower7(team)
-                ? Eligible73(team).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && (p.AffiliateId==0 || p.AssignedDay<Day)).ToArray()
-                : ForeignQuota.Unique(Players.Where((Player p) => p.Team == team && !p.Retired && p.ReturnDay <= Day)).ToArray();
+                ? LowerPool15(team)
+                : ForeignQuota.Unique(Players.Where((Player p) => p.Team == team && !p.Retired && p.ReturnDay <= Day &&
+                    (!World73 || Nhl82.Is(team) || Available15(p)))).ToArray();
 			Func<string, Player[]> func = (string pos) => ProjectUnit(team, pos, style, int.MaxValue, pool.Where((Player p) => p.Position == pos));
 			bool flag = QuotaApplies64(team);
 			Player[] array = (from p in func("Вратарь")
@@ -3887,14 +3894,18 @@ namespace HockeyOffice
 			int num = 5 - array2.Count(p=>CountsAt64(team,p));
 			int num2 = -1;
 			int num3 = int.MaxValue;
+            int bestGap=int.MaxValue;
 			for (int num4 = 0; num4 <= num; num4++)
 			{
 				Player[] array3 = WithinLimit(team, forwards, 12, num4);
 				Player[] array4 = WithinLimit(team, defence, 6, num - num4);
 				int num5 = array3.Length + array4.Length;
 				int num6 = array3.Select((Player p, int i) => Array.IndexOf(forwards, p) - i).Sum() + array4.Select((Player p, int i) => Array.IndexOf(defence, p) - i).Sum();
-				if (num5 > num2 || (num5 == num2 && num6 < num3))
+                int gap=World73 && !Nhl82.Is(team)?Math.Max(0,MinimumSide15("Защитник")-array4.Length)+
+                    Math.Max(0,MinimumSide15("Нападающий")-array3.Length):0;
+				if (gap<bestGap || gap==bestGap && (num5 > num2 || (num5 == num2 && num6 < num3)))
 				{
+                    bestGap=gap;
 					num2 = num5;
 					num3 = num6;
 					matchSelection2.Forwards = array3;
@@ -4563,6 +4574,7 @@ namespace HockeyOffice
             if(World73)ResolveWaivers87();
 			if(HasNhl82)FinanceDay82();
             DomesticDepth88();
+            StaffDomestic15();
 			AccrueRoster();
 			FinanceDay();
 			Commission7();
@@ -4596,7 +4608,9 @@ namespace HockeyOffice
             if(HasNhl82){ResolveInternational85();InternationalAi85();}
 			MarketDay62();
             Sweep14();
+            Recover15();
 			CheckFinanceDay41();
+            ForManagers(WarnSide15);
             ForManagers(CoachMail62);
         }
 
@@ -6939,8 +6953,10 @@ namespace HockeyOffice
                 int home=series.Venue();
                 int away=home==series.Home?series.Away:series.Home;
                 if(Reserved7(home)){series.FirstDay++;continue;}
-				CoverGoal(home);CoverGoal(away);
-                if(!EligibleOfficial(home)&&!EligibleOfficial(away)){series.FirstDay++;continue;}
+                if(!World73){
+                    CoverGoal(home);CoverGoal(away);
+                    if(!EligibleOfficial(home)&&!EligibleOfficial(away)){series.FirstDay++;continue;}
+                }
                 var m=await OfficialMatch(series.Stage,home,away,viewer);
                 series.Winners.Add(m.Score[0]>m.Score[1]?home:away);
                 if(series.Stage==5 && series.Champion()>=0){
@@ -6970,9 +6986,12 @@ namespace HockeyOffice
 				Seed = seed,
 				Period = 3
 			};
-			if(!Nhl82.Is(home)){ CoverGoal(home); CoverGoal(away); }
+            string homeIssue=null,awayIssue=null;
+            bool domestic=World73 && !Nhl82.Is(home);
+            if(domestic){homeIssue=CheckSide15(home);awayIssue=CheckSide15(away);}
+			else if(!Nhl82.Is(home)){ CoverGoal(home); CoverGoal(away); }
 			else { BeforeGame88(home,stage,seed); BeforeGame88(away,stage,seed); }
-            if (CanStart88(home,stage) && CanStart88(away,stage))
+            if (domestic?homeIssue==null && awayIssue==null:CanStart88(home,stage) && CanStart88(away,stage))
 			{
 				bool mine = home == Club || away == Club;
 				Func<string, PeriodGame> lineup = delegate(string goalieId)
@@ -7010,6 +7029,11 @@ namespace HockeyOffice
                 bool flag = CanStart88(home,stage);
 				bool flag2 = CanStart88(away,stage);
 				int num = ((!flag) ? (flag2 ? 1 : (-1)) : 0);
+                if(domestic){
+                    num=Technical15(home,away,stage>1,homeIssue,awayIssue,out var reason);
+                    g.Events.Add("Технический результат · "+reason);
+                    Log("КХЛ · "+reason);
+                }
 				g.Forfeit = true;
 				g.MatchPoints = new int[2];
 				if (num >= 0)
@@ -7578,6 +7602,7 @@ namespace HockeyOffice
 				vhlLine.Against += item.B;
 				vhlLine2.For += item.B;
 				vhlLine2.Against += item.A;
+                if(item.Forfeit24 && item.A==item.B)continue;
 				VhlLine vhlLine3 = dictionary[item.Winner];
 				vhlLine3.Wins++;
 				vhlLine3.Points += 2;
@@ -7683,6 +7708,10 @@ namespace HockeyOffice
                 pending73.Add(new VhlGame{Home=a,Away=b,Day=Day,Stage=stage,Year=SeasonYear});
                 return;
             }
+            if(World73){
+                var card=new VhlGame{Home=a,Away=b,Day=Day,Stage=stage,Year=SeasonYear};
+                if(!LowerStart15(card)){VhlGames.Add(card);FinishLower7(card);return;}
+            }
             Random rnd = new Random(BargainingSeed + Day * 13007 + a * 173 + b);
 			int[] clubs = new int[2] { a, b };
 			Player[][] array = new Player[2][];
@@ -7690,7 +7719,7 @@ namespace HockeyOffice
 			for (int i = 0; i < 2; i++)
 			{
 				int id = clubs[i];
-				Player[] pool = (World73?Eligible73(Registry7.VSlot(id)):LowerRoster7(id)).Where((Player player) => player.ReturnDay <= Day && player.WaiverUntil == 0 && player.AssignedDay < Day && player.LastFarmGame != Day).ToArray();
+				Player[] pool = World73?LowerPool15(Registry7.VSlot(id)):LowerRoster7(id).Where((Player player) => player.ReturnDay <= Day && player.WaiverUntil == 0 && player.AssignedDay < Day && player.LastFarmGame != Day).ToArray();
 				array[i] = FarmRoles.SelectMany((string pos) => (from player in pool
 					where player.Position == pos
 					orderby (double)player.Overall * player.Efficiency() + rnd.NextDouble() * (double)((pos == "Вратарь") ? 14 : 7) descending

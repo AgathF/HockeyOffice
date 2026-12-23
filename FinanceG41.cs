@@ -232,6 +232,7 @@ namespace HockeyOffice
                 if(checkPlan && (automated || !Managed(t)))
                 {
                     long delta=after.Payroll-AnnualWages(t);
+                    if(!sendDown && delta>0 && Essential15(t,add,drop,wage,term,fee+signing,after.Payroll))return null;
                     var plan=Forecast41(t,delta,fee+signing,replacingBid:add.Id);
                     long bids=plan.Bids;
                     if(Active65 && Lower7(t) && (delta>0 || fee+signing>0) &&

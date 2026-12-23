@@ -4,7 +4,7 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $v=(Get-Content VERSION -Raw).Trim()
-    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration'){'0.42.0-rc14-windows'}else{$v}
+    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-rosters'){'0.42.0-rc14-windows'}else{$v}
     $hostFiles=@('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','Nhl82.dat','History51.gz','Draft84.dat')
     $source="artifacts/HockeyOffice-Source-$v.zip"
     git -c core.whitespace=cr-at-eol diff --cached --check
@@ -35,9 +35,10 @@ try {
                       'VERSION','THIRD_PARTY_NOTICES.md','First-5-minutes.txt','HockeyOffice-042-Feedback.txt')+$hostFiles
                 }
                 'Source' {
-                    if($v -eq '0.42.0-rc14-integration'){'docs/RC14-Integration.md','CHANGELOG.md','tests/Integration14.cs','tools/Verify-Integration14.ps1'}
-                    if($v -in '0.42.0-rc14-nhl','0.42.0-rc14-integration'){'NhlReturn14.cs','tests/Nhl14.cs','tests/Shootout14.cs','docs/RC14-NHL.md','tools/Nhl14.csv','tools/Check-Nhl14.ps1'}
-                    if($v -in '0.42.0-rc14-finance','0.42.0-rc14-integration'){'Funding14.cs','FarmAid14.cs','FarmDesk14.cs','tests/Finance14.cs','tests/Finance14Unit.cs','tests/Finance14Replay.cs','tests/Finance14Short.cs','docs/RC14-Finance.md','tools/Finance14-inputs.mjs','tools/Finance14-report.mjs','tools/Finance14.csv'}
+                    if($v -eq '0.42.0-rc15-rosters'){'Domestic15.cs','Recovery15.cs','tests/Rosters15.cs','docs/RC15-Rosters.md','tools/Baseline15.ps1','tools/Replay15.ps1','tools/Replay15.cs','tools/Summary15.ps1','tools/RC15-Baseline.csv','tools/RC15-Controls.csv','tools/RC15-Replays.csv','tools/RC15-Cash.csv'}
+                    if($v -in '0.42.0-rc14-integration','0.42.0-rc15-rosters'){'docs/RC14-Integration.md','CHANGELOG.md','tests/Integration14.cs','tools/Verify-Integration14.ps1'}
+                    if($v -in '0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-rosters'){'NhlReturn14.cs','tests/Nhl14.cs','tests/Shootout14.cs','docs/RC14-NHL.md','tools/Nhl14.csv','tools/Check-Nhl14.ps1'}
+                    if($v -in '0.42.0-rc14-finance','0.42.0-rc14-integration','0.42.0-rc15-rosters'){'Funding14.cs','FarmAid14.cs','FarmDesk14.cs','tests/Finance14.cs','tests/Finance14Unit.cs','tests/Finance14Replay.cs','tests/Finance14Short.cs','docs/RC14-Finance.md','tools/Finance14-inputs.mjs','tools/Finance14-report.mjs','tools/Finance14.csv'}
                     if($rules -eq '0.42.0-rc14-windows'){'Desk14.cs','Views14.cs','tests/Money14.cs','docs/RC14-Windows.md','tools/Windows14.cs','tools/Windows14.ps1','tools/Windows14.csv'}
                     'HockeyOffice.csproj','build.ps1','tools/Verify-RC4.ps1','tools/Restore-RC4.ps1','tools/Smoke-RC4.ps1','tools/Smoke-RC4.cs','AGENTS.md',
                     'Start-HockeyOffice.cmd','Demo/Goalie.cmd','Demo/Draft.cmd','docs/RC4-Pretest.md',

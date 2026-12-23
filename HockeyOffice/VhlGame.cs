@@ -33,11 +33,13 @@ namespace HockeyOffice
         public bool ShouldSerializeFull24()=>Full24;
         [XmlAttribute] public bool Forfeit24;
         public bool ShouldSerializeForfeit24()=>Forfeit24;
+        [XmlAttribute] public string Reason15;
 
 		public int Winner
 		{
 			get
 			{
+                if(Forfeit24 && A==B)return -1;
 				if (A <= B)
 				{
 					return Away;

@@ -182,6 +182,8 @@ namespace HockeyOffice {
             WagePlan41(team);
             var roster=ContractsOf41(team).ToArray();
             int available=AiLimit41(team)-OtherPayroll[team]-SigningCharge(team);
+            bool lowerPlan=Active65 && Lower7(team);
+            long cashRoom=available*Million41;
             foreach(var q in roster.Where(q=>q.ContractEnd41>SeasonYear+1||q.NextWage41>0)){
                 if(q.ContractEnd41<=SeasonYear+1){
                     ActivateExtension64(q,SeasonYear+1);
@@ -193,11 +195,11 @@ namespace HockeyOffice {
                     q.PaidBonus41=0;q.TopThreeBonus41=0;
                 }
                 available-=(int)Math.Ceiling(Charge41(q,FinanceYear41,q.InSystem,true)/1e6);
+                if(lowerPlan)cashRoom-=Package41.Read(q,q.InSystem).Club;
             }
 
             var plan=Plan419(team);
-            foreach(var q in roster.Where(q=>q.ContractEnd41<=SeasonYear+1).OrderByDescending(q=>Rank419(q,team)+
-                .16*ReplacementG41(q,null)+Retain64(q)).ThenBy(q=>q.Id,StringComparer.Ordinal)){
+            foreach(var q in RenewalOrder15(roster,team)){
                 int need=q.Position=="Вратарь"?3:q.Position=="Защитник"?8:14;
                 int kept=roster.Count(x=>x.Position==q.Position&&x.Team==team&&x.ContractEnd41>SeasonYear+1&&!x.InSystem);
                 int role=RenewalRole64(q);
@@ -208,12 +210,14 @@ namespace HockeyOffice {
                 bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Overall+Observe41(q,team).ExpectedGain>=81&&kept<need+2);
                 if(!Managed(team)) keep=keep && SummerKeep62(team,q,cost,kept,need);
                 int charge=q.AgeIn(FinanceYear41)<=20?0:cost;
-                if(keep && !Refuses42(q) && charge+ReservePayroll41(roster,team,q)<=available && cost<=FutureRoom41(q,term) && q.Morale>=15 && q.Cooldown41<=Day){
+                int reserve=lowerPlan?VacancyCost15(roster,team,q):ReservePayroll41(roster,team,q);
+                if(keep && !Refuses42(q) && charge+reserve<=available && (!lowerPlan || (cost+reserve)*Million41<=cashRoom) &&
+                    cost<=FutureRoom41(q,term) && q.Morale>=15 && q.Cooldown41<=Day && !Reserved85(q.Id)){
                     var renewal=Begin41("продление",q,team,automatic:true);
                     int included=cost-BaseDemand64(q,team,term,role,true);
                     q.Wage=cost;q.Years=term;q.Role=Hockey.Roles[role];q.Signed=true;
                     q.ContractStartSeason=SeasonYear+1;q.ReviewFrom=August(SeasonYear+1);q.RoleReview=null;
-                    StartContract41(q,included);Finish41(renewal,q);available-=charge;
+                    StartContract41(q,included);Finish41(renewal,q);available-=charge;cashRoom-=cost*Million41;
                     if(team==Club)Log("Штаб продлил договор · "+q.Name+" · "+cost+" млн ₽.");
                     continue;
                 }

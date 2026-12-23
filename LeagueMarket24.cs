@@ -153,7 +153,7 @@ namespace HockeyOffice
                 var lost=(buyer?b.Give:b.Take).Select(x=>x.Resolve(this)).ToArray();
                 var pool=(Lower7(team)?LowerRoster7(Registry7.VId(team)):Players.Where(p=>p.Team==team && !p.Retired && !p.Relief))
                     .Except(lost).Concat(added).ToArray();
-                if(FarmRoles.Any(pos=>pool.Count(p=>p.Position==pos)<(pos=="Вратарь"?2:pos=="Защитник"?5:10)))
+                if(FarmRoles.Any(pos=>pool.Count(p=>p.Position==pos)<MinimumSide15(pos)))
                     return "Нельзя оставить клуб без глубины на позиции.";
                 if(Lower7(team))
                 {
