@@ -1,11 +1,14 @@
-#requires -Version 7.2
+﻿#requires -Version 7.2
 # Restore into an authorized source checkout from the owner's unpacked Windows RC4.
 # Inspect managed resources as bytes only. Do not execute or load the game.
 param([Parameter(Mandatory=$true)][string]$WindowsDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
-if((Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim() -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save','0.42.0-rc14-windows','0.42.0-rc14-nhl') {throw 'Expected the complete Windows RC4/RC5/RC6/RC7/RC8/RC9/RC10/RC11/RC12/RC13/RC14 directory'}
+$version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
+# RC14 uses the exact RC13 resource set. Verify all hashes and the embedded receipt.
+if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration'){$version='0.42.0-rc13-g43-save'}
+if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected the complete Windows RC4/RC5/RC6/RC7/RC8/RC9/RC10/RC11/RC12/RC13/RC14 directory'}
 $hashes=[ordered]@{
     'PublicPositions32.csv'='27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA'
     'OpeningSides32.dat'='D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443'
@@ -18,21 +21,20 @@ $bytes=@{}
 foreach($name in 'Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat'){
     $bytes[$name]=[IO.File]::ReadAllBytes((Join-Path $game $name))
 }
-$version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
-if($version -in '0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save','0.42.0-rc14-windows','0.42.0-rc14-nhl'){
+if($version -in '0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
     $hashes['LegacyRC6.bin']='1B108E1462F005715BE2139365F8749E68013DAAAB9847F1FE5D03F324217117'
     $f=if($version -eq '0.42.0-rc6-staff'){'HockeyOffice.exe'}else{'LegacyRC6.bin'}
     $bytes['LegacyRC6.bin']=[IO.File]::ReadAllBytes((Join-Path $game $f))
 }
-if($version -in '0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save','0.42.0-rc14-windows','0.42.0-rc14-nhl'){
+if($version -in '0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
     $hashes['Skills344.gz']='fceca0420c340a797cb8a92edc937cd2f1d5efe65c0e6b63c9b4957352aa3c51'
     $bytes['Skills344.gz']=[IO.File]::ReadAllBytes((Join-Path $game 'Skills344.gz'))
 }
-if($version -in '0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save','0.42.0-rc14-windows','0.42.0-rc14-nhl'){
+if($version -in '0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
     $hashes['OpeningRC8.dat']='97e93f81ec975f1a090456d26fc9d4f9ce234f48c358c95a47e2c5b54944b21b'
     $bytes['OpeningRC8.dat']=[IO.File]::ReadAllBytes((Join-Path $game 'OpeningRC8.dat'))
 }
-if($version -in '0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save','0.42.0-rc14-windows','0.42.0-rc14-nhl'){
+if($version -in '0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
     $hashes['Skills61.gz']='77c67f7aee6d1fd23746f98c490c7f5f2b9d69fff3f2e5909cb578f12b45b62f'
     $hashes['Opening11.dat']='0c1a02179cc71cdf41bbd606b404f840c0efc9fe611f192d9b284e805088a0ac'
     $hashes['Snapshots11.json']='f937a3a536ec78c2136f00b6e5877f972d64f0f630f127e6f4d1f5de40ea7eb2'

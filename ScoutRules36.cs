@@ -12,7 +12,7 @@ namespace HockeyOffice
             ? NhlRules82.Usd(price*100000L) : price+" млн ₽";
 
         internal bool CanPayScout36(int club,int price) => price==0 ||
-            (price>0 && Money(club)>=price*Million41);
+            (price>0 && Available14(club)>=price*Million41);
 
         // Staff expenses are outside the players' salary cap. Posting once also
         // synchronises the legacy integer cash field with the detailed journal.

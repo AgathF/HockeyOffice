@@ -174,6 +174,7 @@ namespace HockeyOffice
             int left=(NhlRules82.Filing(y)-Date).Days;
             if(!Help88(t) || Date>NhlRules82.Deadline(y) || Managed(t) && left<0)return;
             bool camp=left>=0;
+            if((left==1 || left==0) && !Managed(t) && TradeFloor14(t,y))return;
             if(camp && left<=10 || !camp && Day%7==t%7)
             {
                 var current=Count82(t,y);

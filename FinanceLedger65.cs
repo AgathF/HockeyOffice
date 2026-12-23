@@ -19,11 +19,14 @@ namespace HockeyOffice
         [XmlAttribute] public string Club,Decision;
         [XmlAttribute] public long Opening,Advance,External,Limit,Drawn,TaxRemainder;
         [XmlAttribute] public bool Bought;
+        public FarmRequest14 Request14;
+        [XmlAttribute] public int LastAsk14=-1;
+        [XmlAttribute] public bool DelegateFarm14;
         public List<Bill65> Bills=new List<Bill65>();
         public List<Year65> History=new List<Year65>();
         internal long Used(int year)=>History.Where(h=>h.Year==year).Sum(h=>h.Drawn);
         internal long Left(int trust)=>Terms65.Line(Limit,Used(Year-1),Used(Year-2),Drawn,Bad,trust,Bought);
-        internal long Income=>Bills.Where(x=>x.Year==Year && x.Value>0 && x.Source!="ad").Sum(x=>x.Value);
+        internal long Income=>Bills.Where(x=>x.Year==Year && x.Value>0 && x.Source!="ad" && x.Source!="farmAid").Sum(x=>x.Value);
         internal long Affiliate=>-Bills.Where(x=>x.Source=="farm" && x.Year==Year && x.Value<0).Sum(x=>x.Value);
     }
 
@@ -45,7 +48,7 @@ namespace HockeyOffice
                 var a=Accounts[t];
                 var p=Terms65.All[t];
                 Reconcile(t);
-                books[t]=new Ledger65{Club=p.Id,Key=p.Key,Opening=p.Reserve,External=p.External,Limit=p.Limit,
+                books[t]=new Ledger65{Version=2,Club=p.Id,Key=p.Key,Opening=p.Reserve,External=p.External,Limit=p.Limit,
                     Decision="Первый сезон · план утверждён"};
                 // Replace the opening balance. Keep any genuine pre-opening expenses intact.
                 long balance=p.Reserve+a.Journal.Sum(e=>e.Net);
@@ -66,13 +69,6 @@ namespace HockeyOffice
             }
         }
 
-        bool Linked65(Terms65 farm)
-        {
-            if(farm.Transfer<=0 || !Lower7(farm.Slot) || Lower7(farm.Owner.Slot))return false;
-            var link=LinkFor73(farm.Slot);
-            return link!=null && link.Parent==farm.Owner.Slot && link.Through>=SeasonYear;
-        }
-
         void PlanYear65(int t)
         {
             var p=Terms65.All[t];
@@ -80,13 +76,15 @@ namespace HockeyOffice
             if(b.Year==SeasonYear)return;
             if(b.Year>0)
             {
-                CloseYear65(t);
+                if(!b.History.Any(x=>x.Year==b.Year))CloseYear65(t);
                 b.Advance=0;
                 b.Bills.RemoveAll(x=>x.Year<SeasonYear && x.Remaining==0);
             }
-            b.Year=SeasonYear;
+            b.Year=SeasonYear;b.Version=2;b.Request14=null;b.LastAsk14=-1;
             b.Drawn=0;b.Bought=false;
-            b.Bills.AddRange(p.Plan(b.Year,Lower7(t),Linked65(p)?p.Owner.Slot:-1,p.Children.Where(Linked65),b.External,b.Advance));
+            var schedule=Schedule14(t,b.Year,b.External,b.Advance);
+            if(Lower7(t))b.External=schedule.Where(x=>x.Source=="owner").Sum(x=>x.Value)+b.Advance;
+            b.Bills.AddRange(schedule);
             foreach(var d in Accounts[t].Retail6.Deals)Terms65.Sponsor(b.Bills,t,b.Year,d);
         }
 
@@ -115,7 +113,12 @@ namespace HockeyOffice
             long change=review||freeze?0:reduce?-50000:
                 (long)(p.Growth*Math.Max(0m,Math.Min(1m,net*8m/p.Reference)));
             // Fixed commitments to affiliates and regions cannot be raised to fill losses.
-            b.External+=b.External*change/1000000;
+            if(Lower7(t,b.Year))
+            {
+                b.External=p.External;
+                if(!review && !freeze)b.Decision="Базовый взнос ВХЛ стабилен. "+(reduce?"Линия помощи сокращена":"Линия пересмотрена");
+            }
+            else b.External+=b.External*change/1000000;
             b.History.Add(new Year65{Year=b.Year,Net=net,Limit=b.Limit,Drawn=b.Drawn,Arrears=a.Unpaid73,
                 Review=b.Decision,Trust=a.Trust});
             b.Limit=Math.Max(0,b.Limit+b.Limit*change/1000000);
@@ -149,15 +152,16 @@ namespace HockeyOffice
         static Bill65 TraceBill65(Bill65 bill)=>new Bill65{Source=bill.Source,Contract=bill.Contract,
             From=bill.From,To=bill.To,Accrued=bill.Accrued,Due=bill.Due,Peer=bill.Peer};
 
-        void SettleBill65(int t,Bill65 bill)
+        void SettleBill65(int t,Bill65 bill,long? part=null)
         {
-            long x=bill.Remaining;
+            long x=part??bill.Remaining;
             if(x==0)return;
             var e=new ClubEntry{Day=Day,Description=bill.Title,Trace65=TraceBill65(bill)};
             switch(bill.Source)
             {
                 case "owner":e.Founder=x;break;
                 case "region":e.Region=x;break;
+                case "farmAid":if(x>0)e.Rescue73=x;goto case "farm";
                 case "farm":if(x>0)e.Founder=x;else e.Operations=-x;break;
                 case "staff":e.StaffCost=-x;break;
                 case "operations":e.Operations=-x;break;
@@ -178,18 +182,27 @@ namespace HockeyOffice
                 if(bills[i].Due==Day)SettleBill65(t,bills[i]);
         }
 
+        void UpgradeSchedule14(int t)
+        {
+            var b=Finance65[t];
+            if(b.Version==1)
+            {
+                // Preserve paid dates and amounts. Retire only unsigned future legs of a severed link.
+                foreach(var old in b.Bills.Where(x=>x.Source=="farm" && x.Due>Day && x.Remaining>0 && Parent14(t)!=x.Peer).ToArray())
+                    EndFunding14(t,old.Peer);
+                b.Version=2;
+            }
+        }
+
         void Payments65(int t)
         {
-            foreach(var bill in Finance65[t].Bills.Where(b=>b.Source!="pay" && b.Due<=Day && b.Remaining!=0))
-            {
-                if(bill.Source=="farm")
-                {
-                    var pair=Finance65[bill.Peer].Bills.Single(x=>x.Contract==bill.Contract && x.Due==bill.Due);
-                    if(pair.Remaining!=-bill.Remaining)throw new InvalidDataException("Расхождение перевода "+bill.Id);
-                    SettleBill65(bill.Peer,pair);
-                }
+            UpgradeSchedule14(t);
+            var b=Finance65[t];
+            foreach(var bill in b.Bills.Where(x=>x.Source!="pay" && x.Source!="farm" && x.Due<=Day && x.Remaining!=0)
+                .OrderBy(x=>x.Due).ThenByDescending(x=>x.Value>0))
                 SettleBill65(t,bill);
-            }
+            if(Accounts[t].Unpaid73>0)PayWages65(t,false);
+            if(!Nhl82.Is(t))SettleFarms14(t);
         }
 
         // Daily player accrual stays with LimitsG41 / NhlFinance82. At maturity create one FIFO obligation.
@@ -234,16 +247,20 @@ namespace HockeyOffice
 
         internal long Draw65(int t)
         {
-            long due=Accounts[t].Unpaid73;
-            return Math.Min(Finance65[t].Left(Accounts[t].Trust),Math.Min(due,Math.Max(0,due-Money(t))));
+            long need=Need14(t);
+            var b=Finance65[t];
+            if(need>0 && PayingParent14(t)>=0 && (b.Request14!=null || b.LastAsk14>=LatestWage14(t)))return 0;
+            return need;
         }
 
         internal string HelpText65(int t)
         {
             var a=Accounts[t];var b=Finance65[t];
-            string state=b.Bought?"В этом году была добровольная покупка.":b.Bad>=2?"Два убыточных года подряд.":
+            bool farm=PayingParent14(t)>=0;
+            string state=b.Request14!=null?"Запрос у головного клуба · "+ClubMoney86.Amount(t,b.Request14.Amount)+".":
+                farm && a.Unpaid73>0 && b.LastAsk14>=LatestWage14(t)?"Запрос по этой ведомости уже рассмотрен.":b.Bought?"В этом году была добровольная покупка.":b.Bad>=2?"Два убыточных года подряд.":
                 a.Trust<40?"Доверие ниже 40.":b.Left(a.Trust)==0?"Лимит исчерпан.":
-                Draw65(t)==0?"Нет непокрытого долга игрокам.":"Совет одобрит "+ClubMoney86.Amount(t,Draw65(t))+".";
+                Draw65(t)==0?"Нет непокрытого долга игрокам.":(farm?"Можно запросить у родителя до ":"Совет одобрит ")+ClubMoney86.Amount(t,Draw65(t))+".";
             return state+" Выдано "+ClubMoney86.Amount(t,b.Drawn)+" из годового лимита "+ClubMoney86.Amount(t,b.Limit)+
                 ". За два предыдущих года "+ClubMoney86.Amount(t,b.Used(b.Year-1)+b.Used(b.Year-2))+
                 ". Доверие "+a.Trust+"/100. "+(b.Drawn==0?"Первая выдача снизит доверие на 14. ":"")+
@@ -254,6 +271,8 @@ namespace HockeyOffice
         {
             var b=Finance65[t];var a=Accounts[t];long value=Draw65(t);
             if(value<=0)return Denied232(HelpText65(t));
+            int parent=PayingParent14(t);
+            if(parent>=0)return AskFarm14(t,parent,value);
             long paid=Math.Min(a.Unpaid73,Math.Max(value,Money(t)+value));
             return Plan232(HelpText65(t),()=>{
                 if(b.Drawn==0)a.Trust=Math.Max(0,a.Trust-14);
@@ -271,7 +290,10 @@ namespace HockeyOffice
             foreach(int t in Offices7)
             {
                 var b=Finance65[t];var p=Terms65.All[t];var a=Accounts[t];
-                if(b==null || b.Version!=1 || b.Club!=p.Id || b.Key!=p.Key || b.Year!=SeasonYear ||
+                if(b==null || (b.Version!=1 && b.Version!=2) || b.Club!=p.Id || b.Key!=p.Key || b.Year!=SeasonYear ||
+                   (b.Request14!=null && (b.Request14.Parent!=PayingParent14(t) || b.Request14.Parent<0 ||
+                    b.Request14.Amount<=0 || b.Request14.Day>Day || b.Request14.Due!=b.LastAsk14 ||
+                    b.Request14.Due>b.Request14.Day || b.Request14.Amount>b.Limit-b.Drawn)) ||
                    b.Opening!=p.Reserve || b.Limit<0 || b.Drawn<0 || b.Drawn>b.Limit || b.Loans<0 || b.Loans>1 ||
                    b.History.Select(x=>x.Year).Distinct().Count()!=b.History.Count ||
                    b.History.Any(x=>x.Year>=b.Year || x.Drawn<0 || x.Drawn>x.Limit) ||
@@ -285,10 +307,11 @@ namespace HockeyOffice
                     throw new InvalidDataException("Расхождение в финансовом журнале "+p.Id);
                 // A missing payment flag must never cause a second receipt after reload.
                 var entries=a.Journal.Where(e=>e.Trace65.Source!="charge" &&
-                    (e.Day>=August(b.Year) || e.Trace65.Source=="pay"))
+                    (e.Day>=August(b.Year) || e.Trace65.Source=="pay" || e.Trace65.Source=="farm"))
                     .ToLookup(e=>e.Trace65.Contract+"/"+e.Trace65.Due);
                 foreach(var bill in b.Bills)
                 {
+                    if(bill.Source=="farm" || bill.Source=="farmAid")Pair14(t,bill);
                     if(bill.Paid!=entries[bill.Contract+"/"+bill.Due].Sum(e=>e.Net) ||
                         bill.Currency!=p.Currency || bill.Due<bill.Accrued || bill.LastPayment>Day ||
                         bill.Paid!=0 && bill.LastPayment<bill.Due)

@@ -29,7 +29,7 @@ namespace HockeyOffice
             Row("Включая медицинскую службу","Содержание",Cash86(c.MonthlyUpkeep(t)),"В месяц");
             Row("График доступен в разделе «Арена».","Строительство",Cash86(c.Outstanding63(t)),"Осталось выплатить");
             var loan=Row(ClubMoney86.Amount(t,Career.Loan232)+" на 24 месяца. В месяц "+ClubMoney86.Amount(t,c.Principal7(t))+
-                " основного долга и 1% остатка. Овердрафт 1,8% в месяц."+(c.Active65?" Кредит выдаётся один раз за карьеру клуба.":""),
+                " основного долга и 1% остатка."+(c.Active65?" Один раз за карьеру клуба. Процентов на дефицит нет.":" Овердрафт 1,8% в месяц."),
                 "Кредит",Cash86(a.Debt),a.Debt>0?a.DebtMonths+" мес. до погашения":c.Active65 && c.Finance65[t].Loans>0?"Кредит использован":"Можно оформить");
             if(c.Borrow232(actor,false).Ok)Offer(loan,"loan","Взять "+ClubMoney86.Amount(t,Career.Loan232),(v,apply)=>c.Borrow232(actor,apply));
             var due=Row(c.PayInfo73(t)+"\r\nПосле пополнения счёта долг гасится автоматически при обработке дня.",

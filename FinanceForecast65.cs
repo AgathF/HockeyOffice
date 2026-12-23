@@ -56,7 +56,7 @@ namespace HockeyOffice
             long annual=AnnualWages(t);
             return ((annual+annual*p.Bps/10000)*365/PayrollDays86(t,PayrollYear86(t))+
                 p.Staff+p.Operations+Finance65[t].Affiliate)/12+MonthlyUpkeep(t)+Math.Min(a.Debt,Principal7(t))+
-                a.Debt/100+Math.Max(0,-Money(t))*18/1000;
+                Interest14(a.Debt,Money(t));
         }
 
         // Same forecast for the general manager, AI, trades and the shared panel. No RNG or subsidy assumption.
@@ -71,12 +71,14 @@ namespace HockeyOffice
             view.Plan=new Outlook41{End=now,Low=now,LowDate=Date,Debt=a.Debt};
             view.Parts[0]=now;
             view.Flow(Date,4,-a.Unpaid73,now<0?"касса уже отрицательная":"просроченная зарплата");
-            var flows=book.Bills.Where(x=>x.Source!="pay" && x.Remaining!=0).ToList();
+            // A missed receipt is a claim, not spendable cash. Keep the payer liability.
+            var flows=book.Bills.Where(x=>x.Source!="pay" && x.Remaining!=0 &&
+                !(x.Source=="farm" && x.Remaining>0 && x.Due<=Day)).ToList();
             int last=(end-Fixture.Start).Days;
             if(last>August(SeasonYear+1))
             {
                 // Indicative renewal only. Do not write future contracts, assistance, growth or fixtures.
-                var next=p.Plan(SeasonYear+1,Lower7(t),Linked65(p)?p.Owner.Slot:-1,p.Children.Where(Linked65),book.External);
+                var next=Schedule14(t,SeasonYear+1,book.External);
                 foreach(var d in a.Retail6.Deals)Terms65.Sponsor(next,t,SeasonYear+1,d);
                 flows.AddRange(next);
             }
@@ -118,7 +120,7 @@ namespace HockeyOffice
                 {
                     var game=fixtures[nextGame++];
                     if(game.Home==t)view.Flow(date,3,gate+(long)(Math.Abs(gate)*(demand-1)),"расходы матча");
-                    if(game.Away==t)view.Flow(date,6,-3100000,"выезд");
+                    if(game.Away==t)view.Flow(date,6,Lower7(t)?-48000000L/HomeCount7(t):-3100000L,"выезд с проживанием");
                 }
                 if(date>=PayrollEnd86(t,y))
                 {
@@ -129,7 +131,7 @@ namespace HockeyOffice
                 if(date.AddDays(1).Month==date.Month)continue;
                 view.Flow(date,5,-FutureUpkeep63(t,day),"содержание арены");
                 long principal=Math.Min(Principal7(t),view.Plan.Debt);
-                long service=principal+view.Plan.Debt/100+Math.Max(0,-view.Plan.End)*18/1000;
+                long service=principal+Interest14(view.Plan.Debt,view.Plan.End);
                 view.Plan.LoanService+=service;view.Plan.Debt-=principal;
                 view.Flow(date,7,-service,"кредит и проценты");
                 long fee=(owed*p.Bps+tax)/10000;
@@ -138,6 +140,7 @@ namespace HockeyOffice
                 view.Flow(date,4,-owed-fee,"зарплата и взносы");
                 owed=0;
             }
+            view.Plan.Conditional=Math.Max(0,view.Plan.Low-Available14(t));
             view.Parts[8]=view.Plan.End;
             return view;
         }

@@ -121,7 +121,7 @@ namespace HockeyOffice
                 }
                 if(kind=="reschedule" && a.Debt>0 && !Leagues.Files.Any(x=>x.Team==t && x.Rescheduled))
                 {
-                    if(Money(t)<2*Million41)return Denied232("Недостаточно денег на комиссию.");
+                    if(Available14(t)<2*Million41)return Denied232("Недостаточно денег на комиссию.");
                     return Plan232("Основной платёж снижен до 2,5 млн ₽ на текущий и следующий сезоны. Проценты и весь долг сохранены.",()=>{
                         Post(t,new ClubEntry{Day=Day,Costs=2*Million41,Description="Перенос платежей по кредиту"});
                         file.Rescheduled=true; a.DebtMonths=(int)Math.Ceiling(a.Debt/2500000.0);
@@ -129,7 +129,7 @@ namespace HockeyOffice
                 }
                 if(kind=="rent" && !file.Rented)
                 {
-                    if(Money(t)<45*Million41)return Denied232("Для аренды нужно 45 млн ₽.");
+                    if(Available14(t)<45*Million41)return Denied232("Для аренды нужно 45 млн ₽.");
                     return Plan232("Запасная арена закреплена на следующий сезон.",()=>{
                         Post(t,new ClubEntry{Day=Day,Rent=45*Million41,Description="Запасная арена · "+SeasonName(SeasonYear+1)});
                         file.Rented=true;

@@ -93,7 +93,7 @@ namespace HockeyOffice
             }
             if(!Lower7(t))return KhlRules41.Ceiling(year==0?FinanceYear41:year);
             // Club approval ceiling, not a league-wide salary floor or cap.
-            return Math.Max(135,(ProfileFor(t).Owner+ProfileFor(t).Public)*48/100);
+            return LowerLimit14(t);
         }
         internal string BudgetLabel73(int t)=>Nhl82.Is(t)?"Потолок НХЛ":Lower7(t)?"Лимит клуба":"Потолок КХЛ";
         internal string PayInfo73(int t)
@@ -157,6 +157,8 @@ namespace HockeyOffice
                 if(AnnualSupport(Club)+AdvanceDeduction7(Club)<200*Million || Accounts[Club].Unpaid73>0 || Money(Club)<0 ||
                    own.Count(Keeper42)<2 || own.Count(p=>p.Position=="Защитник")<4 || own.Count(p=>!Keeper42(p))<16)
                     return "Для самостоятельной заявки нужны гарантии 200 млн ₽, отсутствие дефицита и просрочек, два своих вратаря и 16 полевых, включая четырёх защитников.";
+                if(preview)return null;
+                EndFunding14(Club,old.Parent);
                 foreach(var p in loans){LeaveAffiliate24(p);p.AffiliateId=-1;p.AssignedDay=Day;}
                 s.Links.Remove(old);File7(Club).Independent=true;
                 Log(Hockey.Clubs[Club]+" прекращает соглашение с клубом «"+Hockey.Clubs[old.Parent]+"». Права сохранены у владельцев.");

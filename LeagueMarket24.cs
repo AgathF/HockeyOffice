@@ -101,6 +101,13 @@ namespace HockeyOffice
             if(issue!=null)return Answer.No(issue);
             bool person=Managed(bid.Seller);
             string description=bid.Description(this,Club)+(person?"\r\nРешение за вторым менеджером.":"\r\nСравнение заявок при переходе дня.");
+            if(Active65 && Lower7(Club) && !bid.Rights)
+            {
+                var wages=bid.Take.ToDictionary(x=>x.Id,x=>x.Wage);
+                long payroll=Limits41(Club,leaving:bid.Give.Select(x=>x.Resolve(this)).ToArray(),
+                    joining:bid.Take.Select(x=>x.Resolve(this)).ToArray(),agreed24:p=>wages[p.Id]).Payroll;
+                description=BudgetRisk14(Club,payroll,bid.Fee)+description;
+            }
             if(preview!=null){preview.Preview=description;return Answer.Yes(description);}
             var old=LeagueBids24.Find(x=>x.Buyer==Club && x.Take.Any(p=>bid.Take.Any(t=>t.Id==p.Id)));
             if(old!=null)return Answer.No("Уже есть заявка на этого игрока. Сначала отзовите её или дождитесь регистрации.");
@@ -119,7 +126,7 @@ namespace HockeyOffice
                 b.Give.Any(x=>x.Resolve(this)?.Team!=b.Buyer))return "Истёк срок, изменился состав или игрок указан дважды.";
             if(b.Take.Length==1 && b.Give.Length<=1)return Check73(b.Single(this)).Reason;
             if(b.Rights || !Window73(b.Seller,b.Buyer) || b.Give.Length==0)return "Проверьте окно обменов и состав пакета.";
-            if(Money(b.Buyer)<b.Fee*Million41 || Accounts[b.Buyer].Unpaid73>0)return "Не хватает средств на компенсацию или осталась просрочка.";
+            if(Available14(b.Buyer)<b.Fee*Million41 || Accounts[b.Buyer].Unpaid73>0)return "Не хватает средств на компенсацию или осталась просрочка.";
 
             foreach(var leg in b.All)
             {
@@ -157,7 +164,7 @@ namespace HockeyOffice
                 foreach(bool registered in new[]{true,false})
                 {
                     var cap=Limits41(team,registered:registered,leaving:lost,joining:added,agreed24:p=>terms[p.Id].Wage);
-                    if(cap.Cap>Cap73(team)*Million41 || cap.Floor<Minimum41(team) && cap.Floor<Limits41(team,registered:registered).Floor)
+                    if(cap.Cap>Cap73(team)*Million41 && (!Active65 || !Lower7(team) || cap.Cap>=Limits41(team,registered:registered).Cap) || cap.Floor<Minimum41(team) && cap.Floor<Limits41(team,registered:registered).Floor)
                         return "Пакет нарушает финансовые лимиты.";
                     if(!Managed(team) && registered && Forecast41(team,cap.Payroll-AnnualWages(team),buyer?b.Fee:-b.Fee,lost,added).Low<Math.Min(0,Forecast41(team).Low))
                         return "Второй клуб не подтверждает бюджет.";

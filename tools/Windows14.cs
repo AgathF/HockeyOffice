@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 #if RC14
-[assembly: AssemblyInformationalVersion("0.42.0-rc14-windows")]
+[assembly: AssemblyInformationalVersion("0.42.0-rc14-integration")]
 #endif
 internal static class Windows14
 {
@@ -815,7 +815,78 @@ internal static class Windows14
         Check(Day==107 && Issue()==null,"next date unlocked");
         foreach(var f in Desks.ToArray())f.Close();
     }
+
+    static async Task Finance(){
+        string fixture=Path.Combine(Directory.GetParent(root).FullName,"FinanceRequest14.xml");
+        Run("ResumeSlot",fixture,false);
+        await Task.Delay(250);
+        var budget=Open("OpenClub232","budget");
+        var other=Open("OpenClub232","budget");
+        ListView grid(Form f)=>(ListView)Field(Field(f,"Panel232"),"Grid");
+        string key(Form f)=>grid(f).Items.Cast<ListViewItem>().Select(x=>(string)Field(x.Tag,"Key"))
+            .SingleOrDefault(x=>x!=null && x.StartsWith("budget/farm-41-"));
+        var request=key(budget);
+        Check(request!=null && key(other)==request,"two budgets, same request");
+        budget.WindowState=FormWindowState.Minimized;
+        Switch(office);
+        Check((bool)Run("PreFilterMessage",Message.Create(Tabs.Handle,256,(IntPtr)Keys.F6,IntPtr.Zero)),"F6 message");
+        var selector=Get<ContextMenuStrip>("windowMenu14");
+        Check(selector.Visible,"F6 list");
+        selector.Items[1].PerformClick();
+        selector.Close();
+        Check(budget.WindowState!=FormWindowState.Minimized,"budget restored");
+        var first=Edit(budget,request);
+        var second=Edit(other,request);
+        Children(first).OfType<NumericUpDown>().Single().Value=50;
+        long before=Cash;
+        Switch(first);
+        first.AcceptButton.PerformClick();
+        await Task.Delay(300);
+        Check(Cash==before-6000000 && key(budget)==null && key(other)==null,"both views updated, half paid");
+        Check(!((Button)second.AcceptButton).Enabled,"stale reply");
+        second.AcceptButton.PerformClick();
+        Check(Cash==before-6000000,"duplicate ignored");
+        second.Close();
+        Shot(budget,"FarmAid");
+        var slot=(string)Run("SaveSnapshot","Finance14");
+        Run("ResumeSlot",slot,false);
+        await Task.Delay(250);
+        Check(Cash==before-6000000 && key(Open("OpenClub232","budget"))==null,"saved answer restored");
+        Run("StartCareer",Team("СКА-ВМФ"),"VHL",false);
+        var child=Open("OpenClub232","budget");
+        Check(grid(child).Items.Cast<ListViewItem>().Any(x=>x.Text.StartsWith("Родитель")),"farm view");
+        Shot(child,"Parent");
+        Run("StartCareer",Team("Буран"),"VHL",false);
+        var solo=Open("OpenClub232","budget");
+        Check(grid(solo).Items.Cast<ListViewItem>().Any(x=>x.Text=="Своя выручка") &&
+            !grid(solo).Items.Cast<ListViewItem>().Any(x=>x.Text.StartsWith("Родитель")),"independent view");
+        Shot(solo,"Independent");
+    }
+
+    static async Task Starts(){
+        foreach(var team in new[]{0,Team("Буран"),Team("Лос-Анджелес")}){
+            if(team!=0)Run("StartCareer",team,"Integration "+team,false);
+            Check(Club==team && Day==0 && (DateTime)Field(Game,"Date")==new DateTime(2026,8,1) &&
+                (bool)Field(Game,"Active65") && (bool)Field(Game,"ValidData11") &&
+                ((IEnumerable)Field(Game,"Offices7")).Cast<int>().Distinct().Count()==84,
+                "three-league start "+team);
+            var prior=Game;
+            var cash=Cash;
+            var counts=Roster.Items.Count;
+            var slot=(string)Run("SaveSnapshot","Day zero "+team);
+            Run("ResumeSlot",slot,false);
+            Check(Game!=prior && Day==0 && Club==team && Cash==cash && counts>0 &&
+                Roster.Items.Count==counts && (bool)Field(Game,"ValidData11"),"new career round trip "+team);
+            Run("RunCalendar",office,(int?)1);
+            for(int i=0;i<120 && (Day!=1 || (bool)Field(office,"Running14"));i++)await Task.Delay(100);
+            Check(Day==1 && !(bool)Field(office,"Running14"),"next day "+team);
+            foreach(var f in Desks.ToArray())f.Close();
+        }
+    }
+
     static async Task After(){
+        if(mode=="starts"){await Starts();return;}
+        if(mode=="finance"){await Finance();return;}
         if(mode=="nhl"){await NhlReturn();return;}
         if(mode=="questions"){await Questions();return;}
         if(mode=="sale"){await Sale();return;}

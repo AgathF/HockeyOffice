@@ -155,7 +155,7 @@ namespace HockeyOffice
                 q.Issue="Сначала найдите замену последнему вратарю.";
             else if (mutual && (percent<q.Ask || percent>100))
                 q.Issue=q.Ask>100 ? "Агент хочет сохранить договор." : "Агент просит "+q.Ask+"% предельного пособия.";
-            else if (q.Cash<0 && q.Now+q.Bonus>0) q.Issue="В кассе недостаточно денег на расчёт.";
+            else if (Available14(t)<q.Now+q.Bonus && q.Now+q.Bonus>0) q.Issue="В кассе недостаточно денег на расчёт.";
             else if (q.Cap>SalaryCap*Million41 || Limits41(t,drop:p).Cap+q.Now+q.Bonus>SalaryCap*Million41)
                 q.Issue="Пособие не помещается под потолок.";
             else if (q.Floor<Minimum41(t) && q.Floor<Limits41(t).Floor)

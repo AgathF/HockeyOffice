@@ -157,7 +157,7 @@ namespace HockeyOffice
                         p.Team==t && !p.InSystem && !p.Retired && !p.JuniorRights)))
                     return Denied232("Повторный тираж недоступен. Проверьте состав.");
                 long cost=(long)units*item.Unit;
-                if(cost>0 && cost>Money(t))return Denied232("Недостаточно денег. Партия не оплачена.");
+                if(cost>0 && cost>Available14(t))return Denied232("Недостаточно денег. Партия не оплачена.");
                 return Plan232(units==0?"Условия продажи сохранены.":
                     item.Label+" · "+units+" шт. · оплата "+ClubMoney86.Cash(t,cost)+".",()=>{
                     if(units>0)
@@ -177,7 +177,7 @@ namespace HockeyOffice
         {
             return Decide232(actor,apply,t=>{
                 const long cost=3000000;
-                if(Accounts[t].Campaign!=0 || Money(t)<cost)return Denied232("Проверьте баланс и срок кампании.");
+                if(Accounts[t].Campaign!=0 || Available14(t)<cost)return Denied232("Проверьте баланс и срок кампании.");
                 return Plan232("Реклама ближайших трёх домашних матчей · 3 млн ₽.",()=>{
                     Accounts[t].Campaign=3;
                     Post(t,new ClubEntry {Day=Day,Costs=cost,Detail6=new Receipt6 {Campaign=true},

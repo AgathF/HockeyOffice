@@ -94,7 +94,7 @@ namespace HockeyOffice
             Verify14(g.Day==from && g.Room==null && g.Offices7.Distinct().Count()==84,"point");
             if(i<=2)Verify14(g.Club==t && g.DelegateDepth && g.Dynamic7==(i==0) &&
                 g.BargainingSeed==new[]{74699,186581,295013}[i],"NHL fixture");
-            int end=old?target:target+new[]{2,0,1,2,2,1,1,1}[i];
+            int end=old?target:target+new[]{2,0,1,2,2,2,1,1}[i];
             bool returned=i==0 || i==2;
             int attempts=0;
             while(true)
@@ -124,6 +124,12 @@ namespace HockeyOffice
                         !g.MatchesOn(g.Day).Any(m=>m.Home==t || m.Visitors==t),"rest day waiver deferral");
                 if(g.Day==target && old && i==4)
                     Verify14(g.Count82(t,g.CapYear82).Active==24 && g.CheckRegistration82(t)!=null,"baseline slots");
+                string floorPath=Path.Combine(dir,"before-floor.xml");
+                if(!old && i==5 && g.Day==target-2)
+                {
+                    Saves.Write(g,floorPath);
+                    Saves.Read(floorPath).FloorControl14(t);
+                }
                 if(g.Day==target && !old)
                 {
                     if(returned)
@@ -144,16 +150,8 @@ namespace HockeyOffice
                     if(i==3 || i==4)Verify14(g.CheckRegistration82(t)==null && g.Count82(t,g.CapYear82).Active<=23,"AI roster");
                     if(i==5)
                     {
-                        var v=g.Count82(t,g.CapYear82);
-                        int left=23-v.Active;
-                        long best=g.Subs82(t).Where(g.Ready88).Select(p=>g.Rate82(p,g.CapYear82).Net-g.Rate82(p,g.CapYear82).Charge(true))
-                            .OrderByDescending(x=>x).Take(left).Sum();
-                        long Gain(Player p)=>g.Rate82(p,g.CapYear82).Net-g.Rate82(p,g.CapYear82).Charge(true);
-                        Verify14(g.CheckRegistration82(t)!=null && g.Main82(t).Count()+g.Subs82(t).Count()==50 &&
-                            left==2 && best==2000000 && g.Subs82(t).Max(Gain)<=g.Main82(t).Min(Gain) &&
-                            v.Floor+best<NhlRules82.Lower(g.CapYear82),"floor must remain visible even after swaps");
-                        Console.WriteLine("CONTROL floor deficit={0} best recalls={1} remaining={2}",NhlRules82.Lower(g.CapYear82)-v.Floor,
-                            best,NhlRules82.Lower(g.CapYear82)-v.Floor-best);
+                        g.FloorResult14(t,Saves.Read(floorPath));
+                        g=g.Load14(t,Path.Combine(dir,"filed.xml"),true);
                     }
                     if(i>=6)
                     {
@@ -163,6 +161,9 @@ namespace HockeyOffice
                 }
                 if(g.Day>=target)
                 {
+                    if(i==5)
+                        foreach(int club in new[]{t,NhlRules82.Team("NSH"),NhlRules82.Team("SEA")})
+                            Verify14(g.CheckRegistration82(club)==null,"floor lost after filing "+club);
                     foreach(var m in g.MatchesOn(g.Day).Where(m=>m.Home==t || m.Visitors==t))
                     {
                         attempts++;
@@ -183,7 +184,7 @@ namespace HockeyOffice
                 g.Advance();
                 Verify14(g.Day==prior+1,"lost day");
             }
-            if(!old && (returned || i==3 || i==4))Verify14(attempts>0,"nearest match");
+            if(!old && (returned || i==3 || i==4 || i==5))Verify14(attempts>0,"nearest match");
             Console.WriteLine("PASS {0} {1}...{2} matches={3}",id,from,g.Day,attempts);
         }
     }

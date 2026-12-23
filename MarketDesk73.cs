@@ -219,7 +219,10 @@ namespace HockeyOffice
                     var a=game.Check73(current());agree.Enabled=a.Accepted;
                     reviewedDay=game.Day;reviewedBalance=game.Money(buyer);
                     response.ForeColor=a.Accepted?Look73.Mint:Color.Maroon;
-                    response.Text=a.Reason??("Условия согласованы. После регистрации в кассе останется "+
+                    string risk=a.Accepted && !rights && game.Active65 && game.Lower7(buyer)?game.BudgetRisk14(buyer,
+                        game.Limits41(buyer,p,outgoing(),(int)wage.Value).Payroll,(int)fee.Value):"";
+                    if(risk.Length>0)response.ForeColor=Color.Maroon;
+                    response.Text=a.Reason??(risk+"Условия согласованы. После регистрации в кассе останется "+
                         Career.Amount41(game.Money(buyer)-(long)fee.Value*1000000)+" млн ₽. "+(rights?"Контракт не заключается.":"Оклад гарантирован. Премий нет."));
                 };
                 void Review()

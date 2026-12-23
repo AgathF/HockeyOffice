@@ -155,12 +155,15 @@ namespace HockeyOffice
                 return a.Stop("Переходы закрыты после "+(Lower7(t)&&Lower7(s)?"1 февраля":"25 января")+" до 1 июня.");
             if(d.Rights!=Rights73(p) || q!=null && (d.Rights || Rights73(q)))
                 return a.Stop("Права приобретаются отдельным соглашением.");
-            if(Money(t)<d.Fee*Million || Accounts[t].Unpaid73>0)return a.Stop("Нет средств или не погашена зарплатная задолженность.");
+            if(Available14(t)<d.Fee*Million || Accounts[t].Unpaid73>0 && !ReducingSwap14(d))return a.Stop("Нет средств или не погашена зарплатная задолженность.");
             var package=ValueBid42(d);
             a.Fee=LeaguePrice42(package);
             if(!d.Rights)
             {
-                if(Thin73(s,p,q) || q!=null && Thin73(t,q,p))return a.Stop("Отказ клуба · нужен игрок взамен на дефицитную позицию.");
+                // A relegated club may replace one player in the same position while reducing
+                // both ledgers. This never removes depth or exempts the seller or the final registration.
+                bool replace=ReducingSwap14(d);
+                if(Thin73(s,p,q) || q!=null && !replace && Thin73(t,q,p))return a.Stop("Отказ клуба · нужен игрок взамен на дефицитную позицию.");
                 string sellerIssue=SellerIssue42(package);
                 if(sellerIssue!=null)return a.Stop(sellerIssue);
             }

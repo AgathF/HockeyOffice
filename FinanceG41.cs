@@ -219,7 +219,7 @@ namespace HockeyOffice
             }
             if(drop!=null && after.Floor<Minimum41(t) && after.Floor<Limits41(t).Floor)
                 return "Зарплаты основы ниже 90% пола на "+Amount41(Minimum41(t)-after.Floor)+" млн ₽.";
-            if((long)fee+signing>0 && Money(t)<((long)fee+signing)*Million41)return "Недостаточно денег на разовые выплаты.";
+            if((long)fee+signing>0 && Available14(t)<((long)fee+signing)*Million41)return "Недостаточно денег на разовые выплаты.";
             if(add!=null)
             {
                 int end=wage>0 ? FinanceYear41+term : add.ContractEnd41+add.NextTerm41;
@@ -234,6 +234,9 @@ namespace HockeyOffice
                     long delta=after.Payroll-AnnualWages(t);
                     var plan=Forecast41(t,delta,fee+signing,replacingBid:add.Id);
                     long bids=plan.Bids;
+                    if(Active65 && Lower7(t) && (delta>0 || fee+signing>0) &&
+                        (Accounts[t].Unpaid73>0 || plan.Low-bids<Math.Min(0,Forecast41(t).Low)))
+                        return "ВХЛ · новая сделка не обеспечена средствами на ведомость.";
                     if(plan.Low-bids<0 && (delta>0 || fee+signing>0) && plan.Low<Forecast41(t).Low &&
                         Limits41(t).Floor>=Floor7(t)*Million41 && Players.Count(x=>x.Team==t && x.Position==add.Position)>=RoleSlots(add.Position))
                         return "Штаб прогнозирует дефицит "+Amount41(bids-plan.Low)+" млн ₽.";
@@ -312,7 +315,8 @@ namespace HockeyOffice
                 long room=Cap73(p.Team,y)*Million41-FutureCap41(p.Team,y,drop:p)-charge;
                 if (room<remaining) { remaining=room; year=y; }
             }
-            return "После продления под потолком от "+Amount41(remaining)+" млн ₽ ("+year+"/"+(year+1)%100+"). За срок "+(years*wage)+" млн ₽.";
+            string warning=Active65 && Lower7(p.Team) && RenewalRisk14(p,wage)?"Риск дефицита по ведомости ВХЛ. ":"";
+            return warning+"После продления под потолком от "+Amount41(remaining)+" млн ₽ ("+year+"/"+(year+1)%100+"). За срок "+(years*wage)+" млн ₽.";
         }
 
         // The journal only appends complete entries or rolls back its tail. A new

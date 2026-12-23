@@ -474,7 +474,7 @@ namespace HockeyOffice
 			int num = Math.Max(530, economyBody.Width - 65);
 			FlowLayoutPanel flowLayoutPanel = Column();
 			economyBody.Controls.Add(flowLayoutPanel);
-			long num2 = game.Money(team) - (long)game.Reserve(team) * 1000000L;
+			long num2 = game.Available14(team) - (long)game.Reserve(team) * 1000000L;
 			int num3 = game.Payroll(team);
 			var clubButton=new Button {Text="Мой клуб · управление и история",AutoSize=true};
 			clubButton.Click+=(sender,args)=>OpenClub232("budget");
@@ -625,7 +625,7 @@ namespace HockeyOffice
 			CommerceLink6(flowLayoutPanel, "Предложения и продление", 3);
 			flowLayoutPanel.Controls.Add(Line(game.Active65?game.Next65(i):"Все гарантии клуба · " + Rubles(game.PartnerMonth6(i)) + " в месяц.", width));
 			Heading(flowLayoutPanel, "03    Ликвидность");
-			flowLayoutPanel.Controls.Add(Line("Долг   " + Rubles(b.Debt) + " • " + b.DebtMonths + " мес. до погашения. Дней в минусе   " + b.RedDays + ". Овердрафт 1,8% в месяц. Кредит на 24 месяца под 1% в месяц, основной долг по " + Rubles(game.Principal7(i)) + (game.Active65?" за месяц. Кредит выдаётся один раз за карьеру клуба.":" за месяц."), width));
+			flowLayoutPanel.Controls.Add(Line("Долг   " + Rubles(b.Debt) + " • " + b.DebtMonths + " мес. до погашения. Дней в минусе   " + b.RedDays + (game.Active65?". Без процентов на дефицит.":". Овердрафт 1,8% в месяц.")+" Кредит на 24 месяца под 1% в месяц, основной долг по " + Rubles(game.Principal7(i)) + (game.Active65?" за месяц. Кредит выдаётся один раз за карьеру клуба.":" за месяц."), width));
 			Button button = new Button();
 			button.AutoSize = true;
 			button.Text = "Взять кредит " + Rubles(Career.Loan232);

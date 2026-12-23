@@ -50,8 +50,9 @@ namespace HockeyOffice
         void Desk65()
         {
             var b=c.Finance65[t];var shop=a.Retail6;
+            FundingRows14();
             var near=c.Project65(t,30);var far=c.Project65(t,60);
-            string caution="Учтены долг, действующие договоры, календарь и оценка продаж. Без новых займов, помощи и неподписанной рекламы. "+
+            string caution="Учтены долг, действующие договоры, календарь и оценка продаж. Просроченный взнос родителя не считается поступлением. Без новых займов, помощи и неподписанной рекламы. "+
                 "После 1 августа показано условное продление базовых поступлений.";
             Row(c.Headline65(t)+"\r\nПоручения независимы. Меняйте их ниже. Сделки проводятся при обработке дня.",
                 "Коммерция",shop.Deals.Count(x=>x.Covers(c.SeasonYear))+"/4",c.Readiness65(t));
@@ -68,7 +69,7 @@ namespace HockeyOffice
                 "Через 60 дней",Cash86(far.Plan.End),c.Risk65(far));
             Row(c.PayInfo73(t),"Долг игрокам",Cash86(a.Unpaid73),"Начислено до срока "+Cash86(a.Accrued));
             var help=Row(c.HelpText65(t),"Линия помощи",Cash86(b.Left(a.Trust)),
-                c.Draw65(t)>0?"К выдаче "+Cash86(c.Draw65(t)):"Доверие "+a.Trust+"/100 · "+b.Decision);
+                b.Request14!=null?"Запрос отправлен":c.Draw65(t)>0?"Можно запросить "+Cash86(c.Draw65(t)):"Доверие "+a.Trust+"/100 · "+b.Decision);
             if(c.Support232(actor,false).Ok)Offer(help,"rescue","Запросить на зарплаты",(v,apply)=>c.Support232(actor,apply));
             Row(c.HelpText65(t)+"\r\n"+a.Review,"Решение совета",a.Trust+"/100",b.Decision);
             var pending=b.Bills.Where(x=>x.Remaining!=0).OrderBy(x=>x.Due).ToList();

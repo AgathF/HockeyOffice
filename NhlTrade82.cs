@@ -111,6 +111,65 @@ namespace HockeyOffice
             foreach(int t in new[]{first,second})if(Managed(t))MailTo(t,"Обмены НХЛ","Обмен завершён",notice,Day);
         }
 
+        // In the last two mornings of camp a fresh bid normally resolves too
+        // late. Try one ordinary AI exchange a day only if even the best
+        // possible reserve assignments cannot cover the filing shortfall.
+        bool TradeFloor14(int t,int y)
+        {
+            var v=Count82(t,y);
+            long gap=NhlRules82.Lower(y)-v.Floor;
+            if(gap<=0 || v.Active>23 || v.Exception>0 || v.Used>v.Limit(y))return false;
+            bool Busy(int team)=>Managed(team) || AgentOffers.Any(o=>o.Club==team) ||
+                InternationalBids85.Any(o=>o.Buyer==team) ||
+                Main82(team).Any(p=>p.WaiverUntil>0 || p.ClubEntryDay==Day);
+            if(Busy(t))return false;
+            var active=Main82(t).ToArray();
+            // Optimistic bound. Keep IR charges, ignore positional and
+            // assignment constraints. Ordinary roster help gets first choice.
+            long Gain(Player p)=>Rate82(p,y).Net-Rate82(p,y).Charge(true);
+            var movable=active.Where(p=>!OnIr88(p,y,Day)).ToArray();
+            long internalGain=movable.Concat(Subs82(t).Where(Ready88)).Select(Gain)
+                .OrderByDescending(x=>x).Take(23).Sum()-movable.Sum(Gain);
+            if(internalGain>=gap)return false;
+
+            bool Free(Player p)=>Ready88(p) && !OnCall88(p) && p.ListedUntil42<=Day && Day-p.ClubEntryDay>=28;
+            var offers=Players.Where(p=>Nhl82.Is(p.Team) && p.Team!=t && !Managed(p.Team) && Free(p))
+                .ToLookup(p=>p.Position);
+            bool eve=Date<NhlRules82.Filing(y);
+            var pairs=from a in active.Where(Free)
+                      from b in offers[a.Position]
+                      let gain=Rate82(b,y).Net-Rate82(a,y).Net
+                      where (gain>=gap || eve && gain*2>=gap) && SwapGain82(b,a)>=.35
+                      let score=SwapGain82(a,b)
+                      where score>=.35
+                      select new {a,b,score,gain};
+            bool Legal(Player give,Player take,bool partial)
+            {
+                int team=give.Team;
+                var after=Count82(team,y,Main82(team).Where(p=>p!=give).Concat(new[]{take}));
+                // CanSwap82 already checked positions, clauses, cap and
+                // future years. A partial improvement is never a filing.
+                if(!partial && Valid82(after,y)!=null)return false;
+                long delta=(after.Cash-Count82(team,y).Cash)*10;
+                if(delta<=0)return true;
+                var plan=Forecast41(team,delta);
+                return Accounts[team].Unpaid73==0 && Available14(team)>=delta/12 && plan.Low>=plan.Bids;
+            }
+            foreach(var pair in pairs.OrderByDescending(x=>x.gain>=gap).ThenByDescending(x=>x.gain<gap?x.gain:0)
+                .ThenByDescending(x=>x.score).ThenBy(x=>x.gain)
+                .ThenBy(x=>x.a.Id,StringComparer.Ordinal).ThenBy(x=>x.b.Id,StringComparer.Ordinal))
+            {
+                int partner=pair.b.Team;
+                if(Busy(partner) || CanSwap82(pair.a,pair.b)!=null ||
+                    !Legal(pair.a,pair.b,eve && pair.gain<gap) || !Legal(pair.b,pair.a,false))continue;
+                ExecuteSwap82(pair.a,pair.b);
+                // The other club may already have completed its morning.
+                if(!eve)Balance82(partner,true);
+                return true;
+            }
+            return false;
+        }
+
         void NhlMarketDay82()
         {
             NhlOffers82.RemoveAll(o=>o.Until<Day || !Players.Any(p=>p.Id==o.Give && p.Team==o.From) ||
