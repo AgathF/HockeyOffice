@@ -251,8 +251,9 @@ namespace HockeyOffice
         }
 
         NhlTotals82 Count82(int t,int y,IEnumerable<Player> active=null,IEnumerable<Player> reserve=null,
-            Player signing=null,int wage=0)
+            Player signing=null,int wage=0,int? asOf=null,ICollection<string> proposed=null)
         {
+            int day=asOf??Day;
             var v=new NhlTotals82 {Carry=Carry88(t,y)};
             long exemptSalary=0, cents=0, maximumBonus=0;
             decimal minimumBonus=0;
@@ -281,20 +282,21 @@ namespace HockeyOffice
                 {
                     v.Salary+=a.Charge(true);v.Cash+=a.Cost(true);
                     Summer(a);
-                    if(a.LongTerm && office?.Year==y && office.Exempt.Contains(a.Id))v.Relief+=a.Net;
+                    if(a.LongTerm && office?.Year==y && (office.Exempt.Contains(a.Id) || proposed?.Contains(a.Id)==true))
+                        v.Relief+=a.Net;
                 }
             }
             foreach(var p in active??Main82(t))
             {
                 var a=Rate82(p,y,p==signing?wage:0);
-                if(!OnIr88(p,y))v.Active++;
+                if(!OnIr88(p,y,day))v.Active++;
                 if(office?.Year==y && office.Emergency88!=null &&
                     office.Emergency88.Calls.Any(c=>c.Id==p.Id && c.Exception))
                     exemptSalary+=a.Net;
                 if(p.Position=="Вратарь")v.Goalies++;else if(p.Position=="Защитник")v.Defenders++;else v.Forwards++;
                 v.Salary+=a.Net;v.Cash+=a.Due;v.Bonuses+=a.Bonus;
                 Summer(a);
-                if(office?.Year==y && office.Exempt.Contains(p.Id) && p.ReturnDay>Day)
+                if(office?.Year==y && (office.Exempt.Contains(p.Id) || proposed?.Contains(p.Id)==true) && p.ReturnDay>day)
                     v.Relief+=Math.Min(a.Net,NhlRules82.Ordinary);
             }
             foreach(var p in reserve??Subs82(t))

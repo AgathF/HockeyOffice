@@ -94,6 +94,8 @@ namespace HockeyOffice
             }
             view.Issue=SummerIssue13(numbers,y)??Valid82(numbers,y)??(office.Filed==y?(summer?"План сохранён. Регистрация 28 сентября.":"Заявка принята.") :
                 summer?"Проект заявки укладывается в лимиты. Проверьте состав к 28 сентября.":"Состав укладывается в лимиты.");
+            if(!summer && Date<=new DateTime(y+1,4,10) && Valid82(numbers,y)!=null)
+                view.Issue+=" "+ReturnHelp14(t);
             if(Date>new DateTime(y+1,4,10))
             {
                 string problem=PlayoffIssue82(t,out long cost);

@@ -96,8 +96,10 @@ namespace HockeyOffice
                 (north?EligibleShootout82(p,time):Eligible321(p,time)));
             if(north && keeper)
             {
-                var previous=rules.Attempts.FirstOrDefault(a=>a.Series && a.Side!=side);
-                if(previous!=null)return pool.FirstOrDefault(p=>p.Id==previous.Keeper);
+                var previous=rules.Attempts.LastOrDefault(a=>a.Series && a.Side!=side);
+                var retained=previous==null?null:pool.FirstOrDefault(p=>p.Id==previous.Keeper);
+                if(retained!=null)return retained;
+                // Forced removal only. Keep the substitute for subsequent shots.
             }
             if(series && !keeper)
             {
@@ -181,35 +183,70 @@ namespace HockeyOffice
             e.Dot=rules.Dot;
         }
 
-        private bool Attempt321At(int side,int t,int round,bool series,Random rng)
+        enum AttemptResult14 { Completed, NoShooter, NoKeeper }
+
+        private AttemptResult14 Attempt321At(int side,int t,int round,bool series,Random rng)
         {
             var p=Choose321(side,t,series,false);
+            if(p==null)return AttemptResult14.NoShooter;
             var k=Choose321(1-side,t,series,true);
-            if(p==null || k==null)return false;
+            if(k==null)return AttemptResult14.NoKeeper;
+            bool north=series && Nhl82.Is(Home);
+            var previous=north?rules.Attempts.LastOrDefault(a=>a.Series && a.Side==side):null;
+            if(previous!=null && previous.Keeper!=k.Id)Substitution14(k,previous.Keeper,t);
             int errors=0;
             bool warned=false;
             while(true)
             {
                 var a=Try321(rng,p,k,t,round,series,errors,warned,Experiment32?Episodes32:null);
+                if(north && a.Result=="присуждён гол")
+                {
+                    // NHL 24.4 / 84.4: repeat this shot against the alternate.
+                    a.Voided=true;a.Goal=false;a.Result="третий ранний выход";
+                    Post321(a,p,k);
+                    k.Minutes+=20;k.Dismissed=true;
+                    Note321("ejectionSO",t,"Третий ранний выход · "+k.Name+" удалён до конца матча",k.Side,k.Id);
+                    var next=Choose321(k.Side,t,true,true);
+                    if(next==null)return AttemptResult14.NoKeeper;
+                    Substitution14(next,k.Id,t);
+                    k=next;errors=0;
+                    continue;
+                }
                 Post321(a,p,k);
                 if(a.Result=="ранний старт")warned=true;
                 else if(a.Result=="ранний выход")
                 {
-                    if(++errors==2) {k.Minutes+=10; Event(t,"Вратарь · второе нарушение · 10 мин");}
+                    if(++errors==2)
+                    {
+                        k.Minutes+=10; Event(t,"Вратарь · второе нарушение · 10 мин");
+                        if(north)
+                        {
+                            var server=Squad.Where(q=>q.Side==k.Side && !q.Goalie && EligibleShootout82(q,t) &&
+                                !rules.Attempts.Any(s=>s.Series && s.Shooter==q.Id))
+                                .OrderBy(q=>q.Duel321).ThenBy(q=>q.Id,StringComparer.Ordinal).FirstOrDefault();
+                            if(server!=null)Note321("serveSO",t,server.Name+" отбывает штраф вратаря",k.Side,server.Id,k.Id);
+                        }
+                    }
                 }
                 else
                 {
                     if(a.Result=="присуждён гол"){k.Minutes+=20;k.Dismissed=true;}
-                    return true;
+                    return AttemptResult14.Completed;
                 }
             }
+        }
+
+        void Substitution14(MatchPlayer next,string previous,int t)
+        {
+            Note321("keeperSO",t,Club(next.Side)+" · вынужденная замена вратаря · "+next.Name,
+                next.Side,next.Id,previous);
         }
 
         internal bool Breakaway321(int t,int side,string offender,Random rng)
         {
             if(Choose321(side,t,false,false)==null || Choose321(1-side,t,false,true)==null)return false;
             Note321("award",t,"Свисток · срыв выхода один на один → штрафной бросок",side,Carrier,offender);
-            return Attempt321At(side,t,1,false,rng);
+            return Attempt321At(side,t,1,false,rng)==AttemptResult14.Completed;
         }
 
         internal bool ResolveShootout()
@@ -234,12 +271,16 @@ namespace HockeyOffice
             foreach(var a in rules.Attempts) if(a.Series && !a.Voided)n[a.Side]++;
             int count=n[0]+n[1];
             int side=Nhl82.Is(Home)?(rules.First+count)%2:Rules321.NextSide(rules.First,count);
-            if(!Attempt321At(side,3900,1+count/2,true,Interval(3905+count*5)))
+            var result=Attempt321At(side,3900,1+count/2,true,Interval(3905+count*5));
+            if(result!=AttemptResult14.Completed)
             {
-                // Incomplete or damaged roster: no illegal repeat, no endless sudden death.
+                // No eligible participant at all, not a miss or one declined shot.
+                bool shooter=result==AttemptResult14.NoShooter;
+                int loser=shooter?side:1-side;
                 Forfeit=true;
-                Score[1-side]++;
-                Events.Add("Технический результат · нет допущенного исполнителя или вратаря");
+                Score[1-loser]++;
+                Note321("forfeitSO",3900,"Технический результат · "+Club(loser)+
+                    (shooter?" · нет допущенного исполнителя":" · нет допущенного вратаря"),loser);
                 return true;
             }
             n[side]++;

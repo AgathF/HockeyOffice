@@ -17,7 +17,13 @@ namespace HockeyOffice
                                            g.Home == f.Away || g.Visitors == f.Away)) continue;
                 await OfficialMatch(NhlStage82(f), f.Home, f.Away, viewer);
             }
-            foreach(var b in NhlPayroll82)ChargeDay88(b);
+            foreach(var b in NhlPayroll82)
+            {
+                ChargeDay88(b);
+                // An injury during tonight's game may change tomorrow's forecast.
+                if(Managed(b.Team) && Date>=NhlRules82.Filing(b.Year) && b.Emergency88.LastGame==Day)
+                    PlanReturns14(b);
+            }
         }
 
         private void ConfigurePuck82(PeriodGame game)
@@ -57,7 +63,8 @@ namespace HockeyOffice
         internal bool EligibleShootout82(MatchPlayer p, int time)
         {
             // A minor outstanding at the horn does not remove a shooter.
-            return !p.Dismissed && !BoxVisits.Any(v => v.Player == p.Id &&
+            return !p.Dismissed && !Out88(p.Id) && !(rules?.Calls.Any(c=>c.Kind=="serveSO" && c.Actor==p.Id)??false)
+                && !BoxVisits.Any(v => v.Player == p.Id &&
                 (v.Misconduct >= 20 || v.Misconduct >= 10 && v.Released + 60 * v.Misconduct > time));
         }
 
@@ -65,6 +72,8 @@ namespace HockeyOffice
         {
             var eligible = Squad.Where(p => !p.Goalie && EligibleShootout82(p, time)).ToArray();
             int cycle = Math.Min(eligible.Count(p => p.Side == 0), eligible.Count(p => p.Side == 1));
+            // The opponent's missing shooter is not a failure of this side.
+            if (cycle == 0) cycle=eligible.Count(p=>p.Side==side);
             if (cycle == 0) return null;
             var used = rules.Attempts.Where(a => a.Series && !a.Voided && a.Side == side)
                 .Select(a => a.Shooter).ToArray();

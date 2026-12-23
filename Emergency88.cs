@@ -87,7 +87,7 @@ namespace HockeyOffice
         bool Ready88(Player p)=>!p.Retired && p.ReturnDay<=Day && p.WaiverUntil==0 &&
             !p.JuniorRights && !p.Relief && !Reserved85(p.Id);
         bool OnCall88(Player p)=>Book82(p.Team)?.Emergency88?.Calls.Any(c=>c.Id==p.Id)==true;
-        bool OnIr88(Player p,int y)=>p.ReturnDay>Day && y==CapYear82 &&
+        bool OnIr88(Player p,int y,int day)=>p.ReturnDay>day && y==CapYear82 &&
             Book82(p.Team)?.Emergency88?.Ir.Contains(p.Id)==true;
         bool Help88(int t)=>!Managed(t) || Assisted(t);
         void Change88(Player p,bool up)
@@ -108,17 +108,27 @@ namespace HockeyOffice
             foreach(var p in all.Where(p=>p.ReturnDay>Day && !e.Ir.Contains(p.Id)))
                 if(p.ReturnDay-Day>=7 || Injuries.Any(i=>i.PlayerId==p.Id && i.ReturnDay==p.ReturnDay && i.ReturnDay-i.Day>=7))
                     e.Ir.Add(p.Id);
+            e.Calls.RemoveAll(c=>!all.Any(x=>x.Id==c.Id));
+            foreach(var p in EndCalls14(e,all,Day,close))
+            {
+                // 13.12(m) return to the same organization as soon as the need ends.
+                e.Calls.RemoveAll(c=>c.Id==p.Id);
+                Change88(p,false);
+                Notice88(t,"Экстренный вызов завершён",p.Name+" вернулся в резерв организации.");
+            }
+        }
+        // A forecast and the actual morning must close the same calls, in order.
+        IEnumerable<Player> EndCalls14(GoalieOffice88 e,List<Player> all,int day,bool close)
+        {
             foreach(var call in e.Calls.OrderByDescending(c=>c.Exception).ThenBy(c=>all.Find(p=>p.Id==c.Id)?.Overall??0).ThenByDescending(c=>c.Since).ToArray())
             {
                 var p=all.Find(x=>x.Id==call.Id);
-                if(p==null){e.Calls.Remove(call);continue;}
-                bool healed=!all.Any(x=>x.Position==call.Role && x.ReturnDay>Day && x!=p);
-                if(!close && !healed && all.Count(x=>x!=p && x.Position==call.Role && x.ReturnDay<=Day)<RoleSlots(call.Role))continue;
-                if(p.ReturnDay>Day || Reserved85(p.Id))continue;
-                // 13.12(m) return to the same organization as soon as the need ends.
-                e.Calls.Remove(call);
-                Change88(p,false); all.Remove(p);
-                Notice88(t,"Экстренный вызов завершён",p.Name+" вернулся в резерв организации.");
+                if(p==null)continue;
+                bool healed=!all.Any(x=>x.Position==call.Role && x.ReturnDay>day && x!=p);
+                if(!close && !healed && all.Count(x=>x!=p && x.Position==call.Role && x.ReturnDay<=day)<RoleSlots(call.Role))continue;
+                if(p.ReturnDay>day || Reserved85(p.Id))continue;
+                all.Remove(p);
+                yield return p;
             }
         }
         bool Late88(int t,string role)

@@ -1,4 +1,4 @@
-HockeyOffice 0.42.0-rc14-windows  |  Одиночная карьера
+HockeyOffice 0.42.0-rc14-nhl  |  Одиночная карьера
 Проверка окон за 7–9 минут
 
 0–1 мин. Распакуйте Windows в новую папку. Запустите Start-HockeyOffice.cmd.

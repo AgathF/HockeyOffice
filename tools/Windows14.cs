@@ -776,7 +776,47 @@ internal static class Windows14
         var rights=Children(draft).OfType<Button>().FirstOrDefault(b=>b.Visible && b.Enabled && (b.Text.Contains("Отказаться") || b.Text.Contains("первый контракт")));
         if(rights!=null)From(draft,rights.Text).Close();
     }
+    static async Task NhlReturn(){
+        string path=Path.Combine(Directory.GetParent(root).FullName,"Nhl14-Manual.xml");
+        Run("ResumeSlot",path,false);
+        Check(Day==106 && Club==83 && !(bool)Field(Game,"DelegateDepth"),"N3 local manual copy");
+        object Issue()=>Call(Game,"CheckRegistration82",Club);
+        Check(Issue()!=null,"blocked before filing");
+        Run("ManualDay",office);
+        await Task.Delay(250);
+        var cap=Desks.Single(f=>f.Text.Contains("регистрация и ведомость"));
+        var alert=Desks.Single(f=>f.Name=="Notice14");
+        Check(Children(alert).OfType<TextBox>().Any(x=>x.Text.Contains("Превышение")) && Day==106,"refusal without losing day");
+        alert.Close();
+        Back("filing",cap);
+        var table=Children(cap).OfType<ListView>().Single();
+        var row=table.Items.Cast<ListViewItem>().First(x=>(bool)Field(x.Tag,"Eligible") && (bool)Field(x.Tag,"Active"));
+        table.SelectedItems.Clear();row.Selected=true;row.EnsureVisible();
+        var question=From(cap,"Заявить LTIR");
+        Check(question.Name=="Confirm14","non-modal LTIR approval");
+        Switch(office);
+        Check((bool)Run("PreFilterMessage",Message.Create(Tabs.Handle,256,(IntPtr)Keys.F6,IntPtr.Zero)),"F6");
+        var list=Get<ContextMenuStrip>("windowMenu14");
+        Check(list!=null && list.Visible,"window list during approval");
+        list.Close();Switch(cap);Switch(question);
+        Check(Day==106 && Issue()!=null,"focus did not approve");
+        Button(question,"Подтвердить").PerformClick();
+        await Task.Delay(250);
+        Check(Issue()==null && Day==106,"LTIR applied once");
+        Button(cap,"Подать заявку").PerformClick();
+        await Task.Delay(200);
+        Check(Children(cap).OfType<Label>().Any(l=>l.Text.Contains("Заявка принята")) && Day==106,"filed on the same day");
+        cap.Close();
+        string copy=(string)Run("SaveSnapshot","N3 refiled");
+        Run("ResumeSlot",copy,false);
+        Check(Day==106 && Issue()==null,"filed roster reload");
+        Run("RunCalendar",office,(int?)107);
+        for(int i=0;i<120 && (Day!=107 || (bool)Field(office,"Running14"));i++)await Task.Delay(100);
+        Check(Day==107 && Issue()==null,"next date unlocked");
+        foreach(var f in Desks.ToArray())f.Close();
+    }
     static async Task After(){
+        if(mode=="nhl"){await NhlReturn();return;}
         if(mode=="questions"){await Questions();return;}
         if(mode=="sale"){await Sale();return;}
         if(mode=="components"){await Components();return;}

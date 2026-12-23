@@ -116,8 +116,10 @@ namespace HockeyOffice
             var v=Count82(t,y);
             if(v.Active<23 || !forBid && v.Active<=23)return false;
             var p=a.Where(x=>CanSend82(x) && !OnCall88(x) && x.ListedUntil42<=Day &&
-                    a.Count(q=>q.Position==x.Position && q.ReturnDay<=Day)>RoleSlots(x.Position))
-                .OrderBy(x=>x.Overall+.35*Math.Max(0,25-x.AgeIn(y))).ThenBy(x=>x.Id,StringComparer.Ordinal)
+                    a.Count(q=>q.Position==x.Position && q.ReturnDay<=Day)>RoleSlots(x.Position) &&
+                    (forBid || Date<NhlRules82.Filing(y) || v.Floor-Rate82(x,y).Net+Rate82(x,y).Charge(true)>=NhlRules82.Lower(y)))
+                .OrderByDescending(x=>!forBid && Date>=NhlRules82.Filing(y) && Exempt87(x,out _))
+                .ThenBy(x=>x.Overall+.35*Math.Max(0,25-x.AgeIn(y))).ThenBy(x=>x.Id,StringComparer.Ordinal)
                 .FirstOrDefault(x=>NorthWindow87(x)==null && (!Managed(t) || Exempt87(x,out _)));
             if(p==null)return false;
             if(Exempt87(p,out _))Change88(p,false);else Start87(p);
