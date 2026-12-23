@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HockeyOffice 0.42 · Результаты приёмки RC14</title>
+<style>
+:root{--ink:#122a40;--sub:#486074;--line:#d5e0e5;--deep:#0c2438;--green:#00675e;--red:#a02f26;--light:#eff5f5;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:16px/1.58 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #e09526;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.skip{position:absolute;left:8px;top:-150px;background:white;padding:.7rem;z-index:5}
+.skip:focus{top:10px}
+header{background:var(--deep);color:#fff;border-bottom:5px solid #36b9a2}
+.head,.wrap,footer{max-width:1480px;margin:auto;padding:0 clamp(16px,4.2vw,72px)}
+.head{padding-top:27px;padding-bottom:24px}
+.line,.flex,.fields{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.line{justify-content:space-between;border-bottom:1px solid #ffffff36;padding-bottom:16px}
+.brand{font-weight:750;letter-spacing:.04em}
+.brand b{color:#7fe4cf;font-weight:650}
+.meta,.tag{font-weight:600;font-size:13px;letter-spacing:.05em}
+.meta{color:#c3d6e0}
+.tag{color:#ffe0dc;background:#6c302e;border:1px solid #ac5951;padding:5px 12px;border-radius:4px}
+h1{font-size:clamp(29px,3.8vw,52px);line-height:1.13;letter-spacing:-.032em;margin:28px 0 12px}
+.sub{font-size:clamp(16px,1.35vw,20px);color:#cfdee6;max-width:960px;margin-bottom:24px}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.numbers>div{border-left:2px solid #527387;padding-left:14px}
+.numbers strong,.metric b{display:block;font-weight:650;font-size:clamp(22px,2.4vw,36px);line-height:1.3}
+.numbers span{font-size:14px;color:#c3d6e0}
+.numbers .stop{border-color:#f59886;color:#ffb7a5}
+.wrap{display:grid;grid-template-columns:224px minmax(0,1fr);gap:clamp(18px,3vw,54px);align-items:start;margin-top:24px}
+nav{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding-right:6px}
+nav p{color:var(--sub);font-weight:650;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:5px 0 10px}
+nav a{display:block;padding:7px 10px;border-left:3px solid transparent;text-decoration:none;color:#334e61;font-size:14px;line-height:1.35}
+nav a:hover,nav a.active{background:#e2eeed;border-color:var(--green);color:var(--green)}
+nav hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+main,article{min-width:0}
+article{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:clamp(18px,2.8vw,39px);margin-bottom:20px;scroll-margin:20px}
+h2{font-size:clamp(22px,2.1vw,30px);line-height:1.21;letter-spacing:-.025em;margin-bottom:16px}
+h2>span{display:inline-block;color:var(--green);font-size:.67em;margin-right:13px;font-weight:650;letter-spacing:.01em}
+h3{font-size:19px;line-height:1.3;margin:24px 0 10px}
+article p,li{max-width:89ch}
+article p{margin-bottom:13px}
+article p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px}
+li{margin:7px 0}
+code{font-size:.88em;background:#eff4f7;overflow-wrap:anywhere;padding:1px 3px;border-radius:3px}
+.scroll{overflow:auto;max-height:690px;border:1px solid #ccdbe0;border-radius:5px;margin:17px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{text-align:right;padding:8px 11px;vertical-align:middle}
+th{position:sticky;top:0;background:#173951;color:white;line-height:1.25;font-weight:560;z-index:2}
+td{border-bottom:1px solid #e3eaed;white-space:nowrap;background:white}
+td:first-child,th:first-child{text-align:left;left:0;position:sticky;z-index:1}
+th:first-child{z-index:3}
+tr:nth-child(even) td{background:#f4f8fa}
+tr:hover td{background:#e1f3ef}
+td.copy{white-space:normal;text-align:left;min-width:155px}
+td.red{color:var(--red);font-weight:700}
+td.good{color:var(--green);font-weight:650}
+tr:last-child td{border-bottom:0}
+.severity{display:inline-block;padding:2px 6px;font-size:13px;font-weight:700;color:#fff;background:#576d7c;border-radius:3px}
+.p1,.p0{background:#942f26}.p2{background:#895313}
+.fields{margin:12px 0}
+label{font-size:13px;font-weight:650}
+select{appearance:auto;color:var(--ink);display:block;padding:9px 18px 9px 10px;border:1px solid #92aab6;border-radius:4px;background:white;font:16px/1.25 inherit;font-family:inherit;font-size:15px;margin-top:4px;max-width:100%}
+button{color:var(--green);background:#fff;font:inherit;font-weight:550;font-size:14px;border:1px solid #a7c8c3;border-radius:16px;padding:4px 11px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:var(--green)}
+#focus{gap:7px;margin:14px 0}
+#club{min-width:210px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.metric{padding:10px 12px;background:var(--light);border-left:3px solid #69b4a8}
+.metric b{font-size:23px}
+.metric span,.hint,footer{font-size:14px;color:var(--sub)}
+footer{padding-top:14px;padding-bottom:44px;overflow-wrap:anywhere}
+@media(max-width:980px){.wrap{grid-template-columns:1fr;gap:12px}nav{position:static;display:flex;overflow:auto;gap:3px;white-space:nowrap}nav p,nav hr{display:none}nav a{background:#e3edef}article{scroll-margin:10px}.numbers{grid-template-columns:repeat(3,1fr);row-gap:16px}}
+@media(max-width:600px){body{font-size:15px}.numbers,#stats{grid-template-columns:repeat(2,1fr)}article{padding:16px 13px}.scroll{border-radius:3px}.head,.wrap,footer{padding-left:12px;padding-right:12px}th,td{font-size:13px;padding:8px}td:first-child{white-space:normal;min-width:76px}#club{min-width:0;width:100%}.fields>label{max-width:100%}.metric b{font-size:19px}.line{gap:5px}}
+@media print{@page{size:A4 landscape;margin:12mm}body{font-size:10pt;background:white}nav,.skip,#lookup{display:none}header,.head,.numbers span,.sub,.meta{background:white;color:var(--ink)}.wrap{display:block;margin:0;padding:0}.head{padding:0 0 12px}article{border:0;margin:0;padding:12px 0;break-before:auto}.scroll{overflow:visible;max-height:none}table{font-size:8pt}th,td,td:first-child,th:first-child{position:static;white-space:normal;padding:4px}th{background:white;color:var(--ink);border-bottom:1px solid var(--ink)}h2,h3{break-after:avoid}tr{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="head">
+<div class="line"><div class="brand">HOCKEY<b>OFFICE</b>   ·   0.42</div><div class="meta">RC14-INTEGRATION　 /　 FOUR　 /　 23.12.2026</div><div class="tag">ВЫПУСК ОТЛОЖИТЬ</div></div>
+<h1>Генеральная приёмка 0.42</h1>
+<p class="sub">@@lead@@</p>
+<div class="numbers">@@numbers@@</div>
+</div></header>
+<div class="wrap">
+<nav aria-label="Разделы"><p>Отчёт</p>@@nav@@<hr><p>Материалы</p><a href="Report.md">Версия Markdown</a><a href="Owner.md">Для владельца</a><a href="Integrator.md">Для интегратора</a><a href="Method.md">Методика</a><a href="Data.md">Справочник CSV</a><a href="@@book@@">Книга Excel</a></nav>
+<main id="content">@@body@@</main></div>
+<footer>Игра 0.42.0-rc14-integration　·　<a href="https://github.com/AgathF/HockeyOffice/commit/@@game@@">@@game@@</a>　·　Одиночная карьера, Windows. Данные и фильтры работают локально.</footer>
+<template id="lookupTemplate">
+<p>Выберите клуб и при необходимости одну карьеру. Суммы в миллионах валюты клуба. Показаны полные сезоны. При смене лиги клуб остаётся в выборке.</p>
+<div class="fields">
+<label>Клуб<select id="club"></select></label>
+<label>Карьера<select id="career"><option value="">Все карьеры</option></select></label>
+<label>Сезон<select id="season"><option value="">Все сезоны</option></select></label>
+</div>
+<div class="flex" id="focus"></div>
+<div id="stats" aria-live="polite"></div>
+<p class="hint" id="unit"></p>
+<div class="scroll" tabindex="0" aria-label="Клубные финансы"><table>
+<thead><tr><th>Карьера</th><th>Сезон</th><th>Лига</th><th>Место</th><th>Сроки</th><th>Выплаты</th><th>Текущие</th><th>Долг<br>31.07</th><th>Дней долга</th><th>Касса</th><th>Доход</th><th>Расход</th><th>Помощь</th><th>Взносы родителя</th><th>Головной клуб</th></tr></thead>
+<tbody id="results"></tbody></table></div>
+<p class="hint">Место по регулярному чемпионату. Текущие — доля зарплат этого сезона, выплаченных к 31 июля после старого долга. Взносы родителя уже учтены в доходе. <a href="data/finance.csv">Полная таблица</a></p>
+</template>
+<script id="data" type="application/json">@@rows@@</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const db=JSON.parse(byId('data').textContent),lookup=byId('lookup');
+lookup.append(byId('lookupTemplate').content.cloneNode(true));
+const club=byId('club'),career=byId('career'),season=byId('season');
+const names=[...new Set(db.map(x=>x[0]))].sort((a,b)=>a.localeCompare(b,'ru'));
+for(const n of names)club.add(new Option(n,n));
+for(const n of [...new Set(db.map(x=>x[1]))].sort())career.add(new Option(n,n));
+const yr=y=>y+'/'+String(y+1).slice(2);
+for(const y of [...new Set(db.map(x=>x[2]))].sort())season.add(new Option(yr(y),y));
+const select=['Лада','Трактор','СКА','АКМ','Югра','Норильск','Буран','Калуга'];
+for(const name of select){
+  if(!names.includes(name))continue;
+  const b=document.createElement('button');b.type='button';b.textContent=name;
+  b.onclick=()=>{club.value=name;show()};byId('focus').append(b);
+}
+const fmt=(n,d=1)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const amt=n=>fmt(n/1000000,2);
+function show(){
+  const rows=db.filter(x=>x[0]===club.value&&(!career.value||career.value===x[1])&&(!season.value||+season.value===x[2]));
+  const body=byId('results'),stats=byId('stats');body.replaceChildren();stats.replaceChildren();
+  for(const b of byId('focus').children)b.setAttribute('aria-pressed',String(b.textContent===club.value));
+  if(!rows.length){byId('unit').textContent='Полного сезона в этой выборке нет.';return}
+  const total=i=>rows.reduce((s,x)=>s+x[i],0);
+  const due=total(6);
+  for(const [caption,value] of [
+    ['Июли с долгом',rows.filter(x=>x[9]>0).length+' / '+rows.length],
+    ['Текущие выплаты',due?fmt(total(8)*100/due)+' %':'—'],
+    ['Пик долга, млн',amt(Math.max(...rows.map(x=>x[17])))],
+    ['Касса в среднем, млн',amt(total(11)/rows.length)]
+  ]){
+    const box=document.createElement('div'),label=document.createElement('span'),v=document.createElement('b');
+    box.className='metric';label.textContent=caption;v.textContent=value;box.append(label,v);stats.append(box);
+  }
+  byId('unit').textContent=club.value+'  ·  млн '+rows[0][3]+'  ·  '+rows.length+' '+(rows.length===1?'наблюдение':rows.length>=2&&rows.length<=4?'наблюдения':'наблюдений');
+  for(const x of rows){
+    const tr=document.createElement('tr');
+    const cells=[x[1],yr(x[2]),x[4],x[5],amt(x[6]),amt(x[7]),x[6]?fmt(100*x[8]/x[6])+' %':'—',amt(x[9]),x[10],amt(x[11]),amt(x[12]),amt(x[13]),amt(x[14]),amt(x[15]),x[16]||'—'];
+    cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;
+      if(i===7&&x[9]>0||i===9&&x[11]<0)td.className='red';
+      if(i===6&&x[6]&&x[6]===x[8])td.className='good';tr.append(td)});
+    body.append(tr);
+  }
+}
+club.value=names.includes('АКМ')?'АКМ':names[0];
+[club,career,season].forEach(el=>el.addEventListener('change',show));show();
+const articles=[...document.querySelectorAll('main article')];
+function setActive(){
+  const current=articles.filter(a=>a.getBoundingClientRect().top<=100).pop()||articles[0];
+  document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.classList.toggle('active',a.hash==='#'+current.id));
+}
+addEventListener('scroll',setActive,{passive:true});setActive();
+</script>
+</body></html>

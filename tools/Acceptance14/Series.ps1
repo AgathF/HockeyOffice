@@ -43,7 +43,7 @@ try {
     $flags=@('--profile=four',"--bin=$($o.bin)","--accept=$($o.game)","--load=$load",'--interval=30',"--workers=$Workers")
     node $tool verify @flags
     if($LASTEXITCODE){throw 'Changed runtime'}
-    if(!$Resume){$o | ConvertTo-Json | Set-Content -LiteralPath $launch -NoNewline -Encoding utf8 -NoClobber}
+    if(!$Resume){$o | ConvertTo-Json | Out-File -LiteralPath $launch -NoNewline -Encoding utf8 -NoClobber}
     $name=Join-Path $Series ($action+'-'+(Get-Date -Format yyyyMMdd-HHmmssfff))
     $argv=@($tool,$action,$target)+$flags | ForEach-Object {'"'+$_+'"'}
     $process=Start-Process -FilePath (Get-Command node).Source -ArgumentList $argv -WindowStyle Hidden -WorkingDirectory $root -RedirectStandardOutput "$name.log" -RedirectStandardError "$name.err" -PassThru

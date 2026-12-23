@@ -1,0 +1,22 @@
+{
+  "version": "0.42.0-rc14-integration",
+  "game": "8515486e63accc38f552322e6aaac58131e69c76",
+  "tree": "2e89454a2673e4a2d193791386d7dffac9002888",
+  "checks": "297b8d646d742a27dd1136cd910fae4f55b9058b",
+  "study": "255ebb23d7129efc6d1747b980dda7c57b6939118335f1faf782c2fff9acf830",
+  "profile": "four",
+  "exe": "2aec0578ff2dadfc208b30ef85dfaa74c1a9fab4b933d27fc256dec78f30ff2a",
+  "zip": "e96674d07961c4ce46d89219f34319b26a219e71407384b302d6148d1d1e0290",
+  "cf": "84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0",
+  "cfVersion": 1,
+  "nhl": "2a55a819dd50dddf24bc779ce9c27ad47472b658",
+  "finance": "9dc247397fb5a967b2caea088d8c516a35dbc035",
+  "readyHash": "48F5089979D2355352720A501B9DB0CF90E720B47C1C94B6FA134C940749DC35",
+  "starts": "4354014881696aa2d416b50550f2ee698e244db764bce301e29da7fd51baf86e",
+  "workers": 6,
+  "started": "2026-12-23T11:08:25.8139072Z",
+  "finished": "2026-12-23T11:52:05.738Z",
+  "wallSeconds": 2620,
+  "days": 11103,
+  "points": 404
+}
