@@ -6,7 +6,11 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $Manifest=(Resolve-Path -LiteralPath $Manifest).Path
 $mh=(Get-FileHash $Manifest).Hash
-$r=Get-Content $Manifest -Raw | ConvertFrom-Json -AsHashtable
+$raw=Get-Content $Manifest -Raw
+$r=$raw | ConvertFrom-Json -AsHashtable
+# ConvertFrom-Json may already have converted an offset timestamp to local time.
+$json=[Text.Json.JsonDocument]::Parse([string]$raw)
+try { $stamp=$json.RootElement.GetProperty('date').GetString() } finally { $json.Dispose() }
 if(Test-Path (Join-Path (Split-Path $Manifest) 'BLOCKED.json')){throw 'Blocked handoff'}
 $base='622f3c86435d33da32274cd0eb8434f543829157'
 $stand='01c07e5d7aff5677b61192b9487475ffe2869d0a'
@@ -24,7 +28,7 @@ function Test-Tree17($Dir,$Branch,$Sha,$Tree,$Parent){
     if($LASTEXITCODE){throw "Ancestry $Dir"}
 }
 if($r.version -cne $v -or $r.status -cne 'READY' -or $r.branch -cne "archive/v$v" -or
-   $r.profile -cne 'four' -or $r.checksBaseSha -cne $stand -or $r.date -notmatch '(Z|[+-]\d\d:\d\d)$' -or
+   $r.profile -cne 'four' -or $r.checksBaseSha -cne $stand -or $stamp -notmatch '(Z|[+-]\d\d:\d\d)$' -or
    $r.financeVersion -ne 1 -or $r.financeLabel -cne 'CF1' -or $r.ledgerVersion -ne 2 -or $r.fundVersion -ne 1 -or
    $r.financeSha256 -ne '84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0' -or
    $r.saveFormat -lt 6 -or $r.resources.Count -ne 12 -or $r.gameSha -cnotmatch '^[a-f0-9]{40}$' -or
