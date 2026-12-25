@@ -36,6 +36,11 @@ assert.throws(()=>posting({...f},'league',16,85));
 assert.throws(()=>posting({...f},'return16',100,-100));
 assert.throws(()=>posting({...f},'floor16',5,5));
 
+const b=audit('probe',{},new Map());
+b.read('audit17;2;decision;4;2026;1;2;0;3;4;Cup;Stable;итог сезона;поддержка;425;0;0;0;0;head;;0;test;1;1;0;1;Cup'.split(';'),2,2026);
+b.read('audit17;2;addition;4;2026;1;ref;player;усиление;Cup;7;9;5;4;52;20;21;role'.split(';'),2,2026);
+const x=b.finish([],-1);
+assert.deepEqual([x.board[0].slot,x.board[0].to,x.board[0].cut,x.additions[0].minutes],[4,'Stable',1,52]);
 if(process.argv[2]){
   const dir=process.argv[2],{points,manifest}=chain(dir);
   const clubs=new Map(),id=manifest.conf.plan.id;

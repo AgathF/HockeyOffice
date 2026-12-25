@@ -16,11 +16,39 @@ namespace HockeyOffice
         static readonly int[] priorTerm=new int[84];
         static readonly int[] priorWarning=new int[84];
         static Dictionary<int,StaffContract> Heads17()=>c.StaffDeals.Where(d=>d.Role==0).ToDictionary(d=>d.Club);
+        static readonly int[] mandateYear=new int[84],sequence=new int[84];
+        static void ReadBoard17(OfficePlan62 p,bool resume)
+        {
+            var b=Mandate(p);
+            if(b==null)return;
+            int t=p.Team,y=(int)Get(b,"Year"),n=(int)Get(b,"Sequence");
+            if(mandateYear[t]!=y){mandateYear[t]=y;sequence[t]=0;}
+            if(!resume && sequence[t]!=n){
+                foreach(var x in Items(Get(p,"History17")).Where(z=>(int)Get(z,"Year")==y && (int)Get(z,"Number")>sequence[t])){
+                    int i=(int)Get(x,"Number");
+                    Check(i==sequence[t]+1 && (int)Get(x,"Team")==t && (int)Get(x,"Day")<=c.Day,"board event identity");
+                    sequence[t]=i;
+                    Audit17("decision",t,y,i,Get(x,"Day"),Get(x,"Fixed"),Get(x,"Target"),Get(x,"Cup"),Get(x,"Before"),
+                        Get(x,"After"),Get(x,"Trigger"),Get(x,"Coach"),Get(x,"ReviewDue"),Get(x,"DueGames"),Get(x,"Required"),
+                        Get(x,"Games"),Get(x,"Points"),Get(x,"Head"),Get(x,"Action"),Get(x,"Amount"),Get(x,"Reason"),
+                        Get(x,"Horizon"),Get(b,"Failures"),Get(b,"Crisis"),Get(b,"CutRentals"),Get(b,"Original"));
+                }
+                Check(sequence[t]==n,"board event gap");
+            }
+            if(!resume && (c.Day==August(y+1)-1 || (bool)Get(b,"Closed") && (int)Get(b,"LastGame")==c.Day)){
+                foreach(var x in Items(Get(b,"Additions")))
+                    Audit17("addition",t,y,Get(x,"Day"),Get(x,"Deal"),Get(x,"Player"),Get(x,"Purpose"),Get(x,"Plan"),
+                        Get(x,"Cost"),Get(x,"Annual"),Get(x,"Available"),Get(x,"Starts"),Get(x,"Minutes"),Get(x,"Games"),
+                        Get(x,"Points"),Get(x,"Role"));
+            }
+            sequence[t]=n;
+        }
         static void Management17(bool resume)
         {
             var heads=Heads17();
             foreach(var p in c.Offices62){
                 int t=p.Team;
+                ReadBoard17(p,resume);
                 heads.TryGetValue(t,out var d);
                 if(!resume && (p.Review==c.Day || priorPlan[t]!=p.Course.ToString() || priorWarning[t]!=p.Warnings ||
                     priorCoach[t]!=d?.Name || priorTerm[t]!=(d?.Until??0) || c.Day==August(c.SeasonYear) ||

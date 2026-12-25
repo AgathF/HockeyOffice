@@ -38,7 +38,10 @@ namespace Acceptance17
                 && c.DataStamp11=="f937a3a536ec78c2136f00b6e5877f972d64f0f630f127e6f4d1f5de40ea7eb2","world day "+day);
             Row("world",day,c.Club,seed,Get(c,"Dynamic7"),c.DelegateDepth,c.AutoDraft84,c.Transactions41.Count,c.Fund16.Journal.Sum(x=>x.Amount));
             foreach(var p in c.Offices62.Where(x=>x.Team>=0&&x.Team<=21).OrderBy(x=>x.Team))
+            {
                 Row("plan",day,p.Team,p.Course,p.LastMarket,p.Review,p.Warnings,Fields(p.Manager),Fields(p));
+                foreach(var rec in BoardState(p))Row("board",day,p.Team,rec.GetType().Name,Fields(rec));
+            }
             foreach(var t in Enumerable.Range(0,84)){
                 var a=c.Accounts[t];
                 var coach=c.StaffDeals.FirstOrDefault(x=>x.Club==t && x.Role==0);

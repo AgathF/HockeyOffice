@@ -82,7 +82,10 @@ namespace HockeyOffice
                 foreach(var x in g.Draft84.Register)h.Record(x);
             });
             Part("management",h=>{
-                foreach(var p in g.Offices62.OrderBy(x=>x.Team)){h.Record(p);h.Record(p.Manager);}
+                foreach(var p in g.Offices62.OrderBy(x=>x.Team)){
+                    h.Record(p);h.Record(p.Manager);
+                    foreach(var item in BoardState(p)){h.Put(item.GetType().Name);h.Record(item);}
+                }
                 foreach(var d in g.StaffDeals){h.Record(d);}
                 foreach(var x in g.Transactions41){
                     h.Put(x.Player,x.Other);h.Record(x.Public5);

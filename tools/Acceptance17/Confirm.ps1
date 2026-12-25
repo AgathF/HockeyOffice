@@ -38,7 +38,7 @@ if($Release -eq 16){
        $r.exeSha256 -ne '1e1bf4016934850fc223b2f905c900891d0575662fd36ed9f292680c752d2ce3' -or $r.saveFormat -ne 6){throw 'Wrong baseline'}
     $verify='Verify-Integration16.ps1'
 }else{
-    if($r.baseSha -cne $base -or $r.gameSha -ceq $base -or !($r.Keys -match '^(ai|variant)')){throw 'RC17 provenance'}
+    if($r.baseSha -cne $base -or $r.gameSha -ceq $base -or $r.aiVariant -cne 'RC17-AI' -or $r.aiVersion -ne 1){throw 'RC17 provenance'}
     $verify='Verify-AI17.ps1'
 }
 $checks=git -C $root rev-parse HEAD

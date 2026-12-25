@@ -30,6 +30,7 @@ export function posting(fund,type,amount,peer){
 }
 export function audit(id,plan,clubs){
   const money=new Map(),fund={cash:0,body:0},balances=[],hearing=[],requests=new Map(),hired=[],moves=[],gates=[],membership=[],byDay=new Map();
+  const board=[], additions=new Map();
   const linked=new Set(),paid=new Map(),issued=new Map(),episodes=[],exposures=new Map(),prior=new Map();
   let dayCount=0,allGates=0,subtotals=0,postings=0;
   function account(y,t){
@@ -132,6 +133,15 @@ export function audit(id,plan,clubs){
         if(r.problem||r.flag||r.before||r.newPlayers||r.suspended)gates.push(r);
         break;
       }
+      case 'decision':
+        board.push({id,slot:t,year:+x[4],number:+x[5],day:+x[6],fixed:+x[7],target:+x[8],cup:+x[9],from:x[10],to:x[11],
+          trigger:x[12],verdict:x[13],due:+x[14],dueGames:+x[15],required:+x[16],games:+x[17],points:+x[18],
+          coach:x[19],action:x[20],amount:+x[21],why:x[22],horizon:+x[23],failures:+x[24],crisis:+x[25],cut:+x[26],original:x[27]});
+        break;
+      case 'addition':
+        additions.set(key(t,x[4],x[6]),{id,slot:t,year:+x[4],day:+x[5],ref:x[6],player:x[7],purpose:x[8],plan:x[9],
+          cost:+x[10],annual:+x[11],available:+x[12],starts:+x[13],minutes:+x[14],played:+x[15],points:+x[16],role:x[17]});
+        break;
       case 'plan':
         hired.push({id,year:y,day:d,slot:t,league:x[4],from:x[5],to:x[6],since:+x[8],review:+x[9],warning:+x[11],
           played:+x[12],points:+x[13],renew:+x[14],old:x[15],coach:x[16],oldUntil:+x[17],until:+x[18],salary:+x[19]});
@@ -174,7 +184,7 @@ export function audit(id,plan,clubs){
       return {...r,applications:asks.length,repeat:asks.filter(x=>x.repeat).length,approvals:asks.filter(x=>x.approved>0).length,
         dynamic:plan.dynamic,human:+(+plan.slot===r.slot),complete:+complete.includes(r.year)};
     });
-    return {credit,balances,hearing,requests:[...requests.values()],episodes17:episodes,gates,decisions17:hired,moves17:moves,
+    return {board,additions:[...additions.values()],credit,balances,hearing,requests:[...requests.values()],episodes17:episodes,gates,decisions17:hired,moves17:moves,
       openings17:membership,coverage17:{id,allGates,days:dayCount,postings,targeted:issued.size,issues:gates.filter(r=>r.problem).length}};
   }
   return {read,finish};

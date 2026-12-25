@@ -38,6 +38,18 @@ namespace Acceptance17
             return fn.Invoke(obj,pars.Length==args.Length?args:args.Concat(pars.Skip(args.Length).Select(x=>x.DefaultValue)).ToArray());
         }
         internal static IEnumerable<object> Items(object source)=>((IEnumerable)source).Cast<object>();
+        static readonly FieldInfo board=typeof(OfficePlan62).GetField("Board17");
+        internal static object Mandate(OfficePlan62 plan)=>board?.GetValue(plan);
+        internal static IEnumerable<object> BoardState(OfficePlan62 plan)
+        {
+            var b=Mandate(plan);
+            if(b!=null){
+                yield return b;
+                foreach(var name in new[]{"Additions","Contacts"})
+                    foreach(var x in Items(Get(b,name)))yield return x;
+            }
+            if(board!=null)foreach(var x in Items(Get(plan,"History17")))yield return x;
+        }
         internal static Career Start(int team,int seed)=> (Career)Call(typeof(Career),"NewOffice31",team,seed,true,false);
         internal static long Cash17(Career c,int t)=>c.Cash[t]*1000000L+c.Accounts[t].Remainder;
     }
