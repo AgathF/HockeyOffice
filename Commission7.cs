@@ -268,6 +268,7 @@ namespace HockeyOffice
             var outgoing=old.Except(next.K).ToArray();
             next.Manager=Club;
             Leagues.Seasons.Add(next);
+            ClosePausedAdsV2();
             Notice73();
             cachedCalendarYear=0;cachedCalendar=null;tableCount41=-1;
             foreach(var link in prior.Where(x=>x.Parent>=0 && !Farms7().Any(a=>a.Id==x.Id && a.Parent==x.Parent)))
@@ -313,7 +314,6 @@ namespace HockeyOffice
             foreach(int t in next.Paused16)
             {
                 Accounts[t].PassCount=0;
-                AgentOffers.RemoveAll(o=>o.Club==t);
                 if(Managed(t))MailTo(t,"Совет лиги","Спортивная деятельность приостановлена",
                     "Нет матчей и выплат лиги. Счета, права и действующие договоры сохранены. Для возврата в ВХЛ подайте заявку до 1 марта. "+
                     "Карьера → Лицензирование → Состав лиг позволяет принять вакансию без потери этого сохранения.",Day);

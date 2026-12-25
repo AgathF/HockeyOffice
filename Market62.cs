@@ -155,7 +155,7 @@ namespace HockeyOffice
         bool Compete62(int t,Player p,int wage)
         {
 
-            if(!FitsRoster62(t,p) || AgentOffers.Any(o=>o.Club==t) || !RegistrationWindow42(t,Date.AddDays(1))) return false;
+            if(Suspended16(t) || !FitsRoster62(t,p) || AgentOffers.Any(o=>o.Club==t) || !RegistrationWindow42(t,Date.AddDays(1))) return false;
             var s=SnapshotFor62(t);
             return Eligible17(t,p) && Room17(s,p,wage,0) && Sustainable62(s,p,wage,2) && Merit62(s,p,wage,out _)>Stay62(s).Value;
         }
@@ -171,6 +171,7 @@ namespace HockeyOffice
         {
             int t=s.Team;
             var a=Office62(t);
+            if(Suspended16(t))return Stay62(s);
             var options=new List<Move62>{Stay62(s)};
             bool recovering=s.Roster.Any(p=>p.ReturnDay>Day && p.ReturnDay<=Day+9 &&
                 p.Position==Need62.Position(s.Needs.Main));
@@ -259,7 +260,7 @@ namespace HockeyOffice
         internal bool Execute62(int t,Move62 move)
         {
             var p=move.Add;
-            if(p==null || Managed(t) || !RegistrationWindow42(t,Date)) return false;
+            if(p==null || Suspended16(t) || Managed(t) || !RegistrationWindow42(t,Date)) return false;
             if(p.Team==t)
             {
                 if(!FitsRoster62(t,p)) return false;
@@ -282,9 +283,11 @@ namespace HockeyOffice
             }
             int seller=p.Team;
             var q=move.Give;
-            if(Managed(seller) || !Eligible17(t,p) || !Room17(SnapshotFor62(t),p,0,move.Fee,q) ||
+            if(!ListedByAi62(p) || Lower7(t)!=Lower7(seller) || !Domestic82(t,p) ||
+                !Players.Contains(p) || q!=null && (q.Team!=t || !Players.Contains(q)) ||
+                !Eligible17(t,p) || !Room17(SnapshotFor62(t),p,0,move.Fee,q) ||
                 q!=null && (!Eligible17(seller,q) || !Room17(SnapshotFor62(seller),q,0,-move.Fee,p)) ||
-                !ListedByAi62(p) || !FitsRoster62(t,p,q) ||
+                !FitsRoster62(t,p,q) ||
                 !CanSpare62(SnapshotFor62(seller),p,q)) return false;
             if(q==null)
             {

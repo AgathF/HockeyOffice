@@ -49,13 +49,13 @@ namespace HockeyOffice
 
         internal Listing87 Ad87(Player p)=>p==null || p.ListedUntil42<=Day ? null :
             Listings87.Find(a=>a.Player==p.Id && a.Owner==p.Team && a.Until==p.ListedUntil42 && a.Start>=p.ClubEntryDay);
-        internal bool Advertised87(Player p)=>p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>Day &&
+        internal bool Advertised87(Player p)=>p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>Day && !Suspended16(p.Team) &&
             (p.ClubEntryDay<=p.ListedUntil42-28 || Ad87(p)!=null);
 
         bool Queued87(Listing87 a)=>a.Queue!=null && LeagueBids24.Any(x=>x.Id==a.Queue);
         string ListingIssue87(Player p,bool sale,bool settling=false)
         {
-            if(p==null || p.Team!=Club || !Players.Contains(p) || p.Retired || p.InSystem || p.JuniorRights || p.Relief)
+            if(p==null || p.Team!=Club || Suspended16(Club) || !Players.Contains(p) || p.Retired || p.InSystem || p.JuniorRights || p.Relief)
                 return "Проверьте принадлежность контракта и место в основной команде.";
             if(p.WaiverUntil>0)return "Идёт процедура отказов. Дождитесь решения.";
             if(Reserved85(p.Id))return "Уже согласовано международное освобождение. Сначала отмените запрос.";

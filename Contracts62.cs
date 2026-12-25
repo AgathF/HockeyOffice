@@ -114,7 +114,7 @@ namespace HockeyOffice
             int age=p.AgeIn(FinanceYear41);
             if(kept<MinimumSide15(p.Position)) return true;
             if(a.Board17?.CutRentals==true && age>=29 && cost>12)return false;
-            if(Active65 && a.Board17!=null && cost>(Lower7(t)?5:12))
+            if(Active65 && !Suspended16(t) && a.Board17!=null && cost>(Lower7(t)?5:12))
             {
                 var view=SnapshotFor62(t).Cash17;
                 if(view.Danger || view.Gap>0 && view.Gap+view.Buffer>Money(t))return false;
@@ -127,13 +127,31 @@ namespace HockeyOffice
         }
 
         internal bool ListedByAi62(Player p) => p!=null && p.Team>=0 && !Managed(p.Team) &&
-            p.ListedBy42==p.Team && p.ListedUntil42>Day && WindowG41(Date) && !p.Retired && !p.InSystem;
+            p.ListedBy42==p.Team && p.ListedUntil42>Day && WindowG41(Date) && !p.Retired && !p.InSystem &&
+            !Suspended16(p.Team);
+
+        // A suspended office still has contracts, accounts and rights, but no sporting row.
+        // Old slots can contain ads posted just before the field changed.
+        internal void ClosePausedAdsV2()
+        {
+            var paused=FieldFor7()?.Paused16;
+            if(paused==null || paused.Length==0)return;
+            foreach(var p in Players)
+                if(p.ListedUntil42>Day && p.ListedBy42==p.Team && paused.Contains(p.Team))
+                    p.ListedUntil42=0;
+            Listings87.RemoveAll(a=>paused.Contains(a.Owner) && !Queued87(a));
+            foreach(var a in Listings87.Where(a=>!Queued87(a)))
+                a.Bids.RemoveAll(b=>paused.Contains(b.Buyer));
+            AgentOffers.RemoveAll(o=>paused.Contains(o.Club));
+            board62=null;
+            foreach(int t in paused)snapshots62.Remove(t);
+        }
 
         internal Player ListAsset62(Snapshot62 s)
         {
             int t=s.Team;
             var a=Office62(t);
-            if(Managed(t) || !WindowG41(Date) || Day-a.Listing<28 || s.Roster.Any(ListedByAi62)) return null;
+            if(Suspended16(t) || Managed(t) || !WindowG41(Date) || Day-a.Listing<28 || s.Roster.Any(ListedByAi62)) return null;
             bool rebuild=a.Course==Direction62.Rebuild, cut=a.Course==Direction62.Recovery || s.Cash17.Gap>0 && s.Low<0;
             var pool=s.Roster.Where(p=>!p.Relief && p.NextTerm41==0 && p.ReturnDay<=Day &&
                 (WantsTrade42(p) || rebuild && p.AgeIn(s.Year)>=30 ||
