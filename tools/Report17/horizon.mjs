@@ -196,15 +196,25 @@ function seasonFacts(a){
     }
     const regular=games.filter(x=>x.stage===1),cup=games.filter(x=>x.stage>1),won=new Map();
     for(const x of cup)if(x.won)won.set(x.stage,(won.get(x.stage)??0)+1);
-    const reached=cup.length?1+counts([...won.values()],x=>x===4):0;
+    // Result17 awards the title level 5 even in a shortened KHL bracket.
+    // Count series from the protocols first, then compare the winner with the archive.
+    const wonRounds=counts([...won.values()],x=>x===4);
+    const champion=won.get(5)===4;
+    assert.equal(champion,a.seasons.find(x=>x.year===y&&x.league===m.league).champion===t);
+    const reached=champion?5:cup.length?1+wonRounds:0;
     assert.equal(regular.length,rank.played);
     const finished=result?.why.match(/место (\d+) при цели (\d+), кубок (\d+) из (\d+), побед в серии (\d+).*потери (\d+), усилений (\d+), нагрузка (\d+), без практики (\d+)/);
     const pushes=h.filter(x=>x.purpose==='усиление');
+    // Mandate17 uses the shared Deadline62 signal. The final 18 calendar
+    // days of the recipient's registration period are a separate measurement.
     const beforeDeadline=x=>date(x.day)>=(y+1)+'-01-08'&&date(x.day)<=(y+1)+'-01-25';
+    const cutoff=m.league===N?day((y+1)+'-04-10')-40:day((y+1)+(m.league===V?'-02-01':'-01-25'));
+    const last18=x=>x.day>cutoff-18&&x.day<=cutoff;
     const price=sum(pushes,x=>Math.max(0,x.cost)+Math.max(0,x.annual));
     const idle=counts(pushes,x=>x.available>=4&&x.starts*2<x.available);
     const fixed=!!opening&&opening.fixed===august(y)&&list.every(x=>x.target===opening.target&&x.cup===opening.cup&&x.fixed===opening.fixed&&x.day>=opening.fixed);
-    const planned=finished&&+finished[3]===reached&&+finished[4]===opening?.cup;
+    const seriesWins=won.get(cup.at(-1)?.stage)??0;
+    const planned=finished&&+finished[2]===opening?.target&&+finished[3]===reached&&+finished[4]===opening?.cup&&+finished[5]===seriesWins;
     const rankAt=result?+finished?.[1]:null;
     const last=games.at(-1)?.d;
     const closedEarly=result&&last>result.day;
@@ -291,7 +301,7 @@ function seasonFacts(a){
       if(!ok)stale++;
       assert(sheets.has(key(y,t,x.ref)),'missing archived purchase');
       add('reinforcements',{...info,...sheets.get(key(y,t,x.ref)),date:date(x.day),purpose:x.purpose,plan:x.plan,role:x.role,cost:x.cost,
-        annual:x.annual,kind:tx?.kind,linked:+!!ok,deadline:+beforeDeadline(x),played:x.played,points:x.points,
+        annual:x.annual,kind:tx?.kind,linked:+!!ok,deadline:+beforeDeadline(x),registration18:+last18(x),played:x.played,points:x.points,
         available:x.available,starts:x.starts,minutes:x.minutes});
     }
     const after=event=>result&&event.year===y&&event.number>result.number;
@@ -312,9 +322,9 @@ function seasonFacts(a){
     const tagged={...info,name:m.name,original:opening?.original,target:opening?.target,cup:opening?.cup,
       fixedDay:opening?.fixed,goalIntact:+fixed,rank:rank.rank,rankAt,assessedTarget:finished?+finished[2]:null,
       strong:result?+result.why.includes('сильный соперник да'):null,assessed:result?date(result.day):'',
-      lastGame:date(last),earlyReview:+!!closedEarly,reached,outcomeOK:+!!planned,
+      lastGame:date(last),earlyReview:+!!closedEarly,firstStage:cup[0]?.stage,wonRounds,champion:+champion,reached,outcomeOK:+!!planned,
       lastSeriesWins:finished?+finished[5]:null,injured:finished?+finished[6]:null,
-      additions:h.length,push:pushes.length,deadline:counts(pushes,beforeDeadline),price,idle,
+      additions:h.length,push:pushes.length,deadline:counts(pushes,beforeDeadline),registration18:counts(pushes,last18),price,idle,
       costCheck:+!!(finished&&+finished[7]===pushes.length&&+finished[8]===price&&+finished[9]===idle),
       unlinked:stale,failures:result?.failures,before:result?.from,after:result?.to,cut:result?.cut,
       decision:result?.verdict,retainedAfterSearch:+!!(result&&list.some(x=>x.day===result.day&&x.trigger==='сохранение штаба')),
@@ -404,13 +414,27 @@ function seasonFacts(a){
       }
     }
   }
+  // A one-day substitute and the next morning's return are not two market deals.
+  const relief=a.moves17.filter(x=>x.kind==='подмена'&&active.has(x.year));
+  const returns=a.moves17.filter(x=>x.kind==='возврат после подмены');
+  for(const rows of groups(relief,x=>key(x.year,x.buyer)).values()){
+    const {year,buyer}=rows[0],entry=club.get(combined(year,buyer));
+    assert(rows.every(x=>x.buyer===x.seller));
+    const sizes=[...groups(rows,x=>x.player).values()].map(g=>g.length).sort((a,b)=>b-a);
+    const returned=counts(rows,x=>returns.filter(z=>z.buyer===buyer&&z.player===x.player&&z.day===x.day+1).length===1);
+    const matches=ledger(year,buyer);
+    add('substitutes',{...meta(entry),first:date(rows[0].day),last:date(rows.at(-1).day),
+      games:matches.length,days:unique(rows.map(x=>x.day)),calls:rows.length,different:sizes.length,
+      most:sizes[0],created:counts(rows,x=>generated(x.player)),returnedNext:returned,
+      atMatch:counts(rows,x=>matches.some(m=>m.d===x.day)),cash:sum(rows,'cashDelta')});
+  }
   for(const r of a.forfeits){
     const t=r.loser,side=a.gates.find(x=>x.date===r.date&&x.slot===t);
     const other=a.gates.find(x=>x.date===r.date&&x.slot===(t===r.home?r.away:r.home));
     const gate=side?.before||'';
     const reason=t<0?'double':/Вратар/i.test(gate)||gate==='depth'&&r.goalies<2?'goalie':
       /Нападающий|Защитник/i.test(gate)?'skaters':/23 игр|лимит мест/i.test(gate+r.reason)?'places':
-      /потолок|превышение/i.test(gate+r.reason)?'cap':gate?'other-denial':'review';
+      /до пола|ниже пола/i.test(gate+r.reason)?'floor':/потолок|превышение/i.test(gate+r.reason)?'cap':gate?'other-denial':'review';
     add('technical',{id,year:r.year,league:r.league,date:r.date,dynamic,human:+(controlled===t),stage:r.stage,
       home:r.home,away:r.away,h:r.h,a:r.a,slot:t,name:r.name,goalies:r.goalies,skaters:r.skaters,reason,
       pregame:gate,secondary:other?.before??'',issued:+!!(side?.flag||other?.flag),from:r.from});
@@ -518,7 +542,7 @@ function summarize(){
       ...bucket(s,['goalIntact','outcomeOK','costCheck','unlinked','reviews','slumpChecks','warnings','subsequent','recovered','ended','missed','followMismatch','impossible','calendarOff','actualOff','belowButKept','slumps','noReview','unnamed','silentTen','appointments',
         'actualHires','paidOk','early','sport','otherChanges','departedOnExpiry','openingChange','nonrenew','nonrenewOnOpening',
         'unnamedOpening','gamesActing','allActing','regular','renewals','renewDecisions','changes','courseOnly',
-        'risks','cover','push','deadline','idle','changedAtEnd']),pushClubs:targeted.length,belowCup:missed.length,
+        'risks','cover','push','deadline','registration18','idle','changedAtEnd']),pushClubs:targeted.length,belowCup:missed.length,
       retained:sum(s,'retainedAfterSearch'),afterMiss:sum(missed,'changedAtEnd'),sameHead:counts(missed,x=>x.changedAtEnd&&x.sameCoach),
       placeMet:counts(missed,x=>x.rank<=x.target),unseenAugust:counts(s,x=>!x.augustObserved),
       highTurnover:counts(s,x=>x.early>1),mostChanges:Math.max(...s.map(x=>x.changes))});

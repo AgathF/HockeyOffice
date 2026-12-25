@@ -103,21 +103,43 @@ for(const [k,pair] of groups(get('savings'),x=>key(x.from,x.slot))){
   for(const [x,y] of [['cash','finalCash'],['bank','finalBank'],['july','finalUnpaid'],['fund','finalLoan']])
     assert.equal(row[x],a[y],k+' '+x);
 }
-const lower=[],seen=new Set();
+const lower=[],seen=new Set(),proofs=new Map();
+function readGames(dir){
+  if(proofs.has(dir))return proofs.get(dir);
+  const {r,data}=receipt(dir),games=new Map();
+  assert.equal(data.length%3,0);
+  assert(r.target>r.from&&r.target-r.from<=30);
+  for(let i=0;i<data.length;i+=3){
+    const game=data[i],teams=data.slice(i+1,i+3);
+    assert.equal(game[0],'game');
+    assert(+game[1]>r.from&&+game[1]<=r.target);
+    assert.deepEqual(teams.map(x=>x[1]),game.slice(2,4));
+    assert.deepEqual(teams.map(x=>x[9]),game.slice(4,6));
+    assert.deepEqual(teams.map(x=>x[10]),game.slice(4,6).reverse());
+    const k=key(game[1],...game.slice(2,4).sort());
+    assert(!games.has(k));games.set(k,{r,game,teams});
+  }
+  proofs.set(dir,games);
+  return games;
+}
 for(const g of get('gateReview').filter(x=>x.league==='ВХЛ'&&x.flag==='0')){
   const day=(Date.parse(g.date)-Date.parse('2026-08-01'))/86400000;
-  const {r,data}=receipt(join(work,'gate-'+g.id+'-'+day+'b'));
-  const [game,...teams]=data;
-  assert.equal(r.target,day);assert.equal(r.id,g.id);assert.equal(game[6],'False');
+  const prior=seals.findLast(x=>x.id===g.id&&+x.day<day);
+  const k=key(day,...[g.slot,g.opponent].sort()),single=join(work,'gate-'+g.id+'-'+day+'b');
+  const saved=fs.existsSync(join(single,'receipt.json'))?readGames(single).get(k):null;
+  const {r,game,teams}=saved??readGames(join(work,'gate-groups',g.id+'-'+prior.day)).get(k);
+  assert.equal(r.id,g.id);assert.equal(r.from,+prior.day);assert.equal(game[6],'False');
   const side=game[2]===g.slot?0:1;
   assert.deepEqual([game[2+side],game[3-side],game[4+side],game[5-side]],[g.slot,g.opponent,g.gf,g.ga]);
   assert.equal(teams[side][3],g.before);
   assert(teams.every(x=>+x[8]>0));
+  for(const x of teams)if(x[3].startsWith('Вратарь'))
+    assert(+x[2]+x[11].split('|').filter(p=>p==='Вратарь').length>=2,'unexplained goalie gap '+k);
   if(g.id==='V2'&&day===104){assert.equal(+teams[0][6],2);assert.equal(+teams[0][2],1);}
-  if(seen.has(r.opening+day))continue;
-  seen.add(r.opening+day);
-  for(const x of teams)lower.push({id:r.id,from:r.from,date:date(r.target),slot:x[1],morningG:x[2],before:x[3],
-    calls:x[4],newPlayers:x[5],extraKeepersOffSheet:x[6],size:x[7],onIceG:x[8],goals:x[9],against:x[10],input:r.opening});
+  if(seen.has(r.opening+k))continue;
+  seen.add(r.opening+k);
+  for(const x of teams)lower.push({id:r.id,from:r.from,date:date(day),slot:x[1],morningG:x[2],before:x[3],
+    calls:x[4],newPlayers:x[5],calledKeepers:x[11].split('|').filter(p=>p==='Вратарь').length,extraKeepersOffSheet:x[6],size:x[7],onIceG:x[8],goals:x[9],against:x[10],input:r.opening});
 }
 csv(out,'lowerGates',lower);
 for(const name of fs.readdirSync(out)){
