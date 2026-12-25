@@ -17,7 +17,7 @@ try{
         $env:LOCALAPPDATA=$run
         & .\Start-HockeyOffice.cmd --check-rc17
         if($LASTEXITCODE){throw 'Start-HockeyOffice.cmd'}
-        Get-Content "$run/HockeyOffice-042-RC17-MarketFix-Check/PASS.txt"
+        Get-Content "$run/HockeyOffice-042-RC17-ClubAI-v2-Check/PASS.txt"
         return
     }
     $slot=$null

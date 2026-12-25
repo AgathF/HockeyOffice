@@ -4,6 +4,17 @@ using System.Linq;
 
 namespace HockeyOffice
 {
+    public partial class StaffCandidate
+    {
+        // Keep the market's static candidate immutable across careers and clubs.
+        internal StaffCandidate ActingHeadV2()
+        {
+            var head=(StaffCandidate)MemberwiseClone();
+            head.Role=0;
+            return head;
+        }
+    }
+
     public partial class Career
     {
         // Specialties are game parameters. An alumnus carries his strongest positional
@@ -57,10 +68,17 @@ namespace HockeyOffice
             return Graduates.Find(g => g.Name == name && g.ReadyYear <= SeasonYear);
         }
 
+        private StaffCandidate StaffAtPostV2(StaffContract deal)
+        {
+            var candidate=NamedStaff41(deal.Name);
+            return deal.Role==0 && (candidate?.Role==1 || candidate?.Role==2)
+                ? candidate.ActingHeadV2() : candidate;
+        }
+
         private StaffCandidate CurrentStaff41(int team, int role)
         {
             foreach (var d in StaffDeals)
-                if (d.Club == team && d.Role == role && d.Until > Day) return NamedStaff41(d.Name);
+                if (d.Club == team && d.Role == role && d.Until > Day) return StaffAtPostV2(d);
             return null;
         }
 
@@ -86,8 +104,8 @@ namespace HockeyOffice
             foreach (var deal in StaffDeals)
             {
                 if (deal.Club != team || deal.Until <= Day || deal.Role > 4) continue;
-                var c = NamedStaff41(deal.Name);
-                if (c == null || c.Name.Contains(" · ")) continue;
+                var c = StaffAtPostV2(deal);
+                if (c == null || deal.Role != 0 && c.Name.Contains(" · ")) continue;
                 switch (deal.Role)
                 {
                     case 0: head = c; break;

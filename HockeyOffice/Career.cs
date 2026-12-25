@@ -4133,7 +4133,7 @@ namespace HockeyOffice
 				agentOffer = agentOffer2;
 				AgentOffers.Add(agentOffer);
 			}
-			agentOffer.Intent17=Purpose17(buyer,p,wage,0);
+			agentOffer.Intent17=Purpose17(buyer,p,wage,0,role,years,signing);
             agentOffer.Plan17=Titles17[(int)Office62(buyer).Course];
             agentOffer.Automatic41=automatic;
 			agentOffer.Signing = signing;
@@ -4205,6 +4205,7 @@ namespace HockeyOffice
 			var list3=Ranked(player,list2,list2[0].Due,issues);
 			foreach(var offer17 in list2.Where(x=>list3.Count==0 || x!=list3[0].Offer))Declined17(offer17.Club,id);
             AgentOffers.RemoveAll(o=>o.PlayerId==id);
+            foreach(var bid in list2)Changed62(bid.Club);
 			foreach(var bid in list2.Where(x=>Managed(x.Club) && issues.ContainsKey(x.Club)))
 			{
 				var box=bid.Club==Club?Talks:Desk(bid.Club).Talks;
@@ -4215,7 +4216,7 @@ namespace HockeyOffice
 				OfferEvaluation offerEvaluation = list3[0];
 				AgentOffer offer = offerEvaluation.Offer;
 
-				var award=Begin41("свободный агент",player,offer.Club,signing:offer.Signing,automatic:offer.Automatic41);
+				var award=Begin41("свободный агент",player,offer.Club,signing:offer.Signing,automatic:offer.Automatic41,captureIntent:false);
 				award.Intent17=offer.Intent17;award.Plan17=offer.Plan17;award.Role17=offer.Role;
                 player.MarketAdjustmentAtSigning = MarketAdjustment(player);
 				MovePlayer(player, offer.Club, offer.BidId);
@@ -4630,6 +4631,7 @@ namespace HockeyOffice
 
 		private async Task FinishLeagueDate(OfficialViewer viewer)
 		{
+			BeforeGamesV2();
 			await PlayLeagueDay(viewer);
             await LowerEvening73(viewer);
             Sweep14();
@@ -7485,7 +7487,7 @@ namespace HockeyOffice
 			StaffContract deal = StaffDeals.FirstOrDefault((StaffContract d) => d.Club == team && d.Role == 0);
 			if (deal != null)
 			{
-				return deal.Name == null ? null : NamedStaff41(deal.Name);
+				return deal.Name == null ? null : StaffAtPostV2(deal);
 			}
 			return null;
 		}

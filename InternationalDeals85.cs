@@ -149,13 +149,13 @@ namespace HockeyOffice
                 if(due<=Day)return Answer.No("Агент уже принимает решение.");
                 AgentOffers.RemoveAll(x=>x.PlayerId==p.Id && x.Club==team);
                 AgentOffers.Add(new AgentOffer{PlayerId=p.Id,Club=team,Due=due,Wage=wage,Years=years,Role=role,
-                    Intent17=Purpose17(team,p,wage,fee),Plan17=Titles17[(int)Office62(team).Course],
+                    Intent17=Purpose17(team,p,wage,fee,role,years),Plan17=Titles17[(int)Office62(team).Course],
                     Automatic41=!Managed(team),BidId=Wire.NewId(),Cross85=true});
                 return Answer.Yes("Предложение агенту записано. Выбор "+DateOf(due)+".");
             }
             if(old==null && InternationalBids85.Count(x=>x.Buyer==team)>=12)
                 return Answer.No("Открыты 12 запросов. Закройте один из них.");
-            var b=new InternationalBid85{Intent17=Purpose17(team,p,wage,fee),Plan17=Titles17[(int)Office62(team).Course],
+            var b=new InternationalBid85{Intent17=rights?null:Purpose17(team,p,wage,fee,role,years),Plan17=Titles17[(int)Office62(team).Course],
                 Id=Wire.NewId(),Player=p.Id,Buyer=team,Seller=seller,Employer=p.Team,Owner=Holder85(p),
                 End=p.ContractEnd41,Pay=p.Wage,Reserve=Reserve82.Contains(p),Created=Day,Until=Day+5,Fee=fee,Wage=wage,
                 Years=years,Role=role,Rights=rights,HumanSeller=human};

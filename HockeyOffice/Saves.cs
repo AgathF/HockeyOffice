@@ -149,6 +149,7 @@ namespace HockeyOffice
                 if(career.Active65 && career.Format84==5)career.InitFund16();
                 career.Validate65();
                 career.ValidatePlans17();
+                career.RestoreDeadlinesV2();
                 career.ClosePausedAdsV2();
                 career.BeginImportance64();
                 return career;

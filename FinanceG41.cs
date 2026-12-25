@@ -380,11 +380,11 @@ namespace HockeyOffice
             }
         }
 
-        Decision41 Begin41(string kind,Player p,int buyer,int fee=0,int signing=0,Player other=null,bool automatic=false)
+        Decision41 Begin41(string kind,Player p,int buyer,int fee=0,int signing=0,Player other=null,bool automatic=false,bool captureIntent=true)
         {
             int t=buyer>=0 ? buyer : p.Team;
             var before=Limits41(t);
-            bool acquire=kind=="обмен" || kind=="переход" || kind=="свободный агент";
+            bool acquire=captureIntent && (kind=="обмен" || kind=="переход" || kind=="свободный агент");
             return new Decision41 {Intent17=acquire?Purpose17(buyer,p,p.Wage,fee):null,
                 Plan17=acquire && buyer>=0?Titles17[(int)Office62(buyer).Course]:null,Id=FinanceYear41+"-"+(Transactions41.Count+1),Kind=kind,Day=Day,Buyer=buyer,Seller=p.Team,
                 Actor=automatic ? (Managed(t) ? "штаб" : "ИИ") : Managed(t) || p.Team>=0 && Managed(p.Team) ? "менеджер" : "ИИ",

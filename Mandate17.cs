@@ -6,7 +6,7 @@ using System.Xml.Serialization;
 namespace HockeyOffice
 {
     // Private office state. No advice, UI action or read of the history advances a clock.
-    public sealed class Mandate17
+    public sealed partial class Mandate17
     {
         [XmlAttribute] public int Version=1, Year, Fixed, Target, Cup, Horizon, HoldUntil, ReviewDue, ProjectEnd;
         [XmlAttribute] public string PreviousBet;
@@ -25,7 +25,7 @@ namespace HockeyOffice
         [XmlAttribute] public int Until;
     }
 
-    public sealed class Addition17
+    public sealed partial class Addition17
     {
         [XmlAttribute] public string Deal, Player, Sent, Purpose, Role, Plan;
         [XmlAttribute] public int Day, End, Wage, Games, Points, Starts, Available, Minutes;
@@ -122,6 +122,7 @@ namespace HockeyOffice
                 if(prior?.Year==SeasonYear)continue;
                 bool late=Day>August(SeasonYear);
                 bool carry=prior!=null && prior.Year==SeasonYear-1;
+                if(prior!=null)ReturnInterimV2(t);
                 var s=SnapshotFor62(t,table);
                 string reason="действующий план";
                 Direction62 start=a.Course;
@@ -131,7 +132,7 @@ namespace HockeyOffice
                 int cup=s.Target<=4 && start==Direction62.Cup && s.Strength>=82?4:
                     s.Target<=6 && s.Strength>=79?3:s.Target<=9 && s.Strength>=77?2:
                     s.Target<=16 || start==Direction62.Playoffs || start==Direction62.Cup?1:0;
-                var b=a.Board17=new Mandate17{Year=SeasonYear,Fixed=Day,Target=s.Target,Original=start,
+                var b=a.Board17=new Mandate17{Version=2,Year=SeasonYear,Fixed=Day,Target=s.Target,Original=start,
                     Cup=late?0:cup,Late=late,Coach=HeadName(t),Style=ClubStyle(t),Decision="поддержка",
                     Goal=late?"переход со старого слота":$"место {s.Target}, ядро {s.Strength:F1}, {Titles17[(int)start]}",
                     Horizon=start==Direction62.Rebuild || start==Direction62.Youth?2+a.Manager.Term/65:1,
@@ -143,13 +144,34 @@ namespace HockeyOffice
                 a.History17.RemoveAll(x=>x.Year<SeasonYear-3);
                 if(carry)
                 {
+                    // June/July signings are first assessed in the coming season.
+                    // The prior decision and the original transaction keep their own IDs.
+                    foreach(var h in prior.Additions.Where(x=>x.ForYearV2==SeasonYear &&
+                        (s.Roster.Any(p=>p.Id==x.Player) || s.Reserve.Any(p=>p.Id==x.Player))))
+                    {
+                        b.Additions.Add(h);
+                        if(h.Purpose=="усиление" && b.Bet==null)b.Bet=h.Plan;
+                    }
                     b.Contacts.AddRange(prior.Contacts.Where(x=>x.Until>Day));
+                    b.Alternative=prior.Alternative?.Until>=Day?prior.Alternative:null;
+                    b.RequestsV2.AddRange(prior.RequestsV2.Where(x=>x.Day>=Day-14));
+                    if(prior.FocusUntilV2>=Day)
+                    {
+                        b.FocusV2=prior.FocusV2;
+                        b.FocusUntilV2=prior.FocusUntilV2;
+                    }
                     a.Warnings=0;
                 }
                 if(late && a.Warnings>0)
                 {
-                    b.WarningGames=s.Games;b.WarningPoints=s.Points;b.DueGames=s.Games+6;b.Required=6;
-                    b.Decision="повторная оценка";b.LastGame=Day;
+                    var dates=ReviewDatesV2(t,s.Games).Take(6).ToArray();
+                    if(dates.Length==0)a.Warnings=0;
+                    else
+                    {
+                        b.WarningGames=s.Games;b.WarningPoints=s.Points;b.DueGames=s.Games+dates.Length;
+                        b.Required=dates.Length;b.ReviewDue=dates.Last();
+                        b.Decision="повторная оценка";b.LastGame=Day;
+                    }
                 }
                 if(!Managed(t) && (!late || a.Since<0))
                 {
@@ -189,16 +211,18 @@ namespace HockeyOffice
 
         // Capture intent when quoting, before movement or cash changes. A loaded
         // bid with no intent is explicitly unknown, even if the club now wants a cup.
-        string Purpose17(int t,Player p,int wage,int fee)
+        string Purpose17(int t,Player p,int wage,int fee,int role=-1,int years=0,int signing=0)
         {
             if(t<0 || p==null || Managed(t))return null;
             var a=Offices62.Find(o=>o.Team==t);
             var b=a?.Board17;
             if(b==null)return null;
+            // Delayed offers carry their original quote. Begin41 at settlement must not invent one.
+            if(role>=0 || p.Team>=0 && Domestic82(t,p))QuoteV2(t,p,b,wage,fee,role,years,signing);
             if(Players.Any(q=>q.Team==t && q!=p && q.Position==p.Position && q.ReturnDay>Day+6) &&
                 Players.Count(q=>q.Team==t && q!=p && q.Position==p.Position && !q.Relief && !q.Retired && q.ReturnDay<=Day)<RoleSlots(p.Position))
                 return "замена";
-            if(!b.Closed && !b.CutRentals && (a.Course==Direction62.Cup || a.Course==Direction62.Playoffs) &&
+            if(!b.CutRentals && (a.Course==Direction62.Cup || a.Course==Direction62.Playoffs) &&
                 (Deadline62 || p.AgeIn(SeasonYear)>=27 || fee>0 || wage>=30))return "усиление";
             return "развитие";
         }
@@ -209,7 +233,8 @@ namespace HockeyOffice
             foreach(var a in Offices62.Where(x=>x.Board17!=null))
             {
                 var b=a.Board17;
-                if(b.Version!=1 || b.Year>SeasonYear || b.Fixed<August(b.Year) || b.Cup<0 || b.Cup>5 ||
+                if(b.Alternative!=null && (string.IsNullOrEmpty(b.Alternative.Lost) || b.Alternative.Slot<0 || b.Alternative.Slot>6 ||
+                    b.Alternative.Limit<=0 || b.Alternative.Until<0) || !ValidInterimV2(a.Team,b) || !ValidEvidenceV2(b) || (b.Version!=1 && b.Version!=2) || b.Year>SeasonYear || b.Fixed<August(b.Year) || b.Cup<0 || b.Cup>5 ||
                     b.Required<0 || b.DueGames<0 || b.DueGames>0 && b.DueGames<=b.WarningGames ||
                     b.Additions.GroupBy(x=>x.Deal).Any(g=>g.Count()>1) ||
                     a.History17.Any(x=>x.Team!=a.Team || x.Year>b.Year) ||
@@ -226,6 +251,7 @@ namespace HockeyOffice
             if(b==null || b.Year!=SeasonYear)return;
             if(d.Kind=="продление" || d.Kind=="вызов" || d.Kind=="выпуск МХЛ")
             {
+                CoverAlternativeV2(t,p);
                 if(b.Closed || b.Crisis || b.CutRentals)Record17(t,d.Kind,p.Id,d.Id,d.CashAfter-d.CashBefore);
                 return;
             }
@@ -234,16 +260,21 @@ namespace HockeyOffice
                 Record17(d.Seller,"отдан игрок",p.Id,d.Id,d.SellerCashAfter-d.SellerCashBefore);
             string purpose=d.Intent17??"неизвестно";
             bool push=purpose=="усиление";
-            if(!b.Closed)
+            CoverAlternativeV2(t,p);
+            var request=d.Intent17==null?null:b.RequestsV2.Find(q=>q.Player==p.Id && q.Day>=Day-14);
+            b.RequestsV2.RemoveAll(q=>q.Player==p.Id);
+            if(request!=null && request.Slot==FocusSlotV2(t))b.FocusV2=b.FocusUntilV2=-1;
+            if(!b.Closed || request!=null)
             {
-                var row=ClubRow7(t,SeasonYear);
-                int role=d.Role17>=0?d.Role17:CredibleRole42(p,t);
+                var row=b.Closed?null:ClubRow7(t,SeasonYear);
+                int role=d.Role17>=0?d.Role17:request?.Role??-1;
                 b.Additions.Add(new Addition17{Day=Day,Deal=d.Id,Player=d.Player,Sent=d.Other,Purpose=purpose,
-                    Plan=d.Plan17,Role=p.Position+" · "+Hockey.Roles[role],Cost=d.CashBefore-d.CashAfter,
-                    Wage=d.Wage,End=d.End,Annual=d.PayrollAfter-d.PayrollBefore,Games=row.Played,Points=row.Points});
-                if(push && b.Bet==null)b.Bet=d.Plan17;
+                    Plan=d.Plan17,Role=p.Position+" · "+(role<0?"роль неизвестна":Hockey.Roles[role]),Cost=d.CashBefore-d.CashAfter,
+                    ForYearV2=b.Closed?b.Year+1:b.Year,RequestV2=request,SentWageV2=d.OtherWage,FutureV2=d.FutureAfter-d.FutureBefore,
+                    Wage=d.Wage,End=d.End,Annual=d.PayrollAfter-d.PayrollBefore,Games=row?.Played??0,Points=row?.Points??0});
+                if(!b.Closed && push && b.Bet==null)b.Bet=d.Plan17;
             }
-            Record17(t,purpose,p.Id,d.Id,d.CashAfter-d.CashBefore);
+            Record17(t,purpose,p.Id+(request==null?"":" · "+request.SummaryV2),d.Id,d.CashAfter-d.CashBefore);
         }
     }
 }

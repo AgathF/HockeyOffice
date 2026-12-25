@@ -11,7 +11,11 @@ namespace HockeyOffice
         static string Stamp(Career c)
         {
             return c.Day+"|"+c.Transactions41.Count+"|"+string.Join(",",c.Playing16.Select(t=>c.Money(t)))+
-                "|"+string.Join(",",c.Players.OrderBy(p=>p.Id,StringComparer.Ordinal).Select(p=>p.Id+"/"+p.Team+"/"+p.ListedUntil42));
+                "|"+string.Join(",",c.Players.OrderBy(p=>p.Id,StringComparer.Ordinal).Select(p=>p.Id+"/"+p.Team+"/"+p.ListedUntil42+
+                    "/"+p.ContractEnd41+"/"+p.Wage+"/"+p.NextTerm41))+
+                "|"+string.Join(",",c.Offices62.OrderBy(a=>a.Team).Select(a=>a.Team+"/"+a.Board17?.DueGames+
+                    "/"+a.Board17?.ReviewDue+"/"+a.Board17?.Decision+"/"+a.Board17?.Sequence+"/"+c.Accounts[a.Team].Journal.Count))+
+                "|"+string.Join(",",c.StaffDeals.OrderBy(d=>d.Name,StringComparer.Ordinal).Select(d=>d.Club+"/"+d.Name+"/"+d.Role+"/"+d.Salary+"/"+d.Until));
         }
         static void Listing()
         {

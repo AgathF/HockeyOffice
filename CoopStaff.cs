@@ -37,6 +37,28 @@ namespace HockeyOffice
                     Choice("Договор",d.Until<=c.Day+365?1:0,d.Until<=c.Day+365?
                         new[]{"Уволить · "+c.Exit23(d)+" млн ₽","Продлить · "+price+" млн ₽"}:new[]{"Уволить · "+c.Exit23(d)+" млн ₽"}));
             }
+            BoardDiaryV2();
+        }
+
+        // Private "Мой клуб / Штаб" page. A read never creates an office or changes a deadline.
+        void BoardDiaryV2()
+        {
+            var office=c.Offices62.Find(o=>o.Team==t);
+            if(office?.Board17==null)return;
+            foreach(var e in office.History17.AsEnumerable().Reverse().Where(x=>x.Team==t && x.Year==year &&
+                (x.Trigger=="задача" || x.Trigger=="спад" || x.Trigger=="обсуждение" || x.Trigger=="срок проверки" ||
+                 x.Trigger=="итог сезона" || x.Trigger=="назначение и. о." || x.Trigger=="итоги работы и. о." || x.Trigger=="продолжение работы и. о." ||
+                 x.Trigger=="запасной вариант" || x.Trigger=="план комплектования" || x.Trigger=="смена тренера")).Take(8))
+            {
+                string who=e.Trigger=="задача"?"Правление":e.Trigger=="запасной вариант" ||
+                    e.Trigger=="план комплектования"?"Генменеджер":e.Trigger=="итог сезона"?"Правление и штаб":"Главный тренер";
+                bool recruitment=e.Trigger=="запасной вариант" || e.Trigger=="план комплектования";
+                string due=recruitment?"после ответа":e.ReviewDue>0 && e.ReviewDue>=e.Day?Date(e.ReviewDue):"по итогам игр";
+                string deadline=!recruitment && e.DueGames>0?$"К матчу №{e.DueGames} набрать {e.Required} очк. после игры №{e.Games}.":"";
+                Row(Join(Date(e.Day)+" · "+e.Trigger+" · "+who,e.Reason,deadline,
+                    "Срок на дату решения · "+due),
+                    "Правление · "+Date(e.Day),who,due,"",e.Trigger);
+            }
         }
 
         internal static string StaffKey231(Career c,StaffCandidate p,StaffContract source) =>

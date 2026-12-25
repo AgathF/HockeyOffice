@@ -83,7 +83,7 @@ namespace HockeyOffice
         void Commit85(Player p,InternationalBid85 b)
         {
             int from=b.Seller,to=b.Buyer;
-            var row=Begin41(b.Rights?"права НХЛ":"переход",p,to,b.Fee,automatic:!Managed(to) && !Managed(from));
+            var row=Begin41(b.Rights?"права НХЛ":"переход",p,to,b.Fee,automatic:!Managed(to) && !Managed(from),captureIntent:false);
             row.Intent17=b.Intent17;row.Plan17=b.Plan17;row.Role17=b.Role;
             if(b.Rights)
             {

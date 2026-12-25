@@ -33,9 +33,82 @@ namespace HockeyOffice
         }
         internal int Renewal232(StaffContract d)=>Math.Max(1,Math.Max(d.Salary,NamedStaff41(d.Name)?.Price??0));
 
+        bool ValidInterimV2(int t,Mandate17 b)
+        {
+            var trial=b.Interim;
+            if(trial==null)return true;
+            var d=Post23(t,0);
+            return b.EarlyExitV2!=null && !b.Closed && d!=null && d.Name==trial.Name &&
+                d.Until>trial.Until && (trial.Role==1 || trial.Role==2) && Post23(t,trial.Role)==null &&
+                b.DueGames==b.WarningGames+6 && (b.WarningGames==trial.FirstGame || b.WarningGames==trial.FirstGame+6);
+        }
+
+        ClubResult232 Interim232(ClubActor232 actor,Snapshot62 s,StaffContract old,StaffContract assistant,bool resign,bool apply,string evidence=null)
+        {
+            return Decide232(actor,apply,t=>{
+                var a=Offices62.Find(o=>o.Team==t);var b=a?.Board17;
+                if(!actor.Automatic || Managed(t) || Suspended16(t) || b==null || b.Closed || b.Interim!=null ||
+                    b.EarlyExitV2!=null || a.Warnings<2 || s.Team!=t || s.Day!=Day ||
+                    s.Games<10 || s.Games>=24 || Protected17(t) || old==null || old.Until<=Day ||
+                    old!=Post23(t,0) || assistant==null || assistant!=Post23(t,assistant.Role) ||
+                    !ConsentsV2(t,assistant,NamedStaff41(assistant.Name)) ||
+                    StaffBids23.Any(x=>x.Name==old.Name || x.Team==t && x.Role==0))
+                    return Denied232("Временная передача команды недоступна.");
+                int due=TrialDateV2(t,Day+InterimLimitV2,s.Games);
+                if(due<=Day)return Denied232("До конца срока недостаточно матчей.");
+                int exit=Severance62(old);
+                long cost=exit*Million41;
+                if(cost>Available14(t) || !CanPayStaff62(s,exit))return Denied232("Нет средств на компенсацию.");
+                string cause=resign?"заявление тренера в связи с потерей доверия команды":"решение клуба после невыполненного предупреждения";
+                string note=old.Name+" · "+cause;
+                return Plan232(note+". Команду временно принимает "+assistant.Name,()=>{
+                    RemoveStaff232(old);
+                    if(cost>0)Post(t,new ClubEntry{Day=Day,StaffCost=cost,Description=note+" · компенсация"});
+                    b.EarlyExitV2=old.Name;
+                    b.Interim=new InterimV2{Name=assistant.Name,Role=assistant.Role,Until=Day+InterimLimitV2,
+                        Value=StaffValue(assistant.Role,t),FirstGame=s.Games};
+                    SetStaffValue(assistant.Role,t,assistant.Previous);
+                    assistant.Role=0;
+                    HeadMoves++;
+                    Accounts[t].LastBoardReview=Day;
+                    ChangeCoach17(t);
+                    SetTrialV2(s,due);
+                    Record17(t,"назначение и. о.",evidence+". "+note+$". Компенсация {exit} млн. Оклад помощника сохранён. "+
+                        $"Задача на 6 игр — {b.Required} очк. до "+DateOf(due),assistant.Name,-cost);
+                    Log("В клубе «"+Hockey.Clubs[t]+"» команду временно принял "+assistant.Name+".");
+                },-cost,due);
+            });
+        }
+
+        // Expiry only restores the role reserved in the original employment
+        // agreement. Permanent appointments go through Hire232 separately.
+        void ReturnInterimV2(int t)
+        {
+            lock(Transactions41)
+            {
+                var b=Offices62.Find(o=>o.Team==t)?.Board17;
+                var trial=b?.Interim;
+                if(trial==null)return;
+                var d=Post23(t,0);
+                if(d!=null && d.Name==trial.Name && Post23(t,trial.Role)==null)
+                {
+                    d.Role=trial.Role;
+                    SetStaffValue(d.Role,t,trial.Value);
+                }
+                b.Interim=null;
+                b.DueGames=b.Required=b.WarningGames=b.WarningPoints=0;
+                Changed62(t,true);
+                if(b.Year==SeasonYear && !Suspended16(t))ChangeCoach17(t);
+                b.Decision="завершение работы и. о.";
+                Record17(t,"возврат помощника",trial.Name+" · "+StaffCandidate.Roles[trial.Role],trial.Name);
+            }
+        }
+
         internal ClubResult232 Contract232(ClubActor232 actor,StaffContract d,bool renew,bool apply)
         {
             return Decide232(actor,apply,t=>{
+                if(d!=null && d.Role==0 && Offices62.Find(o=>o.Team==t)?.Board17?.Interim!=null)
+                    return Denied232("Временная должность не меняет срок договора помощника.");
                 bool expiry=actor.Automatic && renew && d!=null && d.Until==Day;
                 if(d==null || d.Club!=t || Post23(t,d.Role)!=d || d.Until<=Day && !expiry)
                     return Denied232("Договор уже не действует.");
@@ -107,6 +180,9 @@ namespace HockeyOffice
             int t=actor.Team;
             string issue=StaffAvailability232(t,p,source);
             if(issue!=null)return Denied232(issue);
+            var trial=Offices62.Find(o=>o.Team==t)?.Board17?.Interim;
+            if(trial!=null && (p.Role==0 || p.Role==trial.Role))
+                return Denied232("Должность занята до завершения временной работы помощника.");
             var old=Post23(t,p.Role);
             if(bid!=null)
             {

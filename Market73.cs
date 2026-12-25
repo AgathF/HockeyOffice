@@ -202,7 +202,16 @@ namespace HockeyOffice
             var answer=Check73(d,ai);
             if(!answer.Accepted)return answer.Reason;
             int t=d.Buyer,s=d.Seller;var p=d.Take;var q=d.Give;
-            var record=Begin41(d.Rights?"спортивные права":q==null?"переход":"обмен",p,t,d.Fee,other:q,automatic:ai);
+            var record=Begin41(d.Rights?"спортивные права":q==null?"переход":"обмен",p,t,d.Fee,other:q,automatic:ai,captureIntent:false);
+            if(!d.Rights)
+            {
+                record.Role17=d.Role;
+                if(approval==null)
+                {
+                    record.Intent17=Purpose17(t,p,d.Wage,d.Fee,d.Role,d.Years);
+                    record.Plan17=Titles17[(int)Office62(t).Course];
+                }
+            }
             if(d.Rights)
             {
                 p.Team=t;p.AssignedDay=p.ClubEntryDay=Day;

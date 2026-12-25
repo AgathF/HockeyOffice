@@ -14,6 +14,11 @@ namespace HockeyOffice
                 if(a.LastCheck==Day) continue;
                 a.LastCheck=Day;
                 var b=a.Board17;
+                if(b?.Interim!=null && (Managed(t) || Day>=b.Interim.Until))
+                {
+                    if(Managed(t))ReturnInterimV2(t);
+                    else ReviewInterimV2(SnapshotFor62(t));
+                }
                 if(b!=null && (b.Coach!=HeadName(t) || b.Style!=ClubStyle(t)))ChangeCoach17(t);
                 if(Managed(t))continue;
                 var expiring=StaffDeals.Where(x=>x.Club==t && x.Role<5 && x.Until<=Day).ToArray();
@@ -106,6 +111,7 @@ namespace HockeyOffice
             int t=s.Team;
             var a=Office62(t);var b=a.Board17;
             if(b==null)return false;
+            if(b.Interim!=null)return ReviewInterimV2(s);
             var current=Post23(t,0);
             bool expired=current!=null && current.Until<=Day;
             if(!Managed(t) && (expired || current==null))
@@ -124,45 +130,48 @@ namespace HockeyOffice
             b.LastGame=last;b.LastDiscussion=s.Games;
             var g=a.Manager;
             int deficit=s.Rank-b.Target;
-            int left=Fixtures7(t,SeasonYear).Count(x=>x.Day>Day && (x.Home==t || x.Away==t));
-            double tough=recent.Count(x=>ProfileFor(x.Rival).Target+3<b.Target)*.32;
-            var adds=b.Additions.Where(x=>x.Purpose=="усиление" && s.Games>=x.Games+5).ToArray();
-            var latest=adds.LastOrDefault();
-            double failed=latest!=null && s.Points-latest.Points<s.Games-latest.Games?1.3:0;
-            int bench=adds.Count(x=>x.Available>=5 && x.Starts*2<x.Available);
-            double shortage=s.Injured*1.35+Math.Max(0,s.Shallow-1)+recent.Count(x=>x.Technical)*1.25;
+            var dates=ReviewDatesV2(t,s.Games);
+            int left=dates.Length;
+            var assessment=EvidenceV2For(s,recent);
+            int bench=assessment.Bench;
+            double shortage=assessment.Shortage;
             double trust=4.2+(Accounts[t].Trust-60)*.025+g.Tolerance*.029+g.Patience*.014+(a.Course==Direction62.Rebuild?1.8:0);
             double evidence=Math.Min(1,recent.Length/10.0);
-            double score=(.52-rate)*12*evidence+Math.Min(6,losses)*.54+
-                Math.Max(-6,deficit)*(left<16?.92:.56)+Math.Max(-2,Math.Min(2,(s.Strength-(Lower7(t)?72:79))*.47))+
-                (b.Target<=6?1.7:b.Target>=15?-1.4:0)+failed+Math.Min(2,bench)+
-                Math.Min(1.3,s.Needs.Mismatch*.15)+Math.Min(1,(50-s.Mood)*.04)-tough-shortage;
+            double score=(assessment.Expected-rate)*12*evidence+Math.Min(6,losses)*.54+
+                Math.Max(-6,deficit)*(left<16?.92:.56)+assessment.Strength+
+                (b.Target<=6?1.7:b.Target>=15?-1.4:0)+Math.Min(2,bench)+
+                Math.Min(1.3,s.Needs.Mismatch*.15)+Math.Min(1,(50-s.Mood)*.04)-shortage;
             int earned=s.Points-b.WarningPoints;
             bool recovered=follow && earned>=b.Required;
-            bool poor=!recovered && score>=trust && (s.Games>=18 || slump);
+            bool poor=left>0 && !recovered && score>=trust && (s.Games>=18 || slump);
             string reason=$"место {s.Rank} при цели {b.Target}, поражений подряд {losses}, темп {rate:P0}, "+
-                $"осталось игр {left}, травмы лидеров {s.Injured}, сильных соперников {recent.Count(x=>ProfileFor(x.Rival).Target+3<b.Target)}, "+
-                (shortage>=3?"не хватает здоровых игроков":bench>0?"новички не получают практику":failed>0?"нет отдачи от усиления":"оценка игры состава");
+                $"осталось игр {left}. "+assessment.Reason;
+            int previousRequired=b.Required;
             if(follow)reason+=$". Набрано {earned} при задаче {b.Required}";
             b.DueGames=b.Required=0;
             bool search=false;
             if(poor)
             {
                 a.Warnings=follow?a.Warnings+1:1;
+                if(follow && TryInterimV2(s,current,score-trust,shortage,losses,earned,previousRequired,reason))
+                {
+                    Trace62(t,b.Decision+" · "+reason);
+                    return true;
+                }
                 search=a.Warnings>=2 && s.Games>=24 && !Protected17(t);
                 b.Decision=search?"поиск":"предупреждение";
-                int games=Math.Min(Math.Max(1,left),5+g.Patience/35);
+                int games=Math.Min(left,5+g.Patience/35);
                 b.WarningGames=s.Games;b.WarningPoints=s.Points;
                 b.DueGames=s.Games+games;b.Required=games+(b.Target<=6?1:0);
-                b.ReviewDue=Fixtures7(t,SeasonYear).Where(x=>x.Day>Day && (x.Home==t || x.Away==t)).OrderBy(x=>x.Day)
-                    .Skip(games-1).Select(x=>x.Day).DefaultIfEmpty(Day).First();
+                b.ReviewDue=dates[games-1];
                 reason+=$". Задача на {games} игр — {b.Required} очк.";
                 if(Protected17(t))reason+=" Действует защита после назначения.";
             }
             else
             {
                 a.Warnings=0;b.Decision="поддержка";
-                b.ReviewDue=Day+21;
+                b.ReviewDue=left>0?Day+21:0;
+                if(left==0)reason+=". Регулярный чемпионат завершён, далее оценка сезона";
                 if(recovered)reason+=". Задача выполнена, предупреждение снято";
             }
             Record17(t,follow?"срок проверки":slump?"спад":"обсуждение",reason);
@@ -186,11 +195,12 @@ namespace HockeyOffice
         bool Replace17(Snapshot62 s,StaffContract current,double urgency,bool expired)
         {
             int t=s.Team;var a=Office62(t);var b=a.Board17;
-            if(Managed(t) || current!=null && !expired && (Protected17(t) || s.Games<24))return false;
+            if(Managed(t) || b.Interim!=null || current!=null && !expired && (Protected17(t) || s.Games<24))return false;
             int exit=Severance62(current);
             double incumbent=BenchScore62(s,Head(t));
             double threshold=incumbent+(expired?2:1)-urgency;
-            var options=PeopleMarket.Where(p=>p.Role==0 && (p.Origin==null || MarketOrigin(p)=="Свободен") &&
+            var options=PeopleMarket.Where(p=>p.Role==0 && (p.Name!=b.EarlyExitV2 || !Protected17(t)) &&
+                    (p.Origin==null || MarketOrigin(p)=="Свободен") &&
                     !StaffDeals.Any(d=>d.Name==p.Name))
                 .Select(p=>new{Candidate=p,Cost=Request23(p,null)+Fee23(p,null,t)+exit})
                 .Where(x=>CanPayStaff62(s,x.Cost))
@@ -248,6 +258,7 @@ namespace HockeyOffice
         {
             int t=s.Team;
             var a=Office62(t);
+            if(a.Board17?.Interim?.Role==role)return;
             var current=StaffDeals.FirstOrDefault(d=>d.Club==t && d.Role==role);
             int exit=Severance62(current);
             double priority=Department62(s,role);

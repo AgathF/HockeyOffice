@@ -43,37 +43,23 @@ namespace HockeyOffice
                     for(int side=0;side<2;side++)
                     {
                         int t=m.TeamAt(side);
-                        var b=Offices62.Find(o=>o.Team==t)?.Board17;
-                        if(b==null || b.Closed)continue;
-                        foreach(var hire in b.Additions.Where(x=>x.Day<Day && x.Purpose=="усиление"))
-                        {
-                            var line=m.Squad?.FirstOrDefault(p=>p.Id==hire.Player && p.Side==side && p.Played);
-                            if(line!=null){hire.Starts++;hire.Minutes+=line.IceSeconds/60;}
-                            if(line!=null || Players.Any(p=>p.Team==t && p.Id==hire.Player && p.ReturnDay<=Day))hire.Available++;
-                        }
+                        var rows=m.Squad?.Where(x=>x.Side==side).ToArray()??Array.Empty<MatchPlayer>();
+                        SheetV2(t,m.TeamAt(1-side),m.Stage,side,m.MatchPoints?[side]??(m.Score[side]>m.Score[1-side]?2:0),rows,null);
                     }
             }
             if(World73)foreach(var m in VhlGames.AsEnumerable().Reverse().TakeWhile(x=>x.Day==Day))
             {
                 played.Add(Registry7.VSlot(m.Home));played.Add(Registry7.VSlot(m.Away));
                 if(m.Forfeit24)continue;
-                PublicSkater[] sheet=null;
-                foreach(int id in new[]{m.Home,m.Away})
+                var sheet=Sheets24.Unpack(m.Sheet24);
+                for(int side=0;side<2;side++)
                 {
-                    int t=Registry7.VSlot(id);
-                    var b=Offices62.Find(o=>o.Team==t)?.Board17;
-                    if(b==null || b.Closed)continue;
-                    foreach(var h in b.Additions.Where(x=>x.Day<Day && x.Purpose=="усиление"))
-                    {
-                        // Both simple VHL games and full cards publish their ice in Sheet24.
-                        if(sheet==null)sheet=Sheets24.Unpack(m.Sheet24);
-                        int side=id==m.Home?0:1;
-                        var line=sheet.FirstOrDefault(x=>x.Id==h.Player && x.Side==side && x.Ice>0);
-                        if(line!=null){h.Starts++;h.Minutes+=line.Ice/60;}
-                        if(line!=null || Players.Any(p=>p.Id==h.Player && p.Team==t && p.ReturnDay<=Day))h.Available++;
-                    }
+                    int id=side==0?m.Home:m.Away;
+                    SheetV2(Registry7.VSlot(id),Registry7.VSlot(side==0?m.Away:m.Home),m.Stage+1,side,
+                        m.Winner==id?2:m.Extra?1:0,null,sheet.Where(x=>x.Side==side).ToArray());
                 }
             }
+            slateV2.Clear();
             if(played.Count==0)return;
             var table=Standings();
             TableRow[] north=null;
@@ -148,33 +134,56 @@ namespace HockeyOffice
         {
             int t=s.Team;var a=Office62(t);var b=a.Board17;
             if(b==null || b.Closed)return;
+            CloseInterimV2(s);
             b.Closed=true;b.LastGame=Day;b.DueGames=b.Required=0;a.Warnings=0;
             var additions=b.Additions.Where(x=>x.Purpose=="усиление").ToArray();
             long commitment=additions.Sum(x=>Math.Max(0,x.Cost)+Math.Max(0,x.Annual));
-            int unused=additions.Count(x=>x.Available>=4 && x.Starts*2<x.Available);
+            int unused=0,poorRecruiting=0;
+            foreach(var addition in additions)
+            {
+                var player=s.Roster.FirstOrDefault(q=>q.Id==addition.Player);
+                if(player==null)continue;
+                if(BadReplacementV2(addition,player))poorRecruiting++;
+                else if(UnusedV2(addition))unused++;
+            }
             bool expensive=commitment>=Math.Max(12*Million41,AnnualWages(t)/19) ||
                 additions.Count(x=>x.Sent!=null)>=2;
-            bool strong=rival>=0 && (ProfileFor(rival).Target+2<=s.Target ||
+            bool strong=rival>=0 && (ProfileFor(rival).Target+2<=b.Target ||
                 Players.Where(p=>p.Team==rival && !p.Relief && !p.Retired).Select(p=>MarketRating36(t,p))
                     .OrderByDescending(rating=>rating).Take(12).DefaultIfEmpty().Average()>=s.Strength+1);
-            bool miss=reached<b.Cup || s.Rank>s.Target+3 && reached<Math.Max(2,b.Cup);
-            bool explained=s.Injured>=3 || wins>=3 && strong;
+            bool miss=reached<b.Cup || s.Rank>b.Target+3 && reached<Math.Max(2,b.Cup);
+            var sample=b.ResultsV2.Where(x=>rival<0?x.Stage==1:x.Stage>1 && x.Rival==rival).ToArray();
+            // The final medical snapshot alone cannot describe a whole series.
+            bool injury=sample.Length<3?s.Injured>=3:
+                sample.Average(x=>x.Missing+(x.StarOut?1.0:0))>=1.5;
+            bool thin=sample.Length>=3 && sample.Count(x=>x.Vacant>=2)*2>=sample.Length;
+            bool explained=injury || wins>=3 && strong;
             if(!b.Late && !Managed(t))
                 b.Failures=miss && additions.Length>0?(b.PreviousBet==b.Bet?b.Failures+1:1):0;
             bool reset=miss && !b.Late && (!explained || b.Failures>=2) &&
-                (expensive || b.Failures>=2 || s.Rank>s.Target+6 || b.Cup-reached>=2 && wins<2);
+                (expensive || b.Failures>=2 || s.Rank>b.Target+6 || b.Cup-reached>=2 && wins<2);
+            bool keep=reset && reached>=1 && a.Course==Direction62.Cup && RetainCoreV2(s,b);
+            if(keep)reset=false;
             var next=a.Course;
             if(reset)
             {
                 next=b.Crisis?Direction62.Recovery:s.Young>=3 && a.Manager.Youth>=45?Direction62.Youth:
-                    s.Age>=29 || s.Expiring>=6 || b.Failures>=2?Direction62.Rebuild:Direction62.Stable;
+                    IceAgeV2(b,s)>=29 || s.Expiring>=6 || b.Failures>=2?Direction62.Rebuild:Direction62.Stable;
                 b.CutRentals=true;
             }
-            b.HoldUntil=August(SeasonYear+1)+(reset?60:28);
+            b.HoldUntil=August(SeasonYear+1)+(reset || keep?60:28);
+            if(keep || miss && (thin || poorRecruiting>0))FocusV2(s,b.HoldUntil);
             b.ReviewDue=b.HoldUntil;
-            b.Outcome=$"место {s.Rank} при цели {s.Target}, кубок {reached} из {b.Cup}, побед в серии {wins}, "+
+            b.Outcome=$"место {s.Rank} при цели {b.Target}, кубок {reached} из {b.Cup}, побед в серии {wins}, "+
                 $"сильный соперник {(strong?"да":"нет")}, потери {s.Injured}, усилений {additions.Length}, нагрузка {commitment}, без практики {unused}";
-            b.Decision=reset && (unused>0 || s.Injured==0 && s.Shallow==0 && wins<=1)?"поиск":"поддержка";
+            if(sample.Length>0)b.Outcome+=$", пропусков у ядра {sample.Sum(x=>x.Missing)} за {sample.Length} игр";
+            if(b.IceV2>0)b.Outcome+=$", возраст по минутам {IceAgeV2(b,s):F1}";
+            if(keep)b.Outcome+=". Сохранить ядро, усилить "+Need62.Names[s.Needs.Main];
+            if(poorRecruiting>0 || thin)b.Outcome+=". Пересмотреть работу селекции";
+            if(unused>0)b.Outcome+=". Проверить работу тренера с новичками";
+            bool coachIssue=unused>0 || reset && !thin && !injury && poorRecruiting==0 && s.Shallow==0 && wins<=1 &&
+                (sample.Length==0?s.Injured==0:sample.Length>=3 && sample.Average(x=>x.Points/2.0-x.Expect/1000.0)<-.10);
+            b.Decision=miss && !b.Late && coachIssue?"поиск":"поддержка";
             if(b.Late)b.Outcome+=". Цель в кубке до загрузки неизвестна";
             Adopt17(s,next,"итог сезона",b.Outcome);
             if(!Managed(t) && b.Decision=="поиск")
@@ -191,7 +200,14 @@ namespace HockeyOffice
             b.Coach=HeadName(t);b.Style=ClubStyle(t);b.LastGame=Day;b.LastDiscussion=-100;
             b.DueGames=b.Required=b.WarningGames=b.WarningPoints=0;
             b.Decision="смена тренера";
+            foreach(var h in b.Additions)
+            {
+                // Career totals and the quoted role survive, personal coaching evidence restarts.
+                h.PracticeV2=null;h.DetailV2=0;h.TrialUntilV2=-1;
+            }
             if(!b.Closed)b.ReviewDue=Day+21;
+            if(b.Alternative!=null && b.Alternative.Style!=b.Style)b.Alternative=null;
+            if(b.FocusUntilV2>=Day)b.FocusV2=SnapshotFor62(t).Needs.Main;
             var s=SnapshotFor62(t);
             Record17(t,"смена тренера",Hockey.Styles[b.Style]+" · "+Need62.Names[s.Needs.Main]);
             Recheck17(t);

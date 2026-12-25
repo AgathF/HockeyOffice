@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 
 namespace HockeyOffice
 {
@@ -76,11 +77,37 @@ namespace HockeyOffice
             if(Managed(t) || Date.Month==6 || Date.Month==7 || Day-August(SeasonYear)<28 ||
                 Day-a.RenewDay<14) return false;
             a.RenewDay=Day;
+            RefusedLeaderV2(s);
+            if(AgentOffers.Any(o=>o.Club==t) || InternationalBids85.Any(o=>o.Buyer==t))return false;
+            var options=ExtensionsV2(s,true).ToList();
+            JointV2(s,options);
+            var choice=options.OrderByDescending(x=>x.Value).ThenBy(MoveId17,StringComparer.Ordinal).FirstOrDefault();
+            if(choice==null)return false;
+            var p=choice.Add;
+            int years=choice.Years, cost=choice.Wage, role=choice.Role;
+            NotePlanV2(t,choice);
+            var d=Begin41("продление",p,t,automatic:true);
+            p.NextIncluded64=cost-BaseDemand64(p,t,years,role,true);
+            p.NextWage41=cost; p.NextTerm41=years; p.NextRole41=role;
+            Finish41(d,p);
+            Trace62(t,"продление · "+p.Name+" · "+cost+" млн × "+years+" · "+choice.Reason);
+            Log(Hockey.Clubs[t]+" · "+p.Name+" остаётся в клубе до мая "+(p.ContractEnd41+years)+".");
+            return true;
+        }
+
+        // The market can compare against an upcoming renewal, never sign it
+        // ahead of schedule. No new offer, clock or RNG draw in this iterator.
+        IEnumerable<Move62> ExtensionsV2(Snapshot62 s,bool review)
+        {
+            if(Date.Month==6 || Date.Month==7 || Day-August(SeasonYear)<28)yield break;
+            int t=s.Team, focus=FocusSlotV2(t);
+            var a=Office62(t);
             var shortlist=s.Roster.Where(p=>p.ContractEnd41==s.Year+1 && p.NextTerm41==0 &&
                 p.Cooldown41<=Day && !p.JuniorRights && !Refuses42(p) && p.Morale>=30 &&
-                !ListedByAi62(p) && (p.Overall>=80 || Promised42(p)>=1 || p.AgeIn(s.Year)<=23 && p.Overall>=74))
+                !ListedByAi62(p) && !Reserved85(p.Id) && p.WaiverUntil==0 &&
+                (CoversV2(t,p,focus) || p.Overall>=80 || Promised42(p)>=1 || p.AgeIn(s.Year)<=23 && p.Overall>=74))
                 .OrderByDescending(p=>Rank419(p,t)+Retain64(p)+.12*ReplacementG41(p,null)+.035*a.Manager.Loyalty*
-                    (Promised42(p)>0?1:0)).Take(4);
+                    (Promised42(p)>0?1:0)+(CoversV2(t,p,focus)?4:0)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
             foreach(var p in shortlist)
             {
                 int age=p.AgeIn(s.Year);
@@ -94,24 +121,22 @@ namespace HockeyOffice
                     cost>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>
                         p.AgeIn(y)>20 && FutureCap41(t,y,drop:p)+Reentry42(t,p,y,cost*Million41)>Cap73(t,y)*Million41))
                 {
-                    Trace62(t,"отложили продление · "+p.Name+" · цена или будущая ведомость");
+                    if(review)Trace62(t,"отложили продление · "+p.Name+" · цена или будущая ведомость");
                     continue;
                 }
-                var d=Begin41("продление",p,t,automatic:true);
-                p.NextIncluded64=cost-BaseDemand64(p,t,years,role,true);
-                p.NextWage41=cost; p.NextTerm41=years; p.NextRole41=role;
-                Finish41(d,p);
-                Trace62(t,"продление · "+p.Name+" · "+cost+" млн × "+years+" · место в ротации");
-                Log(Hockey.Clubs[t]+" · "+p.Name+" остаётся в клубе до мая "+(p.ContractEnd41+years)+".");
-                return true;
+                double merit=5+.45*(p.Overall-73)+.01*a.Manager.Loyalty+.2*Math.Min(10,NeedFit62(s,p))
+                    -.04*Math.Max(0,cost-p.Wage)+(age<=24?1.2:age>=32?-1.5:0);
+                yield return new Move62{Kind="продление",Add=p,Years=years,Wage=cost,Role=role,Value=merit,
+                    Reason="сохранение роли · "+cost+" млн × "+years};
             }
-            return false;
         }
 
         bool SummerKeep62(int t,Player p,int cost,int kept,int need)
         {
             var a=Office62(t);
             int age=p.AgeIn(FinanceYear41);
+            if(!Suspended16(t) && a.Board17!=null && Refuses42(p) && (p.Overall>=78 || Promised42(p)>=1))
+                AlternativeAfterV2(t,p,VacancyV2(SnapshotFor62(t),p),Math.Max(3,p.Wage),true);
             if(kept<MinimumSide15(p.Position)) return true;
             if(a.Board17?.CutRentals==true && age>=29 && cost>12)return false;
             if(Active65 && !Suspended16(t) && a.Board17!=null && cost>(Lower7(t)?5:12))

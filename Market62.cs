@@ -7,6 +7,7 @@ namespace HockeyOffice
     internal sealed class Move62
     {
         internal Player Add, Give;
+        internal Move62 NextV2;
         internal string Kind, Reason;
         internal double Value;
         internal int Wage, Years, Role, Fee;
@@ -69,7 +70,11 @@ namespace HockeyOffice
                 ListAsset62(snapshot);
                 if(AgentOffers.Any(b=>b.Club==t) || InternationalBids85.Any(b=>b.Buyer==t)) continue;
                 var best=Choose62(snapshot);
-                if(best.Add!=null && !Execute62(t,best)) Trace62(t,"при проверке условий вариант стал недоступен");
+                if(best.Add!=null)
+                {
+                    NotePlanV2(t,best);
+                    if(!Execute62(t,best)) Trace62(t,"при проверке условий вариант стал недоступен");
+                }
                 if((best.Kind=="ждать" || best.Kind=="состав") && Day-a.PublicDay>=50 &&
                     snapshot.Needs.Gap[snapshot.Needs.Main]>=8 && a.Manager.Activity>=45)
                 {
@@ -244,6 +249,9 @@ namespace HockeyOffice
                 }
             }
             // With no fit goalie, a legal immediate replacement outranks discretionary signings.
+            if(!emptyNet || !options.Any(m=>m.Add!=null && Keeper42(m.Add) &&
+                (m.Give==null || !Keeper42(m.Give))))
+                JointV2(s,options,ExtensionsV2(s,false));
             var pick=Pick17(t,options,emptyNet);
             Trace62(t,"выбор "+pick+" · система "+Hockey.Styles[ClubStyle(t)]+" · альтернативы "+string.Join(" / ",
                 options.Where(x=>x!=pick).OrderByDescending(x=>x.Value).ThenBy(MoveId17,StringComparer.Ordinal)
@@ -263,7 +271,7 @@ namespace HockeyOffice
             if(p==null || Suspended16(t) || Managed(t) || !RegistrationWindow42(t,Date)) return false;
             if(p.Team==t)
             {
-                if(!FitsRoster62(t,p)) return false;
+                if(!FitsRoster62(t,p) || !Farm.Contains(p) && !Youth41.Contains(p)) return false;
                 if(Youth41.Contains(p))
                 {
                     if(!GraduateVhl41(p,t)) return false;
@@ -274,6 +282,7 @@ namespace HockeyOffice
             }
             if(p.Team<0)
             {
+                if(!Eligible17(t,p) || !Room17(SnapshotFor62(t),p,move.Wage,0) || AgentOffers.Any(x=>x.Club==t))return false;
                 SubmitFreeAgentOffer(p,t,move.Wage,move.Years,move.Role,automatic:true);
                 var offer=AgentOffers.FirstOrDefault(b=>b.Club==t && b.PlayerId==p.Id);
                 if(offer==null)Declined17(t,p.Id);

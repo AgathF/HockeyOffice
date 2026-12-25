@@ -123,6 +123,13 @@ namespace HockeyOffice
             if(b==null)return;
             b.Contacts.RemoveAll(x=>x.Player==id || x.Until<=Day);
             b.Contacts.Add(new Contact17{Player=id,Until=Day+21});
+            // Only a live domestic bid has a role and price to carry forward.
+            var offer=AgentOffers.FirstOrDefault(x=>x.Club==t && x.PlayerId==id && !x.Cross85);
+            if(offer==null || offer.Role<1 || Suspended16(t))return;
+            var target=Players.Find(p=>p.Id==id);
+            if(target==null || target.Retired || target.Team==t)return;
+            var request=b.RequestsV2.Find(q=>q.Player==id && q.Day>=Day-14);
+            if(request!=null)AlternativeAfterV2(t,target,request.Slot,offer.Wage,false);
         }
 
         bool Eligible17(int t,Player p,bool international=false)

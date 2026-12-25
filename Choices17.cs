@@ -15,6 +15,8 @@ namespace HockeyOffice
             bool develop=a.Course==Direction62.Youth || a.Course==Direction62.Rebuild;
             double audition=a.Board17.Additions.Any(x=>x.Player==p.Id && x.Purpose=="усиление" &&
                 Day-x.Day<=35 && x.Starts<6)?.8:0;
+            if(a.Board17.Additions.Any(x=>x.Player==p.Id && x.TrialUntilV2>=Day && UnusedV2(x)))
+                audition=Math.Max(audition,1.6);
             return .22*fit+audition+(develop && p.AgeIn(SeasonYear)<=23?1.4:0);
         }
 

@@ -1,3 +1,28 @@
+# HockeyOffice 0.42.0-rc17-club-ai-v2
+
+Игровой эксперимент для одиночной карьеры Windows. [Решения и проверки](docs/ClubAI-v2.md) · [Исправление рынка](docs/MarketFixV2.md) · [Первые шаги](First-5-minutes.txt).
+
+Распакуйте Windows и Source в разные пустые папки. В папке Windows запустите Start-HockeyOffice.cmd. Игра хранит профиль в %LOCALAPPDATA%\HockeyOffice-042-RC17-ClubAI-v2. Старые слоты проверяйте на копиях. Сохранение после перехода на новую версию плана предназначено для Club AI v2.
+
+Для воспроизведения нужны Windows, .NET Framework 4.8, Roslyn с C# 7.3 и PowerShell 7.2+. Ниже команды для корня Source или рабочей копии Git. Путь к локальной Windows-сборке замените своим. Restore сверяет 12 исходных ресурсов по контрольным суммам. В Git они не входят.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\ClubAI-v2\windows'
+.\build.ps1 -Package
+Get-FileHash .\artifacts\windows\HockeyOffice.exe -Algorithm SHA256
+.\tools\Check-Fund16.ps1 -Mode start
+.\tools\Check-Fund16.ps1 -Mode starts
+.\tools\Check-Fund16.ps1 -Mode ui
+.\build.ps1 -Study HockeyOffice.ClubAiV2
+.\artifacts\tests\Study.exe dates evidence plan staff
+~~~
+
+Сверьте EXE со строкой windows/HockeyOffice.exe в SHA256-0.42.0-rc17-club-ai-v2.txt. Эталонный инструмент сборки — Roslyn из VS 2019 Build Tools с библиотеками Framework64\v4.0.30319. Режимы start и ui требуют рабочего стола и используют временные профили. Каждый режим Study заменяет предыдущий исполняемый файл. Запускайте их последовательно. Продолжение слотов RC16 и RC17 описано в отчёте.
+
+Для подготовки Source ZIP из индекса Git и проверки обоих архивов выполните .\tools\Verify-RC4.ps1 после сборки с -Package и сверки подготовленных изменений. Каталог artifacts содержит закрытые данные и локальные результаты. Манифест передачи RC17 относится к исходному кандидату.
+
+## Архив инструкций RC17
+
 # HockeyOffice 0.42.0-rc17-ai
 
 Кандидат для проверки одиночной карьеры Windows. [Как устроены решения клубов, примеры и воспроизведение](docs/RC17-AI.md) · [Изменения](CHANGELOG.md) · [Первые шаги](First-5-minutes.txt).

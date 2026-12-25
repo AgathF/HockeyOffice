@@ -250,7 +250,8 @@ namespace HockeyOffice
                         {
                             var p=leg.Resolve(this);
                             int dest=p.Team==b.Buyer?b.Seller:b.Buyer;
-                            var deal=Begin41("обмен",p,dest,leg==b.Take[0]?b.Fee:0);
+                            var deal=Begin41("обмен",p,dest,leg==b.Take[0]?b.Fee:0,captureIntent:false);
+                            deal.Role17=leg.Role;
                             Sign73(p,dest,leg.Wage,leg.Years,leg.Role);
                             deal.Public5.Conditions="Пакет "+b.Id.Substring(0,8)+" · согласие получено";
                             PayFee41(deal);Finish41(deal,p);
