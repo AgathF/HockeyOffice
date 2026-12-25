@@ -15,13 +15,24 @@ namespace HockeyOffice
         {
             int age25=0,age29=0,imports=0,importKeepers=0,own=0,count=0;
             int keeperLimit=KeeperLimit64(t);
-            var pool=LowerRoster7(Registry7.VId(t)).Where(x=>!x.Retired && x.WaiverUntil==0 && !x.JuniorRights)
+            var pool=LowerRoster7(Registry7.VId(t)).Where(x=>!x.Retired && x.WaiverUntil==0 &&
+                (!x.JuniorRights || x.Team==t && x.Relief))
                 .OrderBy(x=>x.ReturnDay>Day).ThenBy(x=>x.LastFarmGame==Day || x.AffiliateId>0 && x.AssignedDay>=Day)
                 .ThenByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal);
-            // Protect a legal starting goalie before skaters use the final age or import slot.
-            var starter=pool.FirstOrDefault(p=>Keeper42(p) && p.ReturnDay<=Day && p.LastFarmGame!=Day &&
-                (p.AffiliateId==0 || p.AssignedDay<Day) && (keeperLimit>0 || !CountsAt64(t,p)));
-            foreach(var p in starter==null?(IEnumerable<Player>)pool:new[]{starter}.Concat(pool.Where(x=>x!=starter)))
+            // Protect both goalies and the minimum lines before spending age and
+            // import slots on extra forwards. Keep the existing ranking within a role.
+            var ranked=pool.GroupBy(ForeignQuota.Key).Select(g=>g.FirstOrDefault(p=>p.Id==g.Key && Available15(p)) ??
+                g.FirstOrDefault(Available15) ?? g.First()).ToArray();
+            var ready=ranked.Where(Available15).ToArray();
+            var first=FarmRoles.SelectMany(pos=>ready.Where(p=>p.Position==pos).Take(MinimumSide15(pos))).ToArray();
+            // If the best 17 compete for a limited slot, prefer a legal complete
+            // group to an extra veteran on an already covered position.
+            if(first.Count(p=>p.AgeIn(SeasonYear)>=29)>7 || first.Count(p=>CountsAt64(t,p))>ForeignQuota.Limit ||
+                first.Count(p=>Keeper42(p) && CountsAt64(t,p))>keeperLimit)
+                first=FarmRoles.SelectMany(pos=>ready.Where(p=>p.Position==pos)
+                    .OrderBy(p=>CountsAt64(t,p)).ThenBy(p=>p.AgeIn(SeasonYear)>=29)
+                    .Take(MinimumSide15(pos))).ToArray();
+            foreach(var p in first.Concat(ranked.Except(first)))
             {
                 int age=p.AgeIn(SeasonYear);bool foreign=CountsAt64(t,p);
                 if(count>=42 || p.Team==t && own>=32 || (foreign && (Keeper42(p) && importKeepers>=keeperLimit || imports>=ForeignQuota.Limit)) ||
@@ -36,7 +47,7 @@ namespace HockeyOffice
             if(!World73 || !Lower7(t) || add==null)return null;
             if(loan && !Lower7(add.Team) && CountsAt64(add.Team,add))
                 return "КХЛ · российский клуб не может включить легионера в лист «Командированные».";
-            return RosterLimits24(t,LowerRoster7(Registry7.VId(t)).Where(p=>p!=drop && p!=add && !p.JuniorRights).ToArray(),new[]{add},loan);
+            return RosterLimits24(t,LowerRoster7(Registry7.VId(t)).Where(p=>p!=drop && p!=add && (!p.JuniorRights || p.Relief)).ToArray(),new[]{add},loan);
         }
         internal string RosterLimits24(int t,Player[] existing,Player[] incoming,bool loan=false)
         {
@@ -70,22 +81,13 @@ namespace HockeyOffice
         async Task PlayLower24(VhlGame card,OfficialViewer viewer)
         {
             int home=Registry7.VSlot(card.Home),away=Registry7.VSlot(card.Away);
-            bool[] ready=new[]{home,away}.Select(t=>{
-                var pool=Eligible73(t).Where(p=>p.ReturnDay<=Day && p.LastFarmGame!=Day && (p.AffiliateId==0 || p.AssignedDay<Day));
-                return pool.Any(Keeper42) && pool.Count(p=>!Keeper42(p))>=2;
-            }).ToArray();
-            if(!ready.All(x=>x))
-            {
-                card.Forfeit24=true;card.A=ready[0]?5:0;card.B=ready[1]?5:0;
-                Log("ВХЛ · технический результат. Проверьте допуск и здоровых вратарей.");
-            }
-            else
+            if(LowerStart15(card))
             {
                 Func<string,PeriodGame> lineup=id=>{
                     var gks=new[]{home,away}.Select(t=>{
                         if(!Managed(t))return null;
                         string pick=t==Club?id:Desk(t).Goalie;
-                        return Eligible73(t).FirstOrDefault(p=>p.Id==pick && Keeper42(p) && p.ReturnDay<=Day);
+                        return LowerPool15(t).FirstOrDefault(p=>p.Id==pick && Keeper42(p));
                     }).ToArray();
                     var m=CreateMatch(home,away,new[]{SystemFor(home),SystemFor(away)},gks,true,
                         BargainingSeed+Day*13007+card.Home*173+card.Away);

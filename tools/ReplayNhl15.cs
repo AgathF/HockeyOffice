@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using HockeyOffice;
 
-static class Replay15
+static class ReplayNhl15
 {
     const BindingFlags Flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
     static object Get(object obj,string key)

@@ -55,6 +55,8 @@ namespace HockeyOffice
             if (proposal.Ids.Distinct().Count() != width) return "Каждую роль должен занимать отдельный игрок.";
             var wanted = proposal.Ids.Select(id => Players.Find(p => p.Id == id && p.Team == Club && !p.Retired && !p.InSystem)).ToArray();
             if (wanted.Any(p => p == null)) return "Кто-то из выбранных игроков выбыл из основного состава.";
+            if(World73 && !Nhl82.Is(Club) && wanted.Any(p=>!Available15(p) || Lower7(Club) && !Eligible73(Club).Contains(p)))
+                return "Проверьте допуск к ближайшей игре и лимиты заявки.";
             if (wanted.Any(p => p.Position != (defence ? "Защитник" : "Нападающий")))
                 return defence ? "В пару входят только защитники." : "В тройку входят только нападающие.";
             var injured = wanted.FirstOrDefault(p => p.ReturnDay > Day);

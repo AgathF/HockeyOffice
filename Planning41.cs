@@ -15,19 +15,13 @@ namespace HockeyOffice {
         int start=August(SeasonYear);
         if(Active65 && Lower7(team))
         {
-            var p=Terms65.All[team];
-            long committed=AnnualSupport(team)+account.Retail6.Deals.Where(x=>x.Covers(SeasonYear+1)).Sum(x=>x.Annual);
-            long operating=AnnualStaff(team)+AnnualOperations(team)+12*MonthlyUpkeep(team)+96000000L;
-            long margin=committed-operating-account.Unpaid73+Math.Min(0,Money(team)-account.Debt);
-            long safe=Math.Max(0,margin)*10000/(10000+p.Bps);
-            // Do not budget for transfers or extend a deficit with emergency cash.
-            WagePlans41[team]=(int)Math.Min(Cap73(team),Math.Max(12,safe/Million41));
+            WagePlans41[team]=(int)(LowerBudget15(team)/Million41);
             return;
         }
         long resources=0;int months=0;
         foreach(var e in account.Journal){
             if(e.Day<start||e.Day>=Day)continue;
-            resources+=e.Net+e.Investment+e.Salary+e.Insurance-e.DebtFlow-e.Other;
+            resources+=e.Net+e.Investment+e.Salary+e.Insurance-e.DebtFlow-e.Other-RecoveryIncome15(e);
             if(e.Salary>0) months++;
         }
         double skill=Measurements.Bound((FinanceSkill(team)-50)/45.0,.10,1);

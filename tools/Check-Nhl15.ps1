@@ -15,7 +15,7 @@ if((git --no-optional-locks -C $Acceptance rev-parse HEAD) -ne '01c07e5d7aff5677
    (git --no-optional-locks -C $Acceptance status --porcelain -- docs/Acceptance14/data) -or
    (Get-FileHash $Manifest).Hash -ne (Get-Content "$data/run.json" -Raw | ConvertFrom-Json).readyHash){throw 'Acceptance binding'}
 & "$root/tools/Verify-Integration14.ps1" -Manifest $Manifest
-$version=if($Baseline){$r.version}else{'0.42.0-rc15-nhl'}
+$version=if($Baseline){$r.version}else{'0.42.0-rc16-merge'}
 if($Baseline -and ($ExeSha256 -ne $r.exeSha256 -or (Get-FileHash $WindowsZip).Hash -ne $r.windowsZipSha256)){throw 'RC14 binary'}
 $dir=Join-Path $root "artifacts/Nhl15-$version-$([guid]::NewGuid().ToString('N').Substring(0,8))"
 $bin=Join-Path $dir 'windows'
@@ -46,7 +46,7 @@ try{
 Write-Output "BOUND $version $ExeSha256 $dir"
 $locator=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
 $csc=& $locator -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\Roslyn\csc.exe' | Select-Object -First 1
-& $csc /nologo /langversion:7.3 /codepage:65001 /optimize+ "/reference:$exe" "/out:$bin/Replay15.exe" "$root/tools/Replay15.cs"
+& $csc /nologo /langversion:7.3 /codepage:65001 /optimize+ "/reference:$exe" "/out:$bin/ReplayNhl15.exe" "$root/tools/ReplayNhl15.cs"
 if($LASTEXITCODE){throw 'Replay driver'}
 $plan=@{
     DAL='N1 237 257 60'; WSH='N3 602 623 83'; DALstop='N1 255 257 60'; WSHstop='N3 621 623 83'
@@ -79,13 +79,13 @@ try{
     $env:HOCKEY_HOME="$dir/home"
     $env:HOCKEY_FINANCE_RC10=$null
     if($Desk){
-        if($Baseline){throw 'Windows RC15 required'}
+        if($Baseline){throw 'Windows RC16 required'}
         $Case=@('DALstop','WSHstop')
     }
     foreach($label in $Case){
         $start=$label
         if($late.ContainsKey($label)){
-            if(!$Eves -or $Baseline){throw 'Use -Eves <RC14 capture directory> with RC15'}
+            if(!$Eves -or $Baseline){throw 'Use -Eves <RC14 capture directory> with RC16'}
             $start,$eve,$end,$hash=$late[$label].Split(' ')
         }
         $id,$from,$to,$teams=$plan[$start].Split(' ')
@@ -115,7 +115,7 @@ try{
         if((Get-FileHash "$out/input.xml").Hash -ne $hash){throw "Slot $label"}
         Write-Output "RUN $label $from $to $hash"
         if($Desk){continue}
-        & "$bin/Replay15.exe" $out.FullName $label $from $to $teams $world.slot $world.seed $world.dynamic $Baseline.IsPresent $Capture.IsPresent $Detail.IsPresent
+        & "$bin/ReplayNhl15.exe" $out.FullName $label $from $to $teams $world.slot $world.seed $world.dynamic $Baseline.IsPresent $Capture.IsPresent $Detail.IsPresent
         if($LASTEXITCODE){throw "Failed $label"}
     }
     if($Desk){

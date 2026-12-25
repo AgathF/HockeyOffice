@@ -6,9 +6,9 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
 $version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
-# RC14 and RC15 use the exact RC13 resource set. Verify all hashes and the embedded receipt.
-if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-nhl'){$version='0.42.0-rc13-g43-save'}
-if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected the complete Windows RC4/RC5/RC6/RC7/RC8/RC9/RC10/RC11/RC12/RC13/RC14/RC15 directory'}
+# RC14 through RC16 use the exact RC13 resource set. Verify all hashes and the embedded receipt.
+if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-nhl','0.42.0-rc15-rosters','0.42.0-rc16-merge','0.42.0-rc16-integration','0.42.0-rc16-fund'){$version='0.42.0-rc13-g43-save'}
+if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected the complete Windows RC4/RC5/RC6/RC7/RC8/RC9/RC10/RC11/RC12/RC13/RC14/RC15/RC16 directory'}
 $hashes=[ordered]@{
     'PublicPositions32.csv'='27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA'
     'OpeningSides32.dat'='D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443'

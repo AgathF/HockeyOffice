@@ -1,15 +1,15 @@
-# HockeyOffice 0.42.0-rc15-nhl
+# HockeyOffice 0.42.0-rc16-merge
 
-Одиночная карьера на Windows. [Проверка допуска НХЛ и передача интегратору](docs/RC15-NHL.md) · [Первые шаги](First-5-minutes.txt).
+Промежуточная сборка составов и допуска. [НХЛ](docs/RC15-NHL.md) · [ВХЛ и КХЛ](docs/RC15-Rosters.md). Фонд и новое лицензирование пока не включены.
 
-Распакуйте Windows и Source в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC15-NHL. Для сборки нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows RC15-NHL и RC14-Integration содержат одинаковые 12 исходных ресурсов.
+Распакуйте Windows и Source в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC16-Merge. Для сборки нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows RC16-Merge и RC14-Integration содержат одинаковые 12 исходных ресурсов.
 
 ~~~powershell
-.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC15-NHL'
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC16-Merge'
 .\build.ps1 -Package
 ~~~
 
-Проверка старта через Start-HockeyOffice.cmd --check-rc15 использует отдельный пустой профиль с суффиксом -Check. При повторе назначьте новый временный LOCALAPPDATA в этом процессе. Для выпуска Source и SHA256 из рабочей копии Git подготовьте индекс и запустите .\tools\Verify-RC4.ps1.
+Проверка старта через Start-HockeyOffice.cmd --check-rc16 использует отдельный пустой профиль с суффиксом -Check. При повторе назначьте новый временный LOCALAPPDATA в этом процессе. Для выпуска Source и SHA256 из рабочей копии Git подготовьте индекс и запустите .\tools\Verify-RC4.ps1.
 
 ## Архив инструкций RC14
 

@@ -114,7 +114,7 @@ namespace HockeyOffice
         internal void FinishLower7(VhlGame g)
         {
             int home=Registry7.VSlot(g.Home),away=Registry7.VSlot(g.Away);
-            if(Offices7.Contains(home) && Day>Accounts[home].LastGate)
+            if(!g.Forfeit24 && Offices7.Contains(home) && Day>Accounts[home].LastGate)
             {
                 var receipt=Gate(home,away,Day,g.Stage+1,g.A>g.B,scale:.72);
                 FinishGate6(home,away,g.Stage+1,receipt);
@@ -129,6 +129,7 @@ namespace HockeyOffice
             if(Managed(home) || Managed(away))
             {
                 string score=Hockey.Clubs[home]+"   "+g.A+":"+g.B+(g.Extra?" ОТ":"")+"   "+Hockey.Clubs[away];
+                if(g.Forfeit24)score+=" · технический результат · "+g.Reason15;
                 Log("ВХЛ · "+score);
                 foreach(int participant in new[]{home,away})MailTo(participant,"ВХЛ",g.Stage==0?"Регулярный чемпионат":StageName(g.Stage+1),
                     score+"\r\nПротоколы и таблица доступны в календаре ВХЛ.",Day);

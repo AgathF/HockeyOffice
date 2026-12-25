@@ -100,7 +100,7 @@ namespace HockeyOffice
             int start=August(b.Year),end=August(b.Year+1);
             // Before emergency support. Remove borrowing, include principal repayments and due wages.
             long net=a.Journal.Where(e=>e.Day>=start && e.Day<end)
-                .Sum(e=>e.Net-e.Rescue73+e.Salary-e.Due73-Math.Max(0,e.DebtFlow));
+                .Sum(e=>e.Net-e.Rescue73-RecoveryIncome15(e)+e.Salary-e.Due73-Math.Max(0,e.DebtFlow));
             long unit=(long)ClubMoney86.Scale(t);
             bool bad=net < -p.Tolerance || a.Unpaid73>unit;
             b.Bad=bad?b.Bad+1:0;
@@ -318,6 +318,7 @@ namespace HockeyOffice
                         throw new InvalidDataException("Расхождение в платеже "+bill.Id);
                 }
             }
+            ValidateRecovery15();
         }
     }
 }
