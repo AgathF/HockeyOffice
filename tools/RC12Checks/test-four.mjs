@@ -9,7 +9,7 @@ import { totals14 } from './summary14.mjs';
 
 const root=resolve(process.argv[2]);
 fs.mkdirSync(root);
-const rt=runtime(undefined,'four'),h=horizon(rt.pin);
+const rt=runtime(process.argv[3],'four'),h=horizon(rt.pin);
 assert.equal(date(h.end),'2030-08-01');
 assert.equal(date(h.end+1),'2030-08-02');
 assert.equal(day('2029-08-01'),1096);
@@ -30,7 +30,7 @@ for(const test of ['check-horizon','check-forfeit'])
   console.log(execFileSync(rt.exe,[test],{cwd:rt.bin,env:rt.env,windowsHide:true,encoding:'utf8'}).trim());
 const bad=join(root,'past-limit');
 fs.mkdirSync(bad);
-const no=spawnSync(rt.exe,[bad,'full','test','delegated','42191','0','0','-1','1462','30','root','-','-','accepted4',rt.pin.finance],
+const no=spawnSync(rt.exe,[bad,'full','test','delegated','42191','0','0','-1','1462','30','root','-','-','short',rt.pin.finance],
   {cwd:rt.bin,env:rt.env,windowsHide:true,encoding:'utf8'});
 assert(no.status===1 && /Out of scope/.test(no.stderr) && !fs.existsSync(join(bad,'day-00000')));
 const run=join(root,'probe');
@@ -61,11 +61,13 @@ if(!rt.pin.preview){
   assert.equal(aggregate.status,1);
   const empty=JSON.parse(fs.readFileSync(join(out,'totals.json')));
   assert(!empty.passed && empty.target===36 && empty.seasons===0);
+  if(rt.pin.version==='0.42.0-rc17-ai'){
   const trial=join(root,'limited');
   create(trial,config(rt,'N1','delegated',true),'control');
   assert.throws(()=>launch(rt,trial,h.end+1,30,rt.pin.game),/target/);
   assert.throws(()=>launch(rt,trial,1,30,'0'.repeat(40)),/accept/);
   launch(rt,trial,1,30,rt.pin.game);
   assert.equal(chain(trial).points.at(-1).to,1);
+  }else assert.throws(()=>config(rt,'N1','delegated',true),/Only RC17/);
 }
 console.log('PASS four-season plan, refusal, interruption, resume, summaries. No matrix.');

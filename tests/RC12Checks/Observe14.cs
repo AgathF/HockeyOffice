@@ -1,3 +1,5 @@
+using static Acceptance17.Read17;
+using static HockeyOffice.Windows17;
 using System;
 using System.IO;
 using System.Linq;
@@ -5,28 +7,7 @@ using System.Collections.Generic;
 
 namespace HockeyOffice
 {
-    // Test assembly only. Never issue an order, change a player or apply a hypothetical lineup.
-    public partial class Career
-    {
-        internal Player[] Signed14Test(int t)=>Main82(t).ToArray();
-        internal Player[] Reserves14Test(int t)=>Subs82(t).ToArray();
-        internal bool NorthFree14Test(Player p)=>NhlMarket82(p);
-        internal IEnumerable<Fixture> LowerCalendar14Test(int y)
-        {
-            var field=FieldFor7(y);
-            if(field.Custom)
-                return field.Lower.Select(f=>new Fixture{Day=August(y)+f.Day,Home=f.Home,Away=f.Away});
-            return VhlSource41.Dates.Select(r=>VhlFixture41(r,y)).Select(f=>new Fixture{
-                Day=f.Day,Home=Registry7.VSlot(f.Home),Away=Registry7.VSlot(f.Away)});
-        }
-        internal int[] Availability14Test(int t)
-        {
-            var a=(Lower7(t)?Eligible73(t).Where(p=>p.LastFarmGame!=Day &&
-                (p.AffiliateId==0 || p.AssignedDay<Day)):Players.Where(p=>p.Team==t && !p.Retired))
-                .Where(p=>p.ReturnDay<=Day).ToArray();
-            return new[]{a.Count(Keeper42),a.Where(p=>!Keeper42(p)).Select(ForeignQuota.Key).Distinct().Count()};
-        }
-    }
+
 
     internal static partial class Rc12CareerStudy
     {
@@ -34,10 +15,12 @@ namespace HockeyOffice
         {
             // Use the built-in "advance to date" stop. Resume the same slate immediately.
             // There is no opportunity for an order, save or intervention between the calls.
-            c.AdvanceToward(c.Day+1);
+            morning.Clear();onIce.Clear();
+            Call(c,"AdvanceToward",c.Day+1);
             if(!c.PendingFixtures)return;
-            foreach(var f in c.NhlToday82())
-                foreach(int t in new[]{f.Home,f.Away})North14(t,c.NhlStage82(f),"before");
+            foreach(int t in c.Playing().Where(t=>!IsNorth(t)))Morning17(t,0);
+            foreach(var f in Items(Call(c,"NhlToday82")))
+                foreach(int t in new[]{DateOf(f).Home,DateOf(f).Away})Morning17(t,(int)Call(c,"NhlStage82",f));
             c.Advance();
             Check(!c.PendingFixtures,"Unfinished slate");
         }
@@ -48,29 +31,30 @@ namespace HockeyOffice
             var main=c.Signed14Test(t);var reserve=c.Reserves14Test(t);
             var healthy=main.Where(p=>p.ReturnDay<=c.Day && p.WaiverUntil==0).ToArray();
             var n=c.North12(t);
-            int y=NhlRules82.Year(c.Date);
+            int y=Rules.Year(c.Date);
             long cost=0;
-            bool summer=c.Date<NhlRules82.Filing(y);
-            string issue=stage>1 && phase=="before"?c.PlayoffIssue82(t,out cost):c.CheckRegistration82(t);
+            bool summer=c.Date<Rules.Filing(y);
+            string issue=phase=="before"?(string)Call(c,"MatchIssue15",t,stage):c.CheckRegistration82(t);
+            if(stage>1 && phase=="before")c.PlayoffIssue82(t,out cost);
             Row("audit14",c.Day,"nhl",t,phase,stage,b.Filed,main.Length+reserve.Length,n.Active,c.Max12(),
                 healthy.Count(p=>p.Position=="Вратарь"),healthy.Count(p=>p.Position=="Защитник"),
-                healthy.Count(p=>p.Position=="Нападающий"),n.Used,n.Limit(y),n.Floor,NhlRules82.Lower(y),n.Relief,
-                n.Exception,n.Carry,n.Cash,string.Join("|",b.Exempt),issue,cost,NhlRules82.Upper(y)-n.Carry,
+                healthy.Count(p=>p.Position=="Нападающий"),n.Used,n.Limit(y),n.Floor,Rules.Lower(y),n.Relief,
+                n.Exception,n.Carry,n.Cash,string.Join("|",b.Exempt),issue,cost,Rules.Upper(y)-n.Carry,
                 main.Count(p=>p.WaiverUntil>c.Day),reserve.Count(p=>p.Position=="Вратарь" && p.ReturnDay<=c.Day),
-                main.Count(p=>p.ReturnDay==c.Day && c.Day>0),summer,n.SummerCharge,NhlRules82.SummerLimit(y),
+                main.Count(p=>p.ReturnDay==c.Day && c.Day>0),summer,n.SummerCharge,Rules.SummerLimit(y),
                 string.Join("|",main.Select(p=>p.Id).OrderBy(s=>s,StringComparer.Ordinal)));
         }
 
         static void Extra14()
         {
             int d=c.Day,y=c.SeasonYear;
-            if(d==Career.August(y))
+            if(d==August(y))
             {
-                foreach(int t in c.Offices7)
+                foreach(int t in c.Offices())
                 {
                     Row("audit14",d,"club",t,Hockey.Clubs[t],c.LeagueName7(t),c.Parent14(t),c.Cap73(t),
-                        c.Finance65[t].External,c.Finance65[t].Income,c.Finance65[t].Affiliate);
-                    foreach(var p in Active(t))
+                        c.Finance65[t].External,Get(c.Finance65[t],"Income"),Get(c.Finance65[t],"Affiliate"));
+                    if(!c.Suspended16(t))foreach(var p in Active(t))
                         Row("audit14",d,"contract",t,p.Id,p.Wage,p.ContractEnd41,p.NextTerm41,p.NextWage41,p.AgeIn(y),p.Overall);
                 }
                 foreach(bool north in new[]{false,true})
@@ -82,16 +66,16 @@ namespace HockeyOffice
                 }
                 if(d>0)
                 {
-                    foreach(var x in c.Transactions41.Where(z=>z.Day>=Career.August(y-1) && z.Day<d))
+                    foreach(var x in c.Transactions41.Where(z=>z.Day>=August(y-1) && z.Day<d))
                         Row("audit14",d,"deal",x.Day,x.Id,x.Kind,x.Seller,x.Buyer,x.Fee,x.Public5?.Currency,
                             x.Previous,x.Wage,x.End,x.Public5?.FromLeague,x.Public5?.ToLeague,x.Public5?.Manager);
-                    foreach(var f in c.Schedule(y-1))Row("audit14",d,"plan",History5.K,f.Day,f.Home,f.Away);
-                    foreach(var f in c.NhlSchedule82(y-1))Row("audit14",d,"plan",History5.N,f.Day,f.Home,f.Away);
-                    foreach(var f in c.LowerCalendar14Test(y-1))Row("audit14",d,"plan",History5.V,f.Day,f.Home,f.Away);
+                    foreach(var f in c.Schedule(y-1))Row("audit14",d,"plan","КХЛ",f.Day,f.Home,f.Away);
+                    foreach(var f in c.NhlSchedule82(y-1))Row("audit14",d,"plan","НХЛ",f.Day,f.Home,f.Away);
+                    foreach(var f in c.LowerCalendar14Test(y-1))Row("audit14",d,"plan","ВХЛ",f.Day,f.Home,f.Away);
                 }
             }
             foreach(var b in c.NhlPayroll82)North14(b.Team,-1,"end");
-            foreach(int t in c.Offices7.Where(t=>!Nhl82.Is(t)))
+            foreach(int t in c.Playing().Where(t=>!IsNorth(t)))
             {
                 var r=c.Limits41(t,registered:true);
                 Row("audit14",d,"domestic",t,c.LeagueName7(t),r.Cap,c.Cap73(t)*1000000L,r.Floor,c.Minimum41(t),
@@ -104,7 +88,7 @@ namespace HockeyOffice
             }
             foreach(var m in c.MatchesOn(d).Where(x=>x.Period==3 || x.Forfeit))
             {
-                var sk=m.SummaryOnly?m.SummaryRoster():m.Squad;
+                var sk=m.Compact()?m.SummaryRoster():m.Squad;
                 foreach(int side in new[]{0,1})
                 {
                     int t=m.TeamAt(side);
@@ -118,16 +102,16 @@ namespace HockeyOffice
             }
             foreach(var m in c.VhlGames.Where(x=>x.Day==d))
             {
-                var sk=Sheets24.Unpack(m.Sheet24);
+                var sk=Unpack(m.Sheet24);
                 foreach(int side in new[]{0,1})
                 {
-                    int t=Registry7.VSlot(side==0?m.Home:m.Away);
+                    int t=Slot(side==0?m.Home:m.Away);
                     var own=sk.Where(p=>p.Side==side).ToArray();
                     var eligible=m.Forfeit24?c.Availability14Test(t):new[]{-1,-1};
-                    Row("audit14",d,"box",t,Registry7.VSlot(side==0?m.Away:m.Home),m.Stage+1,
+                    Row("audit14",d,"box",t,Slot(side==0?m.Away:m.Home),m.Stage+1,
                         side==0?m.A:m.B,side==0?m.B:m.A,m.Extra,"","",own.Length,own.Count(p=>p.Goalie),
                         own.Sum(p=>p.Goals),own.Sum(p=>p.Shots),own.Sum(p=>p.Saves),own.Sum(p=>p.Against),
-                        eligible[0],eligible[1],"","");
+                        eligible[0],eligible[1],"",m.Reason15);
                 }
             }
         }
@@ -156,12 +140,12 @@ namespace HockeyOffice
         {
             Check(Integrated && FileHash(file)==sha,"Wrong final copy");
             c=Saves.Read(file);
-            Check(c.Day==Career.August(2030) && !c.PendingFixtures,"Not final");
+            Check(c.Day==August(2030) && !c.PendingFixtures,"Not final");
             VerifySourceState(file);
             c.Validate65();
             Check(HaltReason()==null,"Halt on fourth boundary: "+HaltReason());
             c.Advance();
-            Check(c.Day==Career.August(2030)+1 && !c.PendingFixtures,"No next day");
+            Check(c.Day==August(2030)+1 && !c.PendingFixtures,"No next day");
             c.Validate65();
             Console.WriteLine(Line("PASS",c.BargainingSeed,c.Date.ToString("yyyy-MM-dd"),c.Seasons5.Count,sha));
         }

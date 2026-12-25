@@ -1,37 +1,22 @@
+using static Acceptance17.Read17;
+using static HockeyOffice.Windows17;
 using System;
 using System.Linq;
 using System.Collections.Generic;
 
 namespace HockeyOffice
 {
-    // Accessors over the game's own rules. No application of a hypothetical roster.
-    public partial class Career
-    {
-        internal int LowerPlan12(int y)=>FieldFor7(y).Custom?FieldFor7(y).Lower.Count:VhlSource41.Dates.Length;
-        internal long Carry12(int t)=>Carry88(t,CapYear82+1);
-        internal NhlTotals82 North12(int t)=>Count82(t,CapYear82);
-        internal int Max12()=>MaxActive82(CapYear82);
-        internal string LegalRecall12(int t,NhlTotals82 now)
-        {
-            if(now.Active>=MaxActive82(CapYear82) || Date>new DateTime(CapYear82+1,4,10))return "";
-            foreach(var p in Subs82(t).Where(Ready88))
-            {
-                var after=Count82(t,CapYear82,Main82(t).Concat(new[]{p}),Subs82(t).Where(x=>x!=p));
-                if(after.Exception<=now.Exception && Valid82(after,CapYear82)==null)return p.Id;
-            }
-            return "";
-        }
-    }
+
 
     internal static partial class Rc12CareerStudy
     {
-        static readonly string[] leagues={History5.K,History5.V,History5.N};
-        static Player[] Active(int t)=>(c.Lower7(t)?c.LowerRoster7(Registry7.VId(t)):
+        static readonly string[] leagues={"КХЛ","ВХЛ","НХЛ"};
+        static Player[] Active(int t)=>(c.Lower7(t)?c.LowerRoster7(VId(t)):
             c.Players.Where(p=>p.Team==t && !p.InSystem)).Where(p=>!p.Retired && !p.Relief && !p.JuniorRights).ToArray();
 
         static void Roster(int t,Player[] active)
         {
-            bool north=Nhl82.Is(t),lower=c.Lower7(t);
+            bool north=IsNorth(t),lower=c.Lower7(t);
             var registered=lower?c.Eligible73(t).ToArray():active;
             var healthy=registered.Where(p=>p.ReturnDay<=c.Day && p.WaiverUntil==0 &&
                 (!lower || p.AffiliateId==0 || p.AssignedDay<c.Day)).ToArray();
@@ -40,7 +25,7 @@ namespace HockeyOffice
             int imports=registered.Count(p=>c.CountsAt64(t,p)),foreignNet=registered.Count(p=>p.Position=="Вратарь" && c.CountsAt64(t,p));
             bool quota=lower && (registered.Length>42 || registered.Count(p=>p.Team==t)>32 ||
                 registered.Count(p=>p.AgeIn(c.SeasonYear)>=25)>17 || registered.Count(p=>p.AgeIn(c.SeasonYear)>=29)>7 ||
-                imports>ForeignQuota.Limit || foreignNet>c.KeeperLimit64(t));
+                imports>(int)Get(GameType("ForeignQuota"),"Limit") || foreignNet>c.KeeperLimit64(t));
             var lim=c.Limits41(t);
             long cap=lim.Cap,ceiling=c.Cap73(t)*1000000L,floor=lim.Floor,minimum=c.Minimum41(t);
             int seats=registered.Length,max=lower?42:0;
@@ -48,13 +33,13 @@ namespace HockeyOffice
             if(north)
             {
                 var n=c.North12(t);
-                int y=NhlRules82.Year(c.Date);
-                bool summer=c.Date<NhlRules82.Filing(y);
+                int y=Rules.Year(c.Date);
+                bool summer=c.Date<Rules.Filing(y);
                 bool cup=c.Date>new DateTime(y+1,4,10);
                 period=summer?"summer":cup?"cup":"regular";
                 seats=n.Active;max=summer || cup || c.Max12()==int.MaxValue?0:c.Max12();
-                floor=n.Floor;minimum=summer || cup?0:NhlRules82.Lower(y);
-                cap=summer?lim.Cap/10:n.Used;ceiling=summer?NhlRules82.Upper(y)*11/10:n.Limit(y);
+                floor=n.Floor;minimum=summer || cup?0:Rules.Lower(y);
+                cap=summer?lim.Cap/10:n.Used;ceiling=summer?Rules.Upper(y)*11/10:n.Limit(y);
                 issue=c.CheckRegistration82(t)??"";
                 if(t==81 || t==58 || t==75 || issue!="" || summer && (n.Low!=lim.Cap/10 || cap>ceiling))
                     Row("limits13",c.Day,t,period,n.Low,n.High,n.Used,n.Relief,n.Carry,n.Exception,
@@ -81,17 +66,19 @@ namespace HockeyOffice
         static void Sport(bool opening)
         {
             int d=c.Day,y=c.SeasonYear;
-            bool august=d==Career.August(y);
-            bool control=opening || d==1 || c.Date.Day==1 || c.Date.AddDays(1).Day==1 || c.Date==NhlRules82.Filing(y) ||
-                c.Date==NhlRules82.Deadline(y) || (c.Date.Month==1 && c.Date.Day>=24 && c.Date.Day<=26) ||
-                c.Date==new DateTime(y+1,5,31) || c.Date==new DateTime(y+1,6,30) || d==Career.August(y+1)-1;
+            bool august=d==August(y);
+            bool control=opening || d==1 || c.Date.Day==1 || c.Date.AddDays(1).Day==1 || c.Date==Rules.Filing(y) ||
+                c.Date==Rules.Deadline(y) || (c.Date.Month==1 && c.Date.Day>=24 && c.Date.Day<=26) ||
+                c.Date==new DateTime(y+1,5,31) || c.Date==new DateTime(y+1,6,30) || d==August(y+1)-1;
             var upperFailures=new HashSet<int>(c.MatchesOn(d).Where(m=>m.Forfeit).SelectMany(m=>new[]{m.Home,m.Visitors}));
             var lowerFailures=new HashSet<int>(c.VhlGames.Where(m=>m.Day==d && m.Forfeit24)
-                .SelectMany(m=>new[]{Registry7.VSlot(m.Home),Registry7.VSlot(m.Away)}));
+                .SelectMany(m=>new[]{Slot(m.Home),Slot(m.Away)}));
             var seen=new HashSet<string>();
-            foreach(int t in c.Offices7.OrderBy(t=>t))
+            if(august && !opening)foreach(int t in c.Offices().Where(x=>c.Suspended16(x) && c.LeagueName7(x,y-1)!=c.LeagueName7(x)))
+                Row("change",d,t,c.LeagueName7(t,y-1),c.LeagueName7(t));
+            foreach(int t in c.Playing().OrderBy(t=>t))
             {
-                bool north=Nhl82.Is(t);
+                bool north=IsNorth(t);
                 bool inspect=control || (!north && !c.Lower7(t) && c.Date==c.Registration41(t,y));
                 if(north)
                 {
@@ -120,16 +107,16 @@ namespace HockeyOffice
             if(y>=2027 || c.Date.Year>=2027)
             {
                 var signed=new HashSet<string>(c.Draft84.Register.Where(x=>x.Entry>0 && x.Year>=2027).Select(x=>x.Id));
-                foreach(var p in c.Players.Where(x=>Nhl82.Is(x.Team) && !x.Retired && !x.InSystem && signed.Contains(x.Id)))
+                foreach(var p in c.Players.Where(x=>IsNorth(x.Team) && !x.Retired && !x.InSystem && signed.Contains(x.Id)))
                     Row("main",d,p.Id,p.Team);
             }
             foreach(var m in c.MatchesOn(d).Where(x=>x.Period==3 || x.Forfeit))
             {
-                bool north=Nhl82.Is(m.Home);
-                var sk=m.SummaryOnly?m.SummaryRoster():m.Squad;
-                bool detail=!m.SummaryOnly && !m.Forfeit;
+                bool north=IsNorth(m.Home);
+                var sk=m.Compact()?m.SummaryRoster():m.Squad;
+                bool detail=!m.Compact() && !m.Forfeit;
                 bool shots=detail && m.TrackLocations && m.ShotLog.Count>0;
-                Row("game",d,north?History5.N:History5.K,m.Stage,m.Home,m.Visitors,m.Score[0],m.Score[1],m.Forfeit,
+                Row("game",d,north?"НХЛ":"КХЛ",m.Stage,m.Home,m.Visitors,m.Score[0],m.Score[1],m.Forfeit,
                     m.Shootout,sk.Sum(p=>p.Shots),sk.Sum(p=>p.Saves),shots?S(m.ShotLog.Sum(s=>s.Chance)):"",
                     detail?S(m.Penalties.Sum()):"",detail?S(m.PowerGoals.Sum()):"",detail?S(m.ControlSeconds.Sum()):"",
                     sk.Where(p=>p.Id!=null && p.Id.StartsWith("ebug88-") && p.Played).Sum(p=>p.IceSeconds),
@@ -137,6 +124,11 @@ namespace HockeyOffice
                 foreach(int side in new[]{0,1})
                 {
                     int t=m.TeamAt(side);
+                    var sheet=sk.Where(p=>p.Side==side).ToArray();
+                    var played=sheet.Where(p=>p.Played||p.IceSeconds>0).ToArray();
+                    Admission17(t,m.Stage,m.Forfeit,false,sheet.Select(p=>p.Id).ToArray(),played.Select(p=>p.Id).ToArray(),
+                        sheet.Count(p=>p.Goalie),played.Count(p=>p.Goalie),sheet.Sum(p=>p.Goals),sheet.Sum(p=>p.Against),
+                        m.Score[side],m.Score[1-side],m.Forfeit?string.Join(" | ",m.Events):"");
                     if(!m.Forfeit && m.Stage>0)
                     {
                         var own=sk.Where(p=>p.Side==side && p.Played).ToArray();
@@ -150,22 +142,30 @@ namespace HockeyOffice
                     if(north && m.Stage>0)
                     {
                         var e=c.NhlPayroll82.Single(b=>b.Team==t).Emergency88;
-                        bool played=sk.Any(p=>p.Side==side && p.Played && p.Id!=null && p.Id.StartsWith("ebug88-"));
-                        Row("ebug",d,t,e.LastGame==d && e.UsedLast && !played,played,
+                        bool usedEbug=sk.Any(p=>p.Side==side && p.Played && p.Id!=null && p.Id.StartsWith("ebug88-"));
+                        Row("ebug",d,t,e.LastGame==d && e.UsedLast && !usedEbug,usedEbug,
                             sk.Where(p=>p.Side==side && p.Goalie && p.Played).Sum(p=>p.IceSeconds));
                     }
                 }
-                Technical14(d,north?History5.N:History5.K,m.Stage,m.Home,m.Visitors,m.Score[0],m.Score[1],m.Forfeit,
+                Technical14(d,north?"НХЛ":"КХЛ",m.Stage,m.Home,m.Visitors,m.Score[0],m.Score[1],m.Forfeit,
                     t=>m.Shootout?"Буллиты · см. протокол":north?c.NhlPayroll82.Single(b=>b.Team==t).Emergency88.Reason:
                         "КХЛ · нет кода причины в протоколе");
             }
             foreach(var v in c.VhlGames.Where(g=>g.Day==d))
             {
-                var sk=Sheets24.Unpack(v.Sheet24);
-                Row("game",d,History5.V,v.Stage+1,Registry7.VSlot(v.Home),Registry7.VSlot(v.Away),v.A,v.B,
+                var sk=Unpack(v.Sheet24);
+                Row("game",d,"ВХЛ",v.Stage+1,Slot(v.Home),Slot(v.Away),v.A,v.B,
                     v.Forfeit24,"",sk.Length==0?"":S(sk.Sum(p=>p.Shots)),sk.Length==0?"":S(sk.Sum(p=>p.Saves)),
                     "","","","","","","");
-                Technical14(d,History5.V,v.Stage+1,Registry7.VSlot(v.Home),Registry7.VSlot(v.Away),v.A,v.B,v.Forfeit24,
+                foreach(int side in new[]{0,1}){
+                    var sheet=sk.Where(p=>p.Side==side).ToArray();
+                    var played=sheet.Where(p=>p.Ice>0).ToArray();
+                    Admission17(Slot(side==0?v.Home:v.Away),v.Stage+1,v.Forfeit24,!v.Full24,
+                        sheet.Select(p=>p.Id).ToArray(),played.Select(p=>p.Id).ToArray(),
+                        sheet.Count(p=>p.Goalie),played.Count(p=>p.Goalie),sheet.Sum(p=>p.Goals),sheet.Sum(p=>p.Against),
+                        side==0?v.A:v.B,side==0?v.B:v.A,v.Reason15);
+                }
+                Technical14(d,"ВХЛ",v.Stage+1,Slot(v.Home),Slot(v.Away),v.A,v.B,v.Forfeit24,
                     t=>"ВХЛ · проверьте предматчевый состав");
             }
             if(august && !opening)Annual(y-1);
@@ -196,36 +196,36 @@ namespace HockeyOffice
         static void Annual(int y)
         {
             Audit13(y);
-            var stats=new YearStats5(c,y);
+            var stats=YearStats(c,y);
             foreach(string l in leagues)
             {
                 var history=c.Seasons5.Where(h=>h.League==l && h.Year==y).ToArray();
-                int plan=l==History5.N?c.NhlSchedule82(y).Length:l==History5.K?c.Schedule(y).Length:c.LowerPlan12(y);
+                int plan=l=="НХЛ"?c.NhlSchedule82(y).Length:l=="КХЛ"?c.Schedule(y).Length:c.LowerCalendar14Test(y).Length;
                 Row("season",c.Day,y,l,plan,history.Length,history.FirstOrDefault()?.Champion,history.FirstOrDefault()?.Clubs.Count,
                     c.Seasons5.Count(s=>s.League==l && s.Year>=2026 && s.Year<=y));
-                foreach(var r in stats.Totals.Where(x=>x.League==l && x.Games>0))
+                foreach(var r in stats.Where(x=>x.League==l && x.Games>0))
                     Row("ice",c.Day,y,l,r.Stage,r.Id,r.Age,r.Role,r.Games,r.Seconds,r.Goals,r.Assists,r.Shots,r.Saves,r.Against,r.Pim);
-                if(l==History5.V)
+                if(l=="ВХЛ")
                 {
                     int rank=0;
                     foreach(var t in c.VhlTable(y))
-                        Row("table",c.Day,y,l,++rank,Registry7.VSlot(t.Id),t.Games,t.Wins,t.For,t.Against,t.Points);
+                        Row("table",c.Day,y,l,++rank,Slot(t.Id),t.Games,t.Wins,t.For,t.Against,t.Points);
                 }
                 else
                 {
                     int rank=0;
-                    foreach(var t in l==History5.N?c.NhlStandings82(y):c.Standings(y))
+                    foreach(var t in l=="НХЛ"?c.NhlStandings82(y):c.Standings(y))
                         Row("table",c.Day,y,l,++rank,t.Club,t.Played,t.Wins+t.Overtime+t.Shootouts,t.For,t.Against,t.Points);
                 }
             }
             foreach(var x in c.FloorChecks41.Where(x=>x.Year==y))
                 Row("finalFloor",c.Day,y,x.Team,x.Closed,x.InterimDays,x.CapDays,x.FinalBase,x.Levy);
-            var active=new HashSet<string>(c.Players.Where(p=>Nhl82.Is(p.Team) && !p.InSystem && !p.Retired).Select(p=>p.Id));
+            var active=new HashSet<string>(c.Players.Where(p=>IsNorth(p.Team) && !p.InSystem && !p.Retired).Select(p=>p.Id));
             var signed=c.Draft84.Register.ToDictionary(x=>x.Id,x=>x.Entry);
             foreach(var p in c.Draft84.Picks.Where(k=>k.Year>=2027 && k.Year<=y+1 && !string.IsNullOrEmpty(k.PlayerId)))
                 Row("draft",c.Day,p.Year,p.Number,p.PlayerId,signed.TryGetValue(p.PlayerId,out int entry)?entry:0,active.Contains(p.PlayerId));
-            foreach(var x in c.Transactions41.Where(x=>x.Day>=Career.August(y) && x.Day<c.Day && x.Kind=="переход" &&
-                Nhl82.Is(x.Buyer) && x.Seller>=0 && !Nhl82.Is(x.Seller)))
+            foreach(var x in c.Transactions41.Where(x=>x.Day>=August(y) && x.Day<c.Day && x.Kind=="переход" &&
+                IsNorth(x.Buyer) && x.Seller>=0 && !IsNorth(x.Seller)))
                 Row("move",c.Day,x.Day,x.Player,x.Public5?.FromLeague??c.LeagueName7(x.Seller,y),x.Seller,x.Buyer);
         }
     }

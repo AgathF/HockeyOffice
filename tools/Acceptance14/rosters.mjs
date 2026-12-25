@@ -130,7 +130,7 @@ export function rosterAudit(id,clubs,points,find){
         r.minG=Math.min(r.minG,p.goalies);r.gamesUnder2+=Number(p.goalies<2);
         if(p.stage===1&&p.filed!==y)r.notFiled++;
         const same=p.main===s.main && p.cap===s.cap && p.ceiling===s.ceiling&&p.floor===s.floor&&p.places===s.places;
-        if(flags){
+        if(flags && !m.flag){
           r.gameDenial++;r.sameRosterDenial+=Number(same&&!!s.denial&&p.stage===1);
           r.capGames+=Number(flags.includes('cap'));r.floorGames+=Number(flags.includes('floor'));
           r.placesGames+=Number(flags.includes('places'));r.playoffCapGames+=Number(flags.includes('playoffCap'));
@@ -159,7 +159,7 @@ export function rosterAudit(id,clubs,points,find){
     for(const r of byYear)Object.assign(r,minimum.get(key(r.year,r.slot))??{});
     for(const r of promotion){
       const y=+r.date.slice(0,4),t=r.slot,c=clubs.get(key(y,t)),l=domestic.get(key(y,t));
-      Object.assign(r,{parent:c.parent,plan:c.plan,openCap:l.openCap,limit:l.limit});
+      Object.assign(r,{parent:c.parent,plan:c.plan,openCap:l?.openCap,limit:l?.limit});
     }
     const scoped=a=>a.map(r=>({...r,coverage:complete.includes(r.year)?'full':'partial'}));
     for(const r of northern)if(r.minG===100)r.minG=null;

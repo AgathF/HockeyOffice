@@ -1,6 +1,6 @@
 #requires -Version 7.2
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Series,[switch]$Resume,[ValidateRange(1,9)][int]$Workers=5)
+param([Parameter(Mandatory)][string]$Series,[switch]$Resume,[ValidateRange(1,9)][int]$Workers=3)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $Series=(Resolve-Path -LiteralPath $Series).Path
@@ -29,7 +29,7 @@ try {
     } else {
         if ((Test-Path $launch) -or (Test-Path $target)) {throw 'Existing run. Use -Resume after all writers exit.'}
         $r=Get-Content "$Series/checked.json" -Raw | ConvertFrom-Json
-        if (!$r.probe -or !$r.verified -or $r.profile -ne 'four' -or $r.version -cne '0.42.0-rc14-integration') {throw 'Missing preflight'}
+        if (!$r.probe -or !$r.verified -or $r.profile -ne 'four' -or $r.version -cne '0.42.0-rc17-ai') {throw 'Missing preflight'}
         $cmd="pwsh -NoProfile -File '$PSCommandPath' -Series '$Series' -Resume"
         $o=[ordered]@{started=[DateTime]::UtcNow.ToString('o');workers=$Workers;game=$r.game;checks=$r.checks;
             version=$r.version;study=$r.study;bin=$r.bin;resume=$cmd;pin=$r.pin;ready=$r.ready;readyHash=$r.readyHash}
@@ -37,6 +37,12 @@ try {
     }
     if ((Test-Path (Join-Path (Split-Path $o.ready) 'BLOCKED.json')) -or
         (Get-FileHash $o.ready).Hash -ne $o.readyHash) {throw 'Review handoff before running'}
+    $binding=Get-Content "$Series/checked.json" -Raw | ConvertFrom-Json
+    $free=[long](node -p "require('os').freemem()")
+    if($free -lt 3GB){throw 'Insufficient free RAM'}
+    if($binding.version -cne '0.42.0-rc17-ai' -or $binding.game -cne $o.game -or $binding.pin -ne $o.pin -or
+       (Get-FileHash "$Series/bound.json").Hash -ne $binding.binding -or
+       (Get-FileHash "$($o.bin)/HockeyOffice.exe").Hash -ne $binding.exe){throw 'Game or checks changed'}
     if ((Get-FileHash "$($o.bin)/pin.json").Hash -ne $o.pin) {throw 'Changed pin'}
     if ((Get-PSDrive -Name ([IO.Path]::GetPathRoot($Series).Substring(0,1))).Free -lt 30GB){throw 'Check free space'}
     $load=if($Workers -gt 1){'parallel'}else{'solo'}

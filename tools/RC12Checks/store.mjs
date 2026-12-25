@@ -48,7 +48,7 @@ export function schedule(profile) {
 }
 export function horizon(pin) {
   if(pin.profile==='four'){
-    assert(pin.lastDay===fourEnd && /^0\.42\.0-rc14(?:-[a-z0-9.-]+)?$/.test(pin.version) &&
+    assert(pin.lastDay===fourEnd && ['0.42.0-rc16-integration','0.42.0-rc17-ai'].includes(pin.version) &&
       !pin.preliminary && /^CF[1-9]\d?$/.test(pin.finance),'Wrong four-season build');
     return schedule('four');
   }
@@ -56,20 +56,35 @@ export function horizon(pin) {
   return schedule('decade');
 }
 export function runtime(bin,profile='decade') {
-  bin=resolve(bin || read(join(repo,profile==='four'?'artifacts/RC14Checks/current':'artifacts/RC12Checks/current')));
+  bin=resolve(bin || read(join(repo,profile==='four'?'artifacts/RC17Checks/current':'artifacts/RC12Checks/current')));
   const pin=json(join(bin,'pin.json'));
   const selected=horizon(pin);
   assert.equal(selected.name,profile,'Wrong profile for this binary');
   const four=selected.name==='four';
-  const checkRef=pin.preview?['write-tree']:['log','-1','--format=%H','--','tests/RC12Checks','tools/RC12Checks'];
+  const checkRef=pin.preview?['write-tree']:['log','-1','--format=%H','--','tests/RC12Checks','tools/RC12Checks','tools/Acceptance17','tools/Acceptance14'];
   const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8',windowsHide:true}).trim();
   assert.equal(git(...checkRef),pin.checks,'Rebuild the study for this checks revision');
-  assert(!git('status','--porcelain','--untracked-files=all','--','tests/RC12Checks','tools/RC12Checks')
+  assert(!git('status','--porcelain','--untracked-files=all','--','tests/RC12Checks','tools/RC12Checks','tools/Acceptance17','tools/Acceptance14')
     .split('\n').some(x=>x && (!pin.preview || !/^[MA] /.test(x))),'Uncommitted checks');
   const save13=pin.version==='0.42.0-rc13-g43-save';
   const rc13=save13 || pin.version==='0.42.0-rc13-g43';
   if(four) {
-    if(pin.version==='0.42.0-rc14-integration')assert.equal(pin.ledger,2,'RC14 integration ledger');
+    assert.equal(pin.ledger,2);
+    assert.equal(pin.fund,1);
+    assert.equal(pin.interval,30);
+    assert.equal(pin.finance,'CF1');
+    assert.equal(pin.branch,'archive/v'+pin.version);
+    assert.equal(pin.files['HockeyOffice.exe'],pin.shipping);
+    assert.equal(+read(join(bin,'schema.txt')),pin.schema);
+    assert.equal(pin.inputs['ClubFinance65.csv'],'84c734bf3ac556fed36caa29b25c0596defd1da032094f6dae22bed7d44f12f0');
+    assert.equal(git('branch','--show-current'),'research/rc17-acceptance-v1');
+    const inputs=json(join(repo,'tools/Acceptance17/resources.json'));
+    for(const [k,v] of Object.entries(inputs))assert.equal(pin.inputs[k],v,k);
+    if(pin.version==='0.42.0-rc16-integration'){
+      assert.equal(pin.game,'622f3c86435d33da32274cd0eb8434f543829157');
+      assert.equal(pin.shipping,'1e1bf4016934850fc223b2f905c900891d0575662fd36ed9f292680c752d2ce3');
+      assert.equal(pin.schema,6);
+    }
     for(const v of [pin.game,pin.tree,pin.checks])assert.match(v,/^[a-f0-9]{40}$/);
     for(const v of [pin.shipping,pin.inputs['ClubFinance65.csv']])assert.match(v,/^[a-f0-9]{64}$/);
     assert.equal(pin.legacy,'1b108e1462f005715be2139365f8749e68013daaab9847f1fe5d03f324217117');
@@ -107,7 +122,8 @@ export function runtime(bin,profile='decade') {
 export function config(rt,id,mode='delegated',full=false) {
   const plan=horizon(rt.pin).plans.find(p=>p.id===id);
   assert(plan && ['delegated','commerce10','manual'].includes(mode),'Unknown career or mode');
-  assert(!full || (!rt.pin.preliminary && !rt.pin.preview && mode==='delegated'),'Full run requires accepted RC12');
+  assert(!full || (rt.pin.profile!=='four'||rt.pin.version==='0.42.0-rc17-ai'),'Only RC17 can run four');
+  assert(!full || (!rt.pin.preliminary && !rt.pin.preview && mode==='delegated'),'Full run requires accepted build');
   return {format:'rc12.1',plan,mode,full,depth:true,draft:id[0]==='N',sponsors:mode!=='manual',stock:mode!=='manual',
     prices:mode==='delegated',fx:100,bonuses:false,pin:rt.pin};
 }
@@ -177,7 +193,7 @@ export function launch(rt,root,until,interval=30,accept='',loadGroup='unknown') 
     validSlot(head);
     for(const p of points) {
       assert.equal(digest(join(p.path,'rows.csv')),p.data,'Corrupt journal '+p.path);
-      assert(fs.statSync(slot(p)).size===p.bytes,'Invalid slot size '+slot(p));
+      validSlot(p);
     }
     assert(head.status!=='blocked','Blocked career. Replay from the prior point into a new directory');
   }
@@ -187,6 +203,7 @@ export function launch(rt,root,until,interval=30,accept='',loadGroup='unknown') 
     try{process.kill(last.run.pid,0);}catch(e){if(e.code==='ESRCH')alive=false;}
     assert(!alive,'Segment controller still active');
   }
+  // A killed process leaves an unsealed tail. Only an explicit game or validation error is terminal.
   assert(!events.some(e=>e.error),'A failed attempt cannot be resumed as an original. Use replay');
   const segment=join(root,'segment-'+String(names.length+1).padStart(5,'0'));
   fs.mkdirSync(segment);

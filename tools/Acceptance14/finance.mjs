@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {K,V,N,season,august,key,sum,days,groups,get,unique,index,ratio,pct,round,date,years,rowKey} from './lib.mjs';
 function start(year,slot){
-  return {year,slot,days:0,income:0,expense:0,aid:0,due:0,paid:0,accrual:0,borrowed:0,repaid:0,otherDue:0,
+  return {year,slot,days:0,fundNet:0,income:0,expense:0,aid:0,due:0,paid:0,accrual:0,borrowed:0,repaid:0,otherDue:0,
     negativeDays:0,lateDays:0,lateEpisodes:0,cured:0,peak:0,longest:0,continuous:0,firstLate:'',minCash:Infinity,
     clearDay:null,stillDebt30:null,stillDebt90:null,observedNext:0,aidGranted:0,
     owner:0,region:0,leagueIncome:0,partners:0,farmIn:0,farmOut:0,farmAidIn:0,farmAidOut:0,
@@ -21,7 +21,8 @@ export function accounts(id,clubs){
         bills,net,minimum,ticket,contracts,partners,stock,retail,drawn,Y,entries]=x.slice(6).map(Number);
       const old=last.get(t)??{d:-1,cash:reserve,principal:0,overdue:0,accrued:0,paid:0,entries:0};
       assert.equal(Y,year);assert.equal(d,old.d+1);assert.equal(scale,t>=52?10:1);
-      assert.equal(cash-old.cash,net);assert.equal(net,income-expense+borrow-repay+aid);
+      assert.equal(cash-old.cash,net);const fundNet=Number(x[35]??0);
+      assert.equal(net,income-expense+borrow-repay+aid+fundNet);r.fundNet+=fundNet;
       assert.equal(overdue,old.overdue+due-wages);assert.equal(principal,old.principal+borrow-repay);
       assert.equal(accrued,paid+accruing+overdue);assert.equal(paid,old.paid+wages);
       if(!r.days)Object.assign(r,{id,club:x[3],currency:x[4],scale,opening:old.cash,openingArrears:old.overdue,streak:0});
@@ -121,7 +122,7 @@ export function accounts(id,clubs){
     }
   };
   function finish(complete,end){
-    const money=('opening openingArrears income expense aid due paid accrual borrowed repaid otherDue peak minCash owner region leagueIncome partners farmIn farmOut farmAidIn farmAidOut ownerAid requestPeak farmDue receivable transferIn transferOut waiversIn waiversOut otherIn otherOut lateFarmPeak retail stock cash principal overdue accruing farmReserved aidLimit incomingOffset outgoingOffset').split(' ');
+    const money=('fundNet opening openingArrears income expense aid due paid accrual borrowed repaid otherDue peak minCash owner region leagueIncome partners farmIn farmOut farmAidIn farmAidOut ownerAid requestPeak farmDue receivable transferIn transferOut waiversIn waiversOut otherIn otherOut lateFarmPeak retail stock cash principal overdue accruing farmReserved aidLimit incomingOffset outgoingOffset').split(' ');
     const result=[],partial=[];
     for(const r of yearsMap.values()){
       if(!r.days||r.year>=2030||r.days===1&&!complete.includes(r.year))continue;
@@ -129,7 +130,7 @@ export function accounts(id,clubs){
       if(full)assert.equal(r.days,days(r.year));
       else assert.equal(r.days,end-august(r.year)+1);
       const c=clubs.get(key(r.year,r.slot));assert(c);
-      assert.equal(r.cash,r.opening+r.income-r.expense+r.borrowed-r.repaid+r.aid);
+      assert.equal(r.cash,r.opening+r.income-r.expense+r.borrowed-r.repaid+r.aid+r.fundNet);
       assert.equal(r.overdue,r.openingArrears+r.due-r.paid);
       assert.equal(r.aid,r.farmAidIn+r.ownerAid);
       const {scale,streak,totalFarm,cumulative,...data}=r;

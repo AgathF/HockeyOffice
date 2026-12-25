@@ -78,6 +78,7 @@ async function matrix(rt) {
   const {plans,end}=horizon(rt.pin);
   const workers=+(opts.workers??1);
   assert(Number.isInteger(workers) && workers>=1 && workers<=plans.length);
+  if(profile==='four')assert(rt.pin.version==='0.42.0-rc17-ai'&&interval===30,'Only the accepted RC17 series at 30 days');
   if(workers>1)assert(profile==='four' && load==='parallel' && rt.pin.ledger===2);
   assert(!opts.id && !opts.mode && !opts.seed && until===undefined && point===null,'Matrix always runs all nine approved starts');
   assert(!rt.pin.preliminary && !rt.pin.preview && rt.pin.game===accept && /^[a-f0-9]{40}$/.test(accept),
@@ -122,7 +123,7 @@ async function matrix(rt) {
   for(let n=0;n<workers && queue.length;n++){
     if(n>0){
       await new Promise(r=>setTimeout(r,3000));
-      if(os.freemem()<4*2**30 || fs.statfsSync(root).bavail*fs.statfsSync(root).bsize<30*2**30)break;
+      if(os.freemem()<(2+2*(n+1))*2**30 || fs.statfsSync(root).bavail*fs.statfsSync(root).bsize<30*2**30)break;
     }
     pool.push(next());
   }

@@ -87,7 +87,7 @@ export function sport(id,clubs,points){
       }
       for(const b of [p,q]){
         const opp=b===p?q:p, won=b.gf>b.ga;
-        const pts=won?2:b.extra?1:0;
+        const pts=won?2:flag?0:b.extra?1:0;
         if(!flag){
           if(stage>0){
             const sk=b.unit-b.goalies;
@@ -127,7 +127,11 @@ export function sport(id,clubs,points){
       const tableRows=table.filter(t=>t.year===y&&t.league===l);
       const playoff=games.filter(m=>m.league===l&&m.year===y&&m.stage>=2);
       let bracketDiff=0,series=0,prior=null;
-      for(let stage=2;stage<=5;stage++){
+      // In an 8–15 team KHL the first round starts at stage 3.
+      const first=l===K&&tableRows.length<16?3:2;
+      if(playoff.some(m=>m.stage<first||m.stage>5))bracketDiff++;
+      const participants=new Set([...clubs.values()].filter(c=>c.year===y&&c.league===l).map(c=>c.slot));
+      for(let stage=first;stage<=5;stage++){
         const pairs=groups(playoff.filter(m=>m.stage===stage),m=>key(Math.min(m.home,m.away),Math.max(m.home,m.away)));
         const entrants=new Set(),winners=new Set();
         if(pairs.size!==2**(5-stage))bracketDiff++;
@@ -139,6 +143,11 @@ export function sport(id,clubs,points){
             entrants.add(t);
           }
           for(const m of games){
+            if(l===N&&m.flag&&m.h===0&&m.a===0){
+              const next=games[games.indexOf(m)+1];
+              if(!next||next.d!==m.d+1||next.h===next.a)bracketDiff++;
+              continue;
+            }
             if(score.get(a)>=4||score.get(b)>=4||m.h===m.a)bracketDiff++;
             const t=m.h>m.a?m.home:m.away;
             score.set(t,score.get(t)+1);
@@ -153,11 +162,17 @@ export function sport(id,clubs,points){
       const wins=final.filter(m=>(m.h>m.a?m.home:m.away)===f.champion).length;
       const reg=stages.get(key(y,l,1));
       const planned=scheduled.filter(m=>m.league===l&&m.year===y);
-      const result={...f,winner:clubs.get(key(y,f.champion))?.name,calendar:planned.length,regular:reg?.games,
+      const each=l===K?34:l===N?42:participants.size-1;
+      const memberDiff=tableRows.filter(r=>!participants.has(r.slot)).length+
+        [...participants].filter(t=>!tableRows.some(r=>r.slot===t)||planned.filter(m=>m.home===t).length!==each||
+          planned.filter(m=>m.away===t).length!==each).length+
+        playoff.filter(m=>!participants.has(m.home)||!participants.has(m.away)).length;
+      const pairDiff=l===V?planned.length-new Set(planned.map(m=>key(m.home,m.away))).size:0;
+      const result={...f,memberDiff,pairDiff,winner:clubs.get(key(y,f.champion))?.name,calendar:planned.length,regular:reg?.games,
         calendarDiff:planned.filter(m=>!actualKeys.has(gameKey(m))).length,
         tableDiff:tableRows.filter(r=>r.differences).length,playoffs:playoff.length,series,bracketDiff,final:final.length,championWins:wins};
       result.ok=Number(result.calendar===f.planned&&result.regular===f.planned&&!result.calendarDiff&&
-        !result.tableDiff&&!result.bracketDiff&&f.archives===1&&f.archiveCount===y-2025&&tableRows.length===f.clubs&&wins===4);
+        !result.memberDiff&&!result.pairDiff&&!result.tableDiff&&!result.bracketDiff&&f.archives===1&&f.archiveCount===y-2025&&tableRows.length===f.clubs&&wins===4);
       allFacts.push(result);
     }
     for(const [k,r] of stages){

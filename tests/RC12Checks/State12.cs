@@ -1,3 +1,5 @@
+using static Acceptance17.Read17;
+using static HockeyOffice.Windows17;
 using System;
 using System.IO;
 using System.Linq;
@@ -35,7 +37,7 @@ namespace HockeyOffice
                 Type t=entity.GetType();
                 if(!fields.TryGetValue(t,out var cols))
                     fields[t]=cols=t.GetFields(BindingFlags.Instance|BindingFlags.Public)
-                        .Where(f=>f.FieldType.IsPrimitive || f.FieldType==typeof(string) || f.FieldType==typeof(byte[]))
+                        .Where(f=>f.FieldType.IsPrimitive || f.FieldType.IsEnum || f.FieldType==typeof(string) || f.FieldType==typeof(byte[]))
                         .OrderBy(f=>f.Name,StringComparer.Ordinal).ToArray();
                 Put(cols.Select(f=>f.GetValue(entity)).ToArray());
             }
@@ -54,9 +56,9 @@ namespace HockeyOffice
             Check(people.All(p=>!string.IsNullOrEmpty(p.Id)) && people.Select(p=>p.Id).Distinct().Count()==people.Length,
                 "Duplicate or missing player ID");
             Part("world",h=>{
-                h.Put(g.Day,g.SeasonYear,g.Club,g.BargainingSeed,g.AudienceSeed,g.Dynamic7,g.DelegateDepth,g.AutoDraft84,
+                h.Put(g.Day,g.SeasonYear,g.Club,g.BargainingSeed,g.AudienceSeed,g.Dynamic(),g.DelegateDepth,g.AutoDraft84,
                     g.SkillsVersion341,g.SkillsHash341,Field(g,"OpeningHash11"),Field(g,"DataStamp11"),g.LastAccrual41);
-                foreach(int t in g.Offices7.OrderBy(t=>t))h.Put(t,g.LeagueName7(t),g.Accounts[t].Trust);
+                foreach(int t in g.Offices().OrderBy(t=>t))h.Put(t,g.LeagueName7(t),g.Accounts[t].Trust);
             });
             Part("rosters",h=>{
                 foreach(var group in new IEnumerable<Player>[] {g.Players,g.Farm,g.Youth41,g.Reserve82,g.DeferredAgents84,g.Draft84.Unsigned})
@@ -79,6 +81,36 @@ namespace HockeyOffice
                 foreach(var x in g.Draft84.Picks)h.Record(x);
                 foreach(var x in g.Draft84.Register)h.Record(x);
             });
+            Part("management",h=>{
+                foreach(var p in g.Offices62.OrderBy(x=>x.Team)){h.Record(p);h.Record(p.Manager);}
+                foreach(var d in g.StaffDeals){h.Record(d);}
+                foreach(var x in g.Transactions41){
+                    h.Put(x.Player,x.Other);h.Record(x.Public5);
+                    if(x.Public5?.Extra!=null)foreach(var a in x.Public5.Extra)h.Record(a);
+                }
+            });
+            Part("fund",h=>{
+                h.Record(g.Fund16);
+                foreach(var e in g.Fund16.Journal)h.Record(e);
+                foreach(var r in g.Fund16.Requests){h.Record(r);foreach(var p in r.Parts)h.Record(p);}
+                foreach(var f in g.Fund16.Fines)h.Record(f);
+            });
+            Part("membership",h=>{
+                void FieldDigest(Field7 f){
+                    h.Record(f);
+                    if(f==null)return;
+                    foreach(var a in new[]{f.K,f.V,f.Paused16,f.West})h.Put(a==null?"":string.Join("/",a));
+                    foreach(var d in f.Top.Concat(f.Lower))h.Record(d);
+                    foreach(var x in f.Links)h.Record(x);
+                }
+                h.Record(g.Leagues);
+                foreach(var f in g.Leagues.Seasons)FieldDigest(f);
+                foreach(var r in g.Leagues.Reviews){
+                    h.Record(r);FieldDigest(r.Plan);
+                    foreach(var v in r.Cases){h.Record(v);h.Record(v.Finance16);}
+                }
+                foreach(var f in g.Leagues.Files)h.Record(f);
+            });
             Part("progress",h=>{
                 foreach(var p in people)
                 {
@@ -100,7 +132,7 @@ namespace HockeyOffice
                 foreach(var f in g.FloorChecks41)h.Record(f);
             });
             Part("finance",h=>{
-                foreach(int t in g.Offices7.OrderBy(t=>t))
+                foreach(int t in g.Offices().OrderBy(t=>t))
                 {
                     var a=g.Accounts[t];var b=g.Finance65[t];
                     h.Put(t,g.Money(t),a.Debt,a.DebtMonths,a.Unpaid73,a.Accrued73,a.Accrued,a.Paid73,a.Trust);
@@ -112,7 +144,7 @@ namespace HockeyOffice
                 }
             });
             Part("commerce",h=>{
-                foreach(int t in g.Offices7.OrderBy(t=>t))
+                foreach(int t in g.Offices().OrderBy(t=>t))
                 {
                     var a=g.Accounts[t];var r=a.Retail6;
                     h.Put(t,a.Ticket,a.PricePlan,a.PassCount,a.PassYear);
@@ -126,7 +158,7 @@ namespace HockeyOffice
                 foreach(var m in g.Games)
                 {
                     h.Put(m.Day,m.Stage,m.Home,m.Visitors,m.Period,m.Score[0],m.Score[1],m.Shootout,m.Forfeit);
-                    foreach(var p in (m.SummaryOnly?m.SummaryRoster():m.Squad).Where(x=>x.Played).OrderBy(x=>x.Id,StringComparer.Ordinal))
+                    foreach(var p in (m.Compact()?m.SummaryRoster():m.Squad).Where(x=>x.Played).OrderBy(x=>x.Id,StringComparer.Ordinal))
                         h.Put(p.Id,p.Side,p.Goals,p.Assists,p.IceSeconds,p.Shots,p.Saves,p.Against);
                 }
                 foreach(var x in g.VhlGames)h.Record(x);

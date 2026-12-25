@@ -54,12 +54,12 @@ export function analyze(root,dir) {
   function cash(x,d){
     const t=+x[2],currency=x[4],scale=+x[5];
     const [opening,balance,credit,debt,accruing,accrued,paid,income,expense,borrow,principal,aid,due,wages,
-      obligations,net,minimum,ticket,deals,partners,stock,merch,drawn,y,entries,contracts,inventory,prices,loans]=x.slice(6).map(Number);
+      obligations,net,minimum,ticket,deals,partners,stock,merch,drawn,y,entries,contracts,inventory,prices,loans,fund=0]=x.slice(6).map(Number);
     ensure(y===season(d) && (currency==='USD'?scale===10 && t>=52:currency==='RUB' && scale===1 && t<52),'Currency/year '+t);
-    ensure(t>=0 && t<84 && x.length===35 && x.slice(5).every(n=>Number.isSafeInteger(+n)),'Cash fields '+t);
+    ensure(t>=0 && t<84 && x.length===(pin.fund?36:35) && x.slice(5).every(n=>Number.isSafeInteger(+n)),'Cash fields '+t);
     const prev=last.get(t) || {d:-1,balance:opening,debt:0,credit:0,paid:0,accrued:0,entries:0};
     ensure(prev.d+1===d,'Duplicate or missing day '+t);
-    ensure(income-expense+borrow-principal+aid===net && prev.balance+net===balance &&
+    ensure(income-expense+borrow-principal+aid+fund===net && prev.balance+net===balance &&
       prev.debt+due-wages===debt && prev.paid+wages===paid && prev.credit+borrow-principal===credit &&
       accrued===paid+accruing+debt && accrued>=prev.accrued && entries>=prev.entries,'Ledger discrepancy '+t);
     if(t===head)ensure(contracts===+conf.sponsors && inventory===+conf.stock && prices===+conf.prices,'Changed delegation');
@@ -216,6 +216,7 @@ export function analyze(root,dir) {
       case 'change':changes.push(x.slice(1));break;
       case 'failure':issue(d,x[2],head);break;
       case 'audit14':ensure(pin.ledger===2,'Unexpected integration observation');break;
+      case 'audit17':ensure(pin.fund===1,'Unknown fund');break;
       case 'state':break;
       default:throw new Error('Unknown row '+x[0]);
     }

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {chain,identity,config,date,validSlot,rows,json,digest,slot,schedule,august} from '../RC12Checks/store.mjs';
 import {season,key,sum,unique,years,leagues,read,round} from './lib.mjs';
 import {accounts} from './finance.mjs';
+import {audit} from '../Acceptance17/audit.mjs';
 import {sport} from './sport.mjs';
 import {market} from './market.mjs';
 import {rosterAudit} from './rosters.mjs';
@@ -25,6 +26,7 @@ const last=points.at(-1),end=last.to;
 const complete=years.filter(y=>points.some(a=>a.to===august(y+1)&&a.status==='annual'));
 const clubs=new Map(),fin=accounts(id,clubs),games=sport(id,clubs,points);
 const rosters=rosterAudit(id,clubs,points,games.find),ai=market(id,clubs),seals=[];
+const a17=audit(id,{...p,get slot(){return opening;}},clubs);
 let opening,advances=0,bytes=0,readMs=0,writeMs=0,advanceMs=0,reasons=[],annual=0,high=0;
 for(const a of points){
   validSlot(a);
@@ -41,16 +43,16 @@ for(const a of points){
     if(x[0]==='opening'){opening=+x[3];assert.equal(+x[2],p.seed);assert.equal(+x[5],p.dynamic);assert.equal(+x[12],2);}
     if(x[0]==='day'){assert.equal(d,++advances);advanceMs+=+x[3];if(+x[5]){annual++;assert.equal(d,august(y));}}
     if(x[0]==='failure')reasons.push(x[2]);
-    fin.read(x,d,y);games.read(x,d,y);rosters.read(x,d,y);ai.read(x,d,y);
+    a17.read(x,d,y);fin.read(x,d,y);games.read(x,d,y);rosters.read(x,d,y);ai.read(x,d,y);
   }
-  assert.deepEqual([...fields].sort(),['commerce','contracts','finance','games','payroll','progress','rosters','world']);
+  assert.deepEqual([...fields].sort(),['commerce','contracts','finance','fund','games','management','membership','payroll','progress','rosters','world']);
   assert.equal(advances,a.to);
   bytes+=a.bytes;readMs+=a.readMs;writeMs+=a.writeMs;high=Math.max(high,a.peak);
   seals.push({id,date:date(a.to),from:a.from,day:a.to,status:a.status,slotBytes:a.bytes,
     stateAreas:fields.size,readMs:Math.round(a.readMs),writeMs:Math.round(a.writeMs),seal:a.link});
 }
 const sports=games.finish(complete),data=fin.finish(complete,end),obs=rosters.finish(complete,end);
-const result={...sports,...data,...obs,...ai.finish(complete,end),seals};
+const result={...a17.finish(complete,end),...sports,...data,...obs,...ai.finish(complete,end),seals};
 const success=complete.filter(y=>sports.seasons.filter(s=>s.ok&&s.year===y).length===3);
 const event=events.at(-1),failure=event?.error?.split(';')||[];
 const period=event?.complete?.finished?Math.round((Date.parse(event.complete.finished)-Date.parse(manifest.created))/1000):null;
