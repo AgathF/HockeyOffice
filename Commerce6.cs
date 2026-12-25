@@ -192,6 +192,7 @@ namespace HockeyOffice
         internal int Profile6(int t)
         {
             var a=Accounts[t];
+            if(!Managed(t) && !Nhl82.Is(t) && Offices62.Find(o=>o.Team==t)?.Board17?.Crisis==true)return 3;
             if(Money(t)<0 || a.RedDays>7 || Money(t)-a.Debt<Reserve(t)*Million41/2) return 3;
             var p=ProfileFor(t);
             double budget=AnnualSupport(t)/1e6+Capacity(t)*Arena.All[t].Demand*Arena.All[t].Ticket*28/1e6;

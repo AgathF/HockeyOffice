@@ -40,6 +40,7 @@ namespace HockeyOffice
             c.ValidateDraft84();
             c.ValidateInternational85();
             c.Validate65();
+            c.ValidatePlans17();
             c.Format84=c.Active65?6:Career.CurrentFormat84;
 			path = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -147,6 +148,7 @@ namespace HockeyOffice
                 career.ValidateInternational85();
                 if(career.Active65 && career.Format84==5)career.InitFund16();
                 career.Validate65();
+                career.ValidatePlans17();
                 career.BeginImportance64();
                 return career;
 			}

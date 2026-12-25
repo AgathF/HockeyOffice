@@ -9,6 +9,9 @@ namespace HockeyOffice
     {
         [XmlAttribute] public string Id, Kind, Actor, Player, Other;
         public PublicDeal5 Public5;
+        // Set by Begin41 or a pending quote, consumed only after settlement.
+        internal string Intent17,Plan17;
+        internal int Role17=-1;
         [XmlAttribute] public int Day, Buyer, Seller, Fee, Signing, Previous, Wage, End, OtherWage;
         [XmlAttribute] public long Before, After, CashBefore, CashAfter, ForecastBefore, ForecastAfter, SellerBefore, SellerAfter;
         [XmlAttribute] public long SellerCashBefore, SellerCashAfter, PayrollBefore, PayrollAfter, FutureBefore, FutureAfter;
@@ -381,7 +384,9 @@ namespace HockeyOffice
         {
             int t=buyer>=0 ? buyer : p.Team;
             var before=Limits41(t);
-            return new Decision41 {Id=FinanceYear41+"-"+(Transactions41.Count+1),Kind=kind,Day=Day,Buyer=buyer,Seller=p.Team,
+            bool acquire=kind=="обмен" || kind=="переход" || kind=="свободный агент";
+            return new Decision41 {Intent17=acquire?Purpose17(buyer,p,p.Wage,fee):null,
+                Plan17=acquire && buyer>=0?Titles17[(int)Office62(buyer).Course]:null,Id=FinanceYear41+"-"+(Transactions41.Count+1),Kind=kind,Day=Day,Buyer=buyer,Seller=p.Team,
                 Actor=automatic ? (Managed(t) ? "штаб" : "ИИ") : Managed(t) || p.Team>=0 && Managed(p.Team) ? "менеджер" : "ИИ",
                 Public5=StartPublic5(p,other,kind),Player=p.Id,Other=other?.Id,Fee=fee,Signing=ContractPolicy42.Signing(signing),Previous=p.Team<0 ? 0 : p.Wage,OtherWage=other?.Wage ?? 0,
                 Before=before.Cap,SellerBefore=p.Team>=0 ? Limits41(p.Team).Cap : 0,CashBefore=Money(t),ForecastBefore=Forecast41(t).Low,
@@ -399,6 +404,7 @@ namespace HockeyOffice
             d.End=p.ContractEnd41+p.NextTerm41;
             ConfirmPublic5(d,p);
             Transactions41.Add(d);
+            Deal17(d,p);
             Changed62(d.Seller); Changed62(d.Buyer);
             // Maintain named stock at the confirmed roster change, never while rendering a form.
             if(d.Seller>=0 && Managed(d.Seller) && Accounts[d.Seller].Retail6!=null)RefreshShop6(d.Seller);

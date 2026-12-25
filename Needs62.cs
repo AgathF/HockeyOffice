@@ -148,13 +148,14 @@ namespace HockeyOffice
             n.Power=Math.Max(0,(s.Target<=6?82:78)-unit(true));
             n.Kill=Math.Max(0,(s.Target<=6?80:76)-unit(false));
             n.Mismatch=skaters.Count(p=>EstimatedFit(p,t,ClubStyle(t))<=p.Overall-4);
+            if(!Nhl82.Is(t))System17(n,ClubStyle(t));
             return n;
         }
 
         internal double NeedFit62(Snapshot62 s,Player p)
         {
             var n=s.Needs;
-            if(Keeper42(p)) return Math.Max(n.Gap[6],n.Gap[5]-(p.Overall<79?5:0));
+            if(Keeper42(p)) return Math.Max(n.Gap[6],n.Gap[5]-(MarketRating36(s.Team,p)<79?5:0));
             string map=Map419(p,s.Team);
             double best=0;
             for(int i=0;i<5;i++)
@@ -166,7 +167,7 @@ namespace HockeyOffice
             }
             double pp=Math.Min(n.Power,Math.Max(0,Special62(p,s.Team,true)-77));
             double pk=Math.Min(n.Kill,Math.Max(0,Special62(p,s.Team,false)-75));
-            return best+.5*Math.Max(pp,pk)+(p.Position=="Защитник" &&
+            return best+.45*Math.Max(pp,pk)+.24*(ClubStyle(s.Team)<2?pp:pk)+(p.Position=="Защитник" &&
                 n.RareHand!=null && PublicPositions32.Hand(this,p)==n.RareHand ? 1.25 : 0);
         }
 

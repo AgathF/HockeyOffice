@@ -36,8 +36,8 @@ namespace HockeyOffice
         {
             var a=Office62(t);
             int age=p.AgeIn(FinanceYear41);
-            if(age>=33 || a.Course==Direction62.Recovery || age>=30 && a.Manager.Term<50) return 1;
-            return age<=25 && a.Manager.Youth+a.Manager.Term>=100 && p.Overall>=73 ?
+            if(age>=33 || a.Board17?.CutRentals==true && age>=28 || a.Course==Direction62.Recovery || age>=30 && a.Manager.Term<50) return 1;
+            return age<=25 && a.Manager.Youth+a.Manager.Term>=100 && MarketRating36(t,p)>=73 ?
                 (a.Manager.Term>=78 ? 4 : 3) : a.Manager.Term<27 ? 1 : 2;
         }
 
@@ -90,7 +90,7 @@ namespace HockeyOffice
                 int cost=RenewalAsk41(p,years,role);
                 double ceiling=MarketWage(p)*(.99+.0017*a.Manager.Loyalty+(age<=24?.12:0));
                 if(a.Course==Direction62.Recovery) ceiling=Math.Min(ceiling,p.Wage);
-                if(cost>250 || cost>ceiling || !RenewalRoom15(p,cost) || RenewalRisk14(p,cost) || !Sustainable62(s,p,cost,years,true) ||
+                if(!Room17(s,p,cost,0,renewal:true) || cost>250 || cost>ceiling || !RenewalRoom15(p,cost) || RenewalRisk14(p,cost) || !Sustainable62(s,p,cost,years,true) ||
                     cost>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>
                         p.AgeIn(y)>20 && FutureCap41(t,y,drop:p)+Reentry42(t,p,y,cost*Million41)>Cap73(t,y)*Million41))
                 {
@@ -112,7 +112,14 @@ namespace HockeyOffice
         {
             var a=Office62(t);
             int age=p.AgeIn(FinanceYear41);
-            if(kept<RoleSlots(p.Position)) return true;
+            if(kept<MinimumSide15(p.Position)) return true;
+            if(a.Board17?.CutRentals==true && age>=29 && cost>12)return false;
+            if(Active65 && a.Board17!=null && cost>(Lower7(t)?5:12))
+            {
+                var view=SnapshotFor62(t).Cash17;
+                if(view.Danger || view.Gap>0 && view.Gap+view.Buffer>Money(t))return false;
+            }
+            if(kept<RoleSlots(p.Position))return true;
             if(a.Course==Direction62.Recovery && cost>p.Wage && cost>12) return false;
             if((a.Course==Direction62.Rebuild || a.Course==Direction62.Youth) && age>=31 &&
                 (kept>=need-1 || cost>MarketWage(p))) return false;
@@ -127,7 +134,7 @@ namespace HockeyOffice
             int t=s.Team;
             var a=Office62(t);
             if(Managed(t) || !WindowG41(Date) || Day-a.Listing<28 || s.Roster.Any(ListedByAi62)) return null;
-            bool rebuild=a.Course==Direction62.Rebuild, cut=a.Course==Direction62.Recovery;
+            bool rebuild=a.Course==Direction62.Rebuild, cut=a.Course==Direction62.Recovery || s.Cash17.Gap>0 && s.Low<0;
             var pool=s.Roster.Where(p=>!p.Relief && p.NextTerm41==0 && p.ReturnDay<=Day &&
                 (WantsTrade42(p) || rebuild && p.AgeIn(s.Year)>=30 ||
                 cut && p.Wage>16 || !s.Needs.Slot.ContainsKey(p) && p.Overall>=69 &&
@@ -139,6 +146,7 @@ namespace HockeyOffice
             var pick=pool.FirstOrDefault();
             if(pick==null) return null;
             pick.ListedUntil42=Day+28; pick.ListedBy42=t; a.Listing=Day;
+            Record17(t,"предложение",cut?"сокращение расходов":rebuild?"смена поколений":"глубина",pick.Id);
             Trace62(t,"выставлен "+pick.Name+" · "+(cut?"сокращение расходов":rebuild?"смена поколений":"глубина и практика"));
             string context=cut ? " По оценке прессы, клуб сокращает расходы." :
                 rebuild && pick.AgeIn(s.Year)>=30 ? " По оценке прессы, клуб готовит смену поколений." : "";

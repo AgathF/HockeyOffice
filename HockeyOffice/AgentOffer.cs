@@ -5,6 +5,7 @@ namespace HockeyOffice
 		public string PlayerId;
 
         public string BidId;
+        public string Intent17,Plan17;
 
 		public int Club;
 

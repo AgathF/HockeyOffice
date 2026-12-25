@@ -34,13 +34,13 @@ namespace HockeyOffice
                     if(depth.Length>need+2 && !hurt.Contains(pos))continue;
                     double weak=depth.Take(need).Select(p=>p.Overall).DefaultIfEmpty(64).Last();
                     var options=pool.Where(p=>p.Position==pos && Lower7(p.Team)!=minor &&
-                        (!minor || p.Overall<81 && (ListedByAi62(p) || p.AgeIn(SeasonYear)>=31 ||
-                        p.AppearanceDays.Count(d=>d>Day-30)<5)) && (minor || p.Overall>=70))
-                        .OrderByDescending(p=>p.Overall+(minor?0:.45*Math.Max(0,25-p.AgeIn(SeasonYear)))-
-                            .14*ExpectedCost419(p,t,FinanceYear41)).Take(6);
+                        (!minor || MarketRating36(t,p)<81 && (ListedByAi62(p) || p.AgeIn(SeasonYear)>=31 ||
+                        p.AppearanceDays.Count(d=>d>Day-30)<5)) && (minor || MarketRating36(t,p)>=70))
+                        .OrderByDescending(p=>MarketRating36(t,p)+(minor?0:.45*Math.Max(0,25-p.AgeIn(SeasonYear)))-
+                            .14*ExpectedCost419(p,t,FinanceYear41)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(6);
                     foreach(var p in options)
                     {
-                        if(Registration73(t,p)!=null || Thin73(p.Team,p,null))continue;
+                        if(!Eligible17(t,p) || Registration73(t,p)!=null || Thin73(p.Team,p,null))continue;
                         var age=p.AgeIn(SeasonYear);
                         double score=Ready73(p,t)-weak+(depth.Length<need?4:0)+(hurt.Contains(pos)?4:0)
                             +Math.Max(0,25-age)*(a.Course==Direction62.Youth?.95:.53)
@@ -53,7 +53,7 @@ namespace HockeyOffice
                 if(choice==null)continue;
                 var bid=Draft73(choice,t);
                 bid.Fee+=Math.Min(5,Math.Max(0,(int)best/3));
-                if(bid.Fee>Money(t)/Million*.23 || bid.Wage+Payroll(t)>AiLimit41(t) ||
+                if(!Room17(SnapshotFor62(t),choice,bid.Wage,bid.Fee) || bid.Fee>Money(t)/Million*.23 || bid.Wage+Payroll(t)>AiLimit41(t) ||
                     !Sustainable62(SnapshotFor62(t),choice,bid.Wage,bid.Years))continue;
                 offers.Add(Tuple.Create(best,bid));
             }

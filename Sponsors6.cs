@@ -107,11 +107,17 @@ namespace HockeyOffice
             double fill=Occupancy6(t,August(SeasonYear));
             if(fill<0) fill=100*Arena.All[t].Demand;
             double risk=new[]{.32,.19,.11,.52}[profile];
+            if(!Managed(t) && !Nhl82.Is(t))
+            {
+                var gm=Office62(t).Manager;
+                risk=Measurements.Bound(risk+.003*(gm.Thrift-gm.Risk)+(profile==3?.22:0),.05,.94);
+            }
             foreach(var group in Offers6(t).ToArray().GroupBy(x=>x.Slot))
             {
                 var best=group.OrderByDescending(x=>x.Annual*(1-risk*Math.Max(0,Math.Min(1,(x.Target-fill+7)/14)))
                     *(1+.012*(x.Term-1))).First();
                 if(!Sponsor232(Computer232(t),best,true).Applied)continue;
+                if(!Managed(t))Record17(t,"спонсор",best.Location+" · условие "+best.Target+"% мест",best.Name);
                 var other=group.FirstOrDefault(x=>x!=best);
                 if(other!=null) Shop6(t).Note(best.Location+" · выбор "+best.Name+" при ожидаемых "+fill.ToString("N0")+
                     "% мест. Альтернатива "+other.Name+" требует "+other.Target+"%, ставка "+ClubMoney86.Amount(t,other.Annual)+".");

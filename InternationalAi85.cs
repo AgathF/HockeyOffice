@@ -26,14 +26,16 @@ namespace HockeyOffice
             if(!HasNhl82 || Draft84==null)return;
             var day=Date.AddDays(2);
             if(!RegistrationWindow42(Nhl82.First,day))return;
+            var teams=Playing16.Where(t=>!Managed(t) && (Day+17*t)%(59-Office62(t).Manager.Activity/4)==0 &&
+                RegistrationWindow42(t,day) && !AgentOffers.Any(x=>x.Club==t) && !InternationalBids85.Any(x=>x.Buyer==t) &&
+                Money(t)>0).ToArray();
+            if(teams.Length==0)return;
             var pool=Players.Concat(Reserve82).Where(p=>!p.Retired && !p.Relief && !p.InSystem && p.ReturnDay<=Day &&
                 !p.JuniorRights && p.AgeIn(SeasonYear)>=18).ToArray();
             HashSet<Player> membership=null;
-            foreach(int t in Playing16.Where(x=>!Managed(x)))
+            foreach(int t in teams)
             {
                 var gm=Office62(t).Manager;
-                if((Day+17*t)%(59-gm.Activity/4)!=0 || !RegistrationWindow42(t,day) ||
-                    AgentOffers.Any(x=>x.Club==t) || InternationalBids85.Any(x=>x.Buyer==t) || Money(t)<=0)continue;
                 if(membership==null)membership=new HashSet<Player>(pool);
                 bool nhl=Nhl82.Is(t),lower=Lower7(t);
                 var club=Players.Where(x=>x.Team==t && !x.Retired && !x.Relief).ToLookup(x=>x.Position);
@@ -99,10 +101,13 @@ namespace HockeyOffice
                 var list=pool.Where(p=>Outside85(p,t) && (p.Team<0 || p.Years<=1 || p.ListedUntil42>Day ||
                     p.AgeIn(SeasonYear)<=24 || Reserve82.Contains(p) || Refuses42(p)))
                     .Select(p=>new{p,score=Value(p)}).Where(x=>x.score>=5-gm.Risk*.04)
-                    .OrderByDescending(x=>x.score).ThenBy(x=>x.p.Id,StringComparer.Ordinal).Take(12);
+                    .OrderByDescending(x=>x.score).ThenBy(x=>x.p.Id,StringComparer.Ordinal).ToArray();
+                var valid=new List<Move62>();
+                var view=nhl || list.Length==0?null:SnapshotFor62(t);
                 foreach(var pick in list)
                 {
                     var p=pick.p;
+                    if(!nhl && !Eligible17(t,p,true))continue;
                     var r=Draft84.Find(p.Id);
                     bool rights=nhl && r?.Held==true && r.Owner!=t;
                     if(CanNegotiate85(p,t,rights)!=null || rights && (gm.Youth<45 || r.End<=CapYear82+1))continue;
@@ -117,11 +122,33 @@ namespace HockeyOffice
                     double net=pick.score+Math.Min(4,projection*gm.Youth/150.0)-
                         (wage*Million41+Cost85(t,fee))*(6+gm.Thrift*.1)/Math.Max(1L,Money(t));
                     if(net<6.5-gm.Activity*.035)continue;
+                    if(!nhl)
+                    {
+                        if(!Room17(view,p,wage,fee) || !Sustainable62(view,p,wage,years) ||
+                            CanClose85(p,t,fee,wage,years,role,false,day)!=null)continue;
+                        net+=SystemFit17(view,p)+.26*NeedFit62(view,p);
+                        if(net<Math.Max(Stay62(view).Value,6.5-gm.Activity*.035))continue;
+                        valid.Add(new Move62{Kind="международный",Add=p,Years=years,Wage=wage,Role=role,Fee=fee,Value=net,
+                            Reason=p.Position+" · "+Hockey.Styles[ClubStyle(t)]});
+                        if(valid.Count==8)break;
+                        continue;
+                    }
                     if(Submit85(p,t,fee,wage,years,role,rights).Ok)
                     {
                         Trace62(t,(rights?"права НХЛ":"международные переговоры")+" · "+p.Name);
                         break;
                     }
+                }
+                while(valid.Count>0)
+                {
+                    var choice=Pick17(t,valid,!view.Roster.Any(p=>Keeper42(p) && p.ReturnDay<=Day));
+                    valid.Remove(choice);
+                    if(Submit85(choice.Add,t,choice.Fee,choice.Wage,choice.Years,choice.Role,false).Ok)
+                    {
+                        Trace62(t,"международные переговоры · "+choice+" · альтернативы "+string.Join(" / ",valid.Take(3)));
+                        break;
+                    }
+                    Declined17(t,choice.Add.Id);
                 }
             }
         }

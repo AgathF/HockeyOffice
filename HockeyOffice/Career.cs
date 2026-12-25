@@ -1311,6 +1311,8 @@ namespace HockeyOffice
 			SeasonYear++;
 			ApplyField7(field7);
             NewYear65();
+            snapshots62.Clear();
+            OpenPlans17();
 			ForManagers(() => NextStartingGoalie = null);
 			ResetMarketSeason();
 			if (develop)
@@ -1436,6 +1438,7 @@ namespace HockeyOffice
 					}
 				}
 				CompleteWorks(i);
+				CheckCash17(i);
 				ReviewWorks63(i);
 				CommerceDay6(i);
 				OpenSales(i);
@@ -2128,7 +2131,7 @@ namespace HockeyOffice
 			{
 				num += 6.0;
 			}
-			return 0.06 * (double)BondLevel(dressingBond) + 0.5 * CoachScore(p, team, style) + 0.055 * (p.Morale - 50.0) + RecentSelection(p, team) + Rotation418(p) + num + 0.08 * GroupEffect(coach, p, Date.Year) + 70.0 * (p.Efficiency() - 1.0);
+			return Selection17(team,p,style) + 0.06 * (double)BondLevel(dressingBond) + 0.5 * CoachScore(p, team, style) + 0.055 * (p.Morale - 50.0) + RecentSelection(p, team) + Rotation418(p) + num + 0.08 * GroupEffect(coach, p, Date.Year) + 70.0 * (p.Efficiency() - 1.0);
 		}
 
 		private Player[] RankUnit(int team, string position, int style, int count)
@@ -4130,7 +4133,9 @@ namespace HockeyOffice
 				agentOffer = agentOffer2;
 				AgentOffers.Add(agentOffer);
 			}
-			agentOffer.Automatic41=automatic;
+			agentOffer.Intent17=Purpose17(buyer,p,wage,0);
+            agentOffer.Plan17=Titles17[(int)Office62(buyer).Course];
+            agentOffer.Automatic41=automatic;
 			agentOffer.Signing = signing;
 			agentOffer.Wage = wage;
 			agentOffer.Years = years;
@@ -4153,7 +4158,20 @@ namespace HockeyOffice
 			{
 				num9 -= num5 * (double)num4 * 0.04;
 			}
-			int val = Math.Max(0, (int)Math.Round(num9));
+			// The quoted minimum stays intact. A second bidder need not spend
+            // the same premium as a contender with an actual vacancy.
+            if(!Managed(buyer) && !Nhl82.Is(buyer))
+            {
+                var state=Office62(buyer);var g=state.Manager;
+                double risk=(g.Risk-g.Thrift)*.0011;
+                double fit=Measurements.Bound((num6-76)*.007,-.035,.035);
+                double purpose=state.Course==Direction62.Recovery?-.10:
+                    state.Course==Direction62.Cup && healthy<num?.045:
+                    state.Course==Direction62.Youth && p.AgeIn(SeasonYear)>27?-.045:0;
+                num9+=Math.Min(45,num4)*(risk+fit+purpose);
+                if(state.Board17?.Crisis==true)num9=0;
+            }
+            int val = Math.Max(0, (int)Math.Round(num9));
 			return num4 + Math.Min(val, Math.Max(0, (num3 - num4) / 3));
 		}
 
@@ -4166,7 +4184,7 @@ namespace HockeyOffice
 			var candidates = Players.Where(p => !p.Retired && p.Team < 0 && due.Contains(p.Id)).ToArray();
 			foreach (int buyer in Playing16.Where((int t) => !Managed(t)))
 			{
-				foreach (var offer in EvaluateFreeAgents(buyer, candidates.Where(p=>Domestic82(buyer,p)).ToArray()).OrderByDescending(x=>x.Value).ToList())
+				foreach (var offer in EvaluateFreeAgents(buyer, candidates.Where(p=>Domestic82(buyer,p)).ToArray()).OrderByDescending(x=>x.Value).ThenBy(x=>x.Player.Id,StringComparer.Ordinal).ToList())
 					if(Compete62(buyer,offer.Player,offer.Wage))
 						SubmitFreeAgentOffer(offer.Player, buyer, offer.Wage, 2, offer.Role,automatic:true);
 			}
@@ -4185,7 +4203,8 @@ namespace HockeyOffice
 				List<AgentOffer> list2 = AgentOffers.Where((AgentOffer o) => o.PlayerId == id).ToList();
 			var issues=new Dictionary<int,string>();
 			var list3=Ranked(player,list2,list2[0].Due,issues);
-			AgentOffers.RemoveAll(o=>o.PlayerId==id);
+			foreach(var offer17 in list2.Where(x=>list3.Count==0 || x!=list3[0].Offer))Declined17(offer17.Club,id);
+            AgentOffers.RemoveAll(o=>o.PlayerId==id);
 			foreach(var bid in list2.Where(x=>Managed(x.Club) && issues.ContainsKey(x.Club)))
 			{
 				var box=bid.Club==Club?Talks:Desk(bid.Club).Talks;
@@ -4197,7 +4216,8 @@ namespace HockeyOffice
 				AgentOffer offer = offerEvaluation.Offer;
 
 				var award=Begin41("свободный агент",player,offer.Club,signing:offer.Signing,automatic:offer.Automatic41);
-				player.MarketAdjustmentAtSigning = MarketAdjustment(player);
+				award.Intent17=offer.Intent17;award.Plan17=offer.Plan17;award.Role17=offer.Role;
+                player.MarketAdjustmentAtSigning = MarketAdjustment(player);
 				MovePlayer(player, offer.Club, offer.BidId);
 				player.Wage = offer.Wage;
 				player.Years = offer.Years;
@@ -4400,6 +4420,7 @@ namespace HockeyOffice
 			career.Welcome82();
 			career.CaptureSeason();
 			foreach (int t in career.Offices7) career.RefreshShop6(t);
+			if(!forming23)career.OpenPlans17();
 			career.Log("Открыта предсезонная подготовка клубов.");
 			career.Receive(Hockey.Coaches[club], "План на сборы", "Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.", 0);
 			return career;
@@ -4550,6 +4571,7 @@ namespace HockeyOffice
 		internal async Task AdvanceAsync(OfficialViewer viewer, bool beforeFixtures = false)
 		{
             if(PauseDraft84() is string draftIssue) throw new InvalidOperationException(draftIssue);
+            if(Playing16.Any(t=>Offices62.Find(o=>o.Team==t)?.Board17?.Year!=SeasonYear))OpenPlans17();
             if(HasNhl82 && !PendingFixtures)PrepareAdvance15();
 			if (PendingFixtures)
 			{
@@ -4616,6 +4638,7 @@ namespace HockeyOffice
 			TopBonus41();
 			ForManagers(TrackDevelopment);
 			ForManagers(CheckSeasonAwards);
+			Evening17();
 			ForManagers(RunMarketDay);
 			ResolveAgents();
             if(HasNhl82){ResolveInternational85();InternationalAi85();}

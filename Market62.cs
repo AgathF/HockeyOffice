@@ -26,10 +26,10 @@ namespace HockeyOffice
                 boardDay62=Day;
                 var pool=Players.Where(p=>!p.Retired && !p.Relief && p.ReturnDay<=Day &&
                     (p.Team<0 || ListedByAi62(p))).ToList();
-                var free=pool.Where(p=>p.Team<0).GroupBy(p=>p.Position).SelectMany(group=>
-                    group.OrderByDescending(p=>p.Overall).Take(6)
-                    .Concat(group.Where(p=>p.AgeIn(FinanceYear41)<=23).OrderByDescending(p=>p.Overall).Take(3))
-                    .Concat(group.OrderBy(p=>p.Wage).ThenByDescending(p=>p.Overall).Take(3)));
+                var free=pool.Where(p=>p.Team<0 && !p.InSystem && !p.JuniorRights).GroupBy(p=>new{p.Position,p.LastMarket85}).SelectMany(group=>
+                    group.OrderByDescending(PublicMid17).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(6)
+                    .Concat(group.Where(p=>p.AgeIn(FinanceYear41)<=23).OrderByDescending(PublicMid17).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(3))
+                    .Concat(group.OrderBy(p=>p.Wage).ThenByDescending(PublicMid17).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(3)));
                 board62=pool.Where(p=>p.Team>=0).Concat(free).Distinct().ToArray();
             }
             return board62;
@@ -42,7 +42,7 @@ namespace HockeyOffice
             foreach(int t in Playing16.Where(x=>!Managed(x) && !Nhl82.Is(x)))
             {
                 var a=Office62(t);
-                if(a.Since<0 || (Day+5*t)%21==0)
+                if(a.Since<0 || (Day+5*t)%21==0 || a.Board17?.Reconsider==Day)
                 {
                     var s=SnapshotFor62(t);
                     if(a.Since<0) Revisit62(s);
@@ -67,7 +67,7 @@ namespace HockeyOffice
                 a.LastMarket=Day;
                 var snapshot=SnapshotFor62(t);
                 ListAsset62(snapshot);
-                if(AgentOffers.Any(b=>b.Club==t)) continue;
+                if(AgentOffers.Any(b=>b.Club==t) || InternationalBids85.Any(b=>b.Buyer==t)) continue;
                 var best=Choose62(snapshot);
                 if(best.Add!=null && !Execute62(t,best)) Trace62(t,"при проверке условий вариант стал недоступен");
                 if((best.Kind=="ждать" || best.Kind=="состав") && Day-a.PublicDay>=50 &&
@@ -104,11 +104,12 @@ namespace HockeyOffice
             bool competing=a.Course==Direction62.Cup || a.Course==Direction62.Playoffs;
             double deadline=competing && Deadline62 ? 1+.02*g.Risk : 0;
             double price=wage*(.045+.0007*g.Thrift+(a.Course==Direction62.Recovery?.12:0));
-            double score=urgency+.35*(Rank419(p,t,wage)-72)+.42*demand+.49*Math.Min(18,depth)+growth+
+            double score=SystemFit17(s,p)+urgency+.35*(Rank419(p,t,wage)-72)+.42*demand+.49*Math.Min(18,depth)+growth+
                 deadline+Math.Min(1.7,f.Special)+Math.Min(2,Math.Max(0,f.Fit-f.Rating)*.35)-price;
             if(p.Team!=t && f.Age>=31 && (a.Course==Direction62.Youth || a.Course==Direction62.Rebuild)) score-=6;
             if(f.Rating>=83) score+=.022*g.Stars;
             if(f.Age>=29) score+=.016*(g.Veterans-50);
+            if(p.Team!=t && f.Age<=24)score+=(g.Term-50)*.027;
             if(p.Team!=t) score-=(1-f.Confidence)*(1-g.Risk*.01)*5;
             if(p.Team!=t && depth<.6 && s.Roster.Count(x=>x.Position==p.Position && x.ReturnDay<=Day)>=RoleSlots(p.Position))
                 score-=8;
@@ -123,26 +124,27 @@ namespace HockeyOffice
             if(Nhl82.Is(t))
                 return s.Reserve.Where(p=>p.Team==Club && ReserveIssue36(p,true)==null &&
                     Limits41(t,p,p,registered:true).Cap<=10*NhlRules82.Upper(CapYear82))
-                    .OrderByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
+                    .OrderByDescending(p=>Keeper42(p) && !s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day)).ThenByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
             var school=Youth41.Where(p=>p.Team==t && !p.Retired && p.AgeIn(SeasonYear)>=18 &&
                 Youth41.Count(q=>q.AffiliateId==p.AffiliateId && q.Position==p.Position)>RoleSlots(p.Position)+1);
             return s.Reserve.Where(p=>Day-p.AssignedDay>=7 || s.Shallow>0).Concat(school)
                 .Where(p=>p.WaiverUntil==0 && p.LastFarmGame!=Day && FitsRoster62(t,p) &&
                     PreferCall33(p,s.Roster.Where(q=>q.Position==p.Position && q.ReturnDay<=Day).OrderByDescending(q=>Candidate33(q)).ToArray(),SeasonYear,out _))
-                .OrderByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
+                .OrderByDescending(p=>Keeper42(p) && !s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day)).ThenByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
         }
 
         Move62 Free62(Snapshot62 s,Player p)
         {
             int t=s.Team;
             if(!FitsRoster62(t,p) || p.Team>=0 || Cooling41(p) || AgentOffers.Any(o=>o.Club==t)) return null;
-            int role=CredibleRole42(p,t), years=Term62(t,p);
+            int role=CredibleRole42(p,t,MarketRating36(t,p)), years=Term62(t,p);
             int healthy=s.Roster.Count(q=>q.Position==p.Position && q.ReturnDay<=Day);
             int ask=Demand41(p,t,years,role,false);
             int wage=ComputerWage(p,t,healthy,Payroll(t),ask);
             if(Office62(t).Course==Direction62.Cup && Deadline62 && healthy<RoleSlots(p.Position))
                 wage+=Math.Max(1,ask/12);
-            if(wage>250 || !Sustainable62(s,p,wage,years) ||
+            if(wage>250 || role>CredibleRole42(p,t) || !Domestic82(t,p) || wage<MinimumOffer41(p,t,years,role) ||
+                wage<Quote(p,t,false,years,role,2).Accept || !Room17(s,p,wage,0) || !Sustainable62(s,p,wage,years) ||
                 Limits41(t,p,null,wage,0,true).Cap>AiLimit41(t)*Million41 ||
                 Issue41(t,p,null,wage,years,automated:true)!=null) return null;
             double value=Merit62(s,p,wage,out var why);
@@ -155,7 +157,7 @@ namespace HockeyOffice
 
             if(!FitsRoster62(t,p) || AgentOffers.Any(o=>o.Club==t) || !RegistrationWindow42(t,Date.AddDays(1))) return false;
             var s=SnapshotFor62(t);
-            return Sustainable62(s,p,wage,2) && Merit62(s,p,wage,out _)>Stay62(s).Value;
+            return Eligible17(t,p) && Room17(s,p,wage,0) && Sustainable62(s,p,wage,2) && Merit62(s,p,wage,out _)>Stay62(s).Value;
         }
 
         Move62 Stay62(Snapshot62 s)
@@ -184,12 +186,16 @@ namespace HockeyOffice
                 options.Add(new Move62{Add=p,Kind=graduate?"выпуск":"вызов",Reason=reason,
                     Value=merit+(p.AgeIn(s.Year)<=23?.027*a.Manager.Youth:0)});
             }
-            var board=ScoutBoard36(t).Where(p=>p.Team!=t && (p.Team<0 || Lower7(p.Team)==Lower7(t)) && p.ReturnDay<=Day && (p.Team<0 || ListedByAi62(p)))
-                .OrderByDescending(p=>MarketRating36(t,p)+NeedFit62(s,p)+ScoutDeviation(p,t)+
+            bool emptyNet=!s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day);
+            var candidates=ScoutBoard36(t);
+            if(emptyNet)candidates=candidates.Concat(Players.Where(p=>Keeper42(p) && p.Team<0 && !p.InSystem &&
+                !p.Retired && !p.Relief && !p.JuniorRights)).Distinct();
+            var board=candidates.Where(p=>p.Team!=t && Domestic82(t,p) && (p.Team<0 || Lower7(p.Team)==Lower7(t)) && p.ReturnDay<=Day && (p.Team<0 || ListedByAi62(p)))
+                .OrderByDescending(p=>MarketRating36(t,p)+NeedFit62(s,p)+ScoutDeviation(p,t)+SystemFit17(s,p)+
                     (s.Roster.Count(x=>x.Position==p.Position && x.ReturnDay<=Day)<RoleSlots(p.Position)?12:0))
                 .ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
             if(RegistrationWindow42(t,Date.AddDays(2)))
-                foreach(var p in board.Where(x=>x.Team<0).Take(3))
+                foreach(var p in Short17(s,board.Where(x=>x.Team<0)))
                 {
                     var bid=Free62(s,p);
                     if(bid!=null) options.Add(bid);
@@ -198,16 +204,21 @@ namespace HockeyOffice
 
             var surplus=s.Roster.Where(p=>ListedByAi62(p) || !s.Needs.Slot.ContainsKey(p) || WantsTrade42(p))
                 .Where(p=>Available42(p,t) && p.ReturnDay<=Day)
-                .OrderByDescending(p=>ListedByAi62(p)).ThenByDescending(p=>p.Overall).Take(3).ToArray();
-            foreach(var p in board.Where(x=>x.Team>=0).Take(3))
+                .OrderByDescending(p=>ListedByAi62(p)).ThenByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(3).ToArray();
+            double hold=options.Where(x=>x.Add==null).Max(x=>x.Value);
+            foreach(var p in Short17(s,board.Where(x=>x.Team>=0)))
             {
-                var seller=SnapshotFor62(p.Team);
                 int annual=(int)Math.Ceiling(ExpectedCost419(p,t,s.Year));
                 double merit=Merit62(s,p,annual,out var reason);
-                if(FitsRoster62(t,p) && CanSpare62(seller,p) && Sustainable62(s,p,0,p.ContractEnd41-s.Year))
+                // Negative sporting value cannot be rescued solely by the cash
+                // leg. Allow measurable savings in a workout or an open net.
+                if(merit+4+.04*(a.Manager.Trade-50)<hold && a.Course!=Direction62.Recovery &&
+                    !(Keeper42(p) && s.Shallow>0))continue;
+                var seller=SnapshotFor62(p.Team);
+                if((merit>=hold || Keeper42(p) && s.Shallow>0) && FitsRoster62(t,p) && CanSpare62(seller,p) && Sustainable62(s,p,0,p.ContractEnd41-s.Year))
                 {
                     var bid=BuyingPrice(p,t);
-                    if(bid.Available && bid.Value>=Quote(p,t,true,2,1,1).Accept &&
+                    if(bid.Available && Room17(s,p,0,bid.Value) && bid.Value>=Quote(p,t,true,2,1,1).Accept &&
                         Limits41(t,p,registered:true).Cap<=AiLimit41(t)*Million41)
                         options.Add(new Move62{Kind="покупка",Add=p,Fee=bid.Value,Reason=reason,
                             Value=merit-bid.Value*(.025+a.Manager.Thrift*.0005)});
@@ -222,7 +233,8 @@ namespace HockeyOffice
                     var deal=TradeCase419(p,q);
                     if(deal.Maximum<deal.Minimum) continue;
                     int fee=Math.Max(deal.Minimum,Math.Min(0,deal.Maximum));
-                    if(SwapIssue41(p,q,fee)!=null || !SwapBudget62(t,p,q) || !SwapBudget62(p.Team,q,p)) continue;
+                    if(!Eligible17(p.Team,q) || !Room17(s,p,0,fee,q) || !Room17(seller,q,0,-fee,p) ||
+                        SwapIssue41(p,q,fee)!=null || !SwapBudget62(t,p,q) || !SwapBudget62(p.Team,q,p)) continue;
                     double benefit=-deal.Buyer.Required-fee;
                     options.Add(new Move62{Kind="обмен",Add=p,Give=q,Fee=fee,Reason=reason+
                         ", выгода с учётом потери "+benefit.ToString("F1"),
@@ -231,13 +243,11 @@ namespace HockeyOffice
                 }
             }
             // With no fit goalie, a legal immediate replacement outranks discretionary signings.
-            bool emptyNet=!s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day);
-            var choices=options.OrderByDescending(x=>emptyNet && x.Add!=null && Keeper42(x.Add) && x.Add.Team>=0 &&
-                    (x.Give==null || !Keeper42(x.Give)))
-                .ThenByDescending(x=>x.Value).ToArray();
-            Trace62(t,"выбор "+choices[0]+" · альтернативы "+string.Join(" / ",choices.Skip(1)
-                .GroupBy(m=>m.Kind).Select(g=>g.First().ToString())));
-            return choices[0];
+            var pick=Pick17(t,options,emptyNet);
+            Trace62(t,"выбор "+pick+" · система "+Hockey.Styles[ClubStyle(t)]+" · альтернативы "+string.Join(" / ",
+                options.Where(x=>x!=pick).OrderByDescending(x=>x.Value).ThenBy(MoveId17,StringComparer.Ordinal)
+                    .GroupBy(m=>m.Add?.Id??m.Kind).Select(g=>g.First().ToString()).Take(5)));
+            return pick;
         }
 
         bool SwapBudget62(int t,Player add,Player drop)
@@ -265,13 +275,16 @@ namespace HockeyOffice
             {
                 SubmitFreeAgentOffer(p,t,move.Wage,move.Years,move.Role,automatic:true);
                 var offer=AgentOffers.FirstOrDefault(b=>b.Club==t && b.PlayerId==p.Id);
+                if(offer==null)Declined17(t,p.Id);
                 if(offer!=null)ForManagers(()=>{if(Watchlist.Contains(p.Id) || AgentOffers.Any(b=>b.PlayerId==p.Id && b.Club==Club))
                     Receive(Hockey.Clubs[t],"Конкуренция за игрока",p.Name+" получил предложение до "+DateOf(offer.Due)+".",Day);});
                 return offer!=null;
             }
             int seller=p.Team;
             var q=move.Give;
-            if(Managed(seller) || !ListedByAi62(p) || !FitsRoster62(t,p,q) ||
+            if(Managed(seller) || !Eligible17(t,p) || !Room17(SnapshotFor62(t),p,0,move.Fee,q) ||
+                q!=null && (!Eligible17(seller,q) || !Room17(SnapshotFor62(seller),q,0,-move.Fee,p)) ||
+                !ListedByAi62(p) || !FitsRoster62(t,p,q) ||
                 !CanSpare62(SnapshotFor62(seller),p,q)) return false;
             if(q==null)
             {

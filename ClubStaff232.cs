@@ -161,7 +161,7 @@ namespace HockeyOffice
                 {
                     HeadMoves++;
                     Accounts[t].LastBoardReview=Day;
-                    Office62(t).Urgent=true;
+                    ChangeCoach17(t);
                 }
                 else if(p.Role<5){StaffMoves++; SetStaffValue(p.Role,t,Grade(p));}
                 Trace62(t,"штаб · "+p.Name+" · контракт "+salary+" · компенсация "+exit);

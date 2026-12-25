@@ -18,6 +18,9 @@ namespace HockeyOffice
         [XmlAttribute] public string Reason, Coach, Topic, Deferred, DeferredPlayer;
         [XmlAttribute] public bool Urgent;
         public Manager62 Manager;
+        public Mandate17 Board17;
+        public List<Decision17> History17=new List<Decision17>();
+        public bool ShouldSerializeHistory17()=>History17.Count!=0;
     }
 
     public sealed class Manager62
@@ -52,6 +55,7 @@ namespace HockeyOffice
         internal Player[] Roster, Reserve;
         internal Season62[] Horizon;
         internal Need62 Needs;
+        internal CashPlan17 Cash17;
     }
 
     public partial class Career
@@ -115,6 +119,7 @@ namespace HockeyOffice
             s.Low=(forecast.Low-forecast.Bids)/1e6;
             s.Horizon=Budget62(s,forecast);
             s.Needs=Needs62(s);
+            s.Cash17=Liquidity17(s);
             snapshots62[t]=s;
             return s;
         }
@@ -196,53 +201,23 @@ namespace HockeyOffice
 
         internal Direction62 Recommend62(Snapshot62 s,out string why)
         {
-            var gm=Office62(s.Team).Manager;
-            int gap=s.Games>=14 ? s.Rank-s.Target : 0;
-            bool aging=s.Age>=29.4 || s.Horizon[1].Aging>=8;
-            bool fragile=s.Horizon.Skip(1).Any(x=>x.Space<0 || x.FreeCash< -120);
-            if(s.Balance<0 || Accounts[s.Team].RedDays>7 || s.Balance-s.Debt< -45 ||
-                (s.Low< -120 && fragile && s.Balance-s.Debt<50+gm.Thrift))
-            {
-                why="Дефицит средств с учётом долга и будущих договоров";
-                return Direction62.Recovery;
-            }
-            if((s.Games>=24 && gap>=6 && (aging || s.Expiring>=6)) ||
-                (s.Target>=15 && s.Strength<78.5 && (aging || s.Expiring>=7)))
-            {
-                why="Слабая отдача ядра и необходимость обновлять договоры";
-                return Direction62.Rebuild;
-            }
-            if(s.Strength>=81.5 && s.Shallow<=2 && gap<=5 &&
-                (s.Target<=5 || s.Games>=24 && s.Rank<=4))
-            {
-                why="Ядро соответствует задаче бороться за Кубок";
-                return Direction62.Cup;
-            }
-            if((aging || s.Expiring>=7 || gm.Youth>=67) && s.Young>=3 && (gap>=3 || s.Target>=11))
-            {
-                why="В резерве есть кандидаты для смены поколений";
-                return Direction62.Youth;
-            }
-            if(s.Target<=12 && gap<7 || s.Games>=18 && s.Rank<=15 && s.Strength>=79)
-            {
-                why="Задача клуба и положение в таблице позволяют бороться за плей-офф";
-                return Direction62.Playoffs;
-            }
-            why="Сохраняем ядро и закрываем отдельные вакансии";
-            return Direction62.Stable;
+            return Courses17(s,out why);
         }
 
         internal void Revisit62(Snapshot62 s)
         {
             var a=Office62(s.Team);
-            if(Day-a.Review<21) return;
+            if(Day-a.Review<21 || Managed(s.Team)) return;
+            var board=a.Board17;
+            if(board!=null && (board.Closed || board.HoldUntil>Day || board.Crisis))return;
             string reason;
             var next=Recommend62(s,out reason);
             a.Confirm=next==a.Pending ? a.Confirm+1 : 1;
             a.Pending=next;
             if(a.Since<0 || (next!=a.Course && a.Confirm>=2 && Day-a.Since>=35+a.Manager.Patience/3))
             {
-                a.Course=next; a.Since=Day; a.Reason=reason;
+                Adopt17(s,next,"плановая оценка",reason);
+                Recheck17(s.Team);
                 Trace62(s.Team,"курс "+next+" · "+reason);
             }
             a.Review=Day;

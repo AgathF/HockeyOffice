@@ -84,6 +84,7 @@ namespace HockeyOffice
         {
             int from=b.Seller,to=b.Buyer;
             var row=Begin41(b.Rights?"права НХЛ":"переход",p,to,b.Fee,automatic:!Managed(to) && !Managed(from));
+            row.Intent17=b.Intent17;row.Plan17=b.Plan17;row.Role17=b.Role;
             if(b.Rights)
             {
                 var r=Draft84.Find(p.Id);
@@ -150,6 +151,7 @@ namespace HockeyOffice
                     else
                     {
                         InternationalBids85.Remove(b);
+                        Declined17(b.Buyer,id);
                         if(Managed(b.Buyer))MailTo(b.Buyer,"Международный рынок",p?.Name??"Отказ",issue,Day);
                         if(Managed(b.Seller))MailTo(b.Seller,"Международный рынок",p?.Name??"Отказ",
                             "Не пройдена итоговая регистрация. Договор, права и деньги остались без изменений.",Day);

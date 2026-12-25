@@ -11,6 +11,7 @@ namespace HockeyOffice
     public sealed class InternationalBid85
     {
         [XmlAttribute] public string Id, Player;
+        [XmlAttribute] public string Intent17,Plan17;
         [XmlAttribute] public int Buyer, Seller, Employer, Owner, End, Pay, Created, Until, Due, Fee, Wage, Years, Role;
         [XmlAttribute] public bool Rights, Reserve, Approved, HumanSeller;
         internal bool Party(int t)=>Buyer==t || Seller==t;

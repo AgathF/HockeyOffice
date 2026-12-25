@@ -117,6 +117,7 @@ namespace HockeyOffice
             long surplus=Money(t)-Reserve(t)*Million41-Accounts[t].Debt/8-Accounts[t].Unpaid73;
             if(surplus<=0) return;
             long free=Forecast41(t).Free;
+            if(!Managed(t) && !Nhl82.Is(t) && Office62(t).Board17?.Crisis==true)return;
             long budget=Math.Min(surplus/8,Math.Min(free/12+Math.Min(450000,surplus/50),
                 new long[]{1650000,3200000,6000000,450000}[profile]));
             if(budget<=0) return;

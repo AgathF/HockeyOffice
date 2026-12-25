@@ -41,7 +41,7 @@ namespace HockeyOffice
             int pick=-1;
             double best=7+gm.Thrift*.08-gm.Risk*.035;
             string reason="недостаточно свободной кассы на три года";
-            if(room>8)
+            if(room>8 && !s.Cash17.Danger && s.Cash17.Gap<=Math.Max(0,room*1e6))
             {
                 double load=Crowd63(t)/Physical63(t);
                 reason="нет выгодного проекта";
@@ -74,6 +74,7 @@ namespace HockeyOffice
                 }
             }
             if(pick>=0 && !Project232(Computer232(t),pick,true).Applied) return -1;
+            if(pick>=0)Record17(t,"проект",reason,Projects[pick]);
             Trace62(t,"Инфраструктура · "+reason);
             return pick;
         }

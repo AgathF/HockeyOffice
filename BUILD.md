@@ -1,3 +1,35 @@
+# HockeyOffice 0.42.0-rc17-ai
+
+Кандидат для проверки одиночной карьеры Windows. [Как устроены решения клубов, примеры и воспроизведение](docs/RC17-AI.md) · [Изменения](CHANGELOG.md) · [Первые шаги](First-5-minutes.txt).
+
+## Запуск и воспроизведение RC17
+
+Распакуйте Windows ZIP и Source ZIP в **разные пустые папки**. Для игры запустите Start-HockeyOffice.cmd в копии Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC17-AI. Не запускайте игру и сборку внутри неизменяемой передачи.
+
+Для сборки нужны Windows, .NET Framework 4.8, Roslyn с C# 7.3 и PowerShell 7.2+. Ниже команды для корня распакованного Source или чистой рабочей копии Git. Укажите свою распакованную Windows RC17 или проверенную RC16 Integration. Скрипт проверит ровно 12 разрешённых входных ресурсов. Контрольная сборка выполнена Roslyn из VS 2019 Build Tools с эталонными библиотеками Framework64\v4.0.30319.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC17-AI'
+.\build.ps1 -Package
+Get-FileHash .\artifacts\windows\HockeyOffice.exe -Algorithm SHA256
+.\tools\Check-Fund16.ps1 -Mode start
+.\tools\Check-Fund16.ps1 -Mode starts
+.\tools\Check-Fund16.ps1 -Mode ui
+.\tools\Check-AI17.ps1 -Mode Cases
+.\tools\Check-AI17.ps1 -Mode Opening -Workers 3
+~~~
+
+Сверьте EXE с SHA256-0.42.0-rc17-ai.txt из передачи. Запуски start, starts и ui распаковывают ZIP в отдельные каталоги. Для start и ui нужен рабочий стол. Сценарии Study используют один исполняемый файл, запускайте разные режимы последовательно. Продолжение слотов RC16 описано в отчёте. Восстановленные данные, профили, XML и трассы остаются локально.
+
+Для подготовки Source ZIP и списка SHA-256 в рабочей копии Git после сборки и проверки индекса выполните первую команду. Вторая команда только читает готовый комплект и сверяет опубликованную ветку с GitHub.
+
+~~~powershell
+.\tools\Verify-RC4.ps1
+& 'F:\KHL\RC17-Acceptance\Game\tools\Verify-AI17.ps1' -Manifest 'F:\KHL\RC17-Acceptance\READY.json'
+~~~
+
+## Архив инструкций RC16
+
 # HockeyOffice 0.42.0-rc16-integration
 
 [Интеграция и проверки](docs/RC16-Integration.md) · [Фонд](docs/RC16-Fund.md) · [НХЛ](docs/RC15-NHL.md) · [ВХЛ и КХЛ](docs/RC15-Rosters.md).
