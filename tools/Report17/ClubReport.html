@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>HockeyOffice · Решения и деньги по клубам</title>
+<style>
+:root{color-scheme:light dark;--paper:#f7f8f6;--ink:#152b34;--muted:#50626a;--line:#cdd7d5;--base:#fff;--teal:#086654;--warn:#923023;--shade:#eaf3ef;--tint:#fff0e8}
+@media (prefers-color-scheme:dark){:root{--paper:#142126;--ink:#edf5f2;--muted:#bfd0d0;--line:#43585b;--base:#1a2c31;--teal:#86e1c4;--warn:#ffb5a3;--shade:#23413d;--tint:#4d2c26}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:32px 3% 56px;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.86rem;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--muted)}
+header strong{letter-spacing:.085em;color:var(--teal)}
+a{color:var(--teal);text-underline-offset:3px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:1.15rem;line-height:1.25;margin:30px 0 9px}p{margin:0 0 14px;max-width:90ch;color:var(--muted)}
+.fail{color:var(--warn);font-weight:650}nav,section{margin-top:22px}
+form{display:flex;gap:14px;flex-wrap:wrap;padding:16px;background:var(--shade);border-radius:8px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;min-width:0;font-size:.89rem;flex:1 1 190px}
+label:first-child{flex-grow:1.6}select{font:400 1rem system-ui;min-height:44px;background:var(--base);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px;max-width:100%}
+.scroll{overflow-x:auto;background:var(--base);border-radius:7px;border:1px solid var(--line);margin:10px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 11px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child,td.text,th.text{text-align:left}
+tbody tr:last-child>*{border-bottom:0}thead th{font-size:.84rem;background:var(--shade);font-weight:600}
+tbody tr:hover{background:var(--shade)}td.debt{background:var(--tint);color:var(--warn);font-weight:600}
+#trend td:nth-child(2){font-weight:650}#headline{color:var(--ink);margin:18px 0 0;font-weight:600}
+.small{font-size:.89rem}footer{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:550px){body{padding:16px 12px}th,td{padding:9px}form{gap:9px}h2{font-size:1.05rem}}
+@media print{body{padding:0;font-size:10pt}table{font-size:8pt}th,td{padding:4px}thead th{font-size:8pt}section{break-inside:avoid}.scroll{overflow:visible}footer{display:none}}
+</style>
+</head>
+<body>
+<header><strong>HOCKEYOFFICE &nbsp; / &nbsp; RC17 AI</strong><span>Одиночная карьера · four · 2026–2030</span></header>
+<main>
+<h1>Решения и деньги по клубам</h1>
+<p id="series"></p>
+<form>
+<label>Клуб<select id="team"></select></label>
+<label>Сезон для сравнения<select id="year"></select></label>
+<label>Состав лиг<select id="mode"><option value="all">Все миры</option><option value="0">Фиксированный</option><option value="1">Динамический</option></select></label>
+</form>
+<p aria-live="polite" id="headline"></p>
+<section><h2>Сколько миров дошло до июля</h2>
+<p class="small">Доли считаются среди миров с проверенным 31 июля. Клуб отслеживается по постоянному номеру. Прочерк означает отсутствие наблюдения.</p>
+<div class="scroll"><table id="trend"><thead><tr><th>Сезон</th><th>Касса ниже 0¹</th><th>Долг по зарплате</th><th>≥30 дней</th><th>≥90 дней</th><th>Заявки</th><th>Из них повторно</th><th>1 августа²</th></tr></thead><tbody id="years"></tbody></table></div>
+<p class="small">¹ Хотя бы день за сезон. Задержка измерена непрерывно к 31 июля. Повторно означает после любой прошлой заявки. ² Сколько миров закрыло и следующую границу.</p></section>
+<section><h2 id="money"></h2>
+<div class="scroll"><table><thead><tr><th>Мир</th><th>Касса</th><th>Дней в минусе</th><th>Банк</th><th>Фонд</th><th>Зарплата</th><th>Пик</th><th>Подряд</th><th>Возраст</th><th class="text">С 1 августа</th></tr></thead><tbody id="cash"></tbody></table></div>
+<p class="small">Касса, остатки кредитов, займов и невыплаченных зарплат даны на 31 июля. Пик относится ко всему сезону. Возраст показывает дни с самой старой неоплаченной ведомости. Ненулевой остаток может сохраняться дольше одной ведомости.</p></section>
+<section><h2>Доходы, обязательства и фонд</h2>
+<div class="scroll"><table><thead><tr><th>Мир</th><th>Доход</th><th>Спонсоры</th><th>Расход</th><th>Начислено</th><th>Проекты</th><th>Ранее одобрено</th><th>Запрос</th><th>Выдано</th><th>Возврат</th></tr></thead><tbody id="flow"></tbody></table></div>
+<p class="small">Спонсорские деньги входят в доход, проекты входят в расход. Начислена зарплата за сезон. Два одобрения за четыре сезона исчерпывают лимит даже при нулевой выдаче. Фонд доступен участникам КХЛ.</p></section>
+<section><h2>Сезонная задача и решение правления</h2>
+<div class="scroll"><table><thead><tr><th>Мир</th><th>Место / цель</th><th>Кубок / цель</th><th>Усиления</th><th class="text">Курс до и после</th><th class="text">Тренер</th><th>Проверки</th><th>Предупр.</th><th>Отставки</th></tr></thead><tbody id="board"></tbody></table></div>
+<p class="small">Оценены только закрытые сезоны. Уровень кубка от 0 вне плей-офф до 5 у победителя. Поиск замены мог закончиться сохранением штаба. Отставки — фактические досрочные увольнения за весь сезон.</p></section>
+</main>
+<footer><p>М — клуб человека с настройками делегирования. Д — динамические лиги. Ф — фиксированные лиги. Ограничения лицензии в фиксированных лигах не меняют состав участников.</p>
+<a href="four/accounts.csv">Счета</a> · <a href="four/strategy.csv">Стратегия</a> · <a href="four/licensing.csv">Лицензии</a> · <a href="four/careers.csv">Границы наблюдений</a> · <a href="README.md">Выводы и методика</a></footer>
+<script type="application/json" id="facts">@@DATA@@</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const {columns,values,clubs,total,finished}=JSON.parse(byId('facts').textContent);
+const facts=values.map(row=>Object.fromEntries(columns.map((name,i)=>[name,row[i]])));
+const team=byId('team'),year=byId('year'),mode=byId('mode');
+const direction={Stable:'Стабильность',Cup:'Кубок',Rebuild:'Перестройка',Playoffs:'Плей-офф',Youth:'Молодёжь',Recovery:'Оздоровление'};
+const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+const money=x=>x==null?'—':x&&Math.abs(x)<5000?(x>0?'<0,005':'−<0,005'):fmt.format(x/1e6);
+const when=y=>y+' / '+String(+y+1).slice(-2);
+const marks=x=>x.id+(x.dynamic?' · Д':' · Ф')+(x.human?' · М':'');
+const ratio=(a,k)=>a.length?a.filter(k).length+' / '+a.length:'—';
+function line(id,values,alertCols=[],words=[]){
+  const tr=document.createElement('tr');
+  values.forEach((v,i)=>{
+    const cell=document.createElement(i?'td':'th');
+    if(!i)cell.scope='row';
+    cell.textContent=v??'—';
+    if(alertCols.includes(i))cell.className='debt';
+    if(words.includes(i))cell.className='text';
+    tr.append(cell);
+  });
+  byId(id).append(tr);
+}
+const years=[...new Set(facts.map(x=>x.year))].sort();
+for(const [id,title] of clubs)team.add(new Option(title,id));
+for(const y of years)year.add(new Option(when(y),y));
+team.value='11';year.value=String(years.includes(2028)?2028:years.at(-1));
+byId('series').textContent='До 1 августа 2030 дошли '+finished+' из '+total+' карьер. Выбывшие миры участвуют только в тех периодах, которые удалось проверить.';
+function draw(){
+  const club=facts.filter(x=>x.slot===+team.value);
+  const scope=club.filter(x=>mode.value==='all'||x.dynamic===+mode.value);
+  const visible=scope.filter(x=>x.year===+year.value);
+  const units=club[0].currency==='RUB'?'млн ₽':'млн USD';
+  const chosen=clubs.find(([id])=>id===+team.value)[1];
+  byId('headline').textContent=chosen+' · '+when(year.value)+' · '+(visible.length?'С долгом на 31 июля — '+ratio(visible,x=>x.july>0):'Нет проверенных данных для выбранного режима');
+  byId('money').textContent='Остатки на 31 июля '+(+year.value+1)+' года, '+units;
+  for(const id of ['years','cash','flow','board'])byId(id).replaceChildren();
+  for(const y of years){
+    const a=scope.filter(x=>x.year===y),asks=a.filter(x=>x.applied);
+    line('years',[when(y),ratio(a,x=>x.negativeDays),ratio(a,x=>x.july),ratio(a,x=>x.tail>=30),ratio(a,x=>x.tail>=90),ratio(a,x=>x.applied),ratio(asks,x=>x.subsequentApplication),ratio(a,x=>x.closed)],a.some(x=>x.july)?[2]:[]);
+  }
+  for(const x of visible){
+    const label=marks(x);
+    line('cash',[label,money(x.cash),x.negativeDays,money(x.bank),money(x.fund),money(x.july),money(x.peak),x.tail,x.ageJuly<0?'—':x.ageJuly,x.next],[x.cash<0?1:-1,x.july?5:-1],[9]);
+    const khl=x.league==='КХЛ';
+    line('flow',[label,money(x.income),money(x.sponsors),money(x.expense),money(x.due),money(x.projects),khl?x.priorApproved:'—',khl?(x.applied?'да':'нет'):'—',money(x.issued),money(x.returned)]);
+    const target=x.rank!=null;
+    const plan=target?(direction[x.before]||x.before)+(x.before!==x.after?' → '+(direction[x.after]||x.after):''):'—';
+    const coach=x.decision==='поиск'&&x.retainedAfterSearch?'поиск, оставлен':x.decision;
+    line('board',[label,target?x.rank+' / '+x.target:'—',target?x.reached+' / '+x.cup:'—',x.push,plan,coach,x.reviews,x.warnings,x.early],[],[4,5]);
+  }
+  if(!visible.length)for(const id of ['cash','flow','board'])line(id,['Нет наблюдений']);
+}
+for(const el of [team,year,mode])el.addEventListener('change',draw);
+draw();
+</script>
+</body>
+</html>
