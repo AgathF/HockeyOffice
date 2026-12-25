@@ -1442,7 +1442,7 @@ namespace HockeyOffice
 							select k).First();
 						Lease232(Computer232(i),option,true);
 					}
-					Travel232(Computer232(i),Money(i)<135000000?1:0,true);
+					Travel232(Computer232(i),Money(i)<135000000 || Member16(i) && Requests16(i).Any(r=>r.Active)?1:0,true);
 				}
 				if (num == 7)
 				{
@@ -4560,6 +4560,7 @@ namespace HockeyOffice
 			PracticeDay();
             if(HasNhl82) PracticeReserve84();
             Sweep14();
+            DecideFundDay16();
 			Day++;
 			if(HasNhl82) DraftDay84();
             CaptainDay64();
@@ -4610,6 +4611,7 @@ namespace HockeyOffice
             Sweep14();
             Recover15();
 			CheckFinanceDay41();
+            SettleFundDay16();
             ForManagers(WarnSide15);
             ForManagers(CoachMail62);
         }

@@ -57,9 +57,9 @@ public sealed class StartupRC7 : MarshalByRefObject
         var account=((Array)Field(copy,"Accounts")).GetValue(club);
         var shop=Field(account,"Retail6");
         if(!(bool)Field(shop,"DelegateDeals") || (bool)Field(shop,"AutoStock") || (int)Field(copy,"Day")!=1 ||
-            (int)Field(copy,"Format84")!=5 || ((System.Collections.ICollection)Field(shop,"Deals")).Count!=4)
+            (int)Field(copy,"Format84")!=6 || ((System.Collections.ICollection)Field(shop,"Deals")).Count!=4)
             throw new Exception("Delegation / save round trip");
-        Console.WriteLine("PASS RC13 cold Windows ZIP, WinForms sponsor order, day 1, 4 offers signed, slot v5 reloaded");
+        Console.WriteLine("PASS RC16 cold Windows ZIP, WinForms sponsor order, day 1, 4 offers signed, slot v6 reloaded");
     }
 
     public void Open(string exe,string home,int team)

@@ -26,7 +26,12 @@ namespace HockeyOffice
             if(game==null || !game.CanRead232(actor) || v==null || v.Length!=6 || v.Any(x=>x<0))return bad;
             int team=actor.Team;
             string report;
-            if(target=="gate")
+            if(target=="fund")
+            {
+                if(!game.Member16(team) || v[0]<=0 || v.Skip(1).Any(x=>x!=0))return bad;
+                report=game.Explain16(game.QuoteFund16(team,v[0]));
+            }
+            else if(target=="gate")
             {
                 var a=game.Accounts[team];
                 var q=game.GateForecast232(actor,new Rates232(v[0],v[1],v[2],v[3],a.PricePlan,v[4]));

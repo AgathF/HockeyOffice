@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.42.0-rc15-rosters</Version>
+    <Version>0.42.0-rc16-fund</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>

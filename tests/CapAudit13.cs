@@ -40,7 +40,7 @@ namespace HockeyOffice
                     var path=Path13("human.xml");
                     Saves.Write(g,path);
                     var copy=Saves.Read(path);
-                    Require(copy.Format84==5 && copy.Total13(t).Relief==8800000 && copy.Total13(t).SummerCharge==107226554 &&
+                    Require(copy.Format84==6 && copy.Total13(t).Relief==8800000 && copy.Total13(t).SummerCharge==107226554 &&
                         copy.NhlPayroll82.Single(z=>z.Team==t).Filed==2026 && copy.LocalCap82("ltir",copy.NhlPayroll82.Single(z=>z.Team==t).Exempt.Single())!=null,
                         "LTIR roundtrip");
                     foreach(var b in copy.NhlPayroll82)

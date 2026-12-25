@@ -70,6 +70,8 @@ namespace HockeyOffice
 		public long Interest;
 
 		public long DebtFlow;
+        public long FundFlow16;
+        public bool ShouldSerializeFundFlow16()=>FundFlow16!=0;
 
 		public long Bonus;
 
@@ -79,7 +81,7 @@ namespace HockeyOffice
 		{
 			get
 			{
-				return -Operations + Founder + Region + League + Events + Passes + DebtFlow - Rent - Settlement - StaffCost - Lodging - Camp - Interest - Bonus - Insurance + Tickets + Food + Drinks + Merch + Parking + Partners + Other - Costs - Salary - Travel - Investment;
+				return -Operations + Founder + Region + League + Events + Passes + DebtFlow + FundFlow16 - Rent - Settlement - StaffCost - Lodging - Camp - Interest - Bonus - Insurance + Tickets + Food + Drinks + Merch + Parking + Partners + Other - Costs - Salary - Travel - Investment;
 			}
 		}
 	}

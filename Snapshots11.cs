@@ -13,7 +13,7 @@ namespace HockeyOffice
         internal const string Delta = "0c1a02179cc71cdf41bbd606b404f840c0efc9fe611f192d9b284e805088a0ac";
         internal const string Rc8 = "97e93f81ec975f1a090456d26fc9d4f9ce234f48c358c95a47e2c5b54944b21b";
         internal const string FullSchema = "PlayerSkills-v6.1-full/24-17/1";
-        internal const string Version = "0.42.0-rc15-rosters";
+        internal const string Version = "0.42.0-rc16-fund";
         const string Both = "f937a3a536ec78c2136f00b6e5877f972d64f0f630f127e6f4d1f5de40ea7eb2";
         const string Skills = "115faafdf47000ca919ae1c4ccdf5efea89a5d6bc11c38cb8cf3ab61abc99df8";
         const string Moves = "d19dfe1a79799989ccc3c69a80d62f0dc1081a0a13a4e04582f859b161061ad6";
@@ -36,7 +36,7 @@ namespace HockeyOffice
             return File.ReadAllBytes(f.FullName);
         }
         internal static InvalidDataException Broken(string file) => new InvalidDataException(
-            "Не найден или повреждён "+file+". Распакуйте полный Windows ZIP RC15 Rosters в новую папку.");
+            "Не найден или повреждён "+file+". Распакуйте полный Windows ZIP RC16 Fund в новую папку.");
         static string Read()
         {
             using(var stream=typeof(Snapshots11).Assembly.GetManifestResourceStream("Snapshots11.json"))

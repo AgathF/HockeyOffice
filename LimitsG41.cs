@@ -347,7 +347,8 @@ namespace HockeyOffice
                     bool repeat=FloorChecks41.Any(r=>r.Team==t && r.Year==year-1 && r.Levy>0);
                     row.Levy=repeat ? shortfall : shortfall/2;
                     if(PartialHistory41==year)row.Levy=0;
-                    if(row.Levy>0)Post(t,new ClubEntry {Day=Day,Settlement=row.Levy,Description="Взнос за годовой пол · ст. 60"});
+                    if(row.Levy>0 && Active65)AssessFloor16(row);
+                    else if(row.Levy>0)Post(t,new ClubEntry {Day=Day,Settlement=row.Levy,Description="Взнос за годовой пол · ст. 60"});
                 }
                 if(Date==Registration41(t,year).AddDays(-10) || Date==Registration41(t,year) ||
                     Date==new DateTime(year+1,1,10) || Date.Day==1 && Date.Month%3==0)

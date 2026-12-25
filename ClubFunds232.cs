@@ -15,7 +15,7 @@ namespace HockeyOffice
         internal const long Loan232=120000000L;
         internal static readonly string[] ForecastLabels232={"Сейчас на счёте","Поддержка и партнёры","Абонементы",
             "Домашние матчи после расходов","Зарплаты, сервис и обеспечение","Содержание арены",
-            "Поездки, отели и сборы","Обслуживание кредита","Остаток через 30 дней"};
+            "Поездки, отели и сборы","Кредит и возврат займов","Остаток через 30 дней"};
 
         internal long[][] Forecast232(ClubActor232 actor) => CanRead232(actor)
             ? new[]{Outlook(1),Outlook(.8),Outlook(1.15)} : null;

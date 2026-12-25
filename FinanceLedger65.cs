@@ -62,6 +62,7 @@ namespace HockeyOffice
                 a.ReferencePrice=p.Ticket;
             }
             Finance65=books;
+            InitFund16();
             foreach(int t in Offices7)
             {
                 foreach(var e in Accounts[t].Journal)Stamp65(t,e);
@@ -92,6 +93,8 @@ namespace HockeyOffice
         {
             if(!Active65)return;
             foreach(int t in Offices7)PlanYear65(t);
+            foreach(int t in Khl7().Where(i=>!Managed(i) && Requests16(i).Any(r=>r.Active)))
+                if(!Economy16(t))Economy16(Computer232(t),true);
         }
 
         void CloseYear65(int t)
@@ -100,7 +103,7 @@ namespace HockeyOffice
             int start=August(b.Year),end=August(b.Year+1);
             // Before emergency support. Remove borrowing, include principal repayments and due wages.
             long net=a.Journal.Where(e=>e.Day>=start && e.Day<end)
-                .Sum(e=>e.Net-e.Rescue73-RecoveryIncome15(e)+e.Salary-e.Due73-Math.Max(0,e.DebtFlow));
+                .Sum(e=>e.Net-e.Rescue73-RecoveryIncome15(e)+e.Salary-e.Due73-Math.Max(0,e.DebtFlow)-Math.Max(0,e.FundFlow16));
             long unit=(long)ClubMoney86.Scale(t);
             bool bad=net < -p.Tolerance || a.Unpaid73>unit;
             b.Bad=bad?b.Bad+1:0;
@@ -157,6 +160,7 @@ namespace HockeyOffice
             long x=part??bill.Remaining;
             if(x==0)return;
             var e=new ClubEntry{Day=Day,Description=bill.Title,Trace65=TraceBill65(bill)};
+            if(bill.Source=="league" && x==bill.Remaining)e.Trace65.Held16=bill.Held16;
             switch(bill.Source)
             {
                 case "owner":e.Founder=x;break;
@@ -171,6 +175,7 @@ namespace HockeyOffice
             }
             Post(t,e);
             bill.Paid+=x;bill.LastPayment=Day;
+            if(bill.Source=="league" && bill.Held16>0 && bill.Remaining==0)CreditLeague16(t,bill,e);
         }
 
         void Signed65(int t,Sponsor6 d)
@@ -198,7 +203,8 @@ namespace HockeyOffice
         {
             UpgradeSchedule14(t);
             var b=Finance65[t];
-            foreach(var bill in b.Bills.Where(x=>x.Source!="pay" && x.Source!="farm" && x.Due<=Day && x.Remaining!=0)
+            foreach(var bill in b.Bills.Where(x=>x.Source!="pay" && x.Source!="farm" && x.Due<=Day && x.Remaining!=0 &&
+                (x.Source!="league" || Member16(t)))
                 .OrderBy(x=>x.Due).ThenByDescending(x=>x.Value>0))
                 SettleBill65(t,bill);
             if(Accounts[t].Unpaid73>0)PayWages65(t,false);
@@ -225,17 +231,18 @@ namespace HockeyOffice
             if(Leagues!=null)File7(t).WageArrears=a.Unpaid73;
         }
 
-        internal void PayWages65(int t,bool current,long earmarked=0)
+        internal void PayWages65(int t,bool current,long earmarked=0,string fund=null)
         {
             var a=Accounts[t];
             if(current)Mature65(t);
-            long available=Math.Max(earmarked,Money(t));
+            long available=fund!=null?earmarked:Math.Max(earmarked,Money(t));
             if(a.Unpaid73>0 && available>0)
             foreach(var x in Finance65[t].Bills.Where(b=>b.Source=="pay" && b.Remaining<0 && b.Due<=Day).OrderBy(b=>b.Due))
             {
                 long paid=Math.Min(-x.Remaining,available);
+                var trace=TraceBill65(x);trace.WageFund16=fund;
                 Post(t,new ClubEntry{Day=Day,Salary=paid,Description=x.Due<Day?"Погашение задолженности игрокам":"Зарплата игроков",
-                    Trace65=TraceBill65(x)});
+                    Trace65=trace});
                 x.Paid-=paid;x.LastPayment=Day;
                 available-=paid;a.Paid73+=paid;a.Unpaid73-=paid;
                 if(available==0)break;
@@ -319,6 +326,7 @@ namespace HockeyOffice
                 }
             }
             ValidateRecovery15();
+            ValidateFund16();
         }
     }
 }

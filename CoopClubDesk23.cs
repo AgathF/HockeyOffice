@@ -80,13 +80,13 @@ namespace HockeyOffice
 
     internal sealed class ClubPanel23 : UserControl
     {
-        static readonly string[] ids={"budget","wages","flow","forecast","impact","sales","gate","store","partners",
+        static readonly string[] ids={"budget","fund","wages","flow","forecast","impact","sales","gate","store","partners",
             "venue","works","health","staff","market","mail","news","moves","clubs","awards","players","records","allrecords","career"};
-        static readonly string[] captions={"Бюджет и кредиты","Зарплатная ведомость","Движение денег","Финансовый прогноз",
+        static readonly string[] captions={"Бюджет и кредиты","Стабилизационный фонд КХЛ","Зарплатная ведомость","Движение денег","Финансовый прогноз",
             "Окупаемость игрока","Коммерческий отчёт","Билеты и питание","Мерч и склад","Реклама и спонсоры","Арена и платежи",
             "Инвестиции","Медицина и академия","Штаб","Рынок штаба","Письма и ответы","Мои новости","История переходов",
             "История клубов","Итоги и награды","Статистика игроков","Рекорды сезона","Все рекорды","Моя карьера"};
-        readonly ComboBox section=Choice(captions,226),years=Choice(new string[0],110);
+        readonly ComboBox section=Choice(captions,250),years=Choice(new string[0],110);
         readonly TextBox search23=Field(151),detail=TextArea();
         readonly Label summary=ClubUi.Label("",10,true),counter=ClubUi.Label("");
         internal readonly ListView Grid=new SortableTable{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,

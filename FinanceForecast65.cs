@@ -75,6 +75,21 @@ namespace HockeyOffice
             var flows=book.Bills.Where(x=>x.Source!="pay" && x.Remaining!=0 &&
                 !(x.Source=="farm" && x.Remaining>0 && x.Due<=Day)).ToList();
             int last=(end-Fixture.Start).Days;
+            // Scheduled principal stays outside bank debt and loan interest.
+            var fundParts=Parts16(t).Where(pmt=>pmt.Due<last).OrderBy(pmt=>pmt.Due).ToArray();
+            int payment=0;
+            void FundFlow(DateTime date,int day)
+            {
+                while(payment<fundParts.Length && fundParts[payment].Due<=day)
+                {
+                    long part=fundParts[payment++].Left;
+                    view.Plan.FundService+=part;
+                    view.Flow(date,7,-part,"возврат займа КХЛ");
+                }
+            }
+            FundFlow(Date,Day);
+            long fines=UnpaidFine16(t);
+            if(fines>0)view.Flow(Date,4,-fines,"взнос за пол зарплат");
             if(last>August(SeasonYear+1))
             {
                 // Indicative renewal only. Do not write future contracts, assistance, growth or fixtures.
@@ -105,6 +120,7 @@ namespace HockeyOffice
                     var x=dues[nextBill++];
                     view.Flow(date,x.Value>0?1:4,x.Remaining,x.Title);
                 }
+                FundFlow(date,day);
                 if(date.Day==1)
                 {
                     long part=Due42(t,date);

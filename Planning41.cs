@@ -21,7 +21,7 @@ namespace HockeyOffice {
         long resources=0;int months=0;
         foreach(var e in account.Journal){
             if(e.Day<start||e.Day>=Day)continue;
-            resources+=e.Net+e.Investment+e.Salary+e.Insurance-e.DebtFlow-e.Other-RecoveryIncome15(e);
+            resources+=e.Net+e.Investment+e.Salary+e.Insurance-e.DebtFlow-e.Other-RecoveryIncome15(e)-Math.Max(0,e.FundFlow16);
             if(e.Salary>0) months++;
         }
         double skill=Measurements.Bound((FinanceSkill(team)-50)/45.0,.10,1);

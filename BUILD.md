@@ -1,3 +1,24 @@
+# HockeyOffice 0.42.0-rc16-fund
+
+[Правила фонда, API, испытания и ограничения](docs/RC16-Fund.md) · [Первые шаги](First-5-minutes.txt)
+
+Для игры распакуйте Windows в новый каталог. Запустите Start-HockeyOffice.cmd. У версии отдельный профиль %LOCALAPPDATA%\HockeyOffice-042-RC16-Fund. Используйте копии старых слотов. Первое сохранение карьеры ClubFinance переводит её в формат 6.
+
+Для повторной сборки извлеките Source отдельно. Нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn из Visual Studio Build Tools. Восстановите 12 ресурсов из распакованного Windows этой поставки или RC15 Rosters. Из корня исходников выполните следующие команды.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC16-Fund'
+.\build.ps1 -Package
+.\tools\Check-Fund16.ps1 -Mode start
+.\tools\Check-Fund16.ps1 -Mode ui
+.\build.ps1 -Study HockeyOffice.Fund16Checks
+.\artifacts\tests\Study.exe
+~~~
+
+В рабочей копии Git после подготовки индекса запустите .\tools\Verify-RC4.ps1 для Source и SHA-256. При сравнении независимых сборок сверяйте EXE. Время упаковки файлов ZIP может отличаться.
+
+## Архив инструкций RC15
+
 # HockeyOffice 0.42.0-rc15-rosters
 
 [Результаты и команды проверок RC15](docs/RC15-Rosters.md) · [Журнал изменений](CHANGELOG.md) · [Первые шаги](First-5-minutes.txt)

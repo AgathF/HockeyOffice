@@ -34,11 +34,11 @@ namespace HockeyOffice
             using(var output=new StringWriter(text))new XmlSerializer(typeof(List<PayLine41>)).Serialize(output,c.SeasonPay41);
             return Wire.Hash(text.ToString());
         }
-        static string Snapshot(Career c)=>string.Join("/",c.Format84,c.ProfileSchema31,c.SkillsHash341,c.OpeningHash11,c.DataStamp11);
+        static string Snapshot(Career c)=>string.Join("/",c.Fund16==null?c.Format84:6,c.ProfileSchema31,c.SkillsHash341,c.OpeningHash11,c.DataStamp11);
         static void Cycle(string name,bool finance,bool full,StreamWriter f)
         {
             var c=Saves.Read(File12(name+".slot"));
-            Check(c.Room==null && c.Active65==finance && c.Format84==(finance?5:Career.CurrentFormat84) &&
+            Check(c.Room==null && c.Active65==finance && (finance?c.Fund16!=null && (c.Format84==5 || c.Format84==6):c.Format84==Career.CurrentFormat84) &&
                 c.ProfileSchema31==3 && c.ValidData11 && c.SkillsHash341==(full?Snapshots11.Full:OpeningSkills341.Digest) &&
                 c.OpeningHash11==(full?Snapshots11.Delta:null) && c.DataStamp11==(full?Snapshots11.Client:null),name+" input");
             var snapshot=Snapshot(c);

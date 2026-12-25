@@ -484,6 +484,12 @@ namespace HockeyOffice
                 flowLayoutPanel.Controls.Add(Line(game.Headline65(team),num));
             }
             flowLayoutPanel.Controls.Add(clubButton);
+            if(game.HasFundDesk16(team))
+            {
+                var fund=new Button{Text="Стабилизационный фонд КХЛ",AutoSize=true};
+                fund.Click+=(sender,args)=>OpenClub232("fund");
+                flowLayoutPanel.Controls.Add(fund);
+            }
 			Heading(flowLayoutPanel, "01    Сколько можно потратить");
 			Label label = Line("На счету   " + Rubles(game.Money(team)) + "      Резерв   " + Rubles(game.Reserve(team)*1000000L) + "      " + ((num2 >= 0) ? "Сверх текущего резерва   " : "Не хватает до резерва   ") + Rubles(Math.Abs(num2)), num);
 			label.ForeColor = ((num2 < 0) ? Color.Firebrick : Color.DarkGreen);
@@ -3707,6 +3713,7 @@ namespace HockeyOffice
 			action("Проживание", -source.Sum((ClubEntry x) => x.Lodging));
 			action("Проценты", -source.Sum((ClubEntry x) => x.Interest));
 			action("Кредит и погашение", source.Sum((ClubEntry x) => x.DebtFlow));
+            if(source.Any(x=>x.FundFlow16!=0))action("Займы КХЛ и возврат",source.Sum(x=>x.FundFlow16));
 			action("Зарплаты", -source.Sum((ClubEntry x) => x.Salary));
 			action("Арена и закупки", -source.Sum((ClubEntry x) => x.Costs));
 			action("Поездки", -source.Sum((ClubEntry x) => x.Travel));

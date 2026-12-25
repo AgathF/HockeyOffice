@@ -151,6 +151,9 @@ namespace HockeyOffice
         [XmlAttribute] public string Id,Contract,From,To,Source,Currency;
         [XmlAttribute] public int Year,Accrued,Due,LastPayment=-1,Peer=-1;
         [XmlAttribute] public long Value,Paid;
+        [XmlAttribute] public long Held16;
+        [XmlAttribute] public string WageFund16;
+        public bool ShouldSerializeHeld16()=>Held16!=0;
         [XmlAttribute] public bool Warned14;
         public bool ShouldSerializeWarned14()=>Warned14;
         public long Remaining=>Value-Paid;

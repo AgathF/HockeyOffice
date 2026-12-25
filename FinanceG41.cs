@@ -15,7 +15,7 @@ namespace HockeyOffice
     }
     internal struct Outlook41
     {
-        internal long Low, End, Debt, Payroll, Charges, Conditional, LoanService, Severance, Bids;
+        internal long Low, End, Debt, Payroll, Charges, Conditional, LoanService, FundService, Severance, Bids;
         internal DateTime? FirstShort;
         internal long Free => Math.Max(0, Low - Conditional - Bids);
         internal void Flow(DateTime date, long change)
@@ -136,6 +136,7 @@ namespace HockeyOffice
                 +"\r\nСледующий сезон · под потолком уже "+Amount41(next)+" из "+Cap73(t,y+1)+" млн ₽"
                 +(min>now.Floor ? "\r\nДо промежуточного минимума не хватает "+Amount41(min-now.Floor)+" млн ₽." : "")
                 +"\r\nДо 31 мая, млн ₽ · зарплаты "+Amount41(plan.Payroll)+" · страхование "+Amount41(plan.Charges)
+                +(plan.FundService==0?"":" · возврат КХЛ "+Amount41(plan.FundService))
                 +" · долг и проценты "+Amount41(plan.LoanService)+" · пособия "+Amount41(plan.Severance)
                 +(later>plan.Severance ? "\r\nПособия следующих сезонов "+Amount41(later-plan.Severance)+" млн ₽" : "")
                 +"\r\nЗаявки агентам "+Amount41(plan.Bids)

@@ -68,6 +68,8 @@ namespace HockeyOffice
             Row(caution+"\r\nМинимум "+Cash86(far.Plan.Low)+" на "+far.Plan.LowDate.ToString("dd.MM.yyyy"),
                 "Через 60 дней",Cash86(far.Plan.End),c.Risk65(far));
             Row(c.PayInfo73(t),"Долг игрокам",Cash86(a.Unpaid73),"Начислено до срока "+Cash86(a.Accrued));
+            if(c.HasFundDesk16(t))FundHeadline16();
+            if(!c.Member16(t) && (c.Vhl7().Contains(t) || Nhl82.Is(t)))
             Row("В конце месяца лига распределяет до 20% фактического избытка средств клубов с сохранением резерва и прогноза на 90 дней. "+
                 "При затяжном долге и умеренной ведомости деньги идут прямо на старейшие счета. Выплаты не гарантированы. "+
                 "Предел поступлений за сезон "+Cash86(c.RecoveryLimit15(t))+".",
