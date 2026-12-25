@@ -15,7 +15,7 @@ namespace HockeyOffice
     }
     internal struct Outlook41
     {
-        internal long Low, End, Debt, Payroll, Charges, Conditional, LoanService, Severance, Bids;
+        internal long Low, End, Debt, Payroll, Charges, Conditional, LoanService, FundService, Severance, Bids;
         internal DateTime? FirstShort;
         internal long Free => Math.Max(0, Low - Conditional - Bids);
         internal void Flow(DateTime date, long change)
@@ -136,6 +136,7 @@ namespace HockeyOffice
                 +"\r\nСледующий сезон · под потолком уже "+Amount41(next)+" из "+Cap73(t,y+1)+" млн ₽"
                 +(min>now.Floor ? "\r\nДо промежуточного минимума не хватает "+Amount41(min-now.Floor)+" млн ₽." : "")
                 +"\r\nДо 31 мая, млн ₽ · зарплаты "+Amount41(plan.Payroll)+" · страхование "+Amount41(plan.Charges)
+                +(plan.FundService==0?"":" · возврат КХЛ "+Amount41(plan.FundService))
                 +" · долг и проценты "+Amount41(plan.LoanService)+" · пособия "+Amount41(plan.Severance)
                 +(later>plan.Severance ? "\r\nПособия следующих сезонов "+Amount41(later-plan.Severance)+" млн ₽" : "")
                 +"\r\nЗаявки агентам "+Amount41(plan.Bids)
@@ -166,6 +167,7 @@ namespace HockeyOffice
         internal string Issue41(int t,Player add,Player drop=null,int wage=0,int term=0,int signing=0,
             int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true,bool international=false)
         {
+            if(Suspended16(t) && add!=null && add!=drop)return "Клуб приостановлен. Регистрация закрыта.";
             if(!international && fee>0 && add!=null && add.Team>=0 && add.Team!=t && add.LastMarket85!=0 &&
                 fee>Resale85(add,false))
                 return "В первый год после международной сделки компенсация ограничена суммой приобретения.";

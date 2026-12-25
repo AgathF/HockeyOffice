@@ -75,11 +75,14 @@ namespace HockeyOffice
         [XmlAttribute] public int Manager=-1;
         public int[] K,V,West,Alternative;
         public int[] Separate=new int[0];
+        public int[] Paused16=new int[0];
+        public bool ShouldSerializePaused16()=>Paused16.Length>0;
         public List<Link7> Links=new List<Link7>();
         [XmlArrayItem("F")] public List<Date7> Top=new List<Date7>(),Lower=new List<Date7>();
         public string News;
         internal string Division(int t)
         {
+            if(Paused16.Contains(t))return "Вне соревнований";
             if(!K.Contains(t))return "ВХЛ";
             bool west=West.Contains(t);
             var side=K.Where(x=>West.Contains(x)==west).OrderBy(Registry7.Lon).ThenBy(x=>x).ToArray();
@@ -105,12 +108,14 @@ namespace HockeyOffice
         internal Field7 FieldFor7(int year=0) => Leagues?.Seasons.LastOrDefault(s=>s.Year==(year==0?SeasonYear:year));
         internal int[] Khl7(int year=0) => FieldFor7(year)?.K ?? Registry7.Opening;
         internal int[] Vhl7(int year=0) => FieldFor7(year)?.V ?? Registry7.Lower;
-        internal bool Lower7(int t,int year=0) => t>=0 && !Nhl82.Is(t) && !Khl7(year).Contains(t);
+        internal bool Lower7(int t,int year=0) => t>=0 && !Nhl82.Is(t) && Vhl7(year).Contains(t);
+        internal bool Suspended16(int t,int year=0)=>t>=0 && t<Nhl82.First && FieldFor7(year)?.Paused16.Contains(t)==true;
+        internal IEnumerable<int> Playing16=>Offices7.Where(t=>!Suspended16(t));
         internal bool West7(int t,int year=0) => Nhl82.Is(t)?Nhl82.West(t):FieldFor7(year)?.West.Contains(t) ?? Fixture.West.Contains(t);
         internal IEnumerable<int> Offices7 => Leagues==null ? Hockey.Teams : Hockey.Teams.Concat(Leagues.Promoted);
-        internal int Floor7(int t) => Nhl82.Is(t)?(SeasonYear==2026?769:839):Lower7(t) ? 0 : SalaryFloor;
-        internal int HomeCount7(int t) => Nhl82.Is(t)?42:Lower7(t) ? Vhl7().Length-1 : 34;
-        internal string LeagueName7(int t,int year=0) => Nhl82.Is(t)?"НХЛ":Lower7(t,year) ? Competition7.V.Code : Competition7.K(year==0?SeasonYear:year).Code;
+        internal int Floor7(int t) => Suspended16(t)?0:Nhl82.Is(t)?(SeasonYear==2026?769:839):Lower7(t) ? 0 : SalaryFloor;
+        internal int HomeCount7(int t) => Suspended16(t)?0:Nhl82.Is(t)?42:Lower7(t) ? Vhl7().Length-1 : 34;
+        internal string LeagueName7(int t,int year=0) => Suspended16(t,year)?"Приостановлен":Nhl82.Is(t)?"НХЛ":Lower7(t,year) ? Competition7.V.Code : Competition7.K(year==0?SeasonYear:year).Code;
         internal string SeasonNews7(int year) => FieldFor7(year+1)?.News ?? Leagues?.Reviews.Find(r=>r.Year==year)?.Summary;
         internal bool Alternative7(int t,int y=0) => FieldFor7(y)?.Alternative?.Contains(t)==true;
         internal int Seats7(int t) => Math.Max(9000,Arena.All[t].Seats);
@@ -148,7 +153,7 @@ namespace HockeyOffice
             {
                 string error;
                 if(!Calendar7.Validate(s,out error))throw new System.IO.InvalidDataException("Сезон "+s.Year+" · "+error);
-                if(s.K.Except(Offices7).Any()) throw new System.IO.InvalidDataException("Нет офиса участника КХЛ.");
+                if(s.K.Concat(s.Paused16).Except(Offices7).Any()) throw new System.IO.InvalidDataException("Нет офиса участника КХЛ.");
             }
             if(!HasNhl82 && Leagues.Promoted.Count>0 && Accounts.Length==Nhl82.First) ExpandLegacy82();
             if(Leagues.Promoted.Count>0 && (Accounts.Length!=Hockey.Clubs.Length || Staff.Length!=Accounts.Length ||

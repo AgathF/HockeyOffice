@@ -17,7 +17,8 @@ namespace HockeyOffice
     internal sealed class Board24
     {
         public int[] Upper,Lower,Partners;
-        public string League,Review,Partnership;
+        public string League,Review,Partnership,LicenseKey16,Early16;
+        public bool Paused16,Control16;
         public bool Dynamic,Bid,Linked;
         public int Limit;
         public string[] Requests,Labels;
@@ -44,12 +45,12 @@ namespace HockeyOffice
             }
             rows.AddRange(c.Pacts24.Where(x=>x.Friendly && x.To==t && x.Until==c.Day).Select(x=>"Приглашение сегодня · "+Hockey.Clubs[x.From]+" · выберите этот клуб и нажмите «Сыграть»."));
             var review=new List<string>{c.Dynamic7?"Динамика включена · приём заявок до 1 марта, исправления до 15 марта, решение 15 апреля.":"Постоянный состав лиг. Хост может включить ежегодный пересмотр."};
-            if(c.Dynamic7)
+            if(c.Dynamic7 || c.Active65)
             {
                 var verdict=c.Review7Now?.Stage==4?c.Review7Now.Cases.FirstOrDefault(x=>x.Team==t):c.Evaluate7(t);
                 if(verdict!=null)
                 {
-                    review.Add(verdict.Decision+" · "+verdict.Reason);
+                    review.Add(c.CaseText16(verdict));
                     review.Add("Финансирование "+Career.Amount41(verdict.Funds)+" / "+Career.Amount41(verdict.Plan)+" млн ₽. "+verdict.Advice);
                 }
             }
@@ -57,6 +58,7 @@ namespace HockeyOffice
             review.Add("Устойчивость за три сезона · "+(total<0?"пока нет данных":total.ToString("0.0")+" из 100"));
             foreach(var y in c.Window72(t))review.Add(y.Year+" · "+y.League+"   "+string.Join("    ",Enumerable.Range(0,7).Select(i=>Career.Names72[i]+" "+Career.Weights72[i]+"%  "+(y.Mark[i]<0?"—":y.Mark[i].ToString("0.0")))));
             return new Board24{Upper=c.Khl7(),Lower=c.Vhl7(),League=c.LeagueName7(t),Dynamic=c.Dynamic7,Bid=c.File7(t).Wants,
+                LicenseKey16=c.LicenseKey16(t),Early16=c.TrancheText16(t),Control16=c.Active65,Paused16=c.Suspended16(t),
                 Linked=link!=null,Limit=link?.Limit??10,Review=string.Join("\r\n",review),Partnership=string.Join("\r\n",rows),
                 Partners=!lower?Array.Empty<int>():link==null?c.Partners73(t):new[]{link.Parent},
                 Requests=offers.Select(x=>x.Id).ToArray(),Labels=offers.Select(x=>Hockey.Clubs[x.From]+" · "+x.Limit+" мест · "+x.Years+" сез.").ToArray()};
@@ -114,12 +116,17 @@ namespace HockeyOffice
                 page.Controls.Add(Row(pick,Button("Согласовать",()=>Reply(true)),Button("Отказать",()=>Reply(false))));
             }
             var license=Row();
-            void Action(string title,string key,string text)=>license.Controls.Add(Button(title,()=>Send(Order.Make(v,"license24",key).Confirmed(),text)));
+            void Action(string title,string key,string text)=>license.Controls.Add(Button(title,()=>{
+                var order=Order.Make(v,"license24",key).Confirmed();
+                order.Arg=b.LicenseKey16; Send(order,text);
+            }));
             if(host)license.Controls.Add(Button(b.Dynamic?"Отключить динамику":"Включить динамику",
                 ()=>Send(Order.Make(v,"dynamic24").With(b.Dynamic?0:1,true),"Изменить пересмотр состава обеих лиг для всей партии?")));
-            if(b.Dynamic)
+            if(b.Dynamic || b.Control16)
             {
-                if(low)Action(b.Bid?"Отозвать заявку":"Заявка в КХЛ","bid",b.Bid?"Снять заявку?":"Подать заявку на повышение?");
+                if(b.Early16!=null)Action("Досрочный взнос","advance",b.Early16);
+                if(b.Dynamic && b.Paused16)Action(b.Bid?"Отозвать заявку":"Возврат в ВХЛ","bid","Изменить заявку ВХЛ?");
+                if(b.Dynamic && low)Action(b.Bid?"Отозвать заявку":"Заявка в КХЛ","bid",b.Bid?"Снять заявку?":"Подать заявку на повышение?");
                 Action("Аренда","rent","Заплатить 45 млн ₽ за запасную арену?");
                 Action("Экономия","economy","Перейти на экономичный проезд, свою базу и тариф на выручку?");
                 Action("Перенос платежей","reschedule","Заплатить 2 млн ₽ за уменьшение платежа до 2,5 млн ₽ в месяц?");

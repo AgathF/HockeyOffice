@@ -29,7 +29,7 @@ namespace HockeyOffice
             var pool=Players.Concat(Reserve82).Where(p=>!p.Retired && !p.Relief && !p.InSystem && p.ReturnDay<=Day &&
                 !p.JuniorRights && p.AgeIn(SeasonYear)>=18).ToArray();
             HashSet<Player> membership=null;
-            foreach(int t in Offices7.Where(x=>!Managed(x)))
+            foreach(int t in Playing16.Where(x=>!Managed(x)))
             {
                 var gm=Office62(t).Manager;
                 if((Day+17*t)%(59-gm.Activity/4)!=0 || !RegistrationWindow42(t,day) ||

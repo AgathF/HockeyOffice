@@ -1,11 +1,11 @@
-# HockeyOffice 0.42.0-rc16-merge
+# HockeyOffice 0.42.0-rc16-integration
 
-Промежуточная сборка составов и допуска. [НХЛ](docs/RC15-NHL.md) · [ВХЛ и КХЛ](docs/RC15-Rosters.md). Фонд и новое лицензирование пока не включены.
+[Интеграция и проверки](docs/RC16-Integration.md) · [Фонд](docs/RC16-Fund.md) · [НХЛ](docs/RC15-NHL.md) · [ВХЛ и КХЛ](docs/RC15-Rosters.md).
 
-Распакуйте Windows и Source в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC16-Merge. Для сборки нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows RC16-Merge и RC14-Integration содержат одинаковые 12 исходных ресурсов.
+Распакуйте Windows и Source в разные чистые каталоги. Для игры запустите Start-HockeyOffice.cmd из Windows. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC16-Integration. Для сборки нужны .NET Framework 4.8, Roslyn и PowerShell 7.2+. Windows RC16-Integration и RC14-Integration содержат одинаковые 12 исходных ресурсов.
 
 ~~~powershell
-.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC16-Merge'
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\HockeyOffice-RC16-Integration'
 .\build.ps1 -Package
 ~~~
 

@@ -35,7 +35,7 @@ namespace HockeyOffice
             var r=e.Detail6;
             ClubFlow+=e.Net;
             long income=e.Founder+e.Region+e.League+e.Events+e.Passes+e.Tickets+e.Food+e.Drinks+e.Merch+
-                e.Parking+e.Partners+Math.Max(0,e.DebtFlow)+Math.Max(0,e.Other);
+                e.Parking+e.Partners+Math.Max(0,e.DebtFlow)+Math.Max(0,e.FundFlow16)+Math.Max(0,e.Other);
             In+=income;
             Out+=income-e.Net;
             if(e.Capacity>0)

@@ -21,7 +21,7 @@ namespace HockeyOffice {
         long resources=0;int months=0;
         foreach(var e in account.Journal){
             if(e.Day<start||e.Day>=Day)continue;
-            resources+=e.Net+e.Investment+e.Salary+e.Insurance-e.DebtFlow-e.Other-RecoveryIncome15(e);
+            resources+=e.Net+e.Investment+e.Salary+e.Insurance-e.DebtFlow-e.Other-RecoveryIncome15(e)-Math.Max(0,e.FundFlow16);
             if(e.Salary>0) months++;
         }
         double skill=Measurements.Bound((FinanceSkill(team)-50)/45.0,.10,1);
@@ -49,7 +49,7 @@ namespace HockeyOffice {
     // At summer camp, compare ready juniors to the last player of their line.
     // The user's roster is untouched unless summer help is enabled.
     void CampProspects41(){
-        foreach(int team in Offices7.Where(t=>!Managed(t)||Assisted(t))){
+        foreach(int team in Playing16.Where(t=>!Managed(t)||Assisted(t))){
             int calls=0;
             foreach(string role in FarmRoles){
                 var current=Players.Where(p=>p.Team==team&&p.Position==role&&!p.Retired).OrderByDescending(p=>p.Overall).ToArray();

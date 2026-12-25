@@ -25,7 +25,7 @@ namespace HockeyOffice
             byte[] raw=File.ReadAllBytes(Location);
             using(var sha=SHA256.Create())
                 if(!string.Equals(BitConverter.ToString(sha.ComputeHash(raw)).Replace("-",""),Digest,StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Проверьте файл OpeningRC8.dat в комплекте Windows RC16 Merge.");
+                    throw new InvalidDataException("Проверьте файл OpeningRC8.dat в комплекте Windows RC16 Integration.");
             foreach(var row in System.Text.Encoding.UTF8.GetString(raw).TrimEnd().Split('\n').Skip(1))
             {
                 var f=row.Split('|');
@@ -37,7 +37,7 @@ namespace HockeyOffice
         }
         internal static void Require()
         {
-            if(data.Value.Count!=2428)throw new InvalidDataException("Для новой карьеры нужен OpeningRC8.dat из комплекта Windows RC16 Merge.");
+            if(data.Value.Count!=2428)throw new InvalidDataException("Для новой карьеры нужен OpeningRC8.dat из комплекта Windows RC16 Integration.");
         }
         internal static bool Birthday(Player p,out DateTime birthday)
         {

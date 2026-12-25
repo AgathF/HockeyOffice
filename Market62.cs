@@ -39,7 +39,7 @@ namespace HockeyOffice
         internal void MarketDay62()
         {
             Round73();
-            foreach(int t in Offices7.Where(x=>!Managed(x) && !Nhl82.Is(x)))
+            foreach(int t in Playing16.Where(x=>!Managed(x) && !Nhl82.Is(x)))
             {
                 var a=Office62(t);
                 if(a.Since<0 || (Day+5*t)%21==0)

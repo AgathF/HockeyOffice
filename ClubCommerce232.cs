@@ -189,7 +189,7 @@ namespace HockeyOffice
         internal ClubResult232 Sponsor232(ClubActor232 actor,Sponsor6 quote,bool apply)
         {
             return Decide232(actor,apply,t=>{
-                if(quote==null || Accounts[t].Retail6==null)return Denied232("Предложение недоступно.");
+                if(Suspended16(t) || quote==null || Accounts[t].Retail6==null)return Denied232("Предложение недоступно.");
                 var d=Offers6(t).FirstOrDefault(x=>x.Slot==quote.Slot && x.Name==quote.Name && x.Target==quote.Target
                     && x.Annual==quote.Annual && x.Until==quote.Until && x.Start==quote.Start && x.From==quote.From);
                 if(d==null)return Denied232("Условия изменились или место уже занято.");

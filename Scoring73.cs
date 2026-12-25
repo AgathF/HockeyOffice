@@ -17,7 +17,7 @@ namespace HockeyOffice
             var offers=new List<Tuple<double,Proposal73>>();
             var pool=Players.Where(p=>p.Team>=0 && !Managed(p.Team) && p.ReturnDay<=Day && !p.Retired && !p.InSystem &&
                 !p.Relief && p.NextWage41==0 && !Cooling41(p)).ToArray();
-            foreach(int t in Offices7.Where(x=>!Managed(x)))
+            foreach(int t in Playing16.Where(x=>!Managed(x)))
             {
                 var a=Office62(t);
                 bool minor=Lower7(t);

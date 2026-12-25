@@ -35,7 +35,7 @@ namespace HockeyOffice
         void DomesticDepth88()
         {
             if(!World73 || Date.Day%7!=2 || Date.Month==6 || Date.Month==7)return;
-            foreach(int t in Offices7.Where(x=>!Nhl82.Is(x)))
+            foreach(int t in Playing16.Where(x=>!Nhl82.Is(x)))
             {
                 if(Managed(t) && (!Assisted(t) || Date.Month!=8) || !RegistrationWindow42(t,Date.AddDays(2)) ||
                     AgentOffers.Any(o=>o.Club==t) || Money(t)<=0 || Accounts[t].Unpaid73>0)continue;

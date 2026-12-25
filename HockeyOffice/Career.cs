@@ -744,7 +744,7 @@ namespace HockeyOffice
 				Unlock(40);
 			}
 			Fixture[] source = Schedule(SeasonYear);
-			if(Nhl82.Is(Club))return;
+			if(Nhl82.Is(Club) || Suspended16(Club))return;
 			if (!Lower7(Club) && Day == source.Last().Day)
 			{
 				TableRow[] array = Standings();
@@ -1188,7 +1188,7 @@ namespace HockeyOffice
 			{
 				return false;
 			}
-			foreach(int tenant in Offices7.Where(t=>VenueOwner(t)==VenueOwner(i)))
+			foreach(int tenant in Playing16.Where(t=>VenueOwner(t)==VenueOwner(i)))
 			{
 				if(Fixtures7(tenant,SeasonYear).Any(f=>f.Home==tenant && Math.Abs(f.Day-Day)<=2) ||
 				   Accounts[tenant].LastGate>=0 && Math.Abs(Accounts[tenant].LastGate-Day)<=2)return false;
@@ -1266,6 +1266,7 @@ namespace HockeyOffice
 
 		internal void OpenNewSeason(bool develop)
 		{
+            var field7=Approved7();
 			CupSeries final = Series.FirstOrDefault((CupSeries s) => s.Stage == 5 && s.Champion() >= 0);
 			PeriodGame[] array = (from m in SeasonMatches(SeasonYear)
 				where m.Period == 3 && !m.Forfeit && m.Stage > 0
@@ -1305,7 +1306,7 @@ namespace HockeyOffice
 				Series = Series
 			});
 			Series = new List<CupSeries>();
-			var field7=Approved7();
+
             CloseAugust14();
 			SeasonYear++;
 			ApplyField7(field7);
@@ -1415,6 +1416,14 @@ namespace HockeyOffice
                 if((World73 || Room!=null) && clubAccount.Unpaid73>0)PayDue73(i,false);
                 if(!Active65 && (World73 || Room!=null) && !Managed(i) && clubAccount.OverdraftDays>=30)Support232(Computer232(i),true);
                 if (Date.Day == 1) PayDeferred42(i);
+                if(Suspended16(i))
+                {
+                    // Existing salaries, debts and facilities remain payable.
+                    CompleteWorks(i);
+                    if(Date.AddDays(1).Month!=Date.Month && clubAccount.LastMonth!=Day)
+                    {PayMonth(i);PayRoster(i);}
+                    continue;
+                }
 				if (num == 0)
 				{
 					ReviewSupport(i);
@@ -1442,7 +1451,7 @@ namespace HockeyOffice
 							select k).First();
 						Lease232(Computer232(i),option,true);
 					}
-					Travel232(Computer232(i),Money(i)<135000000?1:0,true);
+					Travel232(Computer232(i),Money(i)<135000000 || Member16(i) && Requests16(i).Any(r=>r.Active)?1:0,true);
 				}
 				if (num == 7)
 				{
@@ -3056,7 +3065,7 @@ namespace HockeyOffice
 
 		internal void FillGaps()
 		{
-			foreach (int t in Offices7.Where((int num5) => !Nhl82.Is(num5) && (!Managed(num5) || Assisted(num5))))
+			foreach (int t in Playing16.Where((int num5) => !Nhl82.Is(num5) && (!Managed(num5) || Assisted(num5))))
 			{
                 if(Active65 && Lower7(t)){
                     var pool=FillReserve15(t,DomesticPool15(t),true);
@@ -3201,7 +3210,7 @@ namespace HockeyOffice
 				item.TwoWay = item.Id.StartsWith("rookie-") || (item.AgeIn(SeasonYear) <= 23 && item.Wage <= 18);
 			}
 			InitVhl41(true);
-			foreach (int item2 in Offices7.Where((int t) => !Nhl82.Is(t) && !Affiliate.All.Any((Affiliate a) => a.Parent == t)))
+			foreach (int item2 in Playing16.Where((int t) => !Nhl82.Is(t) && !Affiliate.All.Any((Affiliate a) => a.Parent == t)))
 			{
 				AddClass(item2, true);
 			}
@@ -3569,7 +3578,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			foreach (int t in Offices7.Where((int num6) => !Nhl82.Is(num6) && !Managed(num6)))
+			foreach (int t in Playing16.Where((int num6) => !Nhl82.Is(num6) && !Managed(num6)))
 			{
 				string[] farmRoles = FarmRoles;
 				foreach (string pos in farmRoles)
@@ -3811,7 +3820,7 @@ namespace HockeyOffice
 
 		internal void ReviewPayroll()
 		{
-			foreach (int t in Offices7.Where(x => !Nhl82.Is(x) && (!Managed(x) || Assisted(x))))
+			foreach (int t in Playing16.Where(x => !Nhl82.Is(x) && (!Managed(x) || Assisted(x))))
 				if (Limits41(t).Floor < Floor7(t)*Million41) SeekFloor41(t);
 		}
 
@@ -3827,7 +3836,7 @@ namespace HockeyOffice
 
 		internal bool CanRegister(int club, Player p, Player leaving = null)
 		{
-			return Domestic82(club,p) && Quota85(club,p,leaving);
+			return !Suspended16(club) && Domestic82(club,p) && Quota85(club,p,leaving);
         }
 
         bool Quota85(int club,Player p,Player leaving=null)
@@ -4096,7 +4105,7 @@ namespace HockeyOffice
 		internal string SubmitFreeAgentOffer(Player p, int buyer, int wage, int years, int role, int signing = 0,bool automatic=false)
 		{
 			signing=ContractPolicy42.Signing(signing);
-			if (p == null || !Players.Contains(p) || p.Retired || p.Team >= 0 || buyer < 0 || !Domestic82(buyer,p) || !Offices7.Contains(buyer) || years < 1 || years > 4 || role < 0 || role > 2 || signing < 0 || signing > 30 || wage < 1 || wage>250 || wage<MinimumOffer41(p,buyer,years,role) || wage + signing / years < Quote(p, buyer, false, years, role, 2).Accept)
+			if (p == null || !Players.Contains(p) || p.Retired || p.Team >= 0 || Suspended16(buyer) || buyer < 0 || !Domestic82(buyer,p) || !Offices7.Contains(buyer) || years < 1 || years > 4 || role < 0 || role > 2 || signing < 0 || signing > 30 || wage < 1 || wage>250 || wage<MinimumOffer41(p,buyer,years,role) || wage + signing / years < Quote(p, buyer, false, years, role, 2).Accept)
 			{
 				return "Агент не согласовал договор. Сверьте оклад, срок и роль с запросом.";
 			}
@@ -4155,7 +4164,7 @@ namespace HockeyOffice
 			if (due.Count == 0) return;
 			// New responses can only join a pending negotiation. Preserve Players order.
 			var candidates = Players.Where(p => !p.Retired && p.Team < 0 && due.Contains(p.Id)).ToArray();
-			foreach (int buyer in Offices7.Where((int t) => !Managed(t)))
+			foreach (int buyer in Playing16.Where((int t) => !Managed(t)))
 			{
 				foreach (var offer in EvaluateFreeAgents(buyer, candidates.Where(p=>Domestic82(buyer,p)).ToArray()).OrderByDescending(x=>x.Value).ToList())
 					if(Compete62(buyer,offer.Player,offer.Wage))
@@ -4564,6 +4573,7 @@ namespace HockeyOffice
 			PracticeDay();
             if(HasNhl82) PracticeReserve84();
             Sweep14();
+            DecideFundDay16();
 			Day++;
 			if(HasNhl82) DraftDay84();
             CaptainDay64();
@@ -4581,7 +4591,6 @@ namespace HockeyOffice
             StaffDomestic15();
 			AccrueRoster();
 			FinanceDay();
-			Commission7();
 			ReportRecoveries();
 			ExpireStaff();
             ForManagers(ScoutMorning36);
@@ -4614,6 +4623,8 @@ namespace HockeyOffice
             Sweep14();
             Recover15();
 			CheckFinanceDay41();
+            SettleFundDay16();
+            Commission7();
             ForManagers(WarnSide15);
             ForManagers(CoachMail62);
         }
@@ -5363,7 +5374,7 @@ namespace HockeyOffice
 				return;
 			}
 			int num = OfferPackage42() ? 1 : 0;
-			foreach (int buyer in from t in Offices7
+			foreach (int buyer in from t in Playing16
 				where !Managed(t) && !Nhl82.Is(t) && !Nhl82.Is(Club) && !Desk73(t,Club)
 				orderby (t + Accounts.Length - 1 - Day / 14 % Accounts.Length) % Accounts.Length
 				select t)
@@ -5703,6 +5714,7 @@ namespace HockeyOffice
 
 		internal Fixture NextClubGame()
 		{
+            if(Suspended16(Club))return null;
 			if(Lower7(Club))
             {
                 var current=Fixtures7(Club,SeasonYear).FirstOrDefault(f=>f.Day>Day || f.Day==Day && PendingFixtures);
@@ -5830,7 +5842,7 @@ namespace HockeyOffice
 
 		public bool CanPlay(int home, int away)
 		{
-			if (home != away && EligibleOfficial(home))
+			if (home != away && !Suspended16(home) && !Suspended16(away) && EligibleOfficial(home))
 			{
 				return EligibleOfficial(away);
 			}
@@ -6505,7 +6517,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			int[] source = Offices7.Where((int t) => !Nhl82.Is(t) && !Managed(t)).ToArray();
+			int[] source = Playing16.Where((int t) => !Nhl82.Is(t) && !Managed(t)).ToArray();
 			ILookup<int, Player> roster = Players.Where((Player p) => p.Team >= 0 && !Managed(p.Team) && !p.Retired).ToLookup((Player p) => p.Team);
 			string[] positions = new string[3] { "Вратарь", "Защитник", "Нападающий" };
 			Player[] array = source.SelectMany((int num) => positions.SelectMany(delegate(string pos, int i)
@@ -6590,7 +6602,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			foreach (int team in Offices7.Where((int t) => !Managed(t)))
+			foreach (int team in Playing16.Where((int t) => !Managed(t)))
 			{
 				List<StaffContract> staffDeals = StaffDeals;
 				Func<StaffContract, bool> predicate = (StaffContract d) => d.Club == team && d.Role == 5;
@@ -6949,7 +6961,8 @@ namespace HockeyOffice
 				bool[] array = new bool[2] { true, false };
 				foreach (bool west in array)
 				{
-					AddRound(2, source.Where((int t) => West7(t) == west).Take(8), Day + 3);
+					int count=Calendar7.PerSide16(source.Length);
+                    AddRound(count==8?2:3, source.Where((int t) => West7(t) == west).Take(count), Day + 3);
 				}
 			}
 			foreach (CupSeries series in Series.Where(s=>s.Champion()<0 && s.NextDay()==Day).ToArray())
@@ -7043,6 +7056,15 @@ namespace HockeyOffice
 			{
 				RecordShortage88(g);
                 int num=homeReady?0:awayReady?1:-1;
+                // Resolve the replay before the result, standings and archived sheet are written.
+                if(num<0 && Nhl82.Is(home) && stage>1 && NhlBracket82(SeasonYear).Any(s=>
+                    s.Stage==stage && s.Retried16 && s.NextDay()==Day && s.Venue()==home && (s.Home==away || s.Away==away)))
+                {
+                    int higher=NhlStandings82().First(x=>x.Club==home || x.Club==away).Club;
+                    num=higher==home?0:1;
+                    string note="НХЛ · повторный двойной недопуск. Техническая победа по месту в регулярном чемпионате · "+Hockey.Clubs[higher]+".";
+                    g.Events.Add(note); Log(note);
+                }
                 if(domestic){
                     num=Technical15(home,away,stage>1,homeIssue,awayIssue,out var reason);
                     g.Events.Add("Технический результат · "+reason);
@@ -7417,7 +7439,7 @@ namespace HockeyOffice
 
 		internal void RebuildDepartments()
 		{
-			foreach (int t in Offices7.Where((int num) => !Managed(num)))
+			foreach (int t in Playing16.Where((int num) => !Managed(num)))
 			{
 				List<Player> players = Players;
 				Func<Player, bool> predicate = (Player p) => p.Team == t && p.Position == "Вратарь" && p.Overall >= 80;
@@ -7822,7 +7844,7 @@ namespace HockeyOffice
 				}
 			}
 			IndependentYear41(lookup);
-			foreach (int team2 in Offices7.Where(i=>!Nhl82.Is(i)))
+			foreach (int team2 in Playing16.Where(i=>!Nhl82.Is(i)))
 			{
 				AddClass(team2);
 			}

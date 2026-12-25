@@ -84,7 +84,8 @@ namespace HockeyOffice
         {
             if(!Active65 || Date.AddDays(1).Month==Date.Month)return;
             int month=(Date.Month+4)%12+1;
-            foreach(var league in Offices7.GroupBy(t=>Nhl82.Is(t)?2:Lower7(t)?1:0))
+            foreach(var league in Offices7.Where(t=>!Khl7().Contains(t) && (Vhl7().Contains(t) || Nhl82.Is(t)))
+                .GroupBy(t=>Nhl82.Is(t)?2:1))
             {
                 var teams=league.OrderBy(t=>t).ToArray();
                 if(teams.Any(t=>Accounts[t].Journal.Any(e=>e.Day==Day && e.Trace65?.Source==Pool15)))continue;

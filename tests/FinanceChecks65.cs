@@ -46,9 +46,10 @@ namespace HockeyOffice
                 long core=c.Lower7(t)?Base14.Support(p):p.Core;
                 Check(category("owner")+category("region")+Math.Max(0,category("farm"))==core,"core "+p.Id);
                 Check(-category("staff")==p.Staff && -category("operations")==p.Operations,"costs "+p.Id);
-                Check(category("national")+category("local")+category("other")==p.NetMedia && category("league")==p.League,"media");
+                long share=c.Khl7().Contains(t)?p.League*15/100:0;
+                Check(category("national")+category("local")+category("other")==p.NetMedia && category("league")==p.League-share,"media");
                 Check(b.Bills.All(x=>x.Remaining==x.Value && x.Year==2026) && category("ad")==0,"no speculative ads "+p.Id);
-                Check(b.Income==core+p.League+p.NetMedia,"no budget receipt");
+                Check(b.Income==core+p.League-share+p.NetMedia,"no budget receipt");
             }
             Check(all.Select(x=>x.Id).Distinct().Count()==all.Length,"contract IDs");
             var pairs=all.Where(x=>x.Source=="farm").GroupBy(x=>x.Contract+"/"+x.Due).ToList();
@@ -305,7 +306,13 @@ namespace HockeyOffice
                 !Finance65[1].Bills.Any(x=>x.Year==SeasonYear && x.Source=="league"),"year switch "+string.Join("/",book.History.Count,book.Drawn,book.Bad,Money(0)-money,book.Affiliate,Finance65[farm].Key));
             Check(book.Left(a.Trust)==book.Limit+book.Limit/2-book.History[0].Drawn,"carry");
             if(firstOnly)return;
-            for(int i=0;i<2;i++){Day=August(++SeasonYear);PlanYear65(0);}
+            for(int i=0;i<2;i++)
+            {
+                var current=FieldFor7();
+                Day=August(++SeasonYear);
+                Leagues.Seasons.Add(new Field7{Year=SeasonYear,K=current.K,V=current.V,Links=current.Links,ManagedLinks=true});
+                PlanYear65(0);
+            }
             Check(book.Bad==3 && book.Decision.Contains("рассмотрит") && Club==0 && Draw65(0)==0,"board review only");
         }
     }

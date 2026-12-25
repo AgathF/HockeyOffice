@@ -9,8 +9,9 @@ namespace HockeyOffice
         static void Register24()
         {
             Add("dynamic24",o=>Only(o,"oc") && o.Confirm && (o.Option==0 || o.Option==1),d=>d.Dynamic24(),Impact231.Public);
-            Add("license24",o=>Only(o,"tc") && o.Confirm &&
-                new[]{"bid","rent","reschedule","pay","economy","loan"}.Contains(o.Target),d=>d.License24());
+            Add("vacancy16",o=>Only(o,"oc") && o.Confirm && o.Option>=0 && o.Option<Nhl82.First,d=>d.Job16());
+            Add("license24",o=>Only(o,"tca") && o.Confirm && (o.Arg==null || Token(o.Arg)) &&
+                new[]{"bid","rent","reschedule","pay","economy","loan","advance"}.Contains(o.Target),d=>d.License24());
             Add("linkReply24",o=>Only(o,"tc") && Id(o.Target),d=>d.LinkReply24(),Impact231.Roster,Audience231.Participants);
             Add("exhibition24",o=>Only(o,"oc") && o.Confirm && Registry7.Slot(o.Option)>=0,d=>d.Exhibition24(),Impact231.Public);
         }
@@ -26,17 +27,28 @@ namespace HockeyOffice
             game.Enable7(k==1);
             return Answer.Yes(game.Dynamic7?"Динамика включена. Приём заявок до 1 марта.":"Состав лиг зафиксирован. История сохранена.");
         }
+        internal Answer Job16()
+        {
+            if(people!=null || game.Room!=null || !game.Vacancies7().Any(j=>j.Team==k))return invalid;
+            var text=game.AcceptJob7(k);
+            return game.Club==k?Answer.Yes(text):Answer.No(text);
+        }
         internal Answer License24()
         {
             if(Nhl82.Is(club))return Answer.No("Лицензирование КХЛ доступно только клубам КХЛ и ВХЛ.");
-            if(!game.Dynamic7 || game.Review7Now?.Stage==4 || game.Review7Now==null && game.Date>new DateTime(game.SeasonYear+1,3,1))
+            if(game.Leagues==null || (!game.Dynamic7 && !game.Active65) || game.Review7Now?.Stage==4 || game.Review7Now==null && game.Date>new DateTime(game.SeasonYear+1,3,1))
                 return Answer.No("Динамика выключена или приём документов завершён.");
+            if(o.Arg!=null && o.Arg!=game.LicenseKey16(club))return Answer.No("Данные изменились. Откройте решение ещё раз.");
+            if(o.Target=="advance")return o.Arg==null?invalid:ClubAnswer231(game.Accelerate16(Actor,true));
             var f=game.File7(club);
             if(o.Target=="bid")
             {
-                if(!game.Lower7(club) || game.Date>new DateTime(game.SeasonYear+1,3,1))return Answer.No("Подать заявку может клуб ВХЛ до 1 марта.");
+                if(!game.Dynamic7)return Answer.No("Состав лиг зафиксирован.");
+                bool paused=game.Suspended16(club);
+                if((!game.Lower7(club) && !paused) || game.Date>new DateTime(game.SeasonYear+1,3,1))return Answer.No("Подать заявку может клуб ВХЛ до 1 марта.");
                 if(!f.Wants && (!f.Independent || game.LinkFor73(club)!=null))return Answer.No("Сначала завершите соглашение и подтвердите самостоятельность.");
                 f.Wants=!f.Wants;
+                if(paused)return Answer.Yes(f.Wants?"Подана заявка на восстановление в ВХЛ.":"Заявка отозвана.");
                 return Answer.Yes(f.Wants?"Заявка на вступление в КХЛ подана.":"Клуб отказался от повышения.");
             }
             return ClubAnswer231(o.Target=="loan"?game.Borrow232(Actor,true):
@@ -94,7 +106,7 @@ namespace HockeyOffice
         {
             if(Nhl82.Is(Club) || Nhl82.Is(rival))
                 return Answer.No("Четыре предсезонных матча НХЛ уже назначены календарём лиги.");
-            if(!World73 || rival==Club || !Offices7.Contains(rival) || Lower7(rival)!=Lower7(Club) || PendingFixtures ||
+            if(!World73 || Suspended16(Club) || Suspended16(rival) || rival==Club || !Offices7.Contains(rival) || Lower7(rival)!=Lower7(Club) || PendingFixtures ||
                 Played24(Club) || Played24(rival) || MatchDays.Contains(Day) || Managed(rival) && Desk(rival).Dates.Contains(Day) ||
                 !CanPlay(Club,rival))return Answer.No("Нужны два свободных клуба одной лиги и доступные составы. Проверьте протоколы дня.");
             var prior=Pacts24.FirstOrDefault(x=>x.Friendly && x.From==rival && x.To==Club && x.Until==Day);

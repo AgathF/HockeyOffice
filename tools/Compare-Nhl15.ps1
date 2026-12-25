@@ -5,8 +5,8 @@ param([Parameter(Mandatory)][string]$Before,[Parameter(Mandatory)][string]$After
 $ErrorActionPreference='Stop'
 $oldHash='2aec0578ff2dadfc208b30ef85dfaa74c1a9fab4b933d27fc256dec78f30ff2a'
 $newHash=$ExeSha256
-if((Get-Item "$After/windows/HockeyOffice.exe").VersionInfo.ProductVersion -cne '0.42.0-rc16-merge' -or
-   (Get-Content "$After/windows/VERSION" -Raw).Trim() -cne '0.42.0-rc16-merge' -or $newHash -eq $oldHash){throw 'RC16 version'}
+if((Get-Item "$After/windows/HockeyOffice.exe").VersionInfo.ProductVersion -cne '0.42.0-rc16-integration' -or
+   (Get-Content "$After/windows/VERSION" -Raw).Trim() -cne '0.42.0-rc16-integration' -or $newHash -eq $oldHash){throw 'RC16 version'}
 if((Get-FileHash "$Before/windows/HockeyOffice.exe").Hash -ne $oldHash -or
    (Get-FileHash "$After/windows/HockeyOffice.exe").Hash -ne $newHash){throw 'Wrong EXE pair'}
 $fields='tag;day;team;contracts;active;depth;reserve;used;limit;floor;relief;exception;filed;calls;deferred;chargeDays;chargeTotal;available;before;stage;rival;own;other;forfeit;shootout;keepers;skaters;ebug;points;after'.Split(';')

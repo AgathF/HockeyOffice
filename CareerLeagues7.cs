@@ -33,16 +33,17 @@ namespace HockeyOffice
         {
             // Solo prototype: a vacancy is a lack of confidence by the board.
             // There is no separate market for general managers in GK1.
-            foreach(int t in Khl7().Where(t=>t<Registry7.First && t!=Club && Accounts[t].Trust<45)
+            bool paused=Suspended16(Club);
+            foreach(int t in Khl7().Where(t=>t<Registry7.First && t!=Club && !Managed(t) && (paused || Accounts[t].Trust<45))
                 .OrderBy(t=>Accounts[t].Trust).Take(2))
             {
-                Jobs7.Add(new Job7{From=Club,Team=t,Year=SeasonYear,Deadline=Day+14});
-                Receive("Правление","Вакансия · "+Hockey.Clubs[t],"До "+DateOf(Day+14)+
+                Jobs7.Add(new Job7{From=Club,Team=t,Year=SeasonYear,Deadline=paused?August(SeasonYear+1)-1:Day+14});
+                Receive("Правление","Вакансия · "+Hockey.Clubs[t],"До "+DateOf(Jobs7.Last().Deadline)+
                     " можно принять приглашение в разделе лицензирования. Без вашего согласия клуб не сменится.",Day);
             }
         }
         internal IEnumerable<Job7> Vacancies7() => Jobs7.Where(j=>!j.Accepted && j.From==Club &&
-            j.Year==SeasonYear && Day<=j.Deadline && Khl7().Contains(j.Team) && Lower7(Club));
+            j.Year==SeasonYear && Day<=j.Deadline && Khl7().Contains(j.Team) && !Managed(j.Team) && (Lower7(Club) || Suspended16(Club)));
         internal string AcceptJob7(int t)
         {
             var j=Vacancies7().FirstOrDefault(x=>x.Team==t);
@@ -67,6 +68,7 @@ namespace HockeyOffice
 
         internal Fixture[] Fixtures7(int team,int year)
         {
+            if(Suspended16(team,year))return Array.Empty<Fixture>();
             if(Nhl82.Is(team))return Fixtures82(team,year);
             var field=FieldFor7(year);
             if(!Lower7(team,year))return Schedule(year);
@@ -79,6 +81,7 @@ namespace HockeyOffice
 
         internal TableRow ClubRow7(int t,int y)
         {
+            if(Suspended16(t,y))return new TableRow{Club=t};
             if(Nhl82.Is(t))return NhlStandings82(y).Single(r=>r.Club==t);
             if(!Lower7(t,y))return Standings(y).Single(r=>r.Club==t);
             var row=VhlTable(y).Single(r=>r.Id==Registry7.VId(t));

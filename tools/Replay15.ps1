@@ -21,7 +21,7 @@ $ver=(Get-Content "$Game/VERSION" -Raw).Trim()
 if((Get-Item "$Game/HockeyOffice.exe").VersionInfo.ProductVersion -ne $ver){throw 'EXE / VERSION mismatch'}
 if($ver -eq $r.version){
     if($ExeSha -ne $r.exeSha256){throw 'Wrong RC14 baseline'}
-}elseif($ver -ne '0.42.0-rc16-merge' -or $ExeSha -eq $r.exeSha256){throw 'Wrong RC16'}
+}elseif($ver -ne '0.42.0-rc16-integration' -or $ExeSha -eq $r.exeSha256){throw 'Wrong RC16'}
 Check-Digest "$Game/HockeyOffice.exe" $ExeSha
 Check-Digest "$Game/ClubFinance65.csv" $r.financeSha256
 & "$root/tools/Restore-RC4.ps1" -WindowsDirectory $Game
@@ -38,7 +38,7 @@ Write-Output "$run $ver $ExeSha"
 $oldHome=$env:HOCKEY_HOME
 try {
     foreach($case in $Cases){
-        if($case -notmatch '^[KVN][1-3]/\d+/\d+/\d+(/save)?$'){throw "Invalid case $case"}
+        if($case -notmatch '^[KVN][1-3]/\d+/\d+/\d+(/(save|spot))?$'){throw "Invalid case $case"}
         $id,$day,$t,$n,$save=$case.Split('/')
         $point=$seals | Where-Object { $_.id -eq $id -and $_.day -eq $day }
         $career=$careers | Where-Object id -eq $id

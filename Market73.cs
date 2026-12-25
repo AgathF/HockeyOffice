@@ -49,7 +49,7 @@ namespace HockeyOffice
             return (p.AffiliateId>0?"ВХЛ":LeagueName7(p.Team))+" · "+at+"   /   "+(p.JuniorRights?"Права":"Контракт")+" · "+
                 Hockey.Clubs[p.Team]+"\r\n"+(status??(Rights73(p)?"Доступна покупка прав":p.Team==Club?"Собственный игрок":"Доступны переговоры с клубом"));
         }
-        internal bool Window73(int a,int b)=>!Nhl82.Is(a) && !Nhl82.Is(b) && Date<=(Lower7(a)&&Lower7(b)?new DateTime(FinanceYear41+1,2,1):new DateTime(FinanceYear41+1,1,25));
+        internal bool Window73(int a,int b)=>!Suspended16(a) && !Suspended16(b) && !Nhl82.Is(a) && !Nhl82.Is(b) && Date<=(Lower7(a)&&Lower7(b)?new DateTime(FinanceYear41+1,2,1):new DateTime(FinanceYear41+1,1,25));
         internal int Wage73(Player p,int buyer,int years,int role)
         {
             int age=p.AgeIn(SeasonYear),credible=Math.Min(role,CredibleRole42(p,buyer));

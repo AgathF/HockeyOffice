@@ -409,7 +409,7 @@ namespace HockeyOffice
                 Career c;
                 using (var data = Part(zip, GameName).Open())
                 using (var xml = Reader(data)) c = (Career)Codec.Main.Deserialize(xml);
-                if(c.Format84!=(c.Active65?5:Career.CurrentFormat84))
+                if(c.Format84!=(c.Active65?(c.Fund16==null?5:6):Career.CurrentFormat84) || !c.Active65 && c.Fund16!=null)
                     throw new InvalidDataException("Версия финансов не соответствует журналу карьеры.");
                 if(c.ProfileSchema31!=3 || !c.ValidData11)
                     throw WrongWorld344();

@@ -13,6 +13,9 @@ namespace HockeyOffice
 
 		public int FirstDay;
 
+		public bool Retried16;
+		public bool ShouldSerializeRetried16() => Retried16;
+
 		public List<int> Winners = new List<int>();
 
 		public int Wins(int club)

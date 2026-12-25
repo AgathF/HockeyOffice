@@ -169,7 +169,7 @@ namespace HockeyOffice
         void StaffDomestic15()
         {
             if(!Active65 || (Date.Month<6 && Date.Month!=1) || Date.Day%7!=1)return;
-            foreach(int t in Offices7.Where(i=>!Nhl82.Is(i) && CanStaff15(i)))
+            foreach(int t in Playing16.Where(i=>!Nhl82.Is(i) && CanStaff15(i)))
             {
                 var pool=DomesticPool15(t);
                 if(!FarmRoles.Any(pos=>pool.Count(p=>p.Position==pos)<RoleSlots(pos)))continue;

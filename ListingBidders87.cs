@@ -69,7 +69,7 @@ namespace HockeyOffice
         {
             if(a.Bids.Count!=0 || Queued87(a))return;
             a.Last=Day;a.Percent=100;
-            var options=Offices7.Where(t=>!Managed(t) && Nhl82.Is(t)==Nhl82.Is(Club) && RegistrationWindow42(t,Date))
+            var options=Playing16.Where(t=>!Managed(t) && Nhl82.Is(t)==Nhl82.Is(Club) && RegistrationWindow42(t,Date))
                 .Select(t=>Respondent87(a,p,t)).Where(b=>b!=null).ToArray();
             a.Interest=options.Length;
             a.Percent=SellerPercent87(a.Until-a.Start<=7,a.Interest);

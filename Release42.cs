@@ -209,7 +209,7 @@ namespace HockeyOffice
 
         void ReviewRelease42()
         {
-            foreach (int team in Offices7.Where(t=>!Nhl82.Is(t) && !Managed(t)))
+            foreach (int team in Playing16.Where(t=>!Nhl82.Is(t) && !Managed(t)))
             {
                 var outlook=Forecast41(team);
                 if (outlook.Low>=0) continue;

@@ -183,6 +183,8 @@ namespace HockeyOffice
                 if(Active65)r.Operations+=Finance65[t].Affiliate/1e6;
                 r.DebtService=i==0 ? forecast.LoanService/1e6 : Math.Min(60,loans)+
                     Enumerable.Range(0,12).Sum(m=>Math.Max(0,loans-5*m)*.01);
+                if(Active65)r.DebtService+=(i==0?forecast.FundService:
+                    Parts16(t).Where(p=>p.Due>=start && p.Due<end).Sum(p=>p.Left))/1e6;
                 loans=i==0 ? forecast.Debt/1e6 : Math.Max(0,loans-60);
                 r.Space=r.Ceiling-r.Cap-r.Replacements;
                 cash=i==0 ? (forecast.End-forecast.Bids)/1e6 :

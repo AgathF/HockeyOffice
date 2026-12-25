@@ -255,7 +255,7 @@ namespace HockeyOffice
         {
             if (!WindowG41(Date) || Inbox.Any(m=>m.Package42!=null && Day-m.Day<=5)) return false;
             var own=Players.Where(p=>p.Team==Club && Available42(p,Club) && p.ReturnDay<=Day && Ad87(p)==null).ToList();
-            foreach (int t in Offices7.Where(i=>!Nhl82.Is(i) && !Nhl82.Is(Club) && !Managed(i) && !Desk73(i,Club)).OrderBy(i=>(i+Day/14)%Accounts.Length))
+            foreach (int t in Playing16.Where(i=>!Nhl82.Is(i) && !Nhl82.Is(Club) && !Managed(i) && !Desk73(i,Club)).OrderBy(i=>(i+Day/14)%Accounts.Length))
             {
                 var theirs=Players.Where(p=>p.Team==t && Available42(p,t) && p.ReturnDay<=Day).ToList();
                 var depth=theirs.GroupBy(p=>p.Position).Where(g=>g.Count()>RoleSlots(g.Key)+1)

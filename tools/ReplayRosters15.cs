@@ -134,6 +134,25 @@ static class ReplayRosters15
             seasonStart=start-(c.Date-new DateTime(c.SeasonYear,8,1)).Days;
             offsets=c.Accounts.Select(x=>x.Journal.Count).ToArray();
             Depth("start");
+            if(args[8]=="spot"){
+                Check(!baseline && lower && ((t==50 && start==1126 && days==8 && c.BargainingSeed==99017) ||
+                    (t==22 && start==761 && days==10 && c.BargainingSeed==375019)),"point");
+                c.Advance();Verify();Check(c.Day==start+1,"advance");
+                RoundTrip("next.xml");
+                // Jump only on a disposable copy to isolate the first scheduled game.
+                var g=((IEnumerable<VhlGame>)Call("VhlSchedule41",c.SeasonYear))
+                    .Where(x=>x.Day>=c.Day && (x.Home==id || x.Away==id)).OrderBy(x=>x.Day).First();
+                Check(g.Day==start+days,"date");
+                c.Day=g.Day; Call("StaffDomestic15");
+                Depth("selected");var before=RolesOf(Pool());
+                Check(Pool().Any(p=>p.Position=="Вратарь") && Pool().Count(p=>p.Position!="Вратарь")>=15,"availability");
+                Call("FarmGame",g.Home,g.Away,0);
+                var actual=c.VhlGames.Last();
+                Check(!actual.Full24 && !actual.Forfeit24 && actual.Home==g.Home && actual.Away==g.Away && actual.Day==c.Day,"simplified game");
+                Match(actual,before);
+                RoundTrip("end.xml");Match(c.VhlGames.Last(),before);
+                return 0;
+            }
             if(lower && start==1126 && t==13 && c.BargainingSeed==183221)CheckInherited();
             if(days>0)Audit("start");
             var a=c.Accounts[t];long cash=Cash(),owed=a.Unpaid73,accrued=a.Accrued73;

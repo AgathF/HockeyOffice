@@ -28,7 +28,7 @@ namespace HockeyOffice
     internal sealed partial class Response { public int[] Available24; }
     internal sealed partial class Session
     {
-        int[] Available24()=>game.Offices7.Except(Data.Members.Select(m=>m.Club)).Select(t=>Registry7.Keys[t]).ToArray();
+        int[] Available24()=>game.Playing16.Except(Data.Members.Select(m=>m.Club)).Select(t=>Registry7.Keys[t]).ToArray();
     }
     public partial class Career
     {

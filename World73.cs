@@ -137,6 +137,7 @@ namespace HockeyOffice
         internal string Status73(int t)
         {
             if(Nhl82.Is(t))return "НХЛ · "+Nhl82.Division(t);
+            if(Suspended16(t))return "Спортивная деятельность приостановлена";
             if(!Lower7(t))return "КХЛ · "+string.Join(", ",Farms7().Where(x=>x.Parent==t).Select(x=>x.Name).DefaultIfEmpty("без партнёра"));
             var link=LinkFor73(t);
             return link==null?"Самостоятельный клуб":(link.Dependent?"Фарм-клуб":"Партнёр")+" · "+Hockey.Clubs[link.Parent]+

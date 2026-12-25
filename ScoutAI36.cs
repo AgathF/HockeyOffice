@@ -99,7 +99,7 @@ namespace HockeyOffice
         {
             Player[] pool=null;
             HashSet<Player> membership=null;
-            foreach(int team in Offices7.Where(t=>!Managed(t)))
+            foreach(int team in Playing16.Where(t=>!Managed(t)))
             {
                 var desk=AiDeskFor36(team);
                 if(desk==null)

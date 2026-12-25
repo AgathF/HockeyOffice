@@ -40,7 +40,7 @@ namespace HockeyOffice
             c.ValidateDraft84();
             c.ValidateInternational85();
             c.Validate65();
-            c.Format84=c.Active65?5:Career.CurrentFormat84;
+            c.Format84=c.Active65?6:Career.CurrentFormat84;
 			path = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 			string text = Path.Combine(Path.GetDirectoryName(path), Guid.NewGuid().ToString("N") + ".tmp");
@@ -145,6 +145,7 @@ namespace HockeyOffice
                 if(career.Format84<2 && career.HasNhl82){career.MigrateMinutes84();career.OpenDraftBook84(true);}
                 career.ValidateDraft84();
                 career.ValidateInternational85();
+                if(career.Active65 && career.Format84==5)career.InitFund16();
                 career.Validate65();
                 career.BeginImportance64();
                 return career;

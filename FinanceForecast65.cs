@@ -75,11 +75,26 @@ namespace HockeyOffice
             var flows=book.Bills.Where(x=>x.Source!="pay" && x.Remaining!=0 &&
                 !(x.Source=="farm" && x.Remaining>0 && x.Due<=Day)).ToList();
             int last=(end-Fixture.Start).Days;
+            // Scheduled principal stays outside bank debt and loan interest.
+            var fundParts=Parts16(t).Where(pmt=>pmt.Due<last).OrderBy(pmt=>pmt.Due).ToArray();
+            int payment=0;
+            void FundFlow(DateTime date,int day)
+            {
+                while(payment<fundParts.Length && fundParts[payment].Due<=day)
+                {
+                    long part=fundParts[payment++].Left;
+                    view.Plan.FundService+=part;
+                    view.Flow(date,7,-part,"возврат займа КХЛ");
+                }
+            }
+            FundFlow(Date,Day);
+            long fines=UnpaidFine16(t);
+            if(fines>0)view.Flow(Date,4,-fines,"взнос за пол зарплат");
             if(last>August(SeasonYear+1))
             {
                 // Indicative renewal only. Do not write future contracts, assistance, growth or fixtures.
                 var next=Schedule14(t,SeasonYear+1,book.External);
-                foreach(var d in a.Retail6.Deals)Terms65.Sponsor(next,t,SeasonYear+1,d);
+                if(!Suspended16(t))foreach(var d in a.Retail6.Deals)Terms65.Sponsor(next,t,SeasonYear+1,d);
                 flows.AddRange(next);
             }
             var dues=flows.Where(x=>x.Due<last).OrderBy(x=>x.Due).ToArray();
@@ -105,15 +120,16 @@ namespace HockeyOffice
                     var x=dues[nextBill++];
                     view.Flow(date,x.Value>0?1:4,x.Remaining,x.Title);
                 }
+                FundFlow(date,day);
                 if(date.Day==1)
                 {
                     long part=Due42(t,date);
                     view.Plan.Severance+=part;
                     view.Flow(date,4,-part,"пособия");
                 }
-                if(date.Month==8 && date.Day==8 && a.CampYear!=date.Year)
+                if(!Suspended16(t) && date.Month==8 && date.Day==8 && a.CampYear!=date.Year)
                     view.Flow(date,6,-CampCost(t,a.CampMode,players),"сборы");
-                if(date.Month==8 && date.Day==25 && a.PassYear!=date.Year)
+                if(!Suspended16(t) && date.Month==8 && date.Day==25 && a.PassYear!=date.Year)
                     view.Flow(date,2,(long)(PassSales(t,a.Discount)*demand),"абонементы");
                 view.Flow(date,5,-Due63(t,day),"платёж по стройке");
                 while(nextGame<fixtures.Length && fixtures[nextGame].Day==day)

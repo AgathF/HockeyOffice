@@ -338,13 +338,14 @@ namespace HockeyOffice
                 var f = NhlCalendar82.Next(s);
                 var game = MatchesOn(Day).FirstOrDefault(g => g.Stage == stage && g.Period == 3 &&
                     g.Home == f.Home && g.Visitors == f.Away);
-                if (game == null || game.Score[0] == game.Score[1])
+                if (game == null) { s.FirstDay++; continue; }
+                if (game.Score[0] == game.Score[1])
                 {
-                    // No winner in a double forfeit. Reschedule instead of
-                    // assigning a fictitious victory to the visiting team.
+                    s.Retried16=game.Forfeit;
                     s.FirstDay++;
                     continue;
                 }
+                s.Retried16=false;
                 s.Winners.Add(game.Score[0] > game.Score[1] ? f.Home : f.Away);
                 if (s.Champion() < 0) continue;
                 Log("НХЛ · " + (stage == 5 ? "Кубок Стэнли выиграл клуб «" : "Победитель серии «") +

@@ -15,7 +15,7 @@ if((git --no-optional-locks -C $Acceptance rev-parse HEAD) -ne '01c07e5d7aff5677
    (git --no-optional-locks -C $Acceptance status --porcelain -- docs/Acceptance14/data) -or
    (Get-FileHash $Manifest).Hash -ne (Get-Content "$data/run.json" -Raw | ConvertFrom-Json).readyHash){throw 'Acceptance binding'}
 & "$root/tools/Verify-Integration14.ps1" -Manifest $Manifest
-$version=if($Baseline){$r.version}else{'0.42.0-rc16-merge'}
+$version=if($Baseline){$r.version}else{'0.42.0-rc16-integration'}
 if($Baseline -and ($ExeSha256 -ne $r.exeSha256 -or (Get-FileHash $WindowsZip).Hash -ne $r.windowsZipSha256)){throw 'RC14 binary'}
 $dir=Join-Path $root "artifacts/Nhl15-$version-$([guid]::NewGuid().ToString('N').Substring(0,8))"
 $bin=Join-Path $dir 'windows'

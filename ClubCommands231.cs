@@ -46,7 +46,7 @@ namespace HockeyOffice
         internal Answer Club()
         {
             string key=o.Target;
-            bool shared=key.StartsWith("budget/farm-") || key=="budget/rescue" || key.StartsWith("works/") || key.StartsWith("venue/") ||
+            bool shared=key.StartsWith("fund/return-") || key.StartsWith("budget/farm-") || key=="budget/rescue" || key.StartsWith("works/") || key.StartsWith("venue/") ||
                 key.StartsWith("staff/") || key.StartsWith("market/") || key.StartsWith("mail/reply-");
             return ClubAnswer231(ClubPlan(true),shared);
         }

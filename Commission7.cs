@@ -9,52 +9,76 @@ namespace HockeyOffice
     {
         internal void Commission7()
         {
-            if(!Dynamic7 || Day<=Leagues.LastCheck)return;
+            if(Leagues==null || (!Dynamic7 && !Active65) || Day<=Leagues.LastCheck)return;
             Leagues.LastCheck=Day;
             int y=SeasonYear+1;
             var dates=new[]{new DateTime(y,1,15),new DateTime(y,3,1),Deadline7,new DateTime(y,4,15)};
             if(Date<dates[0])return;
-            // Do not turn a late opt-in into four backdated, irreversible hearings.
-            if(Date>dates[1] && Review7Now==null)return;
-            var review=Review7Now;
-            if(review==null)
+            var r=Review7Now;
+            if(r?.Stage==4 || (Date>dates[1] && r==null))return;
+            if(r==null){r=new Review7{Year=SeasonYear};Leagues.Reviews.Add(r);}
+            int stage=dates.Count(d=>Date>=d);
+            if(stage<=r.Stage)
             {
-                review=new Review7{Year=SeasonYear};
-                Leagues.Reviews.Add(review);
-            }
-            while(review.Stage<dates.Length && Date>=dates[review.Stage])
-            {
-                review.Stage++;
-                var ranks=Standings().Select((x,i)=>new{t=x.Club,rank=i+1})
-                    .Concat(VhlTable(SeasonYear).Select((x,i)=>new{t=Registry7.VSlot(x.Id),rank=i+1}))
-                    .ToDictionary(x=>x.t,x=>x.rank);
-                review.Cases=Khl7().Concat(Vhl7()).Select(t=>Assess7(t,ranks[t])).ToList();
-
-                string phase=new[]{"Предварительная оценка","Срок исправления","Повторная проверка","Решение комиссии"}[review.Stage-1];
-
-                if(review.Stage<=2)
+                if(Active65)
                 {
-                    var risks=review.Cases.Where(v=>!v.Candidate && (v.Hard || v.Review72)).ToArray();
-                    var fresh=risks.Where(v=>!review.Warned.Contains(v.Team)).ToArray();
-                    if(fresh.Any())Log("Лицензирование · до 15 марта ждут план оздоровления от клубов: "+
-                        string.Join(", ",fresh.Select(v=>Hockey.Clubs[v.Team]))+".");
-                    review.Warned=review.Warned.Concat(risks.Select(v=>v.Team)).Distinct().ToArray();
-                    if(review.Stage==2)
-                        foreach(var crisis in risks.Where(v=>!Managed(v.Team)))AutoRelief7(crisis);
+                    // New risks between hearings. Managed teams get daily changes.
+                    foreach(int t in Khl7().Where(t=>Managed(t) || Day%7==t%7))
+                        Observe16(r,Evaluate7(t),true);
                 }
-                if(review.Stage==4)Decide7(review);
-                string deadline=review.Stage<=2?"До "+Deadline7.ToString("dd.MM.yyyy")+" подтвердите ресурсы и исправьте замечания.":
-                    review.Stage==3?"Совет рассмотрит итоговые документы 15 апреля.":review.Summary;
-                ForManagers(()=>{
-                    // The Russian commission has no case for an NHL manager in a mixed world.
-                    if(Nhl82.Is(Club))return;
-                    var mine=review.Cases.Single(x=>x.Team==Club);
-                    if(review.Stage==1 && mine.Candidate)Receive("Комиссия КХЛ","Заявки до 1 марта","Подайте заявку в разделе лицензирования. "+mine.Reason,Day);
-                    Receive("Финансовая комиссия",phase+" · "+SeasonName(y),mine.Decision+". "+mine.Reason+
-                    ".\r\nПокрытие "+Amount41(mine.Funds)+" / "+Amount41(mine.Plan)+" млн ₽. "+deadline+
-                    "\r\nФинансовый директор · "+mine.Advice+"\r\nКарьера → Лицензирование.",Day);
-                });
+                return;
             }
+            r.Stage=stage;
+            var ranks=Standings().Select((x,i)=>new{t=x.Club,rank=i+1})
+                .Concat(VhlTable(SeasonYear).Select((x,i)=>new{t=Registry7.VSlot(x.Id),rank=i+1}))
+                .ToDictionary(x=>x.t,x=>x.rank);
+            r.Cases=Khl7().Concat(Vhl7()).Concat(FieldFor7()?.Paused16??Array.Empty<int>())
+                .Select(t=>Assess7(t,ranks.TryGetValue(t,out int rank)?rank:0)).ToList();
+            if(stage<4)
+            {
+                foreach(var v in r.Cases.Where(v=>!v.Candidate))Observe16(r,v,false);
+                foreach(var v in r.Cases.Where(v=>!Managed(v.Team) && (!v.Candidate || Suspended16(v.Team)) &&
+                    (v.Hard || v.Review72 || v.Finance16?.Material==true || v.Finance16?.PlanOk==false || v.Arrears>0)))
+                    if(stage==2 || Active65 && stage==3)AutoRelief7(v);
+            }
+            else Decide7(r);
+            string phase=new[]{"Предварительная оценка","Контроль заявок и плана","Проверка документов и погашений","Решение комиссии"}[stage-1];
+            ForManagers(()=>{
+                if(Nhl82.Is(Club))return;
+                var mine=r.Cases.Single(x=>x.Team==Club);
+                string application=stage==1 && mine.Candidate && Dynamic7?"Подайте заявку до 1 марта. ":"";
+                Receive("Финансовая комиссия",phase+" · "+SeasonName(y),application+CaseText16(mine)+
+                    (stage==4?"\r\n"+r.Summary:"")+"\r\nКарьера → Лицензирование.",Day);
+            });
+        }
+
+        void Observe16(Review7 r,Verdict7 v,bool between)
+        {
+            int t=v.Team;
+            var f=File7(t);var x=v.Finance16;
+            int flags=x==null?0:(x.Late>0?1:0)|(x.Missing>0?2:0)|(!x.PlanOk?4:0)|(x.Persistent?8:0);
+            bool ground=x?.Sporting==true || v.Review72;
+            if(ground && f.Ground16<0)f.Ground16=Day;
+            if(x!=null)
+            {
+                if(x.Material && f.Notice16<0)f.Notice16=Day;
+                if(!x.Material)f.Short16=-1;
+                else if(f.Short16<0)f.Short16=Day;
+            }
+            if((v.Hard || v.Review72 || x?.Material==true) && !r.Warned.Contains(t))
+                r.Warned=r.Warned.Concat(new[]{t}).ToArray();
+            if(between && Managed(t) && ((flags & ~f.Flag16)!=0 || f.Ground16==Day || x?.Used>f.Control16))
+                MailTo(t,"Финансовая комиссия","Изменились условия допуска",CaseText16(v),Day);
+            f.Control16=x?.Used??0;f.Flag16=flags;
+        }
+
+        bool Refuse16(Review7 r,Verdict7 v)
+        {
+            if(v.Candidate || !r.Warned.Contains(v.Team) || (!v.Hard && !v.Review72))return false;
+            if(v.Finance16==null)return true;
+            var f=File7(v.Team);
+            return ((v.Finance16.Sporting || v.Review72) && f.Ground16>=0 && Day-f.Ground16>=14) ||
+                (v.Finance16.Crisis && f.Notice16>=0 && Day-f.Notice16>=14);
         }
 
         void AutoRelief7(Verdict7 v)
@@ -62,7 +86,11 @@ namespace HockeyOffice
             // No cash injection. Existing contracts, debt and cap charges survive.
             int t=v.Team;
             var f=File7(t); var actor=Computer232(t);
-            Relief232(actor,f,"economy",true);
+            if(Member16(t) && !Economy16(t))Economy16(actor,true);
+            if(!f.Economy)Relief232(actor,f,"economy",true);
+            if(Active65 && TrancheText16(t)!=null)Accelerate16(actor,true);
+            if(v.Debt>0 && v.Finance16?.Material==true)Relief232(actor,f,"reschedule",true);
+            if(Suspended16(t))return;
             var best=Offers6(t).Where(x=>x.Covers(SeasonYear+1)).OrderByDescending(x=>x.Annual).FirstOrDefault();
             if(best!=null)Sponsor232(actor,best,true);
             if((v.Seats<v.MinSeats || v.Condition<55 || !f.Venue) && Money(t)>90*Million && !f.Rented)
@@ -71,12 +99,13 @@ namespace HockeyOffice
             }
         }
 
-        Field7 BuildField7(int[] outgoing,int[] incoming,out string issue,bool freeze=false,Func<int,int,bool> blocked=null)
+        Field7 BuildField7(int[] outgoing,int[] incoming,out string issue,bool freeze=false,Func<int,int,bool> blocked=null,int[] paused=null,int[] returning=null)
         {
             var old=FieldFor7();
             var k=Khl7().Except(outgoing).Concat(incoming).OrderBy(t=>t).ToArray();
-            var v=Vhl7().Except(incoming).Concat(outgoing).ToArray();
-            var s=new Field7{Year=SeasonYear+1,K=k,V=v};
+            var idle=paused??old?.Paused16??Array.Empty<int>();
+            var v=Vhl7().Except(incoming).Concat(outgoing).Concat(returning??Array.Empty<int>()).Except(idle).ToArray();
+            var s=new Field7{Year=SeasonYear+1,K=k,V=v,Paused16=idle};
             s.Alternative=freeze?(old?.Alternative??new int[0]):k.Concat(v).Where(t=>
             {
                 var f=File7(t);
@@ -93,10 +122,10 @@ namespace HockeyOffice
                     s.Links.Add(new Link7{Parent=link.Parent,Affiliate=link.Affiliate,Limit=link.Limit,
                         Through=Math.Max(link.Through,s.Year),Dependent=link.Dependent});
             }
-            if(!closed.Any() && blocked==null && !outgoing.Any() && !incoming.Any() && old?.Custom!=true && !s.Alternative.Any())
+            if(!idle.Any() && !closed.Any() && blocked==null && !outgoing.Any() && !incoming.Any() && old?.Custom!=true && !s.Alternative.Any())
             {
-                s.K=Registry7.Opening;s.V=Registry7.Lower;s.West=Fixture.West.ToArray();issue=null;
-                return s;
+                s.K=Registry7.Opening;s.V=Registry7.Lower;s.West=Fixture.West.ToArray();
+                return Calendar7.Validate(s,out issue)?s:null;
             }
             s.Custom=true;
             if(!World73)foreach(var a in Farms7().Where(a=>a.Parent>=0 && k.Contains(a.Parent) && v.Contains(Registry7.VSlot(a.Id))))
@@ -115,49 +144,70 @@ namespace HockeyOffice
 
         internal void Decide7(Review7 r,Func<int,int,bool> blocked=null)
         {
-            var exits=r.Cases.Where(v=>!v.Candidate && (v.Hard || v.Review72) && v.CanV && r.Warned.Contains(v.Team)).OrderBy(v=>v.Score).ToArray();
-            var eligible=r.Cases.Where(v=>v.Candidate && v.Ready && v.Offered).OrderByDescending(v=>v.Score).ToArray();
-            int slots=Math.Max(0,Khl7().Length-Calendar7.MinK);
-            int[] down=exits.Take(slots+eligible.Length).Select(v=>v.Team).ToArray();
-            bool canExpand=Khl7().Length<Calendar7.MaxK && eligible.Length>0;
-            int limit=down.Length+(canExpand && down.Length==0?1:0);
+            if(r.Plan!=null || r.Summary!=null)return;
+            if(!Dynamic7)
+            {
+                foreach(var c in r.Cases)
+                    c.Decision=Refuse16(r,c)?"Финансовый контроль · лицензия под угрозой":c.Candidate?"Без перехода":c.Decision;
+                r.Summary="Фиксированный состав. Контроль продолжается без переходов.";
+                Log("Совет лиги · "+r.Summary);
+                return;
+            }
+            var exits=r.Cases.Where(c=>Khl7().Contains(c.Team) && Refuse16(r,c)).OrderBy(v=>v.Score).ToArray();
+            var eligible=r.Cases.Where(v=>v.Candidate && v.Ready && v.Offered && Vhl7().Contains(v.Team) &&
+                !Farms7().Any(a=>a.Id==Registry7.VId(v.Team) && a.Parent>=0)).OrderByDescending(v=>v.Score).ToArray();
+            int[] down=exits.Select(v=>v.Team).ToArray();
+            var back=r.Cases.Where(c=>Suspended16(c.Team) && c.Offered && c.CanV).Select(c=>c.Team).ToArray();
+            var paused=FieldFor7().Paused16.Except(back).Concat(exits.Where(v=>!v.CanV).Select(v=>v.Team)).ToArray();
+            int limit=down.Length>0?down.Length:Khl7().Length<Calendar7.MaxK?1:0;
             int[] up=eligible.Take(limit).Select(v=>v.Team).ToArray();
-            string issue;
-            r.Plan=BuildField7(down,up,out issue,false,blocked);
-            if(r.Plan==null){down=new int[0];up=new int[0];}
+            r.Plan=BuildField7(down,up,out string issue,false,blocked,paused,back);
+            // A candidate or arena must not veto an otherwise feasible refusal.
+            while(r.Plan==null && up.Length>0)
+            {
+                up=up.Take(up.Length-1).ToArray();
+                r.Plan=BuildField7(down,up,out issue,false,blocked,paused,back);
+            }
+            if(r.Plan==null)
+            {
+                r.Summary="Не утверждён формат перехода. "+issue+" Текущий состав остаётся до проверки календаря.";
+                foreach(var v in exits)v.Decision="Пересмотр календаря · "+issue;
+                Log("Совет лиги · "+r.Summary);
+                return;
+            }
             foreach(var v in r.Cases)
             {
                 int t=v.Team;
                 if(down.Contains(t))
                 {
-                    v.Decision="Отказ КХЛ · допуск в ВХЛ";
-                    if(Active65 && Managed(t))MailTo(t,"Бухгалтерия","Подготовка к переходу в ВХЛ",LowerWarning14(t,r.Year+1),Day);
+                    v.Decision=paused.Contains(t)?"Отказ обеих лиг · приостановка с 1 августа":"Отказ КХЛ · допуск в ВХЛ";
+                    if(Active65 && Managed(t))MailTo(t,"Бухгалтерия",v.Decision,paused.Contains(t)?
+                        "Договоры и долги сохранятся. В разделе «Состав лиг» с 1 августа можно выбрать новый клуб или готовить возвращение в ВХЛ.":LowerWarning14(t,r.Year+1),Day);
                 }
+                else if(back.Contains(t))v.Decision="Восстановление в ВХЛ";
                 else if(up.Contains(t))v.Decision="Принят в КХЛ";
                 else if(v.Candidate && v.Offered && v.Ready)v.Decision="Резерв · нет места";
                 else if(!v.Candidate && (v.Hard || v.Review72))
                 {
                     v.Decision="Оздоровление под контролем";
-                    v.Reason+=!r.Warned.Contains(t)?" · новое замечание, нужен срок исправления":v.CanV?" · нет допустимого формата перехода":" · нет допуска ВХЛ";
+                    v.Reason+=" · для нового замечания нужен срок исправления";
                 }
                 else if(!v.Candidate && r.Warned.Contains(t))v.Decision="Оздоровление пройдено";
             }
-            string news="Состав лиг сохранён.";
-            if(issue!=null)news+=" "+issue;
-            if(down.Any() || up.Any())
-            {
-                news=string.Join("   ",down.Select(t=>Hockey.Clubs[t]+" · КХЛ → ВХЛ").
-                    Concat(up.Select(t=>Hockey.Clubs[t]+" · ВХЛ → КХЛ")))+".";
-                if(down.Length>up.Length)news+=" Подходящей замены нет.";
-                news+=" КХЛ — "+r.Plan.K.Length+", ВХЛ — "+r.Plan.V.Length+".";
-            }
-            r.Summary=news;
-            if(r.Plan!=null)r.Plan.News=news;
-            Log("Совет лиги · "+SeasonName(r.Year+1)+" · "+news);
+            r.Summary=r.Plan.News=FieldNews16(r.Plan);
+            Log("Совет лиги · "+SeasonName(r.Year+1)+" · "+r.Summary);
         }
 
-        // Called before incrementing SeasonYear. The previous calendar and all
-        // rosters stay live until two complete fixture lists have been accepted.
+        string FieldNews16(Field7 field)
+        {
+            var changes=Khl7().Except(field.K).Select(t=>Hockey.Clubs[t]+(field.V.Contains(t)?" · КХЛ → ВХЛ":" · приостановка"))
+                .Concat(field.K.Except(Khl7()).Select(t=>Hockey.Clubs[t]+" · ВХЛ → КХЛ"))
+                .Concat(FieldFor7().Paused16.Except(field.Paused16).Select(t=>Hockey.Clubs[t]+" · возвращение в ВХЛ")).ToArray();
+            return (changes.Length==0?"Состав лиг сохранён.":string.Join(". ",changes)+".")+
+                " КХЛ — "+field.K.Length+", ВХЛ — "+field.V.Length+", вне соревнований — "+field.Paused16.Length+".";
+        }
+
+        // Called before incrementing SeasonYear, with the old field still live.
         Field7 Approved7()
         {
             if(Leagues==null || (Room!=null && !World73))return null;
@@ -166,19 +216,27 @@ namespace HockeyOffice
             string issue=null;
             if(next!=null)
             {
-                if(!Calendar7.Validate(next,out issue))next=null;
-                else if(next.K.Except(Khl7()).Any(t=>Offices7.Contains(t)?!IndependentReady73(t):!CanOpen7(t)))
-                {issue="Кандидат утратил собственный состав или самостоятельность.";next=null;}
+                if(!Calendar7.Validate(next,out issue))throw new InvalidOperationException("Ошибка календаря · "+issue);
+                int[] up=next.K.Except(Khl7()).ToArray();
+                var valid=up.Where(t=>Offices7.Contains(t)?IndependentReady73(t):CanOpen7(t)).ToArray();
+                if(valid.Length!=up.Length)
+                {
+                    var rebuilt=BuildField7(Khl7().Except(next.K).ToArray(),valid,out issue,false,null,next.Paused16,
+                        FieldFor7().Paused16.Except(next.Paused16).ToArray());
+                    if(rebuilt==null)throw new InvalidOperationException("Изменение заявки · "+issue);
+                    next=rebuilt;
+                    next.News=FieldNews16(next)+" Кандидат утратил собственный состав или самостоятельность.";
+                    foreach(var c in r.Cases.Where(c=>up.Except(valid).Contains(c.Team)))c.Decision="Заявка на повышение отозвана";
+                }
             }
             if(next==null)
             {
-                string fallback;
-                next=BuildField7(new int[0],new int[0],out fallback,true);
-                if(next==null)throw new InvalidOperationException("Не восстановлен календарь: "+fallback);
-                next.News=issue!=null?"Состав сохранён. "+issue:Dynamic7?(r?.Summary??"Состав сохранён. Проверка не завершена."):"Состав заморожен.";
-                if(issue!=null)Log(next.News);
+                next=BuildField7(Array.Empty<int>(),Array.Empty<int>(),out issue,true);
+                if(next==null)throw new InvalidOperationException("Не восстановлен календарь · "+issue);
+                next.News=Dynamic7?(r?.Summary??"Состав сохранён. Проверка не завершена."):"Состав заморожен.";
             }
-            if(r!=null){r.Plan=null;r.Summary=next.News;}
+            if(next.Year!=SeasonYear+1 || !Calendar7.Validate(next,out issue))
+                throw new InvalidOperationException("Состав лиг не прошёл проверку · "+issue);
             return next;
         }
 
@@ -200,7 +258,10 @@ namespace HockeyOffice
 
         internal void ApplyField7(Field7 next)
         {
-            if(next==null)return;
+            if(next==null || FieldFor7()!=null)return;
+            if(next.Year!=SeasonYear || !Calendar7.Validate(next,out _))throw new InvalidOperationException("Не утверждены календари сезона.");
+            var completed=Leagues.Reviews.Find(r=>r.Year==SeasonYear-1);
+            if(completed!=null){completed.Plan=null;completed.Summary=next.News;}
             var old=Khl7(SeasonYear-1);
             var prior=Farms7(SeasonYear-1);
             var incoming=next.K.Except(old).ToArray();
@@ -235,6 +296,7 @@ namespace HockeyOffice
                 {
                     p.LeagueRequest7=t+1;p.Morale=Math.Max(0,p.Morale-4);
                 }
+                if(next.Paused16.Contains(t))continue;
                 if(Active65 && Managed(t))MailTo(t,"Бухгалтерия","Лимит после перехода в ВХЛ",LowerWarning14(t,SeasonYear),Day);
                 if(Managed(t))
                     MailTo(t,"Агенты","Запросы на переход в КХЛ",string.Join(", ",Players.Where(p=>p.Team==t && p.LeagueRequest7==t+1)
@@ -248,7 +310,15 @@ namespace HockeyOffice
                 ForManagers(()=>Receive("Совет лиги","Состав утверждён · "+SeasonName(SeasonYear),next.News+
                     "\r\nВаш клуб · "+LeagueName7(Club)+". Управление и все обязательства сохраняются.",Day));
             }
-            if(Room==null && outgoing.Contains(Club))OfferJobs7();
+            foreach(int t in next.Paused16)
+            {
+                Accounts[t].PassCount=0;
+                AgentOffers.RemoveAll(o=>o.Club==t);
+                if(Managed(t))MailTo(t,"Совет лиги","Спортивная деятельность приостановлена",
+                    "Нет матчей и выплат лиги. Счета, права и действующие договоры сохранены. Для возврата в ВХЛ подайте заявку до 1 марта. "+
+                    "Карьера → Лицензирование → Состав лиг позволяет принять вакансию без потери этого сохранения.",Day);
+            }
+            if(Room==null && (outgoing.Contains(Club) || Suspended16(Club)))OfferJobs7();
         }
 
         void OpenOffice7(int t)

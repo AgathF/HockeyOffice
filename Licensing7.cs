@@ -13,6 +13,8 @@ namespace HockeyOffice
         [XmlAttribute] public bool Wants,Youth=true,Venue=true,Rented,Economy,Rescheduled,Independent=true;
         [XmlAttribute] public long WageArrears=-1,Overdue,Backing;
         [XmlAttribute] public int OfferedSeats;
+        [XmlAttribute] public int Notice16=-1,Ground16=-1,Short16=-1,Control16,Flag16;
+        [XmlAttribute] public string Advance16;
     }
 
     public sealed class Verdict7
@@ -22,6 +24,7 @@ namespace HockeyOffice
         [XmlAttribute] public bool Hard,CanV,Candidate,Ready,Offered,Conditional;
         [XmlAttribute] public double Score,Condition;
         public string Decision,Reason,Advice,VenueInfo;
+        public Record16 Finance16;
         [XmlAttribute] public double Index72=-1;
         [XmlAttribute] public int Seasons72;
         [XmlAttribute] public bool Warning72,Review72;
@@ -55,7 +58,7 @@ namespace HockeyOffice
             a.Independent=parent==null || parent.Parent<0;
             int roll=Health.Risk("application/"+BargainingSeed+"/"+Registry7.Keys[team]+"/"+SeasonYear);
             bool senior=Offices7.Contains(team);
-            a.Wants=!Managed(team) && (roll-15)*100/71<(senior?82:60);
+            a.Wants=!Managed(team) && (Suspended16(team) || (roll-15)*100/71<(senior?82:60));
             if(!senior)
             {
                 var region=Registry7.Region(team);
@@ -112,7 +115,7 @@ namespace HockeyOffice
         Verdict7 Assess7(int t,int rank)
         {
             var f=File7(t);
-            bool senior=Offices7.Contains(t), lower=Lower7(t);
+            bool senior=Offices7.Contains(t), lower=Lower7(t) || Suspended16(t);
             int next=SeasonYear+1;
             var rule=Competition7.K(next);
             var stadium=Arena.All[t];
@@ -155,6 +158,7 @@ namespace HockeyOffice
             v.Plan=roster*114/100+fixedCost+debt+travel+(f.OfferedSeats>0 && !f.Rented?45*Million:0);
             if(senior)fixedCost-=(34-(Vhl7().Length-1))*site.MatchRent;
             long vPlan=Math.Max(200*Million,Math.Max(v.Future,70*Million)*114/100+fixedCost+debt+65*Million);
+            if(Active65 && senior)FinancialReview16(v,f,ref vPlan);
             bool venue=(f.Venue||rented) && v.Seats>=v.MinSeats && v.Condition>=55;
             bool school=(t==8||t==9||t==21) || (f.School>=8 && f.Youth);
             bool depth=v.Goalies>=2 && v.Skaters>=16 && pool.Count(p=>p.Position=="Защитник")>=4;
@@ -169,6 +173,15 @@ namespace HockeyOffice
                 (lowCash && v.Cash<=0 && weak);
             v.CanV=(f.Venue||rented) && v.Seats>=2500 && v.Condition>=38 && f.School>=8 && !late && depth && !conflict &&
                 v.Funds>=200*Million && v.Funds+v.Receipts*55/100>=vPlan;
+            if(v.Finance16!=null)
+            {
+                var x=v.Finance16;
+                chronic=x.Persistent;
+                late=x.Late>0;
+                insolvent=x.Crisis;
+                v.CanV=(f.Venue||rented) && v.Seats>=2500 && v.Condition>=38 && school && depth && !conflict &&
+                    !late && x.LowerFunds>=200*Million && x.LowerFunds+v.Receipts*55/100>=vPlan;
+            }
             var issues=new List<string>();
             var action=new List<string>();
             if(conflict){issues.Add("зависимость от основной команды");action.Add("завершить фарм-договор и обеспечить собственную заявку");}
@@ -176,7 +189,7 @@ namespace HockeyOffice
                 "арена "+v.Seats+" из "+v.MinSeats+" мест":"состояние арены "+v.Condition.ToString("0")+"/100");
                 action.Add("арендовать запасную арену или закончить ремонт");}
             if(!school||f.Base<45){issues.Add("школа, молодёжная команда или база не готовы");action.Add("обеспечить подготовку молодёжи");}
-            if(late){issues.Add("просрочено "+Amount41(f.Overdue+Math.Max(0,f.WageArrears))+" млн ₽");action.Add("погасить задолженность");}
+            if(late){issues.Add("просрочено "+Amount41(v.Finance16?.Late??(f.Overdue+Math.Max(0,f.WageArrears)))+" млн ₽");action.Add("погасить задолженность");}
             if(weak||lowCash){issues.Add("не хватает покрытия бюджета или гарантий на пол");
                 action.Add("заключить спонсорский договор, продать дорогой контракт или сократить расходы");}
             if(chronic){issues.Add("длительный дефицит или высокая долговая нагрузка");action.Add("пересмотреть график долга и бюджет");}
@@ -185,9 +198,16 @@ namespace HockeyOffice
             if(v.Future>rule.Cap*Million){issues.Add("заявка требует сокращения обязательств");action.Add("проверить зачёт под потолком");}
             double strength=pool.OrderByDescending(p=>p.Overall).Take(15).Select(p=>(double)p.Overall).DefaultIfEmpty().Average();
             v.Score=100-rank*2+Math.Min(26,v.Potential/350.0)+Math.Min(25,25.0*v.Funds/v.Plan)+strength*.35+v.Base*.20;
-            v.Hard=!venue || !school || late || insolvent || f.Base<35 || (!depth && weak && chronic);
-            v.Conditional=!v.Hard && (weak || chronic || !depth || f.Base<45 || v.Funds<v.Plan || v.Future>rule.Cap*Million);
-            v.Ready=!v.Hard && !conflict && f.Base>=45 && depth && !weak && !lowCash &&
+            bool sporting=!venue || !school || f.Base<35 || (!depth && weak && chronic) || (!lower && conflict);
+            v.Hard=sporting || insolvent || (v.Finance16==null && late);
+            if(v.Finance16!=null)
+            {
+                v.Finance16.Sporting=sporting;
+                if(!v.Finance16.PlanOk){issues.Add("условия плана фонда не выполнены");action.Add("проверьте экономию и обеспечение возврата в бюджете");}
+                if(insolvent)issues.Add("подтверждена существенная неплатёжеспособность");
+            }
+            v.Conditional=!v.Hard && (late || v.Finance16?.PlanOk==false || weak || chronic || !depth || f.Base<45 || v.Funds<v.Plan || v.Future>rule.Cap*Million);
+            v.Ready=!v.Hard && !late && !Suspended16(t) && v.Finance16?.PlanOk!=false && !conflict && f.Base>=45 && depth && !weak && !lowCash &&
                 v.Funds>=v.Plan && v.Potential>=3200 && strength>=61 && v.Future<=rule.Cap*Million;
             if(lower && v.Potential<3200)issues.Add("низкий потенциальный спрос");
             if(lower && !depth && conflict){issues.Clear();issues.Add("фарм-соглашение, нет независимого состава");}
@@ -197,6 +217,7 @@ namespace HockeyOffice
             AssessHistory72(v,issues,action);
             v.Decision=lower?(!f.Wants?"Заявка не подана":v.Ready?"Кандидат допущен":"Отказ кандидату"):
                 v.Hard?"Оздоровление":v.Conditional?"Условный допуск":"Лицензия подтверждена";
+            if(Suspended16(t))v.Decision=!f.Wants?"Заявка на возврат не подана":v.CanV?"Кандидат в ВХЛ":"Приостановлен";
             v.Reason=issues.Count==0?"Условия выполнены":string.Join(" · ",issues);
             v.Advice=action.Count==0?"Сохранить резерв до регистрации состава.":string.Join(". ",action)+".";
             return v;

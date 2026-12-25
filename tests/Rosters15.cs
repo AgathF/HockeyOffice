@@ -281,22 +281,23 @@ namespace HockeyOffice
             c.Finance65[t].Bought=false;
             long old=c.Money(t),sent=c.Money(0),due=c.Accounts[t].Unpaid73;
             c.Recover15();
-            long paid=c.RecoveryUsed15(t);
-            Assert15(paid>0 && paid<=c.RecoveryLimit15(t)*2/12 && c.Money(t)==old &&
-                c.Accounts[t].Unpaid73==due-paid && c.Money(0)<sent &&
-                c.Offices7.Sum(c.RecoveryUsed15)==0 && c.Money(0)>=Terms65.All[0].Reserve,"redistribution");
+            Assert15(c.RecoveryUsed15(t)==0 && c.Money(0)==sent && c.Accounts[t].Unpaid73==due,"KHL no redistribution");
+            // A historical pair remains a paid transfer, never a loan.
+            long paid=10000000;
+            c.PairRecovery15(0,t,paid);
+            c.PayWages65(t,false,paid);
+            Assert15(c.Money(t)==old && c.Money(0)==sent-paid && c.FundDebt16(t)==0,"historical pair");
             var wages=c.Finance65[t].Bills.Where(x=>x.Source=="pay").OrderBy(x=>x.Due).ToList();
             Assert15(wages.First().Remaining==-60000000+paid && wages.Last().Paid==0,"FIFO");
             c=Reload15(c,"pool");c.Recover15();
             Assert15(c.RecoveryUsed15(t)==paid && c.Accounts[t].Unpaid73==due-paid,"pool repeated");
             c.Day=91;c.Recover15();
-            Assert15(c.RecoveryUsed15(t)>paid && c.RecoveryUsed15(t)<=c.RecoveryLimit15(t)*3/12 &&
-                c.Accounts[t].Unpaid73==due-c.RecoveryUsed15(t),"cumulative cap");
+            Assert15(c.RecoveryUsed15(t)==paid && c.Accounts[t].Unpaid73==due-paid,"no new pair");
             c.Validate65();
             c.Accounts[t].Journal.First(e=>e.Trace65.Source==Pool15).Trace65.Peer=t;
             bool failed=false;try{c.Validate65();}catch(InvalidDataException){failed=true;}
             Assert15(failed,"broken peer");
-            Console.WriteLine("PASS no donation on day one, purchase guard, no money creation, FIFO, donor reserve, replay, corrupt pair");
+            Console.WriteLine("PASS KHL no new donation, historical pair and FIFO, reload, corrupt pair");
 
             c=Fresh15(0);
             int lower=c.Vhl7().First(i=>c.Parent14(i)<0 && c.AnnualWages(i)<=c.ReferencePay15(i)*105/100);

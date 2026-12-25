@@ -14,14 +14,14 @@ namespace HockeyOffice
             if(current!=null){current.Page(initial);Desk14.Raise(current);return;}
             var desk=new LeagueDesk7(game,Font,x=>Change(x),t=>
             {
-                string message=game.AcceptJob7(t);
+                string message=Decision231.Local(game,Order.Local(game,"vacancy16").With(t,true)).Text;
                 if(game.Club==t)
                 {
                     string path=NewSlot(t,false);
                     Saves.Write(game,path);Activate(game,path);
                 }
                 else Desk14.Note(this,message);
-            },()=>OpenFarm(3),()=>OpenLeague(),()=>pages.SelectedTab=economyPage);
+            },()=>OpenFarm(3),()=>OpenLeague(),()=>pages.SelectedTab=economyPage,()=>OpenClub232("fund"));
             desk.Page(initial);
             ShowDesk(desk,desk.Reload);
         }
@@ -34,21 +34,23 @@ namespace HockeyOffice
         readonly Career c;
         readonly Func<Func<string>,string> change;
         readonly Action<int> employ;
-        readonly Action farm,khl,economy;
+        readonly Action farm,khl,economy,openFund;
         readonly Label club=TextLine(14,true),date=TextLine(10,false),feedback=TextLine(9,false);
         readonly CheckBox enabled=new CheckBox{Text="Динамический состав лиг",AutoSize=true,ForeColor=Color.White};
         readonly TabControl tabs=new TabControl{Dock=DockStyle.Fill};
         bool loading;
         readonly Font bold;
         readonly ListView decisions=Grid(),journal=Grid(),fixtures=Grid(),standings=Grid();
-        readonly Label detail=TextLine(10,false),heading=TextLine(12,true),route=TextLine(13,true);
+        readonly TextBox detail=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=Color.White,
+            BorderStyle=BorderStyle.FixedSingle,ForeColor=Ink,Font=new Font("Segoe UI",10)};
+        readonly Label heading=TextLine(12,true),route=TextLine(13,true);
         readonly Label[] tiles=Enumerable.Range(0,4).Select(x=>TextLine(11,true)).ToArray();
         readonly FlowLayoutPanel controls=Buttons(),jobs=Buttons();
         readonly ComboBox year=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=135};
         readonly Button league;
-        internal LeagueDesk7(Career career,Font font,Func<Func<string>,string> save,Action<int> accept,Action showFarm,Action showKhl,Action finance)
+        internal LeagueDesk7(Career career,Font font,Func<Func<string>,string> save,Action<int> accept,Action showFarm,Action showKhl,Action finance,Action fund=null)
         {
-            c=career;change=save;employ=accept;farm=showFarm;khl=showKhl;economy=finance;
+            openFund=fund; c=career;change=save;employ=accept;farm=showFarm;khl=showKhl;economy=finance;
             Text="Лицензирование и состав лиг";
             Font=new Font("Segoe UI",Math.Max(9,Math.Min(12,font.Size)));
             bold=new Font(Font,FontStyle.Bold);
@@ -77,8 +79,8 @@ namespace HockeyOffice
                 cell.Margin=new Padding(3);cell.Padding=new Padding(9,0,0,0);stats.Controls.Add(cell,i,0);
             }
             heading.Dock=DockStyle.Top;heading.Height=43;
-            detail.Dock=DockStyle.Top;detail.Height=88;
-            controls.Dock=DockStyle.Bottom;controls.Height=103;
+            detail.Dock=DockStyle.Top;detail.Height=174;
+            controls.Dock=DockStyle.Bottom;controls.Height=100;controls.AutoScroll=true;
             Columns(decisions,"Клуб|Сейчас|Решение|Основание",157,80,224,542);
             decisions.SelectedIndexChanged+=(o,e)=>{if(!loading && decisions.SelectedItems.Count==1)
                 feedback.Text=decisions.SelectedItems[0].SubItems[0].Text+" · "+decisions.SelectedItems[0].SubItems[3].Text;};
@@ -173,7 +175,8 @@ namespace HockeyOffice
         void RenderReview()
         {
             Empty(controls);decisions.Items.Clear();
-            if(!c.Dynamic7)
+            if(Nhl82.Is(c.Club)){heading.Text="Комиссия КХЛ";detail.Text="Для клубов НХЛ действует отдельный регламент.";return;}
+            if(!c.Dynamic7 && !c.Active65)
             {
                 heading.Text="Динамический состав лиг выключен";heading.ForeColor=Ink;
                 detail.Text="Включите флажок вверху для ежегодной проверки клубов. Переходы вступают в силу 1 августа. При отключении текущий состав замораживается.";
@@ -184,9 +187,9 @@ namespace HockeyOffice
             var r=c.Review7Now;
             bool final=r?.Stage==4;
             int y=c.SeasonYear+1;
-            var v=final?r.Cases.First(x=>x.Team==c.Club):c.Evaluate7(c.Club);
+            var v=(final?r.Cases.FirstOrDefault(x=>x.Team==c.Club):null)??c.Evaluate7(c.Club);
             string stage=r==null?(c.Date>new DateTime(c.SeasonYear+1,3,1)?"Следующая проверка в новом сезоне":"Прогноз"):new[]{"","Предварительная оценка","Исправление замечаний","Повторная проверка","Решение совета"}[r.Stage];
-            heading.Text=stage+"    /    "+Career.SeasonName(y)+"     ·     "+v.Decision;
+            heading.Text=(c.Dynamic7?"":"Фиксированный состав · ")+stage+"    /    "+Career.SeasonName(y)+"     ·     "+v.Decision;
             heading.ForeColor=v.Hard?Red:Teal;
             tiles[0].Text="Гарантии и касса / план\n"+Money(v.Funds)+" / "+Money(v.Plan);
             tiles[1].Text="Долг / поток\n"+Money(v.Debt)+" / "+Money(v.Flow);
@@ -194,29 +197,33 @@ namespace HockeyOffice
             tiles[3].Text="Состояние / база\n"+v.Condition.ToString("0")+" / "+v.Base+"  из 100";
             tiles[0].ForeColor=v.Funds<v.Plan?Red:Teal;tiles[1].ForeColor=v.Flow<0?Red:Ink;
             tiles[2].ForeColor=v.Seats<v.MinSeats?Red:Ink;tiles[3].ForeColor=v.Condition<55?Red:Ink;
-            detail.Text=(final?"С 1 августа · "+r.Summary:r?.Stage==3?"Решение 15 апреля":r==null && c.Date>new DateTime(y,3,1)?"Срок подачи документов прошёл":"Срок исправления до 15 марта "+y+" г.")+
+            detail.Text=v.Finance16!=null?(final?"С 1 августа · "+r.Summary+"\r\n":"")+c.CaseText16(v):
+                (final?"С 1 августа · "+r.Summary:r?.Stage==3?"Решение 15 апреля":r==null && c.Date>new DateTime(y,3,1)?"Срок подачи документов прошёл":"Срок исправления до 15 марта "+y+" г.")+
                 "   /   "+v.Reason+"\r\nОбязательства по зарплатам "+Money(v.Future)+"   ·   пол КХЛ "+Money(v.Floor)+
                 "   ·   задержки выплат "+(v.Arrears<0?"нет данных":Money(v.Arrears))+"   ·   вратари "+v.Goalies+"   ·   полевые "+v.Skaters+
                 "\r\nФинансовый директор    /    "+v.Advice;
             IEnumerable<Verdict7> list=r==null?new[]{v}:r.Cases.Select(x=>x.Team==c.Club?v:x);
             foreach(var x in list.OrderByDescending(x=>x.Team==c.Club).ThenByDescending(x=>x.Candidate?x.Offered && x.Ready:x.Hard).ThenBy(x=>x.Candidate).ThenByDescending(x=>x.Offered))
-                Row(decisions,x.Team==c.Club,Hockey.Clubs[x.Team],x.Candidate?"ВХЛ":"КХЛ",x.Decision,x.Reason);
+                Row(decisions,x.Team==c.Club,Hockey.Clubs[x.Team],c.LeagueName7(x.Team),x.Decision,x.Team==c.Club?x.Reason:"Индивидуальные условия доступны клубу");
             if(!final && !(r==null && c.Date>new DateTime(y,3,1)))
             {
                 var f=c.File7(c.Club);
-                if(v.Candidate && c.Date<=new DateTime(y,3,1))Action7(f.Wants?"Отозвать заявку":"Подать заявку в КХЛ","bid",true);
+                if(c.Dynamic7 && v.Candidate && c.Date<=new DateTime(y,3,1))Action7(f.Wants?"Отозвать заявку":c.Suspended16(c.Club)?"Вернуться в ВХЛ":"Подать заявку в КХЛ","bid",true);
+                if(c.TrancheText16(c.Club)!=null)Action7("Запросить досрочный взнос","advance",true);
                 if(!f.Rented)Action7("Запасная арена · 45 млн","rent",v.Condition<55 || v.Seats<v.MinSeats);
                 if(!f.Economy)Action7("Сократить расходы","economy");
-                if(v.Debt==0)Action7("Кредит · 120 млн","loan");
-                else if(!c.Leagues.Files.Any(x=>x.Team==c.Club && x.Rescheduled))Action7("Рассрочка долга · 2 млн","reschedule");
+                if(v.Debt==0 && !c.Suspended16(c.Club) && (!c.Active65 || c.Finance65[c.Club].Loans==0))Action7("Кредит · 120 млн","loan");
+                else if(v.Debt>0 && !c.Leagues.Files.Any(x=>x.Team==c.Club && x.Rescheduled))Action7("Рассрочка долга · 2 млн","reschedule");
                 if(v.Due>0||v.Arrears>0)Action7("Погасить просрочку","pay");
-                var offer=c.Offers6(c.Club).Where(d=>d.Covers(y)).OrderByDescending(d=>d.Annual).FirstOrDefault();
+                var offer=c.Suspended16(c.Club)?null:c.Offers6(c.Club).Where(d=>d.Covers(y)).OrderByDescending(d=>d.Annual).FirstOrDefault();
                 if(offer!=null)controls.Controls.Add(Button7("Спонсор · "+Money(offer.Annual)+" млн/год",()=>
                 {
                     Confirm(offer.Name+" · "+offer.Location+" до июля "+(offer.Until+1)+". Цель по заполняемости "+offer.Target+"%. Заключить договор?",
                         ()=>feedback.Text=change(()=>Decision231.ClubLocal(c,"partners/"+ClubBoard23.SponsorKey231(offer))));
                 }));
             }
+            if(c.HasFundDesk16(c.Club) && openFund!=null)controls.Controls.Add(Button7("Фонд КХЛ",openFund,true));
+            if(c.Suspended16(c.Club))controls.Controls.Add(Button7("Выбрать клуб",()=>Page(1),true));
             controls.Controls.Add(Button7("Экономика клуба",economy));
         }
         void Confirm(string text,Action yes)=>Desk14.Ask(this,"Решение менеджера",text,yes);
@@ -224,10 +231,11 @@ namespace HockeyOffice
         {
             controls.Controls.Add(Button7(label,()=>
             {
-                string terms=kind=="loan"?"24 месяца, 5 млн ₽ в месяц и 1% остатка.":kind=="reschedule"?
+                var order=c.LicenseOrder16(kind);
+                string terms=kind=="advance"?c.TrancheText16(c.Club):kind=="loan"?"24 месяца, 5 млн ₽ в месяц и 1% остатка.":kind=="reschedule"?
                     "Основной платёж 2,5 млн ₽, проценты сохраняются.":kind=="economy"?
                     "Своя база, экономичный проезд и тариф на выручку.":kind=="rent"?"Оплата сразу за следующий сезон.":"";
-                Confirm(label+"? "+terms,()=>feedback.Text=change(()=>Decision231.Local(c,Order.Local(c,"license24",kind).Confirmed()).Text));
+                Confirm(label+"? "+terms,()=>feedback.Text=change(()=>Decision231.Local(c,order).Text));
             },strong));
         }
         static string Money(long x)=>(x/1000000.0).ToString("N1");
@@ -247,19 +255,20 @@ namespace HockeyOffice
             grid.Columns[1].Text=y==2026?"До старта":Career.SeasonName(y-1);grid.Columns[2].Text=Career.SeasonName(y);
             var links=target!=null && (target.Custom||target.ManagedLinks)?target.Links:Affiliate.All.Where(a=>a.Parent>=0)
                 .Select(a=>new Link7{Parent=a.Parent,Affiliate=a.Id,Limit=a.Limit}).ToList();
-            foreach(int t in k.Concat(v).OrderByDescending(t=>prior.Contains(t)!=k.Contains(t)).ThenByDescending(t=>t==c.Club))
+            foreach(int t in k.Concat(v).Concat(target?.Paused16??Array.Empty<int>()).OrderByDescending(t=>prior.Contains(t)!=k.Contains(t)).ThenByDescending(t=>t==c.Club))
             {
                 bool was=prior.Contains(t),now=k.Contains(t);
                 string farmText=now?string.Join(", ",links.Where(l=>l.Parent==t).Select(l=>Affiliate.NameOf(l.Affiliate))):
                     string.Join(", ",links.Where(l=>l.Affiliate==Registry7.VId(t)).Select(l=>Hockey.Clubs[l.Parent]));
-                Row(grid,t==c.Club || was!=now,Hockey.Clubs[t],y==2026?"—":was?"КХЛ":"ВХЛ",now?"КХЛ":"ВХЛ",
+                Row(grid,t==c.Club || was!=now,Hockey.Clubs[t],y==2026?"—":c.LeagueName7(t,y-1),now?"КХЛ":v.Contains(t)?"ВХЛ":"Приостановлен",
                     now?(target?.Division(t)??(c.West7(t)?"Запад":"Восток")):"—",farmText==""?"—":farmText);
             }
             jobs.Controls.Add(Button7("Сезон клуба",()=>Page(2),true));
             foreach(var j in c.Vacancies7())
                 jobs.Controls.Add(Button7("Вакансия · "+Hockey.Clubs[j.Team],()=>
                 {
-                    Confirm("Перейти в "+Hockey.Clubs[j.Team]+"? Будет создан отдельный слот. Отчёты и переписка останутся в прежнем клубе.",()=>employ(j.Team));
+                    int from=c.Club,day=c.Day;
+                    Confirm("Перейти в "+Hockey.Clubs[j.Team]+"? Будет создан отдельный слот. Отчёты и переписка останутся в прежнем клубе.",()=>{if(from==c.Club && day==c.Day)employ(j.Team);else feedback.Text="Данные изменились. Проверьте вакансии."; });
                 }));
         }
         void RenderGames()
@@ -267,6 +276,7 @@ namespace HockeyOffice
             int y=c.SeasonYear,t=c.Club;
             bool v=c.Lower7(t);int rank=0;
             fixtures.Items.Clear();standings.Items.Clear();
+            if(c.Suspended16(t))return;
             if(v)
             {
                 int id=Registry7.VId(t);
@@ -299,11 +309,11 @@ namespace HockeyOffice
             journal.Items.Clear();
             int y=c.SeasonYear-Math.Max(0,year.SelectedIndex);
             var r=c.Leagues?.Reviews.Find(x=>x.Year==y);
-            foreach(int t in c.Khl7(y).Concat(c.Vhl7(y)).OrderByDescending(t=>t==c.Club))
+            foreach(int t in c.Khl7(y).Concat(c.Vhl7(y)).Concat(c.FieldFor7(y)?.Paused16??Array.Empty<int>()).OrderByDescending(t=>t==c.Club))
             {
                 var d=r?.Cases.FirstOrDefault(x=>x.Team==t);
                 Row(journal,t==c.Club,Career.SeasonName(y),Hockey.Clubs[t],c.LeagueName7(t,y),c.FieldFor7(y)?.Division(t)??"—",
-                    d==null?"—":d.Decision+" · "+d.Reason);
+                    d==null?"—":d.Decision+(t==c.Club?" · "+d.Reason:""));
             }
         }
     }

@@ -15,7 +15,7 @@ namespace HockeyOffice
         internal const long Loan232=120000000L;
         internal static readonly string[] ForecastLabels232={"Сейчас на счёте","Поддержка и партнёры","Абонементы",
             "Домашние матчи после расходов","Зарплаты, сервис и обеспечение","Содержание арены",
-            "Поездки, отели и сборы","Обслуживание кредита","Остаток через 30 дней"};
+            "Поездки, отели и сборы","Кредит и возврат займов","Остаток через 30 дней"};
 
         internal long[][] Forecast232(ClubActor232 actor) => CanRead232(actor)
             ? new[]{Outlook(1),Outlook(.8),Outlook(1.15)} : null;
@@ -37,6 +37,7 @@ namespace HockeyOffice
         {
             return Decide232(actor,apply,t=>{
                 var a=Accounts[t];
+                if(Suspended16(t))return Denied232("Клуб приостановлен. Новый кредит недоступен.");
                 if(Active65 && Finance65[t].Loans!=0)return Denied232("Разовый кредит этой карьеры уже использован.");
                 if(a.Debt!=0)return Denied232("Сначала погасите действующий кредит.");
                 return Plan232("Кредит "+ClubMoney86.Amount(t,Loan232)+" на 24 месяца. В месяц "+
@@ -64,6 +65,7 @@ namespace HockeyOffice
         {
             return Decide232(actor,apply,t=>{
                 var a=Accounts[t];
+                if(Suspended16(t))return Denied232("Клуб вне соревнований. Подайте документы на восстановление.");
                 if(Active65)return Relief65(t);
                 long cash=Money(t);
                 if(a.RescueYear73==SeasonYear || cash>=0 && a.Unpaid73==0)
@@ -97,7 +99,7 @@ namespace HockeyOffice
         internal ClubResult232 Relief232(ClubActor232 actor,Application7 file,string kind,bool apply)
         {
             return Decide232(actor,apply,t=>{
-                if(!Dynamic7 || file==null || file.Team!=t || file.Year!=SeasonYear ||
+                if((!Dynamic7 && !Active65) || file==null || file.Team!=t || file.Year!=SeasonYear ||
                    !Leagues.Files.Contains(file) || Review7Now?.Stage==4 ||
                    Review7Now==null && Date>new DateTime(SeasonYear+1,3,1))
                     return Denied232("Приём документов завершён или изменился клуб.");

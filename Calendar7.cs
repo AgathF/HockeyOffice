@@ -6,7 +6,8 @@ namespace HockeyOffice
 {
     internal static class Calendar7
     {
-        internal const int MinK=20,MaxK=24;
+        internal const int MinK=8,MaxK=24;
+        internal static int PerSide16(int count)=>count>=16?8:4;
         private sealed class Pair
         {
             internal int H,A;
@@ -148,10 +149,11 @@ namespace HockeyOffice
         internal static bool Validate(Field7 s,out string error)
         {
             error="Нарушена принадлежность клубов или состав конференций.";
-            if(s.K==null || s.V==null || s.West==null || s.Alternative==null || s.K.Length<MinK || s.K.Length>MaxK ||
-                !s.K.Concat(s.V).OrderBy(t=>t).SequenceEqual(Enumerable.Range(0,Nhl82.First)) ||
+            if(s.K==null || s.V==null || s.V.Length<Competition7.V.Playoff || s.Paused16==null || s.West==null || s.Alternative==null || s.K.Length<MinK || s.K.Length>MaxK ||
+                s.Alternative.Except(s.K.Concat(s.V)).Any() || s.Alternative.Distinct().Count()!=s.Alternative.Length ||
+                !s.K.Concat(s.V).Concat(s.Paused16).OrderBy(t=>t).SequenceEqual(Enumerable.Range(0,Nhl82.First)) ||
                 s.West.Except(s.K).Any() || s.West.Distinct().Count()!=s.West.Length ||
-                Math.Min(s.West.Length,s.K.Length-s.West.Length)<Competition7.K(s.Year).Playoff/2)return false;
+                Math.Min(s.West.Length,s.K.Length-s.West.Length)<PerSide16(s.K.Length))return false;
             error="Двойное или недействительное фарм-соглашение.";
             if(s.Links.GroupBy(l=>l.Affiliate).Any(g=>g.Count()!=1) ||
                s.Links.Any(l=>!s.K.Contains(l.Parent)||!s.V.Contains(Registry7.VSlot(l.Affiliate))||
