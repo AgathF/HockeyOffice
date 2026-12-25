@@ -24,16 +24,18 @@ function Read-CareerSection([string]$id,[int]$day,[string[]]$sections){
 }
 
 $seals=Import-Csv "$Out/seals.csv"
-$summary=foreach($x in @(@('V3',180,11),@('V3',210,11),@('V3',240,11),@('K3',240,83),@('K3',270,83))){
+$summary=foreach($x in @(@('V3',180,11),@('V3',210,11),@('V3',240,11),@('K3',240,83),@('K3',270,83),
+    @('N2',0,12),@('N2',147,12),@('N2',177,12),@('N2',207,12))){
     $id,$day,$t=$x
     $confirmed=$seals | Where-Object {$_.id -eq $id -and [int]$_.day -eq $day}
     if(@($confirmed).Count -ne 1){throw 'Missing checkpoint'}
-    $f=Read-CareerSection $id $day @('Players','Farm','Injuries')
+    $sections=if($day -eq 0){@('Players','Farm')}else{@('Players','Farm','Injuries')}
+    $f=Read-CareerSection $id $day $sections
     $query='Player[Team='+$t+' and Position="Вратарь"]'
     $main=$f[0].SelectNodes($query)
     $farm=$f[1].SelectNodes($query)
     $injuries=foreach($player in $main){
-        $f[2].SelectNodes('Injury[PlayerId="'+$player.Id+'" and Day>140]')
+        if($day -gt 0){$f[2].SelectNodes('Injury[PlayerId="'+$player.Id+'" and Day>140]')}
     }
     $spans=$injuries | Sort-Object -Property @{Expression={[int]$_.Day}} | ForEach-Object {$_.Day+'-'+$_.ReturnDay}
     [pscustomobject]@{

@@ -231,24 +231,33 @@ function seasonFacts(a){
       if(linked)paidOk++;if(d)actualHires++;if(premature)early++;if(cause)sport++;
     }
     let warnings=0,subsequent=0,recovered=0,missed=0,ended=0,followMismatch=0;
+    let impossible=0,calendarOff=0,actualOff=0,belowButKept=0;
     for(const x of reviews){
       if(x.verdict!=='предупреждение'&&x.verdict!=='поиск')continue;
       if(x.verdict==='предупреждение')warnings++;
       if(!x.dueGames)continue;
       const r=list.find(z=>z.number>x.number&&['срок проверки','итог сезона','смена тренера','окончание договора'].includes(z.trigger));
       const target=regular[x.dueGames-1];
+      const nextToday=regular[x.games]?.d===x.day;
+      const offset=target?target.d-x.due:null;
+      if(!target)impossible++;
+      if(offset!==null&&offset!==0)calendarOff++;
       let points,ok;
       if(r?.trigger==='срок проверки'){
         subsequent++;
+        if(x.due!==r.day)actualOff++;
         points=sum(regular.slice(x.games,x.dueGames),'pts');
         const earned=r.why.match(/Набрано (-?\d+) при задаче (\d+)/);
         ok=!!target&&r.day===target.d&&!!earned&&+earned[1]===points&&+earned[2]===x.required;
         if(!ok)followMismatch++;
         if(points>=x.required&&r.verdict==='поддержка')recovered++;
+        if(points<x.required&&r.verdict==='поддержка')belowButKept++;
       }else if(!target||r&&r.day<=target.d)ended++;
       else missed++;
       add('reviews',{...info,number:x.number,date:date(x.day),verdict:x.verdict,played:x.games,need:x.required,
-        dueGames:x.dueGames,due:date(x.due),actualGame:target?date(target.d):'',next:r?.trigger,
+        trigger:x.trigger,regular:regular.length,beforeFixture:+nextToday,dueGames:x.dueGames,due:date(x.due),
+        actualGame:target?date(target.d):'',offset,unscheduled:+!target,calendarMatch:target?+!offset:'',
+        next:r?.trigger,effectDays:r?.trigger==='срок проверки'?r.day-x.due:null,
         nextDay:r?date(r.day):'',nextVerdict:r?.verdict,earned:points,matched:ok==null?'':+ok});
     }
     let streak=0,maxLoss=0,slumps=0,noReview=0,unnamed=0,silentTen=0;
@@ -315,7 +324,7 @@ function seasonFacts(a){
       future:nextTx?.buyer===t?nextTx.futureDelta:null,augustObserved:+(y<2029&&end>=august(y+1)+30),
       augustAction:y<2029?nextAug?.trigger:'',augustDay:y<2029&&nextAug?date(nextAug.day):'',
       reviews:reviews.length,slumpChecks:counts(reviews,x=>x.trigger==='спад'),warnings,subsequent,recovered,
-      missed,ended,followMismatch,maxLoss,slumps,noReview,unnamed,silentTen,appointments:hires.length,actualHires,paidOk,early,sport,
+      missed,ended,followMismatch,impossible,calendarOff,actualOff,belowButKept,maxLoss,slumps,noReview,unnamed,silentTen,appointments:hires.length,actualHires,paidOk,early,sport,
       otherChanges:dismiss.length-sport,nonrenew:nonrenew.length,departedOnExpiry:expire.length,
       openingChange:+!!(startPerson?.old&&startPerson.old!==startPerson.coach),unnamedOpening:+!startPerson?.coach,
       gamesActing,allActing:+(regular.length>0&&gamesActing===regular.length),regular:regular.length,
@@ -506,7 +515,7 @@ function summarize(){
   for(const s of groups(strategy,x=>key(x.year,x.league,x.dynamic,x.human)).values()){
     const {year,league,dynamic,human}=s[0],targeted=s.filter(x=>x.push),missed=targeted.filter(x=>x.reached<x.cup);
     add('management',{year,league,dynamic,human,worlds:unique(s.map(x=>x.id)),clubs:s.length,
-      ...bucket(s,['goalIntact','outcomeOK','costCheck','unlinked','reviews','slumpChecks','warnings','subsequent','recovered','ended','missed','followMismatch','slumps','noReview','unnamed','silentTen','appointments',
+      ...bucket(s,['goalIntact','outcomeOK','costCheck','unlinked','reviews','slumpChecks','warnings','subsequent','recovered','ended','missed','followMismatch','impossible','calendarOff','actualOff','belowButKept','slumps','noReview','unnamed','silentTen','appointments',
         'actualHires','paidOk','early','sport','otherChanges','departedOnExpiry','openingChange','nonrenew','nonrenewOnOpening',
         'unnamedOpening','gamesActing','allActing','regular','renewals','renewDecisions','changes','courseOnly',
         'risks','cover','push','deadline','idle','changedAtEnd']),pushClubs:targeted.length,belowCup:missed.length,

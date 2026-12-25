@@ -40,7 +40,12 @@ assert.equal(get('appointments').length,sum(strategy,'appointments'));
 assert.equal(sum(get('management'),'reviews'),sum(strategy,'reviews'));
 assert.equal(sum(get('focus'),'worlds'),7*scans.length);
 assert.equal(sum(get('clubYears'),'worlds'),books.length);
-assert.equal(get('keepers').length,5);
+assert.equal(get('keepers').length,9);
+const reviews=get('reviews');
+assert.equal(sum(strategy,'impossible'),reviews.filter(x=>+x.dueGames>+x.regular).length);
+assert.equal(sum(strategy,'actualOff'),reviews.filter(x=>x.next==='срок проверки'&&x.nextDay!==x.due).length);
+assert.equal(sum(strategy,'calendarOff'),reviews.filter(x=>x.actualGame&&x.actualGame!==x.due).length);
+for(const x of reviews)if(x.actualGame)assert.equal(x.offset*86400000,Date.parse(x.actualGame)-Date.parse(x.due));
 const financial=index(books,rowKey),finish=[],stops=[];
 function receipt(root){
   const r=json(join(root,'receipt.json'));
