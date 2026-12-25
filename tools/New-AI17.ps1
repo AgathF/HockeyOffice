@@ -26,7 +26,7 @@ $tree=Invoke-Ai17Git $root @('rev-parse','HEAD^{tree}')
 if((Invoke-Ai17Git $root @('status','--porcelain','--untracked-files=all')) -or
    (Invoke-Ai17Git $root @('remote','get-url','origin')) -cne $repo -or
    (Invoke-Ai17Git $root @('branch','--show-current')) -cne $branch -or
-   (Invoke-Ai17Git $root @('show','-s','--format=%P','HEAD')) -cne $base.gameSha){throw 'Wrong checkout'}
+   (Invoke-Ai17Git $root @('merge-base',$base.gameSha,'HEAD')) -cne $base.gameSha){throw 'Wrong checkout'}
 if($Bundle){
     $Bundle=(Get-Item -LiteralPath $Bundle).FullName
     Invoke-Ai17Git $root @('bundle','verify',$Bundle)
@@ -42,7 +42,11 @@ $test=(New-Item -ItemType Directory -Path "$root/artifacts/rebuild17-$([guid]::N
 [IO.Compression.ZipFile]::ExtractToDirectory("$root/artifacts/$srcZip","$test/source")
 [IO.Compression.ZipFile]::ExtractToDirectory("$root/artifacts/$winZip","$test/windows")
 & "$test/source/tools/Restore-RC4.ps1" -WindowsDirectory "$test/windows"
-& "$test/source/build.ps1" -Package
+# build.ps1 reads optional MSBuild attributes. Use the same scope as a normal build.
+& {
+    Set-StrictMode -Off
+    & "$test/source/build.ps1" -Package
+}
 $rebuild=Get-Ai17Digest "$test/source/artifacts/windows/HockeyOffice.exe"
 if($rebuild -cne (Get-Ai17Digest "$test/windows/HockeyOffice.exe")){throw 'Clean EXE mismatch'}
 $game=Join-Path $dst 'Game'

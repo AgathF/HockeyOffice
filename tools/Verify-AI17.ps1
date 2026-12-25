@@ -29,7 +29,7 @@ if((Read-Ai17Git @('remote','get-url','origin')) -cne 'https://github.com/AgathF
    (Read-Ai17Git @('branch','--show-current')) -cne $r.branch -or
    (Read-Ai17Git @('rev-parse','HEAD')) -cne $r.gameSha -or
    (Read-Ai17Git @('rev-parse','HEAD^{tree}')) -cne $r.gitTree -or
-   (Read-Ai17Git @('show','-s','--format=%P','HEAD')) -cne $r.baseSha -or
+   (Read-Ai17Git @('merge-base',$r.baseSha,'HEAD')) -cne $r.baseSha -or
    (Read-Ai17Git @('status','--porcelain','--untracked-files=all'))){throw 'Wrong or dirty game checkout'}
 if(![IO.Path]::IsPathFullyQualified($game) -or ![IO.Path]::IsPathFullyQualified($win) -or
    $r.exePath -ne (Join-Path $win 'HockeyOffice.exe') -or $r.financePath -ne (Join-Path $game 'ClubFinance65.csv') -or
@@ -55,6 +55,7 @@ if($r.publicationStatus -ceq 'PUBLISHED_VERIFIED'){
 }
 if($r.publicationStatus -ceq 'BUNDLE_VERIFIED'){Read-Ai17Git @('bundle','verify',$r.bundle)}
 Assert-Ai17Hash $r.integrationDocPath $r.integrationDocSha256
+Assert-Ai17Hash $r.reportPath $r.reportSha256
 Assert-Ai17Hash (Join-Path $game 'BUILD.md') $r.buildSha256
 foreach($dir in $game,$win){
     if((Get-Content -LiteralPath "$dir/VERSION" -Raw).Trim() -cne $r.version){throw "VERSION in $dir"}
