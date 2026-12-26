@@ -65,6 +65,9 @@ namespace HockeyOffice
             var near=Project65(t,35).Plan;
             long low=near.Low-near.Bids;
             bool danger=low<0 || Accounts[t].Unpaid73>0;
+            var search=b.Vacancy18;
+            if(search!=null && search.Trigger35>0 && !danger && low>=search.Trigger35*Million41)
+                search.Next=Math.Min(search.Next,Day);
             if(danger || low<AnnualWages(t)/100)b.SafeFrom=-1;
             else if(b.SafeFrom<0)b.SafeFrom=Day;
             if(b.Crisis==danger || !danger && (b.SafeFrom<0 || Day-b.SafeFrom<7))return;

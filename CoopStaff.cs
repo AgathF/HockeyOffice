@@ -10,6 +10,25 @@ namespace HockeyOffice
             Title(c.HeadName(t)+"   ·   "+Hockey.Styles[c.Style]+(actor.Member==null?"   ·   договоры и замены":"   ·   рынок закрывается при переходе дня"),
                 "Должность / заявка|Специалист|До|Оклад, млн ₽|Статус");
             Row(c.StaffRoles41(),"Вклад штаба","Сводка");
+            var board=c.Offices62.Find(o=>o.Team==t)?.Board17;
+            if(board!=null && c.Post23(t,0)==null)
+            {
+                foreach(var d in c.StaffDeals.Where(x=>x.Club==t && (x.Role==1 || x.Role==2)))
+                {
+                    var offer=c.VacancyTrial232(actor,d,false);
+                    if(!offer.Ok)continue;
+                    var row=Row(offer.Text,"Назначить и. о.",d.Name,Date(offer.Until),"0 доплаты","6 игр");
+                    Offer(row,"trial-"+Id(d.Name+"|"+d.Until),"Назначить и. о.",(v,apply)=>c.VacancyTrial232(actor,d,apply));
+                }
+            }
+            if(board?.Interim?.ByManager==true)
+            {
+                string name=board.Interim.Name;
+                var price=c.Promote18(actor,c.SnapshotFor62(t),name,false);
+                var row=Row(price.Text,"Утверждение",name,Date(board.ReviewDue),"",price.Ok?"Доступно":"Проверка");
+                if(price.Ok)Offer(row,"promote-"+Id(name+"|"+board.Interim.Until),"Утвердить",
+                    (v,apply)=>c.Promote18(actor,c.SnapshotFor62(t),name,apply));
+            }
             int dialogue=c.Offices62.Where(x=>x.Team==t && x.Coach==c.HeadName(t)).Select(x=>x.Dialogue).FirstOrDefault();
             Row("Обращения тренера и конфликты доступны в разделе «Письма и ответы».","Взаимопонимание",c.HeadName(t),"","",(50+dialogue)+"/100");
             foreach(var b in c.StaffBids23.Where(x=>x.Team==t || x.Seller==t).ToArray())
@@ -25,6 +44,18 @@ namespace HockeyOffice
             for(int i=0;i<StaffCandidate.Roles.Length;i++)
             {
                 var d=c.Post23(t,i);
+                if(board?.Interim?.Role==i)
+                {
+                    Row("Сотрудник вернётся на прежнее место после временной работы, если его не утвердят главным.",
+                        StaffCandidate.Roles[i],board.Interim.Name,Date(board.ReviewDue),"","Место сохранено");
+                    continue;
+                }
+                if(i==0 && board?.Interim!=null)
+                {
+                    Row("Один договор, без доплаты. План команды до проверки — "+board.Required+" очк.",
+                        "И. о. главного",board.Interim.Name,Date(board.ReviewDue),"","Матч №"+board.DueGames);
+                    continue;
+                }
                 if(d==null){Row("Откройте рынок штаба для назначения.",StaffCandidate.Roles[i],"Вакансия");continue;}
                 var p=c.PeopleMarket.FirstOrDefault(x=>x.Name==d.Name);
                 int price=c.Renewal232(d);
@@ -47,10 +78,11 @@ namespace HockeyOffice
             if(office?.Board17==null)return;
             foreach(var e in office.History17.AsEnumerable().Reverse().Where(x=>x.Team==t && x.Year==year &&
                 (x.Trigger=="задача" || x.Trigger=="спад" || x.Trigger=="обсуждение" || x.Trigger=="срок проверки" ||
+                 x.Trigger=="вакансия" || x.Trigger=="утверждение" || x.Trigger=="возврат помощника" ||
                  x.Trigger=="итог сезона" || x.Trigger=="назначение и. о." || x.Trigger=="итоги работы и. о." || x.Trigger=="продолжение работы и. о." ||
                  x.Trigger=="запасной вариант" || x.Trigger=="план комплектования" || x.Trigger=="смена тренера")).Take(8))
             {
-                string who=e.Trigger=="задача"?"Правление":e.Trigger=="запасной вариант" ||
+                string who=e.Trigger=="задача" || e.Trigger=="вакансия" || e.Coach=="поручение"?"Правление":e.Trigger=="запасной вариант" ||
                     e.Trigger=="план комплектования"?"Генменеджер":e.Trigger=="итог сезона"?"Правление и штаб":"Главный тренер";
                 bool recruitment=e.Trigger=="запасной вариант" || e.Trigger=="план комплектования";
                 string due=recruitment?"после ответа":e.ReviewDue>0 && e.ReviewDue>=e.Day?Date(e.ReviewDue):"по итогам игр";
@@ -70,7 +102,8 @@ namespace HockeyOffice
         {
             Title(actor.Member==null?"Назначение сразу после подтверждения. Скауты — в составе.":"Одна заявка на должность. При равном окладе важен стиль главного, затем жребий. Скауты — в составе.",
                 "Специалист|Направление|Рейтинг|Клуб|Просит, млн ₽|Выкуп, млн ₽");
-            foreach(var p in c.PeopleMarket.GroupBy(x=>x.Name).Select(g=>g.First())
+            foreach(var p in c.PeopleMarket.Where(x=>!x.Name.Contains(" · ") || x.Role==5)
+                .GroupBy(x=>Career.PersonKey18(x.Name)).Select(g=>g.First())
                 .OrderBy(x=>x.Role).ThenByDescending(x=>c.Grade(x)))
             {
                 var d=c.StaffDeals.FirstOrDefault(x=>x.Name==p.Name);

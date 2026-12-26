@@ -1,3 +1,55 @@
+# HockeyOffice 0.42.0-rc18-staff
+
+Эксперимент для одиночной карьеры Windows. [Изменения, результаты и проверка платёжного календаря](docs/RC18-Staff.md) · [Первые шаги](First-5-minutes.txt).
+
+Распакуйте Windows ZIP и Source ZIP в **разные пустые папки**. В первой запустите Start-HockeyOffice.cmd. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC18-Staff. Для продолжения RC17 и Club AI v2 используйте копии сохранений. Исходные профили оставьте для прежней версии.
+
+Для сборки нужны Windows, .NET Framework 4.8, Roslyn с C# 7.3 и PowerShell 7.2+. Эталонный компилятор входит в VS 2019 Build Tools. В корне Source или рабочей копии Git выполните команды ниже. Укажите свою распакованную Windows-поставку Staff или Club AI v2. Restore сверяет 12 закрытых ресурсов. Они остаются у владельца поставки.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\RC18\windows'
+.\build.ps1 -Package
+Get-FileHash .\artifacts\windows\HockeyOffice.exe -Algorithm SHA256
+.\tools\Check-Fund16.ps1 -Mode start
+.\tools\Check-Fund16.ps1 -Mode starts
+.\tools\Check-Fund16.ps1 -Mode ui
+.\build.ps1 -Study HockeyOffice.AI17
+.\artifacts\tests\Study.exe staff flow market money season
+.\build.ps1 -Study HockeyOffice.ClubAiV2
+.\artifacts\tests\Study.exe dates staff plan evidence
+.\build.ps1 -Study HockeyOffice.Staff18
+.\artifacts\tests\Study.exe unit
+.\artifacts\tests\Study.exe ui
+~~~
+
+Сверьте EXE со строкой windows/HockeyOffice.exe в SHA256-0.42.0-rc18-staff.txt. Запускайте проверки последовательно, каждая сборка Study заменяет предыдущую. Для оконных проверок нужен рабочий стол. В рабочей копии Git после подготовки индекса и сборки с -Package выполните .\tools\Verify-RC4.ps1 для создания Source ZIP, проверки обоих архивов и записи контрольных сумм. Каталог artifacts содержит закрытые данные и локальные результаты.
+
+## Повторение на локальных копиях приёмки
+
+Дополнительные проверки требуют Study с точкой входа HockeyOffice.Staff18, таблиц приёмки v1.8 из коммита 5f5f3fbffe2af27a26381331b76122d38220a98b, закрытого набора RC17 и контрольной поставки Club AI v2. В примере ниже замените пути своими. Используйте пустую папку для точек. При несовпадении хешей остановитесь и проверьте ревизию.
+
+~~~powershell
+$v2 = 'D:\Games\ClubAI-v2-Delivery\windows'
+$points = 'artifacts\points'
+.\tools\Inputs-Staff18.ps1 -Four 'D:\QA\docs\Acceptance17\four' -Local 'D:\QA\RC17-QA-local' -Out $points
+.\artifacts\tests\Study.exe audit $points
+.\artifacts\tests\Study.exe matrix $points
+$control = .\tools\Probe-Staff18.ps1 -Windows $v2 -Cases "$points\cases.txt" -Save
+$control
+$slot = Get-ChildItem -LiteralPath $control[0] -Filter 'V2-851-11.xml' -Recurse -File
+.\artifacts\tests\Study.exe resume "$points\K1-851.xml" $slot.FullName
+.\tools\Probe-Staff18.ps1 -Windows 'artifacts\windows' -Cases "$points\cases.txt"
+.\tools\Probe-Staff18.ps1 -Windows $v2 -Cases "$points\slumps.txt"
+'K1 851 16 4','V2 851 11 4' | Set-Content "$points\time.txt" -Encoding ascii
+foreach ($dir in $v2,'artifacts\windows','artifacts\windows',$v2) {
+    .\tools\Probe-Staff18.ps1 -Windows $dir -Cases "$points\time.txt"
+}
+~~~
+
+Имя сохранённой копии V2-851-11.xml содержит исходный день 851. После двух ходов v2 внутри уже день 853. Нулевое число ходов в slumps.txt означает вызов разбора на снимке. Для сравнения времени складывайте значения ms в строках END отдельно для каждой версии.
+
+## Архив инструкций Club AI v2
+
 # HockeyOffice 0.42.0-rc17-club-ai-v2
 
 Игровой эксперимент для одиночной карьеры Windows. [Решения и проверки](docs/ClubAI-v2.md) · [Исправление рынка](docs/MarketFixV2.md) · [Первые шаги](First-5-minutes.txt).
