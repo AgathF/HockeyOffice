@@ -35,13 +35,15 @@ namespace HockeyOffice
             var added=c.PeopleMarket.Where(p=>StaffPool18.Rows.ContainsKey(p.Name)).ToArray();
             var idle=added.Where(p=>p.Origin==StaffPool18.Break).ToArray();
             var heads=c.PeopleMarket.Where(p=>p.Role==0 && Named18(p.Name)).ToArray();
-            Check17(added.Length==109 && idle.Length==7 && heads.Length==132 &&
-                added.Count(p=>p.Origin=="МХЛ")==29 && added.Count(p=>p.Role==3)==21 &&
-                added.Count(p=>p.Role==1 || p.Role==2)==53,"new opening pool");
+            Check17(added.Length==226 && idle.Length==7 && heads.Length==132 &&
+                added.Count(p=>p.Origin=="МХЛ")==29 && added.Count(p=>p.Role==3)==46 &&
+                added.Count(p=>p.Role==1 || p.Role==2)==145 &&
+                added.Count(p=>StaffCandidate.Pool.Contains(p))==1,"new opening pool");
             Check17(added.All(p=>!active.Contains(PersonKey18(p.Name))) &&
                 StaffPool18.Rows.Values.All(r=>r.Length==9 && r[8].Split('|').All(s=>s.StartsWith("https://"))),"sources or player collision");
             Check17(added.All(p=>c.PeopleMarket.Count(q=>PersonKey18(q.Name)==PersonKey18(p.Name))==1 &&
-                (p.Native<0?!c.StaffDeals.Any(d=>d.Name==p.Name):c.Post23(p.Native,p.Role)?.Name==p.Name)),
+                (p.Origin!=null?!c.StaffDeals.Any(d=>d.Name==p.Name):
+                    c.StaffDeals.Count(d=>d.Name==p.Name && d.Role==p.Role && StaffPool18.OpeningJob(p,d.Club))==1)),
                 "one person and correct opening employer");
             var occupied=c.StaffDeals.Where(d=>d.Role==0);
             Check17(occupied.Count()==84 && idle.All(p=>c.Fee23(p,null)==0) &&
@@ -51,7 +53,11 @@ namespace HockeyOffice
             {
                 var deals=c.StaffDeals.Where(d=>league.Contains(d.Club) && Named18(d.Name));
                 int named=deals.Where(d=>d.Role==1 || d.Role==2).Select(d=>d.Club).Distinct().Count();
-                if(league.Key=="KHL")Check17(named==22,"all KHL teams have a named assistant");
+                Check17(named==league.Count(),"all teams have a named assistant "+league.Key);
+                int[] target=league.Key=="KHL"?new[]{22,42,19}:league.Key=="VHL"?new[]{30,54,28}:new[]{32,64,31};
+                Check17(deals.Count(d=>d.Role==0)==target[0] &&
+                    deals.Count(d=>d.Role==1 || d.Role==2)==target[1] && deals.Count(d=>d.Role==3)==target[2],
+                    "coverage by job "+league.Key);
                 Console.WriteLine($"{league.Key} teams with named assistants {named}/{league.Count()}, roles="+string.Join(",",Enumerable.Range(0,4).Select(role=>deals.Count(d=>d.Role==role))));
                 foreach(int t in league)
                 foreach(var p in idle)
@@ -62,7 +68,7 @@ namespace HockeyOffice
                 }
             }
             Check17(contacts>0 && declines>0,"not all former coaches accept");
-            Console.WriteLine($"109 new, heads {heads.Length}, break yes/no {contacts}/{declines}");
+            Console.WriteLine($"226 entries, heads {heads.Length}, break yes/no {contacts}/{declines}");
             var reload=Reload15(c,"added");
             Check17(reload.PeopleMarket.Count(x=>x.Role==0)==132 && idle.All(p=>c.CanApproach(p,0)==
                 reload.CanApproach(reload.NamedStaff41(p.Name),0)),"saved market and agreements");

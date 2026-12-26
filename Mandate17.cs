@@ -232,6 +232,7 @@ namespace HockeyOffice
 
         internal void ValidatePlans17()
         {
+            ValidateStaffYear18();
             if(Promoted18.Any(p=>p==null || p.Role!=0 || p.Price<=0 || p.Price>StaffMax232 ||
                 !Candidates.Any(x=>x.Name==p.Name && (x.Role==1 || x.Role==2))) ||
                 Promoted18.GroupBy(p=>PersonKey18(p.Name)).Any(g=>g.Count()!=1))

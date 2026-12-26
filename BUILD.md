@@ -1,8 +1,8 @@
-# HockeyOffice 0.42.0-rc18-staff-v2
+# HockeyOffice 0.42.0-rc18-staff-v3
 
-Эксперимент для одиночной карьеры Windows. [Рынок тренеров, проверка и. о. и платёжного календаря](docs/RC18-Staff-v2.md) · [Диагностика первой версии](docs/RC18-Staff.md) · [Первые шаги](First-5-minutes.txt).
+Эксперимент для одиночной карьеры Windows. [Развитие тренеров и штабы ВХЛ и НХЛ](docs/RC18-Staff-v3.md) · [Рынок тренеров, проверка и. о. и платёжного календаря](docs/RC18-Staff-v2.md) · [Диагностика первой версии](docs/RC18-Staff.md) · [Первые шаги](First-5-minutes.txt).
 
-Распакуйте Windows ZIP и Source ZIP в **разные пустые папки**. В первой запустите Start-HockeyOffice.cmd. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC18-Staff-v2. Для продолжения RC17, Club AI v2 и RC18 Staff используйте копии сохранений. Исходные профили оставьте для прежних версий. Новые фамилии доступны только на старте новой карьеры.
+Распакуйте Windows ZIP и Source ZIP в **разные пустые папки**. В первой запустите Start-HockeyOffice.cmd. Профиль хранится в %LOCALAPPDATA%\HockeyOffice-042-RC18-Staff-v3. Для продолжения RC17, Club AI v2 и RC18 Staff v1/v2 используйте копии сохранений. Исходные профили оставьте для прежних версий. Новые фамилии доступны только на старте новой карьеры.
 
 Для сборки нужны Windows, .NET Framework 4.8, Roslyn с C# 7.3 и PowerShell 7.2+. Эталонный компилятор входит в VS 2019 Build Tools. В корне Source или рабочей копии Git выполните команды ниже. Укажите свою распакованную Windows-поставку Staff или Club AI v2. Restore сверяет 12 закрытых ресурсов. Они остаются у владельца поставки.
 
@@ -19,12 +19,14 @@ Get-FileHash .\artifacts\windows\HockeyOffice.exe -Algorithm SHA256
 .\artifacts\tests\Study.exe dates staff plan evidence
 .\build.ps1 -Study HockeyOffice.Bench18
 .\artifacts\tests\Study.exe
+.\build.ps1 -Study HockeyOffice.CoachYear18
+.\artifacts\tests\Study.exe
 .\build.ps1 -Study HockeyOffice.Staff18
 .\artifacts\tests\Study.exe unit
 .\artifacts\tests\Study.exe ui
 ~~~
 
-Сверьте EXE со строкой windows/HockeyOffice.exe в SHA256-0.42.0-rc18-staff-v2.txt. Запускайте проверки последовательно, каждая сборка Study заменяет предыдущую. Для оконных проверок нужен рабочий стол. В рабочей копии Git после подготовки индекса и сборки с -Package выполните .\tools\Verify-RC4.ps1 для создания Source ZIP, проверки обоих архивов и записи контрольных сумм. Каталог artifacts содержит закрытые данные и локальные результаты.
+Сверьте EXE со строкой windows/HockeyOffice.exe в SHA256-0.42.0-rc18-staff-v3.txt. Запускайте проверки последовательно, каждая сборка Study заменяет предыдущую. Для оконных проверок нужен рабочий стол. В рабочей копии Git после подготовки индекса и сборки с -Package выполните .\tools\Verify-RC4.ps1 для создания Source ZIP, проверки обоих архивов и записи контрольных сумм. Каталог artifacts содержит закрытые данные и локальные результаты.
 
 ## Повторение на локальных копиях приёмки
 
@@ -48,9 +50,22 @@ foreach ($dir in $v2,'artifacts\windows','artifacts\windows',$v2) {
 }
 .\build.ps1 -Study HockeyOffice.Bench18
 .\artifacts\tests\Study.exe "$points\K1-851.xml"
+.\build.ps1 -Study HockeyOffice.CoachYear18
+.\artifacts\tests\Study.exe audit "$points\K2-364.xml" "$points\K1-725.xml" "$points\V2-725.xml"
+.\artifacts\tests\Study.exe live $points
 ~~~
 
-Имя сохранённой копии V2-851-11.xml содержит исходный день 851. После двух ходов v2 внутри уже день 853. Нулевое число ходов в slumps.txt означает вызов разбора на снимке. Для сравнения времени складывайте значения ms в строках END отдельно для каждой версии. Последняя проверка Bench18 использует также соседний K3-605.xml без изменения кассы, а для K1 специально задаёт покрытие, чтобы проверить весь отрезок до решения.
+Имя сохранённой копии V2-851-11.xml содержит исходный день 851. После двух ходов v2 внутри уже день 853. Нулевое число ходов в slumps.txt означает вызов разбора на снимке. Для сравнения времени складывайте значения ms в строках END отдельно для каждой версии. Проверка Bench18 использует также соседний K3-605.xml без изменения кассы, а для K1 специально задаёт покрытие, чтобы проверить весь отрезок до решения.
+
+Для сравнения времени хода Staff v2 и v3 замените путь $v2 на распакованную Windows-поставку Staff v2. CoachYear18 audit читает завершённые матчи, live проверяет несколько переходов дня и повторную загрузку.
+
+Для сравнения именных помощников понадобятся две версии. В отдельной рабочей копии Staff v2 запустите Bench18 без аргументов и сохраните путь к файлу added.xml в напечатанной тестовой папке. В Staff v3 после сборки CoachYear18 передайте путь к копии этого файла.
+
+~~~powershell
+.\artifacts\tests\Study.exe market 'D:\QA\Staff-v2\added.xml'
+~~~
+
+Проверка использует искусственные вакансии в тестовой карьере. Для проверки одного только старта новой версии достаточно Bench18 без аргументов.
 
 ## Архив инструкций Club AI v2
 

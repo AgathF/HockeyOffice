@@ -123,6 +123,31 @@ namespace HockeyOffice
         internal static void WindowStaff18()
         {
             Application.EnableVisualStyles();
+            var sample=Fresh15(0);
+            sample.Day=75;
+            sample.StaffRecords.Add(new StaffRecord{Name=sample.HeadName(0),Team=0,Games=48,
+                Work18={Example18(0,0,48,54,562)},Trend18={"2025 · 84 (+1)"}});
+            foreach(int scale in new[]{100,150})
+            using(var window=new ClubWindow232(sample,"staff",action=>action()))
+            {
+                window.Font=new Font("Segoe UI",9f*scale/100);
+                window.Size=scale==100?new Size(960,650):new Size(1220,820);
+                window.Show();window.Reload232();Application.DoEvents();
+                var panel=window.Panel232;
+                int item=panel.Current.Rows.FindIndex(x=>x.Info?.Contains("при прогнозе")==true);
+                Check17(item>=0 && panel.Current.Rows[item].Info.Contains("2025 · 84 (+1)"),"season detail and history");
+                var grid=panel.Grid;
+                grid.Items[item].Selected=true;
+                grid.Items[item].Focused=true;
+                grid.EnsureVisible(item);
+                Application.DoEvents();
+                using(var image=new Bitmap(window.Width,window.Height))
+                {
+                    window.DrawToBitmap(image,new Rectangle(Point.Empty,window.Size));
+                    image.Save(Path.Combine(Rosters15.Root,"year-"+scale+".png"));
+                }
+                window.Close();
+            }
             var c=Setup18(0,3500000000);
             PrepareManager18(c);
             foreach(int scale in new[]{100,150})

@@ -1299,6 +1299,7 @@ namespace HockeyOffice
 			{
 				EvaluateStaff();
 			}
+			else ClearWork18();
 			ArchiveForm41();
 			PastSeasons.Add(new SeasonBook
 			{
@@ -7292,38 +7293,11 @@ namespace HockeyOffice
 			return TeachingGrade41(TeachingStaff41(team), p);
 		}
 
-		internal void RecordBench(PeriodGame m)
-		{
-			if (m.Stage != 1)
-			{
-				return;
-			}
-			foreach (StaffContract d in StaffDeals.Where((StaffContract staffContract) => staffContract.Role < 5 && (staffContract.Club == m.Home || staffContract.Club == m.Away)))
-			{
-				List<StaffRecord> staffRecords = StaffRecords;
-				Predicate<StaffRecord> match = (StaffRecord x) => x.Name == d.Name;
-				StaffRecord staffRecord = staffRecords.Find(match);
-				if (staffRecord == null)
-				{
-					StaffRecord staffRecord2 = new StaffRecord();
-					staffRecord2.Name = d.Name;
-					staffRecord2.Joined = SeasonYear;
-					staffRecord = staffRecord2;
-					StaffRecords.Add(staffRecord);
-				}
-				if (staffRecord.Team != d.Club)
-				{
-					staffRecord.Team = d.Club;
-					staffRecord.Games = 0;
-				}
-				staffRecord.Games++;
-			}
-		}
-
 		internal void EvaluateStaff()
 		{
 			PreviousRanks = (from x in Standings()
 				select x.Club).ToArray();
+			var observations=StaffRecords.SelectMany(r=>r.Work18).ToArray();
 			StaffCandidate[] array = PeopleMarket.Where((StaffCandidate x) => x.Role != 5 && !x.Name.Contains(" · ")).ToArray();
 			foreach (StaffCandidate p in array)
 			{
@@ -7332,7 +7306,8 @@ namespace HockeyOffice
 				StaffRecord staffRecord = staffRecords.Find(match);
 				if (staffRecord == null)
 				{
-					if (p.FromId == null)
+					if (p.FromId == null && (StaffDeals.Any(d=>d.Name==p.Name) ||
+                        p.Origin!=null && MarketOrigin(p)!="Свободен" && MarketOrigin(p)!=StaffPool18.Break))
 					{
 						continue;
 					}
@@ -7346,48 +7321,23 @@ namespace HockeyOffice
 				{
 					continue;
 				}
-				int num2 = 0;
-				if (staffRecord.Games >= 12)
-				{
-					int team = staffRecord.Team;
-					int num3 = Nhl82.Is(team)?Array.FindIndex(NhlStandings82(SeasonYear),v=>v.Club==team)+1:Lower7(team)?Array.FindIndex(VhlTable(SeasonYear),v=>v.Id==Registry7.VId(team))+1:Array.IndexOf(PreviousRanks, team) + 1;
-					int target = ProfileFor(team).Target;
-					int num4 = (Series.Any((CupSeries s) => s.Stage == 5 && s.Champion() == team) ? 2 : (Series.Any((CupSeries s) => s.Stage == 4 && (s.Home == team || s.Away == team)) ? 1 : 0));
-					double num5 = Measurements.Bound((double)(target - num3) * 0.52 + (double)num4, -4.0, 4.0);
-					double num6 = ((staffRecord.Years < 3) ? 0.95 : ((staffRecord.Years < 7) ? 0.35 : ((staffRecord.Years > 9) ? (-0.65) : 0.0)));
-					num2 = (int)Math.Round((num6 + num5 * ((p.Role == 0) ? 1.0 : 0.65)) * Math.Min(1.0, (double)staffRecord.Games / 48.0));
-					staffRecord.LastReview = Hockey.Clubs[team] + " · план " + target + ", место " + num3 + " · " + staffRecord.Games + " игр" + ((num4 == 2) ? " · Кубок" : "");
-					staffRecord.Idle = 0;
-					staffRecord.Years++;
-				}
-				else if (staffRecord.Games == 0 && p.FromId != null && p.Role > 0 && staffRecord.Years < 3)
-				{
-					int num7 = Health.Risk(p.FromId + "school" + SeasonYear);
-					num2 = ((Grade(p) < 79) ? ((num7 < 25) ? 1 : ((num7 < 75) ? 2 : 3)) : 0);
-					staffRecord.Years++;
-					staffRecord.Idle = 0;
-					staffRecord.LastReview = "Практика в школе · " + StaffCandidate.Roles[p.Role];
-				}
-				else
-				{
-					staffRecord.Idle++;
-					num2 = ((staffRecord.Idle >= 2) ? (-1) : 0);
-					staffRecord.LastReview = ((staffRecord.Games == 0) ? "Без практики в КХЛ" : "Мало матчей для оценки");
-				}
-				int num8 = Grade(p);
-				staffRecord.Delta = Math.Max(-18, Math.Min(15, staffRecord.Delta + num2));
-				staffRecord.LastYear = SeasonYear;
-				staffRecord.LastChange = Grade(p) - num8;
-				StaffContract staffContract = StaffDeals.FirstOrDefault((StaffContract x) => x.Name == p.Name);
+				var staffContract=StaffDeals.FirstOrDefault(x=>x.Name==p.Name);
+				int change=AnnualChange18(staffRecord,p,staffContract,observations);
+				int before=Grade(p);
+				change=Math.Max(45-before,Math.Min(99-before,change));
+				staffRecord.Delta=Math.Max(-18,Math.Min(15,staffRecord.Delta+change));
+				staffRecord.LastYear=SeasonYear;
+				staffRecord.LastChange=Grade(p)-before;
+				staffRecord.Trend18.Add(SeasonYear+" · "+Grade(p)+" ("+ProgressRow.Signed(staffRecord.LastChange)+")");
+				if(staffRecord.Trend18.Count>4)staffRecord.Trend18.RemoveAt(0);
 				if (staffContract != null)
 				{
 					SetStaffValue(staffContract.Role, staffContract.Club, Grade(p));
 				}
 				if (staffContract != null && Managed(staffContract.Club))
 				{
-					MailTo(staffContract.Club, "Правление", "Итоги работы штаба", p.Name + " · " + Evaluation(p) + ". Рейтинг " + Grade(p) + ".", Day);
+					MailTo(staffContract.Club, "Правление", "Итоги работы штаба", p.Name + " · " + Evaluation(p) + ". Рейтинг " + Grade(p) + ".\r\n" + ForecastNote18(staffRecord,staffContract.Club), Day);
 				}
-				staffRecord.Games = 0;
 				if (p.FromId != null && p.Role > 0 && staffRecord.Years >= 3 && staffRecord.Team >= 0 && Grade(p) >= 76 && p.Profile == 1 && (staffContract == null || (!Managed(staffContract.Club) && staffContract.Until <= Day + 1 && Health.Risk(p.FromId + SeasonYear) < 45)))
 				{
 					if (staffContract != null)
@@ -7400,6 +7350,7 @@ namespace HockeyOffice
 					Log(p.Name + " готов возглавить команду после работы в штабе.");
 				}
 			}
+			ClearWork18();
 		}
 
 		internal static double CoachingBasis344(Player p) =>
@@ -7851,7 +7802,11 @@ namespace HockeyOffice
                     if(row.Goalie){row.Saves=row.Shots-row.Against;row.Shots=0;}
                 }
             }
-            if(World73)VhlGames.Last().Sheet24=Sheets24.Pack(lines24);
+            if(World73)
+            {
+                VhlGames.Last().Sheet24=Sheets24.Pack(lines24);
+                FastBench18(VhlGames.Last(),lines24);
+            }
             if(World73 || FieldFor7()?.Custom==true)FinishLower7(VhlGames.Last());
         }
 

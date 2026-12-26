@@ -105,7 +105,7 @@ namespace HockeyOffice
             internal HashSet<string> Ready;
             internal int Day, Missing, Deficit, Vacant;
             internal bool StarOut;
-            internal double Strength;
+            internal double Strength, Relative18;
         }
         readonly Dictionary<int,AvailabilityV2> slateV2=new Dictionary<int,AvailabilityV2>();
 
@@ -118,7 +118,7 @@ namespace HockeyOffice
             foreach(int t in Playing16)
             {
                 var b=Offices62.Find(o=>o.Team==t)?.Board17;
-                if(b==null || b.Closed)continue;
+                if(b==null)continue;
                 var group=Lower7(t)?rosters[t].Concat(loans[Registry7.VId(t)]):rosters[t];
                 var team=group.OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
                 var ready=(Lower7(t)?LowerPool15(t):team.Where(Available15)).Where(p=>p.RehabDays<=0).ToArray();
@@ -128,6 +128,11 @@ namespace HockeyOffice
                     Vacant=FarmRoles.Sum(pos=>Math.Max(0,RoleSlots(pos)-team.Count(p=>p.Position==pos))),
                     Deficit=FarmRoles.Sum(pos=>Math.Max(0,RoleSlots(pos)-ready.Count(p=>p.Position==pos))),
                     Ready=new HashSet<string>(ready.Select(p=>p.Id),StringComparer.Ordinal)};
+            }
+            foreach(var group in slateV2.GroupBy(entry=>CoachLeague18(entry.Key)))
+            {
+                double mean=group.Average(entry=>entry.Value.Strength);
+                foreach(var entry in group)entry.Value.Relative18=entry.Value.Strength-mean;
             }
         }
 

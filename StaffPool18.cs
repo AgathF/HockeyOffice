@@ -11,10 +11,14 @@ namespace HockeyOffice
         internal static readonly Dictionary<string,string[]> Rows=LeagueData.ReadRows("StaffPool18.csv")
             .ToDictionary(r=>r[0],StringComparer.Ordinal);
 
+        internal static bool OpeningJob(StaffCandidate p,int club)=>
+            p.Native==club || p.Native<0 && p.Origin==null && p.FromId==null &&
+            Rows.TryGetValue(p.Name,out var row) && row[2]==Hockey.Clubs[club] && row[3]==p.Role.ToString();
+
         // These are opening facts, not an instruction to rewrite an existing slot.
         internal static string Background(StaffCandidate p)
         {
-            if(!Rows.TryGetValue(p.Name,out var r))return "";
+            if(p.Native<0 && p.Origin==null || !Rows.TryGetValue(p.Name,out var r))return "";
             string location=r[1]==Break?"На старте вне клубного штаба":r[1]+" · "+r[2]+" на старте";
             return location+". "+r[7]+".";
         }
@@ -29,7 +33,12 @@ namespace HockeyOffice
             {
                 string name=r[0],group=r[1],club=r[2];
                 int role=int.Parse(r[3]);
-                if(!Named18(name) || !keys.Add(PersonKey18(name)))
+                // A previously independent candidate can already be in the permanent
+                // pool. Supply the actual contract in new worlds, without cloning
+                // or changing a static candidate shared by other careers.
+                var existing=StaffCandidate.Pool.FirstOrDefault(x=>x.Name==name && x.Role==role);
+                if(!Named18(name) || !keys.Add(PersonKey18(name)) &&
+                    (existing==null || existing.Role<1 || existing.Role>3 || StaffDeals.Any(x=>x.Name==name)))
                     throw new InvalidDataException("Повтор специалиста · "+name);
                 var p=new StaffCandidate(name,role,int.Parse(r[4]),int.Parse(r[5]),int.Parse(r[6])){ReadyYear=SeasonYear};
                 if(group==StaffPool18.Break || group=="МХЛ")
@@ -51,10 +60,10 @@ namespace HockeyOffice
                     // entry. Drop only the matching placeholder in this office.
                     Graduates.RemoveAll(x=>x.Native==t && x.Role==role && x.Name==post.Name);
                     post.Name=name;
-                    p.Native=t;
-                    SetStaffValue(role,t,p.Skill);
+                    if(existing==null)p.Native=t;
+                    SetStaffValue(role,t,existing?.Skill??p.Skill);
                 }
-                Graduates.Add(p);
+                if(existing==null)Graduates.Add(p);
             }
         }
     }

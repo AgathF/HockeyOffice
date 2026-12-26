@@ -1367,7 +1367,7 @@ namespace HockeyOffice
 			richTextBox.BackColor = Color.White;
 			richTextBox.BorderStyle = BorderStyle.None;
 			richTextBox.Font = Font;
-			richTextBox.Text = text + Career.SpecialtyNote41(staffCandidate) + "\r\n\r\n" + card.Dossier();
+			richTextBox.Text = text + game.Development18(card.Name,game.Club) + "\r\n" + Career.SpecialtyNote41(staffCandidate) + "\r\n\r\n" + card.Dossier();
 			RichTextBox richTextBox2 = richTextBox;
 			richTextBox2.LinkClicked += delegate(object s, LinkClickedEventArgs e)
 			{
@@ -4192,7 +4192,7 @@ namespace HockeyOffice
 						else if (view == 5)
 						{
 							action("Специалист|Роль|Клуб|Ур.|Последний пересмотр", new int[5] { 185, 173, 136, 54, 455 });
-							foreach (StaffCandidate c in from s in Career.Candidates.Concat(game.Graduates)
+							foreach (StaffCandidate c in from s in game.PeopleMarket.Concat(game.Graduates.Where(g=>g.ReadyYear>game.SeasonYear))
 								where s.Role < 5 && !s.Name.Contains(" · ")
 								select s)
 							{
@@ -5866,6 +5866,8 @@ namespace HockeyOffice
 				}
 				textBox2.Text = coach.Name + "\r\n" + StaffCandidate.Roles[coach.Role] + " • " + game.Grade(coach) + "/100\r\n" + ((staffContract != null) ? (Hockey.Clubs[staffContract.Club] + " до " + game.DateOf(staffContract.Until)) : ((coach.ReadyYear > game.SeasonYear) ? ("Стажировка до " + coach.ReadyYear) : "Рынок штаба")) + "\r\n\r\n" + Career.SpecialtyNote41(coach) + "\r\n" + game.Evaluation(coach);
 				string background=StaffPool18.Background(coach);
+				string growth=game.Development18(coach.Name,game.Club);
+				if(growth.Length>0)textBox2.AppendText("\r\n\r\n"+growth);
 				if(background.Length>0)textBox2.AppendText("\r\n"+background);
 				ShowDesk(form2);
 			}

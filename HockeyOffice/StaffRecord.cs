@@ -1,6 +1,6 @@
 namespace HockeyOffice
 {
-	public sealed class StaffRecord
+	public sealed partial class StaffRecord
 	{
 		public string Name;
 

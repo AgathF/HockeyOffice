@@ -61,8 +61,8 @@ namespace HockeyOffice
                 if(i==0 && board?.Interim!=null)
                 {
                     var trial=board.Interim;
-                    Row(trial.Invited?"Оплата пробы зачтётся при утверждении. Иначе тренер вернётся на рынок.":
-                        "Действует прежний договор помощника. За временную работу доплаты нет.",
+                    Row(Join(trial.Invited?"Оплата пробы зачтётся при утверждении. Иначе тренер вернётся на рынок.":
+                        "Действует прежний договор помощника. За временную работу доплаты нет.",c.Development18(trial.Name,t)),
                         "И. о. главного",trial.Name,Date(trial.DecideBy>0?trial.DecideBy:board.ReviewDue),
                         trial.Invited?trial.Advance.ToString():"Без доплаты",
                         trial.DecideBy>0?"Ждёт решения":"Матч №"+board.DueGames);
@@ -72,7 +72,7 @@ namespace HockeyOffice
                 var p=c.PeopleMarket.FirstOrDefault(x=>x.Name==d.Name);
                 int price=c.Renewal232(d);
                 var r=Row(Join(p==null?"":c.Evaluation(p),p==null?"":Career.SpecialtyNote41(p),
-                    c.Deputy18(d),
+                    c.Development18(d.Name,t),c.Deputy18(d),
                     "Компенсация при увольнении "+c.Exit23(d)+" млн ₽. Продление на год за "+price+" млн ₽ доступно в последний год.",
                     "Годовой договор оплачивается при подписании. Средства не входят в лимиты игроков."),
                     StaffCandidate.Roles[i],d.Name,Date(d.Until),d.Salary>0?d.Salary.ToString():"Стартовый",p==null?"":c.Grade(p)+"/100");

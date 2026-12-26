@@ -17,7 +17,7 @@ try{
         $env:LOCALAPPDATA=$run
         & .\Start-HockeyOffice.cmd --check-rc17
         if($LASTEXITCODE){throw 'Start-HockeyOffice.cmd'}
-        $profile=if($v -eq '0.42.0-rc18-staff-v2'){'HockeyOffice-042-RC18-Staff-v2-Check'}else{'HockeyOffice-042-RC17-ClubAI-v2-Check'}
+        $profile=if($v -eq '0.42.0-rc18-staff-v3'){'HockeyOffice-042-RC18-Staff-v3-Check'}else{'HockeyOffice-042-RC17-ClubAI-v2-Check'}
         Get-Content "$run/$profile/PASS.txt"
         return
     }

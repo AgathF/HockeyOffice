@@ -68,7 +68,7 @@ namespace HockeyOffice
         {
             return d!=null && d.Club==t && (d.Role==1 || d.Role==2) && d.Until>Day+InterimLimitV2 &&
                 p!=null && Named18(d.Name) && p.Name==d.Name && p.Role==d.Role && Grade(p)>=72 &&
-                (d.Salary>0 || d.Salary==0 && p.Native==t && AnnualStaff(t)>0) &&
+                (d.Salary>0 || d.Salary==0 && StaffPool18.OpeningJob(p,t) && AnnualStaff(t)>0) &&
                 !AliasEmployed18(p,d) &&
                 !StaffDeals.Any(other=>other!=d && other.Name==d.Name) &&
                 CanApproach(p,t) && !StaffBids23.Any(x=>x.Name==d.Name || x.Team==t && x.Role==d.Role);
