@@ -17,7 +17,7 @@ try{
         $env:LOCALAPPDATA=$run
         & .\Start-HockeyOffice.cmd --check-rc20
         if($LASTEXITCODE){throw 'Start-HockeyOffice.cmd'}
-        Get-Content "$run/HockeyOffice-042-RC20-Check/PASS.txt"
+        Get-Content "$run/HockeyOffice-042-RC20-Performance-Check/PASS.txt"
         return
     }
     $slot=$null

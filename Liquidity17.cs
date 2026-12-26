@@ -166,9 +166,12 @@ namespace HockeyOffice
         {
             if(Office62(t).Board17?.Contacts.Any(x=>x.Player==p.Id && x.Until>Day)==true ||
                 !international && Reserved85(p.Id) || AgentOffers.Any(x=>x.Club==t && x.PlayerId==p.Id))return false;
-            return !Transactions41.AsEnumerable().Reverse().TakeWhile(d=>d.Day>=Day-28)
+#if PERF_INDEX1
+            if(!PerfStudy1.Indexed)return !Transactions41.AsEnumerable().Reverse().TakeWhile(d=>d.Day>=Day-28)
                 .Any(d=>(d.Kind=="обмен" || d.Kind=="переход") &&
                     (d.Seller==t && d.Player==p.Id || d.Buyer==t && d.Other==p.Id));
+#endif
+            return !Recent21(t,p);
         }
 
         void Recheck17(int t)

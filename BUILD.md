@@ -1,11 +1,11 @@
-# HockeyOffice 0.42.0-rc19-integration
+# HockeyOffice 0.42.0-rc20-performance-v1
 
-Для игры распакуйте локальную Windows-сборку в отдельную папку и запустите Start-HockeyOffice.cmd. [Первые действия](First-5-minutes.txt) · [Перенос, замеры и проверки](docs/RC19/README.md).
+Для игры распакуйте локальную Windows-сборку в отдельную папку и запустите Start-HockeyOffice.cmd. [Первые действия](First-5-minutes.txt) · [Перенос, замеры и проверки HM46](docs/Performance21.md).
 
 Для воспроизведения используйте новый каталог исходников и отдельный каталог Windows владельца. Нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn C# 7.3. Сборка проверена компилятором VS 2019 Build Tools. Скрипт восстановления сверяет 12 основных ресурсов. Для серии со справочником дат МХЛ сохраните также дополнительный файл. Его отсутствие поддерживается. Подменённый справочник отклоняется.
 
 ~~~powershell
-$windows='D:\Games\RC19\windows'
+$windows='D:\Games\RC20\windows'
 .\tools\Restore-RC4.ps1 -WindowsDirectory $windows
 if(Test-Path "$windows/Birth9.csv"){
     if((Get-FileHash "$windows/Birth9.csv").Hash -ne 'F811196E5ECE49E30EA046B02B17EC7767A936B947C388247736A4D1AB6F1892'){throw 'Birth9'}

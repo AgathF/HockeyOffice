@@ -12,6 +12,7 @@ namespace HockeyOffice
         {
             if(game==null || game.Room!=null || game.Club!=0) throw new InvalidDataException("solo club 0 only");
             var listHandle=players.Handle;
+            if(pendingMarket21)PerfStudy1.Time("openMarket",ApplyMarket);
             PerfStudy1.Metric("initial.rows",players.Items.Count,"count");
             PerfStudy1.Time("selectFree",()=>pool73.SelectedIndex=3);
             if(players.Items.Cast<ListViewItem>().Any(item=>((Player)item.Tag).Team>=0))

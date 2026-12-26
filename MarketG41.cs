@@ -135,7 +135,7 @@ namespace HockeyOffice
             // Pay for years of control, not a scout’s confidential ceiling.
             double projection=Measurements.Bound((25-f.Age)/6.0,0,1)*Math.Min(.26,.035*(years-1)+.08*f.Practice);
             fair*=1+projection;
-            int rank=Players.Count(x=>x.Team==buyer && x!=p && x.Position==p.Position && Estimate9(buyer,x)>=Estimate9(buyer,p));
+            int rank=Roster21(buyer).Count(x=>x.Team==buyer && x!=p && x.Position==p.Position && Estimate9(buyer,x)>=Estimate9(buyer,p));
             double chance=Measurements.Bound((12-ProfileFor(buyer).Target)/12.0,-.6,1);
             double blocked=Measurements.Bound((rank+1.0)/RoleSlots(p.Position)-.5,-.4,1);
             int goal=Priority(p);

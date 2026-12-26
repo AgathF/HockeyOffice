@@ -2,11 +2,11 @@
 setlocal
 set "HOCKEY_FINANCE_RC10="
 cd /d "%~dp0"
-set "HOCKEY_HOME=%LOCALAPPDATA%\HockeyOffice-042-RC20"
+set "HOCKEY_HOME=%LOCALAPPDATA%\HockeyOffice-042-RC20-Performance"
 set "HOCKEY_OPENING31="
 set "HOCKEY_G21_LOG="
 if /i "%~1"=="--check-rc20" (
-    set "HOCKEY_HOME=%LOCALAPPDATA%\HockeyOffice-042-RC20-Check"
+    set "HOCKEY_HOME=%LOCALAPPDATA%\HockeyOffice-042-RC20-Performance-Check"
     start "" /wait "%CD%\HockeyOffice.exe" --check-rc20
     exit /b
 )

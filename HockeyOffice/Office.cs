@@ -837,10 +837,20 @@ namespace HockeyOffice
 				{
 					career.CareerName = career.SaveLabel;
 				}
+                bool rewrite=!isAuto || career.SaveLabel!=null || career.Storage21==0 ||
+                    career.PreviousSlot31!=null || career.OldFile9!=null || career.BackupBeforeCompact!=null;
 				career.SaveLabel = null;
 				string path = (isAuto ? source : NewSlot(career.Club, false));
 				Saves.Write(game, activeSave);
-				Saves.Write(career, path);
+				if(rewrite)Saves.Write(career, path);
+                else
+                {
+                    // Latest() uses file times, including when both slots belong
+                    // to the same club. Preserve selection without rewriting data.
+                    var outgoing=File.GetLastWriteTimeUtc(activeSave);
+                    var now=DateTime.UtcNow;
+                    File.SetLastWriteTimeUtc(path,now>outgoing?now:outgoing.AddTicks(1));
+                }
 				Activate(career, path);
 			}
 		}
@@ -1929,6 +1939,7 @@ namespace HockeyOffice
 			};
 			tabs.SelectedIndexChanged += delegate
 			{
+                if(tabs.SelectedTab==tabPage2 && pendingMarket21)ApplyMarket();
 				ShowRosterCard();
 				Details();
 				ShowLetter();
@@ -2758,7 +2769,16 @@ namespace HockeyOffice
             DescribeSelection();
 			ResetPreview();
 			rosterNote.Text = Hockey.Clubs[game.Club] + " · " + game.Players.Count((Player player2) => player2.Team == game.Club) + " игроков · показано " + roster.Items.Count + (Nhl82.Is(game.Club)?"\r\n"+Nhl82.Division(game.Club)+"   ·   "+game.HeadName(game.Club):"\r\n" + (game.QuotaApplies64(game.Club)?"Легионеры · ":"") + QuotaText(matchSelection));
-			FillMarket(id);
+            rows21.Clear();
+            sorted21=null;
+            pendingMarket21=pages.SelectedTab!=pages.TabPages[1];
+            if(pendingMarket21)
+            {
+                if(id!=null || pendingSelection21==null || marketCareer21!=game)pendingSelection21=id;
+                players.Items.Clear();
+            }
+            else FillMarket(id);
+            marketCareer21=game;
 			style.SelectedIndex = game.Style;
 			staff.Text = "Главный тренер: " + game.HeadName(game.Club) + "\r\nТекущий стиль: " + Hockey.Styles[game.Style] + "\r\n" + string.Join("\r\n", Hockey.Styles.Select((string st, int i) => st + "   " + game.HeadStyle(game.Club, i) + "/100   ·   " + Hockey.StyleDetails[i]).ToArray()) + "\r\nГибкость " + game.HeadFlex(game.Club) + " · Общение с составом " + game.HeadCommunication(game.Club) + ". Общение и доверие состава влияют на исполнение тактики.";
 			CoachCard coachCard = game.HeadCard(game.Club);
@@ -2832,20 +2852,37 @@ namespace HockeyOffice
 			RenderEconomy();
 		}
 
+        readonly Dictionary<Player,ListViewItem> rows21=new Dictionary<Player,ListViewItem>();
+        Player[] sorted21;
+        int system21;
+        bool pendingMarket21;
+        string pendingSelection21;
+        Career marketCareer21;
+
 		private void FillMarket(string id)
 		{
-			players.BeginUpdate();
-			players.Items.Clear();
-			foreach (Player item in MarketSearch.Filter(from p in game.Players
-				where (game.Domestic82(game.Club,p) || game.OnInternationalMarket85(p,game.Club)) && Show73(p,pool73.SelectedIndex,filterClub73.SelectedIndex-1)
-				orderby game.AgentOffers.Any((AgentOffer o) => o.Club==game.Club && o.PlayerId==p.Id) descending, (p.Team >= 0) ? 1 : 0, game.Mid36(p) descending, p.Name
-				select p, marketQuery.Text))
+            if(pendingMarket21 && id==null)id=pendingSelection21;
+            pendingSelection21=null;
+            pendingMarket21=false;
+            if(sorted21==null)
+            {
+                var offers=new HashSet<string>(game.AgentOffers.Where(o=>o.Club==game.Club).Select(o=>o.PlayerId));
+                sorted21=(from p in game.Players
+                    where !p.Retired && p.Team!=game.Club && (game.Domestic82(game.Club,p) || game.OnInternationalMarket85(p,game.Club))
+                    orderby offers.Contains(p.Id) descending, p.Team>=0?1:0, game.Mid36(p) descending, p.Name
+                    select p).ToArray();
+            }
+            int system=marketStyle.SelectedIndex>0?marketStyle.SelectedIndex-1:game.Style;
+            if(system!=system21) { rows21.Clear(); system21=system; }
+            int pool=pool73.SelectedIndex,team=filterClub73.SelectedIndex-1;
+            var matches=new List<ListViewItem>();
+            ListViewItem chosen=null;
+			foreach (Player item in MarketSearch.Filter(sorted21.Where(p=>Show73(p,pool,team)),marketQuery.Text))
 			{
 				if (marketPosition.SelectedIndex > 0 && item.Position != marketPosition.Text)
 				{
 					continue;
 				}
-				int system = ((marketStyle.SelectedIndex > 0) ? (marketStyle.SelectedIndex - 1) : game.Style);
 				if (marketStyle.SelectedIndex > 0 && !game.MeetsStyle(item, system, (int)minFit.Value))
 				{
 					continue;
@@ -2872,29 +2909,36 @@ namespace HockeyOffice
 					}
 					text = array[0] + "–" + array[1];
 				}
-				ListViewItem listViewItem = new ListViewItem(new string[6]
-				{
-					item.Name,
-					(item.Team < 0) ? "Своб. агент" : (game.ListedByAi62(item) ? game.AiTag19(item)+" · " : "") + Hockey.Clubs[item.Team],
-					PositionLabel(item),
-					game.PublicRating82(item),
-					game.VisibleFit(item, system),
-					text
-				});
-				listViewItem.Tag = item;
-				AddPlayerInfo41(listViewItem, item);
-				listViewItem.SubItems.Add(game.MarketPay14(item));
-				players.Items.Add(listViewItem);
-				if (item.Id == id || (id == null && players.Items.Count == 1))
-				{
-					listViewItem.Selected = true;
-				}
+                if(!rows21.TryGetValue(item,out var row))
+                {
+                    row=new ListViewItem(new[]{
+                        item.Name,
+                        item.Team<0?"Своб. агент":(game.ListedByAi62(item)?game.AiTag19(item)+" · ":"")+Hockey.Clubs[item.Team],
+                        PositionLabel(item),game.PublicRating82(item),game.VisibleFit(item,system),text
+                    }) { Tag=item };
+                    AddPlayerInfo41(row,item);
+                    row.SubItems.Add(game.MarketPay14(item));
+                    rows21.Add(item,row);
+                }
+                else if(row.SubItems[5].Text!=text)row.SubItems[5].Text=text;
+                matches.Add(row);
+                if(item.Id==id)chosen=row;
 			}
-			if (players.Items.Count > 0 && !players.Items.Cast<ListViewItem>().Any((ListViewItem i) => i.Selected))
-			{
-				players.Items[0].Selected = true;
-			}
-			players.EndUpdate();
+            // An unchanged filter must not detach thousands of native rows.
+            bool same=players.Items.Count==matches.Count;
+            for(int i=0;same && i<matches.Count;i++)same=ReferenceEquals(players.Items[i],matches[i]);
+            if(!same)
+            {
+                players.BeginUpdate();
+                try
+                {
+                    players.Items.Clear();
+                    foreach(var row in matches)row.Selected=false;
+                    players.Items.AddRange(matches.ToArray());
+                }
+                finally { players.EndUpdate(); }
+            }
+            if(matches.Count!=0)(chosen??matches[0]).Selected=true;
 			players.Columns[5].Text = (MeasureFilter ? "Фильтр" : "Оценка");
 			filterSummary.Text = "Найдено: " + players.Items.Count + " · " + (MeasureFilter ? (marketSkill.Text + " · от " + minSkill.Value + " до " + maxSkill.Value) : ((marketSkill.SelectedIndex > 0) ? "Весь интервал оценки внутри заданных границ." : ("Совместимость: " + Hockey.Styles[(marketStyle.SelectedIndex > 0) ? (marketStyle.SelectedIndex - 1) : game.Style] + ".")));
 		}
@@ -3727,7 +3771,7 @@ namespace HockeyOffice
 			{
 				ListViewItem listViewItem = new ListViewItem(new string[4]
 				{
-					game.DateOf(item.Day),
+					Career.Period21(item,game.DateOf(item.Day)),
 					item.Description,
 					(item.Crowd == 0) ? "" : item.Crowd.ToString("N0"),
 					(item.Net/ClubMoney86.Scale(game.Club)/1000000m).ToString("+0.000;-0.000;0")
@@ -3758,12 +3802,12 @@ namespace HockeyOffice
 			label.Text = fixture==null?"Следующий матч пока не назначен. Ниже указаны фактические расходы на выезды.":"Сейчас   " + Arena.All[key].City + "    ·    Следующий матч   " + game.DateOf(fixture.Day) + " в городе " + Arena.All[home].City + "    ·    " + LeagueData.Distance(key, home).ToString("N0") + " км по прямой\r\nСдвиг внутренних часов в среднем   " + source.Average((Player p) => Math.Abs(p.ClockGap)).ToString("F1") + " ч. Адаптация — один час за сутки. Индивидуальные значения есть в тренировках.";
 			Label value = label;
 			ListView listView = FinanceList(new string[3] { "Дата выезда", "Маршрут", "Затраты" }, new int[3] { 135, 465, 170 });
-			foreach (ClubEntry item in b.Journal.Where((ClubEntry x) => x.Travel + x.Lodging > 0).Reverse())
+			foreach (var item in b.Trips21().Reverse())
 			{
 				listView.Items.Add(new ListViewItem(new string[3]
 				{
 					game.DateOf(item.Day),
-					item.Description,
+					item.Route,
 					Rubles(item.Travel + item.Lodging)
 				}));
 			}
@@ -4758,10 +4802,7 @@ namespace HockeyOffice
 			minFit.Value = 65m;
 			maxSkill.Value = 100m;
 			ApplyMarket();
-			marketQuery.TextChanged += delegate
-			{
-				ApplyMarket();
-			};
+            SearchDelay21(marketQuery,ApplyMarket,()=>settingFilters || refreshing);
 			marketPosition.SelectedIndexChanged += delegate
 			{
 				if (!settingFilters)

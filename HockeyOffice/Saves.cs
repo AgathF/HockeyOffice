@@ -41,6 +41,8 @@ namespace HockeyOffice
             c.ValidateInternational85();
             c.Validate65();
             c.ValidatePlans17();
+            c.ValidateSpending21();
+            c.CheckRoutes21();
             c.Format84=c.Active65?6:Career.CurrentFormat84;
 			path = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -54,19 +56,24 @@ namespace HockeyOffice
 				}
 				if (File.Exists(path))
 				{
-					if (string.Equals(c.OldFile9,path,StringComparison.OrdinalIgnoreCase) || string.Equals(c.PreviousSlot31, path, StringComparison.OrdinalIgnoreCase))
+					if (string.Equals(c.OldFile9,path,StringComparison.OrdinalIgnoreCase) || string.Equals(c.PreviousSlot31, path, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(c.LegacySlot21,path,StringComparison.OrdinalIgnoreCase))
                     {
                         // Compare a re-read before replacing the old slot. The rollback copy
                         // survives further cooperative autosaves and rotation of .bak.
                         var verified=Read(text);
                         if (verified.Day!=c.Day || verified.Games.Count!=c.Games.Count ||
                             verified.Everyone31().Count()!=c.Everyone31().Count() ||
-                            verified.Room?.Id!=c.Room?.Id || verified.OfficialSheets.Count!=c.OfficialSheets.Count)
+                            verified.Room?.Id!=c.Room?.Id || verified.OfficialSheets.Count!=c.OfficialSheets.Count ||
+                            verified.Transactions41.Count!=c.Transactions41.Count || verified.VhlGames.Count!=c.VhlGames.Count ||
+                            verified.JuniorGames41.Count!=c.JuniorGames41.Count || c.Offices7.Any(t=>
+                                verified.Money(t)!=c.Money(t) || verified.Accounts[t].Journal.Count!=c.Accounts[t].Journal.Count))
                             throw new InvalidDataException("Не удалось проверить перенос. Исходный слот сохранён.");
-                        var backup=path+(c.OldFile9!=null?".pre-g9.bak":c.Preserve343?".pre-g343.bak":c.Migrated342?".pre-g342.bak":".pre-0415.bak");
+                        var backup=path+(c.OldFile9!=null?".pre-g9.bak":c.Preserve343?".pre-g343.bak":c.Migrated342?".pre-g342.bak":
+                            c.PreviousSlot31!=null?".pre-0415.bak":".pre-perf21.bak");
                         if(File.Exists(backup)) backup+="."+Guid.NewGuid().ToString("N");
                         File.Replace(text,path,backup);
-                        c.PreviousSlot31=c.OldFile9=null;
+                        c.PreviousSlot31=c.OldFile9=c.LegacySlot21=null;
                     }
                     else File.Replace(text, path, c.Room == null ? Backup41(path, c) : path + ".bak");
 					if (string.Equals(c.BackupBeforeCompact, path, StringComparison.OrdinalIgnoreCase)) c.BackupBeforeCompact = null;
@@ -151,7 +158,16 @@ namespace HockeyOffice
                 career.ValidateInternational85();
                 if(career.Active65 && career.Format84==5)career.InitFund16();
                 career.Validate65();
+                if(career.Storage21==0)
+                {
+                    career.LegacySlot21=Path.GetFullPath(path);
+                    career.CompactCommerce21();
+                    foreach(var year in career.ClosedYears)year.Repack21();
+                    career.Validate65();
+                }
                 career.ValidatePlans17();
+                career.ValidateSpending21();
+                career.CheckRoutes21();
                 career.RestoreDeadlinesV2();
                 career.ClosePausedAdsV2();
                 career.SyncPosts9();

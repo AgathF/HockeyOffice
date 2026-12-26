@@ -61,7 +61,7 @@ namespace HockeyOffice
     {
         internal static void WriteBody1(Career c,Stream target)
         {
-            using(var xml=Writer(target)) Codec.Main.Serialize(xml,c);
+            using(var xml=Writer(target)) Codec.Main.Value.Serialize(xml,c);
         }
     }
 }

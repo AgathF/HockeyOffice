@@ -9,6 +9,18 @@ namespace HockeyOffice
     {
         static readonly string[] Pools73={"Все лиги","КХЛ","ВХЛ","Свободные агенты","Независимые клубы","Фарм-клубы","Клубы-партнёры","НХЛ"};
         readonly ComboBox pool73=Choice(Pools73);
+        static void SearchDelay21(TextBox box,Action apply,Func<bool> busy)
+        {
+            var timer=new Timer { Interval=120 };
+            box.Disposed+=(s,e)=>timer.Dispose();
+            timer.Tick+=(s,e)=>{timer.Stop();if(!busy())apply();};
+            box.TextChanged+=(s,e)=>{
+                timer.Stop();
+                if(busy())return;
+                if(box.Focused && box.Visible && box.TextLength!=0)timer.Start();
+                else apply();
+            };
+        }
         Button worldMarket85;
         internal void OpenInternational85(string focusId=null)
         {
@@ -96,20 +108,30 @@ namespace HockeyOffice
                         filter==reserveScope?game.Reserve82.AsEnumerable():game.Players.AsEnumerable();
                     if(filter==0)source=source.Concat(game.Youth41).Concat(game.Reserve82);
                     if(guest.Checked && filter<rightsScope)source=source.Concat(game.Farm.Where(p=>p.AffiliateId>0 && !p.JuniorRights));
-                    foreach(var p in MarketSearch.Filter(source.Where(x=>!x.Retired && !x.Relief && x.Team!=game.Club),search.Text)
-                        .OrderByDescending(x=>game.Mid36(x)).ThenBy(x=>x.Name))
+                    var batch=new System.Collections.Generic.List<DataGridViewRow>();
+                    bool match(Player p)
                     {
                         int t=at(p);
-                        if(clubs.SelectedIndex>0 && clubs.SelectedIndex!=t+1 || pos.SelectedIndex>0 && pos.Text!=p.Position)continue;
-                        if(filter<rightsScope && (p.AffiliateId>0?filter!=0 && filter!=2 && !(filter==5 && game.LinkFor73(t)?.Dependent==true) && !(filter==6 && game.LinkFor73(t)?.Dependent==false):
-                            !Show73(p,filter,-1)))continue;
+                        if(clubs.SelectedIndex>0 && clubs.SelectedIndex!=t+1 || pos.SelectedIndex>0 && pos.Text!=p.Position)return false;
+                        if(filter>=rightsScope)return true;
+                        if(p.AffiliateId<=0)return Show73(p,filter,-1);
+                        return filter==0 || filter==2 || filter==5 && game.LinkFor73(t)?.Dependent==true ||
+                            filter==6 && game.LinkFor73(t)?.Dependent==false;
+                    }
+                    foreach(var p in MarketSearch.Filter(source.Where(x=>!x.Retired && !x.Relief && x.Team!=game.Club),search.Text)
+                        .Where(match).OrderByDescending(x=>game.Mid36(x)).ThenBy(x=>x.Name))
+                    {
+                        int t=at(p);
                         bool rights=game.Rights73(p);
                         bool school=junior(p),reserve=Nhl82.Is(p.Team)&&game.Reserve82.Contains(p);
-                        int i=grid.Rows.Add(p.Name,school?"МХЛ":t<0?"—":game.LeagueName7(t),school?History5.School(p.JuniorClub41):t<0?"Свободен":Hockey.Clubs[t],p.Position,
+                        var row=new DataGridViewRow { Tag=p };
+                        row.CreateCells(grid,p.Name,school?"МХЛ":t<0?"—":game.LeagueName7(t),school?History5.School(p.JuniorClub41):t<0?"Свободен":Hockey.Clubs[t],p.Position,
                             p.AgeIn(game.SeasonYear),game.PublicRating82(p),school||rights||p.Team<0?"—":game.MarketPay14(p),p.Owner9<0?"—":Hockey.Clubs[p.Owner9],
                             school?"Академия":reserve?"Резерв":rights?"Права":p.AffiliateId>0?"Командир.":!game.Domestic82(game.Club,p)?"Международный":p.Team<0?"Контракт":game.Block73(p,p.Team)==null?"Переговоры":"Ограничен");
-                        grid.Rows[i].Tag=p;if(old==p)index=i;
+                        if(old==p)index=batch.Count;
+                        batch.Add(row);
                     }
+                    if(batch.Count!=0)grid.Rows.AddRange(batch.ToArray());
                     if(grid.Rows.Count>0)grid.CurrentCell=grid[0,index];
                     title.Text="Рынок лиг    /    "+Hockey.Clubs[game.Club]+"     ·     "+game.Date.ToString("dd.MM.yyyy")+
                         "     ·     "+grid.Rows.Count+" игроков     ·     "+(Nhl82.Is(game.Club)?NhlRules82.Usd(game.Money(game.Club)/10):Rubles(game.Money(game.Club)))+" в кассе";
@@ -117,9 +139,14 @@ namespace HockeyOffice
                 finally{grid.ResumeLayout();filling=false;}
                 detail();
             }
-            clear.Click+=(o,x)=>{scope.SelectedIndex=0;clubs.SelectedIndex=0;search.Clear();pos.SelectedIndex=0;guest.Checked=false;};
+            clear.Click+=(o,x)=>{
+                filling=true;
+                try { scope.SelectedIndex=0;clubs.SelectedIndex=0;search.Clear();pos.SelectedIndex=0;guest.Checked=false; }
+                finally { filling=false; }
+                load();
+            };
             foreach(var cb in new[]{scope,clubs,pos})cb.SelectedIndexChanged+=(o,x)=>load();
-            search.TextChanged+=(o,x)=>load();guest.CheckedChanged+=(o,x)=>load();
+            SearchDelay21(search,load,()=>filling);guest.CheckedChanged+=(o,x)=>load();
             grid.SelectionChanged+=(o,x)=>detail();
             open.Click+=(o,x)=>OpenProfile(selected(),f);compare.Click+=(o,x)=>OpenCompare36(selected());
             rosterButton.Click+=(o,x)=>{var p=selected();if(p==null)return;if(junior(p))OpenAcademy41(p.Id);else OpenClub(at(p),f);};

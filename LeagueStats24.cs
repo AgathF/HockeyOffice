@@ -26,10 +26,15 @@ namespace HockeyOffice
             using(var zip=new GZipStream(input,CompressionMode.Decompress))
             using(var reader=new StreamReader(zip,Encoding.UTF8))
             {
-                var chars=new char[128*1024];
-                int n=reader.ReadBlock(chars,0,chars.Length);
-                if(n==chars.Length)throw new InvalidDataException("Слишком большой протокол.");
-                return Wire.Json().Deserialize<PublicSkater[]>(new string(chars,0,n));
+                var chars=new char[8192];
+                var text=new StringBuilder();
+                int n;
+                while((n=reader.Read(chars,0,chars.Length))>0)
+                {
+                    if(text.Length+n>=128*1024)throw new InvalidDataException("Слишком большой протокол.");
+                    text.Append(chars,0,n);
+                }
+                return Wire.Json().Deserialize<PublicSkater[]>(text.ToString());
             }
         }
     }
@@ -81,7 +86,7 @@ namespace HockeyOffice
         static BroadcastData JuniorReplay82(Career c,string id)
         {
             var g=c.JuniorGames41.LastOrDefault(x=>JuniorGame82(x).Key==id);
-            return g==null?null:new BroadcastData{Game=JuniorGame82(g),Squad=Sheets24.Unpack(g.Sheet82)};
+            return g==null?null:new BroadcastData{Game=JuniorGame82(g),Squad=g.Box.Read()};
         }
         static GameRow[] JuniorCalendar82(Career c,int year)
         {

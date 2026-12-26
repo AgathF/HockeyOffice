@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Runtime.CompilerServices;
 
 namespace HockeyOffice
 {
@@ -10,6 +11,12 @@ namespace HockeyOffice
 		private const int Miss = 1000;
 
 		private const int EditCost = 16;
+
+        // Share tokenization with the two market views, without pinning a
+        // career after a slot switch. String identity protects renamed players.
+        static readonly ConditionalWeakTable<string,string[]> tokens21=new ConditionalWeakTable<string,string[]>();
+        static readonly ConditionalWeakTable<string,string[]>.CreateValueCallback split21=Words;
+        static string[] Name21(Player p)=>tokens21.GetValue(p.Name??"",split21);
 
 		private static string[] Words(string value)
 		{
@@ -97,11 +104,11 @@ namespace HockeyOffice
 				return players;
 			}
 			Player[] source = players.ToArray();
-			bool surnameQuery = words.Length == 1 && source.Any((Player p) => Words(p.Name).LastOrDefault() == words[0]);
+			bool surnameQuery = words.Length == 1 && source.Any((Player p) => Name21(p).LastOrDefault() == words[0]);
 			return from x in source.Select(delegate(Player p)
 				{
-					string[] array = Words(p.Name);
-					int rank = (surnameQuery ? WordCost(words[0], array.Last()) : MatchWords(words, array, 0, 0));
+					string[] array = Name21(p);
+					int rank = array.Length==0?Miss:(surnameQuery ? WordCost(words[0], array.Last()) : MatchWords(words, array, 0, 0));
 					if (words.SequenceEqual(array))
 					{
 						rank = -1;

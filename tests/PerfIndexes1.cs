@@ -7,43 +7,9 @@ using System.Security.Cryptography;
 
 namespace HockeyOffice
 {
-    // Only in the paired study. No transport, UI or concurrent readers.
-    public partial class Career
-    {
-        ILookup<string,Decision41> transfers1;
-        ILookup<int,Player> rosters1;
-
-        IEnumerable<Decision41> ByPlayer1(Player p) => transfers1==null ? Transactions41 : transfers1[p.Id];
-        IEnumerable<Player> Roster1(int team) => rosters1==null ? Players : rosters1[team];
-
-        // Both passes submit offers but do not complete transfers. Never cache offers or decisions.
-        void Pass1(Action pass,bool international)
-        {
-            if(!PerfStudy1.Indexed) { pass(); return; }
-            try
-            {
-                rosters1=Players.ToLookup(x=>x.Team);
-                if(international) transfers1=Transactions41.ToLookup(x=>x.Player,StringComparer.Ordinal);
-                pass();
-            }
-            finally { rosters1=null; transfers1=null; }
-        }
-
-        bool Recent1(int t,Player p)
-        {
-            for(int i=Transactions41.Count-1;i>=0 && Transactions41[i].Day>=Day-28;i--)
-            {
-                var d=Transactions41[i];
-                if((d.Kind=="обмен" || d.Kind=="переход") &&
-                    (d.Seller==t && d.Player==p.Id || d.Buyer==t && d.Other==p.Id)) return true;
-            }
-            return false;
-        }
-    }
-
     internal static partial class PerfStudy1
     {
-        internal static bool Indexed;
+        internal static bool Indexed,FullHistory21;
         static readonly Queue<string> ids=new Queue<string>();
         static bool replay;
         // Match newly generated bid labels across both arms without changing game RNG or input.
@@ -56,7 +22,7 @@ namespace HockeyOffice
         }
 
         static void ComparePasses(Career baseline,string input,int days,bool reverse,bool retention=false,
-            Action<Career> reduceHistory=null)
+            Action<Career> reduceHistory=null,bool combined=false)
         {
             if(reduceHistory==null)reduceHistory=Reduce;
             var fast=Saves.Read(input);
@@ -78,6 +44,7 @@ namespace HockeyOffice
             void Step(bool indexed,bool second)
             {
                 Indexed=indexed && !retention;
+                FullHistory21=combined && !indexed;
                 replay=second;
                 var c=indexed?fast:baseline;
                 Time(indexed?(retention?"retained":"indexed"):"reference",()=>c.Advance());
@@ -91,9 +58,18 @@ namespace HockeyOffice
                     baseline.AgentOffers.Count!=fast.AgentOffers.Count ||
                     baseline.InternationalBids85.Count!=fast.InternationalBids85.Count)
                     throw new InvalidDataException("different offers");
-                Check(baseline,fast,retention);
+                Check(baseline,fast,retention || combined);
             }
-            Indexed=replay=false;
+            Indexed=replay=FullHistory21=false;
+            if(combined)
+            {
+                if(!Snapshot2(baseline).SequenceEqual(Snapshot2(fast)) ||
+                   !Reports2(baseline).SequenceEqual(Reports2(fast)))
+                    throw new InvalidDataException("cash or stock differs");
+                baseline.CompactCommerce21();
+                fast.CompactCommerce21();
+                Check(baseline,fast);
+            }
             if(retention)
             {
                 // Use the same cutoff on both final worlds, without restoring deleted rows.

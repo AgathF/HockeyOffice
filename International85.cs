@@ -127,8 +127,8 @@ namespace HockeyOffice
             {
                 // A regular NHL shift and a developing player's remaining years have a price.
                 // A player returning to a familiar office can accept a smaller premium.
-                bool returnHome=Transactions41.Any(x=>x.Player==p.Id && x.Seller==team && x.Kind=="переход");
-                int standing=Players.Count(x=>x.Team==p.Team && !x.Retired && x.Position==p.Position && Estimate9(team,x)>Estimate9(team,p));
+                bool returnHome=ByPlayer21(p).Any(x=>x.Player==p.Id && x.Seller==team && x.Kind=="переход");
+                int standing=Roster21(p.Team).Count(x=>x.Team==p.Team && !x.Retired && x.Position==p.Position && Estimate9(team,x)>Estimate9(team,p));
                 double security=standing<RoleSlots(p.Position)?1:.35;
                 double career=(Lower7(team)?1.05:.24)+.055*Math.Max(0,26-age)+.09*Math.Min(3,Math.Max(0,p.Years-1));
                 floor+=income*security*career*(returnHome?.12:1);
@@ -142,7 +142,7 @@ namespace HockeyOffice
         int Resale85(Player p,bool rights)
         {
             int seller=rights?Holder85(p):p.Team;
-            var paid=Transactions41.LastOrDefault(x=>x.Buyer==seller && x.Player==p.Id &&
+            var paid=ByPlayer21(p).LastOrDefault(x=>x.Buyer==seller && x.Player==p.Id &&
                 Day-x.Day<365 && (rights?x.Kind=="права НХЛ":x.Kind=="переход" || x.Kind=="свободный агент"));
             return paid==null?500:Math.Max(0,Math.Min(500,paid.Fee));
         }
@@ -196,7 +196,7 @@ namespace HockeyOffice
                 if(!Nhl82.Is(buyer) || r==null || !r.Held || r.Owner==buyer || r.Entry!=0)
                     return "Нет чужих прав НХЛ. Проверьте реестр драфта.";
                 if(r.Basis=="qualifying_offer")return "RFA. Дождитесь решения по квалификационному предложению.";
-                if(Transactions41.Any(x=>x.Kind=="права НХЛ" && x.Player==p.Id && Day-x.Day<28))
+                if(ByPlayer21(p).Any(x=>x.Kind=="права НХЛ" && x.Player==p.Id && Day-x.Day<28))
                     return "Повторная продажа прав доступна через 28 дней после сделки.";
                 if(Reserved85(p.Id))return "Уже согласовано освобождение. Дождитесь решения игрока.";
                 return null;

@@ -151,6 +151,9 @@ namespace HockeyOffice
                 return;
             }
             Career c=null;
+#if PERF_INDEX1
+            FullHistory21=mode=="pair21";
+#endif
             Time("first",()=>c=Saves.Read(input));
             Count(c);
             Metric("slot",new FileInfo(input).Length,"bytes");
@@ -162,6 +165,7 @@ namespace HockeyOffice
             if(mode=="monthSize2") { MonthSize2(c); return; }
 #endif
 #if PERF_INDEX1
+            if(mode=="pair21") { FullHistory21=false;ComparePasses(c,input,n,false,combined:true);return; }
             if(mode=="monthPair2") { ComparePasses(c,input,n,false,true,Compact2); return; }
             if(mode=="pair" || mode=="reverse") { ComparePasses(c,input,n,mode=="reverse"); return; }
             if(mode=="retainPair") { ComparePasses(c,input,n,false,true); return; }

@@ -13,20 +13,10 @@ try {
     $work=(New-Item -ItemType Directory -Force artifacts/perf1-index).FullName
     $response=[IO.File]::ReadAllText("$PWD/artifacts/Study.exe.rsp")
     $sources=@{
-        'HockeyOffice\Career'=@{
-            'SubmitComputerResponses();'='Pass1(SubmitComputerResponses,false);'
-            'InternationalAi85();'='Pass1(InternationalAi85,true);'
+        'CommerceArchive21'=@{
+            'var current=First21(Date);'='if(PerfStudy1.FullHistory21)return;var current=First21(Date);'
+            'if(!(e.Detail6?.StockPaid>0)'='if(PerfStudy1.FullHistory21 || !(e.Detail6?.StockPaid>0)'
         }
-        'International85'=@{
-            'Transactions41.Any('='ByPlayer1(p).Any('
-            'Transactions41.LastOrDefault('='ByPlayer1(p).LastOrDefault('
-            'standing=Players.Count('='standing=Roster1(p.Team).Count('
-        }
-        'Liquidity17'=@{
-            'return !Transactions41.AsEnumerable().Reverse()'='if(PerfStudy1.Indexed)return !Recent1(t,p); return !Transactions41.AsEnumerable().Reverse()'
-        }
-        'RoleTalk42'=@{'foreach (var other in Players)'='foreach (var other in Roster1(team))'}
-        'MarketG41'=@{'int rank=Players.Count('='int rank=Roster1(buyer).Count('}
         'ClubStaff232'=@{'Guid.NewGuid().ToString("N")'='PerfStudy1.BidLabel1()'}
     }
     foreach($file in 'InternationalDeals85','DayMarket42','LeagueMarket24','ListingBidders87','Listings87','LeagueDecisions24'){

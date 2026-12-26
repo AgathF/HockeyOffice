@@ -324,7 +324,7 @@ namespace HockeyOffice
             if(id!=null && id.StartsWith("v/"))
             {
                 var low=c.VhlGames.LastOrDefault(x=>Key24(x)==id);
-                return low==null?null:new BroadcastData{Game=LowerGame24(low),Squad=Sheets24.Unpack(low.Sheet24)};
+                return low==null?null:new BroadcastData{Game=LowerGame24(low),Squad=low.Box.Read()};
             }
             var g = c.Games.LastOrDefault(x => x.Period==3 && GameId(x)==id);
             if (g==null) return null;
