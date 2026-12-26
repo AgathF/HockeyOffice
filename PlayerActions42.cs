@@ -250,6 +250,13 @@ namespace HockeyOffice
             if(!own && (!game.Domestic82(clubId,p) || game.Desk73(team,clubId)))
                 visible&=~(PlayerOptions231.Offer|PlayerOptions231.Swap);
             SportPresentation231.Menu(visible,Main,Growth,Market,Open,Talk,!Nhl82.Is(clubId));
+            if((available & PlayerOptions231.Scout)!=0)
+            {
+                string caption=game.PendingV2(p)!=null?game.ScoutCaptionV2(p):
+                    game.Best(p)!=null?"Повторный анализ":"Назначить скаута";
+                Add(items,caption+"…",x=>(ScoutPicker42??OpenScoutPickerV2)(x));
+                if(game.Best(p)!=null)Add(items,"Отчёт скаута",OpenScoutReportV2);
+            }
             if(own && !p.Retired && !p.Relief)
             {
                 if(main)Talk("Отношения в команде",()=>OpenRoom(id));
@@ -280,13 +287,6 @@ namespace HockeyOffice
             }
             else if (!own && !p.Retired && !p.Relief)
             {
-                if((available & PlayerOptions231.Scout)!=0)
-                {
-                    string caption=game.PendingV2(p)!=null?game.ScoutCaptionV2(p):
-                        game.Best(p)!=null?"Повторный анализ":"Назначить скаута";
-                    Add(items,caption+"…",x=>(ScoutPicker42??OpenScoutPickerV2)(x));
-                    if(game.Best(p)!=null)Add(items,"Отчёт скаута",OpenScoutReportV2);
-                }
                 if(main)Add(items,"Совет тренера",x=>Desk14.Note(this,game.CoachOpinion(x),x.Name));
                 if(issue==null && (visible & (PlayerOptions231.Offer|PlayerOptions231.Swap))==0)
                     Add(items,DealCaption36(p)+"…",OpenNegotiation36);

@@ -196,7 +196,7 @@ namespace HockeyOffice
             if(!depth){issues.Add("недостаточно глубины состава");action.Add("усилить основу и вратарскую позицию");}
             if(v.Flow<0 && senior && !weak)issues.Add("отрицательный поток покрыт запасом средств");
             if(v.Future>rule.Cap*Million){issues.Add("заявка требует сокращения обязательств");action.Add("проверить зачёт под потолком");}
-            double strength=pool.OrderByDescending(p=>p.Overall).Take(15).Select(p=>(double)p.Overall).DefaultIfEmpty().Average();
+            double strength=pool.OrderByDescending(p=>Estimate9(-1,p)).Take(15).Select(p=>(double)Estimate9(-1,p)).DefaultIfEmpty().Average();
             v.Score=100-rank*2+Math.Min(26,v.Potential/350.0)+Math.Min(25,25.0*v.Funds/v.Plan)+strength*.35+v.Base*.20;
             bool sporting=!venue || !school || f.Base<35 || (!depth && weak && chronic) || (!lower && conflict);
             v.Hard=sporting || insolvent || (v.Finance16==null && late);

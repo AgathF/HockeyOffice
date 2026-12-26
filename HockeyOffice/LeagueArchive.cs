@@ -121,7 +121,6 @@ namespace HockeyOffice
 			string fixture = r[1];
 			string home = r[2];
 			string away = r[3];
-			int venue = Array.IndexOf(Hockey.Clubs, home);
 			string[][] source = sheets.Where((string[] array11) => array11[0] == fixture && array11[1] == home && array11[2] == away).ToArray();
 			for (int i = 0; i < 2; i++)
 			{
@@ -152,7 +151,7 @@ namespace HockeyOffice
 					{
 						player = (from p in source2
 							where p.Position == "Вратарь"
-							orderby p.Overall descending
+							orderby baseline.Estimate9(-1,p) descending
 							select p).FirstOrDefault();
 						stringBuilder.AppendLine("Вратарь протокола не определён, для расчёта выбран вратарь стартовой базы.");
 					}
@@ -160,7 +159,7 @@ namespace HockeyOffice
 					{
 						stringBuilder.AppendLine("Для игроков вне стартовой базы использована архивная или позиционная оценка: " + string.Join(", ", array7));
 					}
-					stringBuilder2.AppendLine(club + " · рейтинг модели и фактический протокол");
+					stringBuilder2.AppendLine(club + " · фактический протокол");
 					string[][] array8 = names;
 					foreach (string[] x in array8)
 					{
@@ -168,7 +167,7 @@ namespace HockeyOffice
 						Func<Player, bool> predicate = (Player vp) => Key(vp.Name) == Key(x[4]);
 						Player player2 = source3.First(predicate);
 						string text = (initial.Contains(player2) ? "" : (archiveEvidence.ContainsKey(Key(player2.Name)) ? " (архив)" : " (ориентир амплуа)"));
-						stringBuilder2.AppendLine(player2.Name + " · " + player2.Overall + text + " · " + ((x[5] == "В") ? ("отражено " + x[11] + " из " + x[6]) : (x[7] + " Г + " + x[8] + " П · броски " + x[9] + " · лёд " + x[10])));
+						stringBuilder2.AppendLine(player2.Name + text + " · " + ((x[5] == "В") ? ("отражено " + x[11] + " из " + x[6]) : (x[7] + " Г + " + x[8] + " П · броски " + x[9] + " · лёд " + x[10])));
 					}
 				}
 				else
@@ -180,11 +179,11 @@ namespace HockeyOffice
 					}
 					stringBuilder.AppendLine(club + " · " + ((player == null) ? "заявку выбрал игровой тренер." : ("известен вратарь " + player.Name + ", полевых выбрал игровой тренер.")));
 				}
-				array6[i] = baseline.Profile(team, baseline.SystemFor(team), player, venue, available);
+				array6[i] = Projection.Preview9(baseline,team,baseline.SystemFor(team),player,-1,available);
 			}
 			MatchOdds matchOdds = Career.Forecast(array6[0], array6[1], true);
-			stringBuilder.AppendLine("Ретроспектива 0.16 по доступным игрокам   " + Three(matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin) + " · ожидаемые шайбы " + matchOdds.HomeGoals.ToString("F2") + ":" + matchOdds.AwayGoals.ToString("F2"));
-			stringBuilder.AppendLine("В ретроспективе используются сезонные рейтинги. Фактический результат за 60 минут " + r[7] + ":" + r[8] + ".");
+			stringBuilder.AppendLine("Ретроспектива по публичным оценкам   " + Three(matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin) + " · ожидаемые шайбы " + matchOdds.HomeGoals.ToString("F2") + ":" + matchOdds.AwayGoals.ToString("F2"));
+			stringBuilder.AppendLine("Фактический результат за 60 минут " + r[7] + ":" + r[8] + ".");
 			stringBuilder.Append(stringBuilder2);
 			stringBuilder.AppendLine("Источник результата: " + ((array.Length > 0) ? array[0][8] : "https://www.hockeyreview.ru/khl/42973-khl-calendar.html"));
 			string[][] array9 = array;

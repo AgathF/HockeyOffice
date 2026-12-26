@@ -98,7 +98,7 @@ namespace HockeyOffice
                     g.Bench88[side]=Main82(t).Concat(Subs82(t)).Where(p=>Keeper42(p) && Ready88(p) &&
                         !pair.Any(x=>x.Id==p.Id) && Rate82(p,b.Year).Net<=NhlRules82.Upper(b.Year)-e.Carry-cost+
                         pair.Min(x=>Rate82(Players.Find(z=>z.Id==x.Id),b.Year).Net))
-                        .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
+                        .OrderByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
                 }
             }
         }

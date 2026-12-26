@@ -25,12 +25,12 @@ namespace HockeyOffice
             var group=ready.Except(imports).ToList();
             int left=ForeignQuota.Limit;
             foreach(string role in FarmRoles.OrderByDescending(r=>r==Net88))
-                foreach(var p in imports.Where(x=>x.Position==role).OrderByDescending(x=>x.Overall)
+                foreach(var p in imports.Where(x=>x.Position==role).OrderByDescending(x=>Estimate9(t,x))
                     .Take(Math.Min(left,Math.Max(0,MinimumSide15(role)-group.Count(x=>x.Position==role))))
                     .Take(role==Net88?1:ForeignQuota.Limit))
                 {group.Add(p);left--;}
             var extras=imports.Except(group).Where(p=>!Keeper42(p) || !group.Any(q=>Keeper42(q) && CountsAt64(t,q)))
-                .OrderByDescending(p=>p.Overall).Take(left).ToArray();
+                .OrderByDescending(p=>Estimate9(t,p)).Take(left).ToArray();
             return group.Concat(extras.Where(p=>!Keeper42(p))).Concat(extras.Where(Keeper42).Take(1)).ToArray();
         }
 
@@ -97,7 +97,7 @@ namespace HockeyOffice
             if(students.Length<2)return null;
             return students.Where(p=>ClearYouth9(p) && YouthAllowed9(p) && YouthDepth9(p) && p.AgeIn(SeasonYear)>=18 && p.LastFarmGame!=Day && p.WaiverUntil==0 &&
                 p.Attributes?.Length==6 && !Reserved85(p.Id) && CanRegister(t,p) && FindPro(p.Id)==null)
-                .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
+                .OrderByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
         }
 
         bool LowerSoon18(int t)=>Dynamic7 && !Lower7(t) && Review7Now?.Plan?.V.Contains(t)==true;
@@ -142,7 +142,7 @@ namespace HockeyOffice
                 RecallSafe15(p) && CanRegister(t,p)).ToList();
             n+=options.Count(p=>!p.JuniorRights && Issue41(t,p,p,0,p.Years,automated:true)==null);
             if(n>=target)return;
-            foreach(var p in options.Where(p=>p.JuniorRights && p.Wage<=3).OrderByDescending(p=>p.Overall)
+            foreach(var p in options.Where(p=>p.JuniorRights && p.Wage<=3).OrderByDescending(p=>Estimate9(t,p))
                 .ThenBy(p=>p.Id,StringComparer.Ordinal)){
                 if(!RosterRoom18(t,p,p.Wage,p.Years,n<MinimumSide15(role)) ||
                     Headroom18(Forecast41(t,p.Wage*Million41))<0)break;
@@ -169,7 +169,7 @@ namespace HockeyOffice
                     var readyJunior=Youth41.FirstOrDefault(x=>x.Team==t && Keeper42(x) && YouthDepth9(x) && Movement9(t,x,true)==null);
                     if(readyJunior!=null && Move9(t,readyJunior,true).Ok && ++active>=2)continue;
                 }
-                var backup=Backups18(t,Day).OrderBy(p=>p.JuniorRights).ThenByDescending(p=>p.Overall)
+                var backup=Backups18(t,Day).OrderBy(p=>p.JuniorRights).ThenByDescending(p=>Estimate9(t,p))
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
                 bool temporary=TemporaryGap18(t);
                 int target=!Lower7(t) && Deadline62 && (temporary || active+backup.Count==3)?4:3;

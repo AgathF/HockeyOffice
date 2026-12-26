@@ -163,12 +163,14 @@ namespace HockeyOffice
                 });
                 if(v.Farms.Length>0 && (p.Actions & PlayerOptions231.Farm)!=0)rosterActions("Перевести в фарм…",()=>Down23(p,own));
             }
-            else if(!mine)
+            if(options.HasFlag(PlayerOptions231.Scout))
             {
                 var last=v.Reports.Where(x=>x.Player==p.Id).OrderByDescending(x=>x.Due).FirstOrDefault();
-                if(options.HasFlag(PlayerOptions231.Scout))
-                    Add(last==null?"Назначить скаута…":last.Due>state.League.Day?"Задание до "+Date(last.Due):"Повторный анализ…",()=>Scout23(p));
+                Add(last==null?"Назначить скаута…":last.Due>state.League.Day?"Задание до "+Date(last.Due):"Повторный анализ…",()=>Scout23(p));
                 if(v.Reports.Any(x=>x.Player==p.Id && x.Due<=state.League.Day))Add("Отчёт и рекомендации",()=>Report23(p));
+            }
+            if(!mine)
+            {
                 if(p.International36)
                     Add("Запросить условия перехода",()=>MessageBox.Show(this,
                         InternationalIssue36(p)??InternationalRow36(p).Detail,p.Name));

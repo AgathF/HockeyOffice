@@ -78,7 +78,7 @@ namespace HockeyOffice
                     Fetch(new Query{Kind="compareList36",Target=id,Candidate36=key});
             };
             var people=second==null?new[]{p}:new[]{p,Person23(second.Id)}.Where(x=>x!=null).ToArray();
-            SportPresentation231.Compare(f,State.Club,people,cards,()=>Scout23(p),p.Team!=State.Club,
+            SportPresentation231.Compare(f,State.Club,people,cards,()=>Scout23(p),p.Actions.HasFlag(PlayerOptions231.Scout),
                 State.Sport.Reports.Any(r=>r.Player==p.Id)?"Скаутинг":"Назначить скаута");
             if(second!=null && people.Length==2)f.Compare(second.Id);
             if(reuse){f.Activate();return;}
@@ -103,7 +103,7 @@ namespace HockeyOffice
             var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};
             SportPresentation231.BindContract(price,text);
             var tools=Row(more,ClubUi.Button("Статистика по сезонам",()=>Fetch(new Query { Kind="seasons51",Target=p.Id })),price);
-            if(p.Team!=State.Club)
+            if(p.Actions.HasFlag(PlayerOptions231.Scout))
             {
                 tools.Controls.Add(ClubUi.Button("Назначить скаута",()=>Scout23(p)));
                 if(p.International36)
@@ -121,7 +121,7 @@ namespace HockeyOffice
                 if(State.Sport.Reports.Any(r=>r.Player==p.Id && r.Due<=State.League.Day))
                     tools.Controls.Add(ClubUi.Button("Отчёт",()=>Report23(p)));
             }
-            else if(State.Sport.Own.ContainsKey(p.Id))
+            if(State.Sport.Own.ContainsKey(p.Id))
             {
                 tools.Controls.Add(ClubUi.Button("Тактическая задача",()=>TacticDialog23(p)));
                 tools.Controls.Add(ClubUi.Button("Обсудить форму",()=>Feedback23(p)));

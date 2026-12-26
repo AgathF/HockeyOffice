@@ -246,7 +246,7 @@ namespace HockeyOffice
     {
         // The club's coach sees the same current marks as its manager. Only
         // read this vector for a member of this unit, never a transfer target.
-        internal byte[] StaffVector42(Player p) => p.Profile31?.Points;
+        internal byte[] StaffVector42(Player p) => StaffMarks9(p.Team,p);
 
         internal UnitRoles42 EvenPlan42(Player[] players,int style,int line=0) => new UnitRoles42(this,players,style,0,line:line);
 

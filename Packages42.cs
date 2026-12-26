@@ -104,7 +104,7 @@ namespace HockeyOffice
                     var price=PriceG41(p,team,!Managed(team));
                     // A fourth winger cannot be valued as a second first-line winger.
                     // Keep the entire negative contract value even if he will sit.
-                    double minutes=Measurements.Bound((next-score)/Math.Max(4,p.Overall-62),0,1);
+                    double minutes=Measurements.Bound((next-score)/Math.Max(4,Estimate9(team,p)-62),0,1);
                     double use=.14+.86*minutes;
                     double value=price.Club-.30*price.Fair*Remaining419();
                     side.Required-=Math.Min(0,value)+use*Math.Max(0,value);
@@ -114,14 +114,14 @@ namespace HockeyOffice
                 {
                     var price=PriceG41(p,team);
                     double drop=Unit419(team,pos,before)-Unit419(team,pos,before.Where(x=>x!=p).ToArray());
-                    double use=.14+.86*Measurements.Bound(drop/Math.Max(4,p.Overall-62),0,1);
+                    double use=.14+.86*Measurements.Bound(drop/Math.Max(4,Estimate9(team,p)-62),0,1);
                     double value=price.Club-.30*price.Fair*Remaining419();
                     side.Required+=Math.Min(0,value)+use*Math.Max(0,value);
                 }
                 double depth=scale*(Unit419(team,pos,before)-score);
                 if (depth>0 && lost.Length>0)
                 {
-                    Player key=lost.OrderByDescending(p=>p.Overall).First();
+                    Player key=lost.OrderByDescending(p=>Estimate9(team,p)).First();
                     string option;
                     depth=Alternative419(team,key,null,group.ToArray(),score,depth,scale,out option,leaving,joining);
                     if (depth>worst)

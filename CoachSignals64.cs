@@ -24,6 +24,12 @@ namespace HockeyOffice
 
     public partial class Career
     {
+        string CoachRange9(Player p,string key)
+        {
+            MarkBand9(Club,p,key,out int lo,out int hi);
+            return lo<hi ? lo+"–"+hi : "нужны наблюдения";
+        }
+
         public List<UnitReview64> LowerReviews64=new List<UnitReview64>();
         public bool ShouldSerializeLowerReviews64()=>LowerReviews64.Count!=0;
 
@@ -303,7 +309,7 @@ namespace HockeyOffice
                 var candidate=pool.Where(p=>p.Team==Club && !group.Ids.Contains(p.Id) && p.Position==old.Position &&
                         !p.Relief && p.RehabDays==0 && p.WaiverUntil==0 && p.Profile31!=null && p.Fatigue<65 &&
                         (!rest || kill(p)<kill(old) && p.Fatigue<old.Fatigue))
-                    .OrderByDescending(p=>.48*Special62(p,Club,power)+.52*p.Profile31.Mark(key)-
+                    .OrderByDescending(p=>.48*Special62(p,Club,power)+.52*Reading9(Club,p,key)-
                         .10*p.Fatigue+(other.Ids.Contains(p.Id)?-4:0)+
                         .08*members.Where(m=>m!=old && m.Team==Club).Select(m=>BondLevel(Bond(p.Id,m.Id))).DefaultIfEmpty().Average())
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
@@ -315,20 +321,20 @@ namespace HockeyOffice
                     note.Options.Add(new StaffOption64 { Action=action,PlayerId=candidate.Id,
                         Label=old.Name+" → "+candidate.Name,
                         Detail="Доступно в заявке без доплаты. "+unit+", позиция «"+group.Role(slot)+"». Задача — "+task+
-                            ". "+candidate.Profile31.Find(key).Name+" · "+candidate.Profile31.Mark(key)+". "+tradeoff });
+                            ". "+candidate.Profile31.Find(key).Name+" · "+CoachRange9(candidate,key)+". "+tradeoff });
                 }
                 if(faceoffs && !drawing)
                 {
                     var centre=pool.Where(p=>p.Team==Club && !p.Relief && p.WaiverUntil==0 && p.RehabDays==0 &&
                             p.Position=="Нападающий" && p.Profile31!=null && p.Fatigue<55 &&
                             !group.Ids.Contains(p.Id) && p!=candidate && "123".Contains(Map419(p,Club)[1]))
-                        .OrderByDescending(p=>p.Profile31.Mark("faceoff")+.20*Special62(p,Club,false)-.10*p.Fatigue)
+                        .OrderByDescending(p=>Reading9(Club,p,"faceoff")+.20*Special62(p,Club,false)-.10*p.Fatigue)
                         .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
                     if(centre!=null)
                         note.Options.Add(new StaffOption64 { Action="pk",PlayerId=centre.Id,
                             Label="Вбрасывания · "+members[0].Name+" → "+centre.Name,
                             Detail="Без доплаты. Проверьте сочетание на позиции «"+group.Role(0)+"». "+
-                                centre.Name+" · вбрасывания "+centre.Profile31.Mark("faceoff")+
+                                centre.Name+" · вбрасывания "+CoachRange9(centre,"faceoff")+
                                 ". Придётся заново согласовать выход из зоны." });
                 }
                 string scheme=power ? group.Alternate ? "1–3–1" : "Перегруз" : group.Alternate ? "Квадрат" : "Ромб";

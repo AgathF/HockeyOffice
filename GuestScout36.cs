@@ -34,8 +34,8 @@ namespace HockeyOffice
         static void Ratings36(Career c,Player p,PlayerRow row)
         {
             c.RatingBand36(p,out int lo,out int hi);
-            row.RatingText36=lo==hi?lo.ToString():lo+"–"+hi;
-            row.Rating=(lo+hi)/2; // Sort/filter the disclosed range, never the source value.
+            row.RatingText36=lo<hi?lo+"–"+hi:"—";
+            row.Rating=lo<hi?(lo+hi)/2:0; // Sort/filter the disclosed range, never the source value.
         }
 
         static PlayerRow ExtraRow36(Career c,Player p,string group)

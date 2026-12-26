@@ -90,8 +90,7 @@ namespace HockeyOffice
         internal Brigade418[] Pick418(Player[] pool,int style,Brigade418[] request,bool optimize=false)
         {
             var result=request==null?Defaults418(style):request.Select(u=>u.Copy()).ToArray();
-            var skills=pool.ToDictionary(p=>p,p=>new EpisodeSkills32(p.Profile31,
-                PublicPositions32.Hand(this,p),PublicPositions32.Recorded(this,p)));
+            var skills=pool.ToDictionary(p=>p,p=>Tactics9(p.Team,p));
             var used=new HashSet<string>();
             for(int i=0;i<4;i++)
             {

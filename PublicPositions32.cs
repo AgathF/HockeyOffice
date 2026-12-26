@@ -146,7 +146,9 @@ namespace HockeyOffice
 
         // Only the owning staff can use this estimate. Equal flanks are intentional.
         // No hand, surname, club, jersey number or random seed is a proxy for laterality.
-        internal static string Recommend(Player p,string map)
+        internal static string Recommend(Player p,string map)=>Recommend(null,-1,p,map);
+
+        internal static string Recommend(Career c,int team,Player p,string map)
         {
             if(p.Profile31==null || Rated(map)) return map;
             var marks=(map??"??????").ToCharArray();
@@ -157,8 +159,8 @@ namespace HockeyOffice
             }
             else if(p.Position=="Нападающий")
             {
-                var points=p.Profile31.Points;
-                bool centre=Centre.Score(points)>Forward.Score(points);
+                var observed=c?.StaffMarks9(team,p);
+                bool centre=observed==null ? marks[0]=='0' && marks[2]=='0' : Centre.Score(observed)>Forward.Score(observed);
                 if(centre && marks[1]=='?') marks[1]='1';
                 else if(marks[0]=='?' || marks[2]=='?')
                 {

@@ -106,7 +106,7 @@ namespace HockeyOffice
             var shortlist=s.Roster.Where(p=>p.ContractEnd41==s.Year+1 && p.NextTerm41==0 &&
                 p.Cooldown41<=Day && !p.JuniorRights && !Refuses42(p) && p.Morale>=30 &&
                 !ListedByAi62(p) && !Reserved85(p.Id) && p.WaiverUntil==0 &&
-                (CoversV2(t,p,focus) || p.Overall>=80 || Promised42(p)>=1 || p.AgeIn(s.Year)<=23 && p.Overall>=74))
+                (CoversV2(t,p,focus) || Estimate9(t,p)>=80 || Promised42(p)>=1 || p.AgeIn(s.Year)<=23 && Estimate9(t,p)>=74))
                 .OrderByDescending(p=>Rank419(p,t)+Retain64(p)+.12*ReplacementG41(p,null)+.035*a.Manager.Loyalty*
                     (Promised42(p)>0?1:0)+(CoversV2(t,p,focus)?4:0)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
             foreach(var p in shortlist)
@@ -132,7 +132,7 @@ namespace HockeyOffice
                     if(review)Trace62(t,"отложили продление · "+p.Name+" · цена или будущая ведомость");
                     continue;
                 }
-                double merit=5+.45*(p.Overall-73)+.01*a.Manager.Loyalty+.2*Math.Min(10,NeedFit62(s,p))
+                double merit=5+.45*(Estimate9(t,p)-73)+.01*a.Manager.Loyalty+.2*Math.Min(10,NeedFit62(s,p))
                     -.04*Math.Max(0,cost-p.Wage)+(age<=24?1.2:age>=32?-1.5:0);
                 yield return new Move62{Kind="продление",Add=p,Years=years,Wage=cost,Role=role,Value=merit,
                     Reason="сохранение роли · "+cost+" млн × "+years};
@@ -143,7 +143,7 @@ namespace HockeyOffice
         {
             var a=Office62(t);
             int age=p.AgeIn(FinanceYear41);
-            if(!Suspended16(t) && a.Board17!=null && Refuses42(p) && (p.Overall>=78 || Promised42(p)>=1))
+            if(!Suspended16(t) && a.Board17!=null && Refuses42(p) && (Estimate9(t,p)>=78 || Promised42(p)>=1))
                 AlternativeAfterV2(t,p,VacancyV2(SnapshotFor62(t),p),Math.Max(3,p.Wage),true);
             if(kept<MinimumSide15(p.Position)) return true;
             if(a.Board17?.CutRentals==true && age>=29 && cost>12)return false;
@@ -188,7 +188,7 @@ namespace HockeyOffice
             bool rebuild=a.Course==Direction62.Rebuild, cut=a.Course==Direction62.Recovery || s.Cash17.Gap>0 && s.Low<0;
             var pool=s.Roster.Where(p=>!p.Relief && p.NextTerm41==0 && p.ReturnDay<=Day &&
                 (WantsTrade42(p) || rebuild && p.AgeIn(s.Year)>=30 ||
-                cut && p.Wage>16 || !s.Needs.Slot.ContainsKey(p) && p.Overall>=69 &&
+                cut && p.Wage>16 || !s.Needs.Slot.ContainsKey(p) && Estimate9(t,p)>=69 &&
                 (p.AgeIn(s.Year)>23 || Misses42(p)>0) && a.Manager.Trade+a.Manager.Activity>=78))
                 .OrderByDescending(p=>(WantsTrade42(p)?60:0)+(cut?.9:.2)*p.Wage+
                     (rebuild && p.ContractEnd41==s.Year+1?16:0)+

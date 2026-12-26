@@ -12,7 +12,7 @@ namespace HockeyOffice
             var p=c.FindPro(Target);
             var team=p.Team;
             var a=c.View31(p);
-            Require(p.Position=="Нападающий" && !p.Profile31.Goalie && a.Skills.Count==28 && !c.IsForeign(p),
+            Require(p.Position=="Нападающий" && !p.Profile31.Goalie && a.Skills.Count==Skills31.For(false).Length && !c.IsForeign(p),
                 $"{p.Id} {p.Name}, forward, 28, domestic quota exempt");
             var scout=ScoutProfile.Market.First(s=>c.EmployedThrough(s)>c.Day);
             Console.WriteLine($"public {c.Rating36(p)} fit {c.VisibleFit(p)} "+SkillGuideV2.Leaders(a,false));
@@ -20,7 +20,7 @@ namespace HockeyOffice
             c.Day=c.PendingV2(p).ReadyDay;
             c.ScoutMorning36();
             var b=c.View31(p);
-            Require(b.Skills.Count==28 && Scouting36Checks.Spread(b)<Scouting36Checks.Spread(a) && c.CoachOpinion(p).Contains(c.VisibleFit(p)),
+            Require(b.Skills.Count==Skills31.For(false).Length && Scouting36Checks.Spread(b)<Scouting36Checks.Spread(a) && c.CoachOpinion(p).Contains(c.VisibleFit(p)),
                 $"{c.Date:yyyy-MM-dd} report {c.Rating36(p)} fit {c.VisibleFit(p)} "+SkillGuideV2.Leaders(b,false));
             Console.WriteLine($"faceoff {a.Skills["faceoff"]} -> {b.Skills["faceoff"]} / "+c.CoachOpinion(p));
             var away=NhlRules82.Team("CHI");
@@ -161,7 +161,7 @@ namespace HockeyOffice
                 var own=s.Handle(s.Enter(winner==0?0:1,people[winner==0?0:1].Pin),new Query{Kind="card",Target=p.Id}).Card;
                 var other=s.Handle(s.Enter(loser==0?0:1,people[loser==0?0:1].Pin),new Query{Kind="card",Target=p.Id}).Card;
                 Require(card.Reports23!=null && card.Reports23.Any(x=>x.Contains(Hockey.Clubs[winner])) &&
-                    Scouting36Checks.Spread(card)>0 && own.Skills.All(x=>x.Value==p.Profile31.Mark(x.Key).ToString()) &&
+                    Scouting36Checks.Spread(card)>0 && PrivacyDesk9Test.Intervals(own) &&
                     own.Reports23==null && other.Reports23==null && Scouting36Checks.Spread(other)>0,"current club in report, one owner, private scan");
                 c.AsManager(1,()=>{
                     var scan=c.LeadingV2(p,true);

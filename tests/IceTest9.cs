@@ -33,10 +33,10 @@ namespace HockeyOffice
             junior.Ceiling=99;
             junior.Pace9=2;
             Check(advice==tactics.YouthTip9(junior) && trust0==tactics.YouthTrust9(junior),"hidden traits");
-            junior.Overall=92;
+            junior.Sights9.Single(x=>x.T==club).V[0]=92;
             tactics.YouthReview9();
             Check(junior.Called9 && !tactics.Youth41.Contains(junior) && !tactics.Move9(club,junior,false).Ok,"call");
-            junior.Overall=45;
+            junior.Sights9.Single(x=>x.T==club).V[0]=45;
             tactics.Day+=28;
             tactics.YouthReview9();
             Check(!junior.Called9 && tactics.Youth41.Contains(junior) && !tactics.Players.Contains(junior),"return");

@@ -126,37 +126,41 @@ namespace HockeyOffice
             return t;
         }
 
-        private static double PowerShare41(Player p)
+        // With an observer, tactical advice may only use the club’s dated evaluation.
+        // A missing observer is reserved for actual skill development.
+        private double PowerShare41(Player p,int? observer=null)
         {
             // A puck-moving defenceman gets more time with the power-play coach.
             // A checking forward benefits more from the penalty-kill coach.
-            var a = p.Attributes;
-            double balance = (a[1] + a[2] - a[4] - a[5]) * 0.5;
-            double focus = p.TrainingFocus == 1 || p.TrainingFocus == 2 ? 0.10 :
-                p.TrainingFocus == 4 || p.TrainingFocus == 5 ? -0.10 : 0;
+            int Level(int i)=>observer.HasValue?Attribute9(observer.Value,p,i):p.Attributes[i];
+            double balance = (Level(1) + Level(2) - Level(4) - Level(5)) * 0.5;
+            int plan=observer.HasValue && observer.Value!=p.Team ? -1 : p.TrainingFocus;
+            double focus = plan == 1 || plan == 2 ? 0.10 : plan == 4 || plan == 5 ? -0.10 : 0;
             return Measurements.Bound((p.Position == "Защитник" ? 0.25 : 0.78)
                 + Measurements.Bound(balance * 0.009, -0.13, 0.13) + focus, 0.12, 0.90);
         }
 
-        private static double IndividualFit41(Player p, int skill)
+        private double IndividualFit41(Player p, int skill,int? observer)
         {
             if (skill < 0) return 0;
             // Help with a weak area and a matching individual training plan.
-            return Measurements.Bound((p.Overall - p.Attributes[skill]) * 0.20, -1.5, 1.5)
-                + (p.TrainingFocus == skill ? 3.5 : 0.0);
+            int gap=observer.HasValue ? Estimate9(observer.Value,p)-Attribute9(observer.Value,p,skill) :
+                p.Overall-p.Attributes[skill];
+            return Measurements.Bound(gap * 0.20, -1.5, 1.5)
+                + ((!observer.HasValue || observer.Value==p.Team) && p.TrainingFocus == skill ? 3.5 : 0.0);
         }
 
-        private double TeachingGrade41(Teaching41 staff, Player p)
+        private double TeachingGrade41(Teaching41 staff, Player p,int? observer=null)
         {
             ClubStaff s = staff.Ratings;
             double specialist;
             if (p.Position == "Вратарь")
-                specialist = s.Goalkeeping + IndividualFit41(p, staff.Goalie);
+                specialist = s.Goalkeeping + IndividualFit41(p, staff.Goalie,observer);
             else
             {
-                double share = PowerShare41(p);
-                specialist = share * (s.PowerPlay + IndividualFit41(p, staff.Power))
-                    + (1 - share) * (s.PenaltyKill + IndividualFit41(p, staff.Kill));
+                double share = PowerShare41(p,observer);
+                specialist = share * (s.PowerPlay + IndividualFit41(p, staff.Power,observer))
+                    + (1 - share) * (s.PenaltyKill + IndividualFit41(p, staff.Kill,observer));
             }
             double support = s.Psychology;
             if (staff.Psych == 0 && p.AgeIn(SeasonYear) <= 21) support += 2.5;
@@ -175,23 +179,25 @@ namespace HockeyOffice
             return Measurements.Bound(0.96 + (score - 74) * 0.021, 0.52, 1.50);
         }
 
-        private static int SpecialtyFor41(Teaching41 staff, Player p)
+        private int SpecialtyFor41(Teaching41 staff, Player p,int? observer=null)
         {
             if (p.Position == "Вратарь") return staff.Goalie;
-            if (p.TrainingFocus == 1 || p.TrainingFocus == 2) return staff.Power;
-            if (p.TrainingFocus == 4 || p.TrainingFocus == 5) return staff.Kill;
-            return PowerShare41(p) >= 0.5 ? staff.Power : staff.Kill;
+            if(!observer.HasValue || observer.Value==p.Team)
+            {
+                if (p.TrainingFocus == 1 || p.TrainingFocus == 2) return staff.Power;
+                if (p.TrainingFocus == 4 || p.TrainingFocus == 5) return staff.Kill;
+            }
+            return PowerShare41(p,observer) >= 0.5 ? staff.Power : staff.Kill;
         }
 
         private int CoachedSkill41(Teaching41 staff, Player p, int fallback, int year)
         {
             if (p.TrainingFocus == fallback || p.AgeIn(SeasonYear) > 26) return fallback;
-            int skill = SpecialtyFor41(staff, p);
-            if (skill < 0 || (!p.Uses343 && p.Attributes[skill] >= Math.Min(99, p.Ceiling + 3)) ||
-                !p.CanTrainSkill(year, skill)) return fallback;
+            int skill = SpecialtyFor41(staff, p,p.Team);
+            if (skill < 0) return fallback;
             // Reallocate part of the existing improvement chance, never grant extra points.
             // A separate deterministic roll keeps the match and injury sequences intact.
-            double chance = Measurements.Bound(0.15 + 0.003 * (TeachingGrade41(staff, p) - 75), 0.06, 0.22);
+            double chance = Measurements.Bound(0.15 + 0.003 * (TeachingGrade41(staff, p,p.Team) - 75), 0.06, 0.22);
             int roll = Health.Risk(p.Id + "/skill/" + Day) - 15; // Risk returns 15..85
             return roll < Math.Round(chance * 71) ? skill : fallback;
         }
@@ -219,20 +225,13 @@ namespace HockeyOffice
             if (p == null || p.Retired) return "";
             int team = Club;
             var t = TeachingStaff41(team);
-            int skill = SpecialtyFor41(t, p);
+            int skill = SpecialtyFor41(t, p,team);
             string focus = skill < 0 ? "общая подготовка" :
                 (p.Position == "Вратарь" ? Hockey.GoalieSkills : Hockey.Skills)[skill].ToLowerInvariant();
             string label = p.Team == team ? "Штаб" : "Прогноз в вашем клубе";
             double learn = StyleLearning(team);
             string line = label + " · освоение стиля " + RateText41(learn);
-            if (team>=0 && p.Team==team && !Outlook8.Possible(p,SeasonYear)) return line + " · цель занятий — поддержание формы.";
-            double score = TeachingGrade41(t, p);
-            if (p.Team == team && p.InSystem)
-                return line + (p.AgeIn(SeasonYear) > 26 ? " · с возрастом темп роста за минуты снижается." :
-                    "\r\nПодготовка в резерве " + score.ToString("F0") + "/100 · " + focus + ".");
-            double practice = Development33.Teaching42(PracticeSpeed41(t,p),GroupEffect(HeadCard(team),p,SeasonYear)*.009,facility:Practice63(p));
-            return line + " · темп занятий " + RateText41(practice) +
-                (p.AgeIn(SeasonYear) <= 26 ? "\r\nПрофиль занятий · " + focus + "." : ".");
+            return line+"\r\nПрофиль занятий · "+focus+". "+IntelNote9(team,p);
         }
 
         internal static string SpecialtyNote41(StaffCandidate p)

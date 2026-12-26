@@ -284,11 +284,11 @@ internal static class LanSeries
             var subject=views[1].League.Players.First(p=>p.Team==1 && p.Position=="Нападающий");
             var keeper=views[1].League.Players.First(p=>p.Team==1 && p.Position=="Вратарь");
             var legit=nodes[1].Call(new Query { Kind="card",Target=subject.Id });
-            Check(legit.View.League.Schema==3 && legit.View.League.Policy==3 && legit.Protocol==3 &&
-                legit.Card.Skills.Count==28 && legit.Card.Skills.Values.All(s=>!s.Contains("–") && s!="?") &&
+            Check(legit.View.League.Schema==Wire.Fields && legit.View.League.Policy==Wire.Visibility && legit.Protocol==Wire.Protocol &&
+                legit.Card.Skills.Count==Skills31.For(false).Length && PrivacyDesk9Test.Intervals(legit.Card) &&
                 legit.Card.Hand=="R" && legit.Card.Positions["LD"]=="0" &&
                 legit.View.Ice[subject.Id]=="3120??R","private ice");
-            Check(nodes[1].Call(new Query {Kind="card",Target=keeper.Id}).Card.Skills.Count==20,"goalie class");
+            Check(nodes[1].Call(new Query {Kind="card",Target=keeper.Id}).Card.Skills.Count==Skills31.For(true).Length,"goalie class");
             var deniedCard=nodes[0].Call(new Query { Kind="card",Target=subject.Id,Club=1 });
             Check(deniedCard.Card.Positions.Count==6 && deniedCard.Card.Positions.Values.All(x=>x=="?") &&
                 deniedCard.Card.Hand=="R" && deniedCard.View.Ice[subject.Id]=="??????R","forged viewer");
@@ -297,7 +297,7 @@ internal static class LanSeries
             Check(!nodes[1].Call(new Query{Kind="sync",Protocol=2}).Result.Ok,"0.41.5 client");
             var grid=nodes[0].Call(new Query{Kind="compare",Target=subject.Id,Club=1}).Comparison.Single(x=>x.Id==subject.Id);
             Check(grid.Hand=="R" && grid.Positions.Values.All(x=>x=="?") && grid.Focus==null && grid.Traits342==null,"comparison projection");
-            Console.WriteLine("PASS 28 / 20, six slots, hand, comparison, HOLD and forged manager");
+            Console.WriteLine("PASS observed skills, six slots, hand, comparison, HOLD and forged manager");
             var forged=New(1,"load",null,3);forged.Club=2;
             Apply(1,forged,false);
             var force=New(1,"skip",null,4);force.Confirm=true;
@@ -523,8 +523,8 @@ internal static class LanSeries
             Check(Public(repeat.View)==Public(latest.View),"public state after trade");
             var owner=host.Call(new Query{Kind="card",Target="nedop"}).Card;
             var former=guest.Call(new Query{Kind="card",Target="nedop",Club=1}).Card;
-            Check(owner.Positions.Values.Any(x=>x=="1" || x=="2" || x=="3") && owner.Observed.Contains("Штаб") &&
-                former.Hand==owner.Hand && former.Positions.Values.All(x=>x=="?") && former.Focus==null,"trade visibility without scouting");
+            Check(owner.Positions.Values.Any(x=>x=="1" || x=="2" || x=="3") && PrivacyDesk9Test.Intervals(owner) &&
+                former.Hand==owner.Hand && PrivacyDesk9Test.Intervals(former) && former.Focus==null,"trade visibility without scouting");
             Console.WriteLine("PASS G21 bilateral sale, guest drop before consent + lost ACK, replay, one transfer and one charge, public state agrees");
         }
     }

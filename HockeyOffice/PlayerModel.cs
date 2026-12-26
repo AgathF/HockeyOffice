@@ -210,7 +210,7 @@ namespace HockeyOffice
 			if(p.Profile31?.Model=="generated-3") return "Игровая реконструкция профиля. Личные измерения отсутствуют.";
 			if (p.Id.StartsWith("free"))
 			{
-				return p.Source + " Игровой профиль · контактность " + p.Contact + ", склонность к стычкам " + p.FightTendency + ".";
+				return "Игровой профиль свободного агента. Стиль игры уточняется наблюдениями.";
 			}
 			if (p.Id.StartsWith("vhl"))
 			{

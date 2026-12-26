@@ -6,13 +6,13 @@ namespace HockeyOffice
     public partial class Career
     {
         internal Player ScoutTarget36(string id) =>
-            string.IsNullOrEmpty(id) ? null : FindPro(id) ?? Youth41.Find(p=>p.Id==id);
+            string.IsNullOrEmpty(id) ? null : FindPro(id) ?? Youth41.Find(p=>p.Id==id) ?? Draft84?.Unsigned.Find(p=>p.Id==id);
 
         internal string ScoutMoney36(int price) => Nhl82.Is(Club)
             ? NhlRules82.Usd(price*100000L) : price+" млн ₽";
 
         internal bool CanPayScout36(int club,int price) => price==0 ||
-            (price>0 && Available14(club)>=price*Million41);
+            (price>0 && Accounts[club].Unpaid73==0 && Available14(club)>=price*Million41);
 
         // Staff expenses are outside the players' salary cap. Posting once also
         // synchronises the legacy integer cash field with the detailed journal.
@@ -22,7 +22,7 @@ namespace HockeyOffice
         }
 
         internal int Queued36(ScoutProfile s) =>
-            Reports.Count(r=>r.Author==s.Name && r.ReadyDay>Day);
+            Reports.Count(r=>r.Author==s.Name && r.ReadyDay>Day)+(AwayUntil9(Club,s.Name)>Day?1:0);
 
         internal string HireIssue36(ScoutProfile s)
         {
@@ -48,7 +48,7 @@ namespace HockeyOffice
         internal string FireIssue36(ScoutProfile s)
         {
             if(!ScoutProfile.Market.Contains(s) || EmployedThrough(s)<=Day)return "Нет действующего договора.";
-            return Working(s)==null?null:"Дождитесь окончания всех заданий скаута.";
+            return Working(s)==null && AwayUntil9(Club,s.Name)<=Day?null:"Дождитесь окончания всех заданий скаута.";
         }
 
         internal string Fire36(ScoutProfile s)
@@ -79,7 +79,7 @@ namespace HockeyOffice
         {
             if(p==null || p.Retired || p.Relief || p.Profile31==null || p!=ScoutTarget36(p.Id))
                 return "Нет действующего профиля для анализа.";
-            if(p.Team==Club)return "Текущие навыки своего игрока уже известны штабу.";
+
             if(!ScoutProfile.Market.Contains(s))return "Выберите скаута.";
             bool hire=EmployedThrough(s)<=Day;
             if(hire)
@@ -115,12 +115,8 @@ namespace HockeyOffice
 
         internal void Acquired36(Player p,int team)
         {
-            if(Managed(team))
-                AsManager(team,()=>{
-                    Watchlist.RemoveAll(id=>id==p.Id);
-                    Reports.RemoveAll(r=>r.PlayerId==p.Id && r.ReadyDay>Day && r.Scan31==null);
-                });
-            else AiDeskFor36(team)?.Reports.RemoveAll(r=>r.PlayerId==p.Id && r.ReadyDay>Day);
+            // A transfer does not cancel paid work or create a report.
+            if(Managed(team))AsManager(team,()=>Watchlist.RemoveAll(id=>id==p.Id));
         }
 
         internal void ScoutMorning36()
@@ -137,7 +133,7 @@ namespace HockeyOffice
                 r.PreliminaryTerms=FinancialEstimate(p,r.Span*2);
                 Receive(r.Author,"Предварительные условия",p.Name+" · "+DateOf(Day)+"\r\n"+r.PreliminaryTerms,Day);
             }
-            foreach(var r in Reports.Where(x=>x.ReadyDay==Day && x.FinalTerms==null))
+            foreach(var r in Reports.Where(x=>x.ReadyDay<=Day && x.FinalTerms==null))
             {
                 var p=ScoutTarget36(r.PlayerId);
                 if(p==null || p.Retired)

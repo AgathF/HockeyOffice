@@ -34,7 +34,7 @@ namespace HockeyOffice {
             if(p.Team!=game.Club||p.Retired||p.JuniorRights){ok.Enabled=match.Enabled=false;quote.Text="Игрок больше не доступен для продления.";return;}
             var market=game.MarketFactors41(p);
             head.Text=p.Name+"  ·  "+p.Position+"\r\n"+game.DealText41(p)+
-                "\r\nРынок "+(nhl?NhlRules82.Usd((long)Math.Round(game.LeagueWage42(p,p.Team)*100000)):market.Value+" млн ₽")+". "+(p.Opening==null?"":"Рейтинг "+p.Opening.Rating+" → "+p.Overall+". ")+
+                "\r\nРынок "+(nhl?NhlRules82.Usd((long)Math.Round(game.LeagueWage42(p,p.Team)*100000)):market.Value+" млн ₽")+". "+"Оценка штаба "+game.Rating36(p)+". "+
                 "Влияют результаты, возраст, срок, роль и доверие."+
                 "\r\nДоверие к владельцу "+p.TrustOwner+"  ·  к тренеру "+p.TrustCoach+"  ·  мораль "+Math.Round(p.Morale)+
                 "\r\nНовая роль действует с начала продления. Ниже 82% запроса — пауза на неделю.";

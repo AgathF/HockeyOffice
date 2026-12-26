@@ -60,8 +60,8 @@ namespace HockeyOffice
             int t=s.Team;
             if(BriefV2(t)!=null || Office62(t).Board17==null)return;
             var lost=s.Needs.Slot.Where(x=>x.Key.ContractEnd41==SeasonYear+1 && x.Key.NextTerm41==0 &&
-                Refuses42(x.Key) && (x.Key.Overall>=78 || Promised42(x.Key)>=1))
-                .OrderByDescending(x=>x.Key.Overall).ThenBy(x=>x.Key.Id,StringComparer.Ordinal).FirstOrDefault();
+                Refuses42(x.Key) && (Estimate9(t,x.Key)>=78 || Promised42(x.Key)>=1))
+                .OrderByDescending(x=>Estimate9(t,x.Key)).ThenBy(x=>x.Key.Id,StringComparer.Ordinal).FirstOrDefault();
             if(lost.Key!=null)AlternativeAfterV2(t,lost.Key,lost.Value,Math.Max(3,lost.Key.Wage),true);
         }
 

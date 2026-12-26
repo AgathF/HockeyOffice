@@ -29,9 +29,9 @@ namespace HockeyOffice
             int home=game.Club;
             bool picking=target!=null, filling=false;
             Func<bool> current=()=>game==career && game.Club==home &&
-                (!picking || (!target.Retired && target.Team!=home && game.ScoutTarget36(target.Id)==target));
+                (!picking || (!target.Retired && !target.Relief && game.ScoutTarget36(target.Id)==target));
             var staff=picking
-                ? ScoutListV2("Скаут","Специализация","Занятость","Отчёт к","Интервал","Задание","За год")
+                ? ScoutListV2("Скаут","Специализация","Занятость","Отчёт к","Ориентир","Задание","За год")
                 : ScoutListV2("Скаут","Специализация","Стаж","Точность","Юниоры","Прогноз","Срок","Задания","За год","В штате до");
             staff.Name="SpecialistsV2";
             var mode=ClubUi.Choice(new[]{"Обычный анализ","Углублённый анализ"},window.Font.Height*10);
@@ -46,7 +46,9 @@ namespace HockeyOffice
             var assignNow=ClubUi.Button("Назначить",()=>{},true);
             assignNow.Name="AssignV2";
             var results=ClubUi.Button("Открыть отчёт",()=>OpenScoutReportV2(target));
-            var foot=ScoutActions36(assignNow,hireNow,renew,fire,results,ClubUi.Button("Закрыть",window.Close));
+            var dept=ClubUi.Button("Скаутский отдел",OpenDepartment9);
+            dept.Visible=!picking;
+            var foot=ScoutActions36(assignNow,hireNow,renew,fire,results,dept,ClubUi.Button("Закрыть",window.Close));
             host.Controls.Add(staff);
             if(picking)
                 host.Controls.Add(ClubUi.Row(ClubUi.Label("Глубина"),mode,advice));
@@ -98,8 +100,8 @@ namespace HockeyOffice
                     assignNow.Text=plan.StartDay>game.Day?"В очередь":"Назначить";
                     string timing="Начало "+game.DateOf(plan.StartDay)+"   ·   "+plan.Days+" дн.   ·   Отчёт к "+game.DateOf(plan.ReadyDay)+
                         "   ·   "+(plan.Cost==0?"Задание входит в оклад":"Доплата "+game.ScoutMoney36(plan.Cost));
-                    string expectation="Ширина интервала навыка — "+(plan.Width==2?"2–3":plan.Width.ToString())+
-                        ", прогноза развития — до "+plan.FutureWidth+". Чем меньше, тем точнее.";
+                    string expectation="Ориентир ширины общей оценки "+plan.Width+" б., прогноза через два сезона "+plan.FutureWidth+
+                        " б. Точность зависит от наблюдений и состояния игрока.";
                     detail.Present(headline+"   /   "+plan.Reason36,scores,timing,expectation,issue);
                 }
                 else
@@ -154,7 +156,7 @@ namespace HockeyOffice
                             var plan=plans[s];
                             string load=!hired?"На рынке":jobs==0?"Свободен":"Заданий "+jobs+"/"+ScoutProfile.QueueLimit36;
                             row=ScoutRowV2(staff,s,s.Name,focus,load,game.DateOf(plan.ReadyDay),
-                                plan.Width==2?"2–3":"до "+plan.Width,plan.Cost>0?game.ScoutMoney36(plan.Cost):"В окладе",wage);
+                                "≈ "+plan.Width+" б.",plan.Cost>0?game.ScoutMoney36(plan.Cost):"В окладе",wage);
                             if(best==s)row.BackColor=Color.FromArgb(218,244,237);
                         }
                         else

@@ -86,14 +86,14 @@ namespace HockeyOffice
                 var fit=ManagerPositions31.From(View31(x));
                 return primary.Any(i=>fit[i]>PositionFit.Unavailable);
             })
-                .OrderByDescending(x=>x.Overall).ThenBy(x=>x.Name).ToArray();
+                .OrderByDescending(x=>Estimate9(Club,x)).ThenBy(x=>x.Name).ToArray();
             int need=primary.Length==0?RoleSlots(p.Position):primary.Sum(i=>i==5?2:i>=3?3:4);
             RatingBand36(p,out int lo,out int hi);
-            int ahead=peers.Count(x=>x.Overall>=hi);
-            int overlap=peers.Count(x=>x.Overall>=lo && x.Overall<hi);
+            int ahead=peers.Count(x=>{Band9(Club,x,out int a,out int b);return a>hi;});
+            int overlap=peers.Count(x=>{Band9(Club,x,out int a,out int b);return a<=hi && b>=lo;});
             int possible=ahead+overlap;
             bool shortHanded=peers.Length<need;
-            bool reliable=scan!=null && !scan.Migrated && !stale && report.Span<=6 && scan.Sample>=8;
+            bool reliable=scan?.Intel9==true && !scan.Migrated && !stale && hi-lo<=10 && scan.Sample>=8;
             var risks=new List<string>();
             if(stale)risks.Add("Отчёт устарел. Обновите оценку перед переговорами.");
             if(scan==null || scan.League==null)risks.Add("В старом отчёте нет сведений о выборке.");
@@ -124,7 +124,7 @@ namespace HockeyOffice
             yield return new Section("Подходящие позиции",Positions(c)+"   ·   "+Visible31.Hand(c,goalie));
             yield return new Section("Конкуренция в составе", (shortHanded?"Дефицит":"Есть конкуренция")+"   ·   мест "+need+"   ·   кандидатов "+peers.Length+
                 "\r\n"+(peers.Length==0?"Нет прямых конкурентов.":possible==0?"Все уступают по рейтингу.":("Не слабее кандидата — "+ahead+". Внутри интервала — "+overlap+"."))+"\r\n"+
-                string.Join(", ",peers.Take(3).Select(x=>x.Name+" "+x.Overall).DefaultIfEmpty("")));
+                string.Join(", ",peers.Take(3).Select(x=>x.Name+" "+Rating36(x)).DefaultIfEmpty("")));
             yield return new Section("Предполагаемая роль",(!reliable?"Требуется уточнение":possible==0?(goalie?"Кандидат на место первого вратаря":p.Position=="Защитник"?"Кандидат в первую пару":"Кандидат в первое звено"):possible<need?"Глубина основного состава":ahead<need?"Граница состава и резерва":"Резерв")+
                 ". Оценка по общему рейтингу, без контрактных обещаний.");
             yield return new Section("Перспективы развития",Potential(p)+"\r\nОриентир на перспективу. Реальный рост зависит от возраста и практики.");
@@ -133,9 +133,9 @@ namespace HockeyOffice
                 "\r\nУсловия на дату отчёта. Перед сделкой проверьте текущий запрос.");
             var last=Reports.Where(x=>LocalReportV2(x,p)).Max(x=>x.ReadyDay);
             yield return new Section("Достоверность   ·   "+(stale?"устарело":reliable?"достаточная":"ограниченная"),
-                report.Author+"  ·  "+DateOf(report.ReadyDay)+"  ·  базовый интервал "+report.Span+" на дату отчёта."+
+                report.Author+"  ·  "+DateOf(report.ReadyDay)+"  ·  ширина оценки "+report.Span+" на дату отчёта. "+IntelNote9(Club,p)+
                 (scan?.League==null?"":"\r\nМатчей в выборке "+scan.Sample+"  ·  уровень "+scan.League)+
-                "\r\nПоследнее наблюдение  "+DateOf(last)+(owner?"  ·  навыки обновлены штабом":"")+
+                "\r\nПоследнее наблюдение  "+DateOf(last)+
                 (scan?.Migrated==true?"  ·  перенесено из старого слота":""));
         }
     }

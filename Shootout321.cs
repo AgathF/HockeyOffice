@@ -107,8 +107,7 @@ namespace HockeyOffice
                 if(used.Count<Rules321.Rounds)pool=pool.Where(p=>!used.Contains(p.Id));
             }
             if(keeper && !series)return pool.LastOrDefault(p=>p.Played)??pool.FirstOrDefault();
-            return pool.OrderByDescending(p=>p.Goalie?p.KeeperRating*.45+p.Duel321*.55:
-                p.AttackSkill*.4+p.Duel321*.55+p.PuckControl*.05-.05*p.Wear)
+            return pool.OrderByDescending(p=>p.Pick9-.05*p.Wear)
                 .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
         }
 

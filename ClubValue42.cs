@@ -27,19 +27,19 @@ namespace HockeyOffice
             }
             if(Money(t)<=0 || Accounts[t].Unpaid73>0)return null;
             var replacements=after.Concat(alternatives).ToList();
-            foreach(var p in leaving.OrderByDescending(x=>x.Overall))
+            foreach(var p in leaving.OrderByDescending(x=>Estimate9(t,x)))
             {
                 if(ListedByAi62(p) || Listed42(p) || WantsTrade42(p) || p.ReturnDay>Day+7)continue;
                 bool expiring=p.ContractEnd41+p.NextTerm41==FinanceYear41+1;
                 if(expiring && plan.Win<.5 && Remaining419()<.6)continue;
-                bool leader=p.Overall>=(Lower7(t)?74:80) && roster.Count(x=>x.Overall>p.Overall)<2;
+                bool leader=Estimate9(t,p)>=(Lower7(t)?74:80) && roster.Count(x=>Estimate9(t,x)>Estimate9(t,p))<2;
                 string map=Map419(p,t);
                 bool center=p.Position=="Нападающий" && map[1]>='2' && map[1]<='3';
                 int margin=leader ? (plan.Win>.65?3:5) : 7;
-                if(!leader && (!center || p.Overall<(Lower7(t)?72:78)))continue;
-                var match=replacements.Where(q=>q.Position==p.Position && q.Overall>=p.Overall-margin &&
+                if(!leader && (!center || Estimate9(t,p)<(Lower7(t)?72:78)))continue;
+                var match=replacements.Where(q=>q.Position==p.Position && Estimate9(t,q)>=Estimate9(t,p)-margin &&
                     (!center || Map419(q,t)[1]>='1' && Map419(q,t)[1]<='3'))
-                    .OrderByDescending(q=>q.Overall).FirstOrDefault();
+                    .OrderByDescending(q=>Estimate9(t,q)).FirstOrDefault();
                 if(match!=null){replacements.Remove(match);continue;}
                 return center?"Продавец не нашёл замену сильному центру. Включите центра в обмен.":
                     "Клуб хочет сохранить лидера. Нужна сопоставимая замена по амплуа.";
@@ -62,12 +62,12 @@ namespace HockeyOffice
                 var group=old.Except(lost).ToList();
                 double before=Unit419(t,pos,old),score=Unit419(t,pos,group.ToArray());
                 foreach(var leg in b.Give.Where(x=>x.Resolve(this).Position==pos)
-                    .OrderByDescending(x=>x.Resolve(this).Overall).ThenBy(x=>x.Id,StringComparer.Ordinal))
+                    .OrderByDescending(x=>Estimate9(t,x.Resolve(this))).ThenBy(x=>x.Id,StringComparer.Ordinal))
                 {
                     var p=leg.Resolve(this);
                     group.Add(p);
                     double next=Unit419(t,pos,group.ToArray());
-                    double use=Measurements.Bound((next-score)/Math.Max(4,p.Overall-62),0,1);
+                    double use=Measurements.Bound((next-score)/Math.Max(4,Estimate9(t,p)-62),0,1);
                     double value=Price73(p,t,leg);
                     var f=Observe41(p,t);
                     double future=Math.Min(.28,.025*f.ExpectedGain*(1+plan.Youth));

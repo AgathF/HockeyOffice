@@ -115,13 +115,13 @@ namespace HockeyOffice
                 for(int i=0;i<width;i++)
                 {
                     var p=original[i];
-                    var fit=new EpisodeSkills32(p.Profile31,PublicPositions32.Hand(this,p),PublicPositions32.Recorded(this,p));
+                    var fit=Tactics9(team,p);
                     for(int j=0;j<width;j++)
                     {
                         int slot=width==3?j:j+3;
                         string job=Assignment(HeadProfile(team),p.Position,start+j);
                         double wall=fit.Wall(0,slot==0 || slot==3?4:slot==1?14:24);
-                        marks[i,j]=JobSkill(p,job)+5*fit.Familiarity(slot)+
+                        marks[i,j]=JobSkill(p,job,team)+5*fit.Familiarity(slot)+
                             (slot==1?.12*(fit.Value("faceoff")-78):wall*(.22*plan.Get(p).Battle+.14*plan.Get(p).Make-.26*plan.Get(p).Shoot));
                     }
                 }
@@ -142,10 +142,10 @@ namespace HockeyOffice
             {
                 Player p = unit[i];
                 string job = Assignment(HeadProfile(Club), p.Position, i);
-                performance += SelectionBase(p, Club, Style, coach) + (tactical?.32:.5) * JobSkill(p, job);
+                performance += SelectionBase(p, Club, Style, coach) + (tactical?.32:.5) * JobSkill(p, job,Club);
                 if(tactical)
                 {
-                    var profile=new EpisodeSkills32(p.Profile31,PublicPositions32.Hand(this,p),PublicPositions32.Recorded(this,p));
+                    var profile=Tactics9(Club,p);
                     performance+=1.2*profile.Familiarity(i-index+(size==2?3:0));
                 }
                 for (int j = index; j < i; j++)
@@ -245,9 +245,7 @@ namespace HockeyOffice
         internal int VisibleJob32(Player p, string job)
         {
             if (p.Team != Club) throw new ArgumentException("Нужен игрок своего клуба.");
-            int span = SkillSpan(p);
-            int[] visible = p.Attributes.Select(v => Low(v, span) + High(v, span)).ToArray();
-            return (int)Math.Round(10 * JobSkill(visible, job));
+            return (int)Math.Round(20 * JobSkill(p,job,Club));
         }
     }
 

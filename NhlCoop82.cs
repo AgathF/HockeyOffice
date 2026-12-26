@@ -168,7 +168,7 @@ namespace HockeyOffice
         DraftWindow84 draftDesk84;
         InternationalWindow85 worldDesk85;
 
-        static string Rating82(PlayerRow p)=>p.RatingText36??(p.Rating>0?p.Rating.ToString():"—");
+        static string Rating82(PlayerRow p)=>p.RatingText36??"—";
         static string Salary82(PlayerRow p)=>p.Team<0?"—":p.Wage==0?"н/д":
             Nhl82.Is(p.Team)?"$"+(p.Wage/10m).ToString("0.0"):p.Wage.ToString();
 

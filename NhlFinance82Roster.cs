@@ -221,7 +221,7 @@ namespace HockeyOffice
                 while(active.Count(p=>p.Position==role)<RoleSlots(role))
                 {
                     var q=reserve.Where(p=>p.Position==role && Ready88(p)).OrderBy(p=>Rate82(p,y).Net)
-                        .ThenByDescending(p=>p.Overall).FirstOrDefault();
+                        .ThenByDescending(p=>Estimate9(t,p)).FirstOrDefault();
                     if(q==null)return "В резерве нет доступного игрока позиции «"+role+"». Проверьте рынок.";
                     Move(q,true);
                 }
@@ -237,7 +237,7 @@ namespace HockeyOffice
                         .Where(x=>v.Active>MaxActive82(y) || x.Save>0)
                         .OrderByDescending(x=>v.Floor-x.Save>=NhlRules82.Lower(y))
                         .ThenByDescending(x=>Date>=NhlRules82.Filing(y) && Exempt87(x.P,out _))
-                        .ThenBy(x=>x.P.Overall).ThenByDescending(x=>x.Save).ThenBy(x=>x.P.Id,StringComparer.Ordinal).FirstOrDefault();
+                        .ThenBy(x=>Estimate9(t,x.P)).ThenByDescending(x=>x.Save).ThenBy(x=>x.P.Id,StringComparer.Ordinal).FirstOrDefault();
                     if(down==null)
                     {
                         if(Managed(t))return "Советник не выставляет игроков на отказы без вашего согласия. Выберите игрока в ведомости и проверьте условия перевода.";

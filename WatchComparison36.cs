@@ -19,7 +19,7 @@ namespace HockeyOffice
         internal static WatchColumn36[] WatchColumns36(Career c,Player subject)
         {
             return c.Watchlist.AsEnumerable().Reverse().Distinct().Where(id=>id!=subject.Id)
-                .Select(c.ScoutTarget36).Where(p=>p!=null && p.Team!=c.Club && !p.Relief && !p.Retired &&
+                .Select(c.ScoutTarget36).Where(p=>p!=null && !p.Relief && !p.Retired &&
                     p.Profile31!=null && (p.Position=="Вратарь")==(subject.Position=="Вратарь"))
                 .Take(4).Select(p=>new WatchColumn36{Name=p.Name,Rating=c.Rating36(p),
                     Club=c.ClubNameV2(p),Card=c.View31(p)}).ToArray();

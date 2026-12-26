@@ -129,13 +129,13 @@ namespace HockeyOffice
             if(Nhl82.Is(t))
                 return s.Reserve.Where(p=>p.Team==Club && ReserveIssue36(p,true)==null &&
                     Limits41(t,p,p,registered:true).Cap<=10*NhlRules82.Upper(CapYear82))
-                    .OrderByDescending(p=>Keeper42(p) && !s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day)).ThenByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
+                    .OrderByDescending(p=>Keeper42(p) && !s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day)).ThenByDescending(p=>Estimate9(t,p)+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
             var school=Youth41.Where(p=>p.Team==t && !p.Retired && p.AgeIn(SeasonYear)>=18 &&
                 Youth41.Count(q=>q.AffiliateId==p.AffiliateId && q.Position==p.Position)>RoleSlots(p.Position)+1);
             return s.Reserve.Where(p=>Day-p.AssignedDay>=7 || s.Shallow>0).Concat(school)
                 .Where(p=>p.WaiverUntil==0 && p.LastFarmGame!=Day && FitsRoster62(t,p) &&
                     PreferCall33(p,s.Roster.Where(q=>q.Position==p.Position && q.ReturnDay<=Day).OrderByDescending(q=>Candidate33(q)).ToArray(),SeasonYear,out _))
-                .OrderByDescending(p=>Keeper42(p) && !s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day)).ThenByDescending(p=>p.Overall+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
+                .OrderByDescending(p=>Keeper42(p) && !s.Roster.Any(x=>Keeper42(x) && x.ReturnDay<=Day)).ThenByDescending(p=>Estimate9(t,p)+NeedFit62(s,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4);
         }
 
         Move62 Free62(Snapshot62 s,Player p)
@@ -210,7 +210,7 @@ namespace HockeyOffice
 
             var surplus=s.Roster.Where(p=>ListedByAi62(p) || !s.Needs.Slot.ContainsKey(p) || WantsTrade42(p))
                 .Where(p=>Available42(p,t) && p.ReturnDay<=Day)
-                .OrderByDescending(p=>ListedByAi62(p)).ThenByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(3).ToArray();
+                .OrderByDescending(p=>ListedByAi62(p)).ThenByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(3).ToArray();
             double hold=options.Where(x=>x.Add==null).Max(x=>x.Value);
             foreach(var p in Short17(s,board.Where(x=>x.Team>=0)))
             {

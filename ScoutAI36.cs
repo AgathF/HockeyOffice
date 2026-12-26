@@ -36,32 +36,18 @@ namespace HockeyOffice
 
         internal Report AiReport36(int team,Player p)
         {
-            if(p.Team==team)return null;
+
             var desk=AiDeskFor36(team);
             if(desk==null)return null;
             // Dispatch excludes recently studied players. At most one retained
             // snapshot per target, and pending work never improves a bid.
             foreach(var r in desk.Reports)
-                if(r.PlayerId==p.Id && r.ReadyDay<=Day && r.Scan31?.Schema344==3 && r.Scan31.Club==team &&
+                if(r.PlayerId==p.Id && r.ReadyDay<=Day && r.Scan31?.Schema344==3 && r.Scan31.Intel9 && !r.Scan31.Migrated && r.Scan31.Club==team &&
                     r.Scan31.Id==p.Id && r.Scan31.Kind==(Keeper42(p)?"G":"S"))return r;
             return null;
         }
 
-        internal double MarketRating36(int team,Player p)
-        {
-            if(p.Team==team)return p.Overall;
-            if(team==Club)return Mid36(p);
-            PublicBand36(p,out int lo,out int hi);
-            var report=AiReport36(team,p);
-            if(report!=null && report.Scan31.RatingLow36>0)
-            {
-                int pad=AgePenaltyV2(report)/2;
-                int lower=Math.Max(1,report.Scan31.RatingLow36-pad);
-                int upper=Math.Min(99,report.Scan31.RatingHigh36+pad);
-                if(upper-lower<=hi-lo)return (lower+upper)*.5;
-            }
-            return (lo+hi)*.5;
-        }
+        internal double MarketRating36(int team,Player p)=>Estimate9(team,p);
 
         // The global board samples only a few free agents per position.
         // Keep personally observed free agents in this office's candidate pool
@@ -71,7 +57,7 @@ namespace HockeyOffice
             var common=Board62();
             var desk=AiDeskFor36(team);
             if(desk==null || desk.Reports.Count==0)return common;
-            var studied=new HashSet<string>(desk.Reports.Where(r=>r.Scan31?.Schema344==3 && r.Scan31.Club==team && r.ReadyDay<=Day)
+            var studied=new HashSet<string>(desk.Reports.Where(r=>r.Scan31?.Schema344==3 && r.Scan31.Intel9 && !r.Scan31.Migrated && r.Scan31.Club==team && r.ReadyDay<=Day)
                 .Select(r=>r.PlayerId));
             if(studied.Count==0)return common;
             return common.Concat(Players.Where(p=>p.Team<0 && studied.Contains(p.Id) && !p.Relief &&
@@ -114,7 +100,7 @@ namespace HockeyOffice
                         foreach(var r in Reports.Where(x=>x.ReadyDay<=Day && x.FinalTerms==null))
                         {
                             var p=ScoutTarget36(r.PlayerId);
-                            if(p!=null && !p.Retired && p.Team!=Club)Observe31(p,r);
+                            if(p!=null && !p.Retired)Observe31(p,r);
                             r.FinalTerms="Внутренняя оценка клуба";
                         }
                     });
@@ -129,7 +115,7 @@ namespace HockeyOffice
                 // before changing observer. No rival reports or ceiling access.
                 var own=pool.Where(p=>p.Team==team).ToLookup(p=>p.Position);
                 string need=FarmRoles.OrderBy(pos=>own[pos].Count()-RoleSlots(pos))
-                    .ThenBy(pos=>own[pos].Select(p=>p.Overall).DefaultIfEmpty().Average()).First();
+                    .ThenBy(pos=>own[pos].Select(p=>Estimate9(team,p)).DefaultIfEmpty().Average()).First();
                 bool nhl=Nhl82.Is(team);
                 var seen=new HashSet<string>(desk.Reports.Select(r=>r.PlayerId));
                 var targets=pool.Where(p=>p.Team!=team && !seen.Contains(p.Id) &&
@@ -137,11 +123,17 @@ namespace HockeyOffice
                             HasNhl82 && Outside85(p,team) && (p.Team<0 || p.Years<=1 || p.ListedUntil42>Day) &&
                             CheckNegotiation85(p,team,false,membership)==null))
                     .OrderByDescending(p=>{
-                        PublicBand36(p,out int lo,out int hi);
-                        return .5*(lo+hi)+(need==p.Position?8:0)+(p.Team<0?5:ListedByAi62(p)?3:0)+
+                        return Estimate9(team,p)+(need==p.Position?8:0)+(p.Team<0?5:ListedByAi62(p)?3:0)+
                             gm.Youth*.01*Math.Max(0,25-p.AgeIn(SeasonYear));
                     })
                     .ThenByDescending(p=>p.LastSeasonGames).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(4).ToArray();
+                // A club can commission a second opinion on its own prospect.
+                var student=pool.Where(p=>p.Team==team && !seen.Contains(p.Id) && p.AgeIn(SeasonYear)<24)
+                    .OrderByDescending(p=>{
+                        Band9(team,p,out int a,out int b);
+                        return b-a+(p.Position==need?2:0);
+                    }).FirstOrDefault();
+                if(student!=null && (Day+team)%5==0)targets=new[]{student}.Concat(targets).ToArray();
                 int reserve=Reserve(team);
                 AtScoutDesk36(desk,()=>DispatchScouts36(desk,gm,need,reserve,targets));
             }
@@ -175,12 +167,12 @@ namespace HockeyOffice
                 staff.Add(hire);
                 budget-=hire.Price;
             }
-            var idle=staff.Where(s=>Working(s)==null).ToList();
+            var idle=staff.Where(s=>Working(s)==null && AwayUntil9(Club,s.Name)<=Day).ToList();
             foreach(var p in targets)
             {
                 if(idle.Count==0)break;
-                bool deep=!lower && gm.Youth>=65 && p.AgeIn(SeasonYear)<=23 && Day-desk.LastDeep>=180 &&
-                    Affordable(50);
+                bool deep=gm.Youth>=65 && p.AgeIn(SeasonYear)<=23 && Day-desk.LastDeep>=180 &&
+                    Affordable(1);
                 var scout=idle.Select(s=>new { Scout=s,Plan=PlanV2(p,s,deep) })
                     .Where(x=>AssignmentIssue36(p,x.Scout,x.Plan)==null)
                     .OrderByDescending(x=>x.Plan.Score36).Select(x=>x.Scout).FirstOrDefault();

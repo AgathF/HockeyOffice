@@ -150,7 +150,7 @@ namespace HockeyOffice
                 return Answer.Yes("Наблюдение снято.");
             }
             var target=game.ScoutTarget36(o.Target);
-            if(target==null || target.Team==club || target.Retired || target.Relief)return invalid;
+            if(target==null || target.Retired || target.Relief)return invalid;
             game.ToggleInterest(target);
             return Answer.Yes(target.Name+" · добавлен в список наблюдения");
         }
@@ -338,7 +338,7 @@ namespace HockeyOffice
                     return issue==null?Answer.Yes(game.Fire36(scout)):Answer.No(issue);
                 case "scout":case "scoutDeep":
                     var target=game.ScoutTarget36(o.Target);
-                    if(target==null || target.Team==club || target.Retired || target.Relief)return invalid;
+                    if(target==null || target.Retired || target.Relief)return invalid;
                     bool deep=o.Kind=="scoutDeep";
                     issue=game.AssignmentIssue(target,scout,deep);
                     return issue==null?Answer.Yes(game.Assign(target,scout,deep)):Answer.No(issue);

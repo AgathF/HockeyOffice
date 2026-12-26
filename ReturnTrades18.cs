@@ -18,7 +18,7 @@ namespace HockeyOffice
         {
             var peers=Main82(t).Where(p=>p!=held && p.Position==held.Position && Ready88(p)).ToArray();
             return new ExchangeView18 {
-                Counter=other.Id,Role=peers.Count(p=>p.Overall>held.Overall),
+                Counter=other.Id,Role=peers.Count(p=>Estimate9(t,p)>Estimate9(t,held)),
                 Depth=peers.Length+Subs82(t).Count(p=>p.Position==held.Position && Ready88(p)),
                 End=held.ContractEnd41+held.NextTerm41,Wage=Rate82(held,CapYear82).Net,
                 Grade=(int)Math.Round(2*MarketRating36(t,other))

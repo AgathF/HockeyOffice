@@ -68,7 +68,7 @@ namespace HockeyOffice
             premium+=Math.Max(-.07,Math.Min(.07,(ProfileFor(buyer).Target-ProfileFor(p.Team).Target)*.004));
             if(age>=31 && years>=2 && credible>=1)premium-=.14;
             if(down && (LinkFor73(buyer)!=null || File7(buyer).Wants))premium-=.04;
-            if(down && p.Overall>=81)premium+=.34;
+            if(down && Estimate9(buyer,p)>=81)premium+=.34;
             // The bargaining anchor excludes the former club's local share.
             // Consent73 still protects every unit of the signed guarantee.
             double basis=down?Math.Max(p.Anchor64,ask*.82):Math.Max(p.Anchor64,ask*.91);
@@ -80,8 +80,8 @@ namespace HockeyOffice
             long guaranteed=(long)p.Wage*Math.Max(1,p.ContractEnd41-FinanceYear41);
             if((long)wage*years<guaranteed && !WantsTrade42(p) && role<=Promised42(p))
                 return p.Name+" не готов терять гарантированный доход действующего договора. Увеличьте срок или оклад.";
-            if(Lower7(buyer) && !Lower7(p.Team) && p.Overall>=81 && (role<2 || wage<p.Wage*1.50 ||
-                p.Overall>=85 && p.AgeIn(SeasonYear)<33 && !WantsTrade42(p)))
+            if(Lower7(buyer) && !Lower7(p.Team) && Estimate9(buyer,p)>=81 && (role<2 || wage<p.Wage*1.50 ||
+                Estimate9(buyer,p)>=85 && p.AgeIn(SeasonYear)<33 && !WantsTrade42(p)))
                 return p.Name+" отказывается уходить из КХЛ. Приоритет — уровень соревнований и место в основе.";
             if(wage<ask)return p.Name+" предлагает "+ask+" млн ₽ за сезон. Пересмотрите роль и срок.";
             return null;
@@ -91,8 +91,8 @@ namespace HockeyOffice
         internal double Ready73(Player p,int observer)
         {
             var view=Observation62(p,observer);
-            double skills=view==null?p.Overall:view.Min.Select((m,i)=>(m+view.Max[i])*.5).Average();
-            return .8*p.Overall+.2*skills+Form18(p)-
+            double skills=view==null?Estimate9(observer,p):view.Min.Select((m,i)=>(m+view.Max[i])*.5).Average();
+            return .8*Estimate9(observer,p)+.2*skills+Form18(p)-
                 (Lower7(p.Team)&&!Lower7(observer)?2.4:0);
         }
         internal int Price73(Player p,int observer,Leg24 incoming=null)
@@ -101,14 +101,14 @@ namespace HockeyOffice
             {
                 var outlook=Observe41(p,observer);
                 double interest=Plan419(observer).Youth;
-                return Math.Max(1,(int)Math.Ceiling((p.Overall-62)*.55+
-                    outlook.ExpectedGain*(.7+interest)+Math.Max(0,p.Overall-73)*.75));
+                return Math.Max(1,(int)Math.Ceiling((Estimate9(observer,p)-62)*.55+
+                    outlook.ExpectedGain*(.7+interest)+Math.Max(0,Estimate9(observer,p)-73)*.75));
             }
             double level=Ready73(p,observer);
             int age=p.AgeIn(SeasonYear),left=Math.Max(1,incoming?.Years??(p.ContractEnd41-FinanceYear41));
             double basePrice=Math.Max(1,(level-60)*.85+(left-1)*1.8+Math.Max(0,25-age)*.9-Math.Max(0,age-30)*1.4);
             // The former club's reluctance to sell is not a benefit to the new employer.
-            bool key=incoming==null && Players.Count(x=>x.Team==p.Team && !x.Retired && !x.Relief && !x.InSystem && x.Overall>p.Overall)<4;
+            bool key=incoming==null && Players.Count(x=>x.Team==p.Team && !x.Retired && !x.Relief && !x.InSystem && Estimate9(observer,x)>Estimate9(observer,p))<4;
             double willingness=incoming!=null ? 1 : ListedByAi62(p)||Listed42(p)?(Ad87(p)?.Percent??64)/100.0:key?1.65:1;
             double control=left==1 ? .40+.60*Remaining419() : 1;
             basePrice=basePrice*control+Observe41(p,observer).ExpectedGain*(.5+Plan419(observer).Youth)*control;

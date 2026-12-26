@@ -425,11 +425,11 @@ namespace HockeyOffice
 			Player[] array = team;
 			foreach (Player player in array)
 			{
-				if (player.Overall <= 76 && !Badges.Seeds.Contains(player.Id))
+				if (Estimate9(Club,player) <= 76 && !Badges.Seeds.Contains(player.Id))
 				{
 					Badges.Seeds.Add(player.Id);
 				}
-				if (player.Overall >= 90 && Badges.Seeds.Contains(player.Id))
+				if (Estimate9(Club,player) >= 90 && Badges.Seeds.Contains(player.Id))
 				{
 					Unlock(31);
 				}
@@ -467,7 +467,7 @@ namespace HockeyOffice
 			TrackOffice();
 			Unlock(mode);
 			Badges.Transfers++;
-			if (p.Overall >= 88)
+			if (Estimate9(Club,p) >= 88)
 			{
 				Unlock(37);
 			}
@@ -841,7 +841,7 @@ namespace HockeyOffice
 
 		internal double Star(Player p)
 		{
-			return Math.Min(1.0, Math.Max(0.0, ((double)(p.Overall - 80) + 0.57 * MarketReputation(p) + Math.Min(3.0, (double)p.Wage / 32.0)) / 14.0));
+			return Math.Min(1.0, Math.Max(0.0, ((double)(Estimate9(-1,p) - 80) + 0.57 * MarketReputation(p) + Math.Min(3.0, (double)p.Wage / 32.0)) / 14.0));
 		}
 
 		private double DrawPower(int team, int day)
@@ -1300,6 +1300,7 @@ namespace HockeyOffice
 			{
 				EvaluateStaff();
 				CloseJobs9();
+				EndOffice9();
 			}
 			ArchiveForm41();
 			PastSeasons.Add(new SeasonBook
@@ -1332,6 +1333,8 @@ namespace HockeyOffice
 				ReviewPayroll();
 				ForManagers(() => { if (Limits41(Club).Floor < Floor7(Club)*Million41) { Receive("Правление","Проверка ведомости",BudgetText41(Club),Day); } });
 			}
+			KnowDay9();
+			StartOffice9();
 			CaptureSeason();
 			// Close matches only after awards, form and player development.
 			CompactSeasons();
@@ -2037,9 +2040,9 @@ namespace HockeyOffice
 			return 0.55 * (double)physical + 0.45 * (double)defence;
 		}
 
-		private static double JobSkill(Player p, string job)
+		private double JobSkill(Player p, string job, int observer=-1)
 		{
-			return JobSkill(p.Attributes, job);
+			return JobSkill(Perceived9(observer<0?p.Team:observer,p), job);
 		}
 
 		private static double JobSkill(int[] attributes, string job)
@@ -2134,7 +2137,7 @@ namespace HockeyOffice
 			{
 				num += 6.0;
 			}
-			return Selection17(team,p,style) + 0.06 * (double)BondLevel(dressingBond) + 0.5 * CoachScore(p, team, style) + 0.055 * (p.Morale - 50.0) + RecentSelection(p, team) + Rotation418(p) + num + 0.08 * GroupEffect(coach, p, Date.Year) + 70.0 * (p.Efficiency() - 1.0);
+			return Selection17(team,p,style) + 0.06 * (double)BondLevel(dressingBond) + 0.5 * CoachScore(p, team, style) + 0.055 * (p.Morale - 50.0) + RecentSelection(p, team) + Rotation418(p) + num + 0.08 * StaffGroup9(coach,p,team) + 70.0 * (p.Efficiency() - 1.0);
 		}
 
 		private Player[] RankUnit(int team, string position, int style, int count)
@@ -2159,7 +2162,7 @@ namespace HockeyOffice
 			while (list2.Count < count && list.Count != 0)
 			{
 				string job = Assignment(HeadProfile(team), position, list2.Count);
-				Player item = list.OrderByDescending((Player p) => baseScore[p] + 0.5 * ((job == "Резерв") ? ((double)p.Overall) : JobSkill(p, job))).ThenBy((Player p) => p.Id, StringComparer.Ordinal).First();
+				Player item = list.OrderByDescending((Player p) => baseScore[p] + 0.5 * ((job == "Резерв") ? ((double)Estimate9(team,p)) : JobSkill(p, job, team))).ThenBy((Player p) => p.Id, StringComparer.Ordinal).First();
 				list2.Add(item);
 				list.Remove(item);
 			}
@@ -2170,12 +2173,13 @@ namespace HockeyOffice
 		{
 			p.PrepareDevelopment();
 			int[] weights = new int[6] { 2, 4, 0, 3, 4, 2 };
-			return 0.24 * (double)(Hockey.Fit(p, style) - p.Overall) + 0.09 * (double)(p.HockeySense - p.Attributes[4]) + (condition?p.EfficiencyAt(venue):1) * ((double)Hockey.Weighted(p.Attributes, weights) + p.Body.Weighted(weights)) + 0.06 * (p.Familiarity[style] - 65.0) + 0.1 * (double)(Staff[team].Goalkeeping - 75) + 0.045 * (p.Morale - 50.0);
+			if(condition)return .24*(Hockey.Fit(p,style)-p.Overall)+.09*(p.HockeySense-p.Attributes[4])+p.EfficiencyAt(venue)*(Hockey.Weighted(p.Attributes,weights)+p.Body.Weighted(weights))+.06*(p.Familiarity[style]-65)+.1*(Staff[team].Goalkeeping-75)+.045*(p.Morale-50);
+			return 0.24 * (KnownFit9(team,p,style) - Estimate9(team,p)) + (condition?p.EfficiencyAt(venue):1) * ((double)Hockey.Weighted(Perceived9(team,p), weights) + p.Body.Weighted(weights)) + 0.06 * (p.Familiarity[style] - 65.0) + 0.1 * (double)(Staff[team].Goalkeeping - 75) + 0.045 * (p.Morale - 50.0);
 		}
 
-		private static int SpecialSkill(Player p, int team, bool power)
+		private int SpecialSkill(Player p, int team, bool power,bool simulation=false)
 		{
-			int[] attributes = p.Attributes;
+			int[] attributes = simulation?p.Attributes:Perceived9(team,p);
 			double num = ((!power) ? ((team == 0) ? (0.55 * (double)attributes[4] + 0.3 * (double)attributes[0] + 0.15 * (double)attributes[5]) : (0.5 * (double)attributes[4] + 0.3 * (double)attributes[5] + 0.2 * (double)attributes[0])) : ((team == 0) ? (0.5 * (double)attributes[2] + 0.3 * (double)attributes[1] + 0.2 * (double)attributes[3]) : (0.5 * (double)attributes[1] + 0.3 * (double)attributes[2] + 0.2 * (double)attributes[0])));
 			return (int)Math.Round(10.0 * num);
 		}
@@ -2254,7 +2258,7 @@ namespace HockeyOffice
 		private bool ExchangeDepth(Player[] surplus)
 		{
 			Player[] array = (from player5 in surplus
-				where (player5.Overall < 86 || WantsTrade42(player5)) && player5.ReturnDay <= Day && !Inbox.Any((ClubMessage m) => (m.OfferedId == player5.Id || m.PlayerId == player5.Id) && string.IsNullOrEmpty(m.Resolution) && m.Subject == "Предложение обмена")
+				where (Estimate9(player5.Team,player5) < 86 || WantsTrade42(player5)) && player5.ReturnDay <= Day && !Inbox.Any((ClubMessage m) => (m.OfferedId == player5.Id || m.PlayerId == player5.Id) && string.IsNullOrEmpty(m.Resolution) && m.Subject == "Предложение обмена")
 				group player5 by new { player5.Team, player5.Position } into g
 				select g.OrderByDescending(WantsTrade42).ThenByDescending((Player x) => TradeValue(x, x.Team)).First()).ToArray();
 			if (array.Length < 2)
@@ -2271,7 +2275,7 @@ namespace HockeyOffice
 				{
 					Player player3 = array[num2];
 					Player player4 = array[num3];
-					if (player3.Team == player4.Team || RivalPremium(player3, player4.Team) > 0 || RivalPremium(player4, player3.Team) > 0 || Math.Abs(player3.Overall - player4.Overall) > 10)
+					if (player3.Team == player4.Team || RivalPremium(player3, player4.Team) > 0 || RivalPremium(player4, player3.Team) > 0 || Math.Abs(Estimate9(player3.Team,player3) - Estimate9(player3.Team,player4)) > 10)
 					{
 						continue;
 					}
@@ -2676,7 +2680,7 @@ namespace HockeyOffice
 					x.BirthYear > 0 && pupil.BirthYear - x.BirthYear >= 8)
 				.OrderByDescending(x => AvailableMentor344(x, pupil))
 				.ThenByDescending(x => x.Position == pupil.Position)
-				.ThenByDescending(x => x.Teamwork)
+				.ThenByDescending(x => Reading9(Club,x,Keeper42(x)?"g_positioning":"teamwork"))
 				.ThenByDescending(x => BondLevel(Bond(x.Id, pupil.Id)))
 				.ThenBy(x => x.Id, StringComparer.Ordinal);
 		}
@@ -2893,7 +2897,7 @@ namespace HockeyOffice
 					MatchPlayer value;
 					dictionary.TryGetValue(p.Id, out value);
 					bool flag = value != null && value.IceSeconds > 0;
-					bool flag2 = p.Role == Hockey.Roles[2] || p.Overall >= 86;
+					bool flag2 = p.Role == Hockey.Roles[2] || Estimate9(p.Team,p) >= 86;
 					bool flag3 = p.Role == Hockey.Roles[1] || flag2;
 					if (!flag3 && !flag)
 					{
@@ -3081,7 +3085,7 @@ namespace HockeyOffice
 					}
 					Player[] array = (from p in Farm
 						where p.Team == t && p.Position == pos && p.WaiverUntil == 0 && p.ReturnDay <= Day
-						orderby (p.Overall+(p.AgeIn(SeasonYear)<=21 ? 3 : 0)) descending
+						orderby (Estimate9(t,p)+(p.AgeIn(SeasonYear)<=21 ? 3 : 0)) descending
 						select p).ToArray();
 					foreach (Player player in array)
 					{
@@ -3564,7 +3568,7 @@ namespace HockeyOffice
 			}
 			Player player = (from p in Farm
 				where p.Team == team && p.Position == "Вратарь" && !p.Retired && p.ReturnDay <= Day && p.WaiverUntil == 0 && p.LastFarmGame != Day && CanRegister(team, p) && (!World73 || RecallSafe15(p))
-				orderby (double)p.Overall * p.Efficiency() descending
+				orderby (double)Estimate9(team,p) * p.Efficiency() descending
 				select p).FirstOrDefault();
 			if (player != null)
 			{
@@ -3622,7 +3626,7 @@ namespace HockeyOffice
 					List<Player> players2 = Players;
 					Func<Player, bool> predicate2 = (Player player3) => player3.Team == t && player3.Position == pos && player3.ReturnDay <= Day;
 					Player[] array4 = (from player3 in players2.Where(predicate2)
-						orderby player3.Overall descending
+						orderby Estimate9(t,player3) descending
 						select player3).ToArray();
 					Player player = (from player3 in Farm
 						where player3.Team == t && player3.Position == pos && player3.ReturnDay <= Day && player3.WaiverUntil == 0 && Day - player3.AssignedDay >= 7
@@ -3644,7 +3648,7 @@ namespace HockeyOffice
 					{
 						Player player2 = array4.Skip(num5).Where(x=>x.CanGoDirect && x.AgeIn(SeasonYear)<=23 &&
 							x.RehabDays==0 && x.Progress33?.Rust>=6).OrderByDescending(x=>x.Progress33.Rust).FirstOrDefault() ?? array4.Last();
-						if (player2.RehabDays==0 && player2.Overall < 80 && Day - player2.ClubEntryDay > 40 && player2.AppearanceDays.Count((int x) => x >= Day - 28) < 4 && (player2.CanGoDirect || player2.Wage > MarketWage(player2) || player2.Overall < 72))
+						if (player2.RehabDays==0 && Estimate9(t,player2) < 80 && Day - player2.ClubEntryDay > 40 && player2.AppearanceDays.Count((int x) => x >= Day - 28) < 4 && (player2.CanGoDirect || player2.Wage > MarketWage(player2) || Estimate9(t,player2) < 72))
 						{
 							SendDown(player2, ReserveClub(t));
 						}
@@ -4054,7 +4058,7 @@ namespace HockeyOffice
 			offerEvaluation.Opportunity=(num7==1?3.5:1.2)*num6*(Keeper42(p)?.5:1);
 			double contender=Measurements.Bound((12-ProfileFor(team).Target)/11.0,-1,1);
 			offerEvaluation.Ambition=(num7==2?5:1.1)*num5+(age>=31 || num7==2?6:2)*contender
-				-(Lower7(team) && p.Overall>=81 ? 16 : 0);
+				-(Lower7(team) && Estimate9(team,p)>=81 ? 16 : 0);
 			offerEvaluation.Term=stability*guarantee-flexibility*(o.Years-1)
 				-Math.Min(12,Accounts[team].OverdraftDays/4.0)-Math.Max(0,num4-num3)*.55-5*Math.Max(0,o.Role-credible);
 			offerEvaluation.Fit=.15*Observe41(p,team).Fit+.08*(HeadCommunication(team)-70)
@@ -4299,7 +4303,7 @@ namespace HockeyOffice
 			{
 				text = injury.Description + " • " + text;
 			}
-			return "Склонность к нарушениям " + p.FoulRisk + "/100 • " + text + ((p.RehabDays > 0) ? (" · набор формы ещё " + p.RehabDays + " дн.") : "") + ((p.RecoveryLoss > 0) ? " · последствия тяжёлой травмы" : "") + " · риск травмы " + p.InjuryRisk + "/100 (игровая оценка)";
+			return text+(p.RehabDays>0?" · набор формы ещё "+p.RehabDays+" дн.":"")+" · травм за сезон "+Injuries.Count(i=>i.PlayerId==p.Id && i.Day>=August(SeasonYear));
 		}
 
 		private void ReviewInjuries(PeriodGame match)
@@ -4373,7 +4377,7 @@ namespace HockeyOffice
 				Injury injury = injuries.LastOrDefault(predicate);
 				p.RehabDays = ((injury != null) ? injury.Reconditioning : 0);
 				Changed62(p.Team);
-				string text = p.Name + " допущен к играм." + ((p.RehabDays > 0) ? (" На набор формы отведено " + p.RehabDays + " дн.") : "") + ((injury != null && injury.PotentialLoss > 0) ? " Штаб понизил прогноз развития после травмы." : "");
+				string text = p.Name + " допущен к играм." + ((p.RehabDays > 0) ? (" На набор формы отведено " + p.RehabDays + " дн.") : "") + " После перерыва полезно повторить наблюдение.";
 				Log(text);
 				MailTo(p.Team, "Врач клуба", "Возвращение в состав", text, Day);
 			}
@@ -4381,7 +4385,7 @@ namespace HockeyOffice
 
 		public void ToggleInterest(Player player)
 		{
-			if (player != null && !Watchlist.Remove(player.Id) && player.Team != Club && ScoutTarget36(player.Id) == player)
+			if (player != null && !Watchlist.Remove(player.Id) && ScoutTarget36(player.Id) == player)
 			{
 				Watchlist.Add(player.Id);
 			}
@@ -4449,6 +4453,8 @@ namespace HockeyOffice
 			career.SyncPosts9();
 			career.StartProfiles31();
             if(career.HasNhl82)career.OpenDraftBook84(false);
+            career.KnowDay9();
+            career.StartOffice9();
             career.BeginImportance64();
 			career.AccrueRoster();
 			career.CheckFinanceDay41();
@@ -4642,6 +4648,7 @@ namespace HockeyOffice
 			{
 				OpenNewSeason(true);
 			}
+			KnowDay9();
 			JobDay9();
 			YouthDayMarket9();
 			SearchDay9();
@@ -4658,6 +4665,7 @@ namespace HockeyOffice
 			ExpireStaff();
             ForManagers(ScoutMorning36);
             ScoutAiDay36();
+            OfficeDay9();
 			ForManagers(TrackOffice);
 			if (!beforeFixtures || !DueFixtures86())
 			{
@@ -4779,16 +4787,13 @@ namespace HockeyOffice
 
 		public string ObservationSummary(Player p)
 		{
-			return "Наблюдения штаба · дней под наблюдением: " + Math.Max(0, Day - p.ClubEntryDay) + " · выходов на лёд за клуб в карьере: " + p.AppearanceDays.Count + "\r\n" + HockeyHistory.PreviousClub(p) + (p.Signed ? "" : " · знаком штабу к началу сборов");
+			return IntelNote9(Club,p)+"\r\n"+HockeyHistory.PreviousClub(p);
 		}
 
 		internal int SkillSpan(Player p)
 		{
-			if (Club>=0 && p.Team==Club) return 1;
-			var report=Best(p);
-			if (report==null) return PublicSpan36(p);
-			int width=report.Span+AgePenaltyV2(report);
-			return Math.Min(PublicSpan36(p),width<=2?2:width<=4?4:width<=8?8:16);
+			RatingBand36(p,out int lo,out int hi);
+			return Math.Max(4,hi-lo+1);
 		}
 
 		// 97..99 is one terminal bucket even in the most detailed report.
@@ -4807,14 +4812,13 @@ namespace HockeyOffice
 
 		public string VisibleAttribute(Player p, int value)
 		{
-			if (Club >= 0 && p.Team == Club) return value.ToString();
-			int span = SkillSpan(p);
-			return Range(SkillLow36(value, span), SkillHigh36(value, span));
+			return Rating36(p);
 		}
 
 		public string Skill(Player p, int i)
 		{
-			return VisibleAttribute(p, p.Attributes[i]);
+			MarkBand9(Club,p,Skills31.Main(Keeper42(p),i),out int lo,out int hi);
+			return Range(lo,hi);
 		}
 
 		public string VisibleFit(Player p)
@@ -4830,9 +4834,9 @@ namespace HockeyOffice
 
 		private void VisibleFitBand36(Player p, int style, out int low, out int high)
 		{
-			int span = Club >= 0 && p.Team == Club ? 1 : SkillSpan(p);
-			low = Hockey.Fit(p, style, v => SkillLow36(v, span));
-			high = Hockey.Fit(p, style, v => SkillHigh36(v, span));
+			int radius=Math.Max(3,SkillSpan(p)/2), fit=EstimatedFit(p,Club,style);
+			low=Math.Max(1,fit-radius);
+			high=Math.Min(99,fit+radius);
 		}
 
 		private int RequestedWage(Player p, int years, int role)
@@ -5185,13 +5189,12 @@ namespace HockeyOffice
 
 		public int EstimatedFit(Player player, int observer, int style)
 		{
-			int span = ((observer == Club) ? SkillSpan(player) : ((player.Team == observer) ? 2 : Math.Max(2, Math.Min(16, 2 + 2 * ((100 - ScoutConfidence(observer, player)) / 5)))));
-			return Hockey.Fit(player, style, (int v) => (Low(v, span) + High(v, span)) / 2);
+			return KnownFit9(observer,player,style);
 		}
 
 		private double CoachScore(Player p, int club, int style)
 		{
-			return 0.55 * (double)p.Overall + 0.35 * (double)EstimatedFit(p, club, style) + 0.1 * ((p.Team == club) ? p.Familiarity[style] : ((double)EstimatedFit(p, club, style)));
+			return 0.55 * (double)Estimate9(club,p) + 0.35 * (double)EstimatedFit(p, club, style) + 0.1 * ((p.Team == club) ? p.Familiarity[style] : ((double)EstimatedFit(p, club, style)));
 		}
 
 		private int ReplacementPremium(Player p) { return ReplacementG41(p,null); }
@@ -5525,37 +5528,28 @@ namespace HockeyOffice
 
 		internal int[] FilterBand(Player p, string skill)
 		{
-			bool flag = p.Position == "Вратарь";
-			int span = Club >= 0 && p.Team == Club ? 1 : SkillSpan(p);
-			if (skill == "Отбор" && !flag)
+			bool goalie=Keeper42(p);
+			int i=Array.IndexOf(goalie?Hockey.GoalieSkills:Hockey.Skills,skill);
+			if(skill=="Отбор" && !goalie)
 			{
-				return new int[2]
-				{
-					(int)Math.Round(Takeaway(SkillLow36(p.Attributes[4], span), SkillLow36(p.Attributes[5], span))),
-					(int)Math.Round(Takeaway(SkillHigh36(p.Attributes[4], span), SkillHigh36(p.Attributes[5], span)))
-				};
+				MarkBand9(Club,p,Skills31.Main(false,4),out int a,out int b);
+				MarkBand9(Club,p,Skills31.Main(false,5),out int c,out int d);
+				return new[]{(int)Math.Round(Takeaway(a,c)),(int)Math.Round(Takeaway(b,d))};
 			}
-			int num = Array.IndexOf(flag ? Hockey.GoalieSkills : Hockey.Skills, skill);
-			if (num >= 0)
-			{
-				return new int[2]
-				{
-					SkillLow36(p.Attributes[num], span),
-					SkillHigh36(p.Attributes[num], span)
-				};
-			}
-			return null;
+			if(i<0 || i>=6)return null;
+			MarkBand9(Club,p,Skills31.Main(goalie,i),out int lo,out int hi);
+			return new[]{lo,hi};
 		}
 
 		internal bool MeetsStyle(Player p, int system, int minimum)
 		{
-			int span = SkillSpan(p);
-			return Hockey.Fit(p, system, v => SkillLow36(v, span)) >= minimum;
+			VisibleFitBand36(p,system,out int low,out int high);
+			return low>=minimum;
 		}
 
 		internal int RivalPremium(Player p, int buyer)
 		{
-			if (p.Team < 0 || p.Team == buyer || p.Overall < 82)
+			if (p.Team < 0 || p.Team == buyer || Estimate9(p.Team,p) < 82)
 			{
 				return 0;
 			}
@@ -5567,12 +5561,12 @@ namespace HockeyOffice
 			{
 				return 0;
 			}
-			int num = Players.Count((Player q) => q.Team == seller && q.Overall > p.Overall);
-			if (num >= 3 && p.Overall < 86)
+			int num = Players.Count((Player q) => q.Team == seller && Estimate9(seller,q) > Estimate9(seller,p));
+			if (num >= 3 && Estimate9(seller,p) < 86)
 			{
 				return 0;
 			}
-			double num2 = (flag ? 0.66 : 0.0) + (flag2 ? 0.42 : 0.0) + (flag3 ? 0.32 : 0.0) + ((p.Overall >= 86) ? 0.44 : 0.15);
+			double num2 = (flag ? 0.66 : 0.0) + (flag2 ? 0.42 : 0.0) + (flag3 ? 0.32 : 0.0) + ((Estimate9(seller,p) >= 86) ? 0.44 : 0.15);
 			return (int)Math.Ceiling((double)Math.Max(18, MarketWage(p)) * num2);
 		}
 
@@ -5691,7 +5685,7 @@ namespace HockeyOffice
 			return RankUnit(team, position, style, count);
 		}
 
-		private static double UnitSkill(Player[] unit, int[] weights, int venue)
+		private double UnitSkill(Player[] unit, int[] weights, int venue,bool simulation)
 		{
 			if (unit.Length == 0)
 			{
@@ -5702,7 +5696,7 @@ namespace HockeyOffice
 			for (int i = 0; i < unit.Length; i++)
 			{
 				double num3 = 1.0 - 0.35 * (double)i / (double)Math.Max(1, unit.Length - 1);
-				num += num3 * unit[i].EfficiencyAt(venue) * ((double)Hockey.Weighted(unit[i].Attributes, weights) + unit[i].Body.Weighted(weights));
+				num += num3 * unit[i].EfficiencyAt(venue) * ((double)Hockey.Weighted(simulation?unit[i].Attributes:Perceived9(Club,unit[i]), weights) + unit[i].Body.Weighted(weights));
 				num2 += num3;
 			}
 			return num / num2;
@@ -5727,7 +5721,7 @@ namespace HockeyOffice
 			});
 		}
 
-		private SideProfile LineupProfile(int team, int style, int venue, MatchSelection squad)
+		private SideProfile LineupProfile(int team, int style, int venue, MatchSelection squad,bool simulation=false)
 		{
 			Player[] forwards = squad.Forwards;
 			Player[] defenders = squad.Defenders;
@@ -5740,7 +5734,7 @@ namespace HockeyOffice
 			double num3 = (double)(HeadCommunication(team) - 70) * 0.045 + (num2 - 50.0) * 0.045;
 			double num4 = source.Select((Player p) => p.Morale).DefaultIfEmpty(50.0).Average();
 			double num5 = 0.6 * ((IEnumerable<Player>)source).Select((Func<Player, double>)((Player p) => CoachRelation(p, team))).DefaultIfEmpty().Average() + 0.4 * TeamClimate(team);
-			double num6 = source.Select((Player p) => (double)Hockey.Fit(p, style) - (double)p.Overall).DefaultIfEmpty().Average();
+			double num6 = source.Select((Player p) => simulation ? (double)Hockey.Fit(p, style) - p.Overall : KnownFit9(Club,p,style)-Estimate9(Club,p)).DefaultIfEmpty().Average();
 			double num7 = 0.28 * num6 + num5 * 0.08 + (num - 65.0) * 0.12 + 0.095 * (double)(HeadStyle(team, style) - 75) + num3 + 0.055 * (num4 - 50.0);
 			SideProfile sideProfile = new SideProfile();
 			sideProfile.PowerPlay = Staff[team].PowerPlay;
@@ -5749,9 +5743,9 @@ namespace HockeyOffice
 			sideProfile.Style = style;
 			sideProfile.Learning = num;
 			sideProfile.Tempo = (new double[4] { 0.98, 1.06, 1.09, 0.91 })[style];
-			sideProfile.Attack = 0.78 * UnitSkill(forwards, weights, venue) + 0.22 * UnitSkill(defenders, weights, venue) + num7 + (double)(new int[4] { 1, 2, 2, -2 })[style];
-			sideProfile.Defence = 0.68 * UnitSkill(defenders, weights2, venue) + 0.32 * UnitSkill(forwards, weights2, venue) + num7 + (double)(new int[4] { 1, -1, -2, 3 })[style];
-			sideProfile.Goalie = ((player == null) ? 55.0 : PreparedKeeper(player, team, style, venue));
+			sideProfile.Attack = 0.78 * UnitSkill(forwards, weights, venue,simulation) + 0.22 * UnitSkill(defenders, weights, venue,simulation) + num7 + (double)(new int[4] { 1, 2, 2, -2 })[style];
+			sideProfile.Defence = 0.68 * UnitSkill(defenders, weights2, venue,simulation) + 0.32 * UnitSkill(forwards, weights2, venue,simulation) + num7 + (double)(new int[4] { 1, -1, -2, 3 })[style];
+			sideProfile.Goalie = ((player == null) ? 55.0 : simulation?PreparedKeeper(player,team,style,venue):KnownFit9(Club,player,style));
 			sideProfile.Starter = ((player == null) ? "Резерв (оценка 55)" : player.Name);
 			return sideProfile;
 		}
@@ -5939,7 +5933,7 @@ namespace HockeyOffice
 				MatchSelection matchSelection = SelectSquad(num, num2, goalies[i]);
                 if(matchSelection.Keepers.Length==0 && EmergencyStart88(num))
                     matchSelection.Keepers=new[]{starting88.Single(p=>p.Team==num)};
-				array[i] = LineupProfile(num, num2, home, matchSelection);
+				array[i] = LineupProfile(num, num2, home, matchSelection,true);
 				periodGame2.Systems[i] = num2;
 				periodGame2.BenchProfile[i] = HeadProfile(num);
 				periodGame2.BenchSkill[i] = Judgement(num, num2);
@@ -5974,6 +5968,7 @@ namespace HockeyOffice
 						Defender = (item.Position == "Защитник"),
 						Order = ((item.Position == "Защитник") ? num4++ : num3++),
 						FaceoffRating = !flag && item.Profile31!=null ? item.Profile31.Mark("faceoff") : item.FaceoffRating,
+						Pick9 = .45*Estimate9(num,item)+.55*Reading9(num,item,flag?"g_shootout":"shootout"),
 						Duel321 = item.Profile31==null ? 0 : item.Profile31.Mark(flag?"g_shootout":"shootout"),
 						Read321 = flag && item.Profile31!=null ? item.Profile31.Mark("g_breakaway") : 0,
 						Grip321 = flag ? item.Profile31?.Catches : item.Profile31?.Shoots,
@@ -5988,8 +5983,8 @@ namespace HockeyOffice
 						LaneReading = (flag ? 0.0 : (num5 * (SeasonReview.LaneReading(item) + (item.Profile31==null ? .35*(item.HockeySense-item.Attributes[4]) : 0)))),
 						AttackSkill = num5 * (0.55 * (double)item.Attributes[1] + 0.45 * (double)item.Attributes[2]),
 						DefenceSkill = num5 * (0.75 * (double)item.Attributes[4] + 0.25 * ((double)item.Attributes[5] + body.Strength)),
-						PowerSkill = SpecialSkill(item, num, true),
-						KillSkill = SpecialSkill(item, num, false),
+						PowerSkill = SpecialSkill(item, num, true,true),
+						KillSkill = SpecialSkill(item, num, false,true),
 						ShotSkill = Math.Max(1, (int)Math.Round(num5 * (double)item.Attributes[1])) * ((item.Position == "Защитник") ? 2 : 5),
 						PassSkill = 1 + (int)Math.Round(num5 * (double)item.Attributes[2]),
 						Support = item.Teamwork,
@@ -6153,7 +6148,7 @@ namespace HockeyOffice
 			{
 				return "нет наблюдений";
 			}
-			return VisibleAttribute(p, (int)Math.Round(p.Familiarity[style]));
+			return p.Familiarity[style]>=80?"уверенно":p.Familiarity[style]>=60?"осваивает":"мало практики";
 		}
 
 		// Only for filling missing years in a legacy reserve import.
@@ -6205,12 +6200,12 @@ namespace HockeyOffice
 		internal string DevelopmentText(Player p)
 		{
 			string age = p.AgeText344(Date);
-			if (p.Team != Club) return age + " · " + p.PeakBand344;
+			if (p.Team != Club) return age + " · " + IntelNote9(Club,p);
 			string observation = p.ReturnDay > Day ? "тренировки приостановлены" :
 				p.RehabDays > 0 ? "набирает форму после травмы" :
 				p.Progress33?.Year == SeasonYear && (p.Progress33.Appearances+p.Progress33.Practices+p.Progress33.Misses)>0 ? "выходов на лёд за сезон · " + p.Progress33.Appearances :
 				"ещё нет наблюдений за сезон";
-			return age + " · " + p.PeakBand344 + " · " + observation;
+			return age + " · " + IntelNote9(Club,p) + " · " + observation;
 		}
 
 		internal void RegisterInjury(Player p, Injury injury, Random rng)
@@ -6446,7 +6441,7 @@ namespace HockeyOffice
 			double num3 = (double)(Health.Risk(HeadName(Club) + style + p.Id) - 50) / 35.0;
 			double num4 = EstimatedFit(p, Club, style);
 			double num5 = (double)(FinanceSkill(Club) - 60) / 40.0;
-			return ScoutDeviation(p, Club) + (0.7 - 0.35 * num) * (double)p.Overall + (0.3 + 0.35 * num) * num4 + num3 * (1.0 - num) * (double)num2 - num * (0.075 + 0.05 * num5) * (double)MarketWage(p) - (double)Math.Max(0, p.ReturnDay - Day) * 0.2;
+			return ScoutDeviation(p, Club) + (0.7 - 0.35 * num) * (double)Estimate9(Club,p) + (0.3 + 0.35 * num) * num4 + num3 * (1.0 - num) * (double)num2 - num * (0.075 + 0.05 * num5) * (double)MarketWage(p) - (double)Math.Max(0, p.ReturnDay - Day) * 0.2;
 		}
 
 		internal void RequestReinforcement()
@@ -6718,21 +6713,13 @@ namespace HockeyOffice
 
 		internal int ScoutConfidence(int buyer, Player p)
 		{
-			if (p.Team == buyer) return 100;
-			// A skilled office can narrow a first impression, but cannot
-			// substitute for a fresh observation of this particular player.
-			int confidence = Math.Min(88, ScoutSkill(buyer, p.Position));
-			if (p.Known) confidence = Math.Max(88, confidence);
-			Report report = buyer == Club ? Best(p) : AiReport36(buyer, p);
-			if (report != null)
-				confidence = Math.Max(confidence, 100 - 2 * (report.Span + AgePenaltyV2(report)));
-			return confidence;
+			Band9(buyer,p,out int lo,out int hi);
+			return Math.Max(15,Math.Min(95,100-3*(hi-lo)));
 		}
 
 		internal double ScoutDeviation(Player p, int buyer)
 		{
-			double num = (double)(100 - ScoutConfidence(buyer, p)) * 0.14;
-			return num * (double)(Health.Risk("observe/" + buyer + "/" + SeasonYear + "/" + p.Id) - 50) / 35.0;
+			return 0; // the error is already in the club observation
 		}
 
 		internal double FinancialPressure(int team)
@@ -6860,7 +6847,7 @@ namespace HockeyOffice
 					{
 						Player player = (from x in Farm
 							where x.Team == team && x.Position == p.Position && x.WaiverUntil == 0 && x.ReturnDay <= Day
-							orderby x.Overall descending
+							orderby Estimate9(team,x) descending
 							select x).FirstOrDefault();
 						if (player != null)
 						{
@@ -7193,6 +7180,7 @@ namespace HockeyOffice
 				Skills = (int[])p.Attributes.Clone()
 			};
 			p.Opening.RecordBody(p, Day);
+			ObserveStart9(p);
 		}
 
 		internal void CaptureSeason()
@@ -7250,6 +7238,7 @@ namespace HockeyOffice
 			ProgressRow progressRow = new ProgressRow();
 			progressRow.P = p;
 			progressRow.Start = p.Opening;
+			CompareStart9(progressRow);
 			progressRow.Fee = ClubFee(p);
 			progressRow.Market = MarketWage(p);
 			return progressRow;
@@ -7327,7 +7316,7 @@ namespace HockeyOffice
 
 		internal double CoachDevelopment(int team, Player p)
 		{
-			return TeachingGrade41(TeachingStaff41(team), p);
+			return TeachingGrade41(TeachingStaff41(team), p, team);
 		}
 
 		internal void RecordBench(PeriodGame m)
@@ -7382,7 +7371,7 @@ namespace HockeyOffice
 			foreach (int t in Playing16.Where((int num) => !Managed(num)))
 			{
 				List<Player> players = Players;
-				Func<Player, bool> predicate = (Player p) => p.Team == t && p.Position == "Вратарь" && p.Overall >= 80;
+				Func<Player, bool> predicate = (Player p) => p.Team == t && p.Position == "Вратарь" && Estimate9(t,p) >= 80;
 				bool goalieNeed = !players.Any(predicate);
 				int budget = Cash[t] - Reserve(t);
 				StaffCandidate staffCandidate = (from p in PeopleMarket
@@ -7688,7 +7677,7 @@ namespace HockeyOffice
 				Player[] pool = World73?LowerPool15(Registry7.VSlot(id)):LowerRoster7(id).Where((Player player) => player.ReturnDay <= Day && player.WaiverUntil == 0 && player.AssignedDay < Day && player.LastFarmGame != Day).ToArray();
 				array[i] = FarmRoles.SelectMany((string pos) => (from player in pool
 					where player.Position == pos
-					orderby (double)player.Overall * player.Efficiency() + rnd.NextDouble() * (double)((pos == "Вратарь") ? 14 : 7) descending
+					orderby (double)Estimate9(Registry7.VSlot(id),player) * player.Efficiency() + rnd.NextDouble() * (double)((pos == "Вратарь") ? 14 : 7) descending
 					select player).Take((pos == "Вратарь") ? 1 : RoleSlots(pos))).ToArray();
 				foreach (var unused in pool.Except(array[i]))
 					Development33.Opportunity(unused,SeasonYear,Day,0);

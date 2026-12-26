@@ -80,7 +80,7 @@ namespace HockeyOffice
             int start = used.Length - used.Length % cycle;
             var unavailable = used.Skip(start).ToArray();
             return eligible.Where(p => p.Side == side && !unavailable.Contains(p.Id))
-                .OrderByDescending(p => p.AttackSkill * .4 + p.Duel321 * .55 + p.PuckControl * .05 - .05 * p.Wear)
+                .OrderByDescending(p => p.Pick9 - .05 * p.Wear)
                 .ThenBy(p => p.Id, StringComparer.Ordinal).FirstOrDefault();
         }
     }

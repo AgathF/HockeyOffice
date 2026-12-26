@@ -225,13 +225,18 @@ internal static class DevelopmentCheck33
     static void Decisions(Career c)
     {
         var g=Model(positions[2],71);
-        var sorted=new[]{Model(positions[2],87),Model(positions[2],68)};
+        var sorted=new[]{Model(positions[2],87,i:1),Model(positions[2],68,i:2)};
+        // Supply the visible comparison independently from hidden talent.
+        foreach(var p in sorted.Concat(new[]{g}))c.PublicIntel9(p);
+        g.Press9[0]=71;
+        sorted[0].Press9[0]=87;
+        sorted[1].Press9[0]=68;
         string why;
-        Check(!Career.PreferCall33(g,sorted,2026,out why),"avoid third goalie");
+        Check(!c.PreferCall33(g,sorted,2026,out why),"avoid third goalie");
         Console.WriteLine("71 vs 87/68: "+why);
         g.Ceiling=72;
-        Check(!Career.PreferCall33(g,sorted,2026,out why),"same choice without hidden talent");
-        Check(Career.PreferCall33(g,sorted.Take(1).ToArray(),2026,out why),"cover vacancy");
+        Check(!c.PreferCall33(g,sorted,2026,out why),"same choice without hidden talent");
+        Check(c.PreferCall33(g,sorted.Take(1).ToArray(),2026,out why),"cover vacancy");
         Console.WriteLine("71 vs 87/vacancy: "+why);
         int before=c.FarmCalls;
         c.Day=8;

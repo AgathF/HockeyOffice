@@ -6,6 +6,9 @@ namespace HockeyOffice
 	internal sealed class ProgressRow
 	{
 		internal Player P;
+		internal string CurrentBand9,StartBand9;
+		internal int[] Last9,Initial9;
+		internal int EstimateChange9;
 
 		internal SeasonStart Start;
 
@@ -53,7 +56,7 @@ namespace HockeyOffice
 		{
 			get
 			{
-				return P.Overall - Start.Rating;
+				return EstimateChange9;
 			}
 		}
 
@@ -81,7 +84,7 @@ namespace HockeyOffice
 		{
 			get
 			{
-				return P.Attributes.Sum() - Start.Skills.Sum();
+				return Last9.Sum() - Initial9.Sum();
 			}
 		}
 
@@ -114,7 +117,7 @@ namespace HockeyOffice
 
 		internal int Change(int index)
 		{
-			return P.Attributes[index] - Start.Skills[index];
+			return Last9[index] - Initial9[index];
 		}
 
 		internal static string Signed(int value)
@@ -126,7 +129,7 @@ namespace HockeyOffice
 		{
 			string text = ((Start.Team < 0) ? "Свободный агент" : Hockey.Clubs[Start.Team]);
 			string[] source = (from i in Enumerable.Range(0, 6)
-				select Labels[i] + " " + Start.Skills[i] + " → " + P.Attributes[i] + ((Change(i) == 0) ? "" : (" (" + Signed(Change(i)) + ")"))).ToArray();
+				select Labels[i] + " " + c.Skill(P,i) + (Math.Abs(Change(i))<3?"":Change(i)>0?" ↑":" ↓")).ToArray();
 			return P.Name + "  ·  " + P.Position + "  ·  " + Start.Source + " " + c.DateOf(Start.Day) + "  ·  " + text + "\r\n" + string.Join("    ·    ", source.Take(3)) + "\r\n" + string.Join("    ·    ", source.Skip(3)) + "\r\nРыночная зарплата " + Start.MarketWage + " → " + Market + " (" + Signed(MarketDelta) + ") млн ₽/год    ·    По контракту " + (Start.Team<0 ? "—" : Start.Team==c.Club ? Start.Wage.ToString() : "н/д") + " → " + c.VisibleWage41(P) + " млн ₽/год\r\nВес с " + c.DateOf(Start.BodyDay) + "   ·   " + Start.WeightKg.ToString("F1") + " → " + P.WeightKg.ToString("F1") + " кг    ·    Мышцы " + Player.SignedBody(MuscleDelta) + " кг    ·    Жир " + Player.SignedBody(FatDelta) + " кг\r\nЦена перехода " + ((Start.Team < 0) ? "свободный агент" : Start.Fee.ToString()) + " → " + Fee + " млн ₽. Влияют результаты, срок договора и доступность замены.";
 		}
 	}

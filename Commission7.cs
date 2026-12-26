@@ -293,7 +293,7 @@ namespace HockeyOffice
                 Log("Новый партнёр · "+Hockey.Clubs[link.Parent]+" и "+Affiliate.NameOf(link.Affiliate)+".");
             foreach(int t in outgoing)
             {
-                foreach(var p in Players.Where(p=>p.Team==t && !p.Retired && p.Overall>=81))
+                foreach(var p in Players.Where(p=>p.Team==t && !p.Retired && Estimate9(t,p)>=81))
                 {
                     p.LeagueRequest7=t+1;p.Morale=Math.Max(0,p.Morale-4);
                 }

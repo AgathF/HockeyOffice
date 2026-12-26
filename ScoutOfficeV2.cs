@@ -43,7 +43,7 @@ namespace HockeyOffice
         }
         void AddProfileScoutV2(Player player,List<Button> buttons,ref Action refresh)
         {
-            if(player.Team==game.Club || player.Retired)return;
+            if(player.Relief || player.Retired)return;
             var scout=new Button {ForeColor=Color.White,BackColor=Mint,Name="ProfileScout36"};
             var report=new Button {Text="Отчёт скаута",Name="ProfileReport36"};
             scout.Click+=(s,e)=>PlayerScoutActionV2(player);
@@ -52,7 +52,7 @@ namespace HockeyOffice
                 var active=game.PendingV2(player);
                 scout.Text=active!=null?"Задание до "+game.DateOf(active.ReadyDay):
                     game.Best(player)==null?"Назначить скаута":"Повторный анализ";
-                scout.Enabled=player.Team!=game.Club && !player.Retired;
+                scout.Enabled=!player.Relief && !player.Retired && game.ScoutTarget36(player.Id)==player;
                 report.Enabled=game.Best(player)!=null;
             };
             redraw();
@@ -67,7 +67,7 @@ namespace HockeyOffice
 
         internal void OpenScoutPickerV2(Player player)
         {
-            if(player==null || game==null || player.Retired || player.Team==game.Club)return;
+            if(player==null || game==null || player.Retired || player.Relief || game.ScoutTarget36(player.Id)!=player)return;
             if(ExistingScoutDesk36("ScoutPickerV2",player)!=null)return;
             scoutTarget=player;
             ShowScout();
@@ -105,9 +105,9 @@ namespace HockeyOffice
                 if(desk!=game || club!=game.Club || game.Best(p)==null){f.Close();return;}
                 body.Present(game.ReportSectionsV2(p,game.Best(p)));
                 watch.Text=MarkCaption(p);
-                watch.Visible=!p.Retired && p.Team!=game.Club;
+                watch.Visible=again.Visible=!p.Retired && !p.Relief;
                 bool foreign=!p.Retired && p.Team!=game.Club;
-                again.Visible=talk.Visible=foreign;
+                talk.Visible=foreign;
                 if(foreign)talk.Text=OfferIssue36(p)==null?DealCaption36(p):"Условия перехода";
                 again.Text=game.PendingV2(p)==null?"Повторный анализ":game.ScoutCaptionV2(p);
             };
@@ -170,16 +170,16 @@ namespace HockeyOffice
                         if(job!=null)
                         {
                             string cost=job.Cost36==0?"Входит в оклад":"Оплачено "+game.ScoutMoney36(job.Cost36);
-                            string forecast=job.FutureWidth36>0?"   ·   До "+job.FutureWidth36+" значений потенциала":"";
+                            string forecast=job.FutureWidth36>0?"   ·   прогноз через два сезона около "+job.FutureWidth36+" б.":"";
                             summary.Present(p.Name+"   /   "+job.Author+"   /   "+cost,
-                                "Отчёт к "+game.DateOf(job.ReadyDay)+"   ·   До "+job.Span+" значений навыка"+forecast);
+                                "Отчёт к "+game.DateOf(job.ReadyDay)+"   ·   ориентир ширины общей оценки "+job.Span+" б."+forecast);
                         }
                     }
                     profile.Enabled=compare.Enabled=p!=null;
-                    picker.Enabled=p!=null && p.Team!=game.Club && !p.Retired && game.PendingV2(p)==null;
+                    picker.Enabled=p!=null && !p.Relief && !p.Retired && game.PendingV2(p)==null;
                     picker.Text=p!=null && game.Best(p)!=null?"Повторный анализ":"Назначить скаута";
                     watch.Text=MarkCaption(p);
-                    watch.Enabled=p!=null && (game.Watchlist.Contains(p.Id) || !p.Retired && p.Team!=game.Club);
+                    watch.Enabled=p!=null && (game.Watchlist.Contains(p.Id) || !p.Retired && !p.Relief);
                     report.Enabled=p!=null && game.Best(p)!=null;
                 };
                 update+=buttons;
@@ -199,7 +199,7 @@ namespace HockeyOffice
                 filling=true;
                 var before=lists.Select(SelectedFrom).ToArray();
                 foreach(var list in lists){list.BeginUpdate();list.ClearSort();list.Items.Clear();}
-                foreach(var r in game.Reports.Where(x=>x.ReadyDay>game.Day).OrderBy(x=>x.ReadyDay))
+                foreach(var r in game.Reports.Where(x=>x.ReadyDay>game.Day && Projection.PrivateReport9(game,x)).OrderBy(x=>x.ReadyDay))
                 {
                     var p=game.ScoutTarget36(r.PlayerId);
                     if(p==null)continue;
@@ -208,7 +208,7 @@ namespace HockeyOffice
                         r.Deep36?"Углублённый":"Обычный",r.StartedDay<0?"—":game.DateOf(r.StartedDay),
                         game.DateOf(r.ReadyDay),((waiting?r.StartedDay:r.ReadyDay)-game.Day)+" дн.");
                 }
-                foreach(var key in game.Reports.Where(x=>x.ReadyDay<=game.Day).OrderByDescending(x=>x.ReadyDay).Select(x=>x.PlayerId).Distinct())
+                foreach(var key in game.Reports.Where(x=>x.ReadyDay<=game.Day && Projection.PrivateReport9(game,x)).OrderByDescending(x=>x.ReadyDay).Select(x=>x.PlayerId).Distinct())
                 {
                     var p=game.ScoutTarget36(key);if(p==null)continue;
                     var r=game.Best(p);

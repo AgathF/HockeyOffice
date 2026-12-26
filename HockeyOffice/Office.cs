@@ -2450,7 +2450,7 @@ namespace HockeyOffice
             if(game==null)return;
             var prev=ShortlistPlayer;
             bool reportsOnly=shortlistMode.SelectedIndex==1;
-            var byPlayer=game.Reports.ToLookup(r=>r.PlayerId);
+            var byPlayer=game.Reports.Where(r=>Projection.PrivateReport9(game,r)).ToLookup(r=>r.PlayerId);
             IEnumerable<string> ids=reportsOnly?byPlayer.Select(group=>group.Key):game.Watchlist.AsEnumerable();
             string filter=nameFilter.Text.Trim();
             shortlist.BeginUpdate();
@@ -2481,13 +2481,13 @@ namespace HockeyOffice
             var p=ShortlistPlayer;
             shortOffer.Enabled=p!=null && OfferIssue36(p)==null;
             shortlistProfile.Enabled=p!=null;
-            shortlistAssign.Enabled=p!=null && p.Team!=game.Club && !p.Retired;
-            shortlistInterest.Enabled=p!=null && (p.Team!=game.Club || game.Watchlist.Contains(p.Id));
+            shortlistAssign.Enabled=p!=null && Projection.Actions82(game,p).HasFlag(PlayerOptions231.Scout);
+            shortlistInterest.Enabled=p!=null && (shortlistAssign.Enabled || game.Watchlist.Contains(p.Id));
             shortlistInterest.Text=MarkCaption(p);
             if(p==null){reportBody.Clear();return;}
-            var notes=game.Reports.Where(r=>game.LocalReportV2(r,p)).OrderByDescending(r=>r.ReadyDay)
+            var notes=game.Reports.Where(r=>Projection.PrivateReport9(game,r) && game.LocalReportV2(r,p)).OrderByDescending(r=>r.ReadyDay)
                 .Select(r=>"Отчёт от "+game.DateOf(r.ReadyDay)+" · "+r.Author+"\r\n"+
-                    (r.FinalTerms??"Финансовые условия в этом отчёте не указаны.")).ToList();
+                    Projection.ReportNote9(game,r)).ToList();
             var job=game.PendingV2(p);
             if(job!=null && shortlistMode.SelectedIndex==0)
                 notes.Insert(0,job.Author+" · "+(job.StartedDay>game.Day?"В очереди до "+game.DateOf(job.StartedDay):"В работе")+
@@ -2499,7 +2499,7 @@ namespace HockeyOffice
         {
             if(game==null)return;
             var scout=CurrentScout;
-            if(scoutTarget!=null && (scoutTarget.Team==game.Club || scoutTarget.Retired ||
+            if(scoutTarget!=null && (scoutTarget.Relief || scoutTarget.Retired ||
                 game.ScoutTarget36(scoutTarget.Id)!=scoutTarget))scoutTarget=null;
             scoutDetails.Text=scout==null?"В штате нет скаутов. Откройте рынок и выберите специалиста.":
                 ScoutPlanV2.Grade(scout)+"   ·   "+scout.Specialty36+"\r\n"+
@@ -2519,7 +2519,7 @@ namespace HockeyOffice
             assignments.BeginUpdate();
             assignments.Items.Clear();
             int queued=0;
-            foreach(var r in game.Reports.Where(x=>x.ReadyDay>game.Day).OrderBy(x=>x.ReadyDay))
+            foreach(var r in game.Reports.Where(x=>x.ReadyDay>game.Day && Projection.PrivateReport9(game,x)).OrderBy(x=>x.ReadyDay))
             {
                 var player=game.ScoutTarget36(r.PlayerId);
                 if(player==null)continue;
@@ -2673,7 +2673,7 @@ namespace HockeyOffice
 			ClearRosterRows();
 			foreach (Player p in from player2 in game.Players
 				where player2.Team == game.Club && (positionFilter.SelectedIndex == 0 || player2.Position == positionFilter.Text)
-				orderby player2.Overall descending, player2.Name
+				orderby game.Mid36(player2) descending, player2.Name
 				select player2)
 			{
 				bool flag = p.ReturnDay > game.Day;
@@ -2686,7 +2686,7 @@ namespace HockeyOffice
 					(!flag) ? "—" : ((injury == null) ? "Повреждение" : injury.Description),
 					p.Jersey.ToString(),
 					p.Position,
-					p.Overall.ToString(),
+					game.Rating36(p),
 					game.FamiliarityText(p, game.Style),
 					game.RosterPay14(p),
 					(p.ReturnDay > game.Day) ? game.Return63(p) : "Готов"
@@ -2934,7 +2934,7 @@ namespace HockeyOffice
 		{
 			var visible = card36??game.View31(p);
 			string status = p.Team == game.Club ? game.HealthText(p) : game.ConditionV2(p);
-			string age = p.Team == game.Club ? p.PeakBand344 + "\r\n" : "";
+			string age = game.IntelNote9(game.Club,p) + "\r\n";
 			string club = p.InSystem ? game.ClubNameV2(p) : game.World73 ? game.Card73(p) : "";
 			return PlayerHeading41(p) + "\r\n" + (club.Length>0 ? club + "\r\n" : "") +
 				SkillGuideV2.Positions(visible) + "  ·  " + Visible31.Hand(visible,p.Position=="Вратарь") + "\r\n" +
@@ -3991,7 +3991,7 @@ namespace HockeyOffice
 					{
 						act.Text = "Вызвать в КХЛ";
 						act.Enabled = flag2 && player.WaiverUntil == 0 && player.LastFarmGame != game.Day;
-						info.Text = ((player == null) ? "Резерв по выбранному амплуа пуст." : (player.Name + " · " + player.MeasurementsText() + " · " + player.Source + "\r\n" + (player.JuniorRights ? "Первый вызов оформляет договор на два сезона, 3 млн ₽ в год." : "Действующий договор · без повторной оплаты.") + "  Штаб по развитию · " + game.CoachDevelopment(player.Team, player).ToString("F0") + "/100." + (player.Detailed341 ? " Динамика навыков зависит от практики и восстановления." : (player.AgeIn(game.SeasonYear) <= 26 && player.Overall < player.Ceiling) ? (" До следующего улучшения · " + Math.Max(0, (int)Math.Ceiling(105.0 - player.MinutesCredit)) + " усл. мин.") : " Дополнительный рост за минуты сейчас недоступен.") + "\r\n" + ((player.WaiverUntil > 0) ? ("Решение по отказам " + game.DateOf(player.WaiverUntil)) : ((player.LastFarmGame == game.Day) ? "Сегодня уже сыграл в ВХЛ. Вызов со следующего дня." : ((player.ShortUntil > 0) ? ("Вернуть до " + game.DateOf(player.ShortUntil)) : "Если в КХЛ нет здоровых вратарей, штаб вызовет доступного перед матчем.")))));
+						info.Text = ((player == null) ? "Резерв по выбранному амплуа пуст." : (player.Name + " · " + player.MeasurementsText() + " · " + player.Source + "\r\n" + (player.JuniorRights ? "Первый вызов оформляет договор на два сезона, 3 млн ₽ в год." : "Действующий договор · без повторной оплаты.") + "  Штаб по развитию · " + game.CoachDevelopment(player.Team, player).ToString("F0") + "/100." + " "+game.IntelNote9(game.Club,player) + "\r\n" + ((player.WaiverUntil > 0) ? ("Решение по отказам " + game.DateOf(player.WaiverUntil)) : ((player.LastFarmGame == game.Day) ? "Сегодня уже сыграл в ВХЛ. Вызов со следующего дня." : ((player.ShortUntil > 0) ? ("Вернуть до " + game.DateOf(player.ShortUntil)) : "Если в КХЛ нет здоровых вратарей, штаб вызовет доступного перед матчем.")))));
 					}
 					else if (view == 2)
 					{
@@ -4228,13 +4228,13 @@ namespace HockeyOffice
                         }
                         else if (view == 9)
                         {
-                            action("Хоккеист|Амплуа|Возраст|Ур.|Из резерва|Куда|Причина",new int[]{179,123,78,56,158,174,197});
+                            action("Хоккеист|Амплуа|Возраст|Оценка сейчас|Из резерва|Куда|Причина",new int[]{179,123,78,126,158,174,197});
                             foreach (var move41 in game.VhlMoves41.Where(x => x.Year == yr() &&
                                     (!only.Checked || x.Parent == game.Club) &&
                                     (pos.SelectedIndex == 0 || Career.FarmRoles[x.Position] == pos.Text)))
                             {
                                 action2(move41, new object[]{move41.Name, Career.FarmRoles[move41.Position],
-                                    move41.Year - move41.Birth,move41.Grade,
+                                    move41.Year - move41.Birth,game.FindPro(move41.Id) is Player moved?game.Rating36(moved):"—",
                                     move41.From > 0 ? Affiliate.NameOf(move41.From) : (move41.Parent >= 0 ? Hockey.Clubs[move41.Parent] : "Резерв"),
                                     move41.To > 0 ? Affiliate.NameOf(move41.To) : "Вне лиг",
                                     move41.Graduate ? "Конкурс после МХЛ" : "Мало игр · " + move41.Games });
@@ -4518,7 +4518,7 @@ namespace HockeyOffice
 						player2.Name,
 						ForeignQuota.DisplayCountry(player2),
 						player2.Position,
-						player2.Team==game.Club?player2.Overall.ToString():game.PublicRating82(player2),
+						game.Rating36(player2),
 						text
 					})
 					{
@@ -5008,13 +5008,13 @@ namespace HockeyOffice
 			{
 				int team = ((i == 0) ? homeClub.SelectedIndex : awayClub.SelectedIndex);
 				Player goalie = game.Players.FirstOrDefault((Player p) => p.Team == team && p.Name == trialGoalie[i].Text);
-				array[i] = game.Profile(team, trialStyle[i].SelectedIndex, goalie, homeClub.SelectedIndex);
+				array[i] = Projection.Preview9(game,team,trialStyle[i].SelectedIndex,goalie,game.Club);
 				SideProfile sideProfile = array[i];
-				profiles[i].Text = string.Format("{0}  ·  {1}\r\nАтака {2:F1}    Оборона {3:F1}    Вратарь {4:F1}\r\n{5}  ·  освоение системы {6:F0}/100", Hockey.Clubs[team], (i == 0) ? "хозяева" : "гости", sideProfile.Attack, sideProfile.Defence, sideProfile.Goalie, sideProfile.Starter, sideProfile.Learning);
+				profiles[i].Text = string.Format("{0}  ·  {1}\r\nОценка атаки ≈ {2:F0}    обороны ≈ {3:F0}\r\n{5}  ·  вратарь {4}", Hockey.Clubs[team], (i == 0) ? "хозяева" : "гости", sideProfile.Attack, sideProfile.Defence, goalie==null?"выбор штаба":game.Rating36(goalie), sideProfile.Starter);
 			}
 			MatchOdds matchOdds = Career.Forecast(array[0], array[1], homeAdvantage.Checked);
 			projection.Text = string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nП1   {3:P1}        Ничья за 60 мин   {4:P1}        П2   {5:P1}", matchOdds.HomeGoals, matchOdds.AwayGoals, matchOdds.HomeGoals + matchOdds.AwayGoals, matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin);
-			matchContext.Text = "В расчёте четыре тройки, три пары и один вратарь. База расчёта — результаты КХЛ и предматчевые линии. Звенья, вратарь, форма и штаб меняют ожидаемые шайбы. Тестовые матчи можно повторять в тот же день.";
+			matchContext.Text = "Штаб оценивает четыре тройки, три пары и одного вратаря по сведениям клуба. Учитываются стиль, спецбригады и домашний лёд. Тестовые матчи можно повторять в тот же день.";
 		}
 
 		private static double ExactScore(double rate, int goals)
@@ -5034,7 +5034,7 @@ namespace HockeyOffice
 			{
 				int team = ((i == 0) ? homeClub.SelectedIndex : awayClub.SelectedIndex);
 				Player goalie = game.Players.FirstOrDefault((Player p) => p.Team == team && p.Name == trialGoalie[i].Text);
-				array[i] = game.Profile(team, trialStyle[i].SelectedIndex, goalie, homeClub.SelectedIndex);
+				array[i] = Projection.Preview9(game,team,trialStyle[i].SelectedIndex,goalie,game.Club);
 			}
 			MatchOdds matchOdds = Career.Forecast(array[0], array[1], homeAdvantage.Checked);
 			string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LeagueScores_2026-12-06.csv");
@@ -6151,9 +6151,17 @@ namespace HockeyOffice
 				select x).FirstOrDefault());
 		}
 
-		private static string MatchForecast(PeriodGame m)
+		private string MatchForecast(PeriodGame m)
 		{
-			MatchOdds matchOdds = CloseGames.Forecast(m.Rates[0], m.Rates[1], m.TiedPace);
+			if(m.Day!=game.Day)return "Прогноз до матча в архиве не сохранён.";
+            SideProfile Estimate(int side)
+            {
+                var team=m.TeamAt(side);
+                var people=m.Squad.Where(x=>x.Side==side).Select(x=>game.FindPro(x.Id)).Where(x=>x!=null).ToArray();
+                return Projection.Preview9(game,team,m.Systems?[side]??game.SystemFor(team),
+                    people.FirstOrDefault(x=>x.Position=="Вратарь"),game.Club,people);
+            }
+            MatchOdds matchOdds=Career.Forecast(Estimate(0),Estimate(1),true);
 			return string.Format("Прогноз за 60 минут    П1 {0:P0}    Х {1:P0}    П2 {2:P0}    ·    Ожидаемые шайбы {3:F2} — {4:F2}", matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin, matchOdds.HomeGoals, matchOdds.AwayGoals);
 		}
 
@@ -7191,7 +7199,7 @@ namespace HockeyOffice
 				card,
 				new Label
 				{
-					Text = (body ? "Изменения за сезон, кг" : "Цены в млн ₽   ·   Сортировка по заголовку"),
+					Text = (body ? "Изменения за сезон, кг" : "Δ по оценкам штаба   ·   Цены в млн ₽"),
 					AutoSize = true,
 					Margin = new Padding(10, 8, 0, 0)
 				}
@@ -7231,7 +7239,7 @@ namespace HockeyOffice
 			grid.DefaultCellStyle.ForeColor = ink;
 			grid.DefaultCellStyle.SelectionBackColor = blue;
 			grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(244, 248, 251);
-			string[] array = new string[9] { "Хоккеист", "Ур. был", "Сейчас", "Δ ур.", "Цена была", "Цена сейчас", "Δ цена", "Δ навыки", "Главное изменение" };
+			string[] array = new string[9] { "Хоккеист", "Было", "Сейчас", "Δ оц.", "Цена была", "Цена сейчас", "Δ цена", "Δ оценок", "Сдвиг оценки" };
 			int[] array2 = new int[9] { 184, 66, 74, 60, 78, 87, 74, 86, 190 };
 			if (body)
 			{
@@ -7245,7 +7253,7 @@ namespace HockeyOffice
 				dataGridViewTextBoxColumn.Name = "col" + j;
 				dataGridViewTextBoxColumn.Width = array2[j];
 				dataGridViewTextBoxColumn.SortMode = DataGridViewColumnSortMode.Automatic;
-				dataGridViewTextBoxColumn.ValueType = ((j == 0 || j == 8) ? typeof(string) : ((body && j >= 2 && j <= 6) ? typeof(double) : typeof(int)));
+				dataGridViewTextBoxColumn.ValueType = ((j == 0 || j == 8 || !body && (j == 1 || j == 2)) ? typeof(string) : ((body && j >= 2 && j <= 6) ? typeof(double) : typeof(int)));
 				DataGridViewTextBoxColumn dataGridViewTextBoxColumn2 = dataGridViewTextBoxColumn;
 				if (j != 0 && j != 8)
 				{
@@ -7319,7 +7327,7 @@ namespace HockeyOffice
 						syncingFocus = false;
 					}
 				}
-				detail.Text = ((progressRow == null) ? "Нет игроков по выбранным условиям." : (body ? (progressRow.P.Name + "  ·  " + progressRow.P.Position + "  ·  " + ((progressRow.Start.Day == progressRow.Start.BodyDay) ? progressRow.Start.Source : "С обновления") + " " + game.DateOf(progressRow.Start.BodyDay) + "\r\n" + progressRow.P.BodyReport() + "\r\nАкцент тренировок  ·  " + ((progressRow.P.TrainingFocus < 0) ? "Выбор штаба" : progressRow.Labels[progressRow.P.TrainingFocus]) + "    ·    Выберите акцент в списке над таблицей") : progressRow.Detail(game)));
+				detail.Text = ((progressRow == null) ? "Нет игроков по выбранным условиям." : (body ? (progressRow.P.Name + "  ·  " + progressRow.P.Position + "  ·  " + ((progressRow.Start.Day == progressRow.Start.BodyDay) ? progressRow.Start.Source : "С обновления") + " " + game.DateOf(progressRow.Start.BodyDay) + "\r\n" + Projection.BodyNote9(progressRow.P) + "\r\nАкцент тренировок  ·  " + ((progressRow.P.TrainingFocus < 0) ? "Выбор штаба" : progressRow.Labels[progressRow.P.TrainingFocus]) + "    ·    Выберите акцент в списке над таблицей") : progressRow.Detail(game)));
 				detail.Select(0, 0);
 			};
 			if (body)
@@ -7342,7 +7350,7 @@ namespace HockeyOffice
 				ProgressRow[] source = (from r in game.ClubProgress()
 					where role.SelectedIndex == 0 || r.P.Position == role.Text
 					select r).ToArray();
-				ProgressRow[] visible = source.Where((ProgressRow r) => !only.Checked || r.BodyChanged || (!body && (r.RatingDelta != 0 || r.MarketDelta != 0 || r.FeeDelta.GetValueOrDefault() != 0 || r.Start.Wage != r.P.Wage || !r.Start.Skills.SequenceEqual(r.P.Attributes)))).ToArray();
+				ProgressRow[] visible = source.Where((ProgressRow r) => !only.Checked || r.BodyChanged || (!body && (r.RatingDelta != 0 || r.MarketDelta != 0 || r.FeeDelta.GetValueOrDefault() != 0 || r.Start.Wage != r.P.Wage || Enumerable.Range(0,6).Any(i=>r.Change(i)!=0)))).ToArray();
 				Action<int, string, Func<ProgressRow, int>, string> action = delegate(int num3, string label, Func<ProgressRow, int> metric, string unit)
 				{
 					ProgressRow progressRow = visible.OrderByDescending(metric).ThenBy((ProgressRow r) => r.P.Name).FirstOrDefault();
@@ -7356,9 +7364,9 @@ namespace HockeyOffice
 				}
 				else
 				{
-					action(0, "РЕЙТИНГ", (ProgressRow r) => r.RatingDelta, "");
+					action(0, "ОЦЕНКА ШТАБА", (ProgressRow r) => r.RatingDelta, "");
 					action(1, "ЦЕНА ПЕРЕХОДА", (ProgressRow r) => r.FeeDelta.GetValueOrDefault(), " млн ₽");
-					action(2, "СУММА НАВЫКОВ", (ProgressRow r) => r.Gain, "");
+					action(2, "СУММА ОЦЕНОК", (ProgressRow r) => r.Gain, "");
 				}
 				updating = true;
 				grid.SuspendLayout();
@@ -7367,7 +7375,7 @@ namespace HockeyOffice
 					grid.Rows.Clear();
 					foreach (ProgressRow item in visible.OrderBy((ProgressRow r) => r.P.Name))
 					{
-						int index2 = (body ? grid.Rows.Add(item.P.Name, item.P.HeightCm, Math.Round(item.Start.WeightKg, 1), Math.Round(item.P.WeightKg, 1), item.WeightDelta, item.MuscleDelta, item.FatDelta, (int)Math.Round(item.P.Fatigue), Career.FormNames[item.P.FormTier()]) : grid.Rows.Add(item.P.Name, item.Start.Rating, item.P.Overall, item.RatingDelta, (item.Start.Team < 0) ? ((int?)null) : new int?(item.Start.Fee), item.Fee, item.FeeDelta, item.Gain, item.KeyChange));
+						int index2 = (body ? grid.Rows.Add(item.P.Name, item.P.HeightCm, Math.Round(item.Start.WeightKg, 1), Math.Round(item.P.WeightKg, 1), item.WeightDelta, item.MuscleDelta, item.FatDelta, (int)Math.Round(item.P.Fatigue), Career.FormNames[item.P.FormTier()]) : grid.Rows.Add(item.P.Name, item.StartBand9, item.CurrentBand9, item.RatingDelta, (item.Start.Team < 0) ? ((int?)null) : new int?(item.Start.Fee), item.Fee, item.FeeDelta, item.Gain, item.KeyChange));
 						DataGridViewRow dataGridViewRow = grid.Rows[index2];
 						dataGridViewRow.Tag = item;
 						dataGridViewRow.Cells[0].ToolTipText = item.Start.Source + " · " + game.DateOf(item.Start.Day) + " · двойной щелчок открывает карточку";
@@ -8179,7 +8187,7 @@ namespace HockeyOffice
 				string heading = p.Name + " · " + game.ClubNameV2(p) + " · " + game.Date.ToString("dd.MM.yyyy");
 				SetLinkedText(note, heading + "\r\n" + lead.Reason + (own ? "" : "\r\n\r\n" + game.CoachOpinion(p)) +
 					"\r\n\r\n" + lead.Route + " · " + lead.Terms);
-				scout.Enabled = !own;
+				scout.Enabled = Projection.Actions82(game,p).HasFlag(PlayerOptions231.Scout);
 				offer.Text = own ? "Открыть резерв" : "К переговорам";
 				offer.Enabled = own || OfferIssue36(p) == null;
 			}
@@ -8203,7 +8211,7 @@ namespace HockeyOffice
 			}
 			pick.SelectedIndexChanged += (s,e) => Describe();
 			profile.Click += (s,e) => OpenProfile(Current(), dlg);
-			scout.Click += (s,e) => { var p = Current(); if (p != null && p.Team != game.Club) OpenScoutPickerV2(p); };
+			scout.Click += (s,e) => { var p = Current(); if (p != null) OpenScoutPickerV2(p); };
 			offer.Click += delegate
 			{
 				var p = Current();

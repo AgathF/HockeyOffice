@@ -15,7 +15,7 @@ namespace HockeyOffice
         readonly ListView lines23=Table("Сочетание|120","Игрок|200","Задача|140","ББ|135","БМ|135","По договору|120","Интенсивность|140"),
             reserve23=Table("Раздел|215","Игрок|220","Амплуа|135","Возраст|85","Рейт.|70","Клуб|174","Условия|185"),
             scouts23=Table("Хоккеист|210","Клуб|168","Амплуа|130","Лет|58","Рейт.|64","Скаут|154","Готовность|175","Интервал|94");
-        readonly ComboBox scope23=Choice(new[]{"Наблюдение","В работе","Отчёты","Весь рынок","Свободные агенты","Очередь","Совет штаба"},172),
+        readonly ComboBox scope23=Choice(new[]{"Наблюдение","В работе","Отчёты","Все игроки","Свободные агенты","Очередь","Совет штаба"},172),
             position23=Choice(new[]{"Любое амплуа","Нападающий","Защитник","Вратарь"},154),
             pool23=Choice(new[]{"Все","Фарм","МХЛ","Отказы","Выбор новичка"},162);
         readonly TextBox find23=Field(190,65), scoutText23=TextArea();
@@ -43,7 +43,7 @@ namespace HockeyOffice
             var split=new SplitContainer{Dock=DockStyle.Fill,Orientation=Orientation.Horizontal,Height=440,SplitterDistance=315};
             split.Panel1.Controls.Add(scouts23);split.Panel2.Controls.Add(scoutText23);
             hub.Controls.Add(split);
-            hub.Controls.Add(Row(Button("Штат и рынок",()=>Office36()),
+            hub.Controls.Add(Row(Button("Скаутский отдел",ShowDepartment9),Button("Штат и рынок",()=>Office36()),
                 Button("Дать задание",()=>ForSelected23(scouts23,Scout23),true),
                 Button("Отчёт",()=>ForSelected23(scouts23,Report23)),Button("Сравнить",()=>ForSelected23(scouts23,Compare23)),
                 Button("Наблюдение ±",()=>ForSelected23(scouts23,Watch23)),scoutSummary36));
@@ -127,7 +127,7 @@ namespace HockeyOffice
                 var r=items?.FirstOrDefault(x=>k==1?x.Started<=State.League.Day && x.Due>State.League.Day:
                     k==5?x.Started>State.League.Day:k!=2 || x.Due<=State.League.Day);
                 if(k==6 && !advice.Any(x=>x.Id==p.Id) || k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2 || k==5) && r==null ||
-                    k==3 && p.Team==State.Club || k==4 && (p.Team>=0 || !p.Actions.HasFlag(PlayerOptions231.Free)))continue;
+                    k==4 && (p.Team>=0 || !p.Actions.HasFlag(PlayerOptions231.Free)))continue;
                 rows.Add(Item(p,p.Name,p.Group36??Team(p.Team),p.Position,p.Age,Rating82(p),r?.Author??"—",r==null?"Не изучен":
                     r.Started>State.League.Day?"Очередь · "+Date(r.Started):
                     r.Due>State.League.Day?"К "+Date(r.Due):Date(r.Due),r==null?"—":r.Width.ToString()));
@@ -144,11 +144,11 @@ namespace HockeyOffice
             if(scope23.SelectedIndex==6)
             {
                 var suggestion=State.Sport.Advice86?.FirstOrDefault(x=>x.Id==p?.Id);
-                scoutText23.Text=suggestion==null?"Нет подходящих вариантов. Снимите фильтры или откройте «Весь рынок».":
+                scoutText23.Text=suggestion==null?"Нет подходящих вариантов. Снимите фильтры или откройте «Все игроки».":
                     suggestion.Text+"\r\nПКМ — профиль, скаутинг и доступные действия.";
                 return;
             }
-            if(p==null){scoutText23.Text="Выберите «Весь рынок» для поиска игроков. ПКМ открывает действия.";return;}
+            if(p==null){scoutText23.Text="Выберите «Все игроки» для поиска игроков. ПКМ открывает действия.";return;}
             scoutText23.Text=String.Join("\r\n",State.Sport.Reports.Where(x=>x.Player==p.Id).OrderByDescending(x=>x.Due)
                 .Select(x=>(x.Started>State.League.Day?"В очереди":x.Due>State.League.Day?"В работе":"Готов")+
                     (x.Deep?" · углублённый":" · обычный")+" · "+x.Author+" · "+Date(x.Started)+" — "+Date(x.Due)+" · "+x.Summary)
@@ -173,7 +173,7 @@ namespace HockeyOffice
         void Compare23(PlayerRow p)=>Fetch(new Query{Kind="compare",Target=p.Id});
         void Watch23(PlayerRow p)
         {
-            if(p.Team==State.Club && !State.Sport.Watched.Contains(p.Id)){Info("Игрок уже в вашем клубе.");return;}
+            if(!p.Actions.HasFlag(PlayerOptions231.Scout) && !State.Sport.Watched.Contains(p.Id)){Info("Игрок недоступен для наблюдения.");return;}
             Act("watch",p.Id,0,!State.Sport.Watched.Contains(p.Id));
         }
         void Send23(Order o)=>Fetch(DeskCommands231.Request(o));

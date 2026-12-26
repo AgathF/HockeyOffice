@@ -95,8 +95,8 @@ namespace HockeyOffice
             {
                 c.Club=p.Team;
                 var own=c.View31(p);
-                string map=PublicPositions32.Recorded(c,p);
-                string best=PublicPositions32.Best(PublicPositions32.Recommend(p,map),
+                string map=c.IntelSlice9(c.Club,p).Map;
+                string best=PublicPositions32.Best(PublicPositions32.Recommend(c,c.Club,p,map),
                     !PublicPositions32.Rated(map) && !p.Profile31.Goalie);
                 Require(best!="" && own.Observed.StartsWith(best),"role");
                 if(best.Contains("рекомендует")) staff++;
@@ -105,7 +105,7 @@ namespace HockeyOffice
                 var visitor=c.View31(p);
                 Require(visitor.Hand==own.Hand && visitor.Positions.Values.All(x=>x=="?") &&
                     visitor.Focus==null && !visitor.Observed.Contains("Штаб") &&
-                    (p.Known || visitor.Skills.Values.All(x=>x=="?")),"privacy "+p.Id);
+                    PrivacyDesk9Test.Intervals(own) && PrivacyDesk9Test.Intervals(visitor),"privacy "+p.Id);
                 n++;
             }
             c.Club=0;

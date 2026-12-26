@@ -146,11 +146,12 @@ namespace HockeyOffice
                 {
                     var prizes=s.Prizes.Where(x=>x.Player && x.Id==selectedId).Select(x=>x.Title);
                     if(prizes.Any())facts.Add(Career.SeasonName(s.Year)+"   ·   "+string.Join(", ",prizes));
-                    var growth=s.Development.FirstOrDefault(x=>x.Owner==c.Badges.Key && x.Id==selectedId);
+                    var growth=s.Development.FirstOrDefault(x=>x.Owner==c.Badges.Key && x.Id==selectedId && x.Observer9==c.Club+1 && x.Observer9>0);
                     if(growth!=null)facts.Add(Career.SeasonName(s.Year)+"   ·   оценка штаба до финала   "+growth.From+" → "+growth.To);
                 }
                 if(person!=null && person.Team==c.Club && person.Opening?.Team==c.Club && person.Opening.Year==c.SeasonYear && c.Closed5(c.SeasonYear)==null && (Year==0 || Year==c.SeasonYear))
-                    facts.Add("Оценка штаба с начала наблюдений   "+c.VisibleAttribute(person,person.Opening.Rating)+" → "+c.VisibleAttribute(person,person.Overall));
+                    facts.Add("Оценка штаба   "+(c.PriorBand9(c.Club,person,out int since,out int lo,out int hi) && lo<hi?
+                        c.DateOf(since)+" · "+lo+"–"+hi+" → ":"")+c.Rating36(person));
                 facts.AddRange(history.Select(d=>History5.Date(d.Day)+"   ·   "+d.Kind+"   ·   "+d.Route));
                 note.Text=facts.Count==0?"Переходов, наград и оценок штаба за выбранный период нет.":string.Join("\r\n",facts);
                 if(person!=null && !person.Retired && !c.Youth41.Contains(person))tools.Controls.Add(Button5("Карточка",()=>OpenPlayer(person),true));

@@ -18,6 +18,9 @@ namespace HockeyOffice
     public sealed class Growth5
     {
         [XmlAttribute] public string Id,Owner,From,To;
+        // Zero marks legacy rows which may contain a private exact value.
+        [XmlAttribute] public int Observer9;
+        public bool ShouldSerializeObserver9()=>Observer9!=0;
     }
     public sealed class Badge5
     {
@@ -166,8 +169,8 @@ namespace HockeyOffice
                 club.Limits=LimitReport5(Club,SeasonYear);
                 foreach(var p in Players.Concat(Farm).Where(x=>x.Team==Club && !x.Retired && x.Opening?.Year==SeasonYear && x.Opening.Team==Club))
                 {
-                    s.Development.Add(new Growth5{Id=p.Id,Owner=Badges.Key,
-                        From=VisibleAttribute(p,p.Opening.Rating),To=VisibleAttribute(p,p.Overall)});
+                    s.Development.Add(new Growth5{Id=p.Id,Owner=Badges.Key,Observer9=Club+1,
+                        From=PriorBand9(Club,p,out int start,out int lo,out int hi) && lo<hi?lo+"–"+hi:"—",To=Rating36(p)});
                 }
             });
             Seasons5.Add(s);

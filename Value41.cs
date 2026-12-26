@@ -133,7 +133,7 @@ namespace HockeyOffice
             var v=PriceG41(p,Club);
             var f=Observe41(p,Club);
             string start=p.Opening!=null && p.Opening.Year==SeasonYear ?
-                " с "+p.Opening.MarketWage+" до "+e.Value+" млн ₽/год · рейтинг "+p.Opening.Rating+" → "+p.Overall :
+                " с "+p.Opening.MarketWage+" до "+e.Value+" млн ₽/год · оценка штаба "+Rating36(p) :
                 " "+e.Value+" млн ₽/год";
             string practice="Официальные минуты КХЛ "+f.Seconds/60+" · из них ББ "+f.Power/60+" и БМ "+f.Kill/60+
                 " · ВХЛ "+f.Vhl/60+" · МХЛ "+f.Mhl/60;

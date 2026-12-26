@@ -172,7 +172,7 @@ namespace HockeyOffice {
     void ReviewDeals41(){
         if(Date.Month<3||Date.Month>7)return;
         if(!Nhl82.Is(Club) && ((Date.Month==3&&Date.Day==1)||(Date.Month==5&&Date.Day==15))){
-            var pending=ContractsOf41(Club).Where(q=>q.ContractEnd41==SeasonYear+1&&q.NextWage41==0).OrderByDescending(q=>q.Overall+Retain64(q)).Select(q=>q.Name).ToArray();
+            var pending=ContractsOf41(Club).Where(q=>q.ContractEnd41==SeasonYear+1&&q.NextWage41==0).OrderByDescending(q=>Estimate9(Club,q)+Retain64(q)).Select(q=>q.Name).ToArray();
             if(pending.Length>0)Receive("Службы клуба","Истекают контракты · "+pending.Length,
                 "До 31 мая откройте карточку игрока и нажмите «Продлить контракт».\r\n"+string.Join(", ",pending)+".",Day);
         }
@@ -211,7 +211,7 @@ namespace HockeyOffice {
                     plan.Youth>.44 && q.AgeIn(FinanceYear41)<=23 && Observe41(q,team).ExpectedGain>1.5?3:2;
                 if(!Managed(team)) term=Term62(team,q);
                 int cost=RenewalAsk41(q,term,role);
-                bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Overall+Observe41(q,team).ExpectedGain>=81&&kept<need+2);
+                bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||Estimate9(team,q)>=81||q.AgeIn(SeasonYear)<=23&&Estimate9(team,q)+Observe41(q,team).ExpectedGain>=81&&kept<need+2);
                 if(World73 && !Managed(team) && Keeper42(q) && (Lower7(team) || LowerSoon18(team)) &&
                     !LowerKeeper18(team,q))keep=false;
                 if(!Managed(team)) keep=keep && SummerKeep62(team,q,cost,kept,need) &&
@@ -238,7 +238,7 @@ namespace HockeyOffice {
                 q.Wage=MarketWage(q);
                 Finish41(expiration,q);q.TermsG41=null;
                 ContinueGenerated(q,team);
-                if(team==Club||q.Overall>=84)Log(q.Name+" · контракт истёк. "+(q.Team<0?"Игрок покинул клуб.":"Вернулся в резерв."));
+                if(team==Club||Estimate9(-1,q)>=84)Log(q.Name+" · контракт истёк. "+(q.Team<0?"Игрок покинул клуб.":"Вернулся в резерв."));
             }
         }
     }

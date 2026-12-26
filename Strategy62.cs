@@ -94,7 +94,7 @@ namespace HockeyOffice
                     s.Cash17.Calendar.Cash==Money(t))) return s;
             var state=Office62(t);
             var team=Players.Where(p=>p.Team==t && !p.Relief && !p.Retired && !p.InSystem)
-                .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
+                .OrderByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
             var reserve=(Nhl82.Is(t)?Reserve82:Farm).Where(p=>p.Team==t && !p.Relief && !p.Retired).ToArray();
             var core=team.Take(12).ToArray();
             if(Nhl82.Is(t)) table=NhlStandings82(SeasonYear);
@@ -105,9 +105,9 @@ namespace HockeyOffice
             int interval=state.Year==SeasonYear ? row.Played-state.Games : 0;
             s=new Snapshot62 {
                 Team=t, Day=Day, Year=fiscal, Roster=team, Reserve=reserve, Target=ProfileFor(t).Target,
-                Strength=core.Select(p=>p.Overall).DefaultIfEmpty(62).Average(),
+                Strength=core.Select(p=>Estimate9(t,p)).DefaultIfEmpty(62).Average(),
                 Age=core.Select(p=>p.AgeIn(fiscal)).DefaultIfEmpty(26).Average(),
-                Young=team.Concat(reserve).Count(p=>p.AgeIn(fiscal)<=23 && p.Overall>=73),
+                Young=team.Concat(reserve).Count(p=>p.AgeIn(fiscal)<=23 && Estimate9(t,p)>=73),
                 Shallow=FarmRoles.Sum(pos=>Math.Max(0,RoleSlots(pos)-team.Count(p=>p.Position==pos && p.ReturnDay<=Day))),
                 Expiring=core.Count(p=>p.ContractEnd41+p.NextTerm41==fiscal+1),
                 Injured=core.Count(p=>p.ReturnDay>Day),
@@ -162,9 +162,9 @@ namespace HockeyOffice
                     var group=s.Roster.Where(p=>p.Position==pos).Take(RoleSlots(pos)+1).ToArray();
                     var open=group.Where(p=>p.ContractEnd41+p.NextTerm41<=y).ToArray();
                     int vacancies=Math.Max(0,RoleSlots(pos)-group.Length);
-                    var ready=s.Reserve.Where(p=>p.Position==pos && p.AgeIn(y)<=25 && p.Overall>=70 &&
+                    var ready=s.Reserve.Where(p=>p.Position==pos && p.AgeIn(y)<=25 && Estimate9(t,p)>=70 &&
                         p.ReturnDay<=Day && (p.JuniorRights || p.ContractEnd41+p.NextTerm41>y))
-                        .OrderByDescending(p=>p.Overall).Take(vacancies+open.Count(p=>p.AgeIn(y)>=32)).ToArray();
+                        .OrderByDescending(p=>Estimate9(t,p)).Take(vacancies+open.Count(p=>p.AgeIn(y)>=32)).ToArray();
                     r.Graduates+=ready.Length;
                     int covered=ready.Length;
                     double replacement=Lower7(t) ? (pos=="Вратарь"?5:4) : (pos=="Вратарь"?16:12);

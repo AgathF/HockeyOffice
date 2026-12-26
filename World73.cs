@@ -45,8 +45,8 @@ namespace HockeyOffice
                     if(HasSkills341 && p.Detailed341) OpeningSkills341.VhlTerms(p);
                     else
                     {
-                        p.Wage=p.StartingMarketWage=loan?3:Math.Max(1,Math.Min(12,2+(p.Overall-66)/2));
-                        p.Role=Hockey.Roles[p.Overall>=76?2:p.Overall>=70?1:0];
+                        p.Wage=p.StartingMarketWage=loan?3:Math.Max(1,Math.Min(12,2+(Estimate9(-1,p)-66)/2));
+                        p.Role=Hockey.Roles[Estimate9(-1,p)>=76?2:Estimate9(-1,p)>=70?1:0];
                     }
                     p.ContractStartSeason=SeasonYear;
                     StartContract41(p);p.TwoWay=loan;

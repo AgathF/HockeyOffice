@@ -177,22 +177,22 @@ namespace HockeyOffice
             var s=p.Current64;
             int since=s?.From??(p.ClubEntryDay>=0?p.ClubEntryDay:Day);
             var depth=Players.Where(q=>q.Team==t && q!=p && q.Position==p.Position && !q.Retired &&
-                !q.Relief && !q.JuniorRights).OrderByDescending(q=>q.Overall).ToArray();
+                !q.Relief && !q.JuniorRights).OrderByDescending(q=>Estimate9(t,q)).ToArray();
             int slots=RoleSlots(p.Position);
-            double above=depth.Count(q=>q.Overall>p.Overall)+.5*depth.Count(q=>q.Overall==p.Overall);
+            double above=depth.Count(q=>Estimate9(t,q)>Estimate9(t,p))+.5*depth.Count(q=>Estimate9(t,q)==Estimate9(t,p));
             bool active=!p.InSystem && !Reserve82.Contains(p);
             // Restore injured teammates for long-term comparisons. Compare with
             // the next player outside the active unit and available internal cover.
-            int replacement=depth.ElementAtOrDefault(slots-1)?.Overall??0;
+            int replacement=slots<=depth.Length?Estimate9(t,depth[slots-1]):0;
             foreach(var q in Farm.Concat(Reserve82))
                 if(q!=p && q.Team==t && q.Position==p.Position && !q.JuniorRights && !q.Retired &&
-                    !q.Relief && q.WaiverUntil==0)replacement=Math.Max(replacement,q.Overall);
-            double scarcity=Unit64((p.Overall-replacement)/12.0);
+                    !q.Relief && q.WaiverUntil==0)replacement=Math.Max(replacement,Estimate9(t,q));
+            double scarcity=Unit64((Estimate9(t,p)-replacement)/12.0);
             // External alternatives attenuate scarcity only. No rival reports,
             // competing bids or exact agent requests enter the manager's message.
             if(scarcity>0 && RegistrationWindow42(t,Date.AddDays(2)) && Players.Any(q=>
                 q.Team<0 && !q.Retired && !q.Relief && !q.JuniorRights && q.Position==p.Position &&
-                q.ReturnDay<=Day && q.Overall>=p.Overall-2 && !Cooling41(q) && CanRegister(t,q,p)))
+                q.ReturnDay<=Day && Estimate9(t,q)>=Estimate9(t,p)-2 && !Cooling41(q) && CanRegister(t,q,p)))
                 scarcity*=.35;
             bool medal=s?.Champion==true || Seasons5.Any(y=>y.Day>=since &&
                 y.Prizes.Any(x=>x.Team==t && x.Id==p.Id && x.Player));
@@ -258,7 +258,7 @@ namespace HockeyOffice
                 !p.JuniorRights && !p.Relief && !p.Retired && !Keeper42(p) && p.WaiverUntil==0).ToLookup(p=>p.Team);
             foreach(var team in candidates)
             {
-                var list=team.OrderByDescending(p=>p.Overall+2*(p.Current64?.Seasons??0)+6*(p.Current64?.Duty??0))
+                var list=team.OrderByDescending(p=>Estimate9(team.Key,p)+2*(p.Current64?.Seasons??0)+6*(p.Current64?.Duty??0))
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
                 var holders=Players.Concat(Farm).Concat(Reserve82).Where(p=>p.Team==team.Key && p.Letter64>0 && !p.Retired).ToArray();
                 foreach(int letter in new[]{2,1})

@@ -24,12 +24,12 @@ namespace HockeyOffice
         static void Card(CardInfo card,Player p,bool owned)
         {
             var profile=p.Profile31;
-            Check(card?.Id==p.Id && card.Skills.Count==(profile.Goalie?17:24) &&
+            Check(card?.Id==p.Id && card.Skills.Count==Skills31.For(profile.Goalie).Length &&
                 profile.Keys.All(d=>card.Skills.ContainsKey(d.Key)),"wrong dictionary");
             Check(card.Notes231?.Sources==null && !string.IsNullOrEmpty(card.AgeText344),"card metadata");
             if(owned)
-                Check(card.Skills.All(x=>x.Value==profile.Mark(x.Key).ToString()) &&
-                    card.Focus==(profile.Focus??""),"owner marks or focus");
+                Check(PrivacyDesk9Test.Intervals(card) &&
+                    card.Focus==(profile.Focus??""),"owner intervals or focus");
             else
                 Check(card.Focus==null && card.Notes231?.Body==null && card.Skills.Values.All(x=>{
                     var band=SkillGuideV2.Band(x);

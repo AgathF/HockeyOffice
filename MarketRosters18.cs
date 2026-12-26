@@ -135,7 +135,7 @@ namespace HockeyOffice
                 var old=own.Where(p=>p.Position==role).ToArray();
                 var after=old.Except(give).Concat(take.Where(p=>p.Position==role)).ToArray();
                 int need=role==Net88?3:RoleSlots(role);
-                double Skill(Player p)=>p.Team==t?p.Overall:MarketRating36(t,p)+
+                double Skill(Player p)=>p.Team==t?Estimate9(t,p):MarketRating36(t,p)+
                     Math.Min(1.5,Math.Max(-1.5,(EstimatedFit(p,t,ClubStyle(t))-MarketRating36(t,p))*.12));
                 double Value(Player[] unit)=>unit.Select(Skill).OrderByDescending(x=>x).Take(need)
                     .Select((v,i)=>(v-(Lower7(t)?63:68))*(i<RoleSlots(role)?1:.5)).Sum();
@@ -167,17 +167,17 @@ namespace HockeyOffice
                 var keepers=roster.Where(Keeper42).ToArray();
                 if(keepers.Length<3 || keepers.Length==3 && !Backups18(t,Day+1).Any())continue;
                 var spare=group.Where(p=>Keeper42(p) && !CountsAt64(seller,p) && keepers.Contains(p))
-                    .OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
-                if(spare==null || keepers.Count(x=>x.Overall>=spare.Overall && x!=spare)<2)continue;
+                    .OrderBy(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
+                if(spare==null || keepers.Count(x=>Estimate9(t,x)>=Estimate9(t,spare) && x!=spare)<2)continue;
                 foreach(var star in skaters.Where(p=>Eligible17(t,p)))
                 {
                     var replacement=group.Where(x=>x.Position==star.Position)
-                        .OrderBy(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal).Take(3);
+                        .OrderBy(x=>Estimate9(t,x)).ThenBy(x=>x.Id,StringComparer.Ordinal).Take(3);
                     foreach(var q in replacement)
                     {
                         double quality=MarketRating36(t,star);
-                        double upgrade=quality-q.Overall;
-                        if(upgrade<=0 || roster.Count(p=>p.Position==star.Position && p.Overall>=quality)>=RoleSlots(star.Position))continue;
+                        double upgrade=quality-Estimate9(t,q);
+                        if(upgrade<=0 || roster.Count(p=>p.Position==star.Position && Estimate9(t,p)>=quality)>=RoleSlots(star.Position))continue;
                         var bid=Draft18(t,new[]{star},new[]{spare,q},false);
                         int savings=star.Wage-bid.Give.Sum(l=>l.Wage);
                         if(savings<=0 || bid.Fee*Million41>Available14(t))continue;
@@ -219,7 +219,7 @@ namespace HockeyOffice
             var returns=active.Where(p=>p.Position==pos || own.Count(x=>x.Position==p.Position)>RoleSlots(p.Position))
                 .Where(p=>!reduce || p.Position==pos && !own.Contains(p))
                 .OrderBy(p=>own.Contains(p)).ThenBy(p=>p.Position!=pos)
-                .ThenBy(p=>p.Overall-.18*p.Wage).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
+                .ThenBy(p=>Estimate9(t,p)-.18*p.Wage).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
             var group=pool.Where(p=>p.Position==pos && Lower7(p.Team)!=minor && Eligible17(t,p) &&
                 !(Keeper42(p) && KeeperLimit64(t)==0 && CountsAt64(t,p)))
                 .Select(p=>new{P=p,Value=MarketRating36(t,p)+.36*Math.Max(0,24-p.AgeIn(SeasonYear))-

@@ -81,7 +81,7 @@ namespace HockeyOffice
             var b=Book82(t);
             long Price(Player p)=>Rate82(p,b.Year).Net-(b.ChargeDays==0?Rate82(p,b.Year).Charge(true):0);
             Player[] Choose(bool cheapest)=>CapPositions82.SelectMany(role=>reserve.Where(p=>p.Position==role)
-                .OrderBy(p=>cheapest?Price(p):-p.Overall).ThenBy(Price).ThenBy(p=>p.Id,StringComparer.Ordinal)
+                .OrderBy(p=>cheapest?Price(p):-Estimate9(t,p)).ThenBy(Price).ThenBy(p=>p.Id,StringComparer.Ordinal)
                 .Take(Math.Max(0,RoleSlots(role)-active.Count(p=>p.Position==role)))).ToArray();
             string Validate(Player[] a)=>CupIssue15(t,SelectPool15(t,SystemFor(t),ManagerGoalie(t),a).All.ToArray(),a,out _);
             plan=Choose(false);

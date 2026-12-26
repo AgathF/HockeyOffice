@@ -22,7 +22,7 @@ namespace HockeyOffice
             var pool=roster.Where(x=>!x.Retired && x.WaiverUntil==0 &&
                 (!x.JuniorRights || x.Team==t && x.Relief))
                 .OrderBy(x=>x.ReturnDay>day).ThenBy(x=>x.LastFarmGame==day || x.AffiliateId>0 && x.AssignedDay>=day)
-                .ThenByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal);
+                .ThenByDescending(x=>Estimate9(t,x)).ThenBy(x=>x.Id,StringComparer.Ordinal);
             // Protect both goalies and the minimum lines before spending age and
             // import slots on extra forwards. Keep the existing ranking within a role.
             var ranked=pool.GroupBy(ForeignQuota.Key).Select(g=>g.FirstOrDefault(p=>p.Id==g.Key && readyToday(p)) ??

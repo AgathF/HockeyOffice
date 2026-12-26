@@ -38,7 +38,8 @@ namespace HockeyOffice
         }
         internal Report LeadingV2(Player p,bool requireScan)
         {
-            return Reports.Where(r=>LocalReportV2(r,p) && (!requireScan || r.Scan31!=null))
+            return Reports.Where(r=>LocalReportV2(r,p) && r.Scan31?.Migrated!=true &&
+                    (!requireScan || r.Scan31?.Intel9==true))
                 .OrderBy(r=>r.Span+AgePenaltyV2(r)).ThenByDescending(r=>r.ReadyDay).FirstOrDefault();
         }
 
@@ -108,9 +109,11 @@ namespace HockeyOffice
             return last+senior+feeder;
         }
 
-        // The same nested buckets are used before and after a report. A
-        // repeated observation can never produce a second, shifted grid.
-        internal int PublicSpan36(Player p) => p.Known || PublicGames36(p)>=(p.Position=="Вратарь"?20:32)?8:16;
+        internal int PublicSpan36(Player p)
+        {
+            PublicBand36(p,out int lo,out int hi);
+            return hi-lo+1;
+        }
 
         string ScoutLeague36(Player p)
         {
@@ -120,6 +123,17 @@ namespace HockeyOffice
             if(p.Team>=0)return "КХЛ";
             if(SeasonYear==2026 && ScoutPlanV2.Opening.TryGetValue(p.Id,out var row))return row[2];
             return "Без клуба";
+        }
+
+        int ScoutQuality9(Player p,ScoutProfile scout)
+        {
+            string league=ScoutLeague36(p);
+            int team=league=="ВХЛ" && p.InSystem?Registry7.VSlot(p.AffiliateId):p.Team;
+            string region=league=="НХЛ"?"Сев. Америка":team<0 || team>=Hockey.Clubs.Length?null:
+                (Lower7(team)?Registry7.Lon(team)<55:West7(team))?"Запад":"Восток";
+            return scout.Accuracy-83+(scout.Position==p.Position?5:Keeper42(p)?-6:0)+
+                (scout.League==league?4:0)+(scout.Region==region?3:0)+Math.Min(5,scout.Experience/3)+
+                (p.AgeIn(SeasonYear)<22?(scout.Youth-75)/3:0);
         }
 
         internal ScoutPlanV2 PlanV2(Player p,ScoutProfile scout) => PlanV2(p,scout,false);
@@ -147,17 +161,18 @@ namespace HockeyOffice
             int sample=12*games/(games+18);
             int experience=Math.Min(5,scout.Experience/3);
             int skill=young?(2*scout.Accuracy+scout.Youth)/3:scout.Accuracy;
-            int quality=skill+experience+sample+bonus+memory-(young?5:0);
+            int dept=Math.Max(0,Math.Min(3,Department9(Club)));
+            int quality=skill+experience+sample+bonus+memory-(young?5:0)+4*dept;
             int forecast=(young?(scout.Potential+scout.Youth)/2:scout.Potential)+
-                experience+sample/2+bonus+memory-(young?6:0)+(deep?12:0);
+                experience+sample/2+bonus+memory-(young?6:0)+(deep?12:0)+4*dept;
             // An expert second opinion or extra work can refine an initial report.
-            int width=deep?(quality>=82?2:4):
-                (quality>=105 && memory>0 && scout.Span<=2?2:quality>=78 || PublicSpan36(p)==8?4:8);
-            int potential=forecast>=105?4:forecast>=84?8:16;
+            int width=deep?(quality>=102?5:quality>=85?7:9):
+                (quality>=110?7:quality>=92?9:quality>=78?11:13);
+            int potential=forecast>=105?9:forecast>=84?13:17;
             int days=Math.Max(2,scout.Days+(deep?4:0)+(games<8?1:0)+(goalie && !role?1:0)
-                +(local?0:1)-(level && role?1:0)-(memory>0?1:0));
-            int start=Reports.Where(r=>r.Author==scout.Name && r.ReadyDay>Day)
-                .Select(r=>r.ReadyDay).DefaultIfEmpty(Day).Max();
+                +(local?0:1)-(level && role?1:0)-(memory>0?1:0)-dept);
+            int start=Math.Max(AwayUntil9(Club,scout.Name),Reports.Where(r=>r.Author==scout.Name && r.ReadyDay>Day)
+                .Select(r=>r.ReadyDay).DefaultIfEmpty(Day).Max());
             return new ScoutPlanV2 {
                 Games=games,League=league,Width=width,FutureWidth=potential,Days=days,
                 Deep36=deep,Cost=deep?1:0,StartDay=start,ReadyDay=start+days,Matches36=fit.Count,
@@ -170,17 +185,10 @@ namespace HockeyOffice
         {
             var best=LeadingV2(p,true);
             if(best==null)return null;
-            int age=AgePenaltyV2(best);
-            if(age>0)
-                return plan.Width>best.Span+age?"Этот специалист не уточнит имеющуюся оценку.":null;
             if(Reports.Any(r=>LocalReportV2(r,p) && r.Author==s.Name && r.Deep36==plan.Deep36 &&
-                AgePenaltyV2(r)==0 && r.Scan31!=null && plan.Games<r.Scan31.Sample+10))
+                AgePenaltyV2(r)==0 && r.Scan31?.Intel9==true && !r.Scan31.Migrated && plan.Games<r.Scan31.Sample+10))
                 return "Свежий отчёт уже есть. Смените специалиста или глубину наблюдения.";
-            var forecast=ForecastReport36(p);
-            if(plan.Width<best.Span || plan.Width==best.Span &&
-                (forecast==null || plan.FutureWidth<forecast.Scan31.FutureWidth+AgePenaltyV2(forecast)))
-                return null;
-            return "Свежий отчёт уже есть. Выберите более точное исследование.";
+            return null;
         }
         internal string ScoutCaptionV2(Player p)
         {
@@ -192,35 +200,26 @@ namespace HockeyOffice
             return AgePenaltyV2(r)>0?"Уточнить оценку":"Открыть отчёт";
         }
 
-        static int FutureBandV2(Player p,int width)
-        {
-            int size=width<=4?4:width<=8?8:16;
-            return 1+(Math.Max(1,Math.Min(99,p.Ceiling))-1)/size*size;
-        }
-        static string FutureTextV2(int low,int width)
-        {
-            int size=width<=4?4:width<=8?8:16;
-            int first=1+(low-1)/size*size;
-            return Range(first,Math.Min(99,first+size-1));
-        }
-        // A sharper evaluation of current play must not erase a better, still
-        // relevant estimate of development from a youth specialist.
+        static string FutureTextV2(int low,int width)=>Range(Math.Min(95,Math.Max(1,low)),
+            Math.Max(5,Math.Min(99,low+Math.Max(5,width)-1)));
+
         Report ForecastReport36(Player p) => Reports
-            .Where(r=>LocalReportV2(r,p) && r.Scan31?.FutureLow>0)
+            .Where(r=>LocalReportV2(r,p) && r.Scan31?.Intel9==true && !r.Scan31.Migrated && r.Scan31.FutureLow>0)
             .OrderBy(r=>r.Scan31.FutureWidth+AgePenaltyV2(r))
             .ThenByDescending(r=>r.ReadyDay).FirstOrDefault();
 
         internal string ForecastV2(Player p)
         {
-            // A transfer grants sight of current skills, never of the ceiling.
-            // Retain a prior dated forecast, if the club has actually paid for one.
             var r=ForecastReport36(p);
             if(r!=null)
-                return FutureTextV2(r.Scan31.FutureLow,r.Scan31.FutureWidth+AgePenaltyV2(r))+
-                    " · отчёт скаута "+r.Author+" от "+DateOf(r.ReadyDay);
-            if(LeadingV2(p,true)!=null)return "В отчёте нет прогноза развития";
+            {
+                var s=r.Scan31;
+                int pad=AgePenaltyV2(r)/2+(p.ReturnDay>Day?2:0);
+                return Range(Math.Max(1,s.FutureLow-pad),Math.Min(99,s.FutureLow+s.FutureWidth-1+pad))+
+                    " · прогноз на два сезона · "+r.Author+" от "+DateOf(r.ReadyDay);
+            }
             var active=PendingV2(p);
-            return active==null?"Потенциал скрыт":"Отчёт к "+DateOf(active.ReadyDay);
+            return active==null?"Для прогноза развития поручите наблюдение":"Отчёт к "+DateOf(active.ReadyDay);
         }
         void RecordScoutV2(Player p,Report report)
         {
@@ -230,9 +229,20 @@ namespace HockeyOffice
             if(author==null)return;
             scan.Sample=PublicGames36(p);
             scan.League=ScoutLeague36(p);
-            scan.FutureWidth=report.FutureWidth36>0?report.FutureWidth36:
-                report.Span+(p.AgeIn(SeasonYear)<22?2:0)+(p.Position=="Вратарь"?2:0);
-            if(p.Ceiling>0)scan.FutureLow=FutureBandV2(p,scan.FutureWidth);
+            int center=ForwardIntel9(Club,p);
+            int radius=Math.Max(4,(scan.RatingHigh36-scan.RatingLow36)/2+2);
+            radius=Math.Max(radius,report.FutureWidth36/2);
+            if(scan.Sample<8)radius++;
+            Bounds9(center,radius,out int lo,out int hi);
+            scan.FutureLow=lo;
+            scan.FutureWidth=hi-lo+1;
+            var obs=KnownTo9(Club,p);
+            if(obs!=null)
+            {
+                obs.ForecastDay=Day;
+                obs.F=(byte)lo;
+                obs.W=(byte)scan.FutureWidth;
+            }
         }
         void NotifyScoutV2(Player p,Report r)
         {

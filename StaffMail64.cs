@@ -70,7 +70,7 @@ namespace HockeyOffice
                     if(string.IsNullOrEmpty(option.PlayerId))continue;
                     var target=ScoutTarget36(option.PlayerId);
                     option.Own=target?.Team==Club;
-                    option.Scout=target!=null && !option.Own && !target.Retired && !target.Relief;
+                    option.Scout=target!=null && !target.Retired && !target.Relief;
                 }
                 yield return p;
             }

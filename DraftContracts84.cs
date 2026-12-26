@@ -91,7 +91,7 @@ namespace HockeyOffice
             Draft84.Pool.Remove(r.Id);
             if(p==null || p.Retired || p.Signed || p.Team>=0 || !Draft84.Unsigned.Remove(p))return;
             p.Team=p.LocationClub=-1;p.Years=0;p.Signed=false;p.Jersey=0;
-            p.Wage=p.StartingMarketWage=Math.Max(NhlRules82.MinOffer(CapYear82),10+Math.Max(0,p.Overall-76)*2);
+            p.Wage=p.StartingMarketWage=Math.Max(NhlRules82.MinOffer(CapYear82),10+Math.Max(0,Estimate9(-1,p)-76)*2);
             p.StartingMarketRating=p.Overall;
             Players.Add(p);
             CaptureOpening(p,"Свободный агент НХЛ");

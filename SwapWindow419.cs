@@ -38,7 +38,7 @@ namespace HockeyOffice
             Row(headline,0);
             grid.Controls.Add(TextLine("Предложить взамен"),0,1);
             grid.Controls.Add(TextLine("Доплата, млн ₽"),1,1);
-            var pick=Choice(own.Select(p=>p.Name+"  ·  "+p.Position+"  /  "+p.Overall).ToArray());
+            var pick=Choice(own.Select(p=>p.Name+"  ·  "+p.Position+"  /  "+game.Rating36(p)).ToArray());
             pick.Dock=DockStyle.Fill;pick.SelectedIndex=0;
             var cash=Number(0,Math.Max(0,game.Cash[game.Club]));cash.Dock=DockStyle.Fill;
             grid.Controls.Add(pick,0,2);grid.Controls.Add(cash,1,2);

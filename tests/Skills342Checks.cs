@@ -177,10 +177,10 @@ internal static class Skills342Checks
         var foreign=c.Players.First(p=>p.Team>0 && !p.Known && c.Best(p)==null);
         var card=c.View31(foreign);
         string json=Wire.Json().Serialize(card);
-        Check(card.Skills.Values.All(v=>v=="?") && new[]{"Ceiling","Origin341","Adjusted1000","RatingId","PriorMask","Decisiveness342"}
+        Check(PrivacyDesk9Test.Intervals(card) && new[]{"Ceiling","Origin341","Adjusted1000","RatingId","PriorMask","Decisiveness342"}
             .All(k=>!json.Contains(k)),"unscouted projection");
         var own=c.Players.First(p=>p.Team==0 && p.AgeIn(2026)<23 && p.GrowthRoom341>1 && p.ReturnDay<=0);
-        Check(c.View31(own).Skills.All(s=>s.Value==own.Profile31.Mark(s.Key).ToString()),"own skills");
+        Check(PrivacyDesk9Test.Intervals(c.View31(own)),"own skills");
         var path=Path.Combine(dir,"new.xml");
         var previous=(byte[])own.Profile31.Points.Clone();
         int before=own.Overall;
@@ -198,7 +198,7 @@ internal static class Skills342Checks
         double required=c.Assess419(0,null,foreign).Required;
         foreign.Ceiling=1; foreign.Profile31.Origin341.Adjusted1000=1000;
         Check(c.Rank419(foreign,0)==ranking && c.Assess419(0,null,foreign).Required==required,"AI leaked hidden potential");
-        Console.WriteLine("PASS exact own, hidden foreign, first practice, saved opening, skill growth and AI privacy");
+        Console.WriteLine("PASS estimated own, estimated foreign, first practice, saved opening, skill growth and AI privacy");
     }
 
     public static int Main(string[] args)

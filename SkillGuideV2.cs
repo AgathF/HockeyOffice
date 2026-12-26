@@ -137,12 +137,16 @@ namespace HockeyOffice
         }
         internal static string BestTactic344(CardInfo card)
         {
-            if(card.Focus==null || card.Position344==null)return null;
+            if(card.Position344==null)return null;
             var defs=Skills31.For(card.Position344=="Вратарь");
             var marks=new byte[defs.Length];
             foreach(var d in defs)
-                if(!card.Skills.TryGetValue(d.Key,out var text) || !byte.TryParse(text,out marks[d.Index]))
-                    return null;
+            {
+                if(!card.Skills.TryGetValue(d.Key,out var text))return null;
+                var band=Band(text);
+                if(band==null || band[0]>=band[1])return null;
+                marks[d.Index]=(byte)((band[0]+band[1])/2);
+            }
             return Tactic42.Leading344(card.Position344,marks).Title;
         }
         // A visible lead requires separated intervals. Tied or unknown ranges

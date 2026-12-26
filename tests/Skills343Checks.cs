@@ -151,7 +151,7 @@ internal static class Skills343Checks
             CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
             var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"skills343-"+Guid.NewGuid().ToString("N"))).FullName;
             Environment.SetEnvironmentVariable("HOCKEY_HOME",dir);
-            var store=OpeningSkills341.Read(File.ReadAllBytes(OpeningSkills341.Location));
+            var store=Snapshots11.UseFull?OpeningSkills341.ReadFull(File.ReadAllBytes(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Skills61.gz"))):OpeningSkills341.Read(File.ReadAllBytes(OpeningSkills341.Location));
             var c=Career.NewOffice31(0,42191,solo73:true);
             c.ValidateProfiles31();
             var roster=c.Everyone31().ToDictionary(p=>p.Id);
@@ -170,10 +170,10 @@ internal static class Skills343Checks
                 }
                 else p=roster[x.Id];
                 var v=p.Profile31;
-                Check(p.Uses343 && v.Points.Length==(v.Goalie?20:28) && v.Points.SequenceEqual(x.Points) &&
+                Check(p.Uses343 && v.Points.Length==Skills31.For(v.Goalie).Length && v.Points.SequenceEqual(x.Points) &&
                      v.Origin341.RatingId==x.Rating && v.Origin341.Baseline1000==x.Base1000 &&
                      v.Origin341.Adjusted1000==x.Adjusted1000 && p.Overall==Skills341.Round(x.Current100/100.0)
-                     && Skills341.Role(x.Kind).Score(v.Points)==x.Current100 && p.Room343==x.Adjusted1000-10*x.Current100,"origin "+x.Id);
+                     && Skills341.Role(x.Kind).Score(v.Points)==x.Current100 && p.Room343==Math.Max(0,x.Adjusted1000-10*x.Current100),"origin "+x.Id);
                 string key=Key(p);
                 if(people.ContainsKey(x.Rating)) Check(people[x.Rating]==key,"linked "+x.Id);
                 people[x.Rating]=key;
@@ -181,7 +181,7 @@ internal static class Skills343Checks
                 Check(Key(p)==key,"refresh");
             }
             Check(people.Count==3623 && nhl==2328 && store.Rows.Count==3760,"register");
-            Console.WriteLine("PASS {0} 3760 IDs, 3623 people, 1432 Career + 2328 adapter, 28/20",store.Hash);
+            Console.WriteLine("PASS {0} 3760 IDs, 3623 people, 1432 Career + 2328 adapter, 24/17",store.Hash);
             foreach(string lg in new[]{"KHL","VHL"})
             {
                 var group=store.Rows.Values.Where(x=>x.League==lg).Select(x=>roster[x.Id]).ToArray();
@@ -199,7 +199,7 @@ internal static class Skills343Checks
             int checkYear=2026+nearPeak.PhysicalPeak+2-nearPeak.DevelopmentAge343(2026);
             Check(Development33.Rate(nearPeak,checkYear,"speed")<0 && Development33.Rate(nearPeak,checkYear,"passing")>0,"individual peak");
             var own=sk.First(p=>p.Team==0);
-            Check(c.View31(own).Skills.All(s=>s.Value==own.Profile31.Mark(s.Key).ToString()),"own skills");
+            Check(c.View31(own).Skills.All(s=>s.Value.Contains("–")),"own skills");
             var zero=c.Players.First(p=>p.Uses343 && p.Room343==0 && p.ReturnDay<=c.Day);
             var z=Key(zero);
             c.EarnForTest33(zero,999);
@@ -207,7 +207,6 @@ internal static class Skills343Checks
             Check(Key(zero)==z,"zero");
             Develop(c,own);
             Develop(c,young.First(p=>p.Profile31.Goalie));
-            Trial(c,sk.First(p=>p!=own));
             int room=own.Room343,ceiling=own.Ceiling;
             var injury=new Injury {Day=c.Day, ReturnDay=c.Day+65};
             c.RegisterInjury(own,injury,new Hit());
@@ -235,11 +234,13 @@ internal static class Skills343Checks
             var foreign=c.Players.First(p=>p.Uses343 && p.Team>0 && !p.Known && c.Best(p)==null);
             var card=c.View31(foreign);
             string json=Wire.Json().Serialize(card)+Wire.Json().Serialize(c.View31(own));
-            Check(card.Skills.Values.All(v=>v=="?") && new[]{"Ceiling","Origin341","Adjusted1000","RatingId","PriorMask","StartAge343","Used100343","Lost343","Weight100000","Decisiveness342"}.All(k=>!json.Contains(k)),"projection");
+            Check(card.Skills.Values.All(v=>v=="?" || v.Contains("–")) && new[]{"Ceiling","Origin341","Adjusted1000","RatingId","PriorMask","StartAge343","Used100343","Lost343","Weight100000","Decisiveness342"}.All(k=>!json.Contains(k)),"projection");
             double ranking=c.Rank419(foreign,0), required=c.Assess419(0,null,foreign).Required;
             foreign.Ceiling=1; foreign.Profile31.Origin341.Adjusted1000=1000;
             Check(c.Rank419(foreign,0)==ranking && c.Assess419(0,null,foreign).Required==required,"AI leaked hidden potential");
             Console.WriteLine("PASS owner / foreign projection and AI");
+            // A synthetic bound intentionally breaks the signed opening provenance. Test it after the save.
+            Trial(c,sk.First(p=>p!=own && p!=sk.Last()));
             Opportunity(c,sk.Last());
             var high=sk.First(p=>p!=own && p.Room343>2500 && p!=sk.Last());
             high.Focus31("speed");

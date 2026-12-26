@@ -13,7 +13,7 @@ namespace HockeyOffice
                 Team=t,Year=PayrollYear86(t),Balance=Money(t)/1e6,Debt=Accounts[t].Debt/1e6,
                 Low=(forecast.Low-forecast.Bids)/1e6,
                 Roster=Players.Where(p=>p.Team==t && !p.Relief && !p.Retired && !p.InSystem)
-                    .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray(),
+                    .OrderByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray(),
                 Reserve=(Nhl82.Is(t)?Reserve82:Farm).Where(p=>p.Team==t && !p.Relief && !p.Retired).ToArray()
             };
             s.Horizon=Budget62(s,forecast);
@@ -109,7 +109,7 @@ namespace HockeyOffice
             int t=s.Team;
             var p=s.Roster.Where(x=>x.ContractEnd41==s.Year+1 && x.NextWage41==0 &&
                 x.WaiverUntil==0 && !x.JuniorRights && x.Cooldown41<=Day && !Refuses42(x) && !Reserved85(x.Id) &&
-                RenewalWindow82(x)==null && RenewalRoster86(x)).OrderByDescending(x=>x.Overall+Retain64(x)).FirstOrDefault();
+                RenewalWindow82(x)==null && RenewalRoster86(x)).OrderByDescending(x=>Estimate9(t,x)+Retain64(x)).FirstOrDefault();
             if(p==null)return false;
             int role=RenewalRole64(p);
             foreach(int years in new[]{1,2})

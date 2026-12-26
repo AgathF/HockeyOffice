@@ -10,15 +10,14 @@ namespace HockeyOffice
         // completed report can supply a forecast. A draft estimate is not a report.
         internal double ExpectedGain85(Player p,int team,double rating)
         {
-            var report=AiReport36(team,p);
             double prior=Measurements.Bound((87-rating)*.43,1,8);
             double youth=Measurements.Bound(((Keeper42(p)?28:26)-p.AgeIn(SeasonYear))/6.0,0,1);
-            if(report?.Scan31==null || report.Scan31.FutureLow<=0)return Outlook8.Estimate(p,team,SeasonYear,youth*prior);
-            var scan=report.Scan31;
-            double mid=SportingFactors419.Mid(FutureTextV2(scan.FutureLow,scan.FutureWidth),rating+prior);
-            double confidence=Math.Min(.96,ScoutConfidence(team,p)/100.0)/(1+AgePenaltyV2(report));
-            return Outlook8.Estimate(p,team,SeasonYear,
-                youth*Math.Min(14,Math.Max(0,mid-rating)*confidence+prior*(1-confidence)));
+            if(IntelAge9(team,p)<0)return youth*prior;
+            var scan=Observation62(p,team);
+            if(scan==null || scan.FutureLow<=0)return youth*prior;
+            double mid=scan.FutureLow+.5*Math.Max(0,scan.FutureWidth-1);
+            double confidence=Math.Min(.96,ScoutConfidence(team,p)/100.0);
+            return youth*Math.Min(14,Math.Max(0,mid-rating)*confidence+prior*(1-confidence));
         }
 
         internal void InternationalAi85()
@@ -48,8 +47,8 @@ namespace HockeyOffice
                     int slots=RoleSlots(p.Position);
                     int ready=group.Count(q=>q.ReturnDay<=Day);
                     double gap=ready<slots?8:ready==slots?3:-Math.Min(6,ready-slots);
-                    int floor=group.OrderByDescending(x=>x.Overall).Take(slots).Select(x=>x.Overall).DefaultIfEmpty(lower?67:nhl?79:74).Min();
-                    double time=group.Count(x=>x.Overall>rating)<slots?2:-2;
+                    int floor=group.OrderByDescending(x=>Estimate9(t,x)).Take(slots).Select(x=>Estimate9(t,x)).DefaultIfEmpty(lower?67:nhl?79:74).Min();
+                    double time=group.Count(x=>Estimate9(t,x)>rating)<slots?2:-2;
                     var r=Draft84.Find(p.Id);
                     double future=age<=24?(25-age)*(.22+gm.Youth/120.0):-.35*Math.Max(0,age-30);
                     double expiry=r?.Owner==t && r.Held && r.End<=CapYear82+1?6:0;
@@ -68,7 +67,7 @@ namespace HockeyOffice
                         if(seconds>=18000 || p.AppearanceDays.Count>=20)risk*=.72;
                         if(own)risk*=.65;
                         double now=rating-risk;
-                        int blocked=reserve[p.Position].Count(q=>q.Overall>=now);
+                        int blocked=reserve[p.Position].Count(q=>Estimate9(t,q)>=now);
                         bool need=ready+reserve[p.Position].Count()<slots;
                         bool entry=Entry85(p,t);
                         double growth=age<=24?ExpectedGain85(p,t,rating):0;
@@ -84,7 +83,7 @@ namespace HockeyOffice
                     double relocation=0;
                     if(!nhl && p.Team>=0 && !Reserve82.Contains(p) && !Refuses42(p) && p.ListedUntil42<=Day)
                     {
-                        int leader=group.Select(x=>x.Overall).DefaultIfEmpty(lower?67:74).Max();
+                        int leader=group.Select(x=>Estimate9(t,x)).DefaultIfEmpty(lower?67:74).Max();
                         relocation=(lower?8:3)+.85*Math.Max(0,26-age)+1.4*Math.Max(0,p.Years-1)+
                             Math.Max(0,rating-leader)*(1.6-.006*gm.Risk);
                     }

@@ -95,6 +95,7 @@ namespace HockeyOffice
 
         internal void TakeOffice232(int team)
         {
+            OfficeIntel9(team).Mode=0;
             var shop=Shop6(team);
             shop.AutoStock=shop.DelegateDeals=shop.DelegatePrices=false;
             if(Active65)Finance65[team].DelegateFarm14=false;

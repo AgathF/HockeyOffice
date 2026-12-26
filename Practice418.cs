@@ -21,6 +21,7 @@ namespace HockeyOffice
         internal int[] Cups, Base;
         internal Dictionary<string,int> Permanent;
         internal Dictionary<string,string> Observed;
+        internal ScoutSlice31 Intervals9;
     }
 
     public partial class Career
@@ -28,17 +29,17 @@ namespace HockeyOffice
         internal SportingSnapshot418 Sporting418(Player p) { return Sporting418(p,null); }
 
         // The economic projection drops the simulation-only arrays at the source.
-        internal SportingSnapshot418 Sporting418(Player p,int? observer)
+        internal SportingSnapshot418 Sporting418(Player p,int? observer,bool forPricing=false)
         {
             var log=p.Progress33?.Year==SeasonYear?p.Progress33:null;
             var v=p.Profile31;
             var result=new SportingSnapshot418 {
-                Overall=p.Overall, Age=p.AgeIn(SeasonYear), Rhythm=p.Rhythm, Fatigue=p.Fatigue,
+                Overall=observer.HasValue?Estimate9(observer.Value,p):p.Overall, Age=p.AgeIn(SeasonYear), Rhythm=p.Rhythm, Fatigue=p.Fatigue,
                 SecondsK=log?.SecondsK??0, SecondsV=log?.SecondsV??0, SecondsM=log?.SecondsM??0,
                 Power=log?.Power418??0, Kill=log?.Kill418??0, Games=log?.Appearances??0,
                 Acute=log?.Acute??0, Cups=CupYears(p)
             };
-            if(observer.HasValue) Project419(result,p,observer.Value);
+            if(observer.HasValue) Project419(result,p,observer.Value,forPricing);
             else {
                 result.VisiblePotential=Potential(p);
                 result.Base=(int[])p.Attributes.Clone();
@@ -106,7 +107,7 @@ namespace HockeyOffice
                 p.AgeIn(SeasonYear)<=(p.Position=="Вратарь"?25:23) && p.Progress33?.Year==SeasonYear &&
                 p.Progress33.Rust>=(p.Position=="Вратарь"?9:5) && Day-p.ClubEntryDay>=14 && Day-p.AssignedDay>=14 &&
                 Farm.Count(q=>q.AffiliateId==affiliate && q.Position==p.Position && q.ReturnDay<=Day &&
-                    q.Overall>p.Overall)<(p.Position=="Вратарь"?2:places))
+                    Estimate9(p.Team,q)>Estimate9(p.Team,p))<(p.Position=="Вратарь"?2:places))
                 .OrderByDescending(p=>p.Progress33.Rust).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
         }
     }

@@ -92,6 +92,7 @@ namespace HockeyOffice
         public WaiverChoice87[] Waivers87;
         public PlayerRow[] Additional36;
         public Observation23[] Reports;
+        public DepartmentPage9 Department9;
         public StaffLead86[] Advice86;
         public string[] Units;
         public string Shapes,Pins;
@@ -192,7 +193,7 @@ namespace HockeyOffice
                 return group?.Get(p).Title;
             }
             var v=new SportView23 {
-                Advice86=c.StaffShortlist86(),
+                Advice86=c.StaffShortlist86(),Department9=c.DepartmentView9(),
                 Waivers87=c.WaiverBoard87(c.Club),
                 Watched=c.Watchlist.ToArray(),
                 Friendly=c.PendingFixtures || c.Played24(c.Club) ? null : c.Players.Where(x=>x.Team==c.Club &&
@@ -206,10 +207,10 @@ namespace HockeyOffice
                 Buyers=c.Offices7.Where(t=>!c.Managed(t) && !Nhl82.Is(t) && !Nhl82.Is(c.Club)).ToArray(),
                 Farms=farms.Select(a=>a.Id).ToArray(),
                 Destinations=farms.Select(a=>a.Name+" · "+c.Farm.Count(x=>x.AffiliateId==a.Id && !x.JuniorRights)+"/"+a.Limit).ToArray(),
-                Reports=c.Reports.Where(r=>r.Scan31==null || r.Scan31.Club==c.Club).Select(r=>new Observation23 {
+                Reports=c.Reports.Where(r=>PrivateReport9(c,r)).Select(r=>new Observation23 {
                     Player=r.PlayerId,Name=c.ScoutTarget36(r.PlayerId)?.Name??r.PlayerId,Author=r.Author,Started=r.StartedDay,Deep=r.Deep36,
-                    Due=r.ReadyDay,Width=r.Span+c.AgePenaltyV2(r),
-                    Summary=r.ReadyDay>c.Day ? r.PreliminaryTerms??"В работе" : r.FinalTerms??"Готов"
+                    Due=r.ReadyDay,Width=Math.Max(2,r.Span+c.AgePenaltyV2(r)),
+                    Summary=ReportNote9(c,r)
                 }).ToArray()
             };
             foreach(var p in c.Players.Where(x=>x.Team==c.Club && !x.Retired && !x.Relief && !x.InSystem))

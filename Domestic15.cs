@@ -133,7 +133,7 @@ namespace HockeyOffice
                 if(pool.Count(p=>p.Position==pos)>=want)continue;
                 var rights=Farm.Where(p=>p.Team==t && p.Position==pos && !p.Retired && p.WaiverUntil==0 &&
                     RecallReady18(p,Day) && RecallSafe15(p))
-                    .OrderBy(p=>p.JuniorRights).ThenBy(p=>p.Wage).ThenByDescending(p=>p.Overall)
+                    .OrderBy(p=>p.JuniorRights).ThenBy(p=>p.Wage).ThenByDescending(p=>Estimate9(t,p))
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
                 foreach(var p in rights)
                 {
@@ -160,7 +160,7 @@ namespace HockeyOffice
             if(available.Length<=RoleSlots(pos)+1)return false;
             foreach(var p in available.Where(p=>p.CanGoDirect && !p.JuniorRights && !Reserved85(p.Id) &&
                 !p.InSystem && p.ClubEntryDay<Day && Registration73(t,p,loan:true)==null)
-                .OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal))
+                .OrderBy(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal))
             {
                 SendDown(p,id);
                 if(Farm.Contains(p))return true;
@@ -186,7 +186,7 @@ namespace HockeyOffice
                     // the conditions again on the decision day.
                     var free=Players.Where(p=>p.Team<0 && p.Position==pos && !p.JuniorRights && !p.InSystem &&
                         Available15(p) && !p.Relief && !Cooling41(p) && !Reserved85(p.Id) && CanRegister(t,p))
-                        .OrderBy(p=>p.Wage).ThenByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(12);
+                        .OrderBy(p=>p.Wage).ThenByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(12);
                     foreach(var p in free)
                     {
                         int ask=Quote(p,t,false,1,0,0).Ask;
@@ -207,7 +207,7 @@ namespace HockeyOffice
             if(!CanStaff15(t))return;
             var p=Farm.Where(x=>x.Team==t && x.JuniorRights && Keeper42(x) && !x.Retired &&
                     RecallReady18(x,Day) &&
-                    CanRegister(t,x)).OrderByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault();
+                    CanRegister(t,x)).OrderByDescending(x=>Estimate9(t,x)).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault();
             if(p==null)return;
             Recall(p,true);
             if(Players.Contains(p))EmergencyCalls++;

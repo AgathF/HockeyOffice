@@ -134,12 +134,12 @@ namespace HockeyOffice
             if(kept.Used+charge+missing*NhlRules82.Minimum(year)>kept.Limit(year))return false;
             if(Managed(t) || reserve || p.AgeIn(year)<31)return true;
             if(bench.Any(x=>x.Position==p.Position && x.AgeIn(year)<=24 && x.ReturnDay<=Day &&
-                x.Overall>=p.Overall-1 && Rate82(x,year).Net<=amount) &&
+                Estimate9(t,x)>=Estimate9(t,p)-1 && Rate82(x,year).Net<=amount) &&
                 kept.Floor+RateFloor88(year,bench,p.Position)>=NhlRules82.Lower(year))return false;
             if(kept.Floor<NhlRules82.Lower(year))return true;
             var plan=Plan419(t);
             return plan.Youth<=plan.Win || !bench.Any(x=>x.Position==p.Position && x.AgeIn(year)<=25 &&
-                x.ReturnDay<=Day && x.Overall>=p.Overall-2 && Rate82(x,year).Net<amount);
+                x.ReturnDay<=Day && Estimate9(t,x)>=Estimate9(t,p)-2 && Rate82(x,year).Net<amount);
         }
 
         void RenewNhl82()
@@ -148,7 +148,7 @@ namespace HockeyOffice
             foreach(int team in Nhl82.Teams)
             {
                 var signed=Players.Concat(Reserve82).Where(p=>p.Team==team&&!p.Retired)
-                    .OrderByDescending(p=>p.Overall+(p.ContractEnd41<=year?Retain64(p):0)).ToArray();
+                    .OrderByDescending(p=>Estimate9(team,p)+(p.ContractEnd41<=year?Retain64(p):0)).ToArray();
                 foreach(var p in signed)
                 {
                     if(NextDeal82(p,year))continue;

@@ -54,7 +54,7 @@ internal static class CoopSeason
             var bystander=s.Enter(3,"6103");
             var rookie=s.Model.Players.First(p=>!p.Known && !p.InSystem && !p.Relief && p.Team!=3 && !p.Retired);
             var card=s.Handle(bystander,new Query {Kind="card",Target=rookie.Id}).Card;
-            Check(card.Forecast=="Неизвестен" && card.Scout==null && card.Positions.Count==6 && card.Positions.Values.All(x=>x=="?") && card.Hand==PublicPositions32.Hand(s.Model,rookie) && card.Skills.Values.All(x=>x=="?"),"hidden ceiling");
+            Check(card.Forecast!=rookie.Ceiling.ToString() && card.Scout==null && card.Positions.Count==6 && card.Positions.Values.All(x=>x=="?") && card.Hand==PublicPositions32.Hand(s.Model,rookie) && PrivacyDesk9Test.Intervals(card),"hidden ceiling");
             Console.WriteLine("PASS unscouted player, no hidden potential or scout report");
             var owner=s.Enter(0,"6100");
             for(int i=0;i<4;i++)

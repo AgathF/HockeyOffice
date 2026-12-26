@@ -75,11 +75,11 @@ namespace HockeyOffice
             int style=Preferred41(head);
             var card=CoachCard.Find(head.Name);
             var group=s.Roster.Take(18).ToArray();
-            double fit=group.Select(p=>EstimatedFit(p,s.Team,style)-p.Overall).DefaultIfEmpty().Average();
+            double fit=group.Select(p=>EstimatedFit(p,s.Team,style)-Estimate9(s.Team,p)).DefaultIfEmpty().Average();
             double change=style==ClubStyle(s.Team)?0:group.Count(p=>EstimatedFit(p,s.Team,style)<
                 EstimatedFit(p,s.Team,ClubStyle(s.Team))-3)*.65+1.6;
             double development=card==null ? Grade(head)-75 :
-                (card.Youth-75)*Math.Min(.65,s.Young/10.0)+(card.Stars-75)*group.Count(p=>p.Overall>=83)/18.0+
+                (card.Youth-75)*Math.Min(.65,s.Young/10.0)+(card.Stars-75)*group.Count(p=>Estimate9(s.Team,p)>=83)/18.0+
                 (card.Veterans-75)*group.Count(p=>p.AgeIn(s.Year)>=30)/18.0;
             return .46*Grade(head)+.54*(head.StyleRating(style)+ChangeOf(head.Name))+
                 .32*development+.9*fit-change;
@@ -309,7 +309,7 @@ namespace HockeyOffice
             int skill=SpecialtySkill41(candidate);
             if(skill<0) return 0;
             var group=s.Roster.Where(p=>Keeper42(p)==(candidate.Role==3));
-            return group.Select(p=>IndividualFit41(p,skill)).DefaultIfEmpty().Average();
+            return group.Select(p=>IndividualFit41(p,skill,s.Team)).DefaultIfEmpty().Average();
         }
 
         void Assistant62(Snapshot62 s,int role,bool expired)

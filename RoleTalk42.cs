@@ -14,7 +14,7 @@ namespace HockeyOffice
         {
             int style=ClubStyle(team);
             Func<Player,double> fit=x=>x.Team==team && (x.Familiarity==null || x.Familiarity.Length<=style)
-                ? .55*x.Overall+.45*EstimatedFit(x,team,style) : CoachScore(x,team,style);
+                ? .55*Estimate9(team,x)+.45*EstimatedFit(x,team,style) : CoachScore(x,team,style);
             double score=observedScore??fit(p);
             int leading=Keeper42(p) ? 1 : p.Position=="Защитник" ? 2 : 3;
             int regular=Keeper42(p) ? 2 : p.Position=="Защитник" ? 5 : 9;
@@ -121,7 +121,7 @@ namespace HockeyOffice
                 if (use?.Previous==null || use.Misses==0) return "Игрок хочет сохранить роль. Нужен полный период с меньшей нагрузкой.";
                 if (Shortfall42(p,use.Previous,proposal)!="") return "Сначала дайте нагрузку хотя бы для новой роли.";
                 if (p.TrustOwner<32 || p.TrustCoach<30 || (Priority(p)==1 && p.AgeIn(SeasonYear)<30) ||
-                    (p.Overall>=83 && p.AgeIn(SeasonYear)<33 && proposal==0))
+                    (Estimate9(Club,p)>=83 && p.AgeIn(SeasonYear)<33 && proposal==0))
                     return "Игрок не согласен на понижение. Обещание останется прежним.";
             }
             allowed=true;

@@ -90,7 +90,7 @@ namespace HockeyOffice
             long prior=c.Money(buyer),other=c.Money(seller);
             c.Day+=2;c.ResolveInternational85();c.ResolveInternational85();
             Change(()=>"");
-            Scouting36Checks.Exact(c,p);
+            Scouting36Checks.Estimated(c,p);
             Rc4Checks.Check(p.Team==buyer && p.Signed && !talk.Visible &&
                 c.CapView82(buyer).Rows.Single(x=>x.Id==p.Id).Active &&
                 c.Money(buyer)==prior-Career.Cost85(buyer,command.Fee) && c.Money(seller)==other+Career.Cost85(seller,command.Fee) &&
@@ -118,7 +118,7 @@ namespace HockeyOffice
         static void Intelligence()
         {
             var c=Career.NewOffice31(14,8521,true);
-            Scouting36Checks.Exact(c,c.Players.First(x=>x.Team==c.Club && x.Position=="Вратарь"));
+            Scouting36Checks.Estimated(c,c.Players.First(x=>x.Team==c.Club && x.Position=="Вратарь"));
             var p=c.Players.First(x=>x.Team==c.Club && x.Position!="Вратарь" && x.AgeIn(2026)<25 && x.Overall<87);
             int buyer=NhlRules82.Team("DET"),other=NhlRules82.Team("SEA");
             c.PublicBand36(p,out int lo,out int hi);
@@ -264,12 +264,12 @@ namespace HockeyOffice
                     c.Transactions41.Count(x=>x.Player==id && x.Kind=="переход")==1 &&
                     c.Money(det)==before-Career.Cost85(det,request.Fee) && c.Money(seller)==rub+Career.Cost85(seller,request.Fee) &&
                     view.Cap82.Rows.Single(x=>x.Id==id).Active,"one ID, transaction, payment and registration");
-                Check(owner.Card.Skills.Count==28 && owner.Card.Skills.All(x=>x.Value==p.Profile31.Mark(x.Key).ToString()) &&
+                Check(owner.Card.Skills.Count==Skills31.For(p.Position=="Вратарь").Length && Scouting36Checks.Spread(owner.Card)>0 &&
                     owner.Card.Forecast!=p.Ceiling.ToString() && !view.Sport.Watched.Contains(id) &&
                     view.Sport.Reports.Any(x=>x.Player==id) && !view.International85.Players.Any(x=>x.Id==id) &&
                     former.Card.Reports23==null && former.Card.Notes231.Sources==null && Scouting36Checks.Spread(former.Card)>0 &&
                     !Wire.Json().Serialize(former.Card).Contains("Ceiling") && !CoopChecks.See(s,a).Sport.Own.ContainsKey(id),
-                    "owner 28 exact, seller estimates, no private forecast transfer");
+                    "owner and seller estimates, no private forecast transfer");
                 var back=CoopChecks.See(s,a);
                 var refuse=Order.Make(back,"intl85",id);
                 refuse.Amount=10;refuse.Years=1;refuse.Role=1;

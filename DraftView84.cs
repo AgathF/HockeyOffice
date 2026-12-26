@@ -32,7 +32,6 @@ namespace HockeyOffice
         internal DraftView84 DraftDesk84()
         {
             var b=Draft84;var turn=b.Turn;
-            int span=ScoutSpan84(Club);
             var people=People84().ToDictionary(x=>x.Id);
             var plan=DraftPlanFor86(Club,people);
             var juniors=new HashSet<string>(Youth41.Select(x=>x.Id));
@@ -47,19 +46,15 @@ namespace HockeyOffice
             }
             DraftRow84 Candidate(Claim84 r,Player p)
             {
-                int age=r.Age(b.Year),value=Estimate84(p,Club,span),risk=Risk84(p,age,span),wait=Wait84(p,age,value);
-                string style=string.IsNullOrEmpty(r.Style)?null:Rookies84.StyleLabel(r.Style);
-                if(style==null && p.Profile31!=null && p.Team==Club)
-                {
-                    var vector=p.Profile31.Points;
-                    style=Tactic42.Leading344(p.Position,vector).Title;
-                }
+                Band9(Club,p,out int lo,out int hi);
+                int age=r.Age(b.Year),value=Mid36(p),risk=Risk84(p,age,(hi-lo+1)/2),wait=Wait84(p,age,value);
+                string style=p.Profile31==null?null:SkillGuideV2.BestTactic344(View31(p));
                 string access=p.Team>=0?"Действующий клуб сохраняется":"С 1 июля можно обсудить первый договор";
                 return new DraftRow84{Id=p.Id,Name=p.Name,Country=r.Country??ForeignQuota.Country(p),Age=age,Club=Where(p),
                     Position=p.Position,Style=style??"—",Origin=r.Source,Status=r.Attempts==1?"Повторный выбор":"Первый выбор",
                     Risk=risk==2?"Высокий":risk==1?"Средний":"Низкий",
                     Ready=wait==0?"Сейчас":wait>=5?"5+ лет":"~"+wait+" г.",
-                    Scout=Math.Max(1,value-span)+"–"+Math.Min(99,value+span),
+                    Scout=Rating36(p),
                     Detail=access+". Возраст на 15 сентября. Право переговоров до 01.06."+(b.Year+(age==18?4:3))+
                         ". "+plan.Text(p.Position)};
             }
@@ -74,8 +69,7 @@ namespace HockeyOffice
                 string details=own?(issue??EntryTerms84(r)):"Эксклюзивное право переговоров принадлежит другому клубу.";
                 if(own && p!=null && unsigned.Contains(p.Id))
                 {
-                    int mid=Estimate84(p,Club,span);
-                    details="Оценка "+Math.Max(1,mid-span)+"–"+Math.Min(99,mid+span)+". "+details;
+                    details="Оценка "+Rating36(p)+". "+details;
                 }
                 if(r.Basis=="qualifying_offer")details+=" Срок оценочный.";
                 if(r.Review)details+=" Клуб и срок расчётные.";
@@ -106,7 +100,7 @@ namespace HockeyOffice
                 })).OrderBy(x=>x.Round).ThenByDescending(x=>x.Owner==TeamName(Club)).ThenBy(x=>x.Origin).ToArray();
             }
             result.Pool=b.Pool.Where(people.ContainsKey).Select(id=>people[id]).Where(p=>CanDraft84(p,b.Find(p.Id),b.Year))
-                .OrderByDescending(p=>Estimate84(p,Club,span)).ThenBy(p=>p.Name)
+                .OrderByDescending(p=>Mid36(p)).ThenBy(p=>p.Name)
                 .Select(p=>Candidate(b.Find(p.Id),p)).ToArray();
             result.Rights=b.Register.Where(r=>r.Held).OrderByDescending(r=>r.Owner==Club).ThenBy(r=>r.End)
                 .ThenBy(r=>r.Name).Select(Right).ToArray();
@@ -118,7 +112,7 @@ namespace HockeyOffice
                 "Номера выборов определятся 27 июня. Пока показаны владельцы без условных передач.":
                 turn==null?"Драфт завершён. Откройте «Права».":"После выбора договор и клуб хоккеиста сохраняются.")+
                 "\r\nОсталось выборов · "+plan.Picks+"  /  ценность ≈ "+plan.Capital+
-                "  /  прав · "+b.Register.Count(r=>r.Owner==Club)+"  /  ≈ оценка  /  скаут ±"+span;
+                "  /  прав · "+b.Register.Count(r=>r.Owner==Club)+"  /  Диапазоны оценок вашего клуба";
             return result;
         }
     }

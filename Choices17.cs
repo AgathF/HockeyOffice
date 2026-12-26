@@ -11,7 +11,7 @@ namespace HockeyOffice
             if(Managed(t) || Nhl82.Is(t) || p.Team!=t || Keeper42(p))return 0;
             var a=Offices62.Find(o=>o.Team==t);
             if(a?.Board17==null)return 0;
-            double fit=Measurements.Bound(EstimatedFit(p,t,style)-p.Overall,-6,6);
+            double fit=Measurements.Bound(EstimatedFit(p,t,style)-Estimate9(t,p),-6,6);
             bool develop=a.Course==Direction62.Youth || a.Course==Direction62.Rebuild;
             double audition=a.Board17.Additions.Any(x=>x.Player==p.Id && x.Purpose=="усиление" &&
                 Day-x.Day<=35 && x.Starts<6)?.8:0;

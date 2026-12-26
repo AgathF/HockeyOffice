@@ -21,49 +21,13 @@ namespace HockeyOffice
 
     public partial class Career
     {
-        // Local v2 reports belong only to the manager viewing them.
-        internal bool Observed62(Player p,int t)
-        {
-            if(t<0 || p.Profile31==null) return false;
-            if(p.Team==t || p.Known) return true;
-            if(t==Club) return LeadingV2(p,true)!=null;
-            if(Managed(t)) return false;
-            Production41 record;
-            return p.Team<0 || ListedByAi62(p) || AiReport36(t,p)!=null || regular41.TryGetValue(p.Id,out record) && record.Games>=6;
-        }
-        internal int ObservationSpan62(Player p,int t)
-        {
-            if(t<0) return 10;
-            if(t==p.Team) return 1;
-            if(t==Club)
-            {
-                var r=LeadingV2(p,true);
-                return r!=null ? r.Span+AgePenaltyV2(r) : p.Known?8:99;
-            }
-            return Math.Max(6,Math.Min(16,(p.Known?6:9)+(95-ScoutSkill(t,p.Position))/4));
-        }
-
-        internal ScoutSlice31 Observation62(Player p,int t)
-        {
-            if(!Observed62(p,t)) return null;
-            var report=t==p.Team ? null : t==Club ? LeadingV2(p,true) : AiReport36(t,p);
-            if(report!=null)
-            {
-                var v=report.Scan31;
-                int pad=AgePenaltyV2(report)/2;
-                return new ScoutSlice31 { Schema344=v.Schema344, Club=t, Id=p.Id, Day=v.Day, Kind=v.Kind, Map=v.Map, Hand=v.Hand,
-                    FutureLow=v.FutureLow, FutureWidth=v.FutureWidth+2*pad,
-                    Min=v.Min.Select(x=>(byte)Math.Max(1,x-pad)).ToArray(),
-                    Max=v.Max.Select(x=>(byte)Math.Min(99,x+pad)).ToArray() };
-            }
-            var band=ScoutSlice31.Make(p,Day,t,ObservationSpan62(p,t));
-            if(t!=p.Team) { band.Map="??????"; band.Hand=null; }
-            return band;
-        }
+        // Public and club observations share a single dated projection.
+        internal ScoutSlice31 Observation62(Player p,int t) =>
+            p?.Profile31==null ? null : IntelSlice9(t,p);
 
         double TrainingEstimate62(int t,Player p)
         {
-            if(p.Team==t || Managed(t)) return CoachDevelopment(t,p);
+            if(p.Team==t) return CoachDevelopment(t,p);
             // Rival commitments and individual training instructions are not observable.
             var staff=TeachingStaff41(t);
             var r=staff.Ratings;
@@ -75,10 +39,9 @@ namespace HockeyOffice
         static readonly Role31 kill62=Skills31.Roles.Single(x=>x.Key=="PK");
         double Special62(Player p,int t,bool power)
         {
-            if(Keeper42(p)) return p.Overall;
-            var view=Observation62(p,t);
-            if(view==null) return p.Overall;
-            var mid=view.Min.Select((n,i)=>(byte)((n+view.Max[i]+1)/2)).ToArray();
+            if(Keeper42(p)) return Estimate9(t,p);
+            if(p.Profile31==null) return Estimate9(t,p);
+            var mid=IntelMarks9(t,p);
             return (power?power62:kill62).Score(mid)/100.0;
         }
 
@@ -99,7 +62,7 @@ namespace HockeyOffice
                     for(int i=0;i<count;i++)
                     {
                         int slot=slots[i];
-                        double ability=group[j].Overall-55-OutOfRole419(maps[j],Math.Min(slot,5));
+                        double ability=Estimate9(t,group[j])-55-OutOfRole419(maps[j],Math.Min(slot,5));
                         scores[i,j]=ability*(slot==5 ? 1.4 : 1);
                     }
                 var assignment=new int[count];
@@ -113,7 +76,7 @@ namespace HockeyOffice
                     double penalty=OutOfRole419(maps[j],Math.Min(slot,5));
                     if(penalty<3) n.Filled[slot]++;
                     int target=slot==5 ? 81 : slot==6 ? 73 : s.Target<=6 ? 76 : 72;
-                    n.Gap[slot]+=Math.Min(7,penalty)+.48*Math.Max(0,target-p.Overall);
+                    n.Gap[slot]+=Math.Min(7,penalty)+.48*Math.Max(0,target-Estimate9(t,p));
                     if(p.ContractEnd41+p.NextTerm41==s.Year+1)
                         n.Gap[slot]+=Refuses42(p)?4:.55;
                     if(p.AgeIn(s.Year)>=(slot>=5?34:32)) n.Gap[slot]+=.8;
@@ -123,17 +86,17 @@ namespace HockeyOffice
             // not future ratings. Check veterans and unsigned roles for each subsequent year.
             foreach(var future in s.Horizon.Skip(1))
             {
-                var ready=s.Reserve.Where(q=>q.AgeIn(future.Year)<=25 && q.Overall>=70 &&
+                var ready=s.Reserve.Where(q=>q.AgeIn(future.Year)<=25 && Estimate9(t,q)>=70 &&
                     (q.JuniorRights || q.ContractEnd41+q.NextTerm41>future.Year)).ToList();
-                foreach(var entry in n.Slot.OrderByDescending(x=>x.Key.Overall))
+                foreach(var entry in n.Slot.OrderByDescending(x=>Estimate9(t,x.Key)))
                 {
                     var p=entry.Key;
                     int slot=entry.Value;
                     bool leaves=p.ContractEnd41+p.NextTerm41<=future.Year;
                     bool declines=p.AgeIn(future.Year)>=(Keeper42(p)?34:32);
                     if(!leaves && !declines) continue;
-                    var cover=ready.Where(q=>q.Position==p.Position && q.Overall>=p.Overall-7 &&
-                        OutOfRole419(Map419(q,t),Math.Min(slot,5))<3).OrderByDescending(q=>q.Overall).FirstOrDefault();
+                    var cover=ready.Where(q=>q.Position==p.Position && Estimate9(t,q)>=Estimate9(t,p)-7 &&
+                        OutOfRole419(Map419(q,t),Math.Min(slot,5))<3).OrderByDescending(q=>Estimate9(t,q)).FirstOrDefault();
                     if(cover!=null) { ready.Remove(cover); continue; }
                     n.Future[slot]+=(leaves && (Refuses42(p) || declines) ? 2 : declines ? 1 : .4)/(future.Year-s.Year);
                 }
@@ -147,7 +110,7 @@ namespace HockeyOffice
                 .OrderByDescending(x=>x).Take(power?5:4).DefaultIfEmpty(60).Average();
             n.Power=Math.Max(0,(s.Target<=6?82:78)-unit(true));
             n.Kill=Math.Max(0,(s.Target<=6?80:76)-unit(false));
-            n.Mismatch=skaters.Count(p=>EstimatedFit(p,t,ClubStyle(t))<=p.Overall-4);
+            n.Mismatch=skaters.Count(p=>EstimatedFit(p,t,ClubStyle(t))<=Estimate9(t,p)-4);
             if(!Nhl82.Is(t))System17(n,ClubStyle(t));
             return n;
         }
@@ -185,7 +148,7 @@ namespace HockeyOffice
                 string map=Map419(p,s.Team);
                 if(map[slot]>='1' && map[slot]<='3' && !healthy.Any(x=>{
                     var m=Map419(x,s.Team);
-                    return m[slot]>='1' && m[slot]<='3' && x.Overall>=p.Overall-10;
+                    return m[slot]>='1' && m[slot]<='3' && Estimate9(s.Team,x)>=Estimate9(s.Team,p)-10;
                 })) return false;
             }
             return true;

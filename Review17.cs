@@ -143,7 +143,7 @@ namespace HockeyOffice
             {
                 var player=s.Roster.FirstOrDefault(q=>q.Id==addition.Player);
                 if(player==null)continue;
-                if(BadReplacementV2(addition,player))poorRecruiting++;
+                if(BadReplacementV2(t,addition,player))poorRecruiting++;
                 else if(UnusedV2(addition))unused++;
             }
             bool expensive=commitment>=Math.Max(12*Million41,AnnualWages(t)/19) ||

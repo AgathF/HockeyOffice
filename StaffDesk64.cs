@@ -130,7 +130,7 @@ namespace HockeyOffice
                 case "reserve":if(p!=null && game.Reserve82.Contains(p))CapForPlayer36(p);else OpenFarm(1,p?.Id);break;
                 case "youth":OpenAcademy41(p?.Id);break;
                 case "deal":OpenNegotiation36(p);break;
-                case "scout":if(p!=null && p.Team!=game.Club)OpenScoutPickerV2(p);break;
+                case "scout":if(p!=null)OpenScoutPickerV2(p);break;
                 case "renew":if(p?.Team==game.Club)RenewalDesk64(p,option.Years);break;
                 case "player":if(p!=null)OpenProfile(p);break;
                 case "market":ConsultHead();break;
@@ -186,7 +186,7 @@ namespace HockeyOffice
                 case "reserve":case "youth":
                     if(Nhl82.Is(State.Club))OpenNhl82(false,p?.Id);
                     else{pool23.SelectedIndex=action=="youth"?2:0;SelectList(reserve23);}break;
-                case "scout":if(p!=null && p.Team!=State.Club)Scout23(p);break;
+                case "scout":if(p!=null)Scout23(p);break;
                 case "deal":case "renew":
                     if(p==null)return;
                     if(p.Team!=State.Club && p.International36)Market82(p);

@@ -9,7 +9,7 @@ namespace HockeyOffice
     public sealed class SchoolHistory9
     {
         [XmlAttribute] public int School, LastMonth, LastClass, Children, Candidates, Selected, Promoted;
-        [XmlAttribute] public double Budget, Site, Teaching, Reach, Reputation;
+        [XmlAttribute] public double Budget, Site, Teaching, Reach, Reputation, Discovery;
         [XmlAttribute] public string Tutor;
         internal double Quality=>.31*Budget+.24*Site+.34*Teaching+.11*Reputation;
         internal int Depth=>11+(int)Math.Round(5*Reach+11*Quality+2*Budget);
@@ -88,6 +88,7 @@ namespace HockeyOffice
                     continue;
                 }
                 var head=CurrentStaff41(t,0);
+                s.Discovery+=.075*(Department9(t)/3.0-s.Discovery);
                 s.Tutor=Jobs9.LastOrDefault(x=>x.School==pair.Key && x.End<0)?.Name ?? head?.Name;
                 double plant=.34*Active63(t,Plan63.School)+.24*Active63(t,Plan63.Ice);
                 double region=(.20+Arena.All[t].Seats/48000.0+.24*Active63(t,Plan63.Region))/
@@ -138,7 +139,7 @@ namespace HockeyOffice
                 for(int i=0;i<candidates;i++)
                 {
                     int seed=rng.Next(),age=rng.Next(16,19);
-                    pool.Add(Candidate9.Draw(seed,age,s.Quality,vintage));
+                    pool.Add(Candidate9.Draw(seed,age,s.Quality,vintage,s.Discovery));
                 }
                 s.Candidates+=pool.Count;
                 foreach(var candidate in pool.OrderByDescending(x=>x.Trial).Take(needed))

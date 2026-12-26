@@ -374,7 +374,7 @@ namespace HockeyOffice
         {
             if(AgentOffers.Any(o=>o.Club==t) || Date>new DateTime(FinanceYear41+1,1,25))return;
             var free=Players.Where(p=>p.Team<0 && !p.Retired && CanRegister(t,p))
-                .OrderByDescending(p=>p.Overall+ScoutDeviation(p,t)).Take(12);
+                .OrderByDescending(p=>Estimate9(t,p)+ScoutDeviation(p,t)).Take(12);
             foreach(var p in free)
             {
                 int role=CredibleRole42(p,t);

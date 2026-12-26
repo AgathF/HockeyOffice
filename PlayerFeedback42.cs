@@ -53,11 +53,11 @@ namespace HockeyOffice
             internal int Day;
             internal MatchPlayer P;
             internal int Faced => P.Saves+P.Against;
-            internal double Score(Player player)
+            internal double Score(Player player,int expectedLevel)
             {
                 var s=P;
                 double minutes=s.IceSeconds/60.0;
-                double level=Math.Max(-1,Math.Min(1,(player.Overall-75)/12.0));
+                double level=Math.Max(-1,Math.Min(1,(expectedLevel-75)/12.0));
                 if (s.Goalie)
                 {
                     double expected=Faced*(.091-.012*level);
@@ -121,9 +121,10 @@ namespace HockeyOffice
                               : (top?"ведущая роль":minutes>=10?"основная ротация":"ограниченное время")+
                                 " · ББ "+pp.ToString("0.0")+" / БМ "+pk.ToString("0.0")+" мин";
             var past=entries.Skip(n).ToArray();
-            double current=recent.Average(x=>x.Score(p));
+            int expectedLevel=Estimate9(p.Team,p);
+            double current=recent.Average(x=>x.Score(p,expectedLevel));
             // Shrink a short personal sample towards a comparable workload at this level.
-            double normal=(past.Sum(x=>x.Score(p))+4*(goalie?0:.14))/(past.Length+4);
+            double normal=(past.Sum(x=>x.Score(p,expectedLevel))+4*(goalie?0:.14))/(past.Length+4);
             double delta=current-normal+1.6*(Development33.Form(p.Rhythm)-1);
             int against=recent.Sum(x=>x.P.EvenGoalsAgainst);
             bool solid=def && recent.Sum(x=>x.P.EvenSeconds)>=n*600 && against*4<=n &&

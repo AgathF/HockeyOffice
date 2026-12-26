@@ -89,7 +89,7 @@ namespace HockeyOffice
             {
                 var emergency=e.Emergency();
                 view.Detail+="\r\n"+emergency.Name+" · "+(e.Eligible(Day+1)?"зарегистрирован":"нет допуска")+
-                    " · сила "+emergency.Overall+" · игр "+e.Appearances+(e.UsedLast?" · повтор только при двух травмах в игре":"")+
+                     " · экстренный вратарь · игр "+e.Appearances+(e.UsedLast?" · повтор только при двух травмах в игре":"")+
                     ". Снижение потолка "+Money(numbers.Carry)+", далее "+Money(Carry88(t,y+1))+".";
             }
             view.Issue=SummerIssue13(numbers,y)??Valid82(numbers,y)??(office.Filed==y?(summer?"План сохранён. Регистрация 28 сентября.":"Заявка принята.") :

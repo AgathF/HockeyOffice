@@ -57,8 +57,8 @@ namespace HockeyOffice
             };
             if(ours)
             {
-                notes.Body=p.BodyReport();
-                notes.Observation=c.ObservationSummary(p);
+                notes.Body=BodyNote9(p);
+                notes.Observation=c.ObservationSummary(p)+"\r\n"+c.IntelNote9(c.Club,p);
                 notes.Financial=Nhl82.Is(p.Team)?c.DealText41(p):c.MarketSummary(p);
                 // Progress normally captures a missing opening snapshot. A profile read
                 // must never start a new observation period in the authoritative world.
@@ -75,13 +75,15 @@ namespace HockeyOffice
             var options=PlayerOptions231.None;
             bool main=!p.InSystem && c.Players.Contains(p);
             bool window=c.RegistrationWindow42(c.Club,c.Date);
-            if(p.Team!=c.Club)
+            // Observation is independent from ownership and the right to sign.
+            if(c.ScoutTarget36(p.Id)==p && p.Profile31!=null)
             {
-                // A public scouting target may play in a reserve or a youth team.
-                // Rights to negotiate a contract are evaluated independently.
-                if(c.ScoutTarget36(p.Id)!=p)return options;
                 options|=PlayerOptions231.Scout;
                 if(c.Watchlist.Contains(p.Id))options|=PlayerOptions231.Watch;
+            }
+            if(p.Team!=c.Club)
+            {
+                if(c.ScoutTarget36(p.Id)!=p)return options;
                 if(!main)return options;
                 if(p.Team<0)options|=PlayerOptions231.Free;
                 if(p.JuniorRights)return options;
@@ -141,8 +143,8 @@ namespace HockeyOffice
                     (holder.Review?" (оценка клуба и срока)":holder.Basis=="qualifying_offer"?" (RFA, срок оценочный)":"")+
                     ". Действующий договор сохраняется.";
             result.Talk=c.Talks.LastOrDefault(t=>t.PlayerId==p.Id && t.Seller==p.Team)?.LastReply;
-            var report=c.Reports.LastOrDefault(r=>r.PlayerId==p.Id && (r.Scan31==null || r.Scan31.Club==c.Club));
-            if(report!=null)result.Scout=report.FinalTerms??report.PreliminaryTerms??"Задание выполняется";
+            var report=c.Reports.LastOrDefault(r=>r.PlayerId==p.Id && PrivateReport9(c,r));
+            if(report!=null)result.Scout=ReportNote9(c,report);
             FillSport23(c,p,result);
             result.Notes231=ProfileNotes(c,p,result);
             return result;
@@ -214,7 +216,7 @@ namespace HockeyOffice
                 parts.Add(n.Review);
                 if(n.Styles!=null)parts.AddRange(n.Styles);
                 if(n.Observation!=null)parts.Add("\r\n"+n.Observation+
-                    "\r\nТекущие навыки своего игрока известны точно. Наблюдения штаба уточняют прогноз развития.");
+                    "\r\nТренировки, матчи и отчёты помогают уточнять оценки. Изменение диапазона может отражать новые сведения.");
                 parts.Add("\r\nФинансовые условия\r\n"+n.Financial);
                 if(n.Season!=null)parts.Add("\r\nДинамика сезона\r\n"+n.Season);
             }

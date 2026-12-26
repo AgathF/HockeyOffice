@@ -346,7 +346,7 @@ namespace HockeyOffice
     {
         PlayerRow[] LocalPool24()=>game.PublicPool24().Select(p=>new PlayerRow{Id=p.Id,Name=p.Name,Team=p.Team,Position=p.Position,
                 Rating=game.Mid36(p),RatingText36=game.Rating36(p),Age=p.DisplayAge344(game.Date),Back=p.ReturnDay,
-                Actions=game.Club!=p.Team?PlayerOptions231.Scout:PlayerOptions231.None,
+                Actions=Projection.Actions82(game,p),
                 Rights24=game.Rights73(p),LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1}).ToArray();
         void Overview24()=>OpenSeason82(game.SeasonYear,Nhl82.Is(game.Club)?3:game.Lower7(game.Club)?1:0);
         void OpenSeason82(int year,int initial)

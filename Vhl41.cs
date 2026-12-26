@@ -343,7 +343,7 @@ namespace HockeyOffice
                 + .005 * (70 - p.NaturalFitness) + .015 * p.RecoveryLoss, .04, .86));
             // An uncontracted domestic graduate eventually needs a real offer.
             // No deadline here supersedes a registered term or an active claim.
-            double estimate=MarketRating36(p.Team<0?Club:p.Team,p);
+            double estimate=MarketRating36(p.Team,p);
             bool spare=source.Count(x=>x.Team==p.Team && x.AffiliateId==p.AffiliateId &&
                 x.Position==p.Position && !x.Retired)>RoleSlots(p.Position);
             bool market = !retire && (Alumnus9(p) ? (age>=29 || spare || World73 && p.LastSeasonGames==0) :
@@ -407,7 +407,7 @@ namespace HockeyOffice
                 if (excess < 1) continue;
                 // Use the observed level and minutes. The exact ceiling is private.
                 extra.AddRange(group.Where(p => CanMoveVhl41(p,protectedIds))
-                    .OrderBy(p => MarketRating36(p.Team<0?Club:p.Team,p) + .35*Math.Max(0,23-p.AgeIn(SeasonYear))
+                    .OrderBy(p => MarketRating36(p.Team,p) + .35*Math.Max(0,23-p.AgeIn(SeasonYear))
                                 - .40*Math.Max(0,p.AgeIn(SeasonYear)-23)
                                 + .16*Math.Min(8,p.LastSeasonGames))
                     .ThenBy(p => p.Id,StringComparer.Ordinal).Take(excess));
@@ -424,7 +424,7 @@ namespace HockeyOffice
                         if (counts[id].Count() < depth) vacancies[role].Add(id);
             }
             int ours = 0, moved = 0;
-            foreach (var p in extra.OrderByDescending(x => MarketRating36(x.Team<0?Club:x.Team,x)).ThenBy(x=>x.Id,StringComparer.Ordinal))
+            foreach (var p in extra.OrderByDescending(x => MarketRating36(x.Team,x)).ThenBy(x=>x.Id,StringComparer.Ordinal))
             {
                 int pos = Array.IndexOf(FarmRoles,p.Position);
                 int destination = vacancies[pos].FirstOrDefault();
@@ -442,7 +442,7 @@ namespace HockeyOffice
                 }
                 VhlMoves41.Add(new VhlMove41 { Id=p.Id, Name=p.Name, From=p.AffiliateId, Parent=p.Team,
                     Day5=Day,From5=History5.Farm(p.AffiliateId,p.Team),To5=destination>0?Affiliate.NameOf(destination):"Вне лиг",
-                    Year=SeasonYear, To=destination, Birth=p.BirthYear, Position=pos, Grade=p.Overall,
+                    Year=SeasonYear, To=destination, Birth=p.BirthYear, Position=pos, Grade=Estimate9(-1,p),
                     Games=p.LastSeasonGames, Graduate=p.VhlClass41==SeasonYear });
                 (p.Team < 0 ? Independent41 : Farm).Remove(p);
                 if (destination > 0)

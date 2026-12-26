@@ -85,20 +85,8 @@ namespace HockeyOffice
         internal string Map419(Player p,int observer)
         {
             if(p.Position=="Вратарь")return "?????3";
-            if(p.Team==observer && observer>=0)
-                return PublicPositions32.Recommend(p,PublicPositions32.Recorded(this,p))??"??????";
-            var band=Observation62(p,observer);
-            if(observer==Club) return band?.Map??"??????";
-            // Coarse positional inference from the AI club's own observation only.
-            if(band!=null && p.Position=="Нападающий")
-            {
-                var pts=band.Min.Select((v,i)=>(byte)((v+band.Max[i]+1)/2)).ToArray();
-                return Centre419.Score(pts)>Forward419.Score(pts) ? "?1????" : "1?1???";
-            }
-            return "??????";
+            return PublicPositions32.Recommend(this,observer,p,IntelMap9(observer,p))??"??????";
         }
-        static readonly Role31 Centre419=Skills31.Roles.Single(r=>r.Key=="C");
-        static readonly Role31 Forward419=Skills31.Roles.Single(r=>r.Key=="F");
         internal static string Role419(Player p,string map)
         {
             if(p.Position=="Вратарь")return "вратарь";
@@ -141,7 +129,7 @@ namespace HockeyOffice
                 for(int i=0;i<n;i++)
                 {
                     double minutes=n==2?(i==0?1.32:.68):n==6?1.18-.18*(i/2):1.24-.16*(i/3);
-                    grid[i,j]=(p.Overall-62-OutOfRole419(map,slots[i])+link)*minutes*available;
+                    grid[i,j]=(Estimate9(t,p)-62-OutOfRole419(map,slots[i])+link)*minutes*available;
                 }
             }
             return Assignment419.Best(grid);
@@ -155,10 +143,10 @@ namespace HockeyOffice
             if(cost<2 || !RegistrationWindow42(t,Date))return cost;
             var options=Farm.Where(q=>q.Team==t && !q.JuniorRights && q.WaiverUntil==0 && q.LastFarmGame!=Day && !q.Relief)
                 .Concat(Players.Where(q=>q.Team<0 && RegistrationWindow42(t,Date.AddDays(2)) && !Cooling41(q)))
-                .Where(q=>q!=incoming && q!=lost && q.Position==lost.Position && !q.Retired && q.ReturnDay<=Day && q.Overall>62)
+                .Where(q=>q!=incoming && q!=lost && q.Position==lost.Position && !q.Retired && q.ReturnDay<=Day && Estimate9(t,q)>62)
                 // Apply the same pure registration predicate in rank order.
                 // Stop checking as soon as four legal alternatives are known.
-                .OrderByDescending(q=>q.Overall).ThenBy(q=>q.Id,StringComparer.Ordinal).Where(q=>CanRegister(t,q,lost)).Take(4);
+                .OrderByDescending(q=>Estimate9(t,q)).ThenBy(q=>q.Id,StringComparer.Ordinal).Where(q=>CanRegister(t,q,lost)).Take(4);
             var proposed=leaving==null ? Limits41(t,incoming,lost,registered:true) :
                 Limits41(t,registered:true,leaving:leaving,joining:joining);
             foreach(var q in options)

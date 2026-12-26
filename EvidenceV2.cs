@@ -85,16 +85,16 @@ namespace HockeyOffice
             // or an available member of the reserve. It creates no assumed transaction.
             var cover=s.Roster.Where(q=>q!=p && q.Position==p.Position && q.ReturnDay<=Day &&
                 s.Needs.Slot.TryGetValue(q,out int assigned) && assigned==slot)
-                .OrderBy(q=>q.Overall).ThenBy(q=>q.Id,StringComparer.Ordinal).FirstOrDefault();
+                .OrderBy(q=>Estimate9(t,q)).ThenBy(q=>q.Id,StringComparer.Ordinal).FirstOrDefault();
             var reserve=s.Reserve.Where(q=>q.Position==p.Position && q.ReturnDay<=Day && !q.JuniorRights &&
                 q.WaiverUntil==0 && OutOfRole419(Map419(q,t),Math.Min(slot,5))<3)
-                .OrderByDescending(q=>q.Overall).ThenBy(q=>q.Id,StringComparer.Ordinal).FirstOrDefault();
-            if(reserve!=null && (cover==null || reserve.Overall>cover.Overall))cover=reserve;
+                .OrderByDescending(q=>Estimate9(t,q)).ThenBy(q=>q.Id,StringComparer.Ordinal).FirstOrDefault();
+            if(reserve!=null && (cover==null || Estimate9(t,reserve)>Estimate9(t,cover)))cover=reserve;
             b.RequestsV2.RemoveAll(q=>q.Player==p.Id || q.Day<Day-14);
             b.RequestsV2.Add(new RequestV2{Player=p.Id,Day=Day,Role=role,Fee=fee,Signing=signing,Wage=wage,
                 Years=years>0?years:Math.Max(1,p.ContractEnd41+p.NextTerm41-s.Year),Goalie=Keeper42(p),
                 Defender=p.Position=="Защитник",Slot=slot,Gap10=(int)Math.Round(10*s.Needs.Gap[slot]),
-                Estimate=(int)Math.Round(grade),Alternative=cover?.Id??"ожидание",Cover=cover?.Overall??0});
+                Estimate=(int)Math.Round(grade),Alternative=cover?.Id??"ожидание",Cover=cover==null?0:Estimate9(t,cover)});
         }
 
         // Capture availability before simulation, including on resuming PendingFixtures.
@@ -120,10 +120,10 @@ namespace HockeyOffice
                 var b=Offices62.Find(o=>o.Team==t)?.Board17;
                 if(b==null || b.Closed)continue;
                 var group=Lower7(t)?rosters[t].Concat(loans[Registry7.VId(t)]):rosters[t];
-                var team=group.OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
+                var team=group.OrderByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
                 var ready=(Lower7(t)?LowerPool15(t):team.Where(Available15)).Where(p=>p.RehabDays<=0).ToArray();
                 var core=team.Take(12).ToArray();
-                slateV2[t]=new AvailabilityV2{Day=Day,Roster=team,Strength=core.Select(p=>p.Overall).DefaultIfEmpty(62).Average(),
+                slateV2[t]=new AvailabilityV2{Day=Day,Roster=team,Strength=core.Select(p=>Estimate9(t,p)).DefaultIfEmpty(62).Average(),
                     Missing=core.Count(p=>p.ReturnDay>Day),StarOut=core.Take(4).Any(p=>p.ReturnDay>Day),
                     Vacant=FarmRoles.Sum(pos=>Math.Max(0,RoleSlots(pos)-team.Count(p=>p.Position==pos))),
                     Deficit=FarmRoles.Sum(pos=>Math.Max(0,RoleSlots(pos)-ready.Count(p=>p.Position==pos))),
@@ -214,13 +214,13 @@ namespace HockeyOffice
         }
 
         static double AbsenceV2(MatchReviewV2 x)=>Math.Max(x.Missing*1.35+(x.StarOut?.65:0),Math.Max(0,x.Deficit-1));
-        static bool BadReplacementV2(Addition17 h,Player p)
+        bool BadReplacementV2(int t,Addition17 h,Player p)
         {
             var q=h.RequestV2;
             if(q==null || h.PracticeV2==null || h.PracticeV2.Games<q.ReviewAfter)return false;
             // Do not charge a coach for an overvalued signing who brings no upgrade.
             bool costly=h.Cost>=12*Million41 || h.Annual>=20*Million41 || h.Sent!=null && h.SentWageV2>=h.Wage;
-            return costly && (q.Cover>0 && p.Overall+2<q.Cover || p.Overall+4<q.Estimate);
+            return costly && (q.Cover>0 && Estimate9(t,p)+2<q.Cover || Estimate9(t,p)+4<q.Estimate);
         }
 
         ReviewV2 EvidenceV2For(Snapshot62 s,Form17[] recent)
@@ -251,7 +251,7 @@ namespace HockeyOffice
             {
                 var player=s.Roster.FirstOrDefault(q=>q.Id==h.Player);
                 if(player==null)continue;
-                if(BadReplacementV2(h,player)){view.Recruiting++;continue;}
+                if(BadReplacementV2(t,h,player)){view.Recruiting++;continue;}
                 if(!UnusedV2(h))continue;
                 view.Bench++;
                 if(!Managed(t) && h.TrialUntilV2<0)h.TrialUntilV2=Day+14;

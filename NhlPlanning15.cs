@@ -98,7 +98,7 @@ namespace HockeyOffice
                         .Where(p=>v.Active>max || Rate82(p,y).Net>Rate82(p,y).Charge(true))
                         .Select(p=>new{P=p,Direct=Exempt87(p,out _),Loss=Rate82(p,y).Net-Rate82(p,y).Charge(true)})
                         .OrderByDescending(x=>v.Floor-x.Loss>=NhlRules82.Lower(y))
-                        .ThenByDescending(x=>x.Direct).ThenBy(x=>x.P.Overall).ThenBy(x=>x.Loss)
+                        .ThenByDescending(x=>x.Direct).ThenBy(x=>Estimate9(t,x.P)).ThenBy(x=>x.Loss)
                         .ThenBy(x=>x.P.Id,StringComparer.Ordinal).ToArray();
                     var best=available.FirstOrDefault();
                     if(best==null)

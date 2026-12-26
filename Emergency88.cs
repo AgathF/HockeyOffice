@@ -120,7 +120,7 @@ namespace HockeyOffice
         // A forecast and the actual morning must close the same calls, in order.
         IEnumerable<Player> EndCalls14(GoalieOffice88 e,List<Player> all,int day,bool close)
         {
-            foreach(var call in e.Calls.OrderByDescending(c=>c.Exception).ThenBy(c=>all.Find(p=>p.Id==c.Id)?.Overall??0).ThenByDescending(c=>c.Since).ToArray())
+            foreach(var call in e.Calls.OrderByDescending(c=>c.Exception).ThenBy(c=>all.Find(p=>p.Id==c.Id) is Player found ? Estimate9(e.Team,found) : 0).ThenByDescending(c=>c.Since).ToArray())
             {
                 var p=all.Find(x=>x.Id==call.Id);
                 if(p==null)continue;
@@ -149,7 +149,7 @@ namespace HockeyOffice
             bool medical=injuries.Length>0;
             if(medical && Late88(t,role))return false;
             var bench=Subs82(t).ToArray();
-            var options=bench.Where(p=>p.Position==role && Ready88(p)).OrderByDescending(p=>p.Overall)
+            var options=bench.Where(p=>p.Position==role && Ready88(p)).OrderByDescending(p=>Estimate9(t,p))
                 .ThenBy(p=>Rate82(p,y).Net).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
             if(options.Length==0)return false;
             var v=Count82(t,y,active,bench);
@@ -160,7 +160,7 @@ namespace HockeyOffice
                 if(!Help88(t))return false;
                 down=active.Where(p=>Ready88(p) && CanSend82(p) && !OnCall88(p) && p.ListedUntil42<=Day &&
                     active.Count(other=>other.Position==p.Position && other.ReturnDay<=Day)>RoleSlots(p.Position))
-                    .OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal)
+                    .OrderBy(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal)
                     .FirstOrDefault(p=>NorthWindow87(p)==null && Exempt87(p,out _));
                 if(down==null)return false;
             }

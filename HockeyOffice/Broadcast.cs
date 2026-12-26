@@ -259,7 +259,7 @@ namespace HockeyOffice
 				Player player = players.Find(match);
 				if (player != null && m.Day == c.Day)
 				{
-					list.Add(player.Name + " • №" + player.Jersey + " • " + ((player.Team == c.Club) ? ("рейтинг " + player.Overall + " • ") : "") + "контракт " + c.VisibleWage41(player) + " млн ₽ за сезон");
+					list.Add(player.Name + " • №" + player.Jersey + " • " + player.Position);
 				}
 			}
 			if (list.Count == 0)

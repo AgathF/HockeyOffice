@@ -115,7 +115,7 @@ namespace HockeyOffice
         internal double LeagueWage42(Player p,int club)
         {
             double market=MarketWage(p);
-            if(!Nhl82.Is(club))return market*(World73 && Lower7(club) ? (p.Overall>=81?.90:.68) : 1);
+            if(!Nhl82.Is(club))return market*(World73 && Lower7(club) ? (Estimate9(club,p)>=81?.90:.68) : 1);
             // Anchor to the player's own recent contract. The shared valuation
             // keeps responding to role, age, usage and form.
             int prior=Math.Max(p.Anchor64,p.StartingMarketWage);
@@ -135,7 +135,7 @@ namespace HockeyOffice
             // Pay for years of control, not a scout’s confidential ceiling.
             double projection=Measurements.Bound((25-f.Age)/6.0,0,1)*Math.Min(.26,.035*(years-1)+.08*f.Practice);
             fair*=1+projection;
-            int rank=Players.Count(x=>x.Team==buyer && x!=p && x.Position==p.Position && x.Overall>=p.Overall);
+            int rank=Players.Count(x=>x.Team==buyer && x!=p && x.Position==p.Position && Estimate9(buyer,x)>=Estimate9(buyer,p));
             double chance=Measurements.Bound((12-ProfileFor(buyer).Target)/12.0,-.6,1);
             double blocked=Measurements.Bound((rank+1.0)/RoleSlots(p.Position)-.5,-.4,1);
             int goal=Priority(p);
@@ -155,11 +155,11 @@ namespace HockeyOffice
             if(!renewal && p.Team>=0)rate+=.075;
             // Concessions are bounded even for a perfect fit at a contender.
             int minimum=Nhl82.Is(buyer)?NhlRules82.MinOffer((renewal?p.ContractEnd41:CapYear82)+years-1):1;
-            return Math.Max(minimum,(int)Math.Ceiling(fair*Math.Max(p.Overall>=83 ? .90 : .84,rate)));
+            return Math.Max(minimum,(int)Math.Ceiling(fair*Math.Max(Estimate9(buyer,p)>=83 ? .90 : .84,rate)));
         }
         internal int MinimumOffer41(Player p,int buyer,int years,int role)
         {
-            double fraction=Measurements.Bound(.82+(p.Overall-72)*.007,.80,.985);
+            double fraction=Measurements.Bound(.82+(Estimate9(buyer,p)-72)*.007,.80,.985);
             int yearsLeft=Math.Max(1,p.ContractEnd41-FinanceYear41);
             double retained=p.Team<0 ? 0 : Enumerable.Range(0,yearsLeft).Sum(i=>(double)WageAt41(p,FinanceYear41+i));
             int protectedWage=p.Team<0 ? 1 : Math.Max(p.Wage,(int)Math.Ceiling(retained/years));

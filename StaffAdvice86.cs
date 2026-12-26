@@ -75,14 +75,15 @@ namespace HockeyOffice
 
         string StaffFit64(Player p,int slot)
         {
-            var report=LeadingV2(p,true);
-            string source=p.Team==Club?"Наш игрок":report==null?"Публичная оценка":
-                "Отчёт от "+DateOf(report.ReadyDay)+(AgePenaltyV2(report)>0?" · устаревает":"");
-            string map=p.Team==Club?Map419(p,Club):report?.Scan31?.Map;
+            int days=IntelAge9(Club,p);
+            Band9(Club,p,out int lo,out int hi);
+            string source=days<0?"Публичная оценка":"Наблюдение от "+DateOf(Day-days);
+            string follow=days<0 || days>45 || hi-lo>=10 ? " Назначьте углублённое наблюдение." : "";
+            string map=Map419(p,Club);
             string role=slot>=5?"":map==null || map[slot]=='?'?
                 (p.Team==Club?" Проверьте пригодность в звеньях.":" Уточните позицию у скаута."):
                 map[slot]>='1' && map[slot]<='3'?" Есть опыт на этой позиции.":" Проверьте совмещение позиций.";
-            return role+" "+source+" · рейтинг "+Rating36(p)+", совместимость "+VisibleFit(p)+".";
+            return role+" "+source+" · рейтинг "+Rating36(p)+", совместимость "+VisibleFit(p)+"."+follow;
         }
 
         // Legal and financial preflight at the editor's opening terms. It must
@@ -96,7 +97,7 @@ namespace HockeyOffice
                 lead.Route=route;
                 lead.Conditional=issue!=null;
                 string state=issue!=null?"Есть ограничение. "+issue:
-                    p.Team!=t && LeadingV2(p,true)==null?"Сначала изучить.":"Можно обсудить сейчас.";
+                    IntelAge9(t,p)<0?"Сначала изучить.":"Можно обсудить сейчас.";
                 lead.Conditions64=((issue??"")+" "+price+" "+next).Trim();
                 lead.Terms=state+" "+price+" "+next+"\r\n"+(budget??Resources86());
                 return lead;
@@ -143,7 +144,7 @@ namespace HockeyOffice
                 if(Reserve82.Contains(p))return Result("Обмен НХЛ","","Игрок в резерве.",
                     "Дождитесь вызова в заявку его клуба.");
                 var mine=Main82(t).Where(x=>x.ReturnDay<=Day && x.Position==p.Position)
-                    .OrderBy(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
+                    .OrderBy(x=>Estimate9(t,x)).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
                 var example=mine.FirstOrDefault(x=>CanSwap82(x,p)==null);
                 string stop=example!=null?null:mine.Length==0?"Нет здорового игрока того же амплуа.":
                     "Для проверенных замен того же амплуа есть ограничения. "+CanSwap82(mine[0],p);
@@ -192,8 +193,7 @@ namespace HockeyOffice
             {
                 RatingBand36(p,out int lo,out int hi);
                 VisibleFitBand36(p,Style,out int low,out int high);
-                var report=LeadingV2(p,true);
-                string map=p.Team==Club?Map419(p,Club):report?.Scan31?.Map;
+                string map=Map419(p,Club);
                 int role=slot>=5 || map==null || map[slot]=='?'?0:map[slot]>='1' && map[slot]<='3'?6:-6;
                 return .55*(lo+hi)/2+.45*(low+high)/2+role-.25*(hi-lo);
             }
@@ -203,7 +203,7 @@ namespace HockeyOffice
             bool suitable(Player p)
             {
                 if(needs==null || slot>=5)return true;
-                string map=p.Team==Club?Map419(p,Club):LeadingV2(p,true)?.Scan31?.Map;
+                string map=Map419(p,Club);
                 return map==null || map[slot]!='0';
             }
             var pool=StaffPool86().Where(p=>p.Position==position && p.ReturnDay<=Day && p.WaiverUntil==0 && suitable(p) &&

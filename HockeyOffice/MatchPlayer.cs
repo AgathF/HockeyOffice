@@ -72,6 +72,9 @@ namespace HockeyOffice
 
 		public int Saves;
 
+		[System.Xml.Serialization.XmlAttribute,System.ComponentModel.DefaultValue(0d),System.Web.Script.Serialization.ScriptIgnore]
+		public double Pick9;
+
 		public bool Goalie;
 
 		public bool Played;

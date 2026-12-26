@@ -52,15 +52,15 @@ namespace HockeyOffice {
         foreach(int team in Playing16.Where(t=>!Managed(t)||Assisted(t))){
             int calls=0;
             foreach(string role in FarmRoles){
-                var current=Players.Where(p=>p.Team==team&&p.Position==role&&!p.Retired).OrderByDescending(p=>p.Overall).ToArray();
+                var current=Players.Where(p=>p.Team==team&&p.Position==role&&!p.Retired).OrderByDescending(p=>Estimate9(team,p)).ToArray();
                 int need=RoleSlots(role);
                 if(current.Length>need+1 && current.Any(p=>p.AgeIn(SeasonYear)<=21))continue;
-                int threshold=current.Length<need?63:Math.Max(67,current[Math.Min(current.Length-1,need-1)].Overall-5);
+                int threshold=current.Length<need?63:Math.Max(67,Estimate9(team,current[Math.Min(current.Length-1,need-1)])-5);
                 var group=Farm.Where(p=>p.Team==team&&p.Position==role&&!p.Retired&&p.WaiverUntil==0&&p.ReturnDay<=Day&&p.AgeIn(SeasonYear)<=21&&p.JuniorRights&&CanRegister(team,p));
                 var pool=Youth41.Where(p=>p.Team==team&&p.Position==role&&p.AgeIn(SeasonYear)>=18&&p.ReturnDay<=Day&&CanRegister(team,p)
                     &&Youth41.Count(q=>q.AffiliateId==p.AffiliateId&&q.Position==role)>need+(role=="Вратарь"?0:1));
                 var fit=current.Where(x=>x.ReturnDay<=Day).ToArray();
-                var pick=group.Concat(pool).Where(p=>p.Overall>=threshold && PreferCall33(p,fit,SeasonYear,out _))
+                var pick=group.Concat(pool).Where(p=>Estimate9(team,p)>=threshold && PreferCall33(p,fit,SeasonYear,out _))
                     .OrderByDescending(p=>Candidate33(p)+.055*CoachDevelopment(team,p)+.2*Observe41(p,team).ExpectedGain)
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
                 if(pick==null||Payroll(team)+3>Cap73(team))continue;

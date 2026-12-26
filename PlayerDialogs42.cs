@@ -128,8 +128,8 @@ namespace HockeyOffice
                 ok.Enabled=available(m);
                 if (m==null) { note.Text="Выберите свободного наставника. Серым отмечены занятые игроки и конфликтующие пары.";return; }
                 bool same=m.Position==pupil.Position;
-                int strong=Enumerable.Range(0,6).OrderByDescending(i=>m.Attributes[i]-pupil.Attributes[i]).First();
-                string area=same && m.Attributes[strong]>pupil.Attributes[strong] ?
+                int strong=Enumerable.Range(0,6).OrderByDescending(i=>game.Attribute9(game.Club,m,i)-game.Attribute9(game.Club,pupil,i)).First();
+                string area=same && game.Attribute9(game.Club,m,strong)>game.Attribute9(game.Club,pupil,strong) ?
                     (m.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills)[strong] : "взаимодействие с партнёрами";
                 note.Text=(!ok.Enabled ? (bond(m)<-6?"Сначала нужно уладить разногласия.":"У наставника уже есть ученик.") :
                     m.Name+"  ·  Можно поработать над темой «"+area+"».")+
@@ -147,8 +147,8 @@ namespace HockeyOffice
                 {
                     var existing=game.Mentoring.FirstOrDefault(x=>x.Mentor==m.Id && x.Club==game.Club);
                     string[] skills=m.Position=="Вратарь"?Hockey.GoalieSkills:Hockey.Skills;
-                    string strengths=String.Join(", ",Enumerable.Range(0,6).OrderByDescending(i=>m.Attributes[i]).Take(2).Select(i=>skills[i]));
-                    var row=new ListViewItem(new[]{m.Name,m.DisplayAge344(game.Date).ToString(),m.Position,m.Position=="Вратарь"?"—":m.Teamwork.ToString(),
+                    string strengths=String.Join(", ",Enumerable.Range(0,6).OrderByDescending(i=>game.Attribute9(game.Club,m,i)).Take(2).Select(i=>skills[i]));
+                    var row=new ListViewItem(new[]{m.Name,m.DisplayAge344(game.Date).ToString(),m.Position,m.Position=="Вратарь"?"—":game.View31(m).Skills["teamwork"],
                         strengths,bond(m).ToString("+0;-0;0"),existing==null?"Свободен":Resolve42(existing.Student)?.Name ?? "Занят"})
                         { Tag=m,ForeColor=available(m)?ink:Color.DimGray,ToolTipText=strengths };
                     grid.Items.Add(row);

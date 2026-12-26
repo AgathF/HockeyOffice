@@ -25,12 +25,11 @@ namespace HockeyOffice
                 return band[1]-band[0];
             });
         }
-        internal static void Exact(Career c,Player p)
+        internal static void Estimated(Career c,Player p)
         {
             var v=c.View31(p);
-            Verify(v.Skills.Count==(p.Position=="Вратарь"?17:24) &&
-                v.Skills.All(x=>x.Value==p.Profile31.Mark(x.Key).ToString()) &&
-                v.Positions.Count==6 && c.Rating36(p)==p.Overall.ToString() &&
+            Verify(v.Skills.Count==Skills31.For(p.Position=="Вратарь").Length &&
+                Spread(v)>0 && v.Positions.Count==6 && c.Rating36(p).Contains("–") &&
                 c.Potential(p)!=p.Ceiling.ToString(),"own profile "+v.Skills.Count);
         }
         static void Shared(string path)
@@ -89,8 +88,8 @@ namespace HockeyOffice
                 var theirCard=Projection.Card(c,c.Room.Members.Single(x=>x.Club==away.Club),p.Id);
                 var ownCard=Projection.Card(c,c.Room.Members.Single(x=>x.Club==home.Club),p.Id);
                 Verify(theirCard.Reports23?.Length>0 && Spread(theirCard)<Spread(card) &&
-                    ownCard.Reports23==null && ownCard.Skills.All(x=>x.Value==p.Profile31.Mark(x.Key).ToString()),
-                    "private completed report, exact owner view");
+                    ownCard.Reports23==null && Spread(ownCard)>0 && ownCard.Options36!=null,
+                    "private completed report, estimated owner view");
             }
         }
 
@@ -132,8 +131,8 @@ namespace HockeyOffice
             var ours=c.Players.Where(x=>x.Team==c.Club && !x.InSystem && !x.Relief);
             var own=ours.Where(x=>x.Position=="Нападающий").OrderByDescending(x=>x.Overall).First();
             var goalie=ours.First(x=>x.Position=="Вратарь");
-            Scouting36Checks.Exact(c,own);
-            Scouting36Checks.Exact(c,goalie);
+            Scouting36Checks.Estimated(c,own);
+            Scouting36Checks.Estimated(c,goalie);
             var market=ScoutProfile.Market;
             int starter=Array.FindIndex(market,s=>c.EmployedThrough(s)>c.Day);
             Answer Do(string name,int index,Player player=null)=>Decision231.Local(c,Order.Local(c,name,player?.Id).With(index));
@@ -149,7 +148,7 @@ namespace HockeyOffice
             int money=c.Cash[c.Club],log=c.Accounts[c.Club].Journal.Count;
             check(Do("scoutRenew",starter).Ok && !Do("scoutRenew",starter).Ok &&
                 c.Cash[c.Club]==money-market[starter].Price && c.Accounts[c.Club].Journal.Count==log+1,"annual renewal once");
-            check(!Do("scout",starter,own).Ok && !Do("scout",market.Length,other).Ok,"invalid targets");
+            check(c.AssignmentIssue(own,market[starter])==null && !Do("scout",market.Length,other).Ok,"own scout allowed, invalid index rejected");
             var list=roster;
             var row=list.Items.Cast<ListViewItem>().First(x=>x.Tag is Player);
             row.EnsureVisible(); Application.DoEvents();
@@ -190,7 +189,7 @@ namespace HockeyOffice
             var tabs=skills.Controls.OfType<TabControl>().Single();
             var board=(ListView)skills.Controls.Find("WatchComparison36",true).Single();
             tabs.SelectedTab=(TabPage)board.Parent;
-            check(board.Columns.Count==6 && board.Items.Count==29,"four watched players + current, role and 24 skills");
+            check(board.Columns.Count==6 && board.Items.Count==5+Skills31.For(false).Length,"four watched players + current, role and 24 skills");
             Shot(skills,"Watch");tabs.SelectedIndex=0;
             skills.Compare(other.Id);
             check(skills.Detail.Columns[3].Text==other.Name,"lazy comparison");
@@ -254,7 +253,7 @@ namespace HockeyOffice
             var priorTeam=saved.Team;
             var priorForecast=copy.Potential(saved);
             saved.Team=copy.Club;
-            Scouting36Checks.Exact(copy,saved);
+            Scouting36Checks.Estimated(copy,saved);
             check(copy.Potential(saved)==priorForecast,"acquisition keeps dated forecast only");
             saved.Team=priorTeam;
             copy.Day+=Career.ScoutExpiryV2;

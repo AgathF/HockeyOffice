@@ -45,19 +45,17 @@ namespace HockeyOffice
             c.Reports=new List<Report>();
             c.Club=a.Team==0?1:0;
             var publicCard=c.View31(a);
-            Check(publicCard.Focus==null && publicCard.Development344==null &&
-                publicCard.Traits342==null && publicCard.Skills.Values.All(s=>s.Contains("–")) &&
-                SkillGuideV2.BestTactic344(publicCard)==null,"no hidden observations");
-            var scan=ScoutSlice31.Make(a,c.Day,c.Club,2);
+            Check(publicCard.Focus==null && publicCard.Development344!=null &&
+                publicCard.Traits342==null && PrivacyDesk9Test.Intervals(publicCard) &&
+                SkillGuideV2.BestTactic344(publicCard)!=null,"public estimates only");
+            c.LearnClub9(c.Club,a,3);
+            var scan=c.IntelSlice9(c.Club,a);
             var report=new Report {PlayerId=a.Id,Span=2,ReadyDay=c.Day,Author="Скаут",Scan31=scan};
             scan.Check(report,c.Club,c.Day);
             c.Reports.Add(report);
             var studied=c.View31(a);
-            Check(studied.Skills.All(pair=>{
-                var range=SkillGuideV2.Band(pair.Value);
-                var value=a.Profile31.Mark(pair.Key);
-                return range[0]<range[1] && range[0]<=value && range[1]>=value;
-            }) && studied.Hand==publicCard.Hand,"scouting bounds and public side");
+            Check(PrivacyDesk9Test.Intervals(studied) && studied.Hand==publicCard.Hand &&
+                Scouting36Checks.Spread(studied)<Scouting36Checks.Spread(publicCard),"scouting bounds and public side");
             c.Club=2;
             Check(c.View31(a).Skills.SequenceEqual(publicCard.Skills),"scout belongs to one club");
             c.Club=a.Team;
@@ -77,15 +75,20 @@ namespace HockeyOffice
                 var v=views[i];
                 Check(v.AgeText344==p.AgeText344(c.Date) && v.Focus!=null && v.Development344!=null &&
                     v.Hand==PublicPositions32.Hand(c,p) && v.Skills.Count==defs.Length &&
-                    defs.All(d=>v.Skills[d.Key]==p.Profile31.Points[d.Index].ToString()),"own skills");
-                Check(SkillGuideV2.BestTactic344(v)==Tactic42.Leading344(p.Position,p.Profile31.Points).Title,
+                    PrivacyDesk9Test.Intervals(v),"own skill intervals");
+                var midpoint=defs.Select(d=>SkillGuideV2.Band(v.Skills[d.Key])).Select(band=>(byte)((band[0]+band[1])/2)).ToArray();
+                Check(SkillGuideV2.BestTactic344(v)==Tactic42.Leading344(p.Position,midpoint).Title,
                     "visible tactical profile");
                 string json=Wire.Json().Serialize(v);
                 Check(!new[]{"Origin341","Recovery344","NaturalFitness","Adjusted1000","Baseline1000",
                     "PriorMask","Ceiling","Weight100000","Used100343","Lost343"}.Any(json.Contains),"private fields");
             }
             var diff=SkillGuideV2.Differences344(defs,views[0],views[1]);
-            Check(diff.Contains(defs.Single(d=>d.Key==leadingKey).Name),"visible distinction");
+            var focusDef=defs.Single(d=>d.Key==leadingKey);
+            var firstBand=SkillGuideV2.Band(views[0].Skills[focusDef.Key]);
+            var secondBand=SkillGuideV2.Band(views[1].Skills[focusDef.Key]);
+            if(firstBand[0]<=secondBand[1] && secondBand[0]<=firstBand[1])
+                Check(!diff.Contains(focusDef.Name),"no inferred lead for overlapping intervals");
             string focus=null;
             using(var f=new SkillWindow31(rows[0],key=>focus=key,()=>{},()=>{}))
             {

@@ -47,7 +47,7 @@ namespace HockeyOffice
             int team=mine.Team;
             double Merit(Player p)
             {
-                double talent=p.Team==team?p.Overall:MarketRating36(team,p);
+                double talent=Estimate9(team,p);
                 double familiarity=EstimatedFit(p,team,ClubStyle(team));
                 return talent*.78+familiarity*.22-.24*Math.Max(0,p.AgeIn(SeasonYear)-29)
                     -.33*Rate82(p,CapYear82).Net/1e6+.20*Math.Min(4,p.Years);
@@ -186,7 +186,7 @@ namespace HockeyOffice
                 var a=players[team].OrderBy(p=>EstimatedFit(p,team,ClubStyle(team))).FirstOrDefault();
                 if(a==null)continue;
                 foreach(var b in clubs.Where(t=>t!=team).SelectMany(t=>players[t])
-                    .Where(b=>b.Position==a.Position && Math.Abs(b.Overall-a.Overall)<=4 && Math.Abs(b.Wage-a.Wage)<=15))
+                    .Where(b=>b.Position==a.Position && Math.Abs(Estimate9(team,b)-Estimate9(team,a))<=4 && Math.Abs(b.Wage-a.Wage)<=15))
                     if(SwapGain82(a,b)>.25 && SwapGain82(b,a)>.25 && CanSwap82(a,b)==null &&
                         SafePartner15(a.Team,a,b) && SafePartner15(b.Team,b,a))
                     {ExecuteSwap82(a,b);return;}

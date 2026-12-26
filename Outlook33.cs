@@ -85,7 +85,7 @@ namespace HockeyOffice
             }
             intensity.SelectedIndex=p.Intensity418+1;
             var card=cards[id];
-            history.Text=career.DevelopmentText(p)+"\r\n"+Outlook8.Basis(career,p)+"\r\n"+career.Notes33(p);
+            history.Text=Outlook8.Basis(career,p)+"\r\n"+career.Notes33(p);
             projection.BeginUpdate();
             try
             {

@@ -28,6 +28,9 @@ namespace HockeyOffice
 		[XmlAttribute]
 		public int Rating;
 
+		public int Low9, High9, Observer9;
+		public int[] Baseline9;
+
 		[XmlAttribute]
 		public int Wage;
 

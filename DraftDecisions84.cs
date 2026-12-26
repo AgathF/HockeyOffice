@@ -47,13 +47,12 @@ namespace HockeyOffice
 
         internal int Estimate84(Player p,int team,int span)
         {
-            int error=Health.Risk("draft/"+team+"/"+p.Id+"/"+Draft84.Year)%(2*span+1)-span;
-            return Math.Max(1,Math.Min(99,p.Overall+error));
+            return Estimate9(team,p);
         }
 
         internal int Risk84(Player p,int age,int span)
         {
-            int score=(p.Position=="Вратарь"?2:0)+(age<=18?1:0)+(span>=6?1:0)+(p.InjuryRisk>70?1:0);
+            int score=(p.Position=="Вратарь"?2:0)+(age<=18?1:0)+(span>=6?1:0)+(p.ReturnDay>Day || p.RehabDays>0?1:0);
             return score>=3?2:score>=1?1:0;
         }
         internal static int Wait84(Player p,int age,int estimate)=>
@@ -71,7 +70,8 @@ namespace HockeyOffice
             {
                 var r=b.Find(p.Id);
                 int age=r.Age(b.Year),value=Estimate84(p,team,span);
-                int risk=Risk84(p,age,span),wait=Wait84(p,age,value);
+                Band9(team,p,out int lower,out int upper);
+                int risk=Risk84(p,age,(upper-lower+1)/2),wait=Wait84(p,age,value);
                 plan.Need.TryGetValue(p.Position,out var shortage);
                 double projection=(20-age)*(.95+plan.Patience);
                 // No imported cross-league conversion factor for unsigned teenagers.

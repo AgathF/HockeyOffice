@@ -41,10 +41,10 @@ namespace HockeyOffice
         {
             int y=CapYear82;
             long Gain(Player p)=>Rate82(p,y).Net-Rate82(p,y).Charge(true);
-            var up=reserve.Where(Ready88).OrderByDescending(Gain).ThenByDescending(p=>p.Overall).FirstOrDefault();
+            var up=reserve.Where(Ready88).OrderByDescending(Gain).ThenByDescending(p=>Estimate9(t,p)).FirstOrDefault();
             if(up==null)return false;
             var down=Down14(t,active,Day).Where(p=>Gain(p)<Gain(up) && Exempt87(p,out _))
-                .OrderBy(Gain).ThenBy(p=>p.Overall).FirstOrDefault();
+                .OrderBy(Gain).ThenBy(p=>Estimate9(t,p)).FirstOrDefault();
             if(down==null)return false;
             active.Remove(down);reserve.Remove(up);
             active.Add(up);reserve.Add(down);
@@ -119,7 +119,7 @@ namespace HockeyOffice
             {
                 var down=Down14(t,active,day)
                     .Where(p=>next.Active>max || Rate82(p,y).Net>Rate82(p,y).Charge(true))
-                    .OrderByDescending(p=>Exempt87(p,out _)).ThenBy(p=>p.Overall)
+                    .OrderByDescending(p=>Exempt87(p,out _)).ThenBy(p=>Estimate9(t,p))
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
                 if(down==null)break;
                 bool direct=Exempt87(down,out _);

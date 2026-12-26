@@ -66,7 +66,7 @@ namespace HockeyOffice
                 terms.Visible=edit;borrowed.Items.Clear();
                 foreach(var p in c.Farm.Where(p=>!p.JuniorRights && p.AffiliateId>0 &&
                     (lower?p.AffiliateId==Registry7.VId(t):p.Team==t)))
-                    Row(borrowed,false,p.Name,p.Position,Hockey.Clubs[p.Team],Affiliate.NameOf(p.AffiliateId),p.Overall);
+                    Row(borrowed,false,p.Name,p.Position,Hockey.Clubs[p.Team],Affiliate.NameOf(p.AffiliateId),c.Rating36(p));
                 note.Text=edit?"Для самостоятельности нужны гарантии 200 млн ₽, касса без дефицита, отсутствие просрочек, два своих вратаря и 16 полевых, включая четырёх защитников.\r\n"+
                     (link==null?"Партнёрство отменяет заявку в КХЛ. Выберите клуб и предложите до 10 мест на 1–3 сезона.":
                     "Продление добавит выбранный срок к действующему. Командированные останутся на контрактах головного клуба."):

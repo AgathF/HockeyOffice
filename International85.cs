@@ -128,7 +128,7 @@ namespace HockeyOffice
                 // A regular NHL shift and a developing player's remaining years have a price.
                 // A player returning to a familiar office can accept a smaller premium.
                 bool returnHome=Transactions41.Any(x=>x.Player==p.Id && x.Seller==team && x.Kind=="переход");
-                int standing=Players.Count(x=>x.Team==p.Team && !x.Retired && x.Position==p.Position && x.Overall>p.Overall);
+                int standing=Players.Count(x=>x.Team==p.Team && !x.Retired && x.Position==p.Position && Estimate9(team,x)>Estimate9(team,p));
                 double security=standing<RoleSlots(p.Position)?1:.35;
                 double career=(Lower7(team)?1.05:.24)+.055*Math.Max(0,26-age)+.09*Math.Min(3,Math.Max(0,p.Years-1));
                 floor+=income*security*career*(returnHome?.12:1);

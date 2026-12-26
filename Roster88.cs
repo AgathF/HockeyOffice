@@ -51,23 +51,23 @@ namespace HockeyOffice
             if(v.Active>23 || v.Floor<NhlRules82.Lower(y) || v.Exception>0)return false;
             foreach(var p in bench.Where(p=>Ready88(p) && p.AgeIn(y)<=(Keeper42(p)?26:24) &&
                 Day-p.AssignedDay>=14 && p.RehabDays==0 && p.ListedUntil42<=Day)
-                .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal))
+                .OrderByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal))
             {
                 var group=active.Where(q=>q.Position==p.Position && q.ReturnDay<=Day)
-                    .OrderByDescending(q=>q.Overall).ToList();
+                    .OrderByDescending(q=>Estimate9(t,q)).ToList();
                 int need=RoleSlots(p.Position);
                 if(group.Count<need)continue;
                 var cutoff=group[need-1];
                 int tolerance=cutoff.AgeIn(y)>=32 || cutoff.Fatigue>25?2:1;
-                if(p.Overall<cutoff.Overall-tolerance || p.Overall<68)continue;
+                if(Estimate9(t,p)<Estimate9(t,cutoff)-tolerance || Estimate9(t,p)<68)continue;
                 Player down=null;
                 if(v.Active==23 || group.Count>need)
                 {
                     down=group.Where(q=>CanSend82(q) && !OnCall88(q) && q.ListedUntil42<=Day &&
-                        q.Overall<=p.Overall && Day-q.AssignedDay>=28 && q.Role==Hockey.Roles[0])
-                        .OrderBy(q=>q.Overall).ThenByDescending(q=>q.AgeIn(y))
+                        Estimate9(t,q)<=Estimate9(t,p) && Day-q.AssignedDay>=28 && q.Role==Hockey.Roles[0])
+                        .OrderBy(q=>Estimate9(t,q)).ThenByDescending(q=>q.AgeIn(y))
                         .FirstOrDefault(q=>NorthWindow87(q)==null && Exempt87(q,out _));
-                    if(down==null || down.Overall==p.Overall && down.AgeIn(y)<=p.AgeIn(y))continue;
+                    if(down==null || Estimate9(t,down)==Estimate9(t,p) && down.AgeIn(y)<=p.AgeIn(y))continue;
                 }
                 var swap=bench.Where(x=>x!=p).ToList();
                 if(down!=null)swap.Add(down);
@@ -95,7 +95,7 @@ namespace HockeyOffice
                     a.Count(q=>q.Position==x.Position && q.ReturnDay<=Day)>RoleSlots(x.Position) &&
                     (forBid || Date<NhlRules82.Filing(y) || v.Floor-Rate82(x,y).Net+Rate82(x,y).Charge(true)>=NhlRules82.Lower(y)))
                 .OrderByDescending(x=>!forBid && Date>=NhlRules82.Filing(y) && Exempt87(x,out _))
-                .ThenBy(x=>x.Overall+.35*Math.Max(0,25-x.AgeIn(y))).ThenBy(x=>x.Id,StringComparer.Ordinal)
+                .ThenBy(x=>Estimate9(t,x)+.35*Math.Max(0,25-x.AgeIn(y))).ThenBy(x=>x.Id,StringComparer.Ordinal)
                 .FirstOrDefault(x=>NorthWindow87(x)==null && (!Managed(t) || Exempt87(x,out _)));
             if(p==null)return false;
             if(Exempt87(p,out _))Change88(p,false);else Start87(p);
@@ -110,12 +110,12 @@ namespace HockeyOffice
             var spare=active.Where(p=>Ready88(p) && !OnCall88(p) && p.Position!=role &&
                 p.ListedUntil42<=Day && Day-p.ClubEntryDay>=28 &&
                 active.Count(q=>q.Position==p.Position && q.ReturnDay<=Day)>RoleSlots(p.Position))
-                .OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
+                .OrderBy(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();
             if(spare.Length==0)return false;
             var available=Players.Where(p=>Nhl82.Is(p.Team) && p.Team!=t && !Managed(p.Team) && p.Position==role &&
                 Ready88(p) && !OnCall88(p) && p.ListedUntil42<=Day && Day-p.ClubEntryDay>=28)
                 .GroupBy(p=>p.Team).Where(g=>g.Count()>RoleSlots(role))
-                .SelectMany(g=>g.OrderBy(p=>p.Overall).Take(g.Count()-RoleSlots(role)));
+                .SelectMany(g=>g.OrderBy(p=>Estimate9(t,p)).Take(g.Count()-RoleSlots(role)));
             // A goalie can also be acquired from another organization's depth.
             // Check the whole exchange before moving him out of that reserve.
             var backups=SubsForTrade88(t,role);
@@ -140,7 +140,7 @@ namespace HockeyOffice
                 var ready=Main82(group.Key).Where(Ready88).ToArray();
                 // Retain a pair and an additional contracted reserve.
                 if(ready.Count(Keeper42)<2 || group.Count()<2 || Count82(group.Key,CapYear82).Active>=23)continue;
-                yield return group.OrderBy(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).First();
+                yield return group.OrderBy(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).First();
             }
         }
 

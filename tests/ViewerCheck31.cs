@@ -25,7 +25,7 @@ internal static class ViewerCheck31
                 string saved=p.Profile31.Map;
                 var card=c.View31(p);
                 Check(card.Positions.Values.Any(x=>x=="1" || x=="2" || x=="3"),"missing role "+p.Id);
-                Check(card.Observed.Contains("Штаб") && saved==p.Profile31.Map,"staff, no model write");
+                Check(PrivacyDesk9Test.Intervals(card) && saved==p.Profile31.Map,"staff, no model write");
                 if(card.Observed.Contains("рекомендует")) staff++;
                 if(card.Hand=="?")
                 {
@@ -70,8 +70,8 @@ internal static class ViewerCheck31
             v.Map="?2?0??";v.Shoots="R";g.Profile31.Map="?????3";g.Profile31.Catches="L";
             var viewer=new ManagerPositions31(c);
             var unknown=Card(room,b,p);
-            Check(unknown.Hand=="R" && unknown.Positions.All(r=>r.Value=="?") && unknown.Skills.All(r=>r.Value=="?") &&
-                unknown.Focus==null && Visible31.RoleBand(unknown,Skills31.Roles.First())==null,"unscouted");
+            Check(unknown.Hand=="R" && unknown.Positions.All(r=>r.Value=="?") && PrivacyDesk9Test.Intervals(unknown) &&
+                unknown.Focus==null && Visible31.RoleBand(unknown,Skills31.Roles.First()).Distinct().Count()==2,"unscouted");
             Check(Card(room,a,p).Hand=="R" && Card(room,a,g).Hand=="L" && Card(room,b,g).Hand=="L","separate hands");
             Check(Visible31.Hand(Card(room,a,g),true).Contains("Ловушка") && Visible31.Hand(Card(room,a,p),false).Contains("Хват"),"labels");
             var before=Json(unknown);
@@ -90,7 +90,7 @@ internal static class ViewerCheck31
             Check(v.Focus=="reception" && Card(room,b,p).Focus==null,"focus authorization");
             CoopChecks.Send(room,b,CoopChecks.Act(room,b,"scout",p.Id,0));
             CoopChecks.Step(room,a,1);
-            Check(Card(room,b,p).Hand=="R" && Card(room,b,p).Skills.All(k=>k.Value=="?"),"premature report");
+            Check(Card(room,b,p).Hand=="R" && Card(room,b,p).Skills.SequenceEqual(unknown.Skills),"premature report");
             CoopChecks.Step(room,a,1);
             var reported=Card(room,b,p);
             Check(reported.Positions["C"]=="2" && reported.Positions["LD"]=="0" && reported.Positions["LW"]=="?" &&
@@ -103,8 +103,8 @@ internal static class ViewerCheck31
                 CoopChecks.See(room,b).Ice[id]=="?2?0??L","report is not a snapshot");
             int oldTeam=p.Team;
             p.Team=1;
-            Check(Card(room,b,p).Positions["C"]=="2" && Card(room,b,p).Positions["LW"]=="1" &&
-                Card(room,b,p).Observed.Contains("Штаб") && Card(room,a,p).Positions.All(r=>r.Value=="?"),
+            Check(Card(room,b,p).Positions["C"]=="2" && Card(room,b,p).Positions["LW"]=="?" &&
+                Card(room,b,p).Skills.SequenceEqual(reported.Skills) && PrivacyDesk9Test.Intervals(Card(room,a,p)),
                 "immediate transfer with old scout report");
             p.Team=oldTeam;
             Saves.Write(c,path);

@@ -180,7 +180,7 @@ namespace HockeyOffice
         }
 
         // Compare an available role with actual chances in the reserve. No hidden ceiling.
-        internal static bool PreferCall33(Player p, Player[] sorted, int year, out string why)
+        internal bool PreferCall33(Player p, Player[] sorted, int year, out string why)
         {
             int places=RoleSlots(p.Position);
             if(sorted.Length<places)
@@ -189,9 +189,10 @@ namespace HockeyOffice
                 return true;
             }
             var last=sorted[places-1];
-            double difference=p.Overall-last.Overall;
+            int expectedLevel=Estimate9(p.Team,p);
+            double difference=expectedLevel-Estimate9(p.Team,last);
             bool keeper=p.Position=="Вратарь";
-            double expected=keeper ? (p.Overall>=sorted[0].Overall-2 ? .4 : .15)
+            double expected=keeper ? (expectedLevel>=Estimate9(p.Team,sorted[0])-2 ? .4 : .15)
                 : Math.Max(.05,Math.Min(1,.55+.12*difference));
             bool young=p.AgeIn(year)<=(keeper ? 25 : 23);
             if (young && expected < (keeper ? .25 : .55))
@@ -205,29 +206,21 @@ namespace HockeyOffice
             return ready;
         }
 
-        private static double Candidate33(Player p)
+        private double Candidate33(Player p)
         {
             var log=p.Progress33;
-            return p.Overall * p.Efficiency() + .10*Math.Min(10,log?.Appearances ?? 0);
+            return Estimate9(p.Team,p) * p.Efficiency() + .10*Math.Min(10,log?.Appearances ?? 0);
         }
 
         internal string Notes33(Player p)
         {
             if (p.Team!=Club || p.Retired) return "Индивидуальный план доступен штабу своего клуба.";
             var log=p.Progress33;
-            string note=AdviceText418(p);
+            string note=AdviceText418(p)+"\r\n"+IntelNote9(Club,p);
             if(log!=null && log.Year==SeasonYear)
             {
                 note+="\r\nМинуты за сезон · "+(HasNhl82?"НХЛ "+log.SecondsN84/60+" · ":"")+"КХЛ "+log.SecondsK/60+" · ВХЛ "+log.SecondsV/60+" · МХЛ "+log.SecondsM/60+
                     ". Пропуски без травмы · "+log.Misses+".";
-                note+="\r\nУспешные циклы за матчи +"+log.IceGains+", на занятиях +"+log.PracticeGains+
-                    ", за простой −"+log.RustLosses+".";
-                if(log.LastChannel>=0 && log.LastChannel<6 && log.LastCause>0 && log.LastCause<=5)
-                {
-                    string[] reasons={"","игровая практика","тренировка","длительный простой −1","возрастное снижение","последствия травмы −1"};
-                    note+="\r\nПоследнее изменение · "+DateOf(log.LastDay)+" · "+(p.Position=="Вратарь" ? Hockey.GoalieSkills : Hockey.Skills)[log.LastChannel]+
-                        " · "+reasons[log.LastCause]+".";
-                }
             }
             if(p.ReturnDay>Day) return note+"\r\nДо допуска счётчик простоя заморожен.";
             if(p.RehabDays>0) return note+"\r\nРеабилитация снижает темп роста. Пропуски не считаются простоем.";
@@ -243,7 +236,7 @@ namespace HockeyOffice
             {
                 string reason;
                 PreferCall33(p,Players.Where(x=>x!=p && x.Team==p.Team && !x.Retired && x.Position==p.Position &&
-                    x.ReturnDay<=Day).OrderByDescending(x=>x.Overall).ToArray(),SeasonYear,out reason);
+                    x.ReturnDay<=Day).OrderByDescending(x=>Estimate9(p.Team,x)).ToArray(),SeasonYear,out reason);
                 note+="\r\n"+reason;
             }
             return note;

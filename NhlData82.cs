@@ -323,8 +323,9 @@ namespace HockeyOffice
                 p.Familiarity=Enumerable.Range(0,4).Select(style=>StyleLimit(p,style)*(ufa ? .58 : style==Hockey.StartingStyle[club] ? .85 : .62)).ToArray();
                 if(ufa)
                 {
-                    // This is a negotiating anchor, not a signed contract.
-                    p.Wage=p.StartingMarketWage=Math.Max(9,12+(p.Overall-80)*4-Math.Max(0,p.AgeIn(2026)-32));
+                    // Negotiating anchor drawn from the initial public evaluation.
+                    PublicIntel9(p);
+                    p.Wage=p.StartingMarketWage=Math.Max(9,12+(Estimate9(-1,p)-80)*4-Math.Max(0,p.AgeIn(2026)-32));
                     p.Jersey=0;
                 }
                 else

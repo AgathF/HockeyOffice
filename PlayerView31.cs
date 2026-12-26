@@ -14,7 +14,7 @@ namespace HockeyOffice
     {
         [XmlAttribute] public int Day, Club, Schema344;
         [XmlAttribute] public string Id, Map, Hand, Kind;
-        [XmlAttribute] public bool Migrated;
+        [XmlAttribute] public bool Migrated,Intel9;
         [XmlAttribute] public int FutureLow, FutureWidth, Sample;
         [XmlAttribute] public string League;
         [XmlAttribute] public byte[] Min, Max;
@@ -30,24 +30,31 @@ namespace HockeyOffice
 
         internal static ScoutSlice31 Make(Player p,int day,int club,int span,bool migrated=false)
         {
-            var v=p.Profile31;
-            span=Math.Max(1,Math.Min(99,span));
-            byte[] lo=v.Points.Select(x=>(byte)Bottom36(x,span)).ToArray();
-            int low=Bottom36(Math.Min(99,Math.Max(1,p.Overall)),span);
-            return new ScoutSlice31 { Schema344=v.Schema, Day=day, Club=club, Id=p.Id, Kind=v.Kind, Migrated=migrated,
-                Min=lo, Max=lo.Select(x=>(byte)Top36(x,span)).ToArray(),
-                RatingLow36=(byte)low, RatingHigh36=(byte)Top36(low,span),
-                Behavior342=migrated ? (byte)0 : Visible31.Behavior(v),
-                Map=v.Map, Hand=v.Goalie?v.Catches:v.Shoots };
+            // A width requested by a compatibility caller must never trigger observation.
+            bool goalie=p.Position=="Вратарь";
+            int n=Skills31.For(goalie).Length;
+            var old=new ScoutSlice31{Schema344=3,Day=day,Club=club,Id=p.Id,Kind=goalie?"G":"S",
+                Intel9=true,Migrated=true,Map="??????",Min=new byte[n],Max=new byte[n]};
+            int center=p.Press9?[0]??65;
+            old.RatingLow36=(byte)Math.Max(1,center-12);
+            old.RatingHigh36=(byte)Math.Min(99,center+12);
+            for(int i=0;i<n;i++)
+            {
+                int value=p.Press9?[7+i]??65;
+                old.Min[i]=(byte)Math.Max(1,value-16);
+                old.Max[i]=(byte)Math.Min(99,value+16);
+            }
+            return old;
         }
         internal void Check(Report report,int club,int day)
         {
-            if(Schema344!=3 || RatingLow36>RatingHigh36 || RatingHigh36>99 || (RatingLow36==0)!=(RatingHigh36==0) ||
+            if(Intel9 && (RatingLow36<=0 || RatingHigh36-RatingLow36<4) ||
+                Schema344!=3 || RatingLow36>RatingHigh36 || RatingHigh36>99 || (RatingLow36==0)!=(RatingHigh36==0) ||
                 FutureLow<0 || FutureLow>99 || Sample<0 || FutureWidth<0 || FutureWidth>99 ||
                 Id!=report.PlayerId || Club!=club || Day<0 || Day>day || report.ReadyDay>day ||
                 (Kind!="S" && Kind!="G") || !Skills31.ValidMap(Map) || !Skills31.Hand(Hand) ||
                 Behavior342>(Kind=="G"?3:15) || Min==null || Max==null || Min.Length!=Skills31.For(Kind=="G").Length ||
-                Min.Length!=Max.Length || Enumerable.Range(0,Min.Length).Any(i=>Min[i]<1 || Min[i]>Max[i] || Max[i]>99))
+                Min.Length!=Max.Length || Enumerable.Range(0,Min.Length).Any(i=>Min[i]<1 || Min[i]>Max[i] || Max[i]>99 || Intel9 && Max[i]-Min[i]<4))
                 throw new InvalidDataException("Сохранённый отчёт не соответствует игроку или клубу.");
         }
     }
@@ -58,17 +65,28 @@ namespace HockeyOffice
         {
             if(p?.Profile31!=null && report.Scan31==null && report.ReadyDay<=Day && report.PlayerId==p.Id)
             {
-                report.Scan31=ScoutSlice31.Make(p,Day,Club,Math.Max(2,report.Span),migrated);
-                report.Scan31.Map=PublicPositions32.Recorded(this,p);
+                if(migrated){report.Scan31=ScoutSlice31.Make(p,Day,Club,16,true);return;}
+                var author=ScoutProfile.Market.FirstOrDefault(x=>x.Name==report.Author);
+                int quality=author==null?0:ScoutQuality9(p,author);
+                LearnClub9(Club,p,report.Deep36?3:2,quality);
+                report.Scan31=IntelSlice9(Club,p);
+                report.Span=report.Scan31.RatingHigh36-report.Scan31.RatingLow36+1;
                 RecordScoutV2(p,report);
             }
         }
 
         internal void ReportProfiles31(bool migration)
         {
+            CheckIntel9();
             Action<int,System.Collections.Generic.List<Report>> check=(club,items)=>{
                 foreach(var r in items)
                 {
+                    if(r.Scan31!=null && !r.Scan31.Intel9)
+                    {
+                        r.Scan31.Check(r,club,Day);
+                        var old=ScoutTarget36(r.PlayerId);
+                        r.Scan31=old==null?null:ScoutSlice31.Make(old,Day,club,16,true);
+                    }
                     if(migration && r.ReadyDay<=Day && r.Scan31==null)
                     {
                         var p=Everyone31().FirstOrDefault(x=>x.Id==r.PlayerId);
@@ -86,37 +104,14 @@ namespace HockeyOffice
 
         // One projection for headings, filters, recommendations and the guest.
         // Old slots have no overall snapshot. Use a public band until the next report.
-        internal void RatingBand36(Player p,out int lo,out int hi)
-        {
-            if(Club>=0 && p.Team==Club){lo=hi=p.Overall;return;}
-            var report=LeadingV2(p,true);
-            var view=report?.Scan31;
-            if(view!=null && view.RatingLow36>0 && view.RatingHigh36>view.RatingLow36)
-            {
-                int pad=AgePenaltyV2(report)/2;
-                lo=Math.Max(1,view.RatingLow36-pad);
-                hi=Math.Min(99,view.RatingHigh36+pad);
-                return;
-            }
-            PublicBand36(p,out lo,out hi);
-        }
-        internal void PublicBand36(Player p,out int lo,out int hi)
-        {
-            int span=PublicSpan36(p);
-            lo=ScoutSlice31.Bottom36(Math.Min(99,Math.Max(1,p.Overall)),span);
-            hi=ScoutSlice31.Top36(lo,span);
-        }
+        internal void RatingBand36(Player p,out int lo,out int hi)=>Band9(Club,p,out lo,out hi);
+        internal void PublicBand36(Player p,out int lo,out int hi)=>Band9(-1,p,out lo,out hi);
         internal string Rating36(Player p)
         {
             RatingBand36(p,out int lo,out int hi);
             return Range(lo,hi);
         }
-        internal int Mid36(Player p)
-        {
-            RatingBand36(p,out int lo,out int hi);
-            return (lo+hi)/2;
-        }
-
+        internal int Mid36(Player p)=>Estimate9(Club,p);
         internal CardInfo View31(Player p)
         {
             var card=new CardInfo { Id=p.Id };
@@ -132,52 +127,22 @@ namespace HockeyOffice
             card.CountryNote=CountryCard64(p);
             card.Position344=p.Position;
             card.AgeText344=p.AgeText344(Date);
-            var v=p.Profile31;
             bool owner=Club>=0 && p.Team==Club;
-            bool goalie=p.Position=="Вратарь";
-            var report=LeadingV2(p,true);
-            var view=report?.Scan31;
-            if(v==null) view=null;
-            else if(owner) view=ScoutSlice31.Make(p,Day,Club,1);
-            else if(view==null)
-            {
-                view=ScoutSlice31.Make(p,Day,Club,PublicSpan36(p));
-                view.Map="??????"; view.Hand=null;
-            }
-            if(owner && v!=null)
-            {
-                card.Focus=v.Focus??"";
-                // Changes actually observed this season. Never expose a ceiling,
-                // a remaining budget, or the private physiological parameter.
-                card.Development344=Outlook8.Summary(p,SeasonYear);
-            }
-            else if(report!=null && view!=null)
-                card.Development344=ForecastV2(p);
-            if(view!=null && (owner || report!=null))
-                card.Traits342=Visible31.Traits(view.Behavior342,goalie);
-            card.Observed=view==null ? "Навыки не изучены" :
-                (owner ? "Штаб" : report==null ? "Публичная оценка" : report.Author+
-                    (view.Migrated ? " · при переносе" : ""))+" · "+DateOf(view.Day);
-            int pad=owner || report==null ? 0 : AgePenaltyV2(report)/2;
-            if(pad>0 && view!=null) card.Observed+=" · устарело";
+            bool goalie=Keeper42(p);
+            var view=IntelSlice9(Club,p);
+            if(owner)card.Focus=p.Profile31?.Focus??"";
+            card.Development344=IntelNote9(Club,p)+" · "+ForecastV2(p);
+            card.Traits342=Visible31.Traits(view.Behavior342,goalie);
+            card.Observed=IntelAge9(Club,p)<0?"Публичная оценка":"Оценка клуба";
+            card.Observed+=" · "+DateOf(view.Day)+(IntelAge9(Club,p)>=60?" · устарело":"");
             foreach(var d in Skills31.For(goalie))
+                card.Skills.Add(d.Key,p.Profile31==null?"?":Range(view.Min[d.Index],view.Max[d.Index]));
+            string map=view.Map;
+            if(owner && p.Profile31!=null)
             {
-                if(view==null) {card.Skills.Add(d.Key,"?");continue;}
-                int lo=view.Min[d.Index],hi=view.Max[d.Index];
-                // A migrated snapshot can predate the final-bin rule.
-                if(!owner && lo>=97 && (lo==hi || hi-lo<=1)) {lo=97;hi=99;}
-                if(!owner && lo==hi) {lo=Math.Max(1,lo-1);hi=Math.Min(99,hi+1);}
-                lo=Math.Max(1,lo-pad);hi=Math.Min(99,hi+pad);
-                card.Skills.Add(d.Key,Range(lo,hi));
-            }
-            // The hand is public and current. A report freezes only the private assessment.
-            string map=view?.Map??"??????";
-            if(owner && v!=null)
-            {
-                string recorded=PublicPositions32.Recorded(this,p);
-                map=PublicPositions32.Recommend(p,recorded);
-                string best=PublicPositions32.Best(map,!PublicPositions32.Rated(recorded) && !goalie);
-                if(best!="") card.Observed=best+"  ·  "+card.Observed;
+                map=PublicPositions32.Recommend(this,Club,p,view.Map);
+                string best=PublicPositions32.Best(map,!PublicPositions32.Rated(view.Map) && !goalie);
+                if(best!="")card.Observed=best+"  ·  "+card.Observed;
             }
             for(int i=0;i<6;i++) card.Positions.Add(Skills31.Slots[i],map[i].ToString());
             string note;
@@ -225,7 +190,8 @@ namespace HockeyOffice
         {
             if(band==null) return "?";
             int lo=(band[0]+50)/100, hi=(band[1]+50)/100;
-            return lo==hi?lo.ToString():lo+"–"+hi;
+            if(lo>=hi){lo=Math.Max(1,lo-1);hi=Math.Min(99,hi+1);}
+            return lo+"–"+hi;
         }
         internal static string Hand(CardInfo c,bool goalie)
         {

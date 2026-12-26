@@ -83,7 +83,7 @@ namespace HockeyOffice
                     return "Клуб отказывается перепродавать игрока с убытком. Вернитесь через сезон.";
                 if(fee<price)return "Клуб просит "+price+" млн ₽. Пересмотрите компенсацию.";
                 if(!rights && p.ListedUntil42<=Day && !Refuses42(p) && !Reserve82.Contains(p) &&
-                    p.Years>1 && p.Overall>=83 && Players.Count(x=>x.Team==seller && x.Overall>p.Overall)<3 &&
+                    p.Years>1 && Estimate9(seller,p)>=83 && Players.Count(x=>x.Team==seller && Estimate9(seller,x)>Estimate9(seller,p))<3 &&
                     fee<Math.Ceiling(price*1.65))
                     return "Клуб рассчитывает на лидера. Нужна компенсация от "+Math.Ceiling(price*1.65)+" млн ₽ или окончание договора.";
             }

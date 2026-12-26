@@ -12,9 +12,9 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        // RC7. A focus order names its schema and skill. The 24/17 skill keys
-        // and observation rules also change what a client can render.
-        internal const int Protocol = 7, Fields = 17, Visibility = 11;
+        // G9.5 replaces owner scores with observer-specific intervals and
+        // department options. This is a view policy, never a save version.
+        internal const int Protocol = 7, Fields = 17, Visibility = 12;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal static bool Compatible344(LeagueView view) =>
             view!=null && view.Schema==Fields && view.Policy==Visibility && view.Skills344==OpeningSkills341.Schema &&
@@ -236,7 +236,7 @@ namespace HockeyOffice
             var v = new Overview { League=Public(c), Next=m.Receipts.Count+1, Club=m.Club };
             c.AsManager(m.Club, () => {
                 var rows=v.League.Players.ToDictionary(x=>x.Id);
-                var scanned=new HashSet<string>(c.Reports.Where(r=>r.ReadyDay<=c.Day && r.Scan31!=null && r.Scan31.Club==m.Club).Select(r=>r.PlayerId));
+                var scanned=new HashSet<string>(c.Reports.Where(r=>r.ReadyDay<=c.Day && r.Scan31!=null && PrivateReport9(c,r) && r.Scan31.Intel9 && !r.Scan31.Migrated).Select(r=>r.PlayerId));
                 foreach(var p in c.PublicPool24())
                 {
                     rows[p.Id].Actions=Actions82(c,p);
@@ -302,7 +302,7 @@ namespace HockeyOffice
                 result=PlayerCard231(c,p);
                 // Keep the host's data provenance out of every wire card.
                 result.Notes231.Sources=null;
-                if(p.Team!=m.Club)
+                if(Actions82(c,p).HasFlag(PlayerOptions231.Scout))
                 {
                     result.Options36=Plans36(c,p);
                 }

@@ -47,7 +47,7 @@ internal static class Card342
             string key="Ключевой навык · ";
             bool goalie=a.Position=="Вратарь";
             string kind=goalie?"Goalie":"Skater";
-            Check(f.FocusChoice.Items.Count==(goalie?21:29),"training picker");
+            Check(f.FocusChoice.Items.Count==Skills31.For(goalie).Length+1,"training picker");
             string before=sheet.AccessibleDescription;
             f.Role.SelectedIndex=f.Role.Items.Count-1;
             Check(before!=sheet.AccessibleDescription && sheet.AccessibleDescription.Split(new[]{key},StringSplitOptions.None).Length==4,"role highlights");
@@ -57,7 +57,7 @@ internal static class Card342
             if(path!=null)ScoutingV2Smoke.Capture(f,Path.Combine(path,kind+"342.png"));
             f.Compare(b.Id);
             Check(f.Detail.Columns[3].Text==b.Name && f.Detail.Items.Count==Skills31.For(goalie).Length+
-                Skills31.Roles.Count(role=>role.Goalie==goalie),"comparison size");
+                Skills31.Roles.Count(role=>role.Applies344(a.Position)),"comparison size");
             if(path!=null)ScoutingV2Smoke.Capture(f,Path.Combine(path,kind+"Comparison342.png"));
             f.ClientSize=new Size(810,640);Application.DoEvents();
             Check(sheet.AutoScroll && sheet.AutoScrollMinSize.Height>0,"narrow scrollable layout");
@@ -92,25 +92,25 @@ internal static class Card342
                 var game=new Career{Club=0,Day=1};
                 var a=Example(goalie,false);var b=Example(goalie,true);
                 var groups=goalie?SkillGuideV2.Net:SkillGuideV2.Field;
-                Check(groups.Select(g=>g.Length).SequenceEqual(goalie?new[]{11,4,5}:new[]{10,9,9}),"column sizes");
+                Check(groups.Length==3 && groups.Sum(g=>g.Length)==Skills31.For(goalie).Length,"column sizes");
+                game.LearnClub9(0,a,1);
                 var own=game.View31(a);
-                Check(own.Skills.Count==(goalie?20:28) && a.Profile31.Keys.All(d=>own.Skills[d.Key]==a.Profile31.Points[d.Index].ToString()),"own skills");
+                Check(PrivacyDesk9Test.Intervals(own),"own skills");
                 Check(a.Profile31.Keys.All(d=>SkillGuideV2.Hint(d).Length>12),"complete key descriptions");
-                Check(game.Skill(a,0)=="76" && (own.Traits342==null)==goalie,"staff display");
+                Check(game.Skill(a,0).Contains("–") && (own.Traits342==null)==goalie,"staff display");
                 var unseen=game.View31(b);
-                Check(unseen.Traits342==null && unseen.Focus==null && unseen.Skills.All(x=>{
-                    var band=SkillGuideV2.Band(x.Value);int mark=b.Profile31.Mark(x.Key);
-                    return band!=null && band[0]<band[1] && mark>=band[0] && mark<=band[1];
-                }),"public bands without observations");
+                Check(unseen.Traits342==null && unseen.Focus==null && PrivacyDesk9Test.Intervals(unseen),
+                    "public bands without observations");
                 Check(Enumerable.Range(97,3).All(n=>ScoutSlice31.Bottom36(n,2)==97 &&
                     ScoutSlice31.Top36(ScoutSlice31.Bottom36(n,2),2)==99),"no singleton at 99");
                 string json=Wire.Json().Serialize(unseen);
                 Check(!new[]{"Origin341","Aggression342","Communication342","Ceiling","PriorMask","Points"}.Any(json.Contains),"private detail not serialized");
                 game.Club=1;
-                if(!goalie)Check(SkillGuideV2.Skating(own)=="80" && SkillGuideV2.Skating(game.View31(b))=="80" &&
+                if(!goalie)Check(SkillGuideV2.Skating(own).Contains("–") && SkillGuideV2.Skating(game.View31(b)).Contains("–") &&
                     SkillGuideV2.Skating(game.View31(a)).Contains("–"),"summary follows permissions");
                 game.Club=0;
-                var scan=ScoutSlice31.Make(b,game.Day,game.Club,4);
+                game.LearnClub9(game.Club,b,2);
+                var scan=game.IntelSlice9(game.Club,b);
                 game.Reports.Add(new Report{PlayerId=b.Id,ReadyDay=1,Scan31=scan,Author="Скаут",Span=4});
                 var report=game.View31(b);
                 Check(report.Skills.Values.All(x=>x.Contains("–")) && (report.Traits342==null)==goalie,"scout intervals");
@@ -124,7 +124,7 @@ internal static class Card342
                     third.Skills.Values.All(x=>x.Contains("–")) && !third.Skills.SequenceEqual(report.Skills),
                     "a report belongs only to the viewing club");
             }
-            Console.WriteLine("PASS 28/20, visible ranges, frozen traits, role change, comparison, layout");
+            Console.WriteLine("PASS visible ranges, frozen traits, role change, comparison, layout");
             return 0;
         }
         catch(Exception e){Console.Error.WriteLine(e);return 1;}

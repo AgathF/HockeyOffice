@@ -79,6 +79,9 @@ namespace HockeyOffice
             Add("unmentor",o=>Only(o,"t"),d=>d.Unmentor());
             Add("watch",o=>Only(o,"tc"),d=>d.Watch());
             Add("scout",o=>Only(o,"to"),d=>d.Scout());
+            Add("department9",o=>Only(o,"o") && o.Option>=1 && o.Option<=3,d=>d.Department9(),Impact231.Public);
+            Add("trip9",o=>Only(o,"o") && o.Option>=0 && o.Option<=6,d=>d.Department9());
+            Add("delegate9",o=>Only(o,"o") && o.Option>=0 && o.Option<=1,d=>d.Department9());
             Add("scoutDeep",o=>Only(o,"to"),d=>d.Scout());
             // Availability changes for every manager. No terms are published.
             Add("hire",o=>Only(o,"o"),d=>d.Scout(),Impact231.Public);
