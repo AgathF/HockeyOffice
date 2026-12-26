@@ -56,7 +56,7 @@ namespace HockeyOffice
             // Each active contract accrues separately. Allocate the fractional
             // rouble remainder to May so the forecast closes to the ledger.
             long accruedRates = Nhl82.Is(team)?salary*elapsed/days:OtherPayroll[team]*Million41*elapsed/days;
-            var gates = a.Journal.Where(e => e.Capacity > 0).Reverse().Take(8).ToArray();
+            var gates = a.RecentGates19(8).ToArray();
             int seats = a.PassYear == year ? a.PassCount : PassDemand(team,a.Discount);
             long gate = gates.Length == 0
                 ? (long)(a.Ticket * Math.Max(0, Math.Min(Arena.All[team].Seats,Capacity(team))-seats) * .78) - MatchRent(team)
@@ -172,6 +172,8 @@ namespace HockeyOffice
             int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true,bool international=false)
         {
             if(Suspended16(t) && add!=null && add!=drop)return "Клуб приостановлен. Регистрация закрыта.";
+            if(drop?.Called9==true && (add!=drop || sendDown) || add?.Called9==true && add.Team!=t)
+                return "Сначала верните игрока в МХЛ.";
             if(!international && fee>0 && add!=null && add.Team>=0 && add.Team!=t && add.LastMarket85!=0 &&
                 fee>Resale85(add,false))
                 return "В первый год после международной сделки компенсация ограничена суммой приобретения.";
@@ -400,6 +402,8 @@ namespace HockeyOffice
         void Finish41(Decision41 d,Player p,bool hire=false,Player otherHire=null)
         {
             if(Transactions41.Any(x=>x.Id==d.Id))return;
+            if(p.Team>=0)p.FreeFrom19=p.ReviewFree19=0;
+            if(otherHire!=null && otherHire.Team>=0)otherHire.FreeFrom19=otherHire.ReviewFree19=0;
             int t=d.Buyer>=0 ? d.Buyer : d.Seller;
             d.After=Limits41(t).Cap;d.SellerAfter=d.Seller>=0 ? Limits41(d.Seller).Cap : 0;
             d.CashAfter=Money(t);d.ForecastAfter=Forecast41(t).Low;

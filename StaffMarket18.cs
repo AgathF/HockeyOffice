@@ -142,9 +142,9 @@ namespace HockeyOffice
                     if(source==null || source.Club==t || !Suspended16(source.Club) || Managed(source.Club) ||
                         source.Role!=0 || source.Until<=Day || source.Name!=p.Name)continue;
                 }
-                else if(p.Origin!=null && MarketOrigin(p)!="Свободен")result.External++;
+                else if(p.Origin!=null && MarketOrigin(p)!="Свободен" && MarketOrigin(p)!=StaffPool18.Break)result.External++;
                 else result.Free++;
-                if(p.Name==b.EarlyExitV2 && Protected17(t) || StaffBids23.Any(bid=>bid.Name==p.Name))continue;
+                if(p.Name==b.Declined18 || p.Name==b.EarlyExitV2 && Protected17(t) || StaffBids23.Any(bid=>bid.Name==p.Name))continue;
                 result.Contact++;
                 if(StaffAvailability232(t,p,source)!=null)continue;
                 result.Consent++;

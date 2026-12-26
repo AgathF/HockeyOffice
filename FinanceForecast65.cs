@@ -112,7 +112,7 @@ namespace HockeyOffice
             foreach(var bid in AgentOffers.Where(o=>o.Club==t && o.Due>=Day && o.PlayerId!=replacing))
                 view.Plan.Bids+=ContractPolicy42.Signing(bid.Signing)*Million41+
                     bid.Wage*Million41*(10000+p.Bps)/10000*Math.Max(0,Math.Min(days,last-bid.Due-1))/days;
-            var recent=a.Journal.Where(e=>e.Capacity>0).Reverse().Take(8).ToArray();
+            var recent=a.RecentGates19(8).ToArray();
             int seats=a.PassYear==SeasonYear?a.PassCount:PassDemand(t,a.Discount);
             long gate=recent.Length>0?(long)recent.Average(e=>GateNet65(t,e)):
                 (long)(a.Ticket*Math.Max(0,Capacity(t)-seats)*.78)-MatchRent(t);

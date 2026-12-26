@@ -47,6 +47,11 @@ namespace HockeyOffice
         public bool ShouldSerializeListings87()=>Listings87.Count>0;
         internal const string ListingSubject87="Отклики на объявление";
 
+        internal static string MarketTag19(bool sale,bool managed,bool nhl)=>
+            nhl?"На обмене":sale?"На продаже":managed?"На обмене":"Продажа / обмен";
+
+        internal string AiTag19(Player p)=>MarketTag19(false,false,Nhl82.Is(p.Team));
+
         internal Listing87 Ad87(Player p)=>p==null || p.ListedUntil42<=Day ? null :
             Listings87.Find(a=>a.Player==p.Id && a.Owner==p.Team && a.Until==p.ListedUntil42 && a.Start>=p.ClubEntryDay);
         internal bool Advertised87(Player p)=>p.Team>=0 && p.ListedBy42==p.Team && p.ListedUntil42>Day && !Suspended16(p.Team) &&

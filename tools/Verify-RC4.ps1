@@ -4,7 +4,7 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $v=(Get-Content VERSION -Raw).Trim()
-    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'0.42.0-rc14-windows'}else{$v}
+    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration','0.42.0-rc19-integration'){'0.42.0-rc14-windows'}else{$v}
     $hostFiles=@('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','Nhl82.dat','History51.gz','Draft84.dat')
     $source="artifacts/HockeyOffice-Source-$v.zip"
     git -c core.whitespace=cr-at-eol diff --cached --check
@@ -31,25 +31,32 @@ try {
             $names=@($entries.FullName)
             $need=switch($kind) {
                 'Windows' {
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration'){'StaffPool18.csv'}
                     @('HockeyOffice.exe','Start-RC6.cmd','Start-Control-RC10.cmd','Start-HockeyOffice.cmd','Demo/Goalie.cmd','Demo/Draft.cmd',
                       'VERSION','THIRD_PARTY_NOTICES.md','First-5-minutes.txt','HockeyOffice-042-Feedback.txt')+$hostFiles
                 }
                 'Source' {
-                    if($v -eq '0.42.0-rc18-integration'){
+                    if($v -in '0.42.0-rc18-staff-v3','0.42.0-rc19-integration'){'CoachDevelopment18.cs','tests/CoachYear18.cs','docs/RC18-Staff-v3.md'}
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration'){'StaffPool18.csv','StaffPool18.cs','Invited18.cs','docs/RC18-Staff-v2.md','tests/Bench18.cs'}
+                    if($v -eq '0.42.0-rc19-integration'){
+                        'Retirement19.cs','tests/Careers19.cs','tests/Review19.cs','docs/RC19/README.md',
+                        'docs/RC19/follow-up.mjs','Release9.cs','Mammoth9.cs','tests/Mammoth9Test.cs'
+                    }
+                    if($v -in '0.42.0-rc18-integration','0.42.0-rc19-integration'){
                         'Calendar18.cs','Commitments18.cs','RosterBudget18.cs','Domestic18.cs','ReturnTrades18.cs','MarketRosters18.cs',
                         'StaffMarket18.cs','Trial18.cs','Vacancy18.cs','tests/Rosters18.cs','tests/Staff18.cs','tests/Finance18.cs',
                         'tests/Integration18.cs','tools/Copy-Finance18.ps1','tools/Verify-Integration18.ps1','tools/Check-Integration18.ps1',
                         'tools/New-Integration18.ps1','tools/Test-Handoff18.ps1','docs/RC18-Integration.md','docs/RC18-Finance.md',
                         'docs/RC18-Staff.md','docs/RC18-Rosters.md'
                     }
-                    if($v -in '0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'EvidenceV2.cs','InterimV2.cs','PortfolioV2.cs','docs/ClubAI-v2.md','tests/ClubControlV2.cs','tests/StopsV2.cs','tests/StaffV2.cs','tests/EvidenceV2.cs','tests/PlanV2.cs','tests/DatesV2.cs','tests/ClubAiV2.cs','tools/Check-StopsV2.ps1','tools/CheckStopsV2.cs','tools/Time-ClubAIv2.ps1'}
-                    if($v -in '0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'Mandate17.cs','Review17.cs','Choices17.cs','Liquidity17.cs','docs/RC17-AI.md','tools/Verify-AI17.ps1','tools/New-AI17.ps1','tools/Check-AI17.ps1','tests/Opening17.cs','tests/AI17.cs'}
-                    if($v -in '0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'FundLedger16.cs','FundAudit16.cs','FundPolicy16.cs','FundDesk16.cs','tests/Fund16Checks.cs','tools/Check-Fund16.ps1','tools/FundSmoke16.cs','docs/RC16-Fund.md','FinancialReview16.cs','tests/Integration16.cs','docs/RC16-Integration.md','tools/Verify-Integration16.ps1'}
-                    if($v -in '0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'NhlAdmission15.cs','NhlPlanning15.cs','tools/ReplayNhl15.cs','tools/DeskNhl15.cs','tools/Check-Nhl15.ps1','tools/Compare-Nhl15.ps1','tests/Nhl15.cs','docs/RC15-NHL.md'}
-                    if($v -in '0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'Domestic15.cs','Recovery15.cs','tests/Rosters15.cs','docs/RC15-Rosters.md','tools/Baseline15.ps1','tools/Replay15.ps1','tools/ReplayRosters15.cs','tools/Summary15.ps1','tools/RC15-Baseline.csv','tools/RC15-Controls.csv','tools/RC15-Replays.csv','tools/RC15-Cash.csv'}
-                    if($v -in '0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'docs/RC14-Integration.md','CHANGELOG.md','tests/Integration14.cs','tools/Verify-Integration14.ps1'}
-                    if($v -in '0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'NhlReturn14.cs','tests/Nhl14.cs','tests/Shootout14.cs','docs/RC14-NHL.md','tools/Nhl14.csv','tools/Check-Nhl14.ps1'}
-                    if($v -in '0.42.0-rc14-finance','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){'Funding14.cs','FarmAid14.cs','FarmDesk14.cs','tests/Finance14.cs','tests/Finance14Unit.cs','tests/Finance14Replay.cs','tests/Finance14Short.cs','docs/RC14-Finance.md','tools/Finance14-inputs.mjs','tools/Finance14-report.mjs','tools/Finance14.csv'}
+                    if($v -in '0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'EvidenceV2.cs','InterimV2.cs','PortfolioV2.cs','docs/ClubAI-v2.md','tests/ClubControlV2.cs','tests/StopsV2.cs','tests/StaffV2.cs','tests/EvidenceV2.cs','tests/PlanV2.cs','tests/DatesV2.cs','tests/ClubAiV2.cs','tools/Check-StopsV2.ps1','tools/CheckStopsV2.cs','tools/Time-ClubAIv2.ps1'}
+                    if($v -in '0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'Mandate17.cs','Review17.cs','Choices17.cs','Liquidity17.cs','docs/RC17-AI.md','tools/Verify-AI17.ps1','tools/New-AI17.ps1','tools/Check-AI17.ps1','tests/Opening17.cs','tests/AI17.cs'}
+                    if($v -in '0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'FundLedger16.cs','FundAudit16.cs','FundPolicy16.cs','FundDesk16.cs','tests/Fund16Checks.cs','tools/Check-Fund16.ps1','tools/FundSmoke16.cs','docs/RC16-Fund.md','FinancialReview16.cs','tests/Integration16.cs','docs/RC16-Integration.md','tools/Verify-Integration16.ps1'}
+                    if($v -in '0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'NhlAdmission15.cs','NhlPlanning15.cs','tools/ReplayNhl15.cs','tools/DeskNhl15.cs','tools/Check-Nhl15.ps1','tools/Compare-Nhl15.ps1','tests/Nhl15.cs','docs/RC15-NHL.md'}
+                    if($v -in '0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'Domestic15.cs','Recovery15.cs','tests/Rosters15.cs','docs/RC15-Rosters.md','tools/Baseline15.ps1','tools/Replay15.ps1','tools/ReplayRosters15.cs','tools/Summary15.ps1','tools/RC15-Baseline.csv','tools/RC15-Controls.csv','tools/RC15-Replays.csv','tools/RC15-Cash.csv'}
+                    if($v -in '0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'docs/RC14-Integration.md','CHANGELOG.md','tests/Integration14.cs','tools/Verify-Integration14.ps1'}
+                    if($v -in '0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'NhlReturn14.cs','tests/Nhl14.cs','tests/Shootout14.cs','docs/RC14-NHL.md','tools/Nhl14.csv','tools/Check-Nhl14.ps1'}
+                    if($v -in '0.42.0-rc14-finance','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration'){'Funding14.cs','FarmAid14.cs','FarmDesk14.cs','tests/Finance14.cs','tests/Finance14Unit.cs','tests/Finance14Replay.cs','tests/Finance14Short.cs','docs/RC14-Finance.md','tools/Finance14-inputs.mjs','tools/Finance14-report.mjs','tools/Finance14.csv'}
                     if($rules -eq '0.42.0-rc14-windows'){'Desk14.cs','Views14.cs','tests/Money14.cs','docs/RC14-Windows.md','tools/Windows14.cs','tools/Windows14.ps1','tools/Windows14.csv'}
                     'HockeyOffice.csproj','build.ps1','tools/Verify-RC4.ps1','tools/Restore-RC4.ps1','tools/Smoke-RC4.ps1','tools/Smoke-RC4.cs','AGENTS.md',
                     'Start-HockeyOffice.cmd','Demo/Goalie.cmd','Demo/Draft.cmd','docs/RC4-Pretest.md',
@@ -103,6 +110,7 @@ try {
                     throw "Research or legacy output in $kind"
                 }
             }
+            if($v -eq '0.42.0-rc19-integration' -and ($names -match '(^|/)LocalPlayers/|(^|/)intake-076[.](jpg|txt)$')){throw 'Local profile'}
             foreach($n in $need) { if($n -cnotin $names){throw "Missing $kind $n"} }
             if($kind -eq 'Source' -and (Compare-Object $expected $names -CaseSensitive)) {throw 'Source archive differs from index'}
             if($kind -eq 'Windows' -and ($names | Where-Object {

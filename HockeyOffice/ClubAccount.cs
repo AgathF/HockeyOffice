@@ -125,6 +125,18 @@ namespace HockeyOffice
 
 		public List<ClubEntry> Journal = new List<ClubEntry>();
 
+		// Read newest receipts in ledger order without materialising all prior seasons.
+		internal IEnumerable<ClubEntry> RecentGates19(int count, int through = int.MaxValue)
+		{
+			for (int i = Journal.Count - 1; i >= 0 && count > 0; i--)
+			{
+				var entry = Journal[i];
+				if (entry.Capacity <= 0 || entry.Day > through) continue;
+				count--;
+				yield return entry;
+			}
+		}
+
 		public int PricePlan;
 
 		public long SupportAdjustment;

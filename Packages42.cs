@@ -36,7 +36,7 @@ namespace HockeyOffice
     {
         internal bool Available42(Player player, int team)
         {
-            return player != null && player.Team == team && Players.Contains(player) && !player.Relief &&
+            return player != null && player.Team == team && Players.Contains(player) && !player.Relief && !player.Called9 &&
                 !player.Retired && !player.InSystem && !player.JuniorRights && player.WaiverUntil == 0 && !Reserved85(player.Id) &&
                 player.ContractEnd41 > FinanceYear41 && !Cooling41(player);
         }

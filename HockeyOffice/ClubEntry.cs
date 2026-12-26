@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace HockeyOffice
 {
 	public sealed class ClubEntry
@@ -5,77 +7,77 @@ namespace HockeyOffice
 		public Receipt6 Detail6;
         public Bill65 Trace65;
 
-		public int Signing;
-		public bool ExemptSigning41;
+		[DefaultValue(0)] public int Signing;
+		[DefaultValue(false)] public bool ExemptSigning41;
 
-		public int Price;
+		[DefaultValue(0)] public int Price;
 
-		public int Day;
+		[DefaultValue(0)] public int Day;
 
-		public int Opponent = -1;
+		[DefaultValue(-1)] public int Opponent = -1;
 
-		public int Crowd;
+		[DefaultValue(0)] public int Crowd;
 
-		public int Capacity;
+		[DefaultValue(0)] public int Capacity;
 
 		public string Description;
 
-		public long Tickets;
+		[DefaultValue(0L)] public long Tickets;
 
-		public long Food;
+		[DefaultValue(0L)] public long Food;
 
-		public long Drinks;
+		[DefaultValue(0L)] public long Drinks;
 
-		public long Merch;
+		[DefaultValue(0L)] public long Merch;
 
-		public long Parking;
+		[DefaultValue(0L)] public long Parking;
 
-		public long Partners;
+		[DefaultValue(0L)] public long Partners;
 
-		public long Costs;
+		[DefaultValue(0L)] public long Costs;
 
-		public long Salary;
+		[DefaultValue(0L)] public long Salary;
         public long Rescue73,Due73;
         public bool ShouldSerializeRescue73()=>Rescue73!=0;
         public bool ShouldSerializeDue73()=>Due73!=0;
 
-		public long Travel;
+		[DefaultValue(0L)] public long Travel;
 
-		public long Investment;
+		[DefaultValue(0L)] public long Investment;
 
-		public long Other;
+		[DefaultValue(0L)] public long Other;
 
-		public long Operations;
+		[DefaultValue(0L)] public long Operations;
 
-		public long Founder;
+		[DefaultValue(0L)] public long Founder;
 
-		public long Region;
+		[DefaultValue(0L)] public long Region;
 
-		public long League;
+		[DefaultValue(0L)] public long League;
 
-		public long Events;
+		[DefaultValue(0L)] public long Events;
 
-		public long Passes;
+		[DefaultValue(0L)] public long Passes;
 
-		public long Rent;
+		[DefaultValue(0L)] public long Rent;
 
-		public long Settlement;
+		[DefaultValue(0L)] public long Settlement;
 
-		public long StaffCost;
+		[DefaultValue(0L)] public long StaffCost;
 
-		public long Lodging;
+		[DefaultValue(0L)] public long Lodging;
 
-		public long Camp;
+		[DefaultValue(0L)] public long Camp;
 
-		public long Interest;
+		[DefaultValue(0L)] public long Interest;
 
-		public long DebtFlow;
+		[DefaultValue(0L)] public long DebtFlow;
         public long FundFlow16;
         public bool ShouldSerializeFundFlow16()=>FundFlow16!=0;
 
-		public long Bonus;
+		[DefaultValue(0L)] public long Bonus;
 
-		public long Insurance;
+		[DefaultValue(0L)] public long Insurance;
 
 		public long Net
 		{

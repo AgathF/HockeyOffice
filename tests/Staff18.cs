@@ -116,6 +116,7 @@ namespace HockeyOffice
             }
 
             var empty=Setup18(4,0);
+            foreach(var x in empty.StaffDeals.Where(x=>x.Club==4 && x.Role>0))x.Until=empty.Day+40;
             empty.FormTest17(4,10,0);
             var view=empty.SnapshotFor62(4);
             var office=empty.Office62(4);var board=office.Board17;
@@ -165,6 +166,12 @@ namespace HockeyOffice
             human.Day++;human.ReviewBench();
             Check17(human.Office62(0).Board17.Interim!=null && human.Office62(0).Board17.ReviewDue==due &&
                 human.ValidInterimV2(0,human.Office62(0).Board17),"owner tactical change preserves the trial");
+            Check17(!ClubBoard23.Read232(human.Local232(),"staff",2026,"",0).Rows.Any(x=>x.Key?.StartsWith("staff/promote-")==true),
+                "owner cannot approve before the first six games");
+            human.Day=due;
+            var measure=human.SnapshotFor62(0);
+            measure.Games=human.Office62(0).Board17.DueGames;measure.Points=10;
+            human.HeadReview62(measure,true);
             var command=ClubBoard23.Read232(human.Local232(),"staff",2026,"",0).Rows.First(x=>x.Key?.StartsWith("staff/promote-")==true);
             Check17(Decision231.Local(human,Order.ClubLocal231(human,command.Key,new int[6])).Ok &&
                 human.Office62(0).Board17.Interim==null && human.Money(0)<start,"owner permanent appointment");
@@ -204,7 +211,7 @@ namespace HockeyOffice
             Check17(c.StaffAvailability232(4,p,null)!=null,"occupied");
             c.RemoveStaff232(source);
             Check17(c.ReleasedOutside.Contains(p.Name) && c.MarketOrigin(p)=="Свободен" && c.Fee23(p,null)==0,"released, no fictional employer");
-            var external=people.Single(x=>x.Origin=="МХЛ");
+            var external=people.First(x=>x.Origin=="МХЛ");
             var fee=c.Fee23(external,null);
             c.Adjust14(4,3500000000);c.Adjust14(5,3500000000);
             c.Changed62(4);c.Changed62(5);
@@ -224,14 +231,15 @@ namespace HockeyOffice
                 c.Hire232(c.Computer232(5),from,transfer,from.Price,price,true).Applied &&
                 c.Money(transfer.Club)-start==StaffCredit86(5,transfer.Club,price) && c.Post23(transfer.Club,0)==null,"transfer and seller credit");
             var none=Setup18(4,3500000000);
+            foreach(var x in none.StaffDeals.Where(x=>x.Club==4 && x.Role>0))x.Until=none.Day+40;
             var quoted=none.SnapshotFor62(4);
             int minimum=none.SearchCoach18(quoted,null,0,false).Min;
             double initial=quoted.Low;
             quoted.Low=minimum-1;
             Check17(none.CanPayStaff62(quoted,1) && none.SearchCoach18(quoted,null,0,false).Affordable==0,"price, not a freeze");
             quoted.Low=initial;
-            foreach(var person in none.PeopleMarket.Where(x=>x.Role==0 && !none.StaffDeals.Any(d=>d.Name==x.Name)))
-                none.StaffBids23.Add(new StaffBid23{Team=5,Role=0,Name=person.Name});
+            foreach(var person in none.PeopleMarket.Where(x=>x.Role<=2 && !none.StaffDeals.Any(d=>d.Name==x.Name)))
+                none.StaffBids23.Add(new StaffBid23{Team=5,Role=person.Role,Name=person.Name});
             var rookie=new StaffCandidate("Test graduate",0,76,12,1){ReadyYear=none.SeasonYear+1};
             none.Graduates.Add(rookie);
             var view=none.SnapshotFor62(4);

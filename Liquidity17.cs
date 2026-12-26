@@ -32,7 +32,7 @@ namespace HockeyOffice
             foreach(var d in a.Retail6.Deals)Terms65.Sponsor(schedule,t,y,d);
             plan.Guaranteed=schedule.Where(x=>x.Value>0).Sum(x=>x.Value);
             int homes=HomeCount7(t);
-            var gates=a.Journal.Where(e=>e.Capacity>0 && e.Day<=Day).Reverse().Take(12).ToArray();
+            var gates=a.RecentGates19(12,Day).ToArray();
             long gate=gates.Length==0?(long)(a.Ticket*Math.Max(0,Capacity(t)-PassDemand(t,a.Discount))*
                 Math.Min(.78,Arena.All[t].Demand))-MatchRent(t):(long)gates.Average(e=>GateNet65(t,e));
             plan.Local=(long)(.92*PassSales(t,a.Discount))+homes*gate;

@@ -201,7 +201,7 @@ namespace HockeyOffice
             Trace62(t,"выставлен "+pick.Name+" · "+(cut?"сокращение расходов":rebuild?"смена поколений":"глубина и практика"));
             string context=cut ? " По оценке прессы, клуб сокращает расходы." :
                 rebuild && pick.AgeIn(s.Year)>=30 ? " По оценке прессы, клуб готовит смену поколений." : "";
-            Log("Рынок · клуб «"+Hockey.Clubs[t]+"» готов рассмотреть предложения по игроку "+pick.Name+"."+context);
+            Log("Рынок · клуб «"+Hockey.Clubs[t]+"» · "+AiTag19(pick)+" до "+DateOf(pick.ListedUntil42-1)+" · "+pick.Name+"."+context);
             board62=null;
             return pick;
         }

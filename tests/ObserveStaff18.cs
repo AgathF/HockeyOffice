@@ -66,10 +66,11 @@ namespace HockeyOffice
                     int old=c.PeopleMarket.Count(x=>x.Role==0);
                     var expanded=Saves.Read(Path.Combine(dir,point+".xml"));
                     expanded.OpeningStaff18();
+                    expanded.OpenPool18();
                     int Legacy(Career w)=>w.PeopleMarket.Count(p=>p.Role==0 && (p.Origin==null || p.Origin=="Свободен") &&
                         !w.StaffDeals.Any(d=>d.Name==p.Name));
                     Console.WriteLine($"CONTROL raw={old} legacy={Legacy(c)} expanded={Legacy(expanded)} revised={c.SearchCoach18(c.SnapshotFor62(12),null,0,false).Consent} expandedRevised={expanded.SearchCoach18(expanded.SnapshotFor62(12),null,0,false).Consent}");
-                    Check17(!c.PeopleMarket.Any(x=>x.Origin=="МХЛ") && expanded.PeopleMarket.Count(x=>x.Origin=="МХЛ")==1,"old slot isolation");
+                    Check17(!c.PeopleMarket.Any(x=>x.Origin=="МХЛ") && expanded.PeopleMarket.Count(x=>x.Origin=="МХЛ")==30,"old slot isolation");
                 }
                 // Quote a replacement with actual exit cost at staffed clubs.
                 // For vacancies only, take the live decision in office order.
@@ -122,6 +123,31 @@ namespace HockeyOffice
         internal static void WindowStaff18()
         {
             Application.EnableVisualStyles();
+            var sample=Fresh15(0);
+            sample.Day=75;
+            sample.StaffRecords.Add(new StaffRecord{Name=sample.HeadName(0),Team=0,Games=48,
+                Work18={Example18(0,0,48,54,562)},Trend18={"2025 · 84 (+1)"}});
+            foreach(int scale in new[]{100,150})
+            using(var window=new ClubWindow232(sample,"staff",action=>action()))
+            {
+                window.Font=new Font("Segoe UI",9f*scale/100);
+                window.Size=scale==100?new Size(960,650):new Size(1220,820);
+                window.Show();window.Reload232();Application.DoEvents();
+                var panel=window.Panel232;
+                int item=panel.Current.Rows.FindIndex(x=>x.Info?.Contains("при прогнозе")==true);
+                Check17(item>=0 && panel.Current.Rows[item].Info.Contains("2025 · 84 (+1)"),"season detail and history");
+                var grid=panel.Grid;
+                grid.Items[item].Selected=true;
+                grid.Items[item].Focused=true;
+                grid.EnsureVisible(item);
+                Application.DoEvents();
+                using(var image=new Bitmap(window.Width,window.Height))
+                {
+                    window.DrawToBitmap(image,new Rectangle(Point.Empty,window.Size));
+                    image.Save(Path.Combine(Rosters15.Root,"year-"+scale+".png"));
+                }
+                window.Close();
+            }
             var c=Setup18(0,3500000000);
             PrepareManager18(c);
             foreach(int scale in new[]{100,150})
@@ -134,9 +160,11 @@ namespace HockeyOffice
                     var panel=window.Panel232;
                     Check17(!window.Modal && panel.Current.Rows.Any(x=>x.Key?.StartsWith("staff/trial-")==true),"modeless trial");
                     var grid=panel.Grid;
-                    int item=panel.Current.Rows.FindIndex(x=>x.Key?.StartsWith("staff/trial-")==true);
+                    int item=panel.Current.Rows.FindIndex(x=>x.Key?.StartsWith("staff/invite-")==true);
+                    Check17(item>=0,"guest actions");
                     grid.Items[item].Selected=true;
                     grid.Items[item].Focused=true;
+                    grid.EnsureVisible(item);
                     Application.DoEvents();
                     using(var image=new Bitmap(window.Width,window.Height))
                     {
@@ -145,6 +173,62 @@ namespace HockeyOffice
                     }
                     window.Close();
                 }
+            }
+            Office.CheckMarket18(c);
+        }
+    }
+
+    internal partial class Office
+    {
+        internal static void CheckMarket18(Career c)
+        {
+            string Slot(int t)=>Path.Combine(Rosters15.Root,"staff-market-"+t+".xml");
+            Saves.Write(c,Slot(0));
+            using(var ui=new Office(Slot){Opacity=0,ShowInTaskbar=false})
+            {
+                ui.Show();
+                Application.DoEvents();
+                ui.Activate(c,Slot(0));
+                ui.OpenStaffMarket();
+                Application.DoEvents();
+                var w=ui.Desks.Single(f=>f.Text=="Рынок тренерского штаба");
+                var filter=w.Controls.OfType<ComboBox>().Single();
+                var grid=w.Controls.OfType<ListView>().Single();
+                var detail=w.Controls.OfType<TextBox>().Single();
+                foreach(int i in new[]{7,8,9})
+                {
+                    filter.SelectedIndex=i;
+                    Application.DoEvents();
+                    int count=grid.Items.Count;
+                    if(i==7 && count!=7 || i==8 && count!=30 || count==0)
+                        throw new InvalidDataException("staff filter "+i+" count "+count);
+                    foreach(ListViewItem item in grid.Items)
+                    {
+                        item.Selected=true;
+                        item.Focused=true;
+                        grid.EnsureVisible(item.Index);
+                        Application.DoEvents();
+                        if(string.IsNullOrWhiteSpace(detail.Text) || detail.Text=="Выберите специалиста.")
+                            throw new InvalidDataException(item.Text);
+                        if(i==9 && w.Controls.OfType<Button>().Any(b=>b.Text.StartsWith("Пригласить") && b.Enabled))break;
+                    }
+                    using(var image=new Bitmap(w.Width,w.Height))
+                    {
+                        w.DrawToBitmap(image,new Rectangle(Point.Empty,w.Size));
+                        image.Save(Path.Combine(Rosters15.Root,"market-"+i+".png"));
+                    }
+                    Console.WriteLine("filter "+filter.Text+" "+count);
+                }
+                var name=grid.SelectedItems[0].Text;
+                w.Controls.OfType<Button>().Single(b=>b.Enabled && b.Text.StartsWith("Пригласить")).PerformClick();
+                Application.DoEvents();
+                var confirm=ui.Desks.Single(f=>f.Name=="Confirm14");
+                if(confirm.Modal || c.Post23(c.Club,0)!=null)throw new InvalidDataException("confirmation");
+                confirm.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<Button>()
+                    .Single(b=>b.Text=="Подтвердить").PerformClick();
+                Application.DoEvents();
+                if(c.Post23(c.Club,0)?.Name!=name)throw new InvalidDataException("market hire "+name);
+                ui.Exit14();
             }
         }
     }

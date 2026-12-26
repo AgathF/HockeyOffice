@@ -57,6 +57,8 @@ namespace HockeyOffice
         internal static void StaffJoint18()
         {
             var c=Setup18(4,0);
+            // Keep the search open. A prepaid interim would fill this post in Staff v3.
+            foreach(var x in c.StaffDeals.Where(x=>x.Club==4 && x.Role>0))x.Until=c.Day+40;
             c.FormTest17(4,10,0);
             c.HeadReview62(c.SnapshotFor62(4),true);
             long min=c.StaffNeed18(4)*Million41;

@@ -127,15 +127,18 @@ namespace HockeyOffice
             PrepareGrowth9(false);
             foreach(var s in Schools9)s.Promoted=Players.Count(p=>p.Team>=0 && p.JuniorClub41==s.School && p.AppearanceDays.Count>0);
             foreach(var p in Youth41) AgeSeason33(p);
-            int ours=0;
-            foreach(var p in Youth41.Where(q=>q.AgeIn(SeasonYear)>20 || q.AgeIn(SeasonYear)==20 && q.BirthMD9>0 && !AgeMhl9(q)).ToArray()){
-                if(p.Team==Club)ours++;
+            int ours=0,reserve=0;
+            foreach(var p in Youth41.Where(q=>q.AgeIn(SeasonYear)>20 || q.AgeIn(SeasonYear)==20 && q.BirthMD9>0 && !AgeMhl9(q))
+                .OrderByDescending(x=>x.Holder9>0).ThenByDescending(x=>x.Owner9>=0?Estimate9(x.Owner9,x):0)
+                .ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray()){
+                bool owned=p.Owner9==Club;
                 ExitSchool9(p);
+                if(owned){ours++;if(Farm.Contains(p))reserve++;}
             }
             ThinAcademy41();
             // Count only eligible registrations after expiry and the limit on overage players.
             RegisterYouth9(); Replenish41(); RegisterYouth9(); SchoolYear41();
-            if(ours>0)Receive("Академия","Выпуск МХЛ", "Завершили обучение "+ours+" воспитанников. Отбор и переходы указаны в окне «ВХЛ и резерв». Бюджет школы на новый сезон устанавливается в академии.",Day);
+            if(ours>0)Receive("Академия","Выпуск МХЛ", "Завершили обучение "+ours+" воспитанников. В резерве "+reserve+", вышли на рынок "+(ours-reserve)+". При отборе учтены права клуба, оценка скаутов и глубина по позиции.",Day);
         }
     }
 

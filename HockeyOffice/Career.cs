@@ -1307,6 +1307,7 @@ namespace HockeyOffice
 				CloseJobs9();
 				EndOffice9();
 			}
+			else ClearWork18();
 			ArchiveForm41();
 			PastSeasons.Add(new SeasonBook
 			{
@@ -3038,7 +3039,7 @@ namespace HockeyOffice
 		internal int OutsideFee(StaffCandidate p)
 		{
 			string text = MarketOrigin(p);
-			if (!(text == "Свободен"))
+			if (text != "Свободен" && text != StaffPool18.Break)
 			{
 				if (!(text == "ВХЛ"))
 				{
@@ -3059,6 +3060,8 @@ namespace HockeyOffice
 		internal string ExternalTerms(StaffCandidate p)
 		{
 			string text = MarketOrigin(p);
+			if(text==StaffPool18.Break)
+				return "После перерыва · без выкупа. "+(CanApproach(p)?"Готов обсуждать возвращение.":"Пока не готов вернуться. Новый контакт с "+DateOf(90*(Day/90+1))+".");
 			return text + ((text == "Свободен") ? "" : (" · " + p.Employer)) + "   |   Оклад " + p.Price + " млн ₽ + надбавка за переезд " + MovePremium(p) + "% = " + RequestedStaffSalary(p) + " млн ₽/год. Компенсация " + OutsideFee(p) + " млн ₽." + (CanApproach(p) ? "" : (" Сейчас агент отклонил переезд. Новый контакт с " + DateOf(90 * (Day / 90 + 1)) + "."));
 		}
 
@@ -3283,6 +3286,8 @@ namespace HockeyOffice
 					}
 					while (++num4 < 60 && (Farm.Any((Player x) => x.Name == name) || Players.Any((Player x) => x.Name == name)));
 					int level = rng.Next(63, 73);
+					// Later fallback classes cannot supply ready-made senior depth every summer.
+					if(!initial && level<72)level-=4;
 					int[] array3 = (from k in Enumerable.Range(0, 6)
 						select level + rng.Next(-5, 6)).ToArray();
 					Player player = new Player();
@@ -3294,6 +3299,7 @@ namespace HockeyOffice
 					player.Overall = People.Rating(pos, array3);
 					player.BirthYear = SeasonYear - rng.Next(18, 21);
 					player.Ceiling = Math.Min(95, level + rng.Next(8, 24));
+					if(!initial && level<68)player.Ceiling-=4;
 					player.Source = (initial ? "Стартовый резерв" : "Школа без команды МХЛ") + " · игровой выпуск " + SeasonYear + ".";
 					player.Birth9(true);
 					Player p = player;
@@ -5018,6 +5024,7 @@ namespace HockeyOffice
 				talk.WageSteps = (talk.FeeSteps = (talk.PreviousWage = (talk.PreviousFee = 0)));
 			}
 			talk.Round++;
+			if (p.Team < 0) p.ContactUntil19 = Day + 5;
 			if (talk.Round > 1 && fee > talk.PreviousFee)
 			{
 				talk.FeeSteps++;
@@ -6643,7 +6650,7 @@ namespace HockeyOffice
 				return;
 			}
 			DirectorsAssigned = true;
-			foreach (StaffCandidate p in Candidates.Where((StaffCandidate x) => x.Role == 5 && x.Native >= 0 && !Managed(x.Native)))
+			foreach (StaffCandidate p in Candidates.Where((StaffCandidate x) => x.Role == 5 && x.Native >= 0 && !Managed(x.Native) && !Pensioned19(x.Name)))
 			{
 				List<StaffContract> staffDeals = StaffDeals;
 				Func<StaffContract, bool> predicate = (StaffContract d) => d.Name == p.Name || (d.Club == p.Native && d.Role == 5);
@@ -6677,7 +6684,7 @@ namespace HockeyOffice
 					continue;
 				}
 				StaffCandidate staffCandidate = (from p in Candidates
-					where p.Role == 5 && p.Native >= 0 && !Managed(p.Native) && Cash[team] >= p.Price + 10 && !StaffDeals.Any((StaffContract d) => d.Name == p.Name)
+					where p.Role == 5 && p.Native >= 0 && !Managed(p.Native) && !Pensioned19(p.Name) && Cash[team] >= p.Price + 10 && !StaffDeals.Any((StaffContract d) => d.Name == p.Name)
 					orderby p.Native == team descending, p.Skill descending
 					select p).FirstOrDefault();
 				if (staffCandidate != null)
@@ -6836,7 +6843,7 @@ namespace HockeyOffice
 			foreach (Player p in array)
 			{
 				int num2 = p.AgeIn(SeasonYear);
-				if (num2 < 35)
+				if (num2 < 35 || p.Team < 0)
 				{
 					continue;
 				}
@@ -7306,7 +7313,7 @@ namespace HockeyOffice
 				{
 					continue;
 				}
-				StaffCandidate staffCandidate = Candidates.FirstOrDefault((StaffCandidate c) => c.Native == d.Club && c.Role == d.Role && !StaffDeals.Any((StaffContract x) => x.Name == c.Name));
+				StaffCandidate staffCandidate = Candidates.FirstOrDefault((StaffCandidate c) => c.Native == d.Club && c.Role == d.Role && !Pensioned19(c.Name) && !StaffDeals.Any((StaffContract x) => x.Name == c.Name));
 				if (staffCandidate != null)
 				{
 					d.Name = staffCandidate.Name;
@@ -7325,16 +7332,39 @@ namespace HockeyOffice
 			return TeachingGrade41(TeachingStaff41(team), p, team);
 		}
 
-		internal void RecordBench(PeriodGame m)
-		{
-			if (m.Stage > 0 && !m.Forfeit && m.Period == 3)
-				RecordProBench9(m);
-		}
-
 		internal void EvaluateStaff()
 		{
 			PreviousRanks = Standings().Select(x => x.Club).ToArray();
-			EvaluateProBench9();
+			var observations = StaffRecords.SelectMany(r => r.Work18).ToArray();
+			foreach (var p in PeopleMarket.Where(x => x.Role >= 0 && x.Role < 5 && !x.Name.Contains(" · ")).ToArray())
+			{
+				var job = StaffDeals.FirstOrDefault(x => x.Name == p.Name);
+				var r = StaffRecords.Find(x => x.Name == p.Name);
+				if (r == null && (job != null || p.FromId != null ||
+					p.Origin != null && MarketOrigin(p) != "Свободен" && MarketOrigin(p) != StaffPool18.Break))
+					continue;
+				if (r == null) StaffRecords.Add(r = new StaffRecord { Name = p.Name, Joined = SeasonYear });
+				// Former players without pro work are evaluated by the school / career path.
+				if (r.LastYear == SeasonYear || p.FromId != null && r.Games == 0 && r.Work18.Count == 0 && job == null)
+					continue;
+				int before = Grade(p);
+				int change = AnnualChange18(r, p, job, observations);
+				ApplySpecialties9(p, r, ref change);
+				if (change > 0 && p.CoachCap9 > 0) change = Math.Min(change, Math.Max(0, p.CoachCap9 - before));
+				change = Math.Max(45 - before, Math.Min(99 - before, change));
+				// Preserve already earned growth in a slot imported from G9 or a school.
+				r.Delta = Math.Max(-18, Math.Min(Math.Max(15, r.Delta), r.Delta + change));
+				r.LastYear = SeasonYear;
+				r.LastChange = Grade(p) - before;
+				r.Trend18.Add(SeasonYear + " · " + Grade(p) + " (" + ProgressRow.Signed(r.LastChange) + ")");
+				if (r.Trend18.Count > 4) r.Trend18.RemoveAt(0);
+				if (job == null) continue;
+				SetStaffValue(job.Role, job.Club, Grade(p));
+				if (Managed(job.Club))
+					MailTo(job.Club, "Правление", "Итоги работы штаба", p.Name + " · " + Evaluation(p) +
+						". Рейтинг " + Grade(p) + ".\r\n" + ForecastNote18(r,job.Club), Day);
+			}
+			ClearWork18();
 		}
 
 		internal static double CoachingBasis344(Player p) =>
@@ -7344,7 +7374,7 @@ namespace HockeyOffice
 		{
 			if (p == null || p.Retired) return;
 			int letter = p.Letter64;
-			p.Search9 = p.SearchStop9 = p.BreakUntil9 = 0;
+			p.FreeFrom19 = p.ReviewFree19 = p.Search9 = p.SearchStop9 = p.BreakUntil9 = 0;
 			var retirement=p.Team>=0 && !p.JuniorRights ? Begin41("завершение карьеры",p,-1,automatic:true) : null;
 			if(retirement!=null)Leave41(p);
 			else if(!Transactions41.Any(x=>x.Day==Day && x.Player==p.Id && x.Kind=="завершение карьеры"))
@@ -7502,6 +7532,8 @@ namespace HockeyOffice
 					if(Room!=null) Receive("Кадровая служба","Контракт завершён",staffContract.Name+" · "+StaffCandidate.Roles[staffContract.Role],Day);
 				});
 				else EndStaffContract(staffContract);
+				if(Pension19For(NamedStaff41(staffContract.Name)) && Managed(staffContract.Club))
+					AsManager(staffContract.Club,()=>Receive("Кадровая служба","Завершение карьеры",staffContract.Name+" уходит на пенсию. Повторный найм недоступен.",Day));
 				Log(Hockey.Clubs[staffContract.Club] + ": контракт " + staffContract.Name + " завершён. Обязанности принимает штатный специалист.");
 			}
 			ReviewDirectors();
@@ -7515,7 +7547,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			foreach (StaffCandidate p in Candidates.Where((StaffCandidate x) => x.Native >= first && x.Role != 5))
+			foreach (StaffCandidate p in Candidates.Where((StaffCandidate x) => x.Native >= first && x.Role != 5 && !Pensioned19(x.Name)))
 			{
 				List<StaffContract> staffDeals = StaffDeals;
 				Func<StaffContract, bool> predicate = (StaffContract d) => d.Role == p.Role && d.Club == p.Native;
@@ -7746,7 +7778,11 @@ namespace HockeyOffice
                     if(row.Goalie){row.Saves=row.Shots-row.Against;row.Shots=0;}
                 }
             }
-            if(World73)VhlGames.Last().Sheet24=Sheets24.Pack(lines24);
+            if(World73)
+            {
+                VhlGames.Last().Sheet24=Sheets24.Pack(lines24);
+                FastBench18(VhlGames.Last(),lines24);
+            }
             if(World73 || FieldFor7()?.Custom==true)FinishLower7(VhlGames.Last());
         }
 

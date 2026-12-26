@@ -37,7 +37,16 @@ namespace HockeyOffice
         }
 
         // Stagger searches. Events may trigger a fresh shortlist but never bypass the registrar.
+        // The market runs after the day's games. Discard its lookup before any later fixture.
+        ILookup<string,VhlStat> marketStats19;
         internal void MarketDay62()
+        {
+            marketStats19=VhlStats.Where(s=>s.Year==SeasonYear).ToLookup(s=>s.Id);
+            try { SearchClubs19(); }
+            finally { marketStats19=null; }
+        }
+
+        void SearchClubs19()
         {
             Round73();
             foreach(int t in Playing16.Where(x=>!Managed(x) && !Nhl82.Is(x)))

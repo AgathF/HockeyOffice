@@ -8,7 +8,7 @@ namespace HockeyOffice
         void Staff()
         {
             Title(c.HeadName(t)+"   ·   "+Hockey.Styles[c.Style]+(actor.Member==null?"   ·   договоры и замены":"   ·   рынок закрывается при переходе дня"),
-                "Должность / заявка|Специалист|До|Оклад, млн ₽|Статус");
+                "Должность / заявка|Специалист|До|Сумма, млн ₽|Статус");
             Row(c.StaffRoles41(),"Вклад штаба","Сводка");
             var board=c.Offices62.Find(o=>o.Team==t)?.Board17;
             if(board!=null && c.Post23(t,0)==null)
@@ -24,8 +24,16 @@ namespace HockeyOffice
             if(board?.Interim?.ByManager==true)
             {
                 string name=board.Interim.Name;
-                var price=c.Promote18(actor,c.SnapshotFor62(t),name,false);
-                var row=Row(price.Text,"Утверждение",name,Date(board.ReviewDue),"",price.Ok?"Доступно":"Проверка");
+                var s=c.SnapshotFor62(t);
+                var trial=board.Interim;
+                var price=c.Promote18(actor,s,name,false);
+                int deadline=trial.DecideBy>0?trial.DecideBy:board.ReviewDue;
+                string progress=trial.DecideBy>0?"Проверка пройдена. Решение до "+Date(deadline)+".":
+                    (trial.Passed?"Первая цель выполнена. Второй отрезок. ":"")+
+                    $"За {Math.Max(0,s.Games-board.WarningGames)} из 6 игр набрано {Math.Max(0,s.Points-board.WarningPoints)} очк. Цель — {board.Required}.";
+                string condition=trial.Passed?price.Text:"Утверждение откроется после выполнения задачи за шесть матчей.";
+                var row=Row(Join(progress,condition),"Утверждение",name,Date(deadline),
+                    price.Ok?(price.Cost/1000000L).ToString():"",price.Ok?"Доступно":trial.Passed?"Недоступно":"Проверка");
                 if(price.Ok)Offer(row,"promote-"+Id(name+"|"+board.Interim.Until),"Утвердить",
                     (v,apply)=>c.Promote18(actor,c.SnapshotFor62(t),name,apply));
             }
@@ -52,14 +60,19 @@ namespace HockeyOffice
                 }
                 if(i==0 && board?.Interim!=null)
                 {
-                    Row("Один договор, без доплаты. План команды до проверки — "+board.Required+" очк.",
-                        "И. о. главного",board.Interim.Name,Date(board.ReviewDue),"","Матч №"+board.DueGames);
+                    var trial=board.Interim;
+                    Row(Join(trial.Invited?"Оплата пробы зачтётся при утверждении. Иначе тренер вернётся на рынок.":
+                        "Действует прежний договор помощника. За временную работу доплаты нет.",c.Development18(trial.Name,t)),
+                        "И. о. главного",trial.Name,Date(trial.DecideBy>0?trial.DecideBy:board.ReviewDue),
+                        trial.Invited?trial.Advance.ToString():"Без доплаты",
+                        trial.DecideBy>0?"Ждёт решения":"Матч №"+board.DueGames);
                     continue;
                 }
                 if(d==null){Row("Откройте рынок штаба для назначения.",StaffCandidate.Roles[i],"Вакансия");continue;}
                 var p=c.PeopleMarket.FirstOrDefault(x=>x.Name==d.Name);
                 int price=c.Renewal232(d);
                 var r=Row(Join(p==null?"":c.Evaluation(p),p==null?"":Career.SpecialtyNote41(p),
+                    c.Development18(d.Name,t),c.Deputy18(d),
                     "Компенсация при увольнении "+c.Exit23(d)+" млн ₽. Продление на год за "+price+" млн ₽ доступно в последний год.",
                     "Годовой договор оплачивается при подписании. Средства не входят в лимиты игроков."),
                     StaffCandidate.Roles[i],d.Name,Date(d.Until),d.Salary>0?d.Salary.ToString():"Стартовый",p==null?"":c.Grade(p)+"/100");
@@ -69,6 +82,7 @@ namespace HockeyOffice
                         new[]{"Уволить · "+c.Exit23(d)+" млн ₽","Продлить · "+price+" млн ₽"}:new[]{"Уволить · "+c.Exit23(d)+" млн ₽"}));
             }
             BoardDiaryV2();
+            if(board!=null && c.Post23(t,0)==null)Invitations18();
         }
 
         // Private "Мой клуб / Штаб" page. A read never creates an office or changes a deadline.
@@ -78,7 +92,7 @@ namespace HockeyOffice
             if(office?.Board17==null)return;
             foreach(var e in office.History17.AsEnumerable().Reverse().Where(x=>x.Team==t && x.Year==year &&
                 (x.Trigger=="задача" || x.Trigger=="спад" || x.Trigger=="обсуждение" || x.Trigger=="срок проверки" ||
-                 x.Trigger=="вакансия" || x.Trigger=="утверждение" || x.Trigger=="возврат помощника" ||
+                 x.Trigger=="вакансия" || x.Trigger=="утверждение" || x.Trigger=="возврат помощника" || x.Trigger=="конец пробы" ||
                  x.Trigger=="итог сезона" || x.Trigger=="назначение и. о." || x.Trigger=="итоги работы и. о." || x.Trigger=="продолжение работы и. о." ||
                  x.Trigger=="запасной вариант" || x.Trigger=="план комплектования" || x.Trigger=="смена тренера")).Take(8))
             {
@@ -100,11 +114,13 @@ namespace HockeyOffice
 
         void Market()
         {
-            Title(actor.Member==null?"Назначение сразу после подтверждения. Скауты — в составе.":"Одна заявка на должность. При равном окладе важен стиль главного, затем жребий. Скауты — в составе.",
+            Title(actor.Member==null?"Поиск по словам «Пауза», «Свободен», «МХЛ». Временная работа — в разделе «Штаб» → «Договоры».":"Одна заявка на должность. При равном окладе важен стиль главного, затем жребий. Скауты — в составе.",
                 "Специалист|Направление|Рейтинг|Клуб|Просит, млн ₽|Выкуп, млн ₽");
             foreach(var p in c.PeopleMarket.Where(x=>!x.Name.Contains(" · ") || x.Role==5)
                 .GroupBy(x=>Career.PersonKey18(x.Name)).Select(g=>g.First())
-                .OrderBy(x=>x.Role).ThenByDescending(x=>c.Grade(x)))
+                .OrderBy(x=>x.Role).ThenBy(x=>c.StaffDeals.Any(d=>d.Name==x.Name)?2:
+                    x.Origin==null || c.MarketOrigin(x)=="Свободен" || c.MarketOrigin(x)==StaffPool18.Break?0:1)
+                .ThenByDescending(x=>c.Grade(x)))
             {
                 var d=c.StaffDeals.FirstOrDefault(x=>x.Name==p.Name);
                 if(d?.Club==t)continue;
@@ -115,7 +131,7 @@ namespace HockeyOffice
                     old==null?"Должность свободна.":"Заменит "+old.Name+" · дополнительная компенсация "+c.Exit23(old)+" млн ₽.",
                     p.Role==0?"Совместимость со стилем "+p.StyleRating(c.Style)+"/100":Career.SpecialtyNote41(p),
                     outside?c.ExternalTerms(p):d!=null && c.Managed(d.Club)?"Переход требует согласия менеджера нынешнего клуба.":"",
-                    c.Evaluation(p)),p.Name,StaffCandidate.Roles[p.Role],c.Grade(p),
+                    StaffPool18.Background(p),c.Evaluation(p)),p.Name,StaffCandidate.Roles[p.Role],c.Grade(p),
                     d!=null?Hockey.Clubs[d.Club]:outside?c.MarketOrigin(p):"Свободен",ask,fee);
                 if(c.StaffAvailability232(t,p,d)!=null)continue;
                 Offer(r,BidKey231(c,p,d,old),

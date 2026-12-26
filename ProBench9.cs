@@ -120,10 +120,6 @@ namespace HockeyOffice
                 var job=bench.Jobs.LastOrDefault();
                 if(job==null || job.Club!=d.Club || job.Role!=d.Role)
                     bench.Jobs.Add(job=new ProSpell9{Club=d.Club,Role=d.Role});
-                var r=StaffRecords.Find(x=>x.Name==p.Name);
-                if(r==null)StaffRecords.Add(r=new StaffRecord{Name=p.Name,Joined=SeasonYear});
-                r.Team=d.Club;
-                r.Games++;
                 job.Games++;
                 bool won=m.Score[side]>m.Score[other];
                 if(won)job.Wins++;
@@ -189,56 +185,48 @@ namespace HockeyOffice
             return Hockey.Clubs[job.Club]+" · "+StaffCandidate.Roles[job.Role]+" · "+job.Games+" игр · "+detail;
         }
 
-        void EvaluateProBench9()
+        // Staff v3 owns the season count, grade, history and mail. G9 keeps the
+        // detailed work behind each skill and reputation. For full protocols
+        // without a league comparison, prefer observed specialty to team points.
+        void ApplySpecialties9(StaffCandidate p,StaffRecord r,ref int change)
         {
-            foreach(var p in PeopleMarket.Where(x=>x.Role>=0 && x.Role<5))
+            string key=BenchKey9(p);
+            var bench=Bench9.Find(x=>x.Key==key && x.Year==SeasonYear);
+            if(bench==null || bench.Jobs.Count==0)return;
+            var jobs=bench.Jobs.Where(j=>j.Games>0).ToArray();
+            int count=jobs.Sum(j=>j.Games);
+            if(count==0)return;
+            bool legacy=r.Work18.Count==0;
+            if(legacy)r.LastReview=string.Join(" / ",jobs.Select(BenchLine9));
+            if(count>=12 && (legacy || r.Work18.Sum(x=>x.Games)>=12))
             {
-                var r=StaffRecords.Find(x=>x.Name==p.Name);
-                if(r==null || r.LastYear==SeasonYear || r.Games==0)continue;
-                var bench=GetBench9(p);
-                var jobs=bench.Jobs.Where(j=>bench.Year==SeasonYear && j.Games>0).ToArray();
-                int count=jobs.Sum(j=>j.Games),old=Grade(p),change=0,rep=0;
-                r.Idle=0;
-                r.LastYear=SeasonYear;
-                // Older saves have a count but no role evidence. Preserve service
-                // without attributing unobserved results to a replacement coach.
-                if(r.Games>=12)r.Years++;
-                r.LastReview=jobs.Length==0?"До обновления · "+r.Games+" игр без детализации":
-                    string.Join(" / ",jobs.Select(BenchLine9));
-                if(count>=12 && jobs.Sum(x=>x.Units)>=6)
-                {
-                    double weighted=0;
-                    foreach(var j in jobs)
-                    {
-                        if(j.Units<=0)continue;
-                        double fraction=(double)j.Games/count;
-                        double practice=Math.Min(1,j.Games/40.0)*Math.Min(1,j.Units/20);
-                        double signal=BenchSignal9(j);
-                        int[] axes=BenchAxes9[j.Role];
-                        int gain=(int)Math.Round((signal+.78*practice)*Math.Sqrt(fraction));
-                        TrainBench9(p,axes[0],gain);
-                        TrainBench9(p,axes[1],(int)Math.Round(.65*gain));
-                        TrainBench9(p,axes[2],(int)Math.Round(.7*practice));
-                        weighted+=fraction*(signal+practice*(r.Years<=3?.86:.40));
-                    }
-                    change=(int)Math.Round(weighted);
-                    if(change>0 && p.CoachCap9>0)change=Math.Min(change,Math.Max(0,p.CoachCap9-old));
-                    // Visibility reacts to wins and public results. A specialist
-                    // can gain public standing during an individually poor season.
-                    rep=(int)Math.Round(6*(jobs.Sum(j=>j.Wins)-.5*count)/(count+12)+.35*weighted);
-                    bench.Reputation=BenchBound9(bench.Reputation+rep);
-                    r.Delta=Math.Min(30,Math.Max(-18,r.Delta+change));
-                }
-                else if(count>0)r.LastReview+=" · мало практики для оценки";
-                r.LastReview+=" · репутация "+bench.Reputation;
-                r.LastChange=Grade(p)-old;
-                r.Games=0;
-                var current=StaffDeals.FirstOrDefault(x=>x.Name==p.Name && x.Until>Day);
-                if(current==null)continue;
-                SetStaffValue(current.Role,current.Club,Grade(p));
-                if(Managed(current.Club))
-                    MailTo(current.Club,"Правление","Итоги работы штаба",p.Name+" · "+Evaluation(p)+". Рейтинг "+Grade(p)+".",Day);
+            double weighted=0;
+            foreach(var j in jobs)
+            {
+                if(j.Units<=0)continue;
+                double fraction=(double)j.Games/count;
+                double practice=Math.Min(1,j.Games/40.0)*Math.Min(1,j.Units/20);
+                double signal=BenchSignal9(j);
+                int[] axes=BenchAxes9[j.Role];
+                int gain=(int)Math.Round((signal+.78*practice)*Math.Sqrt(fraction));
+                TrainBench9(p,axes[0],gain);
+                TrainBench9(p,axes[1],(int)Math.Round(.65*gain));
+                TrainBench9(p,axes[2],(int)Math.Round(.7*practice));
+                weighted+=fraction*(signal+practice*(r.Years<=3?.86:.40));
             }
+                bool detailedOnly=jobs.All(j=>j.Role!=0) &&
+                    r.Work18.All(x=>!x.Fast && x.Role!=0 && x.Attempts==0);
+                if(legacy || detailedOnly)
+                {
+                    int limit=jobs.Sum(x=>x.Role==0?x.Games:0)>=12?3:2;
+                    change=jobs.Sum(x=>x.Units)<6?0:(int)Math.Round(Measurements.Bound(weighted,-limit,limit));
+                    r.Remainder18=0;
+                    if(!legacy)r.LastReview=string.Join(" / ",jobs.Select(BenchLine9));
+                }
+                int rep=(int)Math.Round(6*(jobs.Sum(j=>j.Wins)-.5*count)/(count+12)+.35*weighted);
+                bench.Reputation=BenchBound9(bench.Reputation+rep);
+            }
+            r.LastReview+=" · репутация "+bench.Reputation;
         }
     }
 }

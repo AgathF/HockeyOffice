@@ -49,12 +49,12 @@ namespace HockeyOffice
                 var text=SignStaff(hire);
                 var d=StaffDeals.SingleOrDefault(x=>x.Name==hire.Name);
                 Check(d!=null && d.Role==1,text);
-                for(int game=1;game<=48;game++)RecordBench(new PeriodGame{Day=Day+game,Home=0,Away=1,Stage=1,Period=3,
-                    Score=new[]{4,1},PowerGoals=new[]{2,0},PowerSeconds=new[]{240,240}});
-                Day+=303;
+                for(int game=1;game<=48;game++){ Day++; RecordBench(new PeriodGame{Day=Day,Home=0,Away=1,Stage=1,Period=3,
+                    Score=new[]{4,1},MatchPoints=new[]{2,0},PowerGoals=new[]{2,0},PowerSeconds=new[]{240,240}}); }
+                Day+=303-48;
                 SchoolReview9();SchoolReview9();
                 if(season==0)Check(tutor.End==Day && tutor.Alumni==20 && Experience9(coach).Years==learned+1,"credit");
-                EvaluateProBench9();
+                EvaluateStaff();
                 EndStaffContract(d);
                 AugustStep();
             }

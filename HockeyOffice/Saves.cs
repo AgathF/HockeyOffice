@@ -37,7 +37,7 @@ namespace HockeyOffice
 		public static void Write(Career c, string path)
 		{
 			c.ValidateNhl82();
-            c.ValidateDraft84(); c.ValidateExits9(); c.CheckOffice9(); c.CheckIntel9();
+            c.RestorePensions19(); c.ValidateDraft84(); c.ValidateExits9(); c.CheckOffice9(); c.CheckIntel9();
             c.ValidateInternational85();
             c.Validate65();
             c.ValidatePlans17();
@@ -102,6 +102,7 @@ namespace HockeyOffice
 				career.ApplyPlayerModel();
 				career.PrepareStyles();
 				career.RepairNumbers();
+				career.RestorePensions19();
 				career.MigrateIntern9();
 				career.PrepareStaffMarket();
 				bool original = career.ImportedCurrent == null;

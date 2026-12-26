@@ -62,7 +62,7 @@ namespace HockeyOffice
             if(p.Back>State.League.Day)return "До "+Date(p.Back);
             if(p.Rights24)return "Спортивные права";
             if(p.LoanTo24>=0)return "Командирован · "+Team(p.LoanTo24);
-            if(p.Listed)return p.ForSale87?"На продаже":"На обмене";
+            if(p.Listed)return Career.MarketTag19(p.ForSale87,State.League.Seats.Any(s=>s.Club==p.Team),Nhl82.Is(p.Team));
             if(p.Id==State.Goalie)return "Стартовый";
             if(State.Sport.Own.TryGetValue(p.Id,out var own) && own.Unhappy)return "Недоволен";
             return State.Sport.Watched.Contains(p.Id)?"Наблюдение":"";

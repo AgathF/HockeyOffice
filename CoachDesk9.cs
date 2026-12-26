@@ -69,6 +69,12 @@ namespace HockeyOffice
                 if(s.Role!=5 && !string.IsNullOrEmpty(s.Name) && (!s.Name.Contains(" · ") || !string.IsNullOrEmpty(s.FromId)))
                     Get(s.FromId,s.Name).Staff=s;
             foreach(var j in game.Jobs9.OrderByDescending(x=>x.Start))Get(j.FromId,j.Name).Jobs.Add(j);
+            foreach(var x in game.Pensions19.Where(x=>x.Role!=5))
+            {
+                var r=Get(null,x.Name);
+                r.Exit=true;
+                r.Reason=x.Year+" · на пенсии, повторный найм недоступен";
+            }
             foreach(var x in game.StaffExits9)
             {
                 var r=Get(x.FromId,x.Name);
@@ -80,7 +86,7 @@ namespace HockeyOffice
                 var s=r.Staff;
                 var active=r.Jobs.FirstOrDefault(x=>x.End<0);
                 string origin=s?.Origin==null?null:game.MarketOrigin(s);
-                bool external=!string.IsNullOrEmpty(origin) && origin!="Свободен";
+                bool external=!r.Exit && !string.IsNullOrEmpty(origin) && origin!="Свободен";
                 r.InSchool=!r.Exit && s!=null && !string.IsNullOrEmpty(r.Id) && !game.ReadyStaff9(s);
                 r.Current=!r.Exit && !r.InSchool && (active!=null || external);
                 r.OurClub=r.Current && active?.Slot==game.Club;

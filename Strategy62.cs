@@ -132,7 +132,7 @@ namespace HockeyOffice
             var a=Accounts[t];
             bool nhl=Nhl82.Is(t);
             var contracts=(nhl?Main82(t).Concat(Subs82(t)):ContractsOf41(t)).ToArray();
-            var gates=a.Journal.Where(e=>e.Capacity>0 && e.Day<=Day).Reverse().Take(12).ToArray();
+            var gates=a.RecentGates19(12,Day).ToArray();
             double gate=gates.Length==0 ? (a.Ticket*Math.Max(0,Math.Min(Arena.All[t].Seats,Physical63(t))-PassDemand(t,a.Discount))*.78-MatchRent(t))/1e6
                 : gates.Average(e=>GateNet65(t,e))/1e6;
             double support=AnnualSupport(t)/1e6;
@@ -180,7 +180,11 @@ namespace HockeyOffice
                 }
                 // Named hires are prepaid by the signing entry. Only plan renewals when due.
                 int start=(PayrollStart86(t,y)-Fixture.Start).Days, end=(PayrollEnd86(t,y)-Fixture.Start).Days;
+                // The short deal has no renewal. Plan only the unpaid option
+                // now and a full renewal after the first year if retained.
+                var guest=Offices62.Find(o=>o.Team==t)?.Board17?.Interim;
                 r.Staff=AnnualStaff(t)/1e6+StaffDeals.Where(d=>d.Club==t && d.Until<end &&
+                    (guest?.Invited!=true || d.Role!=0 || d.Until-InterimLimitV2+365<end) &&
                     (d.Until>=Math.Max(start,Day) || i>0)).Sum(d=>d.Salary);
                 // A vacant post is a planning request only. CF1 has no signed cash flow yet.
                 int search=i==0?StaffNeed18(t):0;

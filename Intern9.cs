@@ -57,7 +57,7 @@ namespace HockeyOffice
         public bool ShouldSerializeStaffExits9()=>StaffExits9.Count>0;
 
         // A posting to a school counts through the same record as a paid post.
-        internal bool ReadyStaff9(StaffCandidate p)=>p!=null && p.ReadyYear<=SeasonYear &&
+        internal bool ReadyStaff9(StaffCandidate p)=>p!=null && !Pensioned19(p.Name) && p.ReadyYear<=SeasonYear &&
             (p.FromId==null || p.Certified9);
         internal bool MayLead9(StaffCandidate p)=>ReadyStaff9(p) && (p.FromId==null || p.PriorHead9 ||
             SeasonYear-p.CoachBirth9>=25 && SeasonYear-p.ReadyYear>=3 &&
@@ -172,6 +172,7 @@ namespace HockeyOffice
             if(LastInternYear9>=SeasonYear)return;
             MigrateIntern9();
             LastInternYear9=SeasonYear;
+            StaffYear19();
             foreach(var c in Graduates.Where(x=>x.FromId!=null && x.ReadyYear<=SeasonYear).ToArray())
             {
                 if(!c.Certified9)
@@ -191,8 +192,8 @@ namespace HockeyOffice
                 bool taught=record!=null && record.LastYear>=SeasonYear-1 && record.Idle==0;
                 c.IdleCoach9=taught?0:c.IdleCoach9+1;
                 int age=SeasonYear-c.CoachBirth9;
-                double risk=.07*Math.Max(0,age-59)+.08*Math.Max(0,c.IdleCoach9-4);
-                if(age>=74 || Development33.Sample(c.FromId,BargainingSeed+SeasonYear,"second-career/leave")<risk)
+                double risk=.04*Math.Max(0,age-59)+.08*Math.Max(0,c.IdleCoach9-4);
+                if(age>=80 || Development33.Sample(c.FromId,BargainingSeed+SeasonYear,"second-career/leave")<risk)
                     EndStaff9(c,age>=60?"Завершил тренерскую карьеру":"Ушёл после простоя");
             }
         }

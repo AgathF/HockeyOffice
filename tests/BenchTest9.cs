@@ -17,7 +17,7 @@ namespace HockeyOffice
         static PeriodGame Match(Career c,int home,int away,int day)
         {
             var m=new PeriodGame{Day=day,Home=home,Away=away,Stage=1,Period=3,
-                Score=new[]{4,2},PowerGoals=new[]{2,2},PowerSeconds=new[]{240,240},
+                Score=new[]{4,2},MatchPoints=new[]{2,0},PowerGoals=new[]{2,2},PowerSeconds=new[]{240,240},
                 Penalties=new[]{5,2},MatchCoaches=new[]{c.HeadName(home),c.HeadName(away)}};
             for(int side=0;side<2;side++)
             {

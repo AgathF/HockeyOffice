@@ -129,7 +129,7 @@ namespace HockeyOffice
             if(regular41.TryGetValue(p.Id,out r))line= "Регулярка · "+r.Games+" игр · "+(p.Position=="Вратарь"
                 ? (100.0*r.Saves/Math.Max(1,r.Saves+r.Against)).ToString("F1")+"% ОБ · "+r.Shutouts+" на ноль"
                 : r.Goals+" + "+r.Assists+" = "+r.Points+" · отборы "+r.Takes+" · меньшинство "+r.Short/60+" мин")+"\r\n";
-            if(p.Team!=Club)return ScoutMoney41(p,Best(p)?.Span??22);
+            if(p.Team!=Club)return (ListedByAi62(p)?AiTag19(p)+" до "+DateOf(p.ListedUntil42-1)+" · условия обсуждаются.\r\n":"")+ScoutMoney41(p,Best(p)?.Span??22);
             var v=PriceG41(p,Club);
             var f=Observe41(p,Club);
             string start=p.Opening!=null && p.Opening.Year==SeasonYear ?

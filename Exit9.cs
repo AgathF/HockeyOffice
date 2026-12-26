@@ -113,6 +113,7 @@ namespace HockeyOffice
 
         internal void SearchDay9()
         {
+            FreeDay19();
             foreach(var p in Players.Where(x=>x.Search9>0).ToArray())
             {
                 if(p.Team>=0 || p.Signed || p.JuniorRights || p.InSystem || p.Retired)
@@ -122,8 +123,7 @@ namespace HockeyOffice
                 }
                 if(p.SearchStop9==0)SetSearch9(p); // published G9.1/2 searches
                 if(Day<p.SearchStop9 || p.ContractEnd41>FinanceYear41 || p.NextTerm41>0 || p.WaiverUntil>0 ||
-                    p.Relief || p.ShortUntil>0 || p.AppearanceDays.Contains(Day) || p.LastFarmGame==Day ||
-                    BlockMarket82(p) || Committed9(p))continue;
+                    p.Relief || p.ShortUntil>0 || ProtectedExit19(p))continue;
                 int demand=ReachExit9(p);
                 double draw=Development33.Sample(p.Id,BargainingSeed+p.Search9,"outside");
                 CloseSearch9(p);

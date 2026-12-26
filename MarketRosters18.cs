@@ -115,7 +115,7 @@ namespace HockeyOffice
 
         double Form18(Player p)
         {
-            var v=VhlStats.Where(s=>s.Id==p.Id && s.Year==SeasonYear).ToArray();
+            var v=marketStats19?[p.Id]??VhlStats.Where(s=>s.Id==p.Id && s.Year==SeasonYear).ToArray();
             int shots=v.Sum(s=>s.Shots),games=v.Sum(s=>s.Games);
             double form=Keeper42(p)?80*(.09*shots-v.Sum(s=>s.Against))/(shots+300):
                 6*(v.Sum(s=>s.Goals+s.Assists)-games*(p.Position=="Защитник"?.22:.43))/(games+24.0);

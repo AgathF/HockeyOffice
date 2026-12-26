@@ -145,7 +145,7 @@ namespace HockeyOffice
                     watch.Restart();
                     long bytes=0;
                     int read=0;
-                    if(i==0 || i==count || i%5==0)
+                    if(i==0 || i==3 || i==count || i%5==0)
                     {
                         var path=Path.Combine(root,"world-"+SeasonYear+".xml");
                         Saves.Write(this,path);

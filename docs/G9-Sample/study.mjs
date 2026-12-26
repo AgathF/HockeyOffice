@@ -165,6 +165,7 @@ for(const [,v] of group(known,r=>r.id)) {
 }
 save('mhl-paths','position,n,observed_senior,senior_not_observed',group(routes,r=>r.entry.role)
     .map(([k,v])=>[k,v.length,count(v,r=>r.reached),count(v,r=>!r.reached)]));
+if (process.argv.includes('--follow-up')) (await import('../RC19/follow-up.mjs')).follow(known, group, save);
 const routeMetrics=[];
 for(const [role,rows] of group(routes,r=>r.entry.role)){
     for(const seen of [false,true]){

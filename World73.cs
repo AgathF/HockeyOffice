@@ -73,6 +73,7 @@ namespace HockeyOffice
             }
             OpenNhl82(selected);
             OpeningStaff18();
+            OpenPool18();
             Club=selected;Style=ClubStyle(selected);StarterScoutGranted=false;Scouts.Clear();GrantStarterScout();
             Inbox.Clear();
             InitBusiness();

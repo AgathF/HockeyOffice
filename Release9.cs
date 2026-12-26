@@ -93,16 +93,35 @@ namespace HockeyOffice
             Route5(p,"Свободный выпускник",former,-1,from,"Рынок",league,null,"штаб");
         }
 
+        // Use the club's own scouting information, never the hidden ceiling.
+        // Existing rights and a real positional shortage take priority over a development seat.
+        bool ReserveOffer19(Player p,int t)
+        {
+            if(p.Holder9>0 && p.HeldUntil9>SeasonYear || p.Signed || p.JuniorEnd9>SeasonYear)return true;
+            int pos=Array.IndexOf(FarmRoles,p.Position);
+            if(pos<0)return false;
+            int affiliate=ReserveClub(t);
+            var depth=Farm.Where(x=>!x.Retired && x.Team==t && x.AffiliateId==affiliate && x.Position==p.Position).ToArray();
+            int capacity=(affiliate>0?ReserveCapacity41:InternalCapacity41)[pos];
+            int core=Players.Count(x=>x.Team==t && !x.Retired && x.Position==p.Position && x.ReturnDay<=Day);
+            bool shortage=core+depth.Count(x=>x.ReturnDay<=Day)<RoleSlots(p.Position);
+            int level=KnownTo9(t,p)==null && p.Press9==null?60:Estimate9(t,p);
+            if(shortage)return true;
+            if(depth.Length>=capacity)return level>=70 && depth.Any(x=>Estimate9(t,x)+3<=level);
+            return level>=(depth.Length*2<capacity?63:66);
+        }
+
         internal void ExitSchool9(Player p)
         {
             int t=p.Owner9;
+            bool offer=t>=0 && Offices7.Contains(t) && !Suspended16(t) && ReserveOffer19(p,t);
             if(!Youth41.Remove(p))return;
             YouthOffers9.RemoveAll(b=>b.Id==p.Id);
             p.Holder9=p.HeldUntil9=0;
             p.Registered9=false;
             if(p.Retired || FindPro(p.Id)!=null)return;
             // Ownership may survive the season. An independent graduate has no employer.
-            if(t>=0 && Offices7.Contains(t) && !Suspended16(t) && GraduateVhl41(p,t))return;
+            if(offer && GraduateVhl41(p,t))return;
             Free9(p,t,History5.School(p.JuniorClub41),History5.M);
         }
 
