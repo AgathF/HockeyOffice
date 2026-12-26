@@ -1852,7 +1852,7 @@ namespace HockeyOffice
 			clubAccount.LastCash = Cash[team];
 			clubAccount.Remainder = num - (long)Cash[team] * 1000000L;
             if(Active65)Stamp65(team,entry);
-			clubAccount.Journal.Add(entry);
+			if(!Active65 || !MergeStock21(team,entry))clubAccount.Journal.Add(entry);
 		}
 
 		internal void RecordTrip(int team, int from, int to)
@@ -4647,7 +4647,7 @@ namespace HockeyOffice
 			SettleLeague24();
             PrepareLower18();
 			Pacts24.RemoveAll(x=>x.Until<=Day || Day+1>=August(SeasonYear+1));
-			SubmitComputerResponses();
+			Pass21(SubmitComputerResponses,false);
 			TrainStyles();
 			RecoverMorale();
 			PracticeDay();
@@ -4663,6 +4663,7 @@ namespace HockeyOffice
 			{
 				OpenNewSeason(true);
 			}
+			if(Date.Day==1)RollMonth21();
 			KnowDay9();
 			JobDay9();
 			YouthDayMarket9();
@@ -4707,7 +4708,7 @@ namespace HockeyOffice
 			Evening17();
 			ForManagers(RunMarketDay);
 			ResolveAgents();
-            if(HasNhl82){ResolveInternational85();InternationalAi85();}
+            if(HasNhl82){ResolveInternational85();Pass21(InternationalAi85,true);}
 			MarketDay62();
             Sweep14();
             Recover15();
@@ -6903,10 +6904,28 @@ namespace HockeyOffice
 
 		internal void RestoreCalendar()
 		{
+            PeriodGame[] decoded=null;
+            // HM45/46 store independent, immutable HS41 sheets. Decode only
+            // their match bodies here. Attach in the original order below.
+            if(ClosedCalendarG1==null && ImportedCurrent!=null &&
+                OfficialSheets.Count>=24 && OfficialSheets.All(Saves.IsSheet41))
+            {
+                decoded=new PeriodGame[OfficialSheets.Count];
+                try
+                {
+                    System.Threading.Tasks.Parallel.For(0,decoded.Length,
+                        new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism=4 },
+                        i=>decoded[i]=Saves.ReadOfficial41(OfficialSheets[i]));
+                }
+                catch(AggregateException error)
+                {
+                    throw new InvalidDataException("Не удалось восстановить протоколы календаря.",error.GetBaseException());
+                }
+            }
 			for (int sheetIndex = 0; sheetIndex < OfficialSheets.Count; sheetIndex++)
             {
                 byte[] officialSheet = OfficialSheets[sheetIndex];
-                PeriodGame periodGame = ReadCalendarGameG1(sheetIndex, officialSheet);
+                PeriodGame periodGame = decoded==null?ReadCalendarGameG1(sheetIndex, officialSheet):decoded[sheetIndex];
                 if (!Saves.IsSheet41(officialSheet))
                     OfficialSheets[sheetIndex] = officialSheet = Saves.PackOfficial41(periodGame);
 				periodGame.ArchivedSheet = officialSheet;
@@ -7784,7 +7803,7 @@ namespace HockeyOffice
             }
             if(World73)
             {
-                VhlGames.Last().Sheet24=Sheets24.Pack(lines24);
+                VhlGames.Last().Box=Box21.Create(LowerNames21,lines24);
                 FastBench18(VhlGames.Last(),lines24);
             }
             if(World73 || FieldFor7()?.Custom==true)FinishLower7(VhlGames.Last());

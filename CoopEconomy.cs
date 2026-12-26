@@ -82,16 +82,22 @@ namespace HockeyOffice
         {
             int from=Career.August(year),end=Career.August(year+1);
             var all=c.SummaryAt6(t,from,end);
-            Title("Приход "+Cash86(all.In)+"   ·   расход "+Cash86(all.Out)+"   ·   изменение "+Cash86(all.ClubFlow),
+            bool grouped=a.Journal.Any(e=>e.Day>=from && e.Day<end && Career.Period21(e,null)!=null);
+            Title("Приход "+Cash86(all.In)+"   ·   расход "+Cash86(all.Out)+"   ·   изменение "+Cash86(all.ClubFlow)+
+                (grouped?"   ·   магазин и выезды показаны сводно":""),
                 "Дата|Операция|Поступило|Списано|Остаток");
             long balance=c.Money(t)-a.Journal.Where(x=>x.Day>=end).Sum(x=>x.Net);
             foreach(var e in a.Journal.Where(x=>x.Day>=from && x.Day<end).Reverse())
             {
                 var s=new Summary6(); s.Add(e);
-                Row(Join(e.Description+" · "+Cash86(e.Net),Detail65(e.Trace65),e.Capacity>0?GateReport(e,t):"",
+                string period=Career.Period21(e,null);
+                string note=period!=null || e.Description=="Склад · итог за день"
+                    ?"Сводная запись за "+(period??Date(e.Day))+". Порядок отдельных платежей внутри периода не хранится."
+                    :Detail65(e.Trace65);
+                Row(Join(e.Description+" · "+Cash86(e.Net),note,e.Capacity>0?GateReport(e,t):"",
                     e.Salary+e.Insurance>0?"Оклады "+Cash86(e.Salary)+" · страхование "+Cash86(e.Insurance):"",
                     e.Interest>0?"Проценты "+Cash86(e.Interest):"",e.Investment>0?"Вложения "+Cash86(e.Investment):""),
-                    Date(e.Day),e.Description,Cash86(s.In),Cash86(s.Out),Cash86(balance));
+                    Career.Period21(e,Date(e.Day)),e.Description,Cash86(s.In),Cash86(s.Out),grouped?"—":Cash86(balance));
                 balance-=e.Net;
             }
         }

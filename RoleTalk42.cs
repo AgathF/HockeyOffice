@@ -19,7 +19,7 @@ namespace HockeyOffice
             int leading=Keeper42(p) ? 1 : p.Position=="Защитник" ? 2 : 3;
             int regular=Keeper42(p) ? 2 : p.Position=="Защитник" ? 5 : 9;
             int ahead=0,leaders=0,core=0;
-            foreach (var other in Players)
+            foreach (var other in Roster21(team))
             {
                 if (other==p || other.Team!=team || other.Position!=p.Position || other.Retired || other.Relief) continue;
                 double rival=fit(other);

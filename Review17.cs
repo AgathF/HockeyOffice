@@ -51,7 +51,7 @@ namespace HockeyOffice
             {
                 played.Add(Registry7.VSlot(m.Home));played.Add(Registry7.VSlot(m.Away));
                 if(m.Forfeit24)continue;
-                var sheet=Sheets24.Unpack(m.Sheet24);
+                var sheet=m.Box.Read();
                 for(int side=0;side<2;side++)
                 {
                     int id=side==0?m.Home:m.Away;

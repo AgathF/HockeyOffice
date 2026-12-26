@@ -80,9 +80,9 @@ namespace HockeyOffice
 
     internal sealed class ClubPanel23 : UserControl
     {
-        static readonly string[] ids={"budget","fund","wages","flow","forecast","impact","sales","gate","store","partners",
+        static readonly string[] ids={"budget","monthly","fund","wages","flow","forecast","impact","sales","gate","store","partners",
             "venue","works","health","staff","market","mail","news","moves","clubs","awards","players","records","allrecords","career"};
-        static readonly string[] captions={"Бюджет и кредиты","Стабилизационный фонд КХЛ","Зарплатная ведомость","Движение денег","Финансовый прогноз",
+        static readonly string[] captions={"Бюджет и кредиты","План и факт · 12 месяцев","Стабилизационный фонд КХЛ","Зарплатная ведомость","Движение денег","Финансовый прогноз",
             "Окупаемость игрока","Коммерческий отчёт","Билеты и питание","Мерч и склад","Реклама и спонсоры","Арена и платежи",
             "Инвестиции","Медицина и академия","Штаб","Рынок штаба","Письма и ответы","Мои новости","История переходов",
             "История клубов","Итоги и награды","Статистика игроков","Рекорды сезона","Все рекорды","Моя карьера"};

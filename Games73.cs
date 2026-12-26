@@ -104,7 +104,7 @@ namespace HockeyOffice
                 card.A=game.Score[0];card.B=game.Score[1];card.Extra=game.Regulation[0]==game.Regulation[1];
                 FinishPlayedMatch(game);
                 CaptureLower64(game);
-                card.Full24=true;card.Sheet24=Sheets24.Pack(Projection.Squad24(game));
+                card.Full24=true;card.Box=Box21.Create(LowerNames21,Projection.Squad24(game));
                 if(Room!=null)FinishManagerGame(game);
                 foreach(var sk in game.Squad.Where(s=>s.Played || s.IceSeconds>0))
                 {

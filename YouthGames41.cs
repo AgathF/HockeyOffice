@@ -13,7 +13,8 @@ namespace HockeyOffice
     {
         [XmlAttribute] public int Year, Day, Stage, Home, Away, A, B;
         [XmlAttribute] public int Extra; // 0 regulation, 1 overtime, 2 shootout
-        public string Sheet82;
+        internal Box21 Box=new Box21();
+        public string Sheet82 { get => Box.Legacy; set => Box=new Box21(value); }
         // The match sheet also lists unused substitutes. They never enter Sheet82.
         [XmlAttribute] public string BenchHome9,BenchAway9;
         [XmlAttribute,System.ComponentModel.DefaultValue(0)] public int Missing9;
@@ -243,7 +244,7 @@ namespace HockeyOffice
             if(extra==2) { if(x>y) x--; else y--; }
             JuniorBox41(h,home,stage,x,y,minutes,rnd,JuniorStrength41(a));
             JuniorBox41(a,away,stage,y,x,minutes,rnd,JuniorStrength41(h));
-            JuniorGames41.Last().Sheet82=Sheets24.Pack(JuniorSheet82(h,0).Concat(JuniorSheet82(a,1)));
+            JuniorGames41.Last().Box=Box21.Create(JuniorNames21,JuniorSheet82(h,0).Concat(JuniorSheet82(a,1)));
             foreach (var p in squads[1000+home].Concat(squads[1000+away]))
                 if(p.LastFarmGame!=Day && p.AssignedDay<=Day) Development33.Opportunity(p,SeasonYear,Day,0);
         }

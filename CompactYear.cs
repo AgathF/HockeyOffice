@@ -68,7 +68,7 @@ namespace HockeyOffice
             var coaches = active ? new string[0][] : CoachImpact.Rows(games, true).ToArray();
             using (var buffer = new MemoryStream())
             {
-                using (var deflate = new DeflateStream(buffer, CompressionLevel.Fastest, true))
+                using (var deflate = new DeflateStream(buffer, active?CompressionLevel.Fastest:CompressionLevel.Optimal, true))
                 using (var stream = new BufferedStream(deflate, 65536))
                 using (var w = new BinaryWriter(stream, Encoding.UTF8, true))
                 {
@@ -80,6 +80,20 @@ namespace HockeyOffice
                     foreach (var game in games) WriteGame(w, game, names, active);
                 }
                 return buffer.ToArray();
+            }
+        }
+
+        // Existing closed years have already passed Decode. Repack their exact
+        // bytes once, without rebuilding historical results from today's model.
+        internal void Repack21()
+        {
+            using(var src=new MemoryStream(Payload,false))
+            using(var read=new DeflateStream(src,CompressionMode.Decompress))
+            using(var output=new MemoryStream())
+            {
+                using(var write=new DeflateStream(output,CompressionLevel.Optimal,true))
+                    read.CopyTo(write,32768);
+                if(output.Length<Payload.Length)Payload=output.ToArray();
             }
         }
 

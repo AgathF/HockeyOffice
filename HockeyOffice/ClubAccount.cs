@@ -5,6 +5,16 @@ namespace HockeyOffice
 	public sealed class ClubAccount
 	{
 		public Commerce6 Retail6;
+        [System.Xml.Serialization.XmlElement("Plan21")]
+        public List<Plan21> Spending21 = new List<Plan21>();
+        internal readonly List<Trip21> Routes21 = new List<Trip21>();
+        internal IEnumerable<Trip21> Trips21()
+        {
+            foreach(var r in Routes21)yield return r;
+            foreach(var e in Journal)
+                if(e.Description!=Career.Trips21 && e.Travel+e.Lodging>0)
+                    yield return new Trip21 { Day=e.Day,Route=e.Description,Travel=e.Travel,Lodging=e.Lodging };
+        }
 
 		public Facilities63 Site63 = new Facilities63();
 

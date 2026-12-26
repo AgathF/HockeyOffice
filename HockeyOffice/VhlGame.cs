@@ -28,7 +28,8 @@ namespace HockeyOffice
 		[XmlAttribute]
 		public bool Extra;
 
-		public string Sheet24;
+        internal Box21 Box=new Box21();
+        public string Sheet24 { get => Box.Legacy; set => Box=new Box21(value); }
         [XmlAttribute] public bool Full24;
         public bool ShouldSerializeFull24()=>Full24;
         [XmlAttribute] public bool Forfeit24;

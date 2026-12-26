@@ -33,7 +33,7 @@ namespace HockeyOffice
     internal sealed partial class ClubBoard23
     {
         internal const int Size=80;
-        internal static readonly string[] Writable={"budget","fund","gate","store","partners","venue","works","health","staff","market","mail"};
+        internal static readonly string[] Writable={"budget","monthly","fund","gate","store","partners","venue","works","health","staff","market","mail"};
         internal static readonly string[] Sections=Writable.Concat(new[]{
             "flow","wages","forecast","sales","moves","clubs","awards","records","allrecords","impact","players","career","news"}).ToArray();
         internal readonly ClubPage23 Page;
@@ -83,6 +83,7 @@ namespace HockeyOffice
             switch(section)
             {
                 case "budget": Budget();break;
+                case "monthly": Monthly21();break;
                 case "fund": FundPage16();break;
                 case "flow": Flow();break;
                 case "wages": Wages();break;

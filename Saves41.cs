@@ -31,7 +31,8 @@ namespace HockeyOffice
         // per instance. The regular XML serializers remain available for old files.
         private static class Codec
         {
-            internal static readonly XmlSerializer Main = Without(typeof(Career), "OfficialSheets");
+            internal static readonly Lazy<XmlSerializer> Main = new Lazy<XmlSerializer>(()=>Without(typeof(Career), "OfficialSheets"));
+            internal static readonly Lazy<XmlSerializer> Current = new Lazy<XmlSerializer>(CompactCodec21);
             internal static readonly XmlSerializer Match = Without(typeof(PeriodGame), "PositionFrames");
             private static XmlSerializer Without(Type type, string name)
             {
@@ -278,7 +279,7 @@ namespace HockeyOffice
             using (var data = zip.Add(ResultsName, false))
             using (var w = new BinaryWriter(data))
             {
-                w.Write(ProfileTag); w.Write(crc); w.Write(c.ClosedYears.Count);
+                w.Write(StorageTag21); w.Write(crc); w.Write(c.ClosedYears.Count);
                 foreach (var y in c.ClosedYears)
                 {
                     w.Write(y.Year); w.Write(y.Payload.Length);
@@ -317,7 +318,7 @@ namespace HockeyOffice
                 if (input.ReadInt32() != marker || input.ReadUInt32() != crc)
                     throw new InvalidDataException(Broken);
                 int n = input.ReadInt32(), last = 2025;
-                if (n < ((marker == RollingTag || marker == ProfileTag) ? 0 : 1) || n > c.SeasonYear - 2026 || n > 4096) throw new InvalidDataException(Broken);
+                if (n < ((marker == RollingTag || marker == ProfileTag || marker == StorageTag21) ? 0 : 1) || n > c.SeasonYear - 2026 || n > 4096) throw new InvalidDataException(Broken);
                 for (int i = 0; i < n; ++i)
                 {
                     int year = input.ReadInt32(), size = input.ReadInt32();
@@ -329,7 +330,7 @@ namespace HockeyOffice
                     c.ClosedYears.Add(CompactYear.Decode(year, bytes));
                     last = year;
                 }
-                if ((marker == RollingTag || marker == ProfileTag))
+                if ((marker == RollingTag || marker == ProfileTag || marker == StorageTag21))
                 {
                     if (input.ReadInt32() != c.SeasonYear) throw new InvalidDataException(Broken);
                     int blocks = input.ReadInt32(), regular = 0;
@@ -371,12 +372,21 @@ namespace HockeyOffice
                     if (c.SaveLabel != null) xml.WriteElementString("SaveLabel", c.SaveLabel);
                     xml.WriteEndElement();
                 }
+                c.Storage21=1;
+                var observers=new Observers21();
+                uint checksum;
+                using(observers)
                 using (var data = zip.Add(GameName, true))
-                using (var xml = Writer(data)) Codec.Main.Serialize(xml, c);
+                using(var body=new Body21(data))
+                {
+                    using (var xml = Writer(body)) Codec.Current.Value.Serialize(xml, c);
+                    checksum=body.Checksum;
+                }
+                using(var archive=new Archive21(c,zip,null,observers.Entries))archive.Run(checksum);
                 // Each signed game is already compressed. Copying it as bytes avoids
                 // expanding it to base64 and compressing it again on every autosave.
                 uint sheetsCrc;
-                int marker = ProfileTag;
+                int marker = StorageTag21;
                 using (var data = zip.Add(MatchesName, false))
                 using (var output = new BinaryWriter(data))
                 {
@@ -407,8 +417,22 @@ namespace HockeyOffice
             using (var zip = new ZipArchive(file, ZipArchiveMode.Read, true))
             {
                 Career c;
+                bool compact=zip.GetEntry(Ledger21)!=null;
+                var serializer=(compact?Codec.Current:Codec.Main).Value;
+                var seen=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+                foreach(var entry in zip.Entries)Rows21.Require(seen.Add(entry.FullName));
+                var observers=new Observers21();
+                uint checksum;
+                using(observers)
                 using (var data = Part(zip, GameName).Open())
-                using (var xml = Reader(data)) c = (Career)Codec.Main.Deserialize(xml);
+                using(var body=new Body21(data))
+                using (var xml = Reader(compact?body:data))
+                {
+                    c=(Career)serializer.Deserialize(xml);
+                    while(xml.Read()) { }
+                    checksum=body.Checksum;
+                }
+                Rows21.Require(c.Storage21==(compact?1:0));
                 if(c.Format84!=(c.Active65?(c.Fund16==null?5:6):Career.CurrentFormat84) || !c.Active65 && c.Fund16!=null)
                     throw new InvalidDataException("Версия финансов не соответствует журналу карьеры.");
                 if(c.ProfileSchema31!=3 || !c.ValidData11)
@@ -419,7 +443,7 @@ namespace HockeyOffice
                 using (var input = new BinaryReader(data))
                 {
                     marker = input.ReadInt32();
-                    if (marker != ProfileTag) throw WrongWorld344();
+                    if (marker != (compact?StorageTag21:ProfileTag)) throw WrongWorld344();
                     c.ValidateProfiles31();
                     int count = input.ReadInt32();
                     long left = matches.Length - 8;
@@ -436,6 +460,7 @@ namespace HockeyOffice
                     if (left != 0 || data.ReadByte() != -1) throw new InvalidDataException(Broken);
                 }
                 ReadResults(c, zip, marker);
+                if(compact)using(var archive=new Archive21(c,null,zip,observers.Entries))archive.Run(checksum);
                 return c;
             }
         }
