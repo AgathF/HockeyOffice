@@ -1,0 +1,5 @@
+sample,slot,entries,stock.original,windows,nonzero,products,productMonths,productMonths.kept,spent.checks,reports.checks,Month.stock,Month.size,Month.spentErrors,Month.reportErrors,Month.window0,Month.window1,Month.window2,Month.window3,RollingMonths.stock,RollingMonths.size,RollingMonths.spentErrors,RollingMonths.reportErrors,Exact.stock,Exact.size,Exact.spentErrors,Exact.reportErrors,final.rows,final.size,verified
+0,2674475,21,0,84,0,2455,0,0,52,336,0,2674475,0,0,0,0,0,0,0,2674475,0,0,0,2674475,0,0,21,2674475,1
+K1366,47080046,249532,141053,1008,914,4063,40623,10880,14092,336,3552,39733994,8701,284,69,73,73,69,1778,39588862,8701,284,4796,39757048,0,0,113275,39071813,1
+K1426,48538354,258077,147144,1008,916,4121,42366,10839,17212,336,3710,40922102,10507,0,0,0,0,0,1936,40775088,10507,0,4908,40937812,0,0,115841,40225363,1
+1826,61581446,327259,184290,1008,780,5218,54185,9849,52,336,4569,52024630,0,73,0,0,73,0,1183,51746387,0,73,3773,51892365,0,0,146742,50911648,1
