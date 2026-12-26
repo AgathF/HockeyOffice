@@ -49,7 +49,7 @@ namespace HockeyOffice
             plan.Service+=FundService16(t,y);
             var signed=ContractsOf41(t).Where(x=>x.ContractEnd41+x.NextTerm41>y).ToArray();
             int holes=FarmRoles.Sum(pos=>Math.Max(0,MinimumSide15(pos)-signed.Count(x=>x.Position==pos && !x.InSystem)));
-            long payroll=(OtherPayroll[t]+signed.Sum(x=>(long)WageAt41(x,y))+3*holes)*Million41;
+            long payroll=(OtherPayroll[t]+3*holes)*Million41+signed.Sum(x=>WageRub29(x,y));
             if(!Lower7(t))payroll=Math.Max(payroll,KhlRules41.Floor(y)*Million41);
             plan.Payroll=payroll+payroll*p.Bps/10000;
             plan.Gap=Math.Max(0,plan.Fixed+plan.Service+plan.Payroll-plan.Guaranteed-plan.Local);
@@ -191,7 +191,8 @@ namespace HockeyOffice
             {
                 foreach(var bid in AgentOffers.Where(x=>x.Club==t && x.Due>=Day).ToArray())
                     if(stale(Players.Find(p=>p.Id==bid.PlayerId),bid.Role,bid.Wage) &&
-                        !Vacancy20(t,Players.Find(p=>p.Id==bid.PlayerId),bid.Wage,bid.Years))
+                        !Vacancy20(t,Players.Find(p=>p.Id==bid.PlayerId),bid.Wage,bid.Years,bid.Cut29) &&
+                        !DepthBid29(bid,Players.Find(p=>p.Id==bid.PlayerId)))
                     {
                         AgentOffers.Remove(bid);
                         Declined17(t,bid.PlayerId);

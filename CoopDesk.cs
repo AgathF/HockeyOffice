@@ -71,6 +71,11 @@ namespace HockeyOffice
                 Button("Назначить скаута",()=>ForSelected23(roster,Scout23)),Button("Штат и рынок скаутов",()=>Office36())));
             filter.SelectedIndex=1;
             role.SelectedIndex=1;
+            roster.SelectedIndexChanged+=(a,b)=>{
+                if(State==null || !(Selected(roster) is PlayerRow p))return;
+                Pay29.Configure(wage,!Nhl82.Is(State.Club) && (p.Team<0 || p.Team==State.Club),
+                    State.Leagues24?.Lower.Contains(State.Club)==true);
+            };
             search.TextChanged+=(a,b)=>DrawPlayers();filter.SelectedIndexChanged+=(a,b)=>DrawPlayers();
 
             var proposals=Page("Заявки");
@@ -193,6 +198,7 @@ namespace HockeyOffice
             }
             if(!first && (change || previousVersion!=v.League.Version)) ClearViews31();
             State=v;
+            if(first || change)Pay29.Configure(wage,!Nhl82.Is(v.Club),v.Leagues24?.Lower.Contains(v.Club)==true);
             if(v.After==0)feed.Clear();
             if(feed.Count!=v.After)throw new InvalidOperationException("Ошибка порядка событий. Подключитесь заново.");
             feed.AddRange(v.Feed);
@@ -348,7 +354,7 @@ namespace HockeyOffice
             if(p.Rights24 || p.LoanTo24>=0){LeagueDialog24(p);return;}
             if (discussion && p.Team!=State.Club) { Info("Выберите игрока своего клуба.",true); return; }
             var o=Order.Make(State,discussion?"role":p.Team==State.Club?"renew":"offer",p.Id)
-                .Terms(p.Team,(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value);
+                .Salary29(p.Team,discussion?1m:Pay29.Input(wage),(int)years.Value,role.SelectedIndex,(int)fee.Value);
             Preview231(o);
         }
         void ConfirmOffer42(Order o,CardInfo cardInfo)

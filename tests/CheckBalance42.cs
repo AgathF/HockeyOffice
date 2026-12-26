@@ -218,7 +218,10 @@ namespace HockeyOffice
         {
             Leagues.Enabled=true;
             var actor=Local232();var a=Accounts[0];var f=File7(0);
-            a.Unpaid73=9000000;f.WageArrears=9000000;f.Overdue=3000000;
+            // The current ledger only settles actual bills. RC10 had a counter alone.
+            if(Active65)TestMaturity65(0,9000000,Money(0)-Charge65(0,9000000));
+            else a.Unpaid73=9000000;
+            f.WageArrears=9000000;f.Overdue=3000000;
             long money=Money(0),paid=a.Paid73;
             var preview=Relief232(actor,f,"pay",false);
             Require42(preview.Ok && preview.Delta==-12000000 && Money(0)==money,"license preview is read only");

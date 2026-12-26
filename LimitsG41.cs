@@ -158,7 +158,7 @@ namespace HockeyOffice
             return p.TwoWay && p.TermsG41!=null && p.TermsG41.SecondTeamCertified &&
                 p.AgeIn(year)>=21 && p.AgeIn(year)<=23 && pkg.Farm+pkg.BonusReserve<=4000000;
         }
-        internal long Charge41(Player p,int y,bool farm,bool registered,int newWage=0,int payer=-1)
+        internal long Charge41(Player p,int y,bool farm,bool registered,int newWage=0,int payer=-1,int cut29=0)
         {
             if(Nhl82.Is(payer<0?p.Team:payer))
             {
@@ -167,7 +167,7 @@ namespace HockeyOffice
             }
             if(p.AgeIn(y)<=20 || (newWage==0 && (p.JuniorRights || p.Relief || p.Retired))) return 0;
             if(!registered && (newWage>0 ? NewTwoWay41(p,newWage) : p.TwoWay)) return 0;
-            var pkg=Package41.Read(p,false,newWage);
+            var pkg=Package41.Read(p,false,newWage,cut29:cut29);
             int recipient=payer<0 ? p.Team : payer;
             if(newWage>0)return Reentry42(recipient,p,y,pkg.Cap);
             if((payer<0 || payer==p.Team) && p.TermsG41?.InjuryCertificate==true && p.ReturnDay>Day && Fixture.Start.AddDays(p.ReturnDay)>=KhlRules41.End(y))
@@ -221,7 +221,7 @@ namespace HockeyOffice
             return WageYear41(p,year+1,out ad);
         }
 
-        internal long FutureCap41(int team,int year,Player add=null,Player drop=null,int wage=0,int years=0)
+        internal long FutureCap41(int team,int year,Player add=null,Player drop=null,int wage=0,int years=0,int cut29=0)
         {
             if(Nhl82.Is(team))return Projection82(team,year,add,drop,wage,years);
             long tally=OtherPayroll[team]*Million41 + Departures41.Where(d=>d.Team==team).Sum(d=>d.SeasonCharge(year));
@@ -231,7 +231,7 @@ namespace HockeyOffice
                 tally+=Committed42(team,q,year);
             }
             if(add!=null && add.AgeIn(year)>20)
-                tally+=wage>0 ? (year<FinanceYear41+years ? Reentry42(team,add,year,wage*Million41) : 0) :
+                tally+=wage>0 ? (year<FinanceYear41+years ? Reentry42(team,add,year,Pay29.Rub(wage,cut29)) : 0) :
                     Committed42(team,add,year);
             return tally;
         }
@@ -239,7 +239,7 @@ namespace HockeyOffice
         // Single projection for registration, UI and execution. Drop and add may
         // denote the same player when moving between the first and second teams.
         internal Limit41 Limits41(int team,Player add=null,Player drop=null,int wage=0,int bonus=0,
-            bool? registered=null,bool sendDown=false,bool rehab=false,Player[] leaving=null,Player[] joining=null,Func<Player,int> agreed24=null)
+            bool? registered=null,bool sendDown=false,bool rehab=false,Player[] leaving=null,Player[] joining=null,Func<Player,int> agreed24=null,int cut29=0)
         {
             if(Nhl82.Is(team))return Limits82(team,add,drop,wage,registered,sendDown,leaving,joining);
             bool active=registered ?? Registered41(team);
@@ -287,7 +287,7 @@ namespace HockeyOffice
             }
             if(add!=null)
             {
-                AddLine41(ref v,add,sendDown && !rehab,active,team,wage);
+                AddLine41(ref v,add,sendDown && !rehab,active,team,wage,cut29);
                 if(sendDown && rehab)v.Floor-=Package41.Read(add).Base;
                 if(!sendDown && add==drop && add.InSystem && add.ShortUntil>Day)v.Floor+=Package41.Read(add).Base;
                 if(add.AgeIn(y)>20)v.Cap+=ContractPolicy42.Signing(bonus)*Million41;
@@ -296,10 +296,10 @@ namespace HockeyOffice
             if(World73 && Lower7(team))v.Cap=v.Payroll;
             return v;
         }
-        void AddLine41(ref Limit41 v,Player p,bool farm,bool active,int team,int wage)
+        void AddLine41(ref Limit41 v,Player p,bool farm,bool active,int team,int wage,int cut29=0)
         {
-            var pkg=Package41.Read(p,farm,wage,team);
-            long cap=Charge41(p,FinanceYear41,farm,active,wage,team);
+            var pkg=Package41.Read(p,farm,wage,team,cut29);
+            long cap=Charge41(p,FinanceYear41,farm,active,wage,team,cut29);
             v.Cap+=cap;
             v.EligibleAd+=Math.Min(cap,pkg.Qualified);
             v.Payroll+=pkg.Club;

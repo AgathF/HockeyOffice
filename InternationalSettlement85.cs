@@ -25,8 +25,8 @@ namespace HockeyOffice
             // contender and development components of the G4.2 model for every bidder.
             var o=e.Offer;
             int age=p.AgeIn(SeasonYear);
-            double season=(double)Rubles85(o.Club,o.Wage)/Math.Max(12,Math.Max(MarketWage(p),CurrentRubles85(p)));
-            double original=(double)o.Wage/Math.Max(1,MarketWage(p));
+            double season=(Rubles85(o.Club,o.Wage)-o.Cut29/10.0)/Math.Max(12,Math.Max(MarketWage(p),CurrentRubles85(p)));
+            double original=(o.Rub29/1e6)/Math.Max(1,MarketWage(p));
             e.Money=(Priority(p)==0?155:100)*Math.Log(1+season);
             e.Term+=(age>=31?8:age<=23?2:5)*(Math.Log(1+season*(o.Years-1))-Math.Log(1+original*(o.Years-1)));
             if(Nhl82.Is(o.Club))e.Ambition+=age<26?8:3;

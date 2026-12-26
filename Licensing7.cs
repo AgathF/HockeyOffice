@@ -147,9 +147,7 @@ namespace HockeyOffice
             var recent=senior?b.Journal.Where(e=>e.Day>=Math.Max(0,Day-364) && e.Day<=Day).ToArray():new ClubEntry[0];
             v.Flow=recent.Sum(e=>e.Net-e.DebtFlow+e.Investment-e.Other);
             v.Payroll=senior?AnnualWages(t):pool.Sum(p=>(long)p.Wage)*Million;
-            v.Future=senior?ContractsOf41(t).Sum(p=>{
-                int ad;return (long)Math.Max(0,WageYear41(p,next+1,out ad))*Million;
-            })+OtherPayroll[t]*Million:v.Payroll;
+            v.Future=senior?ContractsOf41(t).Sum(p=>Math.Max(0,WageRub29(p,next)))+OtherPayroll[t]*Million:v.Payroll;
             long dues=f.Overdue+Math.Max(0,f.WageArrears)+(b?.Accrued??0);
             long debt=Math.Min(v.Debt,12*Principal7(t))+v.Debt*12/100;
             long signed=senior?Sponsorship7(t,next):0;

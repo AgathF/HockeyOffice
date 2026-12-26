@@ -184,8 +184,7 @@ namespace HockeyOffice
                         if(Room20(team,cap.Payroll,terms.Values.Sum(l=>(long)l.Wage)*Million41+spent,spent)!=null)
                             return "Пакет превышает лимит санации одной из сторон.";
                     }
-                    if(registered && Active65 && Lower7(team) && cap.Payroll>ReferencePay15(team)*120/100 &&
-                        cap.Payroll>AnnualWages(team) && !Managed(team))
+                    if(registered && OverPlan29(team,cap.Payroll))
                         return "ВХЛ · пакет увеличивает неподъёмную ведомость.";
                     if(cap.Cap>Cap73(team)*Million41 && (!Active65 || !Lower7(team) || cap.Cap>=Limits41(team,registered:registered).Cap) || cap.Floor<Minimum41(team) && cap.Floor<Limits41(team,registered:registered).Floor)
                         return "Пакет нарушает финансовые лимиты.";

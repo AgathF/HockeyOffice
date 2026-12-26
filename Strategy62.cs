@@ -152,7 +152,7 @@ namespace HockeyOffice
                 }
                 else
                 {
-                    r.Payroll=i==0 ? AnnualWages(t)/1e6 : OtherPayroll[t]+contracts.Sum(p=>WageAt41(p,y));
+                    r.Payroll=i==0 ? AnnualWages(t)/1e6 : OtherPayroll[t]+contracts.Sum(p=>WageRub29(p,y))/1e6;
                     r.Cap=(i==0 ? Limits41(t,registered:true).Cap : FutureCap41(t,y))/1e6;
                 }
                 r.Expiring=contracts.Count(p=>p.ContractEnd41+p.NextTerm41==y+1);

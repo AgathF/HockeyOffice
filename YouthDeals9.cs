@@ -55,7 +55,8 @@ namespace HockeyOffice
             string rights=owner>=0?History5.Club(owner):Youth41.Contains(p)?"самостоятельная МХЛ · "+source:"свободный агент";
             if(owner<0 && Youth41.Contains(p) && !p.Registered9)rights="независимая школа · "+source;
             int end=p.Holder9>0?p.HeldUntil9:p.JuniorEnd9;
-            string terms=owner==Club?"Первый договор 3 млн ₽ × "+YouthYears9(p)+" г. · тренерам "+Amount41(TutorPay9(p,3,YouthYears9(p)))+" млн ₽":
+            int rate=YouthTenths29(Club,p),w=(rate+9)/10,cut=w*10-rate;
+            string terms=owner==Club?"Первый договор "+Pay29.Text(w,cut)+" млн ₽ × "+YouthYears9(p)+" г. · тренерам "+Amount41(TutorPay9(p,w,YouthYears9(p),cut))+" млн ₽":
                 "Права "+YouthCost9(p)+" млн ₽ · срок ответа до 7 дней";
             return "Права · "+rights+(end>FinanceYear41?" до 31.05."+end:"")+" · "+source+"\r\n"+
                 terms+(bid==null?"":" · "+(bid.Trial?"просмотр":"предложение")+" до "+DateOf(bid.Until))+
@@ -102,9 +103,9 @@ namespace HockeyOffice
             if(!ConsentYouth9(t,p))return "Игрок отклонил условия. Следующий пересмотр через месяц.";
             if(young && p.Registered9 && !YouthDepth9(p))return "У молодёжной команды не останется смены.";
             if(!CanRegister(t,p))return "Не проходит регистрацию.";
-            int years=YouthYears9(p);
-            return YouthMoney9(t,TutorPay9(p,3,years)+Million41/4) ?? Registration73(t,p) ??
-                Issue41(t,p,p.Team==t?p:null,3,years,automated:!Managed(t));
+            int years=YouthYears9(p),rate=YouthTenths29(t,p),w=(rate+9)/10,cut=w*10-rate;
+            return YouthMoney9(t,TutorPay9(p,w,years,cut)+Million41/4) ?? Registration73(t,p) ??
+                Issue41(t,p,p.Team==t?p:null,w,years,automated:!Managed(t),cut29:cut);
         }
 
         // A private decision by the player. The draw is stable for the whole negotiating month.
@@ -128,10 +129,10 @@ namespace HockeyOffice
                 !Suspended16(x.Buyer) && ConsentYouth9(x.Buyer,p) && YouthMoney9(x.Buyer,x.Fee*Million41)==null)
                 .OrderByDescending(x=>x.Fee).ThenByDescending(x=>Development33.Sample(x.Id,x.Buyer+BargainingSeed,"choice")).FirstOrDefault();
         }
-        internal long TutorPay9(Player p,int wage,int years)=>p.PaidCoaches9 || !p.JuniorRights?0:wage*years*Million41/20;
-        internal void PayTutors9(int t,Player p,int wage,int years)
+        internal long TutorPay9(Player p,int wage,int years,int cut29=0)=>p.PaidCoaches9 || !p.JuniorRights?0:Pay29.Rub(wage,cut29)*years/20;
+        internal void PayTutors9(int t,Player p,int wage,int years,int cut29=0)
         {
-            long cost=TutorPay9(p,wage,years);
+            long cost=TutorPay9(p,wage,years,cut29);
             if(cost==0)return;
             Post(t,new ClubEntry{Day=Day,Investment=cost,Description="Наставники · первый договор · "+p.Name});
             p.PaidCoaches9=true;
@@ -196,20 +197,21 @@ namespace HockeyOffice
                 d.Public5.FromLeague=History5.M;
                 d.Public5.FromClub=p.JuniorClub41;
             }
-            PayTutors9(t,p,3,term);
+            int rate=YouthTenths29(t,p),w=(rate+9)/10,cut=w*10-rate;
+            PayTutors9(t,p,w,term,cut);
             Youth41.Remove(p);Farm.Remove(p);
             p.Team=p.LocationClub=t;
             p.JuniorRights=p.Registered9=p.Called9=false;
             p.AffiliateId=p.Holder9=p.HeldUntil9=p.Search9=0;
             p.AssignedDay=p.ClubEntryDay=Day;
             p.MoveDay9=Day+1;
-            p.Wage=p.StartingMarketWage=3;
+            p.Wage=p.StartingMarketWage=w;
             p.Signed=true;p.Years=term;p.ContractStartSeason=FinanceYear41;
             p.Role=Hockey.Roles[0];
-            StartContract41(p);Players.Add(p);AssignJersey(p,t);
+            StartContract41(p,cut29:cut);Players.Add(p);AssignJersey(p,t);
             CaptureOpening(p,"Первый договор");
             Finish41(d,p,hire:true);
-            return Answer.Yes(p.Name+" · первый договор, "+term+" г.");
+            return Answer.Yes(p.Name+" · первый договор, "+term+" г. · "+Pay29.Text(w,cut)+" млн ₽/сезон.");
         }
 
         internal void YouthDayMarket9()
@@ -226,7 +228,7 @@ namespace HockeyOffice
             foreach(var p in Youth41.Concat(Farm).Where(x=>x.Holder9>0).ToArray())
             {
                 if(p.HeldUntil9<=FinanceYear41){p.Holder9=p.HeldUntil9=0;continue;}
-                if(!Managed(p.Owner9) && p.MoveDay9<Day+1 && Day%7==p.Owner9%7)YDecision9(p.Owner9,p.Id,"youthSign");
+                if(!Managed(p.Owner9) && p.MoveDay9<Day+1 && (Day%7==p.Owner9%7 || Lower7(p.Owner9) && p.MoveDay9==Day))YDecision9(p.Owner9,p.Id,"youthSign");
             }
             if(!World73 || Date.Day!=8 || !WindowG41(Date))return;
             var eligible=Youth41.Where(x=>x.Owner9<0 && x.Registered9 && x.AgeIn(SeasonYear)>=18 && YouthDepth9(x)).ToArray();
@@ -236,7 +238,8 @@ namespace HockeyOffice
                 var needs=FarmRoles.Where(pos=>Players.Count(q=>q.Team==t && q.Position==pos)<RoleSlots(pos)+1).ToArray();
                 var p=eligible.Where(x=>!PendingYouth9(x.Id) && needs.Contains(x.Position))
                     .OrderByDescending(x=>MarketRating36(t,x)+YouthTrust9(x)).FirstOrDefault();
-                if(p!=null && MarketRating36(t,p)+YouthTrust9(p)>=67)YDecision9(t,p.Id,"youthBid");
+                if(p!=null && MarketRating36(t,p)+YouthTrust9(p)>=67 &&
+                    (!Active65 || !Lower7(t) || FundYouth29(t,p)))YDecision9(t,p.Id,"youthBid");
             }
         }
     }

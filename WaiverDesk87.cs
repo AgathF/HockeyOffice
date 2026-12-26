@@ -30,7 +30,7 @@ namespace HockeyOffice
                 bool existing=p.Claims.Contains(t);
                 string issue=existing?null:nhl || lower?ClaimIssue87(p,t):MayClaim(p,t)?null:"Проверьте лимиты клуба, сроки и регистрацию.";
                 string terms=nhl?"Нагрузка "+NhlRules82.Usd(Rate82(p,CapYear82).Net)+", тариф ≈ "+NhlRules82.Usd(WaiverFee87(p))+".":
-                    p.Wage+" млн ₽ в год без компенсации.";
+                    Pay29.Text(p.Wage,p.Cut29)+" млн ₽ в год без компенсации.";
                 string text=p.Name+" · "+Hockey.Clubs[p.Team]+" · решение "+DateOf(p.WaiverUntil)+
                     ".\r\nПрежний договор до "+p.ContractEnd41+" г. "+terms+"\r\n"+
                     (existing?"Ваша заявка принята.":issue??"Отзыв заявки возможен до расчёта.");

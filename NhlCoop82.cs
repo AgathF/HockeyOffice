@@ -170,7 +170,7 @@ namespace HockeyOffice
 
         static string Rating82(PlayerRow p)=>p.RatingText36??"—";
         static string Salary82(PlayerRow p)=>p.Team<0?"—":p.Wage==0?"н/д":
-            Nhl82.Is(p.Team)?"$"+(p.Wage/10m).ToString("0.0"):p.Wage.ToString();
+            Nhl82.Is(p.Team)?"$"+(p.Wage/10m).ToString("0.0"):Pay29.Text(p.Wage,p.Cut29);
 
         void Money82(Overview v)
         {

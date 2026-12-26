@@ -13,6 +13,7 @@ namespace HockeyOffice
 		public int PreviousFee;
 
 		public int PreviousWage;
+        [System.Xml.Serialization.XmlAttribute,System.ComponentModel.DefaultValue(0)] public int PreviousCut29;
 
 		public int PreviousYears;
 

@@ -65,7 +65,7 @@ namespace HockeyOffice
         long Committed42(int team, Player p, int year)
         {
             if (p.AgeIn(year) <= 20 || p.ContractEnd41+p.NextTerm41 <= year) return 0;
-            long amount = WageAt41(p,year)*Million41;
+            long amount = WageRub29(p,year);
             if (year < p.ContractEnd41) amount += Package41.Read(p).BonusReserve;
             return Reentry42(team,p,year,amount);
         }
@@ -118,11 +118,12 @@ namespace HockeyOffice
             for (int year=y+1; year<end; year++)
             {
                 int ad;
-                int total = WageYear41(p,year+1,out ad);
-                long salary = Math.Max(0,total-ad-(year<p.ContractEnd41 ? p.TermsG41?.Extra ?? 0 : 0))*Million41;
+                WageYear41(p,year+1,out ad);
+                long total=WageRub29(p,year);
+                long salary = Math.Max(0,total-(ad+(year<p.ContractEnd41 ? p.TermsG41?.Extra ?? 0 : 0))*Million41);
                 q.Later += q.Farm && year<p.ContractEnd41 && p.TermsG41?.FarmRub > 0 ? pkg.Farm : salary;
-                q.Guaranteed += total*Million41;
-                original[year-y] = total*Million41 + (year < p.ContractEnd41 ? pkg.BonusReserve : 0);
+                q.Guaranteed += total;
+                original[year-y] = total + (year < p.ContractEnd41 ? pkg.BonusReserve : 0);
             }
             long current = q.Unpaid*q.Rate/100;
             long later = q.Later/5;
@@ -203,7 +204,7 @@ namespace HockeyOffice
             p.Spell64=null;p.Included64=p.NextIncluded64=0;
             p.Signed=p.OpeningExempt=p.TwoWay=false;
             p.Years=p.ContractEnd41=p.ContractStartSeason=p.TopThreeBonus41=p.PaidBonus41=p.OpeningCommercial=0;
-            p.NextWage41=p.NextTerm41=p.NextRole41=p.WaiverUntil=p.ShortUntil=p.Cooldown41=0;
+            p.NextCut29=p.NextWage41=p.NextTerm41=p.NextRole41=p.WaiverUntil=p.ShortUntil=p.Cooldown41=0;
             p.TermsG41=null;
             p.Claims.Clear();
             p.ReviewFrom=p.ClubEntryDay=-1;

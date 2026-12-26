@@ -129,7 +129,7 @@ namespace HockeyOffice
                 int ad;
                 int total=WageYear41(p,y+1,out ad);
                 if(total<=0)continue;
-                floor+=Math.Max(0,total-ad-(p.ContractEnd41>y?p.TermsG41?.Extra??0:0))*Million41;
+                floor+=Math.Max(0,WageRub29(p,y)-(ad+(p.ContractEnd41>y?p.TermsG41?.Extra??0:0))*Million41);
             }
             int oldCap=KhlRules41.Ceiling(year),newCap=KhlRules41.Ceiling(y);
             int oldFloor=KhlRules41.Floor(year),newFloor=KhlRules41.Floor(y);

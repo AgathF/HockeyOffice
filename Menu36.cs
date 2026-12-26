@@ -62,7 +62,7 @@ namespace HockeyOffice
             if(YouthRoute9(p)){Desk14.Note(this,game.YouthTerms9(p),p.Name);return;}
             string quote=Nhl82.Is(p.Team) ? "Обмен с сохранением договора. "+game.ContractText41(p) :
                 game.Desk73(p.Team,game.Club) ? game.Card73(p)+"\r\n"+game.ReportTerms(p) :
-                Estimate231(Contract231(p,"offer",Math.Max(1,(int)wage.Value),2,1));
+                Estimate231(Contract231(p,"offer",p.Team<0?Pay29.Input(wage):Math.Ceiling(wage.Value),2,1));
             Desk14.Note(this,quote,p.Name+" · условия перехода");
         }
     }

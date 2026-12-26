@@ -110,7 +110,7 @@ namespace HockeyOffice
                 var p=r.Person;
                 return Item(p,r.Group,p.Name,p.Position,p.Age,Rating82(p),r.Prospect?"Школа":Team(p.Team),
                     r.Claimed?"Заявка подана":r.Rights?"Права клуба":
-                    nhl?"Ведомость НХЛ":p.Wage>0?p.Wage+" млн ₽":"—");
+                    nhl?"Ведомость НХЛ":p.Wage>0?Pay29.Text(p.Wage,p.Cut29)+" млн ₽":"—");
             }),x=>((PlayerRow)x).Id);
         }
 

@@ -81,7 +81,7 @@ namespace HockeyOffice
                 plan.Conditional += Math.Max(0,p.TopThreeBonus41-p.PaidBonus41)*Million41;
             }
             foreach (var bid in AgentOffers.Where(o => o.Club == team && o.Due >= Day && o.PlayerId != replacingBid))
-                plan.Bids += ContractPolicy42.Signing(bid.Signing)*Million41 + bid.Wage*Million41*114/100 *
+                plan.Bids += ContractPolicy42.Signing(bid.Signing)*Million41 + bid.Rub29*114/100 *
                     Math.Max(0,(end-Fixture.Start).Days-bid.Due-1)/days;
             for (var date = Date.AddDays(1); date < end; date = date.AddDays(1))
             {
@@ -169,8 +169,10 @@ namespace HockeyOffice
             return remaining*350000L+4L*(2+3+4+5)*435000;
         }
         internal string Issue41(int t,Player add,Player drop=null,int wage=0,int term=0,int signing=0,
-            int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true,bool international=false)
+            int fee=0,bool sendDown=false,bool rehab=false,bool automated=false,bool checkPlan=true,bool international=false,int cut29=0)
         {
+            if(!Pay29.Valid(t,wage,cut29) || cut29!=0 && (!Lower7(t) && wage==1 || international))
+                return "Проверьте сумму оклада и лигу.";
             if(Suspended16(t) && add!=null && add!=drop)return "Клуб приостановлен. Регистрация закрыта.";
             if(drop?.Called9==true && (add!=drop || sendDown) || add?.Called9==true && add.Team!=t)
                 return "Сначала верните игрока в МХЛ.";
@@ -219,13 +221,13 @@ namespace HockeyOffice
                 if(blocked!=null)return blocked;
                 if(wage>0 && !Lower7(t) && add.AgeIn(FinanceYear41)>=22 && wage<3)return "Минимум для игрока 22+ в КХЛ — 3 млн ₽.";
             }
-            var after=Limits41(t,add,drop,wage,signing,null,sendDown,rehab);
+            var after=Limits41(t,add,drop,wage,signing,null,sendDown,rehab,cut29:cut29);
             long cap=Cap73(t)*Million41;
             if(after.Cap>cap && after.Cap>=Limits41(t).Cap)
                 return "Потолок превышен на "+Amount41(after.Cap-cap)+" млн ₽.";
             if(!Registered41(t))
             {
-                var registration=Limits41(t,add,drop,wage,signing,true,sendDown,rehab);
+                var registration=Limits41(t,add,drop,wage,signing,true,sendDown,rehab,cut29:cut29);
                 if(registration.Cap>cap && registration.Cap>=Limits41(t,registered:true).Cap)
                     return "При заявке не хватит "+Amount41(registration.Cap-cap)+" млн ₽ под потолком.";
             }
@@ -237,21 +239,23 @@ namespace HockeyOffice
                 int end=wage>0 ? FinanceYear41+term : add.ContractEnd41+add.NextTerm41;
                 for(int y=FinanceYear41+1;y<end;y++)
                 {
-                    long next=FutureCap41(t,y,add,drop,wage,term);
+                    long next=FutureCap41(t,y,add,drop,wage,term,cut29);
                     if(next>Cap73(t,y)*Million41)
                         return "Превышен потолок сезона "+y+"/"+(y+1)+" на "+Amount41(next-Cap73(t,y)*Million41)+" млн ₽.";
                 }
                 if(Limited20(t) && !sendDown && (add!=drop || wage>0))
                 {
-                    if(fee==0 && signing==0 && (drop==null || drop==add) && Vacancy20(t,add,wage,term))return null;
+                    if(fee==0 && signing==0 && (drop==null || drop==add) && Vacancy20(t,add,wage,term,cut29))return null;
                     long spent=(Math.Max(0,fee)+signing)*Million41;
-                    var denied=Room20(t,after.Payroll,(wage>0?wage:add.Wage)*Million41+spent,spent,add.Id);
+                    var denied=Room20(t,after.Payroll,(wage>0?Pay29.Rub(wage,cut29):Pay29.Rub(add.Wage,add.Cut29))+spent,spent,add.Id);
                     if(denied!=null)return denied;
                 }
                 if(checkPlan && (automated || !Managed(t)))
                 {
                     long delta=after.Payroll-AnnualWages(t);
                     if(!sendDown && delta>0 && Essential15(t,add,drop,wage,term,fee+signing,after.Payroll))return null;
+                    if(!sendDown && delta>0 && OverPlan29(t,after.Payroll,add.Id))
+                        return "ВХЛ · после сделки клубу не хватит годового бюджета на оклады.";
                     var plan=Forecast41(t,delta,fee+signing,replacingBid:add.Id);
                     long bids=plan.Bids;
                     if(Active65 && Lower7(t) && (delta>0 || fee+signing>0) &&
@@ -269,7 +273,7 @@ namespace HockeyOffice
         internal int BidDeadline231(Player p,int buyer) =>
             AgentOffers.Where(o=>o.PlayerId==p.Id && o.Club==buyer).Select(o=>o.Due).DefaultIfEmpty(Day+2).First();
 
-        internal string BidIssue41(Player p,int buyer,int wage,int years,int bonus,int fee=0)
+        internal string BidIssue41(Player p,int buyer,int wage,int years,int bonus,int fee=0,int cut29=0)
         {
             if(p.Team>=0)
             {
@@ -282,10 +286,10 @@ namespace HockeyOffice
             if(fee>0 && Accounts[buyer].Unpaid73>0)return "Сначала погасите задержанные зарплаты.";
             if(p.Team<0 && !RegistrationWindow42(buyer,Fixture.Start.AddDays(BidDeadline231(p,buyer))))
                 return "Решение агента придётся на закрытый период регистрации.";
-            return Issue41(buyer,p,null,wage,years,bonus,fee);
+            return Issue41(buyer,p,null,wage,years,bonus,fee,cut29:cut29);
         }
 
-        internal string Preview41(Player add,Player drop,int wage,int years,int signing,int fee)
+        internal string Preview41(Player add,Player drop,int wage,int years,int signing,int fee,int cut29=0)
         {
             int t=Club;
             if(Nhl82.Is(t))
@@ -298,14 +302,14 @@ namespace HockeyOffice
             }
             signing=ContractPolicy42.Signing(signing);
             bool hidden=wage==0 && add!=null && PrivatePay41(add);
-            string issue=wage>0 ? BidIssue41(add,t,wage,years,signing,fee) : Issue41(t,add,drop,0,0,0,fee);
+            string issue=wage>0 ? BidIssue41(add,t,wage,years,signing,fee,cut29) : Issue41(t,add,drop,0,0,0,fee);
             if(drop!=null && add!=null)issue=SwapIssue41(add,drop,fee);
-            var after=Limits41(t,add,drop,wage,signing,true);
+            var after=Limits41(t,add,drop,wage,signing,true,cut29:cut29);
             long delta=after.Payroll-AnnualWages(t);
             var plan=Forecast41(t,delta,signing+fee);
-            long next=FutureCap41(t,FinanceYear41+1,add,drop,wage,years);
+            long next=FutureCap41(t,FinanceYear41+1,add,drop,wage,years,cut29);
             Func<long,string> fmt=v=>hidden ? "≈"+(Math.Round(v/20000000.0)*20).ToString("0") : Amount41(v);
-            long current=Limits41(t,add,drop,wage,signing).Cap;
+            long current=Limits41(t,add,drop,wage,signing,cut29:cut29).Cap;
             long headroom=Cap73(t)*Million41-after.Cap;
             string cash=Amount41(Money(t)-((long)fee+signing)*Million41);
             return "Бюджет "+cash+" млн ₽   ·   прогноз минимума "+fmt(plan.Low)+" млн ₽"
@@ -315,7 +319,7 @@ namespace HockeyOffice
                 +(issue!=null ? "\r\n"+(hidden && !issue.StartsWith("Второй клуб") && !issue.Contains("28 дней") ?
                     "Проверьте бюджет и условия регистрации." : issue) : plan.Low<0 ? "\r\nРиск дефицита по месячному плану." : "");
         }
-        internal string RenewPreview41(Player p,int years,int wage)
+        internal string RenewPreview41(Player p,int years,int wage,int cut29=0)
         {
             if(Nhl82.Is(p.Team))
             {
@@ -331,12 +335,12 @@ namespace HockeyOffice
             int year=p.ContractEnd41;
             for (int y=p.ContractEnd41;y<p.ContractEnd41+years;y++)
             {
-                long charge=p.AgeIn(y)<=20 ? 0 : Reentry42(p.Team,p,y,wage*Million41);
+                long charge=p.AgeIn(y)<=20 ? 0 : Reentry42(p.Team,p,y,Pay29.Rub(wage,cut29));
                 long room=Cap73(p.Team,y)*Million41-FutureCap41(p.Team,y,drop:p)-charge;
                 if (room<remaining) { remaining=room; year=y; }
             }
             string warning=Active65 && Lower7(p.Team) && RenewalRisk14(p,wage)?"Риск дефицита по ведомости ВХЛ. ":"";
-            return warning+"После продления под потолком от "+Amount41(remaining)+" млн ₽ ("+year+"/"+(year+1)%100+"). За срок "+(years*wage)+" млн ₽.";
+            return warning+"После продления под потолком от "+Amount41(remaining)+" млн ₽ ("+year+"/"+(year+1)%100+"). За срок "+Amount41(years*Pay29.Rub(wage,cut29))+" млн ₽.";
         }
 
         // The journal only appends complete entries or rolls back its tail. A new

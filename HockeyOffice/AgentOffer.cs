@@ -10,6 +10,8 @@ namespace HockeyOffice
 		public int Club;
 
 		public int Wage;
+        [System.Xml.Serialization.XmlAttribute,System.ComponentModel.DefaultValue(0)] public int Cut29;
+        internal long Rub29=>Pay29.Rub(Wage,Cut29);
 
 		public int Years;
 

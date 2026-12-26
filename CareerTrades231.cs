@@ -18,7 +18,7 @@ namespace HockeyOffice
             }
             bool allowed=true;
             card.Request=o.Kind=="role" ? game.RoleAnswer42(p,o.Role,false,out allowed)
-                : game.OfferPreview42(p,o.Amount,o.Years,o.Role,o.Fee);
+                : game.OfferPreview42(p,o.Amount,o.Years,o.Role,o.Fee,o.Cut29);
             return allowed ? Answer.Yes("Предварительный ответ. Раунд не потрачен.") : Answer.No(card.Request);
         }
 

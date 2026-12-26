@@ -2823,15 +2823,17 @@ namespace HockeyOffice
 			if (p != null)
 			{
 
-				wage.Value = Math.Min(wage.Maximum, ((p.Team < 0 || game.PrivatePay41(p)) ? 10 : p.Wage));
-				years.Value = 2m;
-				role.SelectedIndex = 1;
+				Pay29.Configure(wage,p.Team<0 && !Nhl82.Is(game.Club),game.Lower7(game.Club));
+                decimal rotation=game.Rotation29(p);
+                wage.Value = rotation>0?rotation:Math.Min(wage.Maximum, ((p.Team < 0 || game.PrivatePay41(p)) ? 10 : p.Wage));
+                years.Value = rotation>0?1m:2m;
+                role.SelectedIndex = rotation>0?0:1;
 				fee.Value = 0m;
 				Talk talk = game.Talks.FirstOrDefault((Talk a) => a.PlayerId == p.Id);
 				AgentOffer agentOffer = game.AgentOffers.FirstOrDefault((AgentOffer a) => a.PlayerId == p.Id && a.Club == game.Club);
 				if (talk != null && talk.PreviousYears > 0 && talk.Seller == p.Team)
 				{
-					wage.Value = Math.Min(wage.Maximum, talk.PreviousWage);
+					wage.Value = Math.Min(wage.Maximum, Pay29.Value(talk.PreviousWage,talk.PreviousCut29));
 					years.Value = talk.PreviousYears;
 					role.SelectedIndex = talk.PreviousRole;
 					fee.Value = Math.Min(fee.Maximum, talk.PreviousFee);
@@ -2839,7 +2841,7 @@ namespace HockeyOffice
 				}
 				else if (agentOffer != null)
 				{
-					wage.Value = Math.Min(wage.Maximum, agentOffer.Wage);
+					wage.Value = Math.Min(wage.Maximum, Pay29.Value(agentOffer.Wage,agentOffer.Cut29));
 					years.Value = agentOffer.Years;
 					role.SelectedIndex = agentOffer.Role;
 
@@ -2927,8 +2929,8 @@ namespace HockeyOffice
             if(game.Desk73(selected.Team,game.Club)){terms.Text=game.Card73(selected)+"\r\nУсловия и обмен можно обсудить через «Рынок лиг».";return;}
 			string text = game.OfferStatus(selected);
             if (role.SelectedIndex<0) return;
-            int amount=(int)wage.Value, duration=(int)years.Value;
-            var draft=Contract231(selected,"offer",amount,duration,role.SelectedIndex,(int)fee.Value);
+            int duration=(int)years.Value;
+            var draft=Contract231(selected,"offer",Pay29.Input(wage),duration,role.SelectedIndex,(int)fee.Value);
             terms.Text=DeskCommands231.Cost21(draft)+"\r\n"+Estimate231(draft)
                 +(text.Length==0 ? "" : "\r\n"+text);
 		}
@@ -2972,7 +2974,7 @@ namespace HockeyOffice
 			{
 				Dock = DockStyle.Bottom,
 				Height = 44,
-				Text = "Выбрать и подписать на два сезона • 3 млн ₽ в год"
+				Text = "Выберите выпускника"
 			};
 			CheckBox reserve = new CheckBox
 			{
@@ -2980,9 +2982,16 @@ namespace HockeyOffice
 				Height = 29,
 				Text = "Начать сезон в ВХЛ · отправить в свободный фарм-клуб после подписания"
 			};
-			f.Controls.Add(grid);
-			f.Controls.Add(note);
-			f.Controls.Add(reserve);
+            void UpdateOffer29()
+            {
+                var kid=grid.SelectedItems.Count==1?
+                    game.ProspectClass().FirstOrDefault(p=>p.Id==(string)grid.SelectedItems[0].Tag):null;
+                sign.Enabled=kid!=null;
+                sign.Text=kid==null?"Выберите выпускника":"Подписать · "+game.FirstOffer29(game.Club,kid);
+            }
+            f.Controls.Add(grid);
+            f.Controls.Add(note);
+            f.Controls.Add(reserve);
 			f.Controls.Add(sign);
 			Action render = delegate
 			{
@@ -3014,11 +3023,11 @@ namespace HockeyOffice
 				reserve.Visible = !flag && game.Farms7().Any((Affiliate a) => game.FarmSlot(game.Club, a.Id));
 				grid.EndUpdate();
 				sign.Visible = !flag;
-				sign.Enabled = num >= 3 && grid.SelectedItems.Count == 1;
+				UpdateOffer29();
 			};
 			grid.SelectedIndexChanged += delegate
 			{
-				sign.Enabled = grid.SelectedItems.Count == 1 && game.DraftYear != game.SeasonYear && game.Payroll(game.Club) + 3 <= game.Cap73(game.Club);
+				UpdateOffer29();
 			};
 			grid.DoubleClick += delegate
 			{
@@ -4809,7 +4818,7 @@ namespace HockeyOffice
                     if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
                     if(ExchangeOnly87(p)){OpenSwap(p);return;}
                     if(game.Desk73(p.Team,game.Club) || game.Rights73(p)){OfferDesk73(p);return;}
-                    var order=Contract231(p,"offer",(int)wage.Value,(int)years.Value,role.SelectedIndex,(int)fee.Value);
+                    var order=Contract231(p,"offer",Pay29.Input(wage),(int)years.Value,role.SelectedIndex,(int)fee.Value);
                     Confirm231(p,DeskCommands231.OfferText(order),order.Confirmed());
 				}
 			};

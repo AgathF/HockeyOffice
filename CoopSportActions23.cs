@@ -240,12 +240,12 @@ namespace HockeyOffice
         {
             if(p!=null && !game.Domestic82(club,p))return Answer.No(game.CanNegotiate85(p,club)??"Используйте международный рынок.");
             if(game.Desk73(club,o.Seller))return LeagueTrade();
-            var reason=game.BuyingIssue(p,club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
+            var reason=game.BuyingIssue(p,club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus,o.Cut29);
             if (reason!=null) return Answer.No(reason);
             if (game.Managed(o.Seller)) return people==null?invalid:people.Propose(p);
             if(p.Team>=0 && game.LeagueBids24.Any(x=>x.Buyer==club && x.Take.Any(a=>a.Id==p.Id)))
                 return Answer.No("Уже есть согласованная заявка. Сначала отзовите её.");
-            string reply=game.Offer(p,o.Amount,o.Years,o.Role,o.Fee,o.Bonus);
+            string reply=game.Offer(p,o.Amount,o.Years,o.Role,o.Fee,o.Bonus,o.Cut29);
             return Answer.Yes(p.Name+" · "+reply);
         }
 
@@ -269,9 +269,9 @@ namespace HockeyOffice
             var p=Projection.Visible23(game,club,o.Target);
             if (p==null || p.Team!=club || p.Team!=o.Seller || o.Role!=k)
                 return Answer.No("Проверьте клуб, зарплату, повторное продление и будущий лимит.");
-            var issue=game.RenewalIssue86(p,o.Years,o.Amount,k);
+            var issue=game.RenewalIssue86(p,o.Years,o.Amount,k,o.Cut29);
             if(issue!=null)return Answer.No(issue);
-            return Answer.Yes(game.Renew41(p,o.Years,o.Amount,k));
+            return Answer.Yes(game.Renew41(p,o.Years,o.Amount,k,o.Cut29));
         }
 
         internal Answer Goalie()

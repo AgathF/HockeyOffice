@@ -100,7 +100,7 @@ namespace HockeyOffice
         {
             if(p==null)return "-";
             string value=string.Join("/",p.Id,p.Team,p.ClubEntryDay,p.Wage,p.ContractEnd41,p.NextTerm41,p.NextWage41);
-            if(!Nhl82.Is(p.Team))return value;
+            if(!Nhl82.Is(p.Team))return p.Cut29==0 && p.NextCut29==0?value:value+"/"+p.Cut29+"/"+p.NextCut29;
             var pay=Rate82(p,CapYear82);
             return value+"/"+pay.Net+"/"+pay.Due+"/"+pay.Clause;
         }

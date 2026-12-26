@@ -68,7 +68,7 @@ namespace HockeyOffice
         {
             long cost=0;
             for(int year=SeasonYear;year<p.ContractEnd41+p.NextTerm41;year++)
-                cost+=Math.Max(0,WageAt41(p,year))*Million41/(year==SeasonYear?4:5);
+                cost+=Math.Max(0,WageRub29(p,year))/(year==SeasonYear?4:5);
             return cost;
         }
 

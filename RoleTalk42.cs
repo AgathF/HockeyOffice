@@ -48,15 +48,15 @@ namespace HockeyOffice
             return 1;
         }
 
-        internal string OfferPreview42(Player p,int wage,int years,int role,int fee)
+        internal string OfferPreview42(Player p,int wage,int years,int role,int fee,int cut29=0)
         {
             if (p.Team==Club)
             {
                 if (p.NextWage41>0) return "Продление уже подписано.";
                 if (Refuses42(p)) return Conflict42(p);
                 int ask=RenewalAsk41(p,years,role);
-                return "Запрос агента "+(Nhl82.Is(Club)?NhlRules82.Usd(ask*100000L):ask+" млн ₽")+" за сезон.\r\n"+
-                    Motive64(p,years,role)+RenewPreview41(p,years,wage)+"\r\n"+RolePitch42(p,role,true);
+                return "Запрос агента "+(Nhl82.Is(Club)?NhlRules82.Usd(ask*100000L):Amount41(ExtensionAsk29(p,ask,role))+" млн ₽")+" за сезон.\r\n"+
+                    Motive64(p,years,role)+RenewPreview41(p,years,wage,cut29)+"\r\n"+RolePitch42(p,role,true);
             }
             if(HasNhl82 && !Domestic82(Club,p))return "Для переговоров и проверки прав откройте международный рынок.";
             if(Nhl82.Is(Club))
@@ -65,9 +65,9 @@ namespace HockeyOffice
                 return "Запрос агента "+NhlRules82.Usd(Demand41(p,Club,years,role,false)*100000L)+
                     " за сезон.\r\n"+RolePitch42(p,role)+"\r\n"+Preview41(p,null,wage,years,0,fee);
             }
-            long room=SalaryCap*Million41-Limits41(Club,p,null,wage,registered:true).Cap;
+            long room=SalaryCap*Million41-Limits41(Club,p,null,wage,registered:true,cut29:cut29).Cap;
             string request=AskingTerms(p,years,role,true);
-            string details=Managed(p.Team) ? "Компенсацию согласует менеджер клуба." : Preview41(p,null,wage,years,0,fee);
+            string details=Managed(p.Team) ? "Компенсацию согласует менеджер клуба." : Preview41(p,null,wage,years,0,fee,cut29);
             return "После заявки под потолком "+Amount41(room)+" млн ₽\r\n"+request+"\r\n"+
                 RolePitch42(p,role)+"\r\n"+details;
         }

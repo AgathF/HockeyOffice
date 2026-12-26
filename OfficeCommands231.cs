@@ -23,8 +23,8 @@ namespace HockeyOffice
         internal static string Cost21(Order order)
         {
             bool nhl=Nhl82.Is(order.Club);
-            string money(decimal n)=>nhl?(n/10m).ToString("0.#")+" млн USD":n.ToString("0")+" млн ₽";
-            string pay="Оклад за весь срок "+money((decimal)order.Amount*order.Years);
+            string money(decimal n)=>nhl?(n/10m).ToString("0.#")+" млн USD":n.ToString("0.#")+" млн ₽";
+            string pay="Оклад за весь срок "+money(Pay29.Value(order.Amount,order.Cut29)*order.Years);
             if(order.Kind=="offer" && !nhl)
                 pay+=order.Seller<0 || order.Fee==0?"   ·   Без компенсации клубу":"   ·   Клубу разово "+money(order.Fee);
             return pay;
@@ -32,7 +32,7 @@ namespace HockeyOffice
 
         internal static string OfferText(Order order,string preview=null)
         {
-            string terms=Hockey.Roles[order.Role]+" · "+(Nhl82.Is(order.Club)?(order.Amount/10m).ToString("N1")+" млн USD":order.Amount+" млн ₽")+" за сезон × "+order.Years;
+            string terms=Hockey.Roles[order.Role]+" · "+(Nhl82.Is(order.Club)?(order.Amount/10m).ToString("N1")+" млн USD":Pay29.Text(order.Amount,order.Cut29)+" млн ₽")+" за сезон × "+order.Years;
             return (String.IsNullOrEmpty(preview)?"":preview+"\r\n\r\n")+terms+"\r\n"+Cost21(order)+"\r\nОтправить предложение?";
         }
 
@@ -93,8 +93,8 @@ namespace HockeyOffice
             RefreshDesks();
         }
 
-        Order Contract231(Player p,string kind,int amount,int duration,int promise,int price=0)=>
-            Order.Local(game,kind,p.Id).Terms(p.Team,amount,duration,promise,price);
+        Order Contract231(Player p,string kind,decimal amount,int duration,int promise,int price=0)=>
+            Order.Local(game,kind,p.Id).Salary29(p.Team,amount,duration,promise,price);
 
         string Estimate231(Order order)
         {
@@ -136,7 +136,7 @@ namespace HockeyOffice
         {
             string key="ask/"+order.Kind+"/"+p.Id;
             int version=edits14.TryGetValue(key,out var prior)?prior:0;
-            int team=p.Team,location=p.AffiliateId,until=p.ContractEnd41,basePay=p.Wage;
+            int team=p.Team,location=p.AffiliateId,until=p.ContractEnd41,basePay=p.Wage,baseCut=p.Cut29;
             bool rights=p.JuniorRights;
             Desk14.Ask(this,"Подтверждение",p.Name+"\r\n\r\n"+message,()=>{
                 // A second confirmation of this action must be reviewed again even if
@@ -145,8 +145,8 @@ namespace HockeyOffice
                 string text=Decide231(order);
                 if(!String.IsNullOrEmpty(text))Desk14.Note(this,text,p.Name);
             },()=>Resolve42(p.Id)==p && team==p.Team && location==p.AffiliateId && rights==p.JuniorRights &&
-                until==p.ContractEnd41 && basePay==p.Wage && (!edits14.TryGetValue(key,out var next) || next==version) &&
-                (order.Kind!="offer" || Selected!=p || ((int)wage.Value==order.Amount && (int)years.Value==order.Years &&
+                until==p.ContractEnd41 && basePay==p.Wage && baseCut==p.Cut29 && (!edits14.TryGetValue(key,out var next) || next==version) &&
+                (order.Kind!="offer" || Selected!=p || (Pay29.Input(wage)==Pay29.Value(order.Amount,order.Cut29) && (int)years.Value==order.Years &&
                     role.SelectedIndex==order.Role && (int)fee.Value==order.Fee)));
         }
     }

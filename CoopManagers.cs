@@ -171,7 +171,7 @@ namespace HockeyOffice
             }
         }
 
-        internal string BuyingIssue(Player p, int buyer, int seller, int wage, int years, int role, int fee, int bonus)
+        internal string BuyingIssue(Player p, int buyer, int seller, int wage, int years, int role, int fee, int bonus,int cut29=0)
         {
             bonus=ContractPolicy42.Signing(bonus);
             if (p == null || p.Team != seller || seller == buyer || p.Retired || p.InSystem || p.Relief || p.JuniorRights || p.WaiverUntil>Day)
@@ -181,7 +181,7 @@ namespace HockeyOffice
                 return "Проверьте параметры. Для свободного агента компенсация равна нулю.";
             if (seller>=0 && Nhl82.Is(buyer)) return "В НХЛ приобретение действующего договора возможно только через обмен.";
             if (!CanRegister(buyer, p)) return Registration73(buyer,p)??"Игрок не проходит ограничения заявки. Проверьте лимиты или состав обмена.";
-            var reason=BidIssue41(p,buyer,wage,years,bonus,fee);
+            var reason=BidIssue41(p,buyer,wage,years,bonus,fee,cut29);
             if(reason!=null)return reason;
             if (fee + bonus > Math.Max(0, Cash[buyer])) return "Компенсация превышает бюджет.";
             if (seller >= 0)

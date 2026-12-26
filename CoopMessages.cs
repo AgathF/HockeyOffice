@@ -88,7 +88,7 @@ namespace HockeyOffice
     internal sealed partial class PlayerRow
     {
         public string Id, Name, Position, RatingText36, Group36;
-        public int Team, Rating, Age, Wage, Back;
+        public int Team, Rating, Age, Wage, Cut29, Back;
     }
     internal sealed partial class CardInfo
     {
@@ -121,7 +121,7 @@ namespace HockeyOffice
     internal sealed partial class BidInfo
     {
         public string Id, Player;
-        public int Buyer, Seller, Salary, Fee, Bonus, Term, Role, Until;
+        public int Buyer, Seller, Salary, Cut29, Fee, Bonus, Term, Role, Until;
     }
     internal sealed partial class Letter
     {
@@ -254,8 +254,12 @@ namespace HockeyOffice
                     else visible="??????"+PublicPositions32.Hand(c,p);
                     if(visible!="???????") v.Ice.Add(p.Id,visible);
                 }
-                var ownPay=c.PublicPool24().Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id,p=>p.Wage);
-                foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))row.Wage=ownPay[row.Id];
+                var ownPay=c.PublicPool24().Where(p=>p.Team==m.Club && !p.Retired && !p.Relief).ToDictionary(p=>p.Id);
+                foreach(var row in v.League.Players.Where(x=>x.Team==m.Club))
+                {
+                    row.Wage=ownPay[row.Id].Wage;
+                    row.Cut29=ownPay[row.Id].Cut29;
+                }
                 v.Sport=Sport23(c);
                 v.International85=International85(c,m.Club);
                 v.Sport.Additional36=Additional36(c,rows.Keys);
@@ -284,7 +288,7 @@ namespace HockeyOffice
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().OrderByDescending(x=>x.Day).Take(250).ToArray();
                 v.Offers=c.AgentOffers.Where(o => o.Club == m.Club && !o.Cross85).Select(o => new BidInfo {
                     Id=o.BidId, Player=o.PlayerId, Buyer=m.Club, Seller=-1, Fee=0,
-                    Salary=o.Wage, Bonus=ContractPolicy42.Signing(o.Signing), Term=o.Years, Role=o.Role, Until=o.Due
+                    Salary=o.Wage,Cut29=o.Cut29, Bonus=ContractPolicy42.Signing(o.Signing), Term=o.Years, Role=o.Role, Until=o.Due
                 }).Concat(c.Room.Requests.Where(r => r.Seller == m.Club || r.Buyer == m.Club).Select(r =>
                     new BidInfo { Id=r.Id, Player=r.Player, Buyer=r.Buyer, Seller=r.Seller, Fee=r.Fee,
                         Counter=r.Counter23, Take=r.Bundle23?.Take.ToArray(), Give=r.Bundle23?.Give.ToArray(),

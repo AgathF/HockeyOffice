@@ -68,7 +68,7 @@ namespace HockeyOffice
             var reserve=v.Reserve.FirstOrDefault(x=>x.Person.Id==p.Id);
             if(reserve?.Prospect==true)
             {
-                Add("Выбрать новичка…",()=>ConfirmPlayer23(p,"Оформить выпуск в основу на три сезона за 3 млн ₽ в год с выплатой наставникам?","draft"));
+                Add("Выбрать новичка…",()=>ConfirmPlayer23(p,"Оформить выпуск в основу с выплатой наставникам? "+reserve.FirstOffer29,"draft"));
             }
             Add("Открыть профиль",()=>Inspect23(p));
             if(p.Actions.HasFlag(PlayerOptions231.Scout))

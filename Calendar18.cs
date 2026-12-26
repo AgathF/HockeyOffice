@@ -73,7 +73,7 @@ namespace HockeyOffice
         {
             if(p.ContractEnd41+p.NextTerm41<=year)return 0;
             if(year==FinanceYear41 && p.ContractEnd41>year)return Package41.Read(p,p.InSystem).Club;
-            return WageAt41(p,year)*Million41;
+            return WageRub29(p,year);
         }
 
         Payroll18 Sheet18(int t,int y,Player[] players)
@@ -201,21 +201,21 @@ namespace HockeyOffice
         void Promises18(int t,CashCalendar18 cal,LeagueBid24 omit)
         {
             var seen=new HashSet<string>();
-            void Hold(string id,int wage,int years,int fee,Player p)
+            void Hold(string id,int wage,int years,int fee,Player p,int cut29=0)
             {
                 if(!seen.Add(id))return;
                 cal.Promises+=Math.Max(0,fee)*Million41;
                 foreach(var s in cal.Sheets)
                 {
                     if(years>0 && s.Year>=FinanceYear41+years)continue;
-                    long amount=wage>0?wage*Million41:p!=null?Rate18(p,s.Year):0;
+                    long amount=wage>0?Pay29.Rub(wage,cut29):p!=null?Rate18(p,s.Year):0;
                     if(amount<=0)continue;
                     s.Offers+=amount;
                     if(p!=null)s.Missing[Side18(p.Position)]--;
                 }
             }
             foreach(var o in AgentOffers.Where(o=>o.Club==t && o.Due>=Day))
-                Hold(o.PlayerId,o.Wage,o.Years,ContractPolicy42.Signing(o.Signing),Person85(o.PlayerId));
+                Hold(o.PlayerId,o.Wage,o.Years,ContractPolicy42.Signing(o.Signing),Person85(o.PlayerId),o.Cut29);
             foreach(var o in InternationalBids85.Where(o=>o.Buyer==t && (o.Approved?o.Due:o.Until)>=Day))
                 Hold(o.Player,o.Rights?0:o.Wage,o.Years,o.Fee,o.Rights?null:Person85(o.Player));
             var released=new HashSet<string>();

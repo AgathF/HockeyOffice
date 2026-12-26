@@ -68,13 +68,13 @@ namespace HockeyOffice
     {
         public string[] Reports23, Suggestions;
         public GuestPlan36[] Options36;
-        public int LastSalary, LastYears, LastFee, LastRole;
+        public int LastSalary, LastCut29, LastYears, LastFee, LastRole;
         public string Form23, Relations23, Health23, Stats23, Salary23, Promise23, Opinion23;
     }
     internal sealed class Reserve23
     {
         public PlayerRow Person;
-        public string Group;
+        public string Group,FirstOffer29;
         public int Until;
         public bool Claimed, Youth, Prospect, Rights;
     }
@@ -164,7 +164,7 @@ namespace HockeyOffice
                 var last=c.Talks.LastOrDefault(t=>t.PlayerId==p.Id && t.Seller==p.Team);
                 if(last!=null)
                 {
-                    card.LastSalary=last.PreviousWage; card.LastYears=last.PreviousYears;
+                    card.LastSalary=last.PreviousWage; card.LastCut29=last.PreviousCut29; card.LastYears=last.PreviousYears;
                     card.LastFee=last.PreviousFee; card.LastRole=last.PreviousRole;
                 }
 
@@ -231,7 +231,8 @@ namespace HockeyOffice
             Reserve23 Row(Player p,string label,bool youth=false,bool prospect=false)
             {
                 var person=ExtraRow36(c,p,prospect?label:c.ClubNameV2(p));
-                return new Reserve23{Group=label,Youth=youth,Prospect=prospect,Until=p.WaiverUntil,
+                if(p.Team==c.Club && person.Wage>0)person.Cut29=p.Cut29;
+                return new Reserve23{Group=label,FirstOffer29=p.JuniorRights && p.Team==c.Club?c.FirstOffer29(c.Club,p):null,Youth=youth,Prospect=prospect,Until=p.WaiverUntil,
                     Claimed=p.Claims!=null && p.Claims.Contains(c.Club),Rights=p.JuniorRights,Person=person};
             }
             var reserves=c.Farm.Where(p=>!p.Retired && !Nhl82.Is(c.Club) && p.Team==c.Club)

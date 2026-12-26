@@ -49,12 +49,12 @@ namespace HockeyOffice
         int CoverLimit20(int t)=>Case20(t)?.NewOwner==true?(int)(Single20(t)/Million41):Lower7(t)?5:6;
         long Overage20(int t)=>Math.Max(0,AnnualWages(t)-Limit20(t));
         Player[] Ready20(int t)=>OnDate18(t,Roster18(t).Where(p=>!p.Relief && !p.JuniorRights),Day+7);
-        bool Vacancy20(int t,Player p,int wage,int term)
+        bool Vacancy20(int t,Player p,int wage,int term,int cut29=0)
         {
             if(!Order20(t) || p==null || wage<1 || wage>CoverLimit20(t) || p.Retired || p.Relief ||
                 (p.Team<0?term!=1:p.Team!=t || !p.JuniorRights) || Accounts[t].Unpaid73>0 ||
-                Available14(t)<wage*Million41/12+(p.Team==t?TutorPay9(p,wage,term):0))return false;
-            if(Case20(t).NewOwner && AnnualWages(t)+Spent20(t)+wage*Million41>Limit20(t))return false;
+                Available14(t)<Pay29.Rub(wage,cut29)/12+(p.Team==t?TutorPay9(p,wage,term):0))return false;
+            if(Case20(t).NewOwner && AnnualWages(t)+Spent20(t)+Pay29.Rub(wage,cut29)>Limit20(t))return false;
             return Ready20(t).Count(q=>q.Position==p.Position)<MinimumSide15(p.Position);
         }
 
@@ -70,21 +70,22 @@ namespace HockeyOffice
             if(operation>Single20(t))return "Санация · одна сделка не более "+Rub16(Single20(t))+".";
             long current=AnnualWages(t);
             if(payroll<current && fee<=0)return null;
-            long pending=AgentOffers.Where(o=>o.Club==t && o.PlayerId!=except).Sum(o=>(o.Wage+o.Signing)*Million41);
+            long pending=AgentOffers.Where(o=>o.Club==t && o.PlayerId!=except).Sum(o=>o.Rub29+o.Signing*Million41);
             if(payroll+pending+Spent20(t)+fee>Limit20(t))
                 return "Санация · лимит "+Rub16(Limit20(t))+". Продайте или обменяйте дорогие контракты.";
             return null;
         }
 
-        string Renewal20(Player p,int wage)
+        string Renewal20(Player p,int wage,int cut29=0)
         {
             int t=p.Team;
             if(!Limited20(t))return null;
             int year=p.ContractEnd41;
-            long next=(OtherPayroll[t]+wage+ContractsOf41(t).Where(q=>q!=p && q.ContractEnd41+q.NextTerm41>year)
-                .Sum(q=>(long)WageAt41(q,year)))*Million41;
-            if(Suspended16(t) || wage*Million41>Single20(t) || next>Limit20(t) ||
-                Overage20(t)>0 && wage>=p.Wage)return "Санация · продление не укладывается в утверждённую ведомость.";
+            long amount=Pay29.Rub(wage,cut29);
+            long next=OtherPayroll[t]*Million41+amount+ContractsOf41(t).Where(q=>q!=p && q.ContractEnd41+q.NextTerm41>year)
+                .Sum(q=>WageRub29(q,year));
+            if(Suspended16(t) || amount>Single20(t) || next>Limit20(t) ||
+                Overage20(t)>0 && amount>=Pay29.Rub(p.Wage,p.Cut29))return "Санация · продление не укладывается в утверждённую ведомость.";
             return null;
         }
 
@@ -263,22 +264,23 @@ namespace HockeyOffice
                 if(need<=0)continue;
                 bool rebuild=Case20(t).NewOwner;
                 var free=Players.Where(p=>p.Team<0 && p.Position==role && !p.JuniorRights && !p.InSystem &&
-                    Available15(p) && !p.Relief && !Cooling41(p) && !Reserved85(p.Id) && CanRegister(t,p) &&
+                    Available15(p) && !p.Relief && (!Lower7(t) || Domestic82(t,p)) && !Cooling41(p) && !Reserved85(p.Id) && CanRegister(t,p) &&
                     !AgentOffers.Any(o=>o.PlayerId==p.Id))
-                    .OrderBy(p=>p.Wage).ThenByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(40);
-                if(rebuild)free=free.OrderBy(p=>Quote(p,t,false,1,0,2).Accept);
+                    .OrderBy(p=>Lower7(t)?MarketWage(p):p.Wage).ThenByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).Take(40);
+                if(rebuild)free=free.OrderBy(p=>AgentFloor29(p,t,Quote(p,t,false,1,0,2).Accept,0));
                 int missing=rebuild?FarmRoles.Sum(pos=>Math.Max(0,MinimumSide15(pos)-pool.Count(p=>p.Position==pos))):0;
                 foreach(var p in free)
                 {
                     int ask=Quote(p,t,false,1,0,2).Accept;
                     if(ask<1 || ask>CoverLimit20(t))continue;
+                    int cut=EntryCut29(p,t,ask,0);
                     if(rebuild)
                     {
                         var active=AgentOffers.Where(o=>o.Club==t).ToArray();
                         int reserve=6*Math.Max(0,missing-active.Length-1);
-                        if(AnnualWages(t)+Spent20(t)+(ask+reserve+active.Sum(o=>o.Wage))*Million41>Limit20(t))continue;
+                        if(AnnualWages(t)+Spent20(t)+Pay29.Rub(ask+reserve,cut)+active.Sum(o=>o.Rub29)>Limit20(t))continue;
                     }
-                    SubmitFreeAgentOffer(p,t,ask,1,0,automatic:true);
+                    SubmitFreeAgentOffer(p,t,ask,1,0,automatic:true,cut29:cut);
                     if(AgentOffers.Any(o=>o.Club==t && o.PlayerId==p.Id) && --need==0)break;
                 }
                 if(need>0 && rebuild && !Managed(t) && Day-Case20(t).Since>=4)

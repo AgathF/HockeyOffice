@@ -29,7 +29,8 @@ namespace HockeyOffice {
         table.Controls.Add(years,1,1);table.Controls.Add(role,1,2);table.Controls.Add(cash,1,3);
         table.Controls.Add(quote,0,4);table.SetColumnSpan(quote,2);table.Controls.Add(match,0,5);table.Controls.Add(ok,1,5);
         table.Controls.Add(result,0,6);table.SetColumnSpan(result,2);f.Controls.Add(table);
-        Func<int> ask=()=>game.RenewalAsk41(p,(int)years.Value,role.SelectedIndex);
+        if(!nhl)Pay29.Configure(cash,true,game.Lower7(p.Team));
+        Func<decimal> ask=()=>game.ExtensionAsk29(p,game.RenewalAsk41(p,(int)years.Value,role.SelectedIndex),role.SelectedIndex)/1000000m;
         Action refresh=delegate{
             if(p.Team!=game.Club||p.Retired||p.JuniorRights){ok.Enabled=match.Enabled=false;quote.Text="Игрок больше не доступен для продления.";return;}
             var market=game.MarketFactors41(p);
@@ -38,7 +39,7 @@ namespace HockeyOffice {
                 "Влияют результаты, возраст, срок, роль и доверие."+
                 "\r\nДоверие к владельцу "+p.TrustOwner+"  ·  к тренеру "+p.TrustCoach+"  ·  мораль "+Math.Round(p.Morale)+
                 "\r\nНовая роль действует с начала продления. Ниже 82% запроса — пауза на неделю.";
-            quote.Text=Estimate231(Contract231(p,"renew",(int)cash.Value,(int)years.Value,role.SelectedIndex))+
+            quote.Text=Estimate231(Contract231(p,"renew",Pay29.Input(cash),(int)years.Value,role.SelectedIndex))+
                 (nhl?"\r\nС 01.07.":"\r\nС 01.06.")+p.ContractEnd41+(nhl?" по 30.06.":" по 31.05.")+(p.ContractEnd41+(int)years.Value)+".";
             ok.Enabled=match.Enabled=p.NextWage41<=0 && game.Day>=p.Cooldown41 && !Career.Refuses42(p);
             if(nhl && game.RenewalWindow82(p)!=null)ok.Enabled=match.Enabled=false;
@@ -47,7 +48,7 @@ namespace HockeyOffice {
         };
         match.Click+=(s,e)=>cash.Value=Math.Min(250,ask());
         cash.ValueChanged+=(s,e)=>refresh();years.ValueChanged+=(s,e)=>refresh();role.SelectedIndexChanged+=(s,e)=>refresh();
-        ok.Click+=(s,e)=>{result.Text=Decide231(Contract231(p,"renew",(int)cash.Value,(int)years.Value,role.SelectedIndex).Confirmed());refresh();};
+        ok.Click+=(s,e)=>{result.Text=Decide231(Contract231(p,"renew",Pay29.Input(cash),(int)years.Value,role.SelectedIndex).Confirmed());refresh();};
         head.TabStop=false;quote.TabStop=false;f.ActiveControl=years;
         refresh();cash.Value=Math.Min(250,ask());ShowDesk(f,refresh);
     }

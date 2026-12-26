@@ -15,8 +15,14 @@ namespace HockeyOffice
             var kind=discussion?"role":own?"renew":"offer";
             var prior=State.Offers.FirstOrDefault(b=>b.Player==p.Id && b.Buyer==State.Club && b.Take==null);
             if(prior==null && card.LastSalary>0 && card.LastYears>=1 && card.LastYears<=4)
-                prior=new BidInfo { Salary=card.LastSalary,Term=card.LastYears,Fee=card.LastFee,Role=card.LastRole };
+                prior=new BidInfo { Salary=card.LastSalary,Cut29=card.LastCut29,Term=card.LastYears,Fee=card.LastFee,Role=card.LastRole };
             var salary=Number(1,250,Math.Min(250,Math.Max(1,prior?.Salary??(p.Wage>0?p.Wage:(int)wage.Value))));
+            if(!discussion && !Nhl82.Is(State.Club) && (own || p.Team<0))
+            {
+                Pay29.Configure(salary,true,State.Leagues24?.Lower.Contains(State.Club)==true);
+                salary.Value=Math.Max(salary.Minimum,Math.Min(250m,prior!=null?Pay29.Value(prior.Salary,prior.Cut29):
+                    own && p.Wage>0?Pay29.Value(p.Wage,p.Cut29):wage.Value));
+            }
             var term=Number(1,4,initialYears>0?initialYears:prior?.Term??(int)years.Value);
             var price=Number(0,10000,prior?.Fee??(int)fee.Value);
             var promise=Choice(Hockey.Roles,230);
@@ -37,7 +43,7 @@ namespace HockeyOffice
             }
             panel.Controls.Add(Row(ClubUi.Label("Обещание по договору"),promise));
             if(!Edit23("Переговоры · "+p.Name,panel,"Получить предварительный ответ",710,435))return;
-            Preview231(Order.Make(State,kind,p.Id).Terms(p.Team,(int)salary.Value,
+            Preview231(Order.Make(State,kind,p.Id).Salary29(p.Team,Pay29.Input(salary),
                 (int)term.Value,promise.SelectedIndex,own || discussion?0:(int)price.Value));
         });
 
@@ -79,7 +85,7 @@ namespace HockeyOffice
                     "\r\n"+Career.Payment42(direct?b.Fee:-b.Fee)+". Договоры остаются в силе.";
             }
             else content=NameOf(b.Player)+" → "+Team(b.Buyer)+"\r\nКомпенсация "+b.Fee+" млн ₽"+
-                (b.Buyer==State.Club?"\r\nОклад "+b.Salary+" млн ₽ за сезон · "+b.Term+" г. · "+Hockey.Roles[b.Role]:"");
+                (b.Buyer==State.Club?"\r\nОклад "+Pay29.Text(b.Salary,b.Cut29)+" млн ₽ за сезон · "+b.Term+" г. · "+Hockey.Roles[b.Role]:"");
             return content+"\r\nДо "+Date(b.Until)+(b.Sender23==State.Club?" · ожидаем ответа":" · ваше решение");
         }
         void BidDetails23()
@@ -132,7 +138,7 @@ namespace HockeyOffice
                 list.CheckBoxes=true;
                 foreach(var p in State.League.Players.Where(x=>x.Team==team).OrderByDescending(x=>x.Rating))
                 {
-                    var item=Item(p,p.Name,p.Position,Rating82(p),p.Wage>0?p.Wage.ToString():"н/д");
+                    var item=Item(p,p.Name,p.Position,Rating82(p),p.Wage>0?Pay29.Text(p.Wage,p.Cut29):"н/д");
                     list.Items.Add(item);
                     item.Checked=selected.Contains(p.Id);
                 }

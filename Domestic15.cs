@@ -50,12 +50,12 @@ namespace HockeyOffice
             if(!rights && !agent)return false;
             var pool=LowerPool15(t);
             if(pool.Count(x=>x.Position==p.Position)>=RoleSlots(p.Position))return false;
-            long bids=AgentOffers.Where(o=>o.Club==t && o.PlayerId!=p.Id).Sum(o=>(long)o.Wage*Million41);
+            long bids=AgentOffers.Where(o=>o.Club==t && o.PlayerId!=p.Id).Sum(o=>o.Rub29);
             long budget=LowerBudget15(t);
             if(payroll+bids<=budget)return true;
-            // Legacy slots may already exceed the coaching budget before signing
-            // anyone. In that case only convert our existing entry rights, one
-            // actual vacancy at a time. Issue41 has already checked both caps.
+            if(agent && wage==1 && bids==0 && CashCover29(t,p.Position))return true;
+            // Underfunded reserves can still convert entry rights one actual
+            // vacancy at a time. Issue41 has already checked both caps.
             if(!rights || bids>0 || payroll>Cap73(t)*Million41 || payroll-AnnualWages(t)>3*Million41)return false;
             // Age and import limits can leave a signed veteran off the list.
             // Count eligible contracts (including injuries) rather than every name.
@@ -92,10 +92,10 @@ namespace HockeyOffice
             if(!Active65 || !Lower7(t))return true;
             int year=p.ContractEnd41;
             var next=ContractsOf41(t).Where(x=>x!=p && x.ContractEnd41+x.NextTerm41>year).ToArray();
-            long committed=OtherPayroll[t]+next.Sum(x=>(long)WageAt41(x,year));
-            int missing=FarmRoles.Sum(pos=>Math.Max(0,MinimumSide15(pos)-
+            long committed=OtherPayroll[t]*Million41+next.Sum(x=>WageRub29(x,year));
+            int missing=FarmRoles.Sum(pos=>Math.Max(0,(Managed(t)?MinimumSide15(pos):RoleSlots(pos))-
                 next.Count(x=>x.Position==pos && !x.InSystem)-(p.Position==pos?1:0)));
-            return (committed+wage+3*missing)*Million41<=LowerBudget15(t);
+            return committed+(wage+3*missing)*Million41<=LowerBudget15(t);
         }
 
         // Before the June roll, protect the other positions even when a cheap
@@ -107,7 +107,7 @@ namespace HockeyOffice
             {
                 int have=roster.Count(p=>p.Team==t && !p.InSystem && p.Position==pos && p.ReturnDay<=Day &&
                     (p==candidate || p.ContractEnd41>SeasonYear+1));
-                amount+=Math.Max(0,MinimumSide15(pos)-have)*3;
+                amount+=Math.Max(0,(Managed(t)?MinimumSide15(pos):RoleSlots(pos))-have)*3;
             }
             return amount;
         }
@@ -174,6 +174,7 @@ namespace HockeyOffice
             if(!Active65 || (Date.Month<6 && Date.Month!=1) || Date.Day%7!=1)return;
             foreach(int t in Playing16.Where(i=>!Nhl82.Is(i) && CanStaff15(i)))
             {
+                if(Lower7(t) && !Managed(t)){StaffVhl29(t);continue;}
                 var pool=DomesticPool15(t);
                 if(!FarmRoles.Any(pos=>pool.Count(p=>p.Position==pos)<RoleSlots(pos)))continue;
                 pool=FillReserve15(t,pool,true);

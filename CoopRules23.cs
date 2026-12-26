@@ -45,7 +45,8 @@ namespace HockeyOffice
                 (fields.Contains("b") || o.Ref23==null) && (fields.Contains("p") || o.Take==null) &&
                 (fields.Contains("g") || o.Give==null);
         }
-        static bool Contract(Order o) => Only(o,"tswyrfoc") && o.Role>=0 && o.Role<=2 && o.Option>=0 && o.Option<=2 &&
+        static bool Contract(Order o) => Only(o,"tswyrfoca") &&
+            (o.Arg==null || (o.Kind=="renew" || o.Kind=="offer" && o.Seller<0) && Pay29.Valid(o.Club,o.Amount,o.Cut29)) && o.Role>=0 && o.Role<=2 && o.Option>=0 && o.Option<=2 &&
             o.Fee>=0 && Money(o.Fee) && (o.Kind=="offer" || o.Fee==0) &&
             o.Amount>=1 && o.Amount<=250 && o.Years>=1 && o.Years<=4;
         static bool Units(Order o) => Only(o,"pab") && o.Take?.Length==18 && o.Arg?.Length==4 &&

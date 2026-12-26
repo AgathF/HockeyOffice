@@ -12,6 +12,7 @@ namespace HockeyOffice
         [XmlAttribute] public string League = "KHL", Currency = "RUB", Evidence = "model", Published, Url;
         [XmlAttribute] public int Extra, SponsorAd, QualifiedAd, IndividualMax, PointsTarget, TeamMax;
         [XmlAttribute] public long FarmRub;
+        [XmlAttribute,System.ComponentModel.DefaultValue(0)] public int Cut29;
         [XmlAttribute] public int IndividualPaidYear, TeamPaidYear;
         [XmlAttribute] public bool InjuryCertificate, SecondTeamCertified;
     }
@@ -33,9 +34,9 @@ namespace HockeyOffice
     {
         internal const long M = 1000000;
         internal long Guarantee, Base, Club, Qualified, Cap, Farm, BonusReserve;
-        internal static Package41 Read(Player p, bool farm = false, int wage = 0, int payer = -1)
+        internal static Package41 Read(Player p, bool farm = false, int wage = 0, int payer = -1,int cut29=0)
         {
-            if (wage > 0) return Create(wage, 0, null, false);
+            if (wage > 0) return Create(wage, 0, null, false,cut29);
             if (p.Team < 0 || p.JuniorRights || p.Relief || p.Retired) return default(Package41);
             var result=Create(p.Wage, p.OpeningCommercial, p.TermsG41, farm && p.TwoWay);
             // Neither the seller’s sponsor nor the league certificate follows a trade.
@@ -46,7 +47,7 @@ namespace HockeyOffice
             }
             return result;
         }
-        internal static Package41 Create(int total, int includedAd, PayTerms41 terms, bool farm)
+        internal static Package41 Create(int total, int includedAd, PayTerms41 terms, bool farm,int cut29=0)
         {
             var t = terms;
             int extra = t?.Extra ?? 0, sponsor = t?.SponsorAd ?? 0, qualified = t?.QualifiedAd ?? 0;
@@ -55,13 +56,15 @@ namespace HockeyOffice
                 (t != null && (!(t.Currency=="RUB" && t.League=="KHL" || t.Currency=="USD" && t.League=="NHL") || t.FarmRub < 0 ||
                 t.IndividualMax < 0 || t.TeamMax < 0)))
                 throw new InvalidOperationException("Проверьте валюту, лигу и состав гарантии.");
-            long salary = (total - includedAd - extra) * M;
+            long exact=Pay29.Rub(total,t?.Cut29??cut29);
+            long salary=exact-(includedAd+extra)*M;
+            if(salary<0)throw new InvalidOperationException("Состав оклада превышает гарантию.");
             long farmRate = t != null && t.FarmRub > 0 ? t.FarmRub : salary;
             long bonus = !ContractPolicy42.Bonuses ? 0 : ((long)(t?.IndividualMax ?? 0) + (t?.TeamMax ?? 0)) * M;
             return new Package41 {
-                Base = salary, Farm = farmRate, Guarantee = total * M, Qualified = qualified * M,
-                Club = (total - sponsor) * M - (farm ? salary - farmRate : 0),
-                Cap = total * M + bonus, BonusReserve = bonus
+                Base = salary, Farm = farmRate, Guarantee = exact, Qualified = qualified * M,
+                Club = exact - sponsor*M - (farm ? salary - farmRate : 0),
+                Cap = exact + bonus, BonusReserve = bonus
             };
         }
     }
@@ -158,7 +161,7 @@ namespace HockeyOffice
         {
             if (p.Team < 0 || p.JuniorRights || p.Relief || p.Retired) return "—";
             if(Nhl82.Is(p.Team) && !PrivatePay41(p))return "$"+(Rate82(p,CapYear82).Net/1000000m).ToString("0.###");
-            if (!PrivatePay41(p)) return p.Wage.ToString();
+            if (!PrivatePay41(p)) return Pay29.Text(p.Wage,p.Cut29);
             var report = Best(p);
             int spread = Math.Max(4,span > 0 ? span : report == null ? 20 : report.Span);
             int low = Math.Max(1, Low(p.Wage,spread));
@@ -201,7 +204,7 @@ namespace HockeyOffice
             if (p.Team != Club) return s;
             s += "\r\nПод потолком " + Amount41(Charge41(p,FinanceYear41,p.InSystem,Registered41(p.Team))) + " млн ₽";
             if (p.OpeningCommercial > 0) s += " · реклама уже в зарплате";
-            if (p.NextWage41 > 0) s += "\r\nПродлён с 01.06." + p.ContractEnd41 + " по 31.05." + (p.ContractEnd41+p.NextTerm41) + " · " + p.NextWage41 + " млн ₽ · " + Hockey.Roles[p.NextRole41];
+            if (p.NextWage41 > 0) s += "\r\nПродлён с 01.06." + p.ContractEnd41 + " по 31.05." + (p.ContractEnd41+p.NextTerm41) + " · " + Pay29.Text(p.NextWage41,p.NextCut29) + " млн ₽ · " + Hockey.Roles[p.NextRole41];
             return s;
         }
 

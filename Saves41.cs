@@ -372,7 +372,9 @@ namespace HockeyOffice
                     if (c.SaveLabel != null) xml.WriteElementString("SaveLabel", c.SaveLabel);
                     xml.WriteEndElement();
                 }
-                c.Storage21=1;
+                // Older HM46 readers must reject fractional salaries instead of rounding them up.
+                c.ValidatePay29();
+                c.Storage21=c.Storage21==2 || c.Fractions29()?2:1;
                 var observers=new Observers21();
                 uint checksum;
                 using(observers)
@@ -432,7 +434,8 @@ namespace HockeyOffice
                     while(xml.Read()) { }
                     checksum=body.Checksum;
                 }
-                Rows21.Require(c.Storage21==(compact?1:0));
+                Rows21.Require(compact?c.Storage21==1 || c.Storage21==2:c.Storage21==0);
+                c.ValidatePay29();
                 if(c.Format84!=(c.Active65?(c.Fund16==null?5:6):Career.CurrentFormat84) || !c.Active65 && c.Fund16!=null)
                     throw new InvalidDataException("Версия финансов не соответствует журналу карьеры.");
                 if(c.ProfileSchema31!=3 || !c.ValidData11)
