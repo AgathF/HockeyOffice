@@ -272,7 +272,7 @@ namespace HockeyOffice
                             deal.Role17=leg.Role;
                             Sign73(p,dest,leg.Wage,leg.Years,leg.Role);
                             deal.Public5.Conditions="Пакет "+b.Id.Substring(0,8)+" · согласие получено";
-                            PayFee41(deal);Finish41(deal,p);
+                            PayFee41(deal);Finish41(deal,p,hire:!automatic);
                         }
                         if(!automatic)foreach(int t in new[]{b.Buyer,b.Seller})Notify24(b,t,"Пакет зарегистрирован",false);
                         success=true;

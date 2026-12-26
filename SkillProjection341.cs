@@ -125,8 +125,10 @@ namespace HockeyOffice
                 p.HockeySense=v.Mark("g_shot_read");
                 p.Teamwork=v.Communication342>0 ? v.Communication342 : 65;
                 p.NaturalFitness=Mean("g_endurance","g_recovery");
-                p.Discipline=65; p.FaceoffRating=0;
-                p.Contact=9; p.Roughness=8; p.FightTendency=5;
+                // Goalies have no discipline skill. Preserve the intake's saved traits.
+                if(p.Id!=Mammoth9.Id || p.Discipline==0) { p.Discipline=65; p.Contact=9; }
+                p.FaceoffRating=0;
+                p.Roughness=8; p.FightTendency=5;
             }
             else
             {

@@ -55,6 +55,7 @@ namespace HockeyOffice
             Book82(team).Filed=0;
             Route5(p,"Первый контракт НХЛ",-1,team,"Драфт НХЛ","Резерв · "+Hockey.Clubs[team],null,History5.N);
             MailTo(team,"Спортивный отдел",p.Name+" подписал договор",EntryTerms84(r),Day);
+            HiredMammoth9(p);
         }
 
         void ComputerContracts84()

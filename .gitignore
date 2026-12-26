@@ -27,6 +27,8 @@ secrets.json
 node_modules/
 
 /artifacts/
+/LocalPlayers/
+/Portraits/intake-076.jpg
 *.hcoop
 *.hcoop.*
 /PublicPositions32.csv

@@ -2352,7 +2352,7 @@ namespace HockeyOffice
 				ScrollBars = ScrollBars.Vertical,
 				BackColor = Color.White
 			};
-			var content = new ProfilePositions(body);
+			var content = new ProfilePositions(body,player.Id);
 			Button team = new Button
 			{
 				Dock = DockStyle.Top,
@@ -8114,7 +8114,7 @@ namespace HockeyOffice
 			{
 				return;
 			}
-			string text2 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Portraits", text + ".jpg");
+			string text2 = Mammoth9.Portrait(text);
 			if (File.Exists(text2))
 			{
 				try
@@ -8683,8 +8683,9 @@ namespace HockeyOffice
 				if (items.SelectedItems.Count != 0)
 				{
 					int num3 = (int)items.SelectedItems[0].Tag;
-					string[] array = Career.Awards[num3 - 1];
-					Bitmap picture = MedalArt.Icon(num3, array[3], true, sheet, 320);
+					bool revealed = num3 != Mammoth9.Award || items.SelectedItems[0].ImageIndex >= countAll;
+					string[] array = Career.AwardText9(num3, revealed);
+					Bitmap picture = MedalArt.Icon(num3, array[3], revealed, sheet, 320);
 					Form form = new Form
 					{
 						Text = "№" + num3 + " · " + array[1],
@@ -8761,8 +8762,8 @@ namespace HockeyOffice
 						}
 						if (mode.SelectedIndex != 3 || i >= 66)
 						{
-							string[] array = Career.Awards[i - 1];
 							bool flag2 = (flag ? medals.Has(i) : game.Badges.Earned.Contains(i));
+							string[] array = Career.AwardText9(i, flag2);
 							if (flag2)
 							{
 								num3++;

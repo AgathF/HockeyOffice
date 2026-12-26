@@ -207,7 +207,7 @@ namespace HockeyOffice
             p.Role=Hockey.Roles[0];
             StartContract41(p);Players.Add(p);AssignJersey(p,t);
             CaptureOpening(p,"Первый договор");
-            Finish41(d,p);
+            Finish41(d,p,hire:true);
             return Answer.Yes(p.Name+" · первый договор, "+term+" г.");
         }
 

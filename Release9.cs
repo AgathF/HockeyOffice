@@ -64,6 +64,7 @@ namespace HockeyOffice
 
         internal void Migrate9(string path=null)
         {
+            RestoreMammoth9();
             if(Migration9<2)PrepareGrowth9(true);
             if(Migration9>=1){Migration9=2;return;}
             foreach(var p in Players.Concat(Farm).Concat(Independent41))

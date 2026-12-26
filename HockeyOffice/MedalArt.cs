@@ -8,8 +8,26 @@ namespace HockeyOffice
 {
 	internal static class MedalArt
 	{
+		internal static Bitmap Special9(bool earned, int size)
+		{
+			string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AwardArt", earned ? "76.png" : "76-hidden.png");
+			if (!File.Exists(path)) return Puck(Mammoth9.Award, Career.AwardText9(Mammoth9.Award, earned)[3], earned);
+			using (var source = Image.FromFile(path))
+			{
+				var icon = new Bitmap(size, size);
+				using (var g = Graphics.FromImage(icon))
+				{
+					g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+					g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+					g.DrawImage(source, new Rectangle(0, 0, size, size));
+				}
+				return icon;
+			}
+		}
+
 		internal static Bitmap Icon(int id, string mark, bool earned, Image[] sheets, int size = 84)
 		{
+			if (id == Mammoth9.Award) return Special9(earned, size);
 			if (id != 30 && id < 51)
 			{
 				return Puck(id, mark, earned);

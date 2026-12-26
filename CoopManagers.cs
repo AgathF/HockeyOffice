@@ -222,7 +222,7 @@ namespace HockeyOffice
             p.ClubEntryDay = p.ReviewFrom = Day;
             p.AppearanceDays.Clear();
             PaySigning(p, r.Bonus);
-            Finish41(request,p);
+            Finish41(request,p,hire:true);
             foreach (var m in Room.Members)
             {
                 var history = m.Club == Club ? Talks : m.Private.Talks;

@@ -65,6 +65,7 @@ namespace HockeyOffice
         internal void Body9(int seasonYear,bool overseas=false,bool preserve=false)
         {
             if(seasonYear<=BodyYear9 || BirthYear<=0 || string.IsNullOrEmpty(Id))return;
+            if(Id==Mammoth9.Id){BodyYear9=seasonYear;return;}
             double now=Age9(new DateTime(seasonYear,8,1));
             if(BodyYear9==0)
             {

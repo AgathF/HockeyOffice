@@ -393,6 +393,11 @@ namespace HockeyOffice
 			}
 			Badges.Earned.Add(id);
 			DatedBadges5.Add(new Badge5{Year=SeasonYear,Team=Club,Number=id,Owner=Badges.Key});
+			if (Room != null && id == Mammoth9.Award)
+			{
+				Receive("Достижение", Awards[id - 1][1], Awards[id - 1][2], Day);
+				return;
+			}
 			Log("Достижение • " + Awards[id - 1][1]);
 			if (NewAward != null)
 			{
@@ -2578,7 +2583,7 @@ namespace HockeyOffice
 			player.StartingMarketRating = player.Overall;
 			player.StartingMarketWage = player.Wage;
 			if (player.Opening == null || player.Opening.Year != SeasonYear) CaptureOpening(player, "Из школы");
-			Finish41(rookieDeal,player);
+			Finish41(rookieDeal,player,hire:true);
 			DraftYear = SeasonYear;
 			DraftPick = player.Id;
 			if (longShot) Unlock(75);
@@ -3524,6 +3529,7 @@ namespace HockeyOffice
 			string issue=relief ? null : Issue41(team,p,p,p.JuniorRights ? p.Wage : 0,p.Years,automated:automatic);
 			if(issue!=null)return issue;
 			LeaveAffiliate24(p);
+			bool firstDeal = p.JuniorRights && !relief && !automatic;
 			var call=Begin41(relief ? "подмена" : "вызов",p,team,automatic:automatic || relief || !Managed(team));
 			string text = Affiliate.NameOf(p.AffiliateId);
             if(World73 && p.AffiliateId>0 && !p.JuniorRights)
@@ -3551,7 +3557,7 @@ namespace HockeyOffice
 			}
 			AssignJersey(p, team);
 			FarmCalls++;
-			Finish41(call,p);
+			Finish41(call,p,hire:firstDeal);
 			if (p.Opening == null || p.Opening.Year != SeasonYear)
 			{
 				CaptureOpening(p, "Вызов из резерва");
@@ -4264,7 +4270,7 @@ namespace HockeyOffice
 				player.Signed = true; StartContract41(player);
                 if(offer.Cross85)Register85(player,-1,offer.Club);
 				PaySigning(player, offer.Signing);
-				Finish41(award,player);
+				Finish41(award,player,hire:!offer.Automatic41);
 				if (Managed(player.Team))
 				{
 					AsManager(player.Team, () => Acquisition(player, 33, offer.Signing));
@@ -5066,7 +5072,7 @@ namespace HockeyOffice
 					p.ReviewFrom = Day;
 					Talks.Remove(talk);
 					PaySigning(p, bonus);
-					Finish41(deal,p);
+					Finish41(deal,p,hire:true);
 					Acquisition(p, 32, bonus);
 					text = "Подписан " + p.Name + ": " + wage + " млн ₽/сезон, срок " + years + " г., " + p.Role + ".";
 					Log(Hockey.Clubs[Club] + ". " + text);

@@ -126,7 +126,9 @@ namespace HockeyOffice
             var rng=new Random(key);
             var names=new HashSet<string>(Youth41.Where(p=>p.JuniorClub41==club).Select(p=>p.Name));
             double vintage=(rng.NextDouble()+rng.NextDouble()-1)*.19;
-            s.Candidates=s.Selected=0;
+            // Include the special enrolment in the normal depth calculation.
+            s.Candidates=s.Selected=EnrolMammoth9(club)?1:0;
+            if(s.Selected!=0)names.Add(Youth41.Last().Name);
             s.Children=(int)Math.Round((54+48*s.Reach+32*s.Reputation)*(1+vintage));
             int target=s.Depth+rng.Next(-2,3);
             int index=0;

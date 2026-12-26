@@ -180,7 +180,9 @@ namespace HockeyOffice
         private Font titleFont;
         private bool side;
 
-        internal ProfilePositions(TextBox text)
+        private readonly PictureBox photo;
+
+        internal ProfilePositions(TextBox text,string playerId=null)
         {
             Dock=DockStyle.Fill;
             BackColor=Color.White;
@@ -190,6 +192,16 @@ namespace HockeyOffice
             body.ForeColor=Color.FromArgb(26,43,61);
             body.AccessibleName="Сведения об игроке";
             Controls.AddRange(new Control[]{body,title,bio,Map});
+            if(playerId==Mammoth9.Id)
+            {
+                var image=Mammoth9.Headshot();
+                if(image!=null)
+                {
+                    photo=new PictureBox{Image=image,SizeMode=PictureBoxSizeMode.Zoom,
+                        AccessibleName="Портрет игрока"};
+                    Controls.Add(photo);
+                }
+            }
             SetStyle(ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
         }
 
@@ -232,14 +244,23 @@ namespace HockeyOffice
                 mapWidth=Math.Min(w*43/100,11*line);
                 mapHeight=Math.Min(h-4,(int)Math.Ceiling(mapWidth*1.43));
                 Map.SetBounds(w-pad-mapWidth,2,mapWidth,mapHeight);
-                body.SetBounds(pad,pad,w-mapWidth-3*pad,h-2*pad);
+                int imageSize=photo==null?0:Math.Min(5*line,Math.Min(h/4,w-mapWidth-3*pad));
+                photo?.SetBounds(pad,pad,imageSize,imageSize);
+                body.SetBounds(pad,pad+imageSize,w-mapWidth-3*pad,h-2*pad-imageSize);
             }
             else
             {
-                mapWidth=Math.Min(w*55/100,22*line);
+                mapWidth=Math.Min(w*(photo==null?55:48)/100,22*line);
                 mapHeight=(int)Math.Ceiling(mapWidth*194/454.0);
                 Map.SetBounds(w-pad-mapWidth,pad,mapWidth,mapHeight);
-                int leftWidth=Map.Left-3*pad;
+                int left=2*pad;
+                if(photo!=null)
+                {
+                    int imageSize=Math.Min(6*line,(Map.Left-left)/4);
+                    photo.SetBounds(left,pad+(mapHeight-imageSize)/2,imageSize,imageSize);
+                    left+=imageSize+pad;
+                }
+                int leftWidth=Map.Left-left-pad;
                 if (titleFont==null || titleFont.SizeInPoints!=Font.SizeInPoints+2)
                 {
                     var previous=titleFont;
@@ -247,9 +268,9 @@ namespace HockeyOffice
                     previous?.Dispose();
                 }
                 int y=Math.Max(pad,(Map.Bottom-titleFont.Height*2-4*line)/2);
-                title.SetBounds(pad*2,y,leftWidth,2*titleFont.Height);
+                title.SetBounds(left,y,leftWidth,2*titleFont.Height);
                 int titleHeight=Math.Min(title.Height,title.GetPreferredSize(new Size(leftWidth,0)).Height);
-                bio.SetBounds(pad*2,title.Top+titleHeight+pad,leftWidth,Math.Max(1,Map.Bottom-title.Top-titleHeight-pad));
+                bio.SetBounds(left,title.Top+titleHeight+pad,leftWidth,Math.Max(1,Map.Bottom-title.Top-titleHeight-pad));
                 title.Height=titleHeight;
                 body.SetBounds(2*pad,Map.Bottom+2*pad,w-3*pad,Math.Max(1,h-Map.Bottom-3*pad));
             }
@@ -267,8 +288,8 @@ namespace HockeyOffice
 
         protected override void Dispose(bool disposing)
         {
+            if (disposing) { titleFont?.Dispose(); photo?.Image?.Dispose(); }
             base.Dispose(disposing);
-            if (disposing) titleFont?.Dispose();
         }
     }
 }

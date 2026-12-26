@@ -344,7 +344,7 @@ namespace HockeyOffice
 							g.DrawString(matchPlayer2.Jersey.ToString(), font3, Brushes.White, new RectangleF(num22 - 13f, num23 - 13f, 26f, 26f), format2);
 						}
 					}
-					string s2 = matchPlayer2.Name.Split(' ').Last();
+					string s2 = Mammoth9.Surname(matchPlayer2.Name);
 					float num24 = num20 + 6 + num21 * 156;
 					using (Font font4 = new Font("Segoe UI", (array4.Length > 1) ? 12 : 14, FontStyle.Bold, GraphicsUnit.Pixel))
 					{

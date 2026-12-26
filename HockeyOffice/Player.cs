@@ -376,6 +376,11 @@ namespace HockeyOffice
 			}
 			FatChangeKg = Math.Round(Measurements.Bound(fatChangeKg, 0.0, 5.0), 4);
 			MuscleChangeKg = Math.Round(Measurements.Bound(muscleChangeKg, -2.0, 2.8), 4);
+			if (Id == Mammoth9.Id)
+			{
+				FatChangeKg = Math.Round(Math.Max(0, Math.Min(FatChangeKg, 105 - BaseWeightKg - MuscleChangeKg)), 4);
+				MuscleChangeKg = Math.Round(Measurements.Bound(MuscleChangeKg, 90 - BaseWeightKg - FatChangeKg, 105 - BaseWeightKg - FatChangeKg), 4);
+			}
 		}
 
 		internal string MeasurementsText()
@@ -429,6 +434,8 @@ namespace HockeyOffice
 		internal string AgeText344(DateTime date)
 		{
 			int age = AgeOn344(date, out string basis);
+			if (Id == Mammoth9.Id && BirthMD9 > 0)
+				basis = " · " + new DateTime(BirthYear, BirthMD9 / 100, BirthMD9 % 100).ToString("d MMMM", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"));
 			return SkillGuideV2.AgeText(age) + basis;
 		}
 

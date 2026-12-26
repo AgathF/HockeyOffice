@@ -224,7 +224,7 @@ namespace HockeyOffice
                     g.FillEllipse(dot,circle);
                     var center=TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding;
                     TextRenderer.DrawText(g,(j+1).ToString(),bold,circle,Color.White,center);
-                    TextRenderer.DrawText(g,p?.Name.Split(' ').Last()??"—",Font,
+                    TextRenderer.DrawText(g,p==null?"—":Mammoth9.Surname(p.Name),Font,
                         new Rectangle(Px(x-56),Px(y+20),Px(112),Px(26)),ink,center|TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine);
                 }
             }

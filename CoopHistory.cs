@@ -86,6 +86,11 @@ namespace HockeyOffice
                             Row(Join(own?.Limits,"Касса "+Rub(own?.Cash??c.Money(t))+" · долг "+Rub(own?.Debt??a.Debt)),
                                 Career.SeasonName(y),History5.Results(c.Stats5(y),t),Hockey.Clubs[t]);
                     }
+                    if(!c.Badges.Earned.Contains(Mammoth9.Award))
+                    {
+                        var hidden=Career.AwardText9(Mammoth9.Award,false);
+                        Row(hidden[2],"—",hidden[1],Hockey.Clubs[t]);
+                    }
                     foreach(int n in c.Badges.Earned.Where(i=>i>0 && i<=Career.Awards.Length))
                     {
                         var b=c.DatedBadges5.FirstOrDefault(x=>x.Owner==c.Badges.Key && x.Number==n && x.Team==t);
