@@ -38,8 +38,9 @@ namespace HockeyOffice
             var trial=b.Interim;
             if(trial==null)return true;
             var d=Post23(t,0);
-            return b.EarlyExitV2!=null && !b.Closed && d!=null && d.Name==trial.Name &&
+            return (b.EarlyExitV2!=null || trial.Vacancy && b.TrialUsed18) && !b.Closed && d!=null && d.Name==trial.Name &&
                 d.Until>trial.Until && (trial.Role==1 || trial.Role==2) && Post23(t,trial.Role)==null &&
+                (!trial.Vacancy || trial.Until>0 && b.ReviewDue<trial.Until && Named18(trial.Name)) &&
                 b.DueGames==b.WarningGames+6 && (b.WarningGames==trial.FirstGame || b.WarningGames==trial.FirstGame+6);
         }
 
@@ -48,7 +49,7 @@ namespace HockeyOffice
             return Decide232(actor,apply,t=>{
                 var a=Offices62.Find(o=>o.Team==t);var b=a?.Board17;
                 if(!actor.Automatic || Managed(t) || Suspended16(t) || b==null || b.Closed || b.Interim!=null ||
-                    b.EarlyExitV2!=null || a.Warnings<2 || s.Team!=t || s.Day!=Day ||
+                    b.EarlyExitV2!=null || b.TrialUsed18 || a.Warnings<2 || s.Team!=t || s.Day!=Day ||
                     s.Games<10 || s.Games>=24 || Protected17(t) || old==null || old.Until<=Day ||
                     old!=Post23(t,0) || assistant==null || assistant!=Post23(t,assistant.Role) ||
                     !ConsentsV2(t,assistant,NamedStaff41(assistant.Name)) ||
@@ -65,14 +66,7 @@ namespace HockeyOffice
                     RemoveStaff232(old);
                     if(cost>0)Post(t,new ClubEntry{Day=Day,StaffCost=cost,Description=note+" · компенсация"});
                     b.EarlyExitV2=old.Name;
-                    b.Interim=new InterimV2{Name=assistant.Name,Role=assistant.Role,Until=Day+InterimLimitV2,
-                        Value=StaffValue(assistant.Role,t),FirstGame=s.Games};
-                    SetStaffValue(assistant.Role,t,assistant.Previous);
-                    assistant.Role=0;
-                    HeadMoves++;
-                    Accounts[t].LastBoardReview=Day;
-                    ChangeCoach17(t);
-                    SetTrialV2(s,due);
+                    StartTrial18(s,assistant,due,false,false);
                     Record17(t,"назначение и. о.",evidence+". "+note+$". Компенсация {exit} млн. Оклад помощника сохранён. "+
                         $"Задача на 6 игр — {b.Required} очк. до "+DateOf(due),assistant.Name,-cost);
                     Log("В клубе «"+Hockey.Clubs[t]+"» команду временно принял "+assistant.Name+".");
@@ -138,7 +132,7 @@ namespace HockeyOffice
         internal bool CanApproach(StaffCandidate p,int team)
         {
             int num = MovePremium(p);
-            if (num == 0)
+            if (num == 0 && MarketOrigin(p)!="МХЛ")
             {
                 return true;
             }
@@ -164,7 +158,12 @@ namespace HockeyOffice
                StaffDeals.FirstOrDefault(x=>x.Name==p.Name)!=source ||
                source!=null && (source.Club==t || source.Until<=Day || source.Role!=p.Role))
                 return "Специалист недоступен. Обновите рынок.";
-            if(source==null && p.Origin!=null && !CanApproach(p,t))
+            if(p.Role<5 && (!Named18(p.Name) || LinkedPost18(p)))
+                return "Штатная должность не выставлена на рынок.";
+            if(source!=null && Offices62.Find(o=>o.Team==source.Club)?.Board17?.Interim?.Name==p.Name)
+                return "До завершения временной работы переход недоступен.";
+            if(p.Role<5 && AliasEmployed18(p,source))return "У специалиста уже есть договор.";
+            if(p.Origin!=null && !CanApproach(p,t))
                 return "Агент отклонил переезд. Новый контакт с "+DateOf(90*(Day/90+1))+".";
             return null;
         }
@@ -180,6 +179,8 @@ namespace HockeyOffice
             int t=actor.Team;
             string issue=StaffAvailability232(t,p,source);
             if(issue!=null)return Denied232(issue);
+            if(actor.Automatic && StaffBids23.Any(x=>x.Name==p.Name))
+                return Denied232("Есть открытая заявка на специалиста.");
             var trial=Offices62.Find(o=>o.Team==t)?.Board17?.Interim;
             if(trial!=null && (p.Role==0 || p.Role==trial.Role))
                 return Denied232("Должность занята до завершения временной работы помощника.");
@@ -206,6 +207,8 @@ namespace HockeyOffice
                 return Denied232("Нет согласия владельца на переход.");
             int exit=Severance62(old),total=salary+fee+exit;
             long cost=total*Million41;
+            if(actor.Automatic && p.Role==0 && !CanPayStaff62(SnapshotFor62(t),total))
+                return Denied232("План выплат не покрывает назначение.");
             if(Available14(t)<cost)return Denied232("На договор, компенсации и замену нужно "+total+" млн ₽.");
             if(pending)
                 return Plan232(p.Name+" · заявка до конца дня. При успехе будет списано "+total+" млн ₽.",()=>{
@@ -222,6 +225,7 @@ namespace HockeyOffice
                 {
                     if(consent) AsManager(source.Club,()=>RemoveStaff232(source));
                     else RemoveStaff232(source);
+                    if(source.Role==0)ChangeCoach17(source.Club);
                     long received=StaffCredit86(t,source.Club,fee);
                     if(received>0)Post(source.Club,new ClubEntry{Day=Day,Other=received,Description="Компенсация за "+p.Name});
                     MailTo(source.Club,"Кадровая служба","Переход согласован",

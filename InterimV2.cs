@@ -10,6 +10,7 @@ namespace HockeyOffice
     {
         [XmlAttribute] public string Name;
         [XmlAttribute] public int Role,Value,Until,FirstGame;
+        [XmlAttribute] public bool Vacancy,ByManager;
     }
 
     public sealed partial class Mandate17
@@ -60,7 +61,9 @@ namespace HockeyOffice
         bool ConsentsV2(int t,StaffContract d,StaffCandidate p)
         {
             return d!=null && d.Club==t && (d.Role==1 || d.Role==2) && d.Until>Day+InterimLimitV2 &&
-                p!=null && p.Name==d.Name && p.Role==d.Role && Grade(p)>=72 &&
+                p!=null && Named18(d.Name) && p.Name==d.Name && p.Role==d.Role && Grade(p)>=72 &&
+                (d.Salary>0 || d.Salary==0 && p.Native==t && AnnualStaff(t)>0) &&
+                !AliasEmployed18(p,d) &&
                 !StaffDeals.Any(other=>other!=d && other.Name==d.Name) &&
                 CanApproach(p,t) && !StaffBids23.Any(x=>x.Name==d.Name || x.Team==t && x.Role==d.Role);
         }
@@ -69,7 +72,7 @@ namespace HockeyOffice
         {
             int t=s.Team;
             var a=Office62(t);var b=a.Board17;
-            if(Managed(t) || b.Closed || b.EarlyExitV2!=null || Protected17(t) ||
+            if(Managed(t) || b.Closed || b.EarlyExitV2!=null || b.TrialUsed18 || Protected17(t) ||
                 s.Games<10 || s.Games>=24 || shortage>=3 || earned*2>required ||
                 !CanPayStaff62(s,Severance62(head)))return false;
 
@@ -106,11 +109,17 @@ namespace HockeyOffice
         {
             int t=s.Team;
             var b=Office62(t).Board17;var trial=b.Interim;
-            if(trial==null || s.Games<b.DueGames && Day<trial.Until)return false;
+            if(trial==null)return false;
+            if(s.Games<b.DueGames && Day<trial.Until)
+            {
+                if(!Managed(t) && trial.Vacancy && SearchDue18(t,b))
+                    VacancyPlan18(s,SearchCoach18(s,null,0,false));
+                return false;
+            }
             int earned=s.Points-b.WarningPoints;
             string detail=$"{trial.Name} · за {s.Games-b.WarningGames} игр {earned} очк. при задаче {b.Required}";
             int next=TrialDateV2(t,trial.Until,s.Games);
-            if(!Managed(t) && s.Games>=b.DueGames && earned>=b.Required &&
+            if((!Managed(t) || trial.ByManager) && s.Games>=b.DueGames && earned>=b.Required &&
                 s.Games-trial.FirstGame==6 && next>Day)
             {
                 SetTrialV2(s,next);
@@ -118,8 +127,13 @@ namespace HockeyOffice
                 return false;
             }
             Record17(t,"итоги работы и. о.",detail,trial.Name);
+            if(trial.Vacancy && !Managed(t) && s.Games>=b.DueGames && earned>=b.Required &&
+                Promote18(Computer232(t),s,trial.Name,true).Applied)return true;
             ReturnInterimV2(t);
-            return !Managed(t) && Replace17(SnapshotFor62(t),null,0,false);
+            b.Vacancy18=null;
+            var after=SnapshotFor62(t);
+            if(Managed(t)){ManagerVacancy18(after);return false;}
+            return Replace17(after,null,0,false);
         }
 
         void CloseInterimV2(Snapshot62 s)

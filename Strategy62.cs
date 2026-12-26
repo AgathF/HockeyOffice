@@ -182,6 +182,9 @@ namespace HockeyOffice
                 int start=(PayrollStart86(t,y)-Fixture.Start).Days, end=(PayrollEnd86(t,y)-Fixture.Start).Days;
                 r.Staff=AnnualStaff(t)/1e6+StaffDeals.Where(d=>d.Club==t && d.Until<end &&
                     (d.Until>=Math.Max(start,Day) || i>0)).Sum(d=>d.Salary);
+                // A vacant post is a planning request only. CF1 has no signed cash flow yet.
+                int search=i==0?StaffNeed18(t):0;
+                r.Staff+=search;
                 double committed=(a.Retail6?.Deals.Where(d=>d.Covers(y)).Sum(d=>d.Annual)??0)/1e6;
                 r.Income=support+(i==0 ? partners : AdvanceDeduction7(t)/1e6+committed+.65*Math.Max(0,partners-committed))+
                     gate*HomeCount7(t)+PassSales(t,a.Discount)/1e6;
@@ -193,7 +196,7 @@ namespace HockeyOffice
                     Parts16(t).Where(p=>p.Due>=start && p.Due<end).Sum(p=>p.Left))/1e6;
                 loans=i==0 ? forecast.Debt/1e6 : Math.Max(0,loans-60);
                 r.Space=r.Ceiling-r.Cap-r.Replacements;
-                cash=i==0 ? (forecast.End-forecast.Bids)/1e6 :
+                cash=i==0 ? (forecast.End-forecast.Bids)/1e6-search :
                     cash+r.Income-r.Staff-r.Operations-r.DebtService-(Active65?1+Terms65.All[t].Bps/10000.0:1.14)*Math.Max(r.Floor,r.Payroll+r.Replacements);
                 r.FreeCash=cash;
             }

@@ -14,17 +14,35 @@ namespace HockeyOffice
                 if(a.LastCheck==Day) continue;
                 a.LastCheck=Day;
                 var b=a.Board17;
-                if(b?.Interim!=null && (Managed(t) || Day>=b.Interim.Until))
+                if(b?.Interim!=null && (Managed(t) && !b.Interim.ByManager || Day>=b.Interim.Until))
                 {
-                    if(Managed(t))ReturnInterimV2(t);
+                    if(Managed(t) && !b.Interim.ByManager)ReturnInterimV2(t);
                     else ReviewInterimV2(SnapshotFor62(t));
                 }
-                if(b!=null && (b.Coach!=HeadName(t) || b.Style!=ClubStyle(t)))ChangeCoach17(t);
-                if(Managed(t))continue;
+                if(b!=null && (b.Coach!=HeadName(t) || b.Style!=ClubStyle(t)))
+                {
+                    if(b.Interim!=null && b.Coach==HeadName(t))
+                    {
+                        // A manager's tactical edit must not erase the six-game trial.
+                        b.Style=ClubStyle(t);
+                        if(b.Alternative?.Style!=b.Style)b.Alternative=null;
+                        Changed62(t);
+                    }
+                    else ChangeCoach17(t);
+                }
+                if(Managed(t))
+                {
+                    if(SearchDue18(t,b))
+                    {
+                        var owner=SnapshotFor62(t);
+                        HeadReview62(owner,true);
+                    }
+                    continue;
+                }
                 var expiring=StaffDeals.Where(x=>x.Club==t && x.Role<5 && x.Until<=Day).ToArray();
                 bool scheduled=a.Since<0 || Day-a.Review>=21 && (Day+t)%3==0;
                 if(b!=null && b.Closed)scheduled=false;
-                bool vacancy=Head(t)==null && (Day+t)%7==0;
+                bool vacancy=SearchDue18(t,b);
                 if(!scheduled && !vacancy && expiring.Length==0) continue;
                 if(standings==null) standings=Standings();
                 var s=SnapshotFor62(t,standings);
@@ -35,7 +53,7 @@ namespace HockeyOffice
                 }
                 bool changed=false;
                 if(scheduled || vacancy || expiring.Any(d=>d.Role==0))
-                    changed=HeadReview62(s,scheduled);
+                    changed=HeadReview62(s,scheduled || vacancy);
                 foreach(var d in expiring.Where(x=>x.Role>0))
                     Assistant62(s,d.Role,true);
                 if((changed || scheduled && Day-a.StaffDay>=75 && (Day+t)%4!=0) && expiring.All(d=>d.Role==0))
@@ -76,10 +94,18 @@ namespace HockeyOffice
 
         bool CanPayStaff62(Snapshot62 s,int cost)
         {
-            if(cost==0) return true;
-            if(s.Cash17?.Danger==true || s.Cash17?.Gap>0 && s.Cash17.Low<cost*Million41*3)return false;
-            return Cash[s.Team]>=ProtectedFunds(s.Team)+cost &&
-                s.Low>=cost && (s.Horizon[1].FreeCash>=0 || cost<=s.Balance*.12);
+            return StaffBlock18(s,cost)==null;
+        }
+
+        string StaffBlock18(Snapshot62 s,int cost)
+        {
+            if(cost==0)return null;
+            if(s.Cash17?.Danger==true)return "угроза текущим выплатам";
+            if(s.Cash17?.Gap>0 && s.Cash17.Low<cost*Million41*3)return "разрыв и недостаточный резерв на 35 дней";
+            if(Cash[s.Team]<ProtectedFunds(s.Team)+cost)return "защищённые средства";
+            if(s.Low<cost)return "минимум кассы ниже цены";
+            if(s.Horizon[1].FreeCash<0 && cost>s.Balance*.12)return "обязательства следующего года";
+            return null;
         }
 
         bool Appoint62(Snapshot62 s,StaffCandidate next)
@@ -114,8 +140,17 @@ namespace HockeyOffice
             if(b.Interim!=null)return ReviewInterimV2(s);
             var current=Post23(t,0);
             bool expired=current!=null && current.Until<=Day;
-            if(!Managed(t) && (expired || current==null))
-                return Replace17(s,current,a.Warnings>=2?6:0,expired);
+            if(expired && !Managed(t))return Replace17(s,current,a.Warnings>=2?6:0,true);
+            if(current!=null && !expired)return SportingReview18(s,current,review);
+            SportingReview18(s,null,review);
+            if(Managed(t)){ManagerVacancy18(s);return false;}
+            return SearchDue18(t,b) && Replace17(s,null,0,false);
+        }
+
+        bool SportingReview18(Snapshot62 s,StaffContract current,bool review)
+        {
+            int t=s.Team;
+            var a=Office62(t);var b=a.Board17;
             if(!review || b.Closed || s.Games==0)return false;
             var recent=Form17For(t).TakeWhile(x=>x.Day>Accounts[t].LastBoardReview).Take(12).ToArray();
             if(recent.Length==0)return false;
@@ -135,19 +170,27 @@ namespace HockeyOffice
             var assessment=EvidenceV2For(s,recent);
             int bench=assessment.Bench;
             double shortage=assessment.Shortage;
+            string units=Units18(s,recent,out var unitPressure);
             double trust=4.2+(Accounts[t].Trust-60)*.025+g.Tolerance*.029+g.Patience*.014+(a.Course==Direction62.Rebuild?1.8:0);
             double evidence=Math.Min(1,recent.Length/10.0);
             double score=(assessment.Expected-rate)*12*evidence+Math.Min(6,losses)*.54+
                 Math.Max(-6,deficit)*(left<16?.92:.56)+assessment.Strength+
-                (b.Target<=6?1.7:b.Target>=15?-1.4:0)+Math.Min(2,bench)+
+                (b.Target<=6?1.7:b.Target>=15?-1.4:0)+Math.Min(2,bench)+unitPressure+
                 Math.Min(1.3,s.Needs.Mismatch*.15)+Math.Min(1,(50-s.Mood)*.04)-shortage;
             int earned=s.Points-b.WarningPoints;
             bool recovered=follow && earned>=b.Required;
-            bool poor=left>0 && !recovered && score>=trust && (s.Games>=18 || slump);
+            bool outsideControl=assessment.Recruiting>0 || shortage>=3 || recent.Count(x=>x.Technical)>=2;
+            bool poor=left>0 && !recovered && score>=trust && (s.Games>=18 || slump) &&
+                (!outsideControl || bench>0 && shortage<3);
             string reason=$"место {s.Rank} при цели {b.Target}, поражений подряд {losses}, темп {rate:P0}, "+
-                $"осталось игр {left}. "+assessment.Reason;
+                $"осталось игр {left}, {units}. "+assessment.Reason;
             int previousRequired=b.Required;
             if(follow)reason+=$". Набрано {earned} при задаче {b.Required}";
+            if(current==null)
+            {
+                ReviewVacancy18(s,assessment,recent,dates,reason,slump,follow);
+                return false;
+            }
             b.DueGames=b.Required=0;
             bool search=false;
             if(poor)
@@ -170,8 +213,14 @@ namespace HockeyOffice
             else
             {
                 a.Warnings=0;b.Decision="поддержка";
-                b.ReviewDue=left>0?Day+21:0;
+                b.ReviewDue=left>0?dates[Math.Min(4,left-1)]:0;
                 if(left==0)reason+=". Регулярный чемпионат завершён, далее оценка сезона";
+                if(outsideControl)
+                {
+                    reason+=s.Injured>=3?". Медицинской службе проверить сроки возвращения":
+                        ". Генменеджеру проверить допуск и глубину состава";
+                    if(!Managed(t))FocusV2(s,Day+21);
+                }
                 if(recovered)reason+=". Задача выполнена, предупреждение снято";
             }
             Record17(t,follow?"срок проверки":slump?"спад":"обсуждение",reason);
@@ -196,26 +245,15 @@ namespace HockeyOffice
         {
             int t=s.Team;var a=Office62(t);var b=a.Board17;
             if(Managed(t) || b.Interim!=null || current!=null && !expired && (Protected17(t) || s.Games<24))return false;
-            int exit=Severance62(current);
-            double incumbent=BenchScore62(s,Head(t));
-            double threshold=incumbent+(expired?2:1)-urgency;
-            var options=PeopleMarket.Where(p=>p.Role==0 && (p.Name!=b.EarlyExitV2 || !Protected17(t)) &&
-                    (p.Origin==null || MarketOrigin(p)=="Свободен") &&
-                    !StaffDeals.Any(d=>d.Name==p.Name))
-                .Select(p=>new{Candidate=p,Cost=Request23(p,null)+Fee23(p,null,t)+exit})
-                .Where(x=>CanPayStaff62(s,x.Cost))
-                .Select(x=>new{Person=x.Candidate,x.Cost,Score=BenchScore62(s,x.Candidate)-(.06+.001*a.Manager.Thrift)*x.Cost})
-                .Where(x=>current==null || x.Score>=threshold)
-                .OrderByDescending(x=>x.Score).ThenBy(x=>x.Person.Name,StringComparer.Ordinal);
-            foreach(var x in options)
-            {
-                if(StaffAvailability232(t,x.Person,null)!=null || !Appoint62(s,x.Person))continue;
-                Record17(t,"назначение",Hockey.Styles[Preferred41(x.Person)]+" · компенсация "+exit,
-                    x.Person.Name,-x.Cost*Million41);
+            if(current==null && b.Vacancy18?.Checked==Day)return false;
+            var search=SearchCoach18(s,current,urgency,expired);
+            if(current==null && search.Options.Count>0 && TryVacancyTrial18(s,search.Options.Max(x=>x.Score)))
                 return true;
-            }
+            if(SignCoach18(s,search))return true;
             if(expired)
             {
+                int last=b.LastGame;
+                int renewal=Renewal232(current);
                 if(urgency>=5)
                 {
                     RemoveStaff232(current);
@@ -224,13 +262,25 @@ namespace HockeyOffice
                 }
                 else Retain62(s,current);
                 b.Decision=StaffDeals.Contains(current)?"продление":"непродление";
-                Record17(t,"окончание договора","равноценной замены в бюджете нет",current.Name);
+                string why=StaffDeals.Contains(current)?"Продление на год":urgency>=5?"Отказ после оценки результатов":
+                    current.Until<Day?"Срок договора прошёл":"Продление не покрыто бюджетом";
+                Record17(t,"окончание договора",why+" · "+renewal+" млн. Поиск — "+search.Block+". "+search.Summary,current.Name);
+                if(StaffDeals.Contains(current))return false;
+                b.LastGame=last;
+                SportingReview18(s,null,true);
             }
             else if(current!=null)
             {
                 b.Decision="поиск";
-                Record17(t,"сохранение штаба","нет согласованной замены с учётом стиля, оклада и компенсации");
+                Record17(t,"сохранение штаба",search.Block+". "+search.Summary);
+                return false;
             }
+            if(TryVacancyTrial18(s))
+            {
+                if(search.Consent>0 && search.Affordable==0)VacancyPlan18(s,search);
+                return true;
+            }
+            VacancyPlan18(s,search);
             return false;
         }
 

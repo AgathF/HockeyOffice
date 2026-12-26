@@ -376,7 +376,7 @@ namespace HockeyOffice
 		{
 			get
 			{
-				return Candidates.Concat(Graduates.Where((StaffCandidate x) => x.ReadyYear <= SeasonYear));
+				return MarketRoles18().Concat(Graduates.Where((StaffCandidate x) => x.ReadyYear <= SeasonYear));
 			}
 		}
 
@@ -2837,6 +2837,7 @@ namespace HockeyOffice
 		private void EndStaffContract(StaffContract d)
 		{
 			StaffDeals.Remove(d);
+			ReleaseCoach18(d);
 			if (d.Role != 0)
 			{
 				return;
@@ -3010,7 +3011,7 @@ namespace HockeyOffice
 
 		internal string MarketOrigin(StaffCandidate p)
 		{
-			if (!ReleasedOutside.Contains(p.Name))
+			if (!ReleasedOutside.Contains(p.Name) && !FormerHead18(p))
 			{
 				return p.Origin;
 			}
@@ -4424,7 +4425,7 @@ namespace HockeyOffice
 			foreach (int t in career.Offices7) career.RefreshShop6(t);
 			if(!forming23)career.OpenPlans17();
 			career.Log("Открыта предсезонная подготовка клубов.");
-			career.Receive(Hockey.Coaches[club], "План на сборы", "Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.", 0);
+			career.Receive(career.HeadName(club), "План на сборы", "Прошу оценить состав к началу сборов. В штабе можно обсудить игровую систему.", 0);
 			return career;
 		}
 

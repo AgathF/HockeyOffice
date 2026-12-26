@@ -184,9 +184,17 @@ namespace HockeyOffice
             bool coachIssue=unused>0 || reset && !thin && !injury && poorRecruiting==0 && s.Shallow==0 && wins<=1 &&
                 (sample.Length==0?s.Injured==0:sample.Length>=3 && sample.Average(x=>x.Points/2.0-x.Expect/1000.0)<-.10);
             b.Decision=miss && !b.Late && coachIssue?"поиск":"поддержка";
+            if(miss && !b.Late && !reset && !keep)
+                b.Outcome+=injury?". Учитываем потери ядра":wins>=3 && strong?
+                    ". Учитываем равную серию с сильным соперником":". Недостаточно оснований менять курс";
+            if(Post23(t,0)==null)
+            {
+                b.Decision="поручение";
+                b.Outcome+=". Пост свободен. Генменеджеру сверить кандидатов и покрытие";
+            }
             if(b.Late)b.Outcome+=". Цель в кубке до загрузки неизвестна";
             Adopt17(s,next,"итог сезона",b.Outcome);
-            if(!Managed(t) && b.Decision=="поиск")
+            if(!Managed(t) && (b.Decision=="поиск" || Post23(t,0)==null))
                 Replace17(s,Post23(t,0),Math.Min(8,3+unused*2+b.Failures),false);
             Recheck17(t);
         }
@@ -197,6 +205,7 @@ namespace HockeyOffice
             a.Warnings=0;a.Urgent=!Managed(t);
             Changed62(t);
             if(b==null || Suspended16(t))return;
+            if(Post23(t,0)!=null && b.Interim==null)b.Vacancy18=null;
             b.Coach=HeadName(t);b.Style=ClubStyle(t);b.LastGame=Day;b.LastDiscussion=-100;
             b.DueGames=b.Required=b.WarningGames=b.WarningPoints=0;
             b.Decision="смена тренера";

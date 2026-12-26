@@ -63,6 +63,11 @@ namespace HockeyOffice
 
         private StaffCandidate NamedStaff41(string name)
         {
+            if(Promoted18.Count>0)
+            {
+                var promoted=Promoted18.Find(x=>x.Name==name);
+                if(promoted!=null)return promoted;
+            }
             StaffCandidate c;
             if (StaffLookup41.ByName.TryGetValue(name, out c)) return c;
             return Graduates.Find(g => g.Name == name && g.ReadyYear <= SeasonYear);

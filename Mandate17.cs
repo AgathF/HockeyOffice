@@ -49,8 +49,10 @@ namespace HockeyOffice
             var a=Offices62.Find(o=>o.Team==t);
             var b=a?.Board17;
             if(b==null)return;
+            bool vacancy=cause=="вакансия" && b.Vacancy18!=null;
             a.History17.Add(new Decision17{Team=t,Year=b.Year,Number=++b.Sequence,Day=Day,Fixed=b.Fixed,Target=b.Target,
-                Cup=b.Cup,Horizon=b.Horizon,ReviewDue=b.ReviewDue,DueGames=b.DueGames,Required=b.Required,Games=b.WarningGames,
+                Cup=b.Cup,Horizon=b.Horizon,ReviewDue=vacancy?b.Vacancy18.Next:b.ReviewDue,
+                DueGames=vacancy?0:b.DueGames,Required=vacancy?0:b.Required,Games=b.WarningGames,
                 Points=b.WarningPoints,Before=before??a.Course,After=a.Course,Trigger=cause,Reason=why,
                 Head=b.Coach,Coach=b.Decision,Action=action,Amount=amount});
         }
@@ -144,6 +146,7 @@ namespace HockeyOffice
                 a.History17.RemoveAll(x=>x.Year<SeasonYear-3);
                 if(carry)
                 {
+                    if(Post23(t,0)==null)b.Vacancy18=prior.Vacancy18;
                     // June/July signings are first assessed in the coming season.
                     // The prior decision and the original transaction keep their own IDs.
                     foreach(var h in prior.Additions.Where(x=>x.ForYearV2==SeasonYear &&
@@ -229,13 +232,17 @@ namespace HockeyOffice
 
         internal void ValidatePlans17()
         {
+            if(Promoted18.Any(p=>p==null || p.Role!=0 || p.Price<=0 || p.Price>StaffMax232 ||
+                !Candidates.Any(x=>x.Name==p.Name && (x.Role==1 || x.Role==2))) ||
+                Promoted18.GroupBy(p=>PersonKey18(p.Name)).Any(g=>g.Count()!=1))
+                throw new System.IO.InvalidDataException("Проверьте назначения тренеров.");
             if(Offices62.GroupBy(x=>x.Team).Any(g=>g.Count()!=1))throw new System.IO.InvalidDataException("Повтор офиса.");
             foreach(var a in Offices62.Where(x=>x.Board17!=null))
             {
                 var b=a.Board17;
                 if(b.Alternative!=null && (string.IsNullOrEmpty(b.Alternative.Lost) || b.Alternative.Slot<0 || b.Alternative.Slot>6 ||
                     b.Alternative.Limit<=0 || b.Alternative.Until<0) || !ValidInterimV2(a.Team,b) || !ValidEvidenceV2(b) || (b.Version!=1 && b.Version!=2) || b.Year>SeasonYear || b.Fixed<August(b.Year) || b.Cup<0 || b.Cup>5 ||
-                    b.Required<0 || b.DueGames<0 || b.DueGames>0 && b.DueGames<=b.WarningGames ||
+                    !ValidVacancy18(b.Vacancy18) || b.Required<0 || b.DueGames<0 || b.DueGames>0 && b.DueGames<=b.WarningGames ||
                     b.Additions.GroupBy(x=>x.Deal).Any(g=>g.Count()>1) ||
                     a.History17.Any(x=>x.Team!=a.Team || x.Year>b.Year) ||
                     a.History17.GroupBy(x=>new{x.Year,x.Number}).Any(g=>g.Count()>1))
