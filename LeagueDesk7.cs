@@ -64,7 +64,7 @@ namespace HockeyOffice
             top.Controls.Add(club,0,0);top.Controls.Add(date,0,1);enabled.Anchor=AnchorStyles.Right;
             top.Controls.Add(enabled,1,0);top.SetRowSpan(enabled,2);
             feedback.Dock=DockStyle.Bottom;feedback.Height=40;feedback.Padding=new Padding(12,1,5,1);
-            feedback.Text="Одиночная карьера   /   Суммы в млн ₽. Исходные данные ВХЛ и решения комиссии смоделированы.";
+            feedback.Text="Одиночная карьера   /   Суммы в млн ₽. Результаты до 2026/27 взяты из архива. Финансы и решения комиссии смоделированы.";
             tabs.Padding=new Point(16,6);
             Controls.Add(tabs);Controls.Add(feedback);Controls.Add(top);
             var review=Tab("Финансовая комиссия");
@@ -211,7 +211,7 @@ namespace HockeyOffice
             {
                 var f=c.File7(c.Club);
                 if(c.Dynamic7 && c.Case20(c.Club)==null && v.Candidate && c.Date<=new DateTime(y,3,1))Action7(f.Wants?"Отозвать заявку":c.Suspended16(c.Club)?"Вернуться в ВХЛ":"Подать заявку в КХЛ","bid",true);
-                if(c.Active65 && c.Dynamic7 && c.Lower7(c.Club) && c.Case20(c.Club)==null && c.Date<=new DateTime(y,3,1) && c.Rating21(c.Club))
+                if(c.CanChangeSupport23(v))
                     Action7(f.Support21?"Отказаться от поддержки":"Заявка с поддержкой","support21",true);
                 if(c.TrancheText16(c.Club)!=null)Action7("Запросить досрочный взнос","advance",true);
                 if(!f.Rented)Action7("Запасная арена · 45 млн","rent",v.Condition<55 || v.Seats<v.MinSeats);

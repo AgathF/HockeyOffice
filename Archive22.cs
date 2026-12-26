@@ -23,6 +23,28 @@ namespace HockeyOffice
                 Divisions=seasons.Value[year],Through=(new DateTime(year+1,7,31)-Fixture.Start).Days};
         }
 
+        // Match against the opening registry, not the current division or the
+        // club's rank in a season. A missing participant has no observation.
+        internal static Season72 Result23(int t,int year)
+        {
+            if(!Has(year) || Nhl82.Is(t))return null;
+            int key=Registry7.Keys[t];
+            string league=t<Registry7.First?History5.K:History5.V;
+            string name=Registry7.Locations[t][0];
+            if(key==12)name="Металлург Мг";
+            if(key==21)name=year<2025?"Куньлунь Ред Стар":"Шанхай Дрэгонс";
+            if(key==96 && year<2025)name="СКА-Нева";
+            var d=seasons.Value[year].Single(x=>x.League==league);
+            int club=Array.IndexOf(d.Names22,name);
+            if(club<0)return null;
+            var row=d.Table[club];
+            if(row.Played<=0)return null;
+            var h=new Season72{Key=key,League=league,Year=year,Rank=club+1,Teams=d.Table.Length,
+                Played=row.Played,Points=row.Points,SeriesWon=d.Bracket.Count(s=>s.Winner==club),Archive23=true};
+            h.Mark[1]=Career.Sport23(h);
+            return h;
+        }
+
         internal static IEnumerable<string[]> Finals(string league)
         {
             if(league==History5.M)return Array.Empty<string[]>();

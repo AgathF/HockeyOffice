@@ -32,9 +32,8 @@ namespace HockeyOffice
             var ranks=Standings().Select((x,i)=>new{t=x.Club,rank=i+1})
                 .Concat(VhlTable(SeasonYear).Select((x,i)=>new{t=Registry7.VSlot(x.Id),rank=i+1}))
                 .ToDictionary(x=>x.t,x=>x.rank);
-            if(stage<=2)foreach(int t in Vhl7())ApplyAI21(t);
             r.Cases=Khl7().Concat(Vhl7()).Concat(FieldFor7()?.Paused16??Array.Empty<int>())
-                .Select(t=>Assess7(t,ranks.TryGetValue(t,out int rank)?rank:0)).ToList();
+                .Select(t=>Assess7(t,ranks.TryGetValue(t,out int rank)?rank:0,Date<=dates[1])).ToList();
             if(stage<4)
             {
                 foreach(var v in r.Cases.Where(v=>!v.Candidate))Observe16(r,v,false);

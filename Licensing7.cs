@@ -116,7 +116,7 @@ namespace HockeyOffice
             return Assess7(t,rank);
         }
 
-        Verdict7 Assess7(int t,int rank)
+        Verdict7 Assess7(int t,int rank,bool applyAI=false)
         {
             var f=File7(t);
             bool senior=Offices7.Contains(t), lower=Lower7(t) || Suspended16(t);
@@ -219,6 +219,7 @@ namespace HockeyOffice
             if(lower && strength<61 && !conflict)issues.Add("неконкурентоспособная основа");
             if(!lower && v.Conditional && issues.Count==0)issues.Add("часть бюджета зависит от продаж билетов");
             AssessHistory72(v,issues,action);
+            if(applyAI && lower)ApplyAI21(v);
             Consider21(v,f,!v.Hard && !late && !conflict && f.Base>=45 && depth &&
                 v.Potential>=3200 && strength>=61 && v.Future<=rule.Cap*Million,issues,action);
             v.Decision=lower?(!f.Wants?"Заявка не подана":v.Ready?"Кандидат допущен":"Отказ кандидату"):

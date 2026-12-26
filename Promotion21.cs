@@ -19,18 +19,30 @@ namespace HockeyOffice
 
     public partial class Career
     {
-        internal const string Terms21="За сезон в КХЛ принимают не больше одного клуба. При нехватке гарантий регион покроет 40%, владелец 35%. "+
+        internal const string Terms21="Для поддержки нужен индекс от 75. Спорт даёт 20%, включая сыгранные сезоны до старта карьеры. "+
+            "За сезон в КХЛ принимают не больше одного клуба. При нехватке гарантий регион покроет 40%, владелец 35%. "+
             "Остальные 25% — заём КХЛ до 250 млн ₽ под 0%. Четыре платежа в июле со второго по пятый сезон. "+
             "Расчёт обновится 1 августа. До регистрации деньги не поступят.";
 
-        // Only a completed observation qualifies. The same G7.2 index ranks
-        // candidates and determines access to the programme, including for AI.
-        internal bool Rating21(int t)=>Window72(t).Length>0 && Composite72(Average72(t))>=75;
-        void ApplyAI21(int t)
+        internal static bool Rating21(Verdict7 v)=>v.Seasons72>0 && v.Index72>=75;
+
+        bool Eligible21(Verdict7 v,bool allowWithdrawal)
         {
-            if(!Active65 || !Dynamic7 || Managed(t) || Case20(t)!=null || !Rating21(t))return;
+            int t=v.Team;
+            if(!Active65 || !Dynamic7 || !Lower7(t) || Suspended16(t) || Case20(t)!=null)return false;
             var f=File7(t);
-            if(f.Independent && LinkFor73(t)==null)f.Wants=f.Support21=true;
+            // The opening rating can fall before the deadline. Keep withdrawal available.
+            return allowWithdrawal && f.Support21 || f.Independent && LinkFor73(t)==null && Rating21(v);
+        }
+
+        internal bool CanChangeSupport23(Verdict7 v)=>Review7Now?.Stage!=4 &&
+            Date<=new DateTime(SeasonYear+1,3,1) && Eligible21(v,true);
+
+        void ApplyAI21(Verdict7 v)
+        {
+            if(Managed(v.Team) || !Eligible21(v,false))return;
+            var f=File7(v.Team);
+            v.Offered=f.Wants=f.Support21=true;
         }
 
         static long Market21(int t)=>t<Registry7.First?Terms65.All[t].Core:Registry7.Budget(t)*Million;
@@ -45,9 +57,9 @@ namespace HockeyOffice
             var x=v.Finance16;
             var q=new Entry21{Requested=requested};
             if(v.Funds>=v.Plan){q.Reason="План уже покрыт. Заём не нужен.";return q;}
-            if(v.Index72<75 || v.Seasons72==0)
+            if(!Rating21(v))
             {
-                q.Reason=v.Seasons72==0?"Для поддержки нужен хотя бы один завершённый сезон карьеры.":"Для поддержки нужен индекс от 75.";
+                q.Reason=v.Seasons72==0?"Для поддержки нужен хотя бы один сыгранный сезон за последние три года.":"Для поддержки нужен индекс от 75.";
                 return q;
             }
             if(FundDebt16(t)>0 || x.Late>0 || x.Crisis || !x.PlanOk || Case20(t)!=null)

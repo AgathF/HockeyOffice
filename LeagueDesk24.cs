@@ -46,21 +46,27 @@ namespace HockeyOffice
             rows.AddRange(c.Pacts24.Where(x=>x.Friendly && x.To==t && x.Until==c.Day).Select(x=>"Приглашение сегодня · "+Hockey.Clubs[x.From]+" · выберите этот клуб и нажмите «Сыграть»."));
             var review=new List<string>{c.Dynamic7?"Динамика включена · приём заявок до 1 марта, исправления до 15 марта, решение 15 апреля.":"Приём в КХЛ выключен. Хост может включить ежегодный пересмотр."};
             if(c.Active65)review.Add("При провале санации возможны перевод в ВХЛ и год паузы. "+(c.Suspended16(t)?"":c.Status20(t)));
+            var live=c.Evaluate7(t);
             if(c.Dynamic7 || c.Active65)
             {
-                var verdict=c.Review7Now?.Stage==4?c.Review7Now.Cases.FirstOrDefault(x=>x.Team==t):c.Evaluate7(t);
+                var verdict=c.Review7Now?.Stage==4?c.Review7Now.Cases.FirstOrDefault(x=>x.Team==t):live;
                 if(verdict!=null)
                 {
                     review.Add(c.CaseText16(verdict));
                     review.Add("Финансирование "+Career.Amount41(verdict.Coverage21)+" / "+Career.Amount41(verdict.Plan)+" млн ₽. "+verdict.Advice);
                 }
             }
-            double total=Career.Composite72(c.Average72(t));
-            review.Add("Устойчивость за три сезона · "+(total<0?"пока нет данных":total.ToString("0.0")+" из 100"));
-            foreach(var y in c.Window72(t))review.Add(y.Year+" · "+y.League+"   "+string.Join("    ",Enumerable.Range(0,7).Select(i=>Career.Names72[i]+" "+Career.Weights72[i]+"%  "+(y.Mark[i]<0?"—":y.Mark[i].ToString("0.0")))));
+            var seasons=c.Window72(t);
+            var avg=c.Average72(live,seasons);
+            var shares=Career.Shares23(avg);
+            review.Add("Индекс сейчас · "+(live.Index72<0?"пока нет данных":Career.IndexText23(live.Index72)+" из 100")+
+                " · сезонов "+seasons.Length+"/3. "+Career.Sources23(seasons));
+            if(live.Index72>=0)review.Add(string.Join("    ",Enumerable.Range(0,7).Where(i=>shares[i]>0)
+                .Select(i=>Career.Names72[i]+" "+shares[i].ToString("0.#")+"%  "+avg[i].ToString("0.0"))));
+            foreach(var y in seasons)review.Add(Career.SeasonName(y.Year)+" · "+y.League+(y.Archive23?" · архив":" · карьера")+"   "+
+                string.Join("    ",Enumerable.Range(0,7).Where(i=>y.Mark[i]>=0).Select(i=>Career.Names72[i]+" "+y.Mark[i].ToString("0.0"))));
             return new Board24{Upper=c.Khl7(),Lower=c.Vhl7(),League=c.LeagueName7(t),Dynamic=c.Dynamic7,Bid=c.File7(t).Wants,
-                CanSupport21=c.Active65 && lower && c.Dynamic7 && c.Case20(t)==null && c.Rating21(t) &&
-                    c.Date<=new DateTime(c.SeasonYear+1,3,1),Support21=c.File7(t).Support21,
+                CanSupport21=c.CanChangeSupport23(live),Support21=c.File7(t).Support21,
                 LicenseKey16=c.LicenseKey16(t),Early16=c.TrancheText16(t),Control16=c.Active65,Recovery20=c.Case20(t)!=null,Paused16=c.Suspended16(t),
                 Linked=link!=null,Limit=link?.Limit??10,Review=string.Join("\r\n",review),Partnership=string.Join("\r\n",rows),
                 Partners=!lower?Array.Empty<int>():link==null?c.Partners73(t):new[]{link.Parent},

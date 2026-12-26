@@ -50,8 +50,8 @@ namespace HockeyOffice
                 if(!f.Wants && (!f.Independent || game.LinkFor73(club)!=null))return Answer.No("Сначала завершите соглашение и подтвердите самостоятельность.");
                 if(o.Target=="support21")
                 {
-                    if(o.Arg==null || !game.Active65 || paused || !game.Rating21(club) || !f.Independent || game.LinkFor73(club)!=null)
-                        return Answer.No("Нужны самостоятельный клуб ВХЛ и рейтинг от 75 за завершённые сезоны.");
+                    if(o.Arg==null || !game.CanChangeSupport23(game.Evaluate7(club)))
+                        return Answer.No("Нужны самостоятельный клуб ВХЛ, хотя бы один сыгранный сезон из трёх и индекс от 75.");
                     f.Support21=!f.Support21;f.Wants=true;
                     return Answer.Yes(f.Support21?"Заявка на повышение с поддержкой подана.":"Заявка сохранена без поддержки.");
                 }

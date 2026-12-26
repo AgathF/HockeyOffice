@@ -187,7 +187,7 @@ namespace HockeyOffice
             {
                 var q=v.Entry;
                 string state=q.Approved?"С поддержкой":q.Requested?"Поддержка запрошена":"Поддержка по заявке";
-                lines.Insert(0,state+" · рейтинг "+(v.Index72<0?"—":v.Index72.ToString("0.00"))+" из 100 · порог 75 · одно место за сезон при наличии вакансии.\r\n"+Details21(q));
+                lines.Insert(0,state+" · рейтинг "+IndexText23(v.Index72)+" из 100 · порог 75 · сезонов "+v.Seasons72+"/3 · спорт 20% · не больше одного повышения за сезон.\r\n"+Details21(q));
             }
             if(Review7Now?.Stage==4 && Active65)
             {

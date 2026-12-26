@@ -9,7 +9,7 @@ namespace HockeyOffice
     {
         readonly Label rating=Look73.Title("",14,true), advice=Look73.Title("",10),
             pay=Look73.Title("",10), links=Look73.Title("",12,true), note=Look73.Title("",10);
-        readonly DataGridView scores=Look73.Table(new[]{"Направление","Вес","1","2","3","Среднее","Вклад"},
+        readonly DataGridView scores=Look73.Table(new[]{"Направление","Доля","1","2","3","Оценка","Вклад"},
             new[]{236,75,142,142,142,108,105});
         readonly ListView borrowed=Grid();
         readonly FlowLayoutPanel terms=Buttons(),actions=Buttons();
@@ -80,32 +80,43 @@ namespace HockeyOffice
                 terms.Controls[5].Text=link!=null?"Продлить":"Предложить условия";
                 return;
             }
-            var avg=c.Average72(t);double total=Career.Composite72(avg);
+            if(Nhl82.Is(t) || c.Leagues==null){scores.Rows.Clear();rating.Text="Индекс доступен клубам КХЛ и ВХЛ.";advice.Text=pay.Text="";return;}
             var rows=c.Window72(t);
-            var v=c.Dynamic7?(c.Review7Now?.Stage==4?c.Review7Now.Cases.Find(x=>x.Team==t):c.Evaluate7(t)):null;
-            rating.Text="Устойчивость   "+Mark73(total)+" / 100       ·       Сезонов   "+rows.Length+" из 3       ·       "+
+            var live=c.Evaluate7(t);
+            var avg=c.Average72(live,rows);
+            double total=live.Index72;
+            var shares=Career.Shares23(avg);
+            var v=c.Dynamic7?(c.Review7Now?.Stage==4?c.Review7Now.Cases.Find(x=>x.Team==t):live):null;
+            rating.Text="Индекс сейчас   "+(total<0?"—":Career.IndexText23(total)+" / 100")+"     ·     Сезонов   "+rows.Length+" из 3     ·     "+
                 (v==null?"Динамика лиг выключена":(v.Warning72?"Предупреждение   /   ":"")+v.Decision);
-            double sum=Enumerable.Range(0,7).Where(i=>avg[i]>=0).Sum(i=>Career.Weights72[i]);
             scores.Rows.Clear();
             var span=Enumerable.Range(c.SeasonYear-3,3).Select(y=>rows.FirstOrDefault(x=>x.Year==y)).ToArray();
-            for(int j=0;j<3;j++)scores.Columns[2+j].HeaderText=Career.SeasonName(c.SeasonYear-3+j)+" "+(span[j]?.League??"");
+            for(int j=0;j<3;j++)
+            {
+                var h=span[j];
+                var column=scores.Columns[2+j];
+                column.HeaderText=Career.SeasonName(c.SeasonYear-3+j)+" "+(h?.League??"");
+                column.ToolTipText=h==null?"Клуб не играл в этом сезоне.":
+                    (h.Archive23?"Архив":"Карьера")+" · место "+h.Rank+" из "+h.Teams+", очки "+h.Points+
+                    " за "+h.Played+" игр, выиграно серий "+h.SeriesWon;
+            }
             for(int i=0;i<7;i++)
             {
                 string number(int j)=>span[j]==null?"—":Mark73(span[j].Mark[i]);
-                int n=scores.Rows.Add(Career.Names72[i],Career.Weights72[i]+"%",number(0),number(1),number(2),
-                    Mark73(avg[i]),avg[i]<0?"—":Mark73(avg[i]*Career.Weights72[i]/sum));
+                int n=scores.Rows.Add(Career.Names72[i],shares[i]>0?shares[i].ToString("0.#")+"%":"—",number(0),number(1),number(2),
+                    Mark73(avg[i]),shares[i]==0?"—":Mark73(avg[i]*shares[i]/100));
                 scores.Rows[n].Cells[5].Style.ForeColor=avg[i]<0?Ink:avg[i]<50?Red:Teal;
             }
             string score(int j)=>span[j]==null?"—":Mark73(span[j].Total);
-            int last=scores.Rows.Add("Итого","100%",score(0),score(1),score(2),"",Mark73(total));
+            int last=scores.Rows.Add("Итого",total>=0?"100%":"—",score(0),score(1),score(2),"",Career.IndexText23(total));
             scores.Rows[last].DefaultCellStyle.BackColor=Color.FromArgb(211,240,234);
             scores.Rows[last].DefaultCellStyle.Font=bold;scores.ClearSelection();
             var weak=Enumerable.Range(0,7).Where(i=>avg[i]>=0 && avg[i]<55).OrderBy(i=>avg[i]).Take(2).ToArray();
-            advice.Text=(rows.Length==0?"Первая оценка появится 1 августа после завершения сезона.":weak.Length==0?"Слабых направлений ниже 55 баллов нет.":
+            advice.Text=Career.Sources23(rows)+"\r\n"+(rows.Length==0?"Заявку с поддержкой можно подать при индексе от 75.":weak.Length==0?"Слабых направлений ниже 55 баллов нет.":
                 string.Join("   ·   ",weak.Select(i=>Career.Names72[i]+" — "+Career.Help72[i].ToLowerInvariant())))+
                 "\r\n"+(v==null?"Финансовые требования проверяются отдельно при включённой динамике.":c.Review7Now?.Stage==4?
                 c.Review7Now.Summary:"Подача до 1 марта, исправления до 15 марта "+(c.SeasonYear+1)+" г., решение 15 апреля.   "+v.Reason);
-            pay.Text=c.World73?c.PayInfo73(t):"Пропуски не уменьшают оценку. Вес распределён между известными направлениями.";
+            pay.Text=c.World73?c.PayInfo73(t):"При наличии результатов доля спорта составляет 20%. Остальные 80% распределены по известным направлениям.";
         }
     }
 }

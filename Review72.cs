@@ -13,6 +13,7 @@ namespace HockeyOffice
         [XmlAttribute] public long Sales,Flow,Debt,Arrears,Rescue,Capacity,Audience;
         // A missing component is -1. Zero is a valid observation.
         public double[] Mark=Enumerable.Repeat(-1d,7).ToArray();
+        internal bool Archive23;
         internal double Total => Career.Composite72(Mark);
         internal bool Distress => Mark[1]>=0 && Mark[1]<32 && Mark[2]>=0 && Mark[2]<43 && Rescue>0;
     }
@@ -25,17 +26,91 @@ namespace HockeyOffice
         internal static readonly string[] Names72={"Финансовая устойчивость","Спортивные результаты","Посещаемость","Инфраструктура","Коммерческие доходы","Развитие молодёжи","Регион"};
         internal static readonly string[] Help72={"Погасить просрочки и снизить долговую нагрузку","Усилить слабые позиции и проверить звенья","Пересмотреть тарифы и продажи абонементов","Обновить арену, базу и медицинскую службу","Развивать мерч, питание и спонсорство","Дать выпускникам больше игрового времени","Учитывать конкуренцию за зрителя"};
         static double Bound72(double x)=>Math.Round(Math.Max(0,Math.Min(100,x)),2);
+        // A sporting observation is always 20% of the index. Only the other
+        // components share the remaining 80%. Sport alone cannot grant credit.
+        internal static double[] Shares23(double[] marks)
+        {
+            var shares=new double[Weights72.Length];
+            int known=0;
+            for(int i=0;i<shares.Length;i++)
+                if(i!=1 && marks[i]>=0)known+=Weights72[i];
+            if(known==0)return shares;
+            if(marks[1]>=0)shares[1]=Weights72[1];
+            for(int i=0;i<shares.Length;i++)
+                if(i!=1 && marks[i]>=0)shares[i]=Weights72[i]*(100-shares[1])/known;
+            return shares;
+        }
         internal static double Composite72(double[] marks)
         {
-            var known=Enumerable.Range(0,7).Where(i=>marks[i]>=0).ToArray();
-            return known.Length==0?-1:known.Sum(i=>marks[i]*Weights72[i])/known.Sum(i=>Weights72[i]);
+            var shares=Shares23(marks);
+            if(!shares.Any(w=>w>0))return -1;
+            return shares.Select((w,i)=>w*marks[i]).Sum()/100;
         }
-        internal Season72[] Window72(int t)=>History72.Where(h=>h.Key==Registry7.Keys[t] && h.Year<SeasonYear &&
-            h.Year>=SeasonYear-3).OrderBy(h=>h.Year).ToArray();
-        internal double[] Average72(int t)
+
+        // Keep a near miss visibly below the programme's exact cut-off.
+        internal static string IndexText23(double value)=>value<0?"—":value>=74.995 && value<75?"<75":value.ToString("0.00");
+
+        internal static double Sport23(Season72 h)=>
+            Bound72(45d*(h.Teams-h.Rank)/(h.Teams-1)+45d*h.Points/(2*h.Played)+2.5*h.SeriesWon);
+
+        internal Season72[] Window72(int t)
         {
-            var rows=Window72(t);
-            return Enumerable.Range(0,7).Select(i=>rows.Where(x=>x.Mark[i]>=0).Select(x=>x.Mark[i]).DefaultIfEmpty(-1).Average()).ToArray();
+            int first=SeasonYear-3,key=Registry7.Keys[t];
+            var rows=History72.Where(h=>h.Key==key && h.Year>=first && h.Year<SeasonYear && h.Played>0)
+                .GroupBy(h=>h.Year).Select(g=>g.First()).ToList();
+            // Derive only the seasons still in the window. Never backfill the save.
+            for(int year=first;year<Math.Min(SeasonYear,Archive22.Start);year++)
+            {
+                if(rows.Any(old=>old.Year==year))continue;
+                var h=Archive22.Result23(t,year);
+                if(h!=null)rows.Add(h);
+            }
+            return rows.OrderBy(h=>h.Year).ToArray();
+        }
+
+        double RegionMark23(int t)=>Bound72(27+Arena.All[t].Demand*46+
+            Math.Log(1+Market6.Population(t))*4-4*Rivals63(t));
+
+        double SiteMark23(int t)
+        {
+            var site=Infrastructure63(t);
+            return Bound72(.5*site.Condition+18+17*site.Training+Math.Min(15,Accounts[t].Medics*3+Active63(t,Plan63.Rehab)*4));
+        }
+
+        internal double[] Average72(Verdict7 v,Season72[] rows)
+        {
+            var avg=Enumerable.Range(0,7).Select(i=>rows.Where(r=>r.Mark[i]>=0)
+                .Select(r=>r.Mark[i]).DefaultIfEmpty(-1).Average()).ToArray();
+            if(rows.Length==0 || !rows.All(h=>h.Archive23))return avg;
+
+            // No closed club accounts yet. Use the current licence dossier once,
+            // never as three fictional financial years. Test the club's own league
+            // here. Admission still requires the separate three-year KHL forecast.
+            int t=v.Team;
+            avg[6]=RegionMark23(t);
+            if(!Offices7.Contains(t))return avg;
+            avg[3]=SiteMark23(t);
+            var x=v.Finance16;
+            if(x!=null)
+            {
+                long plan=v.Candidate?x.LowerPlan:v.Plan;
+                long funds=v.Candidate?x.LowerFunds:v.Funds;
+                if(plan>0)
+                {
+                    double cover=Math.Max(0,Math.Min(1,(double)funds/plan));
+                    avg[0]=Bound72(85*cover-40d*(v.Debt+x.Principal)/plan-65d*Finance65[t].Drawn/plan-
+                        (x.Late>0 || v.Arrears>0?25:0)-Math.Min(25,Accounts[t].RedDays/4.0));
+                }
+            }
+            return avg;
+        }
+
+        internal static string Sources23(Season72[] rows)
+        {
+            if(rows.Length==0)return "Индекс появится после первого сыгранного сезона. Пропущенные годы не учитываются.";
+            if(rows.All(h=>h.Archive23))return "Спорт — из архива. Остальные оценки — по текущим данным клуба и гарантиям в своей лиге.";
+            if(rows.Any(h=>h.Archive23))return "Из архива до 2026/27 учтён только спорт. Остальные оценки — по завершённым сезонам карьеры.";
+            return "Индекс учитывает только сыгранные сезоны за последние три года.";
         }
 
         internal void Close72(PeriodGame[] matches)
@@ -57,7 +132,7 @@ namespace HockeyOffice
                     :Series.Count(s=>s.Champion()==t);
                 if(row.Played>0)
                 {
-                    h.Mark[1]=Bound72(45d*(h.Teams-h.Rank)/(h.Teams-1)+45d*h.Points/(2*h.Played)+2.5*h.SeriesWon);
+                    h.Mark[1]=Sport23(h);
                     var use=v?VhlStats.Where(s=>s.Year==y && s.Team==id).Select(s=>new{s.Id,s.Games,s.Minutes})
                         :matches.Where(m=>m.Home==t || m.Away==t).SelectMany(m=>m.Squad.Where(p=>p.Played && m.TeamAt(p.Side)==t))
                             .Select(p=>new{p.Id,Games=1,Minutes=p.IceSeconds/60});
@@ -69,12 +144,11 @@ namespace HockeyOffice
                     if(active.Length>0)h.Mark[5]=Bound72(10*h.Regulars+6*h.Graduates+160d*h.Minutes/Math.Max(1,active.Sum(x=>x.Minutes)));
                 }
                 var arena=Arena.All[t];
-                h.Mark[6]=Bound72(27+arena.Demand*46+Math.Log(1+Market6.Population(t))*4-4*Rivals63(t));
+                h.Mark[6]=RegionMark23(t);
                 if(Offices7.Contains(t))
                 {
-                    var site=Infrastructure63(t);
                     var a=Accounts[t];
-                    h.Mark[3]=Bound72(.5*site.Condition+18+17*site.Training+Math.Min(15,a.Medics*3+Active63(t,Plan63.Rehab)*4));
+                    h.Mark[3]=SiteMark23(t);
                     var entries=a.Journal.Where(x=>x.Day>=August(y) && x.Day<August(y+1)).ToArray();
                     var gates=entries.Where(x=>x.Capacity>0).ToArray();
                     h.Home=gates.Length;h.Capacity=gates.Sum(x=>(long)x.Capacity);h.Audience=gates.Sum(x=>(long)x.Crowd);
@@ -105,7 +179,7 @@ namespace HockeyOffice
         internal void AssessHistory72(Verdict7 v,List<string> issues,List<string> advice)
         {
             var rows=Window72(v.Team);
-            var avg=Average72(v.Team);
+            var avg=Average72(v,rows);
             v.Index72=Composite72(avg);v.Seasons72=rows.Length;
             if(v.Index72<0)return;
             // Keep the baseline neutral for an applicant with no history.

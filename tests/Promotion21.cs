@@ -41,9 +41,7 @@ namespace HockeyOffice
                 var c=pair.Model;
                 var m=c.Room.Members.First(a=>a.Club==t);var other=c.Room.Members.First(a=>a.Club!=t);
                 c.Enable7(true);
-                // Synthetic completed observation in the isolated view fixture.
-                c.History72.Add(new Season72{Year=c.SeasonYear-1,Key=Registry7.Keys[t],League="ВХЛ",
-                    Mark=Enumerable.Repeat(82d,7).ToArray()});
+                Assert15(c.History72.Count==0 && c.Window72(t).Length==3,"opening archive");
                 var one=Projection.Personal(c,m,0);var two=Projection.Personal(c,other,0);
                 Assert15(one.Leagues24.CanSupport21 && one.Leagues24.Review.Contains("Сальдо за") &&
                     !two.Leagues24.CanSupport21 && !Wire.Json().Serialize(two).Contains("Сальдо за") &&
@@ -60,12 +58,17 @@ namespace HockeyOffice
             int t=Registry7.Slot(105);
             var c=Fresh15(t);c.Enable7(true);
             bool Order(string id)=>Decision231.Local(c,c.LicenseOrder16(id)).Ok;
-            Assert15(!Order("support21") && !c.File7(t).Wants && c.Window72(t).Length==0,"no prior club seasons");
+            Assert15(Order("support21") && c.File7(t).Wants && Order("bid"),"opening history and withdrawal");
             c.End20();
-            var h=c.Window72(t).Single();
-            h.Mark=Enumerable.Repeat(74.99,7).ToArray();
+            // This summer test skips the matches. Supply one completed observation
+            // and set its sporting mark so the average with both archive years is 75.
+            var h=c.History72.Single(s=>s.Key==105);
+            h.Played=58;
+            double sport=225-c.Window72(t).Where(s=>s.Archive23).Sum(s=>s.Mark[1]);
+            h.Mark=Enumerable.Repeat(74.99,7).ToArray();h.Mark[1]=sport;
             Assert15(!Order("support21"),"below threshold");
-            h.Mark=Enumerable.Repeat(75d,7).ToArray();
+            h.Mark=Enumerable.Repeat(75d,7).ToArray();h.Mark[1]=sport;
+            Assert15(c.Evaluate7(t).Index72==75,"exact threshold with archive");
             c.Enable7(false);
             Assert15(!Order("support21"),"fixed");
             c.Enable7(true);
@@ -97,8 +100,9 @@ namespace HockeyOffice
             Assert15(!c.Evaluate7(t).Ready,"reserved funds unavailable");
             c.Fund16.Requests.Remove(held);
             var linked=c.Vhl7().First(i=>c.LinkFor73(i)!=null);
-            c.Window72(linked).Single().Mark=h.Mark;
-            c.ApplyAI21(linked);
+            var farm=c.History72.Single(s=>s.Key==Registry7.Keys[linked]);
+            farm.Played=58;farm.Mark=Enumerable.Repeat(100d,7).ToArray();
+            c.ApplyAI21(c.Evaluate7(linked));
             Assert15(!c.File7(linked).Support21 && !c.Evaluate7(linked).Ready,"farm");
             var rival=c.Vhl7().First(i=>i!=t && c.LinkFor73(i)==null);
             var r=new Review7{Year=c.SeasonYear};
@@ -178,7 +182,7 @@ namespace HockeyOffice
             var r=Review7Now;
             var old=r.Cases.Single(a=>a.Team==t);
             Console.WriteLine("before "+old.Index72+" "+old.Reason+" plan "+old.Plan+" funds "+old.Funds);
-            ApplyAI21(t);
+            ApplyAI21(Evaluate7(t));
             var v=Evaluate7(t);
             Console.WriteLine("after "+v.Decision+" "+Details21(v.Entry));
             Assert15(v.Ready && v.Entry.Approved,"live candidate");
@@ -219,7 +223,7 @@ namespace HockeyOffice
                 int t=v.Team;
                 if(v.Index72<75 && t!=50 && t!=34 && !v.Ready)continue;
                 Console.WriteLine("{0} {1} {2:0.00} {3} seats={4}/{5} pot={6} carry={7} funds={8} plan={9} gates={10} floor={11} region={12} {13} {14}",
-                    t,Hockey.Clubs[t],v.Index72,string.Join("/",Average72(t).Select(x=>x.ToString("0"))),v.Seats,v.MinSeats,v.Potential,
+                    t,Hockey.Clubs[t],v.Index72,string.Join("/",Average72(v,Window72(t)).Select(x=>x.ToString("0"))),v.Seats,v.MinSeats,v.Potential,
                     v.Finance16.Carry/Million,v.Funds/Million,v.Plan/Million,v.Receipts/Million,v.Floor/Million,t<Registry7.First?0:Registry7.Budget(t),v.Offered,v.Reason);
             }
         }
