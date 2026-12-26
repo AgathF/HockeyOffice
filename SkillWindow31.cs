@@ -162,7 +162,7 @@ namespace HockeyOffice
             if(!cards.ContainsKey(id)) { Close();return; }
             var card=cards[id];var p=people[id];
             header.Text=p.Name+"    /    "+Club(p)+"    ·    "+(card.AgeText344??AgeText(p.Age))+"    ·    Рейтинг  "+RatingText36(p)+
-                (string.IsNullOrEmpty(card.CountryNote)?"":"    /    "+card.CountryNote);
+                (string.IsNullOrEmpty(card.CountryNote)?"":"    /    "+TesterView21.Country(card.CountryNote));
             ice.SetVisible(card,p.Position);
             note.Text=p.Position+"   ·   "+Positions(card)+"   ·   "+Visible31.Hand(card,goalie)+
                 "\r\n"+(StateLine?.Invoke(id)??"Состояние и форма не переданы")+
@@ -270,8 +270,8 @@ namespace HockeyOffice
             clear.Visible=b!=null;
             string roleUse=Role.SelectedIndex<roles.Length?Uses[grade.Key]:tasks36[Role.SelectedIndex-roles.Length].Task;
             string weights36=string.Join("   ·   ",grade.FactorsV2.Take(3).Select(x=>defs[x.Key].Name+" "+grade.Percent344(x.Value)));
-            selection.Text=b==null?"По роли   "+Score(a)+"    ·    "+roleUse+"\r\nСиним выделены    "+weights36+"    ·    Наведите курсор на навык":
-                "По роли    А   "+people[id].Name+"   "+Score(a)+"     /     Б   "+people[opponent].Name+"   "+Score(b)+"      ·      Δ минимальный перевес     ≈ диапазоны пересекаются"+
+            selection.Text=b==null?"По роли   "+Score(a)+"    ·    "+roleUse+"\r\nСиним выделены    "+weights36+"    ·    Узкий интервал — точнее оценка":
+                "По роли    А   "+people[id].Name+"   "+Score(a)+"     /     Б   "+people[opponent].Name+"   "+Score(b)+"      ·      Δ — минимальный перевес     ≈ — оценки пересекаются"+
                 "\r\n"+Differences344(defs,a,b)+"    ·    Синим выделены ключевые навыки роли";
             var body=new List<Section>();
             var special=new List<Section>();

@@ -22,11 +22,11 @@ namespace HockeyOffice
         }
         internal sealed class Metric { internal string Name,A,B,Hint,Extra; internal bool Key,Summary; }
         readonly List<KeyValuePair<Rectangle,string>> hints=new List<KeyValuePair<Rectangle,string>>();
-        readonly ToolTip tip=new ToolTip{InitialDelay=220,ReshowDelay=50,AutoPopDelay=20000};
         readonly List<Section> sections=new List<Section>();
         static readonly Color Muted=Color.FromArgb(74,99,118), Rust=Color.FromArgb(164,76,23);
         const TextFormatFlags Wrap=TextFormatFlags.NoPrefix|TextFormatFlags.WordBreak|TextFormatFlags.NoPadding;
-        string last, traits;
+        string traits;
+        Rectangle last;
         bool pair, arranging;
         internal ProfileSheetV2()
         {
@@ -42,7 +42,7 @@ namespace HockeyOffice
                 string.Join("\r\n",x.Rows.Select(r=>(r.Key?"Ключевой навык · ":"")+r.Name+"  "+r.A+"  "+r.B+"  "+r.Hint))))+
                 (traits==null?"":"\r\n"+traits);
             if(reset)AutoScrollPosition=Point.Empty;
-            tip.Hide(this);last=null;tip.SetToolTip(this,"");
+            ClearHint();
             RefreshSize();
         }
         protected override void OnFontChanged(EventArgs e)
@@ -65,15 +65,18 @@ namespace HockeyOffice
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            string hint=hints.FirstOrDefault(x=>x.Key.Contains(e.Location)).Value;
-            if(hint==last)return;
-            last=hint;tip.SetToolTip(this,hint??"");
+            var hint=hints.FirstOrDefault(x=>x.Key.Contains(e.Location));
+            if(hint.Key==last)return;
+            last=hint.Key;
+            TermHelp21.Request(this,last,hint.Value);
         }
         protected override void OnScroll(ScrollEventArgs e)
         {
-            tip.Hide(this);last=null;tip.SetToolTip(this,"");base.OnScroll(e);Invalidate();
+            ClearHint();base.OnScroll(e);Invalidate();
         }
-        protected override void Dispose(bool disposing) { if(disposing)tip.Dispose(); base.Dispose(disposing); }
+        void ClearHint() { TermHelp21.Cancel(this);last=Rectangle.Empty; }
+        protected override void OnMouseLeave(EventArgs e) { ClearHint();base.OnMouseLeave(e); }
+        protected override void OnVisibleChanged(EventArgs e) { ClearHint();base.OnVisibleChanged(e); }
         protected override void OnPaint(PaintEventArgs e) { base.OnPaint(e);hints.Clear();Render(e.Graphics); }
         static void Fill(Graphics g,Color c,int x,int y,int w,int h)
         {

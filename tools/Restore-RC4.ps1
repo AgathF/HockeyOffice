@@ -7,7 +7,7 @@ $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
 $version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
 # RC14 through RC17 use the exact RC13 resource set. Verify all hashes and the embedded receipt.
-if($version -match '^0\.42\.0-(?:rc18-(?:g9(?:[1-6]|-mammoth(?:-v2)?)|staff-v[23])|rc19-integration|rc20-integration|rc21-integration|rc22-integration|rc23-integration|rc24-integration|rc20-performance-v1)$'){$version='0.42.0-rc13-g43-save'}
+if($version -match '^0\.42\.0-(?:rc18-(?:g9(?:[1-6]|-mammoth(?:-v2)?)|staff-v[23])|rc19-integration|rc20-integration|rc21-integration|rc22-integration|rc23-integration|rc24-integration|rc25-integration|rc20-performance-v1)$'){$version='0.42.0-rc13-g43-save'}
 if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-nhl','0.42.0-rc15-rosters','0.42.0-rc16-merge','0.42.0-rc16-integration','0.42.0-rc16-fund','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){$version='0.42.0-rc13-g43-save'}
 if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected the complete Windows RC4/RC5/RC6/RC7/RC8/RC9/RC10/RC11/RC12/RC13/RC14/RC15/RC16/RC17 directory'}
 $hashes=[ordered]@{
@@ -68,6 +68,18 @@ try {
 } finally { $stream.Dispose() }
 if($hashes.Contains('Snapshots11.json') -and !$foundReceipt){throw 'Missing embedded receipt'}
 $plan=@{}
+$optional=@{
+    'Birth9.csv'='F811196E5ECE49E30EA046B02B17EC7767A936B947C388247736A4D1AB6F1892'
+    'Birth21.csv'='7F539ECFF91A2BDBD256B6BCFED7D0CBFAE271C60311EF4B9E58D3459B83FB1B'
+}
+foreach($entry in $optional.GetEnumerator()){
+    $file=Join-Path $game $entry.Key
+    if(Test-Path -LiteralPath $file){
+        if((Get-Item -LiteralPath $file).Length -gt 65536){throw "Unexpected size $file"}
+        $hashes[$entry.Key]=$entry.Value
+        $bytes[$entry.Key]=[IO.File]::ReadAllBytes($file)
+    }
+}
 foreach($name in $hashes.Keys){
     if(!$bytes.ContainsKey($name) -or [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes[$name])) -ne $hashes[$name]) {
         throw "Unexpected or absent RC4 input $name"

@@ -27,6 +27,9 @@ secrets.json
 node_modules/
 
 /artifacts/
+/Birth9.csv
+/Birth21.csv
+/people21.csv
 /LocalPlayers/
 /Portraits/intake-076.jpg
 *.hcoop

@@ -101,7 +101,7 @@ namespace HockeyOffice
             view.Map.SetVisible(x,p.Position);
             string heading=p.DisplayName9+"    /    "+Rating82(p)+"\r\n"+(p.Group36??Team(p.Team))+"\r\n"+p.Position+"   ·   "+
                 (x.AgeText344??SkillGuideV2.AgeText(p.Age))+"\r\n"+SkillGuideV2.Positions(x)+"   ·   "+Visible31.Hand(x,goalie);
-            view.Present(heading,heading+"\r\n"+(string.IsNullOrEmpty(x.CountryNote)?"":x.CountryNote+"\r\n")+
+            view.Present(heading,heading+"\r\n"+(string.IsNullOrEmpty(x.CountryNote)?"":TesterView21.Country(x.CountryNote)+"\r\n")+
                 SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
             var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};

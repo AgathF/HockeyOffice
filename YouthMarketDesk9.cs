@@ -119,7 +119,7 @@ namespace HockeyOffice
                 var r=Pick(); var p=r?.Player;
                 profile.Enabled=terms.Enabled=selectAction.Enabled=history.Enabled=compare.Enabled=p!=null;
                 scout.Enabled=p!=null && (Projection.Actions82(game,p)&PlayerOptions231.Scout)!=0;
-                name.Text=p==null?"Фильтры не дали результатов":p.Name+"   /   "+r.Rights+" · "+r.Owner+
+                name.Text=p==null?"Фильтры не дали результатов":p.Name+"   ·   "+p.AgeText344(game.Date)+"   /   "+r.Rights+" · "+r.Owner+
                     "   /   "+p.MeasurementsText();
                 info.Text=p==null?"Снимите часть ограничений или нажмите «Сброс».":Quote(p)+"\r\nМХЛ за сезон · "+
                     (r.Games==0 ? "нет зарегистрированных игр" : r.Games+" игр · "+r.Minutes+" мин · "+

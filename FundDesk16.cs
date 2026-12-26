@@ -59,7 +59,7 @@ namespace HockeyOffice
                 if(!used)Offer(send,"apply-"+token,"Подать заявку",(v,apply)=>c.ApplyFund16(actor,v[0],apply),amount);
                 var receipts=c.Finance65[t].Bills.Where(x=>x.Source=="league" && x.Year==c.SeasonYear).ToArray();
                 long net=receipts.Sum(x=>x.Value),held=receipts.Sum(x=>x.Held16);
-                Row("15% до зачисления с округлением вниз. Уже исполненные до перехода на RC16 договоры не пересчитываются.",
+                Row("15% до зачисления с округлением вниз. Выплаты по ранее исполненным договорам не меняются.",
                     "Валовая выплата КХЛ",Rub(net+held),"В фонд "+Rub(held));
                 Row("На счёт поступает только чистая сумма.","Чистая выплата",Rub(net),"Зачислено "+Rub(receipts.Sum(x=>x.Paid)));
             }

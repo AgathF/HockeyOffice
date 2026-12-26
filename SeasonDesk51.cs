@@ -80,12 +80,12 @@ namespace HockeyOffice
         {
             if(table.SelectedItems.Count==0)
             {
-                info.Text=table.Items.Count>0?"Выберите строку, чтобы увидеть источник.":"За выбранный период нет подтверждённых матчей.";
+                info.Text=table.Items.Count>0?"Выберите сезон и команду.":"За выбранный период нет подтверждённых матчей.";
                 return;
             }
             var x=(SeasonLine51)table.SelectedItems[0].Tag;
             info.Text=Career.SeasonName(x.Year)+"   ·   "+x.League+"   ·   "+x.Stage+"   ·   "+
-                (String.IsNullOrEmpty(x.Team)?"Без разбивки по командам":x.Team)+"   ·   "+x.Source+
+                (String.IsNullOrEmpty(x.Team)?"Без разбивки по командам":x.Team)+(TesterView21.Enabled?"   ·   "+x.Source:"")+
                 (x.Partial?"   ·   Только известные матчи":"");
         }
 
@@ -109,7 +109,7 @@ namespace HockeyOffice
                         new object[]{x.Goals,x.Assists,x.Goals+x.Assists,x.Penalty,x.Shots,x.Plus?.ToString("+0;-0;0"),Clock(x)};
                     var cells=new object[]{Career.SeasonName(x.Year),team,x.League,x.Stage+(x.Partial?" *":""),x.Games}
                         .Concat(extra).Select(o=>o?.ToString()??"—").ToArray();
-                    var item=new ListViewItem(cells){Tag=x,ToolTipText=team+"   ·   "+x.Source+
+                    var item=new ListViewItem(cells){Tag=x,ToolTipText=team+(TesterView21.Enabled?"   ·   "+x.Source:"")+
                         (x.Partial?"   ·   Неполные данные":"")};
                     if(x.Total){item.BackColor=pale;item.ForeColor=accent;item.Font=bold;}
                     else if(table.Items.Count%2!=0)item.BackColor=Color.FromArgb(245,248,252);

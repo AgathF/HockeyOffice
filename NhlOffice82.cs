@@ -32,7 +32,7 @@ namespace HockeyOffice
             reserveButton82.Text=pro?"Резерв и лимиты":"ВХЛ и резерв";
             academyButton82.Text=pro?"Заявка НХЛ":"Академия";
             statsButton82.Text=game.HasNhl82?"Статистика лиг":"База КХЛ";
-            wageLabel82.Text=pro?"× 100 тыс. $":"Зарплата, млн";
+            wageLabel82.Text=pro?"× 100 тыс. $":"Оклад, млн ₽";
             fee.Visible=feeLabel82.Visible=!pro;
             ((SortableTable)roster).Caption14(8,pro?"Под потолком, млн USD":"Зарплата, млн ₽");
         }

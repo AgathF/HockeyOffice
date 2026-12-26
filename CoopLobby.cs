@@ -16,7 +16,7 @@ namespace HockeyOffice
         internal static string Team(int i) { return i<0 ? "Свободный агент" : Hockey.Clubs[i]; }
         internal static void Style(Form f,string title,int w,int h)
         {
-            f.Text=title+"  ·  HockeyOffice "+Application.ProductVersion;
+            f.Text=title+"  ·  HockeyOffice";
             f.Font=new Font("Segoe UI",10f);
             f.ForeColor=Ink; f.BackColor=Paper;
             f.AutoScaleMode=AutoScaleMode.Dpi;
@@ -28,6 +28,13 @@ namespace HockeyOffice
             return new Label { Text=t, AutoSize=true, Padding=new Padding(3,6,3,5),
                 Font=new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular), UseMnemonic=false };
         }
+        internal static Button ActiveColor(Button button,Color active)
+        {
+            void update()=>button.BackColor=button.Enabled?active:Color.FromArgb(224,233,240);
+            button.EnabledChanged+=(s,e)=>update();
+            update();
+            return button;
+        }
         internal static Button Button(string t, Action action,bool main=false)
         {
             var b=new Button { Text=t, Name=t, AutoSize=true, AutoSizeMode=AutoSizeMode.GrowAndShrink,
@@ -35,7 +42,7 @@ namespace HockeyOffice
                 ForeColor=Color.White, Cursor=Cursors.Hand, UseVisualStyleBackColor=false };
             b.FlatAppearance.BorderSize=0;
             b.Click+=(sender,e)=>action();
-            return b;
+            return ActiveColor(b,b.BackColor);
         }
         internal static FlowLayoutPanel Row(params Control[] controls)
         {
@@ -91,10 +98,12 @@ namespace HockeyOffice
             routes=network;
             ClubUi.Style(this,"Совместная карьера",900,602);
             MinimumSize=new Size(650,460);
-            var head=ClubUi.Banner("RC12 Integration · "+(Snapshots11.UseFull?"6.1 full":"6")+" · "+(Snapshots11.UseMoves?"ВХЛ v2":"RC8")+(guestOnly?"   /   Гость":"   /   2–4 менеджера"));
+            var head=ClubUi.Banner(guestOnly?"Присоединиться к игре":"Совместная карьера   ·   2–4 менеджера");
             status.Dock=DockStyle.Bottom;status.AutoSize=false;status.Height=58;status.Padding=new Padding(10,8,6,2);
             status.ForeColor=Color.Firebrick;
-            Controls.Add(Tabs); Controls.Add(status); Controls.Add(head);
+            var help=TermHelp21.Setting();
+            help.Dock=DockStyle.Bottom;
+            Controls.Add(Tabs); Controls.Add(help); Controls.Add(status); Controls.Add(head);
             if(guestOnly){NetworkTabs();InternetTab();return;}
             var page=Page("Один ПК");
             var list=new FlowLayoutPanel { Dock=DockStyle.Fill, FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true };

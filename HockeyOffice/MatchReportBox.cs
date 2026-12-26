@@ -7,22 +7,28 @@ namespace HockeyOffice
 	internal sealed class MatchReportBox : RichTextBox
 	{
 		private string previous;
+        private bool following;
 
 		public MatchReportBox()
 		{
 			Dock = DockStyle.Fill;
 			base.ReadOnly = true;
 			BackColor = Color.White;
+            ForeColor=ClubUi.Ink;
+            AccessibleName="События и статистика матча";
+            BorderStyle=BorderStyle.None;
+            ScrollBars=RichTextBoxScrollBars.Vertical;
 			base.DetectUrls = false;
 		}
 
 		internal void Display(string value, bool follow)
 		{
-			if (previous == value)
+			if (previous == value && follow==following)
 			{
 				return;
 			}
 			previous = value;
+            following=follow;
 			string[] source = value.Replace("\r\n", "\n").Split('\n');
 			Text = string.Join("\n", source.Select((string line) => (!PeriodGame.GoalEvent(line)) ? line : ("ГОЛ   " + line)));
 			SelectAll();

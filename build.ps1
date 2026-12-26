@@ -65,8 +65,13 @@ function Invoke-HockeyBuild {
     if (Test-Path -LiteralPath $pack) {
         Copy-Item -LiteralPath $pack -Destination $dir -Force
     }
-    foreach($name in 'Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Birth9.csv'){
-        if(Test-Path "artifacts/$name"){Copy-Item "artifacts/$name" -Destination $dir -Force}
+    foreach($name in 'Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Birth9.csv','Birth21.csv'){
+        if(Test-Path "artifacts/$name"){
+            if($name -eq 'Birth21.csv' -and (Get-FileHash "artifacts/$name").Hash -ne '7F539ECFF91A2BDBD256B6BCFED7D0CBFAE271C60311EF4B9E58D3459B83FB1B'){throw 'Birth21.csv'}
+            Copy-Item "artifacts/$name" -Destination $dir -Force
+        }elseif($name -in 'Birth9.csv','Birth21.csv' -and (Test-Path -LiteralPath "$dir/$name")){
+            Remove-Item -LiteralPath "$dir/$name"
+        }
     }
     $history = Join-Path $PSScriptRoot 'artifacts/History51.gz'
     if (Test-Path -LiteralPath $history) {
@@ -104,6 +109,7 @@ function New-HockeyPackage {
     [void]$full.Invoke($null, [object[]]@(,[IO.File]::ReadAllBytes("$dir/Skills61.gz")))
     $exe = @('HockeyOffice.exe')
     if(Test-Path 'artifacts/Birth9.csv'){ $exe += 'Birth9.csv' }
+    if(Test-Path 'artifacts/Birth21.csv'){ $exe += 'Birth21.csv' }
     if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
     $kind = if ($Tester) { 'Tester' } else { 'Windows' }
     Write-HockeyArchive $dir $kind ($exe + @('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + $gameFiles)

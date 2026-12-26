@@ -115,7 +115,7 @@ namespace HockeyOffice
 
         // All rows come from the same whitelisted projection in both modes.
         internal static Form SeasonWindow24(SeasonData data,int initial,PlayerRow[] pool,Action<string> replay,
-            Action<string,int> use,Action<int,int> changeYear=null,Action<ListView,Point,string> menu36=null)
+            Action<string,int> use,Action<int,int> changeYear=null,Action<ListView,Point,string> menu36=null,int calendarClub=-1)
         {
             bool archive=Archive22.Has(data.Year);
             var f=new Form{Name="LeagueOverview82"};
@@ -412,6 +412,13 @@ namespace HockeyOffice
             if(archive){reset();return f;}
             foreach(var input in new[]{part,metric})input.SelectedIndexChanged+=(a,b)=>redraw();
             search.TextChanged+=(a,b)=>redraw();split.CheckedChanged+=(a,b)=>redraw();reset();
+            if(calendarClub>=0)
+            {
+                club.SelectedIndex=Array.IndexOf(idList,calendarClub)+1;
+                tabs.SelectedTab=fixtures;
+                var first=schedule.Items.Cast<ListViewItem>().FirstOrDefault(r=>((GameRow)r.Tag).Future24);
+                if(first!=null){first.Selected=true;first.EnsureVisible();}
+            }
             f.Tag=new Action<SeasonData,PlayerRow[]>((next,players14)=>{
                 if(next==null || division.SelectedIndex<0 || division.SelectedIndex>=next.Divisions.Length)return;
                 int t=team();string r=region.Text;
@@ -437,7 +444,8 @@ namespace HockeyOffice
                 Actions=Projection.Actions82(game,p),
                 Rights24=game.Rights73(p),LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1}).ToArray();
         void Overview24()=>OpenSeason82(game.SeasonYear,Nhl82.Is(game.Club)?3:game.Lower7(game.Club)?1:0);
-        void OpenSeason82(int year,int initial)
+        void OpenSeason82(int year,int initial)=>OpenSeason82(year,initial,-1);
+        void OpenSeason82(int year,int initial,int calendarClub)
         {
             if(Archive22.Has(year))
             {
@@ -457,7 +465,7 @@ namespace HockeyOffice
                     else if(p.Team==game.Club && Projection.Actions82(game,p).HasFlag(PlayerOptions231.Renew))OpenRenewal41(p);
                     else if(OfferIssue36(p) is string issue)Desk14.Note(this,issue,p.Name);
                     else OpenNegotiation36(p);
-                },OpenSeason82,(list,point,id)=>ShowActions42(list,point,id));
+                },OpenSeason82,(list,point,id)=>ShowActions42(list,point,id),calendarClub);
             ShowDesk(view,()=>{
                 var updated=LocalPool24();
                 ((Action<SeasonData,PlayerRow[]>)view.Tag)(Projection.Year(game,year),

@@ -42,8 +42,8 @@ namespace HockeyOffice
                 AutoEllipsis=true, Padding=new Padding(12,4,8,4) };
             var filters=new FlowLayoutPanel { Dock=DockStyle.Top, AutoSize=true, Padding=new Padding(6), BackColor=Color.FromArgb(230,239,247) };
             var footer=new FlowLayoutPanel { Dock=DockStyle.Bottom, AutoSize=true, Padding=new Padding(6,4,6,6) };
-            Func<string,Button> button=text=>new Button { Text=text, AutoSize=true, BackColor=blue, ForeColor=Color.White,
-                FlatStyle=FlatStyle.Flat, Padding=new Padding(7,3,7,3) };
+            Func<string,Button> button=text=>ClubUi.ActiveColor(new Button { Text=text, AutoSize=true, BackColor=blue, ForeColor=Color.White,
+                FlatStyle=FlatStyle.Flat, Padding=new Padding(7,3,7,3) },blue);
             var call=button("Вызвать в КХЛ");
             var actions=button("Перевести в фарм");
             var profile=button("Характеристики");
@@ -71,7 +71,7 @@ namespace HockeyOffice
             stage.Width=184;
             filters.Controls.AddRange(new Control[]{team,year,stage,pos,own});
             var tabs=new TabControl { Dock=DockStyle.Fill };
-            var roster=AcademyGrid41(tabs,"Состав","team","Хоккеист|Амплуа|Возраст|Ур. КХЛ|Рост, см|Вес, кг|И|Минуты|Форма|Готовность",
+            var roster=AcademyGrid41(tabs,"Состав","team","Хоккеист|Амплуа|Возраст|Оценка|Рост, см|Вес, кг|И|Минуты|Форма|Готовность",
                 193,128,81,81,79,73,48,82,72,172);
             var stats=AcademyGrid41(tabs,"Статистика","stat","Хоккеист|Амплуа|И|Г|П|О|Минуты|Мин/игра|Броски|Сейвы|ПШ|% ОБ|КН",
                 194,128,48,45,45,45,82,89,80,74,50,73,62);
@@ -134,11 +134,13 @@ namespace HockeyOffice
                         (p==null ? "\r\nИгрок уже покинул МХЛ. Сохранена статистика выбранного сезона." : ""));
                 }
                 else if(p==null) info.Text="В выбранной команде нет хоккеистов по этому фильтру.";
-                else info.Text=p.Name+"  ·  "+p.MeasurementsText()+"  ·  "+game.YouthTerms9(p)+
+                else info.Text=(game.Movement9(game.Club,p,up)??(up?"Доступен вызов · ставка основы 1 млн ₽/год.":"Доступен возврат в МХЛ."))+
+                    "  ·  "+(p.Registered9?"заявлен":"школа вне заявки")+"\r\n"+
+                    p.Name+"  ·  "+p.AgeText344(game.Date)+"  ·  "+p.MeasurementsText()+"  ·  "+game.YouthTerms9(p)+
                     (p.Id.StartsWith("intake-") ? "  ·  Выпускник игровой школы" : "")+"\r\n"+
                     game.JuniorLine41(p,season)+"\r\n"+
                     game.YouthTip9(p)+"\r\n"+
-                    (game.Movement9(game.Club,p,up)??(up?"Доступен вызов · ставка основы 1 млн ₽/год.":"Доступен возврат в МХЛ."))+"  ·  "+(p.Registered9?"заявлен":"школа вне заявки")+"\r\n"+(restriction(p)=="" ?
+                    (restriction(p)=="" ?
                     "Перевод в фарм освобождает место в МХЛ. Хоккеист продолжит развитие в резерве." : restriction(p));
             };
 
@@ -183,7 +185,7 @@ namespace HockeyOffice
                         {
                             p.PreparePhysique();
                             string status=p.ReturnDay>game.Day ? "Допуск ≈ "+game.Return63(p) : p.LastFarmGame==game.Day ? "Сегодня играл" : "Готов";
-                            var row=AcademyRow41(grid,p,p.Name,p.Position,p.AgeIn(season),game.Rating36(p),p.HeightCm,p.WeightKg.ToString("0.#"),
+                            var row=AcademyRow41(grid,p,p.Name,p.Position,p.DisplayAge344(game.Date),game.Rating36(p),p.HeightCm,p.WeightKg.ToString("0.#"),
                                 totals[p.Id].Sum(s=>s.Games),totals[p.Id].Sum(s=>s.Minutes),p.Rhythm.ToString("F0"),status);
                             if(p.ReturnDay>game.Day) row.ForeColor=Color.Firebrick;
                             if(p==keep) focus=row;

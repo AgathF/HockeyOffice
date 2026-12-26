@@ -60,20 +60,22 @@ namespace HockeyOffice
         internal ChooseLeague73(int initial=0,bool dynamic=false)
         {
             Text=Snapshots11.Title+"   /   Новая карьера";Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
-            ClientSize=new Size(1040,686);MinimumSize=new Size(770,540);BackColor=Color.White;
+            var area=Screen.FromControl(this).WorkingArea;
+            MinimumSize=new Size(Math.Min(770,area.Width),Math.Min(520,area.Height));
+            ClientSize=new Size(Math.Min(1040,area.Width-24),Math.Min(686,area.Height-48));BackColor=Color.White;
             var panel=Look73.Layout(new[]{72,53,0,95,34,52});
             var title=new Panel{Dock=DockStyle.Fill};
             var headline=Look73.Title("Выберите лигу и клуб",16,true);
             headline.Dock=DockStyle.Top;headline.Height=39;
-            var edition=Look73.Title(Snapshots11.Title,10);
-            edition.ForeColor=Look73.Mint;
+            var edition=Look73.Title(TermHelp21.Enabled?TermHelp21.Guide:"Начните с выбора клуба. Внизу показаны ожидания правления.",10);
+            TermHelp21.Mark(edition,"В офисе откройте «Карьера» → «Настройки страницы». Здесь можно отключить пояснения.");
             title.Controls.Add(edition);title.Controls.Add(headline);
             var leagues=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};
             count.Width=480;count.Dock=DockStyle.None;count.Height=38;
             leagues.Controls.AddRange(new Control[]{top,lower,north,count});
             north.Click+=(o,x)=>Populate(Nhl82.First);
             north.Enabled=NhlData82.Available;
-            var bottom=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft};
+            var bottom=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft,AutoScroll=true,WrapContents=false};
             var start=Look73.Button("Начать карьеру   →",true);var back=Look73.Button("Отмена");
             bottom.Controls.AddRange(new Control[]{start,back,preview82,dynamicLeague});
             preview82.Click+=(o,e)=>InspectCamp82();
@@ -81,12 +83,19 @@ namespace HockeyOffice
             note=Look73.Title("",9);
             panel.Controls.Add(title,0,0);panel.Controls.Add(leagues,0,1);panel.Controls.Add(table,0,2);
             panel.Controls.Add(detail,0,3);panel.Controls.Add(note,0,4);panel.Controls.Add(bottom,0,5);Controls.Add(panel);
+            dynamicLeague.AccessibleDescription="В КХЛ и ВХЛ клубы смогут менять лигу по итогам сезона.";
             dynamicLeague.Checked=dynamic;dynamicLeague.CheckedChanged+=(o,x)=>Describe();start.Click+=(o,x)=>{Describe();if(Team>=0)Accept14();};
             back.Click+=(o,x)=>Cancel14();AcceptButton=start;CancelButton=back;
             top.Click+=(o,x)=>Populate(0);lower.Click+=(o,x)=>Populate(Registry7.Slot(105));
             // SelectionChanged can fire while CurrentRow still points at the previous club.
             table.CurrentCellChanged+=(o,x)=>Describe();
             table.CellDoubleClick+=(o,x)=>{if(x.RowIndex>=0)start.PerformClick();};
+            table.Resize+=(s,e)=>{
+                if(!table.IsHandleCreated || table.CurrentRow==null || table.Height<=table.ColumnHeadersHeight)return;
+                int at=table.CurrentRow.Index,visible=table.DisplayedRowCount(false);
+                if(visible>0 && at>=table.FirstDisplayedScrollingRowIndex+visible)
+                    table.FirstDisplayedScrollingRowIndex=Math.Max(0,at-visible+1);
+            };
             Populate(initial);
         }
         string Link(int t)

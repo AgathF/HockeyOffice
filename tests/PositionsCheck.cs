@@ -212,8 +212,7 @@ namespace HockeyOffice
 
         private static string Hint(PositionMap map)
         {
-            var tip=(ToolTip)typeof(PositionMap).GetField("hint",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(map);
-            return tip.GetToolTip(map);
+            return map.HoverDescription21;
         }
 
         private static void HoverAll(PositionMap map)

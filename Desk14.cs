@@ -192,6 +192,23 @@ namespace HockeyOffice
                 item.Click+=(s,e)=>{if(this==form || Desks.Contains(form))Desk14.Raise(form);};
                 menu.Items.Add(item);
             }
+            if(pages!=null && pages.TabCount>0)
+            {
+                menu.Items.Add(new ToolStripSeparator());
+                var choose=new ToolStripMenuItem("Разделы офиса");
+                foreach(TabPage page in pages.TabPages)
+                {
+                    var item=new ToolStripMenuItem(page.Text){Checked=page==pages.SelectedTab};
+                    item.Click+=(s,e)=>{
+                        if(!pages.TabPages.Contains(page))return;
+                        Desk14.Raise(this);
+                        pages.SelectedTab=page;
+                        viewport.AutoScrollPosition=Point.Empty;
+                    };
+                    choose.DropDownItems.Add(item);
+                }
+                menu.Items.Add(choose);
+            }
             menu.Show(anchor,anchor is Form?new Point(24,32):new Point(0,anchor.Height));
         }
 

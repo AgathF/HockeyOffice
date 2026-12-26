@@ -264,7 +264,7 @@ namespace HockeyOffice
                 string focus = role == 5 || c == null || c.Name.Contains(" · ") ? "" : " · " + Specialty41(c);
                 rows.Add(StaffCandidate.Roles[role] + "  " + grade + " · " + person + focus + " · " + notes[role]);
             }
-            rows.Add("Профили игровые. Вклад штаба в темп занятий указан в карточке хоккеиста.");
+            rows.Add("Вклад штаба в тренировки смотрите в карточке хоккеиста.");
             return string.Join("\r\n", rows);
         }
     }

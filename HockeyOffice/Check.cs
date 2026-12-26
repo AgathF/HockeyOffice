@@ -570,6 +570,7 @@ namespace HockeyOffice
 		private static void RunChecks()
 		{
 			Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+            TesterView21.Enabled=true; // Exercise the diagnostic desk without touching profile preferences.
 			Check040();
 			Check0391();
 			Check039();

@@ -20,11 +20,20 @@ namespace HockeyOffice
             MessageBox.Show(owner,text,title,MessageBoxButtons.YesNo,MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button2)==DialogResult.Yes;
 
+        internal static string Cost21(Order order)
+        {
+            bool nhl=Nhl82.Is(order.Club);
+            string money(decimal n)=>nhl?(n/10m).ToString("0.#")+" млн USD":n.ToString("0")+" млн ₽";
+            string pay="Оклад за весь срок "+money((decimal)order.Amount*order.Years);
+            if(order.Kind=="offer" && !nhl)
+                pay+=order.Seller<0 || order.Fee==0?"   ·   Без компенсации клубу":"   ·   Клубу разово "+money(order.Fee);
+            return pay;
+        }
+
         internal static string OfferText(Order order,string preview=null)
         {
-            string terms=Hockey.Roles[order.Role]+" · "+(Nhl82.Is(order.Club)?(order.Amount/10m).ToString("N1")+" млн USD":order.Amount+" млн ₽")+" в год на "+order.Years+" г."+
-                (order.Seller>=0 && order.Kind=="offer" ? " Клубу "+order.Fee+" млн ₽." : "");
-            return (String.IsNullOrEmpty(preview)?"":preview+"\r\n\r\n")+terms+"\r\nОтправить предложение?";
+            string terms=Hockey.Roles[order.Role]+" · "+(Nhl82.Is(order.Club)?(order.Amount/10m).ToString("N1")+" млн USD":order.Amount+" млн ₽")+" за сезон × "+order.Years;
+            return (String.IsNullOrEmpty(preview)?"":preview+"\r\n\r\n")+terms+"\r\n"+Cost21(order)+"\r\nОтправить предложение?";
         }
 
         internal static void PlayerAction(Form owner,string key,string name,PlayerOptions231 options,Action<string,bool> send)

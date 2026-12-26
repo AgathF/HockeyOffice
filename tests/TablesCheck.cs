@@ -44,13 +44,13 @@ namespace HockeyOffice
         private void TableContent41(ListView list)
         {
             TablesExpect41(list.Items.Count > 10, "missing player data");
-            int first = list.Columns.Count - 4;
+            int first = list.Columns.Cast<ColumnHeader>().Single(c=>c.Text=="Рост, см").Index;
             TablesExpect41(list.Columns[first + 2].DisplayIndex == 2, "age out of view");
             foreach (ListViewItem row in list.Items)
             {
                 var p = (Player)row.Tag;
                 string[] expected = {p.HeightCm.ToString(), p.WeightKg.ToString("0.#"),
-                    p.AgeIn(game.SeasonYear).ToString(), game.ContractText41(p)};
+                    p.DisplayAge344(game.Date).ToString(), game.ContractText41(p)};
                 for (int i = 0; i < expected.Length; i++)
                     TablesExpect41(row.SubItems[first + i].Text == expected[i], "incorrect data for " + row.Text);
                 TablesExpect41(row.ToolTipText.Contains(expected[3]), "missing contract in tooltip");
@@ -60,7 +60,7 @@ namespace HockeyOffice
             TablesExpect41(CardText(player).Contains(game.ContractText41(player)), "missing contract in player card");
             var table = (SortableTable)list;
             table.SortColumn(first + 2);
-            var ages = list.Items.Cast<ListViewItem>().Select(x => ((Player)x.Tag).AgeIn(game.SeasonYear)).ToArray();
+            var ages = list.Items.Cast<ListViewItem>().Select(x => ((Player)x.Tag).DisplayAge344(game.Date)).ToArray();
             TablesExpect41(ages.SequenceEqual(ages.OrderBy(x => x)), "age sort");
             table.ClearSort();
         }

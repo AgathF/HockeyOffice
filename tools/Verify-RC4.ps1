@@ -4,7 +4,7 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $v=(Get-Content VERSION -Raw).Trim()
-    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){'0.42.0-rc14-windows'}else{$v}
+    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){'0.42.0-rc14-windows'}else{$v}
     $hostFiles=@('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','Nhl82.dat','History51.gz','Draft84.dat')
     $source="artifacts/HockeyOffice-Source-$v.zip"
     git -c core.whitespace=cr-at-eol diff --cached --check
@@ -31,24 +31,26 @@ try {
             $names=@($entries.FullName)
             $need=switch($kind) {
                 'Windows' {
-                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){'StaffPool18.csv'}
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){'StaffPool18.csv'}
                     @('HockeyOffice.exe','Start-RC6.cmd','Start-Control-RC10.cmd','Start-HockeyOffice.cmd','Demo/Goalie.cmd','Demo/Draft.cmd',
                       'VERSION','THIRD_PARTY_NOTICES.md','First-5-minutes.txt','HockeyOffice-042-Feedback.txt')+$hostFiles
                 }
                 'Source' {
-                    if($v -eq '0.42.0-rc24-integration'){'Review72.cs','tests/Licensing23.cs','docs/RC23.md',
+                    if($v -eq '0.42.0-rc25-integration'){'Review72.cs','tests/Licensing23.cs','docs/RC23.md',
+                        'OfficeUi21.cs','TermHelp21.cs','Birth21.cs','Statistics21.cs','TesterView21.cs',
+                        'tests/UI21.cs','tests/DateAudit21.cs','tools/Import-Birth21.ps1','tools/Check-Birth21.ps1','tools/Check-Ui21.ps1','docs/RC25.md',
                         'CommerceArchive21.cs','Box21.cs','Rows21.cs','Archive21.cs','MarketIndex21.cs','Plans21.cs',
                         'tests/Performance21.cs','tools/Index-Perf1.ps1','tools/Check-Performance21.ps1','docs/Performance21.md'}
-                    if($v -in '0.42.0-rc22-integration','0.42.0-rc24-integration'){'Seasons22.csv','Archive22.cs','tests/Seasons22.cs','docs/RC22.md'}
-                    if($v -in '0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){'CoachDevelopment18.cs','tests/CoachYear18.cs','docs/RC18-Staff-v3.md'}
-                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){'StaffPool18.csv','StaffPool18.cs','Invited18.cs','docs/RC18-Staff-v2.md','tests/Bench18.cs'}
-                    if($v -in '0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){'Promotion21.cs','tests/Promotion21.cs','docs/RC21.md'}
-                    if($v -in '0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){'VhlControl20.cs','VhlReset20.cs','tests/Vhl20.cs','docs/RC20.md'}
-                    if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){
+                    if($v -in '0.42.0-rc22-integration','0.42.0-rc25-integration'){'Seasons22.csv','Archive22.cs','tests/Seasons22.cs','docs/RC22.md'}
+                    if($v -in '0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){'CoachDevelopment18.cs','tests/CoachYear18.cs','docs/RC18-Staff-v3.md'}
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){'StaffPool18.csv','StaffPool18.cs','Invited18.cs','docs/RC18-Staff-v2.md','tests/Bench18.cs'}
+                    if($v -in '0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){'Promotion21.cs','tests/Promotion21.cs','docs/RC21.md'}
+                    if($v -in '0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){'VhlControl20.cs','VhlReset20.cs','tests/Vhl20.cs','docs/RC20.md'}
+                    if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){
                         'Retirement19.cs','tests/Careers19.cs','tests/Review19.cs','docs/RC19/README.md',
                         'docs/RC19/follow-up.mjs','Release9.cs','Mammoth9.cs','tests/Mammoth9Test.cs'
                     }
-                    if($v -in '0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration'){
+                    if($v -in '0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration'){
                         'Calendar18.cs','Commitments18.cs','RosterBudget18.cs','Domestic18.cs','ReturnTrades18.cs','MarketRosters18.cs',
                         'StaffMarket18.cs','Trial18.cs','Vacancy18.cs','tests/Rosters18.cs','tests/Staff18.cs','tests/Finance18.cs',
                         'tests/Integration18.cs','tools/Copy-Finance18.ps1','tools/Verify-Integration18.ps1','tools/Check-Integration18.ps1',
@@ -116,14 +118,14 @@ try {
                     throw "Research or legacy output in $kind"
                 }
             }
-            if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc24-integration' -and ($names -match '(^|/)LocalPlayers/|(^|/)intake-076[.](jpg|txt)$')){throw 'Local profile'}
+            if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration' -and ($names -match '(^|/)LocalPlayers/|(^|/)intake-076[.](jpg|txt)$')){throw 'Local profile'}
             foreach($n in $need) { if($n -cnotin $names){throw "Missing $kind $n"} }
             if($kind -eq 'Source' -and (Compare-Object $expected $names -CaseSensitive)) {throw 'Source archive differs from index'}
             if($kind -eq 'Windows' -and ($names | Where-Object {
                 $_ -match '[.]cmd$' -and $_ -notin $need
             })) {throw 'Unexpected Windows content'}
             if($kind -eq 'Windows' -and ($names -match '(^Guest|Coop|Two-Players|^tests/|^tools/|^docs/|[.](cs|ps1|pdb)$)')){throw 'Unexpected Windows content'}
-            if($kind -ne 'Windows' -and ($entries | Where-Object { $_.Name -in $hostFiles })) {throw 'Private data in archive'}
+            if($kind -ne 'Windows' -and ($entries | Where-Object { ( $_.Name -in $hostFiles -or $_.Name -in 'Birth9.csv','Birth21.csv','people21.csv' ) })) {throw 'Private data in archive'}
             if(($names|Sort-Object -Unique).Count -ne $entries.Count -or ($names -match '(^|/)(artifacts/|PublicPositions32[.]csv$|OpeningSides32[.]dat$)|[.]hcoop|[.]bak$|club-[0-9]+[.]xml|^[./]?[.]/')){throw 'Unexpected ZIP contents'}
             foreach($entry in $entries) {
                 $s=$entry.Open()

@@ -73,7 +73,10 @@ namespace HockeyOffice
             if (right >= rosterMap.Right) return;
             int gap = Math.Max(10,roster.Font.Height/2);
             int minList = Math.Min(260, Math.Max(190, roster.Columns[0].Width+20));
-            int width = Math.Max(290,Math.Min(rosterMap.Width,right-roster.Left-gap-minList));
+            // Preserve the first five columns wherever the position map can still fit.
+            int core=roster.Columns.Cast<ColumnHeader>().Where(c=>c.DisplayIndex<5).Sum(c=>c.Width)
+                +SystemInformation.VerticalScrollBarWidth+5;
+            int width = Math.Max(290,Math.Min(rosterMap.Width,right-roster.Left-gap-Math.Max(core,minList)));
             int left = Math.Max(roster.Left+minList+gap, right-width);
             int height = Math.Min(rosterMap.Height, (int)Math.Ceiling(width*0.46));
             int bottom = rosterCard.Parent.Bottom;

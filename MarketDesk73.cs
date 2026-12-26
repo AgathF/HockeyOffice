@@ -126,7 +126,7 @@ namespace HockeyOffice
                         bool school=junior(p),reserve=Nhl82.Is(p.Team)&&game.Reserve82.Contains(p);
                         var row=new DataGridViewRow { Tag=p };
                         row.CreateCells(grid,p.Name,school?"МХЛ":t<0?"—":game.LeagueName7(t),school?History5.School(p.JuniorClub41):t<0?"Свободен":Hockey.Clubs[t],p.Position,
-                            p.AgeIn(game.SeasonYear),game.PublicRating82(p),school||rights||p.Team<0?"—":game.MarketPay14(p),p.Owner9<0?"—":Hockey.Clubs[p.Owner9],
+                            p.DisplayAge344(game.Date),game.PublicRating82(p),school||rights||p.Team<0?"—":game.MarketPay14(p),p.Owner9<0?"—":Hockey.Clubs[p.Owner9],
                             school?"Академия":reserve?"Резерв":rights?"Права":p.AffiliateId>0?"Командир.":!game.Domestic82(game.Club,p)?"Международный":p.Team<0?"Контракт":game.Block73(p,p.Team)==null?"Переговоры":"Ограничен");
                         if(old==p)index=batch.Count;
                         batch.Add(row);
@@ -156,7 +156,7 @@ namespace HockeyOffice
         }
         void MarketDesk73()
         {
-            if(!game.World73){Desk14.Note(this,"Рынок двух лиг доступен в новой одиночной карьере RC2.");return;}
+            if(!game.World73){Desk14.Note(this,"Рынок двух лиг доступен в новой одиночной карьере.");return;}
             if(FocusDesk("Рынок лиг"))return;
             var f=MarketWindow73(pool73.SelectedIndex,filterClub73.SelectedIndex-1);ShowDesk(f,(Action)f.Tag);
         }

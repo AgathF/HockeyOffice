@@ -185,8 +185,6 @@ namespace HockeyOffice
 
 		private Font normalFont;
 
-		private Font titleFont;
-
 		private Font sectionFont;
 
 		private float lastScale;
@@ -474,7 +472,8 @@ namespace HockeyOffice
 			int num = Math.Max(530, economyBody.Width - 65);
 			FlowLayoutPanel flowLayoutPanel = Column();
 			economyBody.Controls.Add(flowLayoutPanel);
-			long num2 = game.Available14(team) - (long)game.Reserve(team) * 1000000L;
+			Heading(flowLayoutPanel, "01    Сколько можно потратить");
+            BudgetOverview21(flowLayoutPanel,team,num);
 			int num3 = game.Payroll(team);
 			var clubButton=new Button {Text="Мой клуб · управление и история",AutoSize=true};
 			clubButton.Click+=(sender,args)=>OpenClub232("budget");
@@ -490,10 +489,6 @@ namespace HockeyOffice
                 fund.Click+=(sender,args)=>OpenClub232("fund");
                 flowLayoutPanel.Controls.Add(fund);
             }
-			Heading(flowLayoutPanel, "01    Сколько можно потратить");
-			Label label = Line("На счету   " + Rubles(game.Money(team)) + "      Резерв   " + Rubles(game.Reserve(team)*1000000L) + "      " + ((num2 >= 0) ? "Сверх текущего резерва   " : "Не хватает до резерва   ") + Rubles(Math.Abs(num2)), num);
-			label.ForeColor = ((num2 < 0) ? Color.Firebrick : Color.DarkGreen);
-			flowLayoutPanel.Controls.Add(label);
 			flowLayoutPanel.Controls.Add(Line((game.Active65?"Среднее за месяц   •   по договорам ":"За месяц   •   стабильные поступления ") + Rubles(game.MonthlyGuaranteed(team)) + "   /   обязательные расходы ≈ " + Rubles(game.MonthlyFixed(team)) + "\r\nРезерв покрывает часть расходов и разницу между ними и гарантиями. Касса матчей, перелёты, стройки и новые сделки в расчёт не входят.", num));
 			flowLayoutPanel.Controls.Add(Line(game.Funds86(team),num));
 			Label label2 = Line(game.BudgetText41(team),num);
@@ -622,7 +617,7 @@ namespace HockeyOffice
             if(Nhl82.Is(i))flowLayoutPanel.Controls.Add(ClubUi.Button("НХЛ · заявка и ведомость",OpenCap82,true));
             else flowLayoutPanel.Controls.Add(ClubUi.Button("Лицензирование и состав лиг",()=>OpenLicensing7(),true));
             if(game.World73)flowLayoutPanel.Controls.Add(ClubUi.Button("Статистика всех лиг",Overview24));
-			flowLayoutPanel.Controls.Add(Line(clubProfile.Source + "\r\nЦель — топ-" + clubProfile.Target + " регулярки. Доверие " + b.Trust + (game.Active65?"/100.\r\nБазовые договоры   ":"/100.\r\nУчредители и регион   ") + Rubles(game.AnnualSupport(i)+game.AdvanceDeduction7(i)) + " в год\r\nИгроки   " + Rubles(game.AnnualWages(i)) + " в год • начислено к выплате " + Rubles(b.Accrued) + "\r\nАппарат клуба   " + Rubles(game.AnnualStaff(i)) + " в год\r\nБаза и обеспечение   " + Rubles(game.AnnualOperations(i)) + " в год\r\nСодержание   " + Rubles(game.MonthlyUpkeep(i)) + " в месяц", width));
+			flowLayoutPanel.Controls.Add(Line((TesterView21.Enabled?clubProfile.Source+"\r\n":"")+"Цель — топ-" + clubProfile.Target + " регулярки. Доверие " + b.Trust + (game.Active65?"/100.\r\nБазовые договоры   ":"/100.\r\nУчредители и регион   ") + Rubles(game.AnnualSupport(i)+game.AdvanceDeduction7(i)) + " в год\r\nИгроки   " + Rubles(game.AnnualWages(i)) + " в год • начислено к выплате " + Rubles(b.Accrued) + "\r\nАппарат клуба   " + Rubles(game.AnnualStaff(i)) + " в год\r\nБаза и обеспечение   " + Rubles(game.AnnualOperations(i)) + " в год\r\nСодержание   " + Rubles(game.MonthlyUpkeep(i)) + " в месяц", width));
 			if (!string.IsNullOrEmpty(b.Review))
 			{
 				flowLayoutPanel.Controls.Add(Line(b.Review, width));
@@ -644,7 +639,7 @@ namespace HockeyOffice
 			};
 			flowLayoutPanel.Controls.Add(button2);
 			Heading(flowLayoutPanel2, "04    Права на арену");
-			flowLayoutPanel2.Controls.Add(Line(game.Origin63(i) + "\r\n" + game.Terms63(i) + ". " + ((i == 0 && game.Shared63(i)) ? "Доходы от матчей «Драконов» за вычетом расходов получает оператор." : "Условия на сезон можно выбрать по 25 августа включительно."), width));
+			flowLayoutPanel2.Controls.Add(Line((TesterView21.Enabled?game.Origin63(i)+"\r\n":"") + game.Terms63(i) + ". " + ((i == 0 && game.Shared63(i)) ? "Доходы от матчей «Драконов» за вычетом расходов получает оператор." : "Условия на сезон можно выбрать по 25 августа включительно."), width));
 			if (game.Rights63(i) > 0)
 			{
 				for (int num = 0; num < 3; num++)
@@ -1013,7 +1008,7 @@ namespace HockeyOffice
 			flowLayoutPanel2.SetFlowBreak(load, true);
 			flowLayoutPanel2.Controls.Add(new Label
 			{
-				Text = "Предвыбор",
+				Text = "Клуб для старта",
 				AutoSize = true,
 				Margin = new Padding(3, 7, 3, 3)
 			});
@@ -1078,8 +1073,8 @@ namespace HockeyOffice
 			};
 			Action<string> render = delegate(string select)
 			{
-				current.Text = SlotName(game) + " · " + game.Date.ToString("dd.MM.yyyy") + " · " + Snapshots11.Economy(game.Active65) +
-                    Environment.NewLine + "HockeyOffice " + Snapshots11.Version + "   /   " + game.DataLabel11;
+				current.Text = SlotName(game) + "   ·   " + game.Date.ToString("dd.MM.yyyy") +
+                    Environment.NewLine + "F6 — окна и разделы     ·     Alt + ← / → — назад и вперёд     ·     Ctrl + 0 — вернуть масштаб 100%";
 				string[] array = ((previousSave == null) ? new string[0] : Enumerable.Range(0, 2).Select(previousSave).Where(File.Exists)
 					.ToArray());
 				IOrderedEnumerable<string> orderedEnumerable = Registry7.Opening.Concat(Registry7.Lower).Concat(Nhl82.Teams).SelectMany((int t) => Slots(t, true)).Concat(array).Distinct(StringComparer.OrdinalIgnoreCase)
@@ -1472,8 +1467,10 @@ namespace HockeyOffice
 			button.Text = caption;
 			button.FlatStyle = FlatStyle.Flat;
 			button.BackColor = blue;
-			button.ForeColor = Color.White;
-			Button button2 = button;
+            button.ForeColor = Color.White;
+            button.Cursor=Cursors.Hand;
+            button.EnabledChanged+=(s,e)=>button.BackColor=button.Enabled?blue:Color.FromArgb(224,233,240);
+            Button button2 = button;
 			button2.FlatAppearance.BorderSize = 0;
 			button2.Click += action;
 			Place(par, button2, x, y, w, 34);
@@ -1504,15 +1501,17 @@ namespace HockeyOffice
 			base.StartPosition = FormStartPosition.CenterScreen;
 			base.Controls.Add(viewport);
 			viewport.Controls.Add(canvas);
+            pinned21.Controls.Add(menu21);
+            Controls.Add(pinned21);
 			canvas.Size = base.ClientSize;
 			Panel panel = new Panel
 			{
 				BackColor = ink
 			};
-			Place(canvas, panel, 0, 0, 1040, 76);
-			header.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
+			Place(menu21, panel, 0, 0, 1040, 76);
+			header.TextAlign = ContentAlignment.MiddleCenter;
 			header.ForeColor = Color.White;
-			Place(panel, header, 94, 16, 138, 48);
+			Place(panel, header, 88, 9, 134, 54);
 			EventHandler action = delegate
 			{
 				OpenCareerMenu();
@@ -1524,19 +1523,20 @@ namespace HockeyOffice
 				ManualDay(this);
 			});
 			finances.ForeColor = Color.White;
-			Place(panel, finances, 690, 9, 236, 63);
+			finances.TextAlign=ContentAlignment.MiddleLeft;
+            Place(panel, finances, 690, 4, 246, 64);
 			Label label = LabelAt(panel, "Масштаб", 940, 4, 87, 22);
 			label.ForeColor = Color.White;
 			zoom.SelectedIndex = 1;
 			Place(panel, zoom, 940, 29, 83, 30);
 			BuildAgenda();
 			TabControl tabs = new TabControl();
-			Place(canvas, tabs, 15, 126, 1010, 549);
+			Place(canvas, tabs, 15, 0, 1010, 565);
 			TabPage tabPage = new TabPage("Мой состав");
 			TabPage tabPage2 = new TabPage("Рынок");
 			TabPage tabPage3 = new TabPage("Тренерский штаб");
 			TabPage tabPage4 = new TabPage("Лента дня");
-			TabPage[] array = new TabPage[9] { tabPage, tabPage2, inbox, tabPage4, tabPage3, scouting, recruiting, tactics, matchTab };
+			TabPage[] array = new TabPage[9] { tabPage, tabPage2, inbox, tabPage4, tabPage3, scouting, recruiting, tactics, stats21 };
 			foreach (TabPage tabPage5 in array)
 			{
 				tabPage5.BackColor = Color.White;
@@ -1545,9 +1545,15 @@ namespace HockeyOffice
 			InitNavigation(tabs, panel);
 			BuildMatchDesk();
 			BuildTraining(tabs);
-			Label l = LabelAt(tabPage, "Мой состав", 16, 12, 260, 38);
+			Label l = LabelAt(tabPage, "Мой состав", 16, 12, 153, 38);
 			Title(l, 16);
-			Place(tabPage, positionFilter, 299, 17, 200, 30);
+			TermHelp21.Mark(LabelAt(tabPage,"Оценка",172,21,68,25),TermHelp21.Rating);
+            Place(tabPage,healthy21,245,16,101,29);
+            Place(tabPage,positionFilter,350,17,151,30);
+            positionFilter.AccessibleName="Амплуа";
+            healthy21.CheckedChanged+=(s,e)=>{
+                if(!refreshing && game!=null)Preserve14(this,()=>RefreshAll(Selected?.Id));
+            };
 			positionFilter.SelectedIndexChanged += delegate
 			{
 				if (!refreshing && game != null)
@@ -1562,15 +1568,18 @@ namespace HockeyOffice
 			roster.ShowItemToolTips = true;
 			roster.Columns.Add("Хоккеист", 157);
 			roster.Columns.Add("Статус", 84);
-			roster.Columns.Add("До игры", 71);
+			roster.Columns.Add("К игре", 74);
 			roster.Columns.Add("Травма", 146);
 			roster.Columns.Add("№", 38);
 			roster.Columns.Add("Амплуа", 111);
-			roster.Columns.Add("Ур.", 48);
+			roster.Columns.Add("Оценка", 72);
 			roster.Columns.Add("Освоение", 87);
 			roster.Columns.Add("Зарплата, млн ₽", 205);
-			roster.Columns.Add("Допуск", 85);
+			roster.Columns.Add("На рынке", 122);
 			AddPlayerColumns41(roster, 6);
+            roster.Columns[12].Width=62;
+            roster.Columns[2].DisplayIndex=3;
+            roster.Columns[5].DisplayIndex=4;
 			Place(tabPage, roster, 16, 60, 485, 360);
 			Panel panel2 = new Panel
 			{
@@ -1789,7 +1798,9 @@ namespace HockeyOffice
 				if(msg?.Subject?.StartsWith("Новые лимиты ·")==true)Budget5();
 				if(msg?.Subject?.StartsWith("Итоги сезона ·")==true)HistoryWindow5(1,year:History5.Year(msg.Day));
 			};
-			Title(LabelAt(tactics, "Решение главного тренера", 16, 12, 650, 40), 16);
+			Title(LabelAt(tactics, "Решение главного тренера", 16, 12, 425, 40), 16);
+            TermHelp21.Mark(LabelAt(tactics,"Освоение стиля",454,21,246,25),
+                "Как хорошо игрок знает схему команды. Вы можете предложить сочетание, окончательный состав выберет тренер.");
 			ActionAt(tactics,"Тактическая роль",749,12,218,(s,e)=>OpenTactics42(SelectedFrom(lines))).Name="LineRoles42";
 			SetupTable(lines);
 			lines.Columns.Add("Место", 120);
@@ -1825,7 +1836,7 @@ namespace HockeyOffice
 			});
 			ActionAt(tactics, "Предложить тройку", 16, 427, 202, (s, e) => OpenCombination(false));
             ActionAt(tactics, "Предложить пару", 226, 427, 180, (s, e) => OpenCombination(true));
-            ActionAt(tactics, "Поднять игрока", 414, 427, 164, delegate
+            ActionAt(tactics, "Просить о месте", 414, 427, 164, delegate
 			{
 				Player p = SelectedFrom(lines);
 				if (p != null)
@@ -1833,15 +1844,15 @@ namespace HockeyOffice
 					lineReply.Text = Decide231(NewOrder231("discuss",p));
 				}
 			});
-			ActionAt(tactics, "Вероятности матча", 586, 427, 201, delegate
+			ActionAt(tactics, "Статистика", 586, 427, 201, delegate
 			{
-				tabs.SelectedTab = matchTab;
+				tabs.SelectedTab = stats21;
 			});
 			ActionAt(tactics, "Планы клубов", 795, 427, 175, delegate
 			{
 				OpenClubPlans();
 			});
-			Place(tactics, lineReply, 16, 473, 940, 60);
+			Place(tactics, lineReply, 16, 473, 940, 54);
 			letters.SelectedIndexChanged += delegate
 			{
 				if (!refreshing)
@@ -1849,7 +1860,9 @@ namespace HockeyOffice
 					ShowLetter();
 				}
 			};
-			Title(LabelAt(scouting, "Мои скауты", 16, 16, 600, 40), 16);
+			Title(LabelAt(scouting, "Мои скауты", 16, 16, 230, 40), 16);
+            TermHelp21.Mark(LabelAt(scouting,"Точность отчёта",268,24,280,25),
+                "Сравните разброс оценки, дату и доплату до назначения скаута. Чем меньше разброс, тем точнее оценка.");
 			ActionAt(scouting,"Задания, отчёты и наблюдение",630,16,329,(s,e)=>OpenScoutTab36(1));
 			Place(scouting, specialists, 16, 67, 230, 112);
 			Place(scouting, scoutDetails, 265, 68, 680, 85);
@@ -1977,9 +1990,12 @@ namespace HockeyOffice
 					OpenCareer(club.SelectedIndex);
 				}
 			};
+			BindMenu21();
 			CaptureLayout(canvas);
+            CaptureLayout(matchTab);
 			BindTables41();
 			BuildEconomy();
+            BuildStatistics21();
 			ScoutPicker42=PlayerScoutActionV2;
 			BindPlayerActions42(this);
 			using (Graphics graphics = CreateGraphics())
@@ -2057,47 +2073,46 @@ namespace HockeyOffice
 
 		private void ScaleWorkspace()
 		{
-			if (layingOut || zoom.SelectedIndex < 0 || viewport.ClientSize.Width <= 0)
-			{
-				return;
-			}
+            if(layingOut || zoom.SelectedIndex<0 || viewport.ClientSize.Width<=0)return;
+            using(var graphics=CreateGraphics())LayoutWorkspace21(graphics.DpiX,graphics.DpiX);
+        }
+
+        // Layout uses device pixels. Point sizes must be converted for the rendering surface.
+        void LayoutWorkspace21(float layoutDpi,float surfaceDpi)
+        {
 			CaptureTableEdits41();
 			layingOut = true;
 			try
 			{
-				float num;
-				using (Graphics graphics = CreateGraphics())
-				{
-					num = graphics.DpiX / 96f;
-				}
-				float num2 = (new float[4] { 0.85f, 1f, 1.25f, 1.5f })[zoom.SelectedIndex] * num;
-				Size autoScrollMinSize = new Size((int)Math.Ceiling(940f * num2), (int)Math.Ceiling(654f * num2));
+                float num=surfaceDpi/96f;
+				float num2 = (new float[4] { 0.85f, 1f, 1.25f, 1.5f })[zoom.SelectedIndex] * (layoutDpi/96f);
+				SizeMenu21(num,num2);
+                Size autoScrollMinSize = new Size((int)Math.Ceiling(1000f * num2), (int)Math.Ceiling(560f * num2));
 				viewport.AutoScrollMinSize = autoScrollMinSize;
 				int num3 = Math.Max(autoScrollMinSize.Width, viewport.ClientSize.Width);
 				int num4 = Math.Max(autoScrollMinSize.Height, viewport.ClientSize.Height);
 				double num5 = (double)num3 / 1040.0;
-				double num6 = (double)num4 / 690.0;
+				double num6 = (double)num4 / 565.0;
 				canvas.SuspendLayout();
 				try
 				{
 					canvas.Size = new Size(num3, num4);
-					if (lastScale != num2)
+					if (lastScale != num2 || normalFont==null || Math.Abs(normalFont.Size-10f*num2/num)>.01f)
 					{
 						Font font = normalFont;
-						Font font2 = titleFont;
 						Font font3 = sectionFont;
 						normalFont = new Font("Segoe UI", 10f * num2 / num);
-						titleFont = new Font("Segoe UI", 16f * num2 / num, FontStyle.Bold);
 						sectionFont = new Font("Segoe UI", 17f * num2 / num, FontStyle.Bold);
 						canvas.Font = normalFont;
+                        foreach(TabPage page in pages.TabPages)page.Font=normalFont;
+                        matchTab.Font = normalFont;
 						foreach (Control item in designBounds.Keys.Where((Control c) => c.Font.Bold))
 						{
-							item.Font = ((item == header) ? titleFont : sectionFont);
+							item.Font = sectionFont;
 						}
 						if (font != null)
 						{
 							font.Dispose();
-							font2.Dispose();
 							font3.Dispose();
 						}
 						lastScale = num2;
@@ -2131,6 +2146,7 @@ namespace HockeyOffice
 			if (disposing)
 			{
 				DisposeNotifications();
+                if(matchTab.Parent==null)matchTab.Dispose();
 				CloseDesks();
 				Application.RemoveMessageFilter(this);
 			}
@@ -2143,7 +2159,8 @@ namespace HockeyOffice
 			if (disposing && normalFont != null)
 			{
 				normalFont.Dispose();
-				titleFont.Dispose();
+				menuFont21?.Dispose();
+                dateFont21?.Dispose();
 				sectionFont.Dispose();
 				normalFont = null;
 			}
@@ -2238,8 +2255,10 @@ namespace HockeyOffice
 
 		private void OpenOdds()
 		{
+            if(!TesterView21.Enabled)return;
 			Form form = new Form();
-			form.Text = "Вероятности за 60 минут";
+			form.Name="Tester21";
+            form.Text = "Вероятности за 60 минут";
 			form.Font = Font;
 			form.ClientSize = new Size(570, 255);
 			form.StartPosition = FormStartPosition.CenterParent;
@@ -2299,7 +2318,7 @@ namespace HockeyOffice
 			sortableTable2.Columns.Add("Лучший сценарий", 175);
 			TrackTable41(sortableTable2, "skills");
 			bool flag = p.Position == "Вратарь";
-			ListViewGroup listViewGroup = sortableTable2.Groups.Add("size", "Телосложение · " + p.BodyHistory9());
+			ListViewGroup listViewGroup = sortableTable2.Groups.Add("size", "Телосложение"+(TesterView21.Enabled?" · "+p.BodyHistory9():""));
 			sortableTable2.Items.Add(new ListViewItem(new string[4]
 			{
 				"Рост",
@@ -2334,7 +2353,7 @@ namespace HockeyOffice
 			textBox.ScrollBars = ScrollBars.Vertical;
 			textBox.Dock = DockStyle.Bottom;
 			textBox.Height = 151;
-			textBox.Text = (p.Team == game.Club ? Outlook8.Basis(game,p) + "\r\n" + game.Notes33(p) + "\r\n" : "") + (p.Team!=game.Club ? (game.ForecastV2(p)+" · Оценка скаута может измениться.") : PlayerModel.Report(p));
+			textBox.Text = (p.Team == game.Club ? Outlook8.Basis(game,p) + "\r\n" + game.Notes33(p) + "\r\n" : "") + (p.Team!=game.Club ? (game.ForecastV2(p)+" · Оценка скаута может измениться.") : TesterView21.Enabled?PlayerModel.Report(p):"");
 			textBox.BackColor = Color.White;
 			TextBox value = textBox;
 			form2.Controls.Add(sortableTable2);
@@ -2518,7 +2537,7 @@ namespace HockeyOffice
                 game.DateOf(game.EmployedThrough(scout))+"   ·   Оклад "+game.ScoutMoney36(scout.Price)+" в год";
             targetName.Text=scoutTarget==null?"":"Кандидат на наблюдение\r\n"+scoutTarget.Name;
             assign.Enabled=scoutTarget!=null;
-            taskDetails.Text="Выберите хоккеиста в составе или на рынке. Нажмите «Назначить скаута» в профиле.";
+            taskDetails.Text="В карточке хоккеиста нажмите «Назначить скаута». На рынке выберите «Выбрать скаута».";
             if(scoutTarget!=null)
             {
                 var job=game.PendingV2(scoutTarget);
@@ -2669,6 +2688,7 @@ namespace HockeyOffice
 				lineReply.Text = "";
 				ResetMarket();
 				positionFilter.SelectedIndex = 0;
+                healthy21.Checked=false;
 				scoutTarget = null;
 				nameFilter.Clear();
 				shortlistMode.SelectedIndex = 0;
@@ -2677,13 +2697,13 @@ namespace HockeyOffice
 			RefreshEmployed();
 			Adapt82();
             worldMarket85.Visible=game.HasNhl82;
-			finances.Text = Nhl82.Is(game.Club)?game.BudgetHeadline82():(game.Lower7(game.Club)?"На оклады: ":"Под потолком: ") + (game.Cap73(game.Club) - game.Payroll(game.Club)) + " млн ₽\r\nНа счету: " + game.Cash[game.Club] + " млн ₽";
+			finances.Text = Nhl82.Is(game.Club)?game.BudgetHeadline82():(game.Lower7(game.Club)?"Свободно на оклады  ":"Запас до потолка  ") + (game.Cap73(game.Club) - game.Payroll(game.Club)) + " млн ₽\r\nКасса  " + Rubles(game.Money(game.Club));
 			string text = ((lastClub == game.Club && SelectedFrom(roster) != null) ? SelectedFrom(roster).Id : null);
 			quotaButton.Text=game.QuotaApplies64(game.Club)?"Легионеры":"Страны";
             roster.BeginUpdate();
 			ClearRosterRows();
 			foreach (Player p in from player2 in game.Players
-				where player2.Team == game.Club && (positionFilter.SelectedIndex == 0 || player2.Position == positionFilter.Text)
+				where player2.Team == game.Club && (!healthy21.Checked || player2.ReturnDay<=game.Day) && (positionFilter.SelectedIndex == 0 || player2.Position == positionFilter.Text)
 				orderby game.Mid36(player2) descending, player2.Name
 				select player2)
 			{
@@ -2700,8 +2720,8 @@ namespace HockeyOffice
 					game.Rating36(p),
 					game.FamiliarityText(p, game.Style),
 					game.RosterPay14(p),
-					(p.ReturnDay > game.Day) ? game.Return63(p) : "Готов"
-				});
+					game.Listed42(p)?(game.Ad87(p)?.Sale==true?"На продаже":"На обмене"):"—"
+                });
 				if (game.CountsAt64(game.Club,p))
 				{
 					listViewItem.UseItemStyleForSubItems = false;
@@ -2718,7 +2738,6 @@ namespace HockeyOffice
 				}
 				listViewItem.Tag = p;
 				if (Nhl82.Is(p.Team)) listViewItem.ToolTipText=(listViewItem.ToolTipText+"\r\n"+game.PackageText41(p)).Trim();
-				if (game.Listed42(p) && !flag) listViewItem.SubItems[2].Text=game.Ad87(p)?.Sale==true?"На продаже":"На обмен";
 				AddPlayerInfo41(listViewItem, p);
 				roster.Items.Add(listViewItem);
 				if (p.Id == text)
@@ -2788,7 +2807,9 @@ namespace HockeyOffice
 				label.Text = label.Text + "\r\n" + coachCard.Groups;
 			}
 			staff.Text += "\r\nГлавный тренер выбирает звенья и момент смены вратаря. Владение стилем влияет и на атаку, и на оборону.";
-			staffRoles.Text = game.StaffRoles41();
+			staff.Text+="\r\nЦель в регулярном чемпионате — место не ниже "+Career.ProfileFor(game.Club).Target+
+                ". Задачи правления — в «Договорах», развитие тренеров — в «Карьерах».";
+            staffRoles.Text = game.StaffRoles41();
 			ClubMessage selectedLetter = SelectedLetter;
 			letters.BeginUpdate();
 			letters.Items.Clear();
@@ -2849,6 +2870,7 @@ namespace HockeyOffice
 			RefreshShortlist();
 			ShowPractice();
 			ApplyOfficeTools();
+            FillStatistics21();
 			RenderEconomy();
 		}
 
@@ -2979,6 +3001,7 @@ namespace HockeyOffice
 			var visible = card36??game.View31(p);
 			string status = p.Team == game.Club ? game.HealthText(p) : game.ConditionV2(p);
 			string age = game.IntelNote9(game.Club,p) + "\r\n";
+            if(TesterView21.Enabled)age+=p.BirthOrigin21()+"\r\n";
 			string club = p.InSystem ? game.ClubNameV2(p) : game.World73 ? game.Card73(p) : "";
 			return PlayerHeading41(p) + "\r\n" + (club.Length>0 ? club + "\r\n" : "") +
 				SkillGuideV2.Positions(visible) + "  ·  " + Visible31.Hand(visible,p.Position=="Вратарь") + "\r\n" +
@@ -2997,8 +3020,10 @@ namespace HockeyOffice
 			{
 				card.Text = "Нет игроков с такими условиями поиска."+(game.HasNhl82?
                     "\r\nДля поиска между НХЛ и российскими лигами откройте «Международный рынок».":"");
-				terms.Text = "";
-				send.Enabled = false;
+				terms.Text = "Измените условия поиска или нажмите «Сбросить».";
+                wage.Enabled=years.Enabled=role.Enabled=fee.Enabled=false;
+                send.Text="Сделать предложение";
+                send.Enabled = false;
 				return;
 			}
 			card.Text = CardText(p)+"\r\n"+(p.Team==game.Club ? (Nhl82.Is(p.Team)?"":game.MarketSummary(p)) : game.ScoutMoney41(p,game.Best(p)?.Span ?? 22));
@@ -3035,21 +3060,24 @@ namespace HockeyOffice
 			Player selected = Selected;
 			if (selected == null || selected.Team == game.Club)
 			{
-				terms.Text = "Игрок вашего клуба.";
+				terms.Text = selected==null?"Выберите хоккеиста на рынке.":"Игрок уже в вашем клубе. Для нового договора откройте «Мой состав» → «Продлить».";
 				return;
 			}
+            if(OfferIssue36(selected) is string issue){terms.Text=issue;return;}
             if(game.HasNhl82 && !game.Domestic82(game.Club,selected))
             {
-                terms.Text=OfferIssue36(selected)??"Проверьте права, договор и условия в международных переговорах.";
+                terms.Text="Проверьте права, договор и условия в международных переговорах.";
                 return;
             }
-			if(game.Block87(selected,game.Club) is string restriction){terms.Text=restriction;return;}
+			if(ExchangeOnly87(selected)){terms.Text="Возможен только обмен. Выберите игроков и проверьте условия обеих сторон.";return;}
+            if(game.Block87(selected,game.Club) is string restriction){terms.Text=restriction;return;}
             if(Nhl82.Is(selected.Team)){terms.Text="Обмен игроками с сохранением договоров. Доплата за переход не предусмотрена.";return;}
             if(game.Desk73(selected.Team,game.Club)){terms.Text=game.Card73(selected)+"\r\nУсловия и обмен можно обсудить через «Рынок лиг».";return;}
 			string text = game.OfferStatus(selected);
             if (role.SelectedIndex<0) return;
             int amount=(int)wage.Value, duration=(int)years.Value;
-            terms.Text=Estimate231(Contract231(selected,"offer",amount,duration,role.SelectedIndex,(int)fee.Value))
+            var draft=Contract231(selected,"offer",amount,duration,role.SelectedIndex,(int)fee.Value);
+            terms.Text=DeskCommands231.Cost21(draft)+"\r\n"+Estimate231(draft)
                 +(text.Length==0 ? "" : "\r\n"+text);
 		}
 
@@ -3469,7 +3497,7 @@ namespace HockeyOffice
 					ClubEntry[] array = clubAccount.Journal.Where((ClubEntry j) => j.Capacity > 0 && j.Day >= Career.August(game.SeasonYear)).ToArray();
 					string text = ((array.Length == 0) ? "Пока нет домашних игр" : (array.Average((ClubEntry j) => (double)j.Crowd / (double)j.Capacity).ToString("P1") + " за " + array.Length + " игр"));
 					ClubProfile clubProfile = Career.ProfileFor(selectedIndex);
-					info.Text = arena.City + "  ·  UTC" + (arena.Zone<0?"":"+") + arena.Zone + "\r\n" + game.ArenaName63(selectedIndex) + "\r\n" + game.Origin63(selectedIndex) + "\r\n" + game.Terms63(selectedIndex) + (selectedIndex==game.Club ? " • " + Rubles(game.MatchRent(selectedIndex)) + " за матч\r\n" + clubProfile.Source + " • поддержка " + Rubles(game.AnnualSupport(selectedIndex)+game.AdvanceDeduction7(selectedIndex)) + " в год\r\nЦель • топ-" + clubProfile.Target + "   Доверие " + clubAccount.Trust + "/100" : "") + "\r\n\r\nВместимость   " + game.Capacity(selectedIndex).ToString("N0") + "\r\nСостояние   " + clubAccount2.Condition.ToString("F0") + "/100\r\nЗаполняемость   " + text + "\r\nБилет   " + ClubMoney86.Cash(selectedIndex,clubAccount.Ticket) + "\r\nМеста на парковке   " + clubAccount.Parking + (selectedIndex==game.Club?"\r\nЦена участка   " + Rubles(game.ProjectPrice(selectedIndex,1)*1000000L):"")+"\r\n\r\nОт базы клуба   " + LeagueData.Distance(game.Club, selectedIndex).ToString("N0") + " км" + (game.Shared63(selectedIndex) ? "\r\nОбщая арена СКА и «Драконов»." : "") + "\r\n\r\nДеньги, права и состояние — игровые оценки. Источники в docs/Economy-0.30.md.";
+					info.Text = arena.City + "  ·  UTC" + (arena.Zone<0?"":"+") + arena.Zone + "\r\n" + game.ArenaName63(selectedIndex) + "\r\n" + (TesterView21.Enabled?game.Origin63(selectedIndex)+"\r\n":"")+game.Terms63(selectedIndex) + (selectedIndex==game.Club ? " • " + Rubles(game.MatchRent(selectedIndex)) + " за матч\r\n" + (TesterView21.Enabled?clubProfile.Source+" • ":"")+"Поддержка " + Rubles(game.AnnualSupport(selectedIndex)+game.AdvanceDeduction7(selectedIndex)) + " в год\r\nЦель • топ-" + clubProfile.Target + "   Доверие " + clubAccount.Trust + "/100" : "") + "\r\n\r\nВместимость   " + game.Capacity(selectedIndex).ToString("N0") + "\r\nСостояние   " + clubAccount2.Condition.ToString("F0") + "/100\r\nЗаполняемость   " + text + "\r\nБилет   " + ClubMoney86.Cash(selectedIndex,clubAccount.Ticket) + "\r\nМеста на парковке   " + clubAccount.Parking + (selectedIndex==game.Club?"\r\nЦена участка   " + Rubles(game.ProjectPrice(selectedIndex,1)*1000000L):"")+"\r\n\r\nОт базы клуба   " + LeagueData.Distance(game.Club, selectedIndex).ToString("N0") + " км" + (game.Shared63(selectedIndex) ? "\r\nОбщая арена СКА и «Драконов»." : "") + "\r\n\r\nДеньги, права и состояние — игровые оценки.";
 				}
 			};
 			map.SelectClub = delegate(int t)
@@ -4035,7 +4063,7 @@ namespace HockeyOffice
 					{
 						act.Text = "Вызвать в КХЛ";
 						act.Enabled = flag2 && player.WaiverUntil == 0 && player.LastFarmGame != game.Day;
-						info.Text = ((player == null) ? "Резерв по выбранному амплуа пуст." : (player.Name + " · " + player.MeasurementsText() + " · " + player.Source + "\r\n" + (player.JuniorRights ? "Первый вызов оформляет договор на два сезона, 3 млн ₽ в год." : "Действующий договор · без повторной оплаты.") + "  Штаб по развитию · " + game.CoachDevelopment(player.Team, player).ToString("F0") + "/100." + " "+game.IntelNote9(game.Club,player) + "\r\n" + ((player.WaiverUntil > 0) ? ("Решение по отказам " + game.DateOf(player.WaiverUntil)) : ((player.LastFarmGame == game.Day) ? "Сегодня уже сыграл в ВХЛ. Вызов со следующего дня." : ((player.ShortUntil > 0) ? ("Вернуть до " + game.DateOf(player.ShortUntil)) : "Если в КХЛ нет здоровых вратарей, штаб вызовет доступного перед матчем.")))));
+						info.Text = ((player == null) ? "Резерв по выбранному амплуа пуст." : (player.Name + " · " + player.AgeText344(game.Date)+" · "+player.MeasurementsText() + (TesterView21.Enabled?" · "+player.Source:"") + "\r\n" + (player.JuniorRights ? "Первый вызов оформляет договор на два сезона, 3 млн ₽ в год." : "Действующий договор · без повторной оплаты.") + "  Штаб по развитию · " + game.CoachDevelopment(player.Team, player).ToString("F0") + "/100." + " "+game.IntelNote9(game.Club,player) + "\r\n" + ((player.WaiverUntil > 0) ? ("Решение по отказам " + game.DateOf(player.WaiverUntil)) : ((player.LastFarmGame == game.Day) ? "Сегодня уже сыграл в ВХЛ. Вызов со следующего дня." : ((player.ShortUntil > 0) ? ("Вернуть до " + game.DateOf(player.ShortUntil)) : "Если в КХЛ нет здоровых вратарей, штаб вызовет доступного перед матчем.")))));
 					}
 					else if (view == 2)
 					{
@@ -4072,7 +4100,7 @@ namespace HockeyOffice
                             player.Name + " · " + Affiliate.NameOf(game.PlayingV7(player)) + " · " + player.MeasurementsText()
                             + "\r\n" + (player.Team < 0 ? "Самостоятельный клуб ВХЛ. Прямой вызов в КХЛ недоступен." :
                                 game.World73?game.Card73(player):"Клуб КХЛ · " + Hockey.Clubs[player.Team] + (player.Team == game.Club ? ". Для вызова откройте «Резерв»." : "."))
-                            + "\r\n" + player.Source;
+                            + (TesterView21.Enabled?"\r\n"+player.Source:"");
                     }
                     else if (view == 9)
                     {
@@ -4461,7 +4489,7 @@ namespace HockeyOffice
 
 		private string ForeignNote(Player p)
         {
-            string text=game.CountryCard64(p);
+            string text=TesterView21.Country(game.CountryCard64(p));
             if(p.Team!=game.Club && game.CountsAt64(game.Club,p))
             {
                 if(game.Domestic82(game.Club,p) && !game.CanRegister(game.Club,p))
@@ -4587,9 +4615,11 @@ namespace HockeyOffice
 
 		private void OpenHistory()
 		{
+            if(!TesterView21.Enabled)return;
 			LeagueArchive data = new LeagueArchive();
 			Form form = new Form();
-			form.Text = "Архив и проверка прогнозов КХЛ";
+			form.Name="Tester21";
+            form.Text = "Архив и проверка прогнозов КХЛ";
 			form.ClientSize = new Size(930, 640);
 			form.Font = Font;
 			form.StartPosition = FormStartPosition.CenterParent;
@@ -4772,7 +4802,7 @@ namespace HockeyOffice
 
 		private void BuildMarket(TabPage market, TabControl tabs)
 		{
-			string[] array = new string[6] { "Хоккеист", "Клуб", "Амплуа", "Ур.", "Стиль", "Оценка" };
+			string[] array = new string[6] { "Хоккеист", "Клуб", "Амплуа", "Оценка", "Стиль", "Навык" };
 			int[] array2 = new int[6] { 157, 110, 137, 78, 82, 81 };
 			for (int i = 0; i < array.Length; i++)
 			{
@@ -4786,7 +4816,7 @@ namespace HockeyOffice
 			Place(market, marketPosition, 207, 28, 131, 29);
 			LabelAt(market, "Стиль", 347, 5, 163, 22);
 			Place(market, marketStyle, 347, 28, 159, 29);
-			LabelAt(market, "Стиль от", 513, 5, 63, 22);
+			TermHelp21.Mark(LabelAt(market, "Порог", 513, 5, 63, 22),"Минимальная совместимость игрока с выбранным стилем команды.");
 			Place(market, minFit, 513, 28, 61, 29);
 			LabelAt(market, "Характеристика", 584, 5, 171, 22);
 			Place(market, marketSkill, 584, 28, 169, 29);
@@ -4890,11 +4920,13 @@ namespace HockeyOffice
 			{
 				card.MaximumSize = new Size(Math.Max(100, scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
 			};
-			wageLabel82=LabelAt(market, "Зарплата, млн", 586, 251, 109, 23);
+			wageLabel82=LabelAt(market, "Оклад, млн ₽", 586, 251, 109, 23);
 			LabelAt(market, "Лет", 699, 251, 45, 23);
 			LabelAt(market, "Роль", 751, 251, 129, 23);
 			feeLabel82=LabelAt(market, "Клубу, млн ₽", 885, 251, 99, 23);
-			Place(market, wage, 586, 277, 100, 29);
+			TermHelp21.Mark(wageLabel82,"Оклад игрока за сезон. Проверьте валюту и единицу суммы над полем.");
+            TermHelp21.Mark(feeLabel82,"Разовая сумма за переход. Её получит клуб, которому принадлежит игрок.");
+            Place(market, wage, 586, 277, 100, 29);
 			Place(market, years, 699, 277, 45, 29);
 			Place(market, role, 751, 277, 126, 29);
 			Place(market, fee, 885, 277, 90, 29);
@@ -4912,7 +4944,7 @@ namespace HockeyOffice
 				terms.MaximumSize = new Size(Math.Max(100, termScroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
 			};
 			send.Text = "Сделать предложение";
-			send.BackColor = blue;
+			ClubUi.ActiveColor(send,blue);
 			send.ForeColor = Color.White;
 			send.FlatStyle = FlatStyle.Flat;
 			Place(market, send, 586, 398, 389, 34);
@@ -4937,21 +4969,26 @@ namespace HockeyOffice
 
 		private void BuildMatchDesk()
 		{
-			Title(LabelAt(matchTab, "Прогноз на 60 минут", 16, 14, 510, 38), 16);
+			matchTitle21=LabelAt(matchTab, "Контрольный матч", 16, 14, 299, 38);
+            Title(matchTitle21, 16);
 			LabelAt(matchTab, "Хозяева", 18, 66, 90, 27);
 			Place(matchTab, homeClub, 115, 62, 180, 30);
 			LabelAt(matchTab, "Гости", 308, 66, 56, 27);
 			Place(matchTab, awayClub, 365, 62, 145, 30);
 			Place(matchTab, homeAdvantage, 323, 16, 175, 30);
+            var explainer=LabelAt(matchTab,"Как читать прогноз",526,19,250,27);
+            diagnostic21.Add(explainer);
+            TermHelp21.Mark(explainer,
+                "Средний прогноз голов в основное время. Победа в овертайме или по буллитам сюда не входит.");
 			awayClub.SelectedIndex = 1;
-			ActionAt(matchTab, "Сравнить с КХЛ", 526, 58, 190, delegate
+			diagnostic21.Add(ActionAt(matchTab, "Сравнить с КХЛ", 526, 58, 190, delegate
 			{
 				CompareScores();
-			});
-			ActionAt(matchTab, "Архив сезона", 733, 58, 220, delegate
+			}));
+			diagnostic21.Add(ActionAt(matchTab, "Архив сезона", 733, 58, 220, delegate
 			{
 				OpenHistory();
-			});
+			}));
 			for (int num = 0; num < 2; num++)
 			{
 				int num2 = 18 + 480 * num;
@@ -4977,18 +5014,18 @@ namespace HockeyOffice
 				if(game.HasNhl82)Overview24();else if(game.Lower7(game.Club))OpenLicensing7(2);else OpenLeague();
 			});
 			ActionAt(matchTab, "История и статистика", 310, 435, 282, delegate { HistoryWindow5(); });
-			ActionAt(matchTab, "Новый тестовый матч", 613, 435, 350, delegate
+			diagnostic21.Add(ActionAt(matchTab, "Новый тестовый матч", 613, 435, 350, delegate
 			{
 				OpenMatch(true);
-			});
+			}));
 			ActionAt(matchTab, "Вернуть выбор тренеров", 18, 480, 268, delegate
 			{
 				ResetPreview();
 			});
-			ActionAt(matchTab, "Калькулятор разницы сил", 310, 480, 282, delegate
+			diagnostic21.Add(ActionAt(matchTab, "Калькулятор разницы сил", 310, 480, 282, delegate
 			{
 				OpenOdds();
-			});
+			}));
 			ActionAt(matchTab, "Контрольный матч по периодам", 613, 480, 350, delegate
 			{
 				OpenMatch();
@@ -5044,6 +5081,15 @@ namespace HockeyOffice
 			{
 				return;
 			}
+			if(homeClub.SelectedIndex<0 || awayClub.SelectedIndex<0)return;
+            if(!TesterView21.Enabled)
+            {
+                profiles[0].Text=homeClub.Text+"   ·   хозяева";
+                profiles[1].Text=awayClub.Text+"   ·   гости";
+                projection.Text="Выберите команды, тактику и вратарей. Можно оставить выбор тренерскому штабу.\r\nРезультат контрольного матча сохранится в карьере.";
+                matchContext.Text="Кнопка «Контрольный матч по периодам» открывает игру на текущую дату.";
+                return;
+            }
 			SideProfile[] array = new SideProfile[2];
 			for (int i = 0; i < 2; i++)
 			{
@@ -5054,7 +5100,7 @@ namespace HockeyOffice
 				profiles[i].Text = string.Format("{0}  ·  {1}\r\nОценка атаки ≈ {2:F0}    обороны ≈ {3:F0}\r\n{5}  ·  вратарь {4}", Hockey.Clubs[team], (i == 0) ? "хозяева" : "гости", sideProfile.Attack, sideProfile.Defence, goalie==null?"выбор штаба":game.Rating36(goalie), sideProfile.Starter);
 			}
 			MatchOdds matchOdds = Career.Forecast(array[0], array[1], homeAdvantage.Checked);
-			projection.Text = string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nП1   {3:P1}        Ничья за 60 мин   {4:P1}        П2   {5:P1}", matchOdds.HomeGoals, matchOdds.AwayGoals, matchOdds.HomeGoals + matchOdds.AwayGoals, matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin);
+			projection.Text = string.Format("Ожидаемые шайбы   {0:F2}  :  {1:F2}      ·      всего {2:F2}\r\nХозяева   {3:P1}       Ничья   {4:P1}       Гости   {5:P1}", matchOdds.HomeGoals, matchOdds.AwayGoals, matchOdds.HomeGoals + matchOdds.AwayGoals, matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin);
 			matchContext.Text = "Штаб оценивает четыре тройки, три пары и одного вратаря по сведениям клуба. Учитываются стиль, спецбригады и домашний лёд. Тестовые матчи можно повторять в тот же день.";
 		}
 
@@ -5070,6 +5116,7 @@ namespace HockeyOffice
 
 		private void CompareScores()
 		{
+            if(!TesterView21.Enabled)return;
 			SideProfile[] array = new SideProfile[2];
 			for (int i = 0; i < 2; i++)
 			{
@@ -5437,27 +5484,28 @@ namespace HockeyOffice
 
 		private void BuildAgenda()
 		{
-			Place(canvas, nextFixture, 17, 78, 327, 41);
-            windows14=ActionAt(canvas,"Окна",348,81,84,delegate{WindowList14(windows14);});
+			Place(menu21, nextFixture, 17, 76, 329, 49);
+            windows14=ActionAt(menu21,"Окна   F6",348,83,98,delegate{WindowList14(windows14);});
             windows14.AccessibleDescription="Список открытых окон · F6";
-			decisions = ActionAt(canvas, "Дела клуба", 441, 81, 218, delegate
+			decisions = ActionAt(menu21, "Входящие", 455, 83, 204, delegate
 			{
 				mailCategory.SelectedIndex = 0;
-				pages.SelectedTab = inbox;
-				ClubMessage priority = OrderedDecisions().FirstOrDefault();
+				ClubMessage priority = OrderedDecisions().FirstOrDefault() ??
+                    letters.Items.Cast<ListViewItem>().Select(row=>row.Tag as ClubMessage).FirstOrDefault(m=>m!=null && !m.Seen);
 				ListViewItem listViewItem = letters.Items.Cast<ListViewItem>().FirstOrDefault((ListViewItem i) => i.Tag == priority);
 				if (listViewItem != null)
 				{
 					listViewItem.Selected = true;
 					listViewItem.Focused = true;
 					listViewItem.EnsureVisible();
-				}
-			});
-			ActionAt(canvas, "Календарь", 670, 81, 137, delegate
+                }
+                pages.SelectedTab = inbox;
+            });
+            ActionAt(menu21, "Календарь", 670, 83, 137, delegate
 			{
 				if(game.HasNhl82)Overview24();else if(game.Lower7(game.Club))OpenLicensing7(2);else OpenLeague();
 			});
-			ActionAt(canvas, "До ближайшего события", 816, 81, 209, delegate
+			ActionAt(menu21, "До ближайшего события", 816, 83, 209, delegate
 			{
 				RunCalendar(this, null);
 			});
@@ -5474,10 +5522,13 @@ namespace HockeyOffice
 		{
 			advanceDay.Text = Running14?"Только просмотр":(game.PendingFixtures ? "Играть сегодня" : "Следующий день");
 			Fixture fixture = game.NextClubGame();
-			nextFixture.Text = ((fixture == null) ? "Следующий матч клуба пока не назначен" : (game.DateOf(fixture.Day) + "   " + Hockey.Clubs[fixture.Home] + " — " + Hockey.Clubs[fixture.Away]));
-			if(game.Leagues!=null)nextFixture.Text=game.LeagueName7(game.Club)+"  ·  "+nextFixture.Text;
-			ClubMessage[] array = OrderedDecisions().ToArray();
-			decisions.Text = ((array.Length == 0) ? "Дела клуба · нет задач" : (array[0].Subject + " (" + array.Length + ")"));
+            nextFixture.Text=fixture==null?"Следующий матч пока не назначен":
+                (fixture.Day==game.Day?"Сегодня":game.DateOf(fixture.Day))+"   ·   "+
+                (game.Leagues!=null?game.LeagueName7(game.Club)+"   ·   ":"")+
+                (fixture.Home==game.Club?"Дома":"В гостях")+"\r\n"+
+                "Соперник · "+Hockey.Clubs[fixture.Home==game.Club?fixture.Away:fixture.Home];
+            pending21=game.Decisions().Count();
+            InboxButton21(game.Inbox.Count(m=>!m.Seen));
 		}
 
 		private async void ManualDay(IWin32Window owner)
@@ -6026,9 +6077,13 @@ namespace HockeyOffice
 			forward.AccessibleName = "Вперёд";
 			pages.SelectedIndexChanged += delegate
 			{
-				RecordVisit();
-			};
-			RecordVisit();
+                RecordVisit();
+                FillStatistics21();
+                // AutoScroll can otherwise follow the first focused button to the far right.
+                if(IsHandleCreated && (viewport.HorizontalScroll.Visible || viewport.VerticalScroll.Visible))
+                    BeginInvoke(new Action(()=>{if(!IsDisposed)viewport.AutoScrollPosition=Point.Empty;}));
+            };
+            RecordVisit();
 			Application.AddMessageFilter(this);
 		}
 
@@ -6127,7 +6182,12 @@ namespace HockeyOffice
 		{
 			switch (keys)
 			{
-			case Keys.BrowserBack:
+			case Keys.Control | Keys.D0:
+                zoom.SelectedIndex=1;
+                viewport.AutoScrollPosition=Point.Empty;
+                pinned21.AutoScrollPosition=Point.Empty;
+                return true;
+            case Keys.BrowserBack:
 			case Keys.Left | Keys.Alt:
 				Navigate(-1);
 				return true;
@@ -6198,7 +6258,8 @@ namespace HockeyOffice
 
 		private string MatchForecast(PeriodGame m)
 		{
-			if(m.Day!=game.Day)return "Прогноз до матча в архиве не сохранён.";
+			if(!TesterView21.Enabled)return "";
+            if(m.Day!=game.Day)return "Прогноз до матча в архиве не сохранён.";
             SideProfile Estimate(int side)
             {
                 var team=m.TeamAt(side);
@@ -6207,7 +6268,7 @@ namespace HockeyOffice
                     people.FirstOrDefault(x=>x.Position=="Вратарь"),game.Club,people);
             }
             MatchOdds matchOdds=Career.Forecast(Estimate(0),Estimate(1),true);
-			return string.Format("Прогноз за 60 минут    П1 {0:P0}    Х {1:P0}    П2 {2:P0}    ·    Ожидаемые шайбы {3:F2} — {4:F2}", matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin, matchOdds.HomeGoals, matchOdds.AwayGoals);
+			return string.Format("За 60 минут   ·   хозяева {0:P0}   ·   ничья {1:P0}   ·   гости {2:P0}   ·   голы {3:F2} — {4:F2}", matchOdds.HomeWin, matchOdds.Draw, matchOdds.AwayWin, matchOdds.HomeGoals, matchOdds.AwayGoals);
 		}
 
 		private static string MatchFigures(PeriodGame m)
@@ -6272,14 +6333,17 @@ namespace HockeyOffice
 					{
 						Dock = DockStyle.Top,
 						AutoEllipsis = true,
-						Height = 63,
-						Padding = new Padding(8, 4, 0, 0)
+						BackColor=ClubUi.Ink,ForeColor=Color.White,
+                        TextAlign=ContentAlignment.MiddleLeft,
+                        Height = Font.Height*(TesterView21.Enabled?3:2)+8,
+						Padding = new Padding(8, 2, 0, 0)
 					};
 					Label stats = new Label
 					{
 						Dock = DockStyle.Top,
 						AutoEllipsis = true,
-						Height = 61,
+						Height = Font.Height*4+4,
+                        BackColor=ClubUi.Paper, ForeColor=ClubUi.Ink,
 						Padding = new Padding(8, 2, 0, 0)
 					};
 					SplitContainer panel = new SplitContainer
@@ -6298,7 +6362,8 @@ namespace HockeyOffice
 					FlowLayoutPanel actions = new FlowLayoutPanel
 					{
 						Dock = DockStyle.Bottom,
-						Height = 60,
+						Height = Math.Max(76,Font.Height*3+16),
+                        BackColor=ClubUi.Paper,
 						AutoScroll = true
 					};
 					Player[] keepers = (game.World73 && game.Lower7(game.Club)?game.Eligible73(game.Club):game.Players.Where(p=>p.Team==game.Club))
@@ -6331,7 +6396,7 @@ namespace HockeyOffice
 					Action render = delegate
 					{
 						bool flag = match.Period >= 3;
-						heading.Text = Hockey.Clubs[match.Home] + "   " + match.Score[0] + " : " + match.Score[1] + "   " + Hockey.Clubs[match.Visitors] + "     ·     " + (flag ? match.Outcome() : MatchPlayer.Clock(match.OfficialMs321/1000)) + "\r\n" + forecast;
+						heading.Text = Hockey.Clubs[match.Home] + "   " + match.Score[0] + " : " + match.Score[1] + "   " + Hockey.Clubs[match.Visitors] + "     ·     " + (flag ? match.Outcome() : MatchPlayer.Clock(match.OfficialMs321/1000)) + (TesterView21.Enabled?"\r\n"+forecast:"");
 						stats.Text = MatchFigures(match);
 						int ms = MatchIntervals[speed.SelectedIndex];
 						pace.Sync(match.Shootout ? Math.Max(950, ms * 3) : ms);
@@ -6441,6 +6506,8 @@ namespace HockeyOffice
 
 		private string TabKey(TabPage tab)
 		{
+			if(tab==stats21)return "statistics21";
+            if(tab==matchTab)return TesterView21.Enabled?"office-8":"friendly21";
 			return "office-" + pages.TabPages.IndexOf(tab);
 		}
 
@@ -6452,7 +6519,7 @@ namespace HockeyOffice
 		private Button[] PageButtons(TabPage tab)
 		{
 			return (from b in tab.Controls.OfType<Button>()
-				where b != decline && b != counter
+				where b != decline && b != counter && (TesterView21.Enabled || !diagnostic21.Contains(b))
 				select b).ToArray();
 		}
 
@@ -6527,7 +6594,25 @@ namespace HockeyOffice
 			f.Controls.Add(list);
 			f.Controls.Add(flowLayoutPanel2);
 			f.Controls.Add(flowLayoutPanel4);
-			Func<int, int> order = delegate(int i)
+            var hints=TermHelp21.Setting();
+            hints.Dock=DockStyle.Top;
+            hints.Padding=new Padding(8,5,0,5);
+            f.Controls.Add(hints);
+            if(!match)
+            {
+                var tools=TesterView21.Setting(ChangeMode21);
+                tools.Dock=DockStyle.Top;
+                tools.Padding=new Padding(8,5,0,5);
+                var info=new Label{
+                    Dock=DockStyle.Top,Height=32,Padding=new Padding(10,0,0,0),ForeColor=Color.DimGray};
+                void explain()=>info.Text=tools.Checked?"Матч-центр и источники включены · "+Snapshots11.Version:
+                    "Показывает источники, прогнозы и матчи без записи в карьеру.";
+                tools.CheckedChanged+=(s,e)=>explain();
+                explain();
+                f.Controls.Add(info);
+                f.Controls.Add(tools);
+            }
+            Func<int, int> order = delegate(int i)
 			{
 				ToolPosition toolPosition = Setting(key, i);
 				return (toolPosition != null) ? toolPosition.Order : i;
@@ -6563,6 +6648,7 @@ namespace HockeyOffice
 				}
 				return toolPosition;
 			};
+			bool layoutEdited=false;
 			Action<string, FlowLayoutPanel, Action> action = delegate(string caption, FlowLayoutPanel bar, Action act)
 			{
 				Button button = new Button
@@ -6573,6 +6659,7 @@ namespace HockeyOffice
 				bar.Controls.Add(button);
 				button.Click += delegate
 				{
+					if(caption!="Готово")layoutEdited=true;
 					act();
 				};
 			};
@@ -6719,7 +6806,7 @@ namespace HockeyOffice
 			refresh(0);
 			f.FormClosed += delegate
 			{
-				if (!Running14 && !closingDesks && !base.IsDisposed && (!match || key == "test"))
+				if (layoutEdited && !Running14 && !closingDesks && !base.IsDisposed && (!match || key == "test"))
 				{
 					Change(() => "");
 				}
@@ -6903,13 +6990,14 @@ namespace HockeyOffice
 
 		private async void OpenMatch(bool test = false)
 		{
-			if(!test && Running14){Writable14();return;}
+			if(test && !TesterView21.Enabled)return;
+            if(!test && Running14){Writable14();return;}
 			if (!test && game.PendingFixtures)
 			{
 				ManualDay(this);
 				return;
 			}
-			if(!test && (Nhl82.Is(game.Club)||Nhl82.Is(homeClub.SelectedIndex)||Nhl82.Is(awayClub.SelectedIndex))){Desk14.Note(this,"Четыре предсезонных матча НХЛ назначены автоматически. Для игры без записи выберите тестовый матч.");return;}
+			if(!test && (Nhl82.Is(game.Club)||Nhl82.Is(homeClub.SelectedIndex)||Nhl82.Is(awayClub.SelectedIndex))){Desk14.Note(this,"Четыре предсезонных матча НХЛ назначены автоматически. Откройте календарь клуба.");return;}
 			PeriodGame existing = (test ? null : game.MatchesOn(game.Day).FirstOrDefault(g => (g.Stage == 0 && !Nhl82.Is(g.Home) || (g.Home == homeClub.SelectedIndex && g.Visitors == awayClub.SelectedIndex))));
 			if (!test && existing == null && game.MatchDays.Contains(game.Day) && !game.MatchesOn(game.Day).Any())
 			{
@@ -6919,7 +7007,7 @@ namespace HockeyOffice
 			int home = ((homeClub.SelectedIndex < 0) ? game.Club : homeClub.SelectedIndex);
 			if (!test && existing == null && game.MatchesOn(game.Day).Any(g => (g.Home == home || g.Visitors == home || g.Home == awayClub.SelectedIndex || g.Visitors == awayClub.SelectedIndex)))
 			{
-				Desk14.Note(this, "Один из клубов сегодня уже играл. Для повторной симуляции выберите «Новый тестовый матч».");
+				Desk14.Note(this, "Один из клубов сегодня уже играл. Выберите другой клуб или следующий игровой день.");
 				return;
 			}
 			if (existing == null && !game.CanPlay(home, awayClub.SelectedIndex))
@@ -6937,7 +7025,8 @@ namespace HockeyOffice
 			PeriodGame match = existing ?? fresh();
 			Form dialog = new Form
 			{
-				Text = (test ? "Тестовый матч · без записи в карьеру · " : ((match.Stage == 0) ? "Контрольный матч · " : "Официальный матч · ")) + game.DateOf(game.Day),
+				Name=test?"Tester21":"CareerMatch21",
+                Text = (test ? "Тестовый матч · без записи в карьеру · " : ((match.Stage == 0) ? "Контрольный матч · " : "Официальный матч · ")) + game.DateOf(game.Day),
 				ClientSize = MatchWindowSize(),
 				MinimumSize = new Size(760, 490),
 				StartPosition = FormStartPosition.CenterParent,
@@ -6956,8 +7045,10 @@ namespace HockeyOffice
 			{
 				Dock = DockStyle.Top,
 				AutoEllipsis = true,
-				Height = 110,
-				Padding = new Padding(8)
+				Height = Font.Height*5+10,
+                BackColor=ClubUi.Ink, ForeColor=Color.White,
+                TextAlign=ContentAlignment.MiddleLeft,
+				Padding = new Padding(10,4,0,4)
 			};
 			MatchReportBox events = new MatchReportBox();
 			SplitContainer split = new SplitContainer
@@ -6975,7 +7066,8 @@ namespace HockeyOffice
 			FlowLayoutPanel bar = new FlowLayoutPanel
 			{
 				Dock = DockStyle.Bottom,
-				Height = 80,
+				Height = Math.Max(80,Font.Height*3+20),
+                BackColor=ClubUi.Paper,
 				AutoScroll = true,
 				Padding = new Padding(4)
 			};
@@ -7024,18 +7116,19 @@ namespace HockeyOffice
 			Action render = delegate
 			{
 				PeriodGame periodGame = archiveGames[archive.SelectedIndex];
-				top.Text = string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в ББ {10}:{11}    ·    в БМ {12}:{13}\r\n", Hockey.Clubs[periodGame.Home], periodGame.Score[0], periodGame.Score[1], Hockey.Clubs[periodGame.Visitors], MatchPlayer.Clock(periodGame.OfficialMs321/1000), (periodGame.Period == 3) ? periodGame.Outcome() : ((periodGame.ClockSeconds % 1200 == 0 && !timer.Enabled) ? "Перерыв / до начала периода" : (periodGame.PlayingOvertime ? (periodGame.Shootout?"Серия буллитов":"Овертайм") : ("Период " + (periodGame.Period + 1)))), periodGame.Squad.Where((MatchPlayer p) => p.Side == 0).Sum((MatchPlayer p) => p.Shots), periodGame.Squad.Where((MatchPlayer p) => p.Side == 1).Sum((MatchPlayer p) => p.Shots), periodGame.Penalties[0], periodGame.Penalties[1], periodGame.PowerGoals[0], periodGame.PowerGoals[1], periodGame.ShortGoals[0], periodGame.ShortGoals[1]) + periodGame.LiveNumbers();
+				top.Text = string.Format("{0}    {1}:{2}    {3}     ·     {4}    {5}\r\nБроски {6}:{7}    ·    удаления {8}:{9}    ·    голы в большинстве {10}:{11}    ·    в меньшинстве {12}:{13}\r\n", Hockey.Clubs[periodGame.Home], periodGame.Score[0], periodGame.Score[1], Hockey.Clubs[periodGame.Visitors], MatchPlayer.Clock(periodGame.OfficialMs321/1000), (periodGame.Period == 3) ? periodGame.Outcome() : ((periodGame.ClockSeconds % 1200 == 0 && !timer.Enabled) ? (periodGame.Period==0?"До начала матча":"Перерыв") : (periodGame.PlayingOvertime ? (periodGame.Shootout?"Серия буллитов":"Овертайм") : ("Период " + (periodGame.Period + 1)))), periodGame.Squad.Where((MatchPlayer p) => p.Side == 0).Sum((MatchPlayer p) => p.Shots), periodGame.Squad.Where((MatchPlayer p) => p.Side == 1).Sum((MatchPlayer p) => p.Shots), periodGame.Penalties[0], periodGame.Penalties[1], periodGame.PowerGoals[0], periodGame.PowerGoals[1], periodGame.ShortGoals[0], periodGame.ShortGoals[1]) + periodGame.LiveNumbers();
 				int ms = MatchIntervals[speed.SelectedIndex];
 				pace.Sync(periodGame.Shootout ? Math.Max(950, ms * 3) : ms);
 				rink.ShowShift(periodGame, timer.Enabled ? pace : null);
 				string value = ((view.SelectedIndex == 5) ? string.Join("\r\n", periodGame.ActionSummary()) : ((view.SelectedIndex == 4) ? string.Join("\r\n", periodGame.Moments()) : ((view.SelectedIndex == 3) ? string.Join("\r\n", periodGame.ShotDetails()) : ((view.SelectedIndex > 0) ? BenchReport.Text(periodGame, view.SelectedIndex - 1) : ((periodGame.Events.Count == 0) ? ("Стартовые вратари: " + string.Join(" и ", from p in periodGame.Squad
 					where p.Goalie && p.Played
 					select p.Name) + "\r\nВыберите скорость и запустите первый период.") : string.Join("\r\n", periodGame.Events))))));
-				events.Display(value, view.SelectedIndex == 0);
+				events.Display(value, view.SelectedIndex == 0 && periodGame.Period < 3);
 				next.Text = (timer.Enabled ? "Пауза" : ((periodGame.Period == 3) ? "Матч завершён" : (periodGame.PlayingOvertime ? (periodGame.Shootout?"Продолжить серию":"Продолжить овертайм") : ((periodGame.ClockSeconds % 1200 == 0) ? ("Сыграть период " + (periodGame.Period + 1)) : "Продолжить период"))));
 				Button button = next;
 				bool enabled = (finish.Enabled = periodGame == match && periodGame.Period < 3);
 				button.Enabled = enabled;
+                toEnd.Enabled=enabled;
 				speed.Enabled = next.Enabled && periodGame.LiveModel;
 			};
 			bar.Controls.Add(RinkButton(dialog, delegate
@@ -7372,7 +7465,7 @@ namespace HockeyOffice
 						syncingFocus = false;
 					}
 				}
-				detail.Text = ((progressRow == null) ? "Нет игроков по выбранным условиям." : (body ? (progressRow.P.Name + "  ·  " + progressRow.P.Position + "  ·  " + ((progressRow.Start.Day == progressRow.Start.BodyDay) ? progressRow.Start.Source : "С обновления") + " " + game.DateOf(progressRow.Start.BodyDay) + "\r\n" + Projection.BodyNote9(progressRow.P) + "\r\nАкцент тренировок  ·  " + ((progressRow.P.TrainingFocus < 0) ? "Выбор штаба" : progressRow.Labels[progressRow.P.TrainingFocus]) + "    ·    Выберите акцент в списке над таблицей") : progressRow.Detail(game)));
+				detail.Text = ((progressRow == null) ? "Нет игроков по выбранным условиям." : (body ? (progressRow.P.Name + "  ·  " + progressRow.P.Position + "  ·  " + ((TesterView21.Enabled && progressRow.Start.Day==progressRow.Start.BodyDay)?progressRow.Start.Source:"Изменения с") + " " + game.DateOf(progressRow.Start.BodyDay) + "\r\n" + Projection.BodyNote9(progressRow.P) + "\r\nАкцент тренировок  ·  " + ((progressRow.P.TrainingFocus < 0) ? "Выбор штаба" : progressRow.Labels[progressRow.P.TrainingFocus]) + "    ·    Выберите акцент в списке над таблицей") : progressRow.Detail(game)));
 				detail.Select(0, 0);
 			};
 			if (body)
@@ -7423,7 +7516,7 @@ namespace HockeyOffice
 						int index2 = (body ? grid.Rows.Add(item.P.Name, item.P.HeightCm, Math.Round(item.Start.WeightKg, 1), Math.Round(item.P.WeightKg, 1), item.WeightDelta, item.MuscleDelta, item.FatDelta, (int)Math.Round(item.P.Fatigue), Career.FormNames[item.P.FormTier()]) : grid.Rows.Add(item.P.Name, item.StartBand9, item.CurrentBand9, item.RatingDelta, (item.Start.Team < 0) ? ((int?)null) : new int?(item.Start.Fee), item.Fee, item.FeeDelta, item.Gain, item.KeyChange));
 						DataGridViewRow dataGridViewRow = grid.Rows[index2];
 						dataGridViewRow.Tag = item;
-						dataGridViewRow.Cells[0].ToolTipText = item.Start.Source + " · " + game.DateOf(item.Start.Day) + " · двойной щелчок открывает карточку";
+						dataGridViewRow.Cells[0].ToolTipText = (TesterView21.Enabled?item.Start.Source+" · ":"")+game.DateOf(item.Start.Day) + " · двойной щелчок открывает карточку";
 						if (body)
 						{
 							if (item.MuscleDelta != 0.0)
@@ -7558,7 +7651,7 @@ namespace HockeyOffice
 				list.Add("Голы и опасные моменты");
 				list.AddRange(m.Moments());
 				list.Add("");
-				list.Add(MatchForecast(m));
+				if(TesterView21.Enabled)list.Add(MatchForecast(m));
 				list.Add(MatchFigures(m));
 				list.AddRange(m.ShotDetails());
 			}
@@ -7845,7 +7938,7 @@ namespace HockeyOffice
 					prizeNote.Text = (flag ? "Итоги КХЛ. Лидер по передачам — статистическая категория." : ((flag2 ? "Лауреаты сезона. " : "Текущие лидеры регулярного чемпионата. ") + "Вратарь: от 900 минут, сейвы сверх среднего."));
 					prizes.Items.Clear();
 					if(!flag && game.Closed5(shownYear)!=null)prizeNote.Text="Аналоги призов КХЛ определяет игровая модель. Дополнительные номинации отмечены словом «игра».";
-					if(!flag && flag2 && game.Closed5(shownYear)==null)prizeNote.Text="Старый архив · лидеры по доступным данным. Награды G5 не назначались.";
+					if(!flag && flag2 && game.Closed5(shownYear)==null)prizeNote.Text="Сохранение без наград. Лидеры определены по доступным матчам.";
 					foreach (string[] item2 in flag ? SeasonHonours.History : game.Honours5(shownYear,enumerable))
 					{
 						prizes.Items.Add(new ListViewItem(item2));
@@ -9071,7 +9164,8 @@ namespace HockeyOffice
 		private void CountUnread()
 		{
 			int num = game.Inbox.Count((ClubMessage m) => !m.Seen);
-			inbox.Text = ((num == 0) ? "Входящие клуба" : ("Входящие клуба (" + num + ")"));
+			InboxButton21(num);
+            inbox.Text = ((num == 0) ? "Входящие клуба" : ("Входящие клуба (" + num + ")"));
 		}
 	}
 }

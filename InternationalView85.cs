@@ -80,7 +80,7 @@ namespace HockeyOffice
             if(fee>0)detail+=" "+(right?"За права":"За освобождение")+" · "+Compensation85(fee)+".";
             if(r?.Review==true && r.Held)detail+=" ≈ Владелец и срок оценочные.";
             if(entry)detail+=" Первый договор НХЛ. Минимальная роль — резерв с отдельной ставкой, другие роли требуют места в заявке.";
-            return new MarketRow85{Id=p.Id,Name=p.Name,Position=p.Position,Age=p.AgeIn(SeasonYear),
+            return new MarketRow85{Id=p.Id,Name=p.Name,Position=p.Position,Age=p.DisplayAge344(Date),
                 League=free?(Draft84.Unsigned.Contains(p)?"Новичок":NhlMarket82(p)?"НСА НХЛ":"НСА России"):p.AffiliateId>0?"ВХЛ":LeagueName7(p.Team),
                 Club=free?"Без клуба":(reserve?"Резерв · ":p.AffiliateId>0?"Аренда · ":"")+
                     (p.AffiliateId>0?Affiliate.NameOf(p.AffiliateId):Hockey.Clubs[p.Team]),
@@ -108,7 +108,7 @@ namespace HockeyOffice
                 if(b.Rights)detail+="Передаются только права НХЛ. Клуб, регистрация и срок прав сохраняются.";
                 else if(buying)detail+=Salary85(Club,b.Wage)+" за сезон · "+b.Years+" г. · "+Hockey.Roles[b.Role]+".";
                 else detail+="Освобождение вступает в силу только после согласия игрока и проверки регистрации.";
-                inbox.Add(new MarketRow85{Id=b.Player,Ref=b.Id,Name=p?.Name??"Нет в заявке",Age=p?.AgeIn(SeasonYear)??0,
+                inbox.Add(new MarketRow85{Id=b.Player,Ref=b.Id,Name=p?.Name??"Нет в заявке",Age=p?.DisplayAge344(Date)??0,
                     Position=p?.Position,League=LeagueName7(partner),Club=Hockey.Clubs[partner],Rights=b.Rights?"Права НХЛ":"Освобождение",
                     Status=(buying?"Исходящее · ":"Входящее · ")+status,Detail=detail,CanCancel=true,
                     CanAccept=!buying && !b.Approved && b.Until>=Day,Fee=b.Fee,Wage=buying?b.Wage:0,
@@ -118,7 +118,7 @@ namespace HockeyOffice
             {
                 var p=FindPro(a.PlayerId);
                 if(p==null)continue;
-                inbox.Add(new MarketRow85{Id=p.Id,Ref=a.BidId,Name=p.Name,Position=p.Position,Age=p.AgeIn(SeasonYear),
+                inbox.Add(new MarketRow85{Id=p.Id,Ref=a.BidId,Name=p.Name,Position=p.Position,Age=p.DisplayAge344(Date),
                     League=nhl?"НСА России":"НСА НХЛ",Club="Свободный агент",Rights="—",Wage=a.Wage,Years=a.Years,Role=a.Role,
                     CanCancel=true,Status="Выбор "+DateOf(a.Due),Detail=Salary85(Club,a.Wage)+" за сезон · "+a.Years+
                     " г. · "+Hockey.Roles[a.Role]+". Изменение условий не сдвигает дату выбора."});

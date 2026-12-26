@@ -212,8 +212,8 @@ namespace HockeyOffice
                 parts.Add(n.Body);
                 if(n.Checking!=null)parts.Add("Отбор   "+n.Checking);
                 parts.Add(n.Advice);
-                parts.Add(n.Sources);
-                parts.Add(n.Review);
+                if(TesterView21.Enabled)parts.Add(n.Sources);
+                parts.Add(TesterView21.Review(n.Review));
                 if(n.Styles!=null)parts.AddRange(n.Styles);
                 if(n.Observation!=null)parts.Add("\r\n"+n.Observation+
                     "\r\nТренировки, матчи и отчёты помогают уточнять оценки. Изменение диапазона может отражать новые сведения.");

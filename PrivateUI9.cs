@@ -25,7 +25,7 @@ namespace HockeyOffice
 
         internal static string BodyNote9(Player p)
         {
-            return p.BodyHistory9()+"\r\nБазовый вес "+p.BaseWeightKg+" кг  →  сейчас "+p.WeightKg.ToString("F1")+
+            return "Базовый вес "+p.BaseWeightKg+" кг  →  сейчас "+p.WeightKg.ToString("F1")+
                 " кг   ·   мышцы "+Player.SignedBody(p.MuscleChangeKg)+" кг   ·   жир "+Player.SignedBody(p.FatChangeKg)+
                 " кг\r\n"+(p.LowLoadDays>9?"После простоя возвращайте нагрузку постепенно.":
                 "Регулярная нагрузка поддерживает форму. Оценивайте изменения вместе с игровой практикой.");

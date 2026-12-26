@@ -27,9 +27,9 @@ namespace HockeyOffice
             Color.FromArgb(91,197,135),Color.FromArgb(28,244,99)};
         private static readonly Color[] Edges={Color.FromArgb(112,137,156), Color.FromArgb(176,193,206),
             Color.FromArgb(126,182,148), Color.FromArgb(35,153,95),Color.FromArgb(0,158,76)};
-        private readonly ToolTip hint = new ToolTip { InitialDelay=200, ReshowDelay=50, AutoPopDelay=10000 };
         private readonly PositionFit[] values=new PositionFit[6];
         private int hover=-1;
+        internal string HoverDescription21=>hover<0?"":Description(hover);
         private bool hasPlayer;
         private string line;
 
@@ -121,8 +121,7 @@ namespace HockeyOffice
         {
             if(hover<0) return;
             hover=-1;
-            if(IsHandleCreated) hint.Hide(this);
-            hint.SetToolTip(this,null);
+            TermHelp21.Cancel(this);
             Invalidate();
         }
 
@@ -153,7 +152,10 @@ namespace HockeyOffice
             ResetHover();
             if(next<0) return;
             hover=next;
-            hint.SetToolTip(this,Description(next));
+            var spot=SpotCenter(next);
+            var area=new Rectangle(spot,Size.Empty);
+            area.Inflate((int)Math.Ceiling(22*s),(int)Math.Ceiling(22*s));
+            TermHelp21.Request(this,area,Description(next));
             Invalidate();
         }
 
@@ -298,11 +300,6 @@ namespace HockeyOffice
                 Legend(g,wide);
             }
             finally{g.Restore(state);}
-        }
-        protected override void Dispose(bool disposing)
-        {
-            if(disposing)hint.Dispose();
-            base.Dispose(disposing);
         }
     }
 }

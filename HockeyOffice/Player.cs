@@ -386,7 +386,7 @@ namespace HockeyOffice
 		internal string MeasurementsText()
 		{
 			PreparePhysique();
-			return HeightCm + " см  ·  " + WeightKg.ToString("0.#") + " кг (" + BodyLabel9 + ")";
+			return HeightCm + " см  ·  " + WeightKg.ToString("0.#") + " кг" + (TesterView21.Enabled?" ("+BodyLabel9+")":"");
 		}
 
 		internal static string SignedBody(double kg)
@@ -401,7 +401,7 @@ namespace HockeyOffice
 		internal string BodyReport()
 		{
 			BodyEffect body = Body;
-			return BodyHistory9()+"\r\nФизическая форма  ·  база " + BaseWeightKg + " кг  →  сейчас " + WeightKg.ToString("F1") + " кг\r\nМодель карьеры  ·  мышцы " + SignedBody(MuscleChangeKg) + " кг  ·  жир " + SignedBody(FatChangeKg) + " кг\r\nВ матче  ·  " + ((Position == "Вратарь") ? "перемещение " : "катание ") + SignedBody(body.Skating) + ((Position == "Вратарь") ? "  ·  игра вблизи " : "  ·  борьба ") + SignedBody(body.Strength) + ((Position == "Вратарь") ? ("  ·  перекрытие ворот " + SignedBody(body.Coverage)) : ("  ·  досягаемость " + SignedBody(body.Reach * 100.0) + " см")) + "  ·  усталость " + SignedBody(100.0 * (body.Load - 1.0)) + "%\r\n" + ((LowLoadDays > 9) ? "Долгий простой. После допуска возвращайте нагрузку постепенно." : ("Регулярная нагрузка поддерживает форму. " + ((Position == "Вратарь") ? "Акцент на перемещении ускоряет возврат веса." : "Акцент на силовой борьбе помогает набрать мышцы.")));
+			return (TesterView21.Enabled?BodyHistory9()+"\r\n":"")+"Физическая форма  ·  база " + BaseWeightKg + " кг  →  сейчас " + WeightKg.ToString("F1") + " кг\r\nИзменения  ·  мышцы " + SignedBody(MuscleChangeKg) + " кг  ·  жир " + SignedBody(FatChangeKg) + " кг\r\nВ матче  ·  " + ((Position == "Вратарь") ? "перемещение " : "катание ") + SignedBody(body.Skating) + ((Position == "Вратарь") ? "  ·  игра вблизи " : "  ·  борьба ") + SignedBody(body.Strength) + ((Position == "Вратарь") ? ("  ·  перекрытие ворот " + SignedBody(body.Coverage)) : ("  ·  досягаемость " + SignedBody(body.Reach * 100.0) + " см")) + "  ·  усталость " + SignedBody(100.0 * (body.Load - 1.0)) + "%\r\n" + ((LowLoadDays > 9) ? "Долгий простой. После допуска возвращайте нагрузку постепенно." : ("Регулярная нагрузка поддерживает форму. " + ((Position == "Вратарь") ? "Акцент на перемещении ускоряет возврат веса." : "Акцент на силовой борьбе помогает набрать мышцы.")));
 		}
 
 		internal int AgeIn(int year)
@@ -411,31 +411,22 @@ namespace HockeyOffice
 
 		// The birthday is used only for display. Career years, draft cutoffs and
 		// historical ages retain their own season conventions.
-		private int AgeOn344(DateTime date, out string basis)
+		private int AgeOn344(DateTime date, out DateTime birth)
 		{
-			if (Opening8.Birthday(this, out var birth) || Career.BirthVhl344(this, out birth))
+			if (DisplayBirth21(out birth))
 			{
-				basis = "";
 				return date.Year - birth.Year - (date < birth.AddYears(date.Year - birth.Year) ? 1 : 0);
 			}
 			int start = Profile31?.Origin341?.StartAge343 ?? 0;
-			if (start > 0)
-			{
-				int year = date.Month < 8 ? date.Year - 1 : date.Year;
-				basis = date.Month == 8 && date.Day == 1 ? "" : " на 01.08." + year;
-				return start + year - 2026;
-			}
-			if(BirthMD9>0 && BirthYear>0){basis=ModelBirth9?" · дата модельная":" · по дате рождения";return (int)Age9(date);}
-			basis = BirthYear > 0 ? " в " + date.Year + " г." : " по модели";
+			if (start > 0) return start + date.Year - (date.Month < 8 ? 1 : 0) - 2026;
 			return AgeIn(date.Year);
 		}
 
 		internal int DisplayAge344(DateTime date) => AgeOn344(date, out _);
 		internal string AgeText344(DateTime date)
 		{
-			int age = AgeOn344(date, out string basis);
-			if (Id == Mammoth9.Id && BirthMD9 > 0)
-				basis = " · " + new DateTime(BirthYear, BirthMD9 / 100, BirthMD9 % 100).ToString("d MMMM", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"));
+			int age = AgeOn344(date, out var birth);
+			string basis = birth!=default(DateTime)?" · "+BirthLabel21(birth):BirthYear>0?" · "+BirthYear+" г. р.":"";
 			return SkillGuideV2.AgeText(age) + basis;
 		}
 

@@ -45,7 +45,7 @@ namespace HockeyOffice
                     report.Text=History5.Summary(c,stats,s,owner?.Team??-1);
                 else
                     report.Text="Сводка и награды фиксируются после финала.\r\n\r\n"+History5.Results(stats,c.Club)+
-                        (stats.Final!=null?"\r\n\r\nВ старом сохранении нет наград G5. Лидеры рассчитаны по доступным играм.":"")+
+                        (stats.Final!=null?"\r\n\r\nВ этом сохранении нет сведений о наградах. Лидеры рассчитаны по доступным играм.":"")+
                         (!Nhl82.Is(c.Club) && y==c.SeasonYear && c.FinanceYear41==y?"\r\n\r\n"+c.LimitReport5(c.Club,y):"");
                 Populate(grid,()=>{
                     if(s!=null)foreach(var a in s.Prizes.Where(x=>!x.Medal))

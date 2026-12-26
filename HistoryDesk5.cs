@@ -90,7 +90,7 @@ namespace HockeyOffice
                 years=c.Years5().ToArray();
                 Fill(season,new[]{"Все сезоны"}.Concat(years.Select(Career.SeasonName)));
                 season.SelectedIndex=Array.IndexOf(years,y)+1;
-                day.Text=History5.Date(c.Day)+"   /   "+History5.Club(c.Club)+"   /   "+(c.HistoryStart5<0?"Архив до G5 неполный":"События этой карьеры");
+                day.Text=History5.Date(c.Day)+"   /   "+History5.Club(c.Club)+"   /   "+(c.HistoryStart5<0?"Для ранних сезонов есть только часть данных":"События этой карьеры");
                 people=History5.People(c);
                 moves=History5.Moves(c).Reverse().OrderByDescending(x=>x.Day).ToList();
                 Fill(clubs,new[]{"Все клубы"}.Concat(c.Offices7.Select(t=>Hockey.Clubs[t])).Concat(moves.SelectMany(x=>new[]{x.FromLeague!=null?x.From:null,x.ToLeague!=null?x.To:null})
