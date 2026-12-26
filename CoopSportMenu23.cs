@@ -17,7 +17,7 @@ namespace HockeyOffice
                 if(e.Button==MouseButtons.Right || e.Button==MouseButtons.Left &&
                     State.Sport.Reserve.Any(r=>r.Prospect && r.Person.Id==p.Id))
                     ShowMenu23(list,e.Location,p);
-                else if(e.Button==MouseButtons.Left)Inspect23(p);
+                else if(e.Button==MouseButtons.Left && list!=team28.Grid)Inspect23(p);
             };
             list.KeyDown+=(s,e)=>{
                 if(e.KeyCode==Keys.Apps || e.KeyData==(Keys.Shift|Keys.F10))

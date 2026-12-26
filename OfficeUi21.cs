@@ -61,6 +61,7 @@ namespace HockeyOffice
 
         void InboxButton21(int unread)
         {
+            RefreshHomeMail28(unread);
             decisions.Text=pending21>0?"Решений ждут · "+pending21:
                 unread>0?"Новые письма · "+unread:"Входящие · всё прочитано";
             decisions.BackColor=pending21>0?Color.FromArgb(153,68,17):blue;

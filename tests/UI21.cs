@@ -78,9 +78,24 @@ namespace HockeyOffice
             Shot(pick,"new-small");
             pick.AcceptButton.PerformClick();
             Application.DoEvents();
-            Assert(game!=null && Visible && roster.Items.Count>0 && pages.SelectedIndex==0,"first run");
+            Assert(game!=null && Visible && roster.Items.Count>0 && pages.SelectedTab==home28,"first run opens office");
+            Shot(this,"office28");
+            var firstMail=game.Inbox[(int)desk28.Mail[1].Tag];
+            Assert(!firstMail.Seen && desk28.Tasks.All(b=>b.Visible) && game.Agenda26().Length==0,
+                "office preview leaves mail unread and club links outside decisions");
+            desk28.Mail[1].PerformClick();Application.DoEvents();
+            Assert(pages.SelectedTab==inbox && letters.SelectedItems[0].Tag==firstMail,"mail preview opens requested letter");
+            Navigate(-1);Application.DoEvents();
+            desk28.Tasks[0].PerformClick();Application.DoEvents();
+            Assert(pages.SelectedTab==tactics,"club summary opens lines");
+            Navigate(-1);Application.DoEvents();
+            desk28.Tasks[1].PerformClick();Application.DoEvents();
+            Assert(pages.SelectedTab==economyPage && section==8,"club summary opens budget");
+            Navigate(-1);Application.DoEvents();
+            desk28.Squad.PerformClick();Application.DoEvents();
+            Assert(pages.SelectedTab==squad28 && !team28.Detailed,"open roster from office");
             Assert(finances.Text.Contains("Бюджет") && roster.Items.Cast<ListViewItem>().All(line27=>
-                line27.SubItems[6].Text==((Player)line27.Tag).Overall.ToString()),"budget and exact roster ratings");
+                line27.SubItems[3].Text==((Player)line27.Tag).Overall.ToString()),"budget and exact roster ratings");
             Assert(!TesterView21.Enabled && !pages.TabPages.Contains(matchTab) && TermHelp21.Enabled,"default visibility");
             var term=Descendants14(pages.SelectedTab).OfType<Label>().Single(x=>x.Text=="Оценка");
             Form bubble()=>Application.OpenForms.Cast<Form>().FirstOrDefault(f=>f.Name=="TermHelp21");
@@ -90,8 +105,10 @@ namespace HockeyOffice
             Assert(bubble()!=null && bubble().Bottom<term.PointToScreen(Point.Empty).Y,"hover above");
             Event(term,"OnMouseLeave");Application.DoEvents();
             Assert(bubble()==null,"hover cancelled");
+            team28.Overview.PerformClick();Application.DoEvents();
             HoverAll(rosterMap);
             TermHelp21.Cancel(rosterMap);
+            team28.Overview.PerformClick();Application.DoEvents();
             Console.WriteLine("PASS six position hints");
             healthy21.Checked=true;
             positionFilter.SelectedIndex=3;
@@ -99,14 +116,16 @@ namespace HockeyOffice
             order.SortColumn(0);order.SortColumn(0);
             Assert(order.Descending14 && roster.Items.Count>0 && roster.Items.Cast<ListViewItem>().All(r=>
                 ((Player)r.Tag).Position=="Вратарь" && ((Player)r.Tag).ReturnDay<=game.Day),"roster filters and sort");
-            pages.SelectedIndex=1;Application.DoEvents();
+            var goalie28=team28.CurrentId;
+            team28.Modes[2].PerformClick();
+            pages.SelectedTab=market28;Application.DoEvents();
             marketQuery.Focus();marketQuery.Text="НетТакогоИгрока";
             Wait(300);
             Assert(players.Items.Count==0,"market empty query");
             pages.SelectedTab=stats21;Application.DoEvents();
             Assert(table21.Items.Count>0 && fixtures21.Items.Count>0,"statistics populated");
             Navigate(-1);Application.DoEvents();
-            Assert(marketQuery.Text=="НетТакогоИгрока" && pages.SelectedIndex==1,"back keeps query");
+            Assert(marketQuery.Text=="НетТакогоИгрока" && pages.SelectedTab==market28,"back keeps query");
             marketQuery.Clear();
             pool73.SelectedIndex=1;Application.DoEvents();
             var row=players.Items.Cast<ListViewItem>().First(r=>{
@@ -123,7 +142,10 @@ namespace HockeyOffice
             ButtonOf(pages.SelectedTab,"Сбросить").PerformClick();Application.DoEvents();
             Assert(pool73.SelectedIndex==0 && marketQuery.Text=="" && players.Items.Count>0,"market reset");
             Navigate(-1);Application.DoEvents();
-            Assert(pages.SelectedIndex==0 && healthy21.Checked && positionFilter.SelectedIndex==3,"back keeps filters");
+            Assert(pages.SelectedTab==squad28 && healthy21.Checked && positionFilter.SelectedIndex==3,"back keeps filters");
+            Assert(team28.Mode==2 && team28.CurrentId==goalie28 && goalie28!=null,"back keeps player and contract view");
+            team28.Modes[0].PerformClick();
+            Assert(order.Descending14 && order.Sorted14==0,"match view restores sorting");
             healthy21.Checked=false;positionFilter.SelectedIndex=0;
             order.ClearSort();
             RefreshAll(null);
@@ -155,7 +177,7 @@ namespace HockeyOffice
                 {
                     pages.SelectedTab=page;
                     if(page==economyPage)sections[8].PerformClick();
-                    if(pages.SelectedIndex==0)CheckRosterBounds();
+                    if(page==squad28)CheckViews28(Shot,Assert,size.Width+"-"+i);
                     Assert(header.Visible && nextFixture.Visible && decisions.Visible && advanceDay.Visible && zoom.Visible &&
                         pinned21.Bottom<ClientSize.Height && pages.SelectedTab==page && !String.IsNullOrEmpty(nextFixture.Text),
                         "navigation "+i+" "+page.Text);
@@ -174,6 +196,7 @@ namespace HockeyOffice
                 pages.SelectedIndex=0;
             }
             zoom.SelectedIndex=1;
+            pages.SelectedTab=market28;
             if(!quick)
             {
                 using(var surface=CreateGraphics())
@@ -187,14 +210,27 @@ namespace HockeyOffice
                     Assert(TextRenderer.MeasureText(header.Text,header.Font).Width<=header.ClientSize.Width &&
                         TextRenderer.MeasureText(advanceDay.Text,advanceDay.Font).Width<advanceDay.Width,"DPI text "+value);
                     Shot(this,"layout-"+value);
+                    pages.SelectedTab=home28;
+                    LayoutWorkspace21(value,surface.DpiX);
+                    Assert(desk28.Mail.Last().Bottom<=desk28.Height && desk28.Match.Bottom<desk28.Inbox.Top,
+                        "office DPI geometry "+value);
+                    Shot(this,"office-dpi-"+value);
+                    pages.SelectedTab=squad28;
+                    LayoutWorkspace21(value,surface.DpiX);
+                    Assert(roster.Right<=team28.Width && team28.Club.Right<=team28.Width &&
+                        team28.Modes.Last().Right<=positionFilter.Left && team28.Actions.Bottom<=team28.Height &&
+                        roster.Height>=150,"roster DPI geometry "+value);
+                    Shot(this,"squad-dpi-"+value);
+                    pages.SelectedTab=market28;
                 }
                 WindowList14(windows14);Application.DoEvents();
                 var menu=windowMenu14.Items.OfType<ToolStripMenuItem>().Last();
                 Assert(menu.DropDownItems.Count==pages.TabCount,"F6 menu");
-                menu.DropDownItems[8].PerformClick();windowMenu14?.Close();Application.DoEvents();
+                menu.DropDownItems[pages.TabPages.IndexOf(stats21)].PerformClick();windowMenu14?.Close();Application.DoEvents();
                 Assert(pages.SelectedTab==stats21,"F6 jump");
                 pages.SelectedIndex=0;
             }
+            pages.SelectedTab=squad28;
             ClientSize=sizes[0];ScaleWorkspace();
             var player=SelectedFrom(roster);
             Assert(player!=null && !player.MeasurementsText().Contains("анкета") && !CardText(player).Contains("без даты замера"),"ordinary card");
@@ -210,6 +246,29 @@ namespace HockeyOffice
                 Application.DoEvents();
             }
             Window("career",OpenCareerMenu);
+            void CheckProfile(Action open)
+            {
+                open();Application.DoEvents();
+                var profile=Desks.Single(d=>d.Name=="PlayerProfile36");
+                Assert((string)profile.Tag==player.Id,"open current roster player");
+                profile.Close();Application.DoEvents();
+            }
+            team28.Actions.PerformClick();Application.DoEvents();
+            Assert(currentActions42?.Visible==true && (string)currentActions42.Tag==player.Id,"actions target selected player");
+            currentActions42.Close();Application.DoEvents();
+            var another=roster.Items.Cast<ListViewItem>().First(item=>(Player)item.Tag!=player);
+            another.EnsureVisible();Application.DoEvents();
+            var point28=new Point(16,another.Bounds.Top+another.Bounds.Height/2);
+            typeof(Control).GetMethod("OnMouseUp",System.Reflection.BindingFlags.NonPublic|
+                System.Reflection.BindingFlags.Instance).Invoke(roster,new object[]{new MouseEventArgs(MouseButtons.Right,1,point28.X,point28.Y,0)});
+            Application.DoEvents();
+            Assert(currentActions42?.Visible==true && (string)currentActions42.Tag==((Player)another.Tag).Id,
+                "right click targets the clicked player");
+            currentActions42.Close();Application.DoEvents();
+            FocusRow42(roster,player.Id);
+            CheckProfile(team28.Card.PerformClick);
+            CheckProfile(()=>typeof(ListView).GetMethod("OnItemActivate",System.Reflection.BindingFlags.NonPublic|
+                System.Reflection.BindingFlags.Instance).Invoke(roster,new object[]{EventArgs.Empty}));
             Window("card",()=>OpenAttributes(player));
             OpenCompare36(player);Application.DoEvents();
             var compare=Desks.OfType<SkillWindow31>().Single().Ranking.FindForm();
@@ -295,6 +354,9 @@ namespace HockeyOffice
                     pages.SelectedIndex=0;
                     var fresh=Career.NewOffice31(t,42191,solo73:true);
                     Activate(fresh,Saves.FileFor(t));
+                    Assert(pages.SelectedTab==home28 && team28.Mode==0,"fresh club resets views");
+                    desk28.Squad.PerformClick();Application.DoEvents();
+                    CheckViews28(Shot,Assert,"league-"+t);
                     pages.SelectedTab=stats21;Application.DoEvents();
                     Assert(table21.Items.Cast<ListViewItem>().Any(item=>item.SubItems[1].Text==Hockey.Clubs[t]) &&
                         friendly21.Enabled!=Nhl82.Is(t),"other league "+game.LeagueName7(t));

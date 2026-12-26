@@ -125,7 +125,7 @@ namespace HockeyOffice
             {
                 case "pp":case "pk": ViewBrigades();break;
                 case "lines":pages.SelectedTab=tactics;if(p!=null)FocusRow42(lines,p.Id);break;
-                case "goalie": if(p!=null)FocusRoster42(p);else pages.SelectedIndex=0;break;
+                case "goalie": if(p!=null)FocusRoster42(p);else pages.SelectedTab=squad28;break;
                 case "training":if(p!=null)OpenAttributes(p);else pages.SelectedTab=pages.TabPages.Cast<TabPage>().FirstOrDefault(x=>x.Text=="Тренировки")??tactics;break;
                 case "reserve":if(p!=null && game.Reserve82.Contains(p))CapForPlayer36(p);else OpenFarm(1,p?.Id);break;
                 case "youth":OpenAcademy41(p?.Id);break;

@@ -70,6 +70,13 @@ namespace HockeyOffice
                 Require(one.Leagues24.Recovery20 && !two.Leagues24.Recovery20 &&
                     a.Contains("case20-private") && !b.Contains("case20-private") &&
                     !Wire.Json().Serialize(one.League).Contains("case20-private"),"workout private to its own desk");
+                var line=one.Sport.Own[x.Id].Squad28;
+                Require(line.Rating==x.Overall && line.Peak==c.PeakBand28(x) && line.Pay==c.RosterPay14(x) &&
+                    !two.Sport.Own.ContainsKey(x.Id) && one.Sport.Brief28.Length==3 &&
+                    !Wire.Json().Serialize(one.League).Contains("Squad28") &&
+                    !Wire.Json().Serialize(Projection.Public(c)).Contains("Brief28"),"private roster and office summaries");
+                using(var desk=new CoopDesk(q=>throw new InvalidOperationException("unexpected transport"),true,true,null))
+                    desk.CheckOffice28(one,home);
                 var row=one.League.Players.Single(p=>p.Id==x.Id);
                 var range=SkillGuideV2.Band(row.RatingText36);
                 Require(Clean(a) && Clean(b) && Clean(Wire.Json().Serialize(own)) && Clean(Wire.Json().Serialize(rival)),

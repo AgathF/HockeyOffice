@@ -1,4 +1,4 @@
-HockeyOffice 0.42.0-rc27-integration
+HockeyOffice 0.42.0-rc28-integration
 Лига и клуб, игровая дата
 Раздел и действия для повторения
 Ожидаемый результат

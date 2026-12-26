@@ -83,14 +83,14 @@ namespace HockeyOffice
                 .Where(x=>x.Team==c.Club && !x.Retired && x.Profile31!=null).ToArray();
             Check(squad.Any() && squad.All(p=>PrivacyDesk9Test.Exact(c.View31(p),p) &&
                 c.Rating36(p)==p.Overall.ToString() && c.Mid36(p)==p.Overall &&
-                c.VisibleFit(p)==Hockey.Fit(p,c.Style).ToString()),"RC26 copy, "+squad.Length+" club players");
+                c.VisibleFit(p)==Hockey.Fit(p,c.Style).ToString()), "previous save copy, "+squad.Length+" club players");
             var next=Path.Combine(root,"updated.xml");
             Saves.Write(c,next);
             var loaded=Saves.Read(next);
             var a=squad.First();
             var b=loaded.FindPro(a.Id);
             Check(loaded.Potential(b)==c.Potential(a) && loaded.View31(b).Skills.SequenceEqual(c.View31(a).Skills)
-                && loaded.Favorites26.Count==c.Favorites26.Count,"RC27 save and reload");
+                && loaded.Favorites26.Count==c.Favorites26.Count,"current save and reload");
         }
 
         [STAThread] static int Main(string[] args)

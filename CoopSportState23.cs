@@ -87,7 +87,7 @@ namespace HockeyOffice
     internal sealed class SportView23
     {
         public FavoriteView26[] Favorites26;
-        public AgendaItem26[] Agenda26;
+        public AgendaItem26[] Agenda26,Brief28;
         public string[] Watched, Forwards, Defenders, Keepers, Agreements, Destinations, Friendly;
         public int[] Farms,Buyers;
         public Reserve23[] Reserve;
@@ -102,6 +102,7 @@ namespace HockeyOffice
     }
     internal sealed class PersonalPlayer23
     {
+        public SquadLine28 Squad28;
         public string[] Tasks, Selection;
         public string[] MentorOptions344;
         public string Mentor, Role, Condition;
@@ -197,7 +198,7 @@ namespace HockeyOffice
             var v=new SportView23 {
                 Advice86=c.StaffShortlist86(),Department9=c.DepartmentView9(),
                 Waivers87=c.WaiverBoard87(c.Club),
-                Watched=c.Watchlist.ToArray(), Agenda26=c.Agenda26(),
+                Watched=c.Watchlist.ToArray(), Agenda26=c.Agenda26(), Brief28=c.Brief28(squad),
                 Favorites26=c.Favorites26.Select(c.FavoriteView26).Where(x=>x!=null).ToArray(),
                 Friendly=c.PendingFixtures || c.Played24(c.Club) ? null : c.Players.Where(x=>x.Team==c.Club &&
                     x.AppearanceDays.Contains(c.Day)).Select(x=>x.Id).ToArray(),
@@ -218,6 +219,7 @@ namespace HockeyOffice
             };
             foreach(var p in c.Players.Where(x=>x.Team==c.Club && !x.Retired && !x.Relief && !x.InSystem))
                 v.Own[p.Id]=new PersonalPlayer23 {
+                    Squad28=SquadLine28.From(c,p,squad),
                     Tasks=Enumerable.Range(0,3).Select(p.Order42).ToArray(), Intensity=p.Intensity418,
                     Selection=Enumerable.Range(0,3).Select(i=>Assignment(p,i)).ToArray(),
                     Mentor=c.Mentoring.FirstOrDefault(x=>x.Club==c.Club && x.Student==p.Id)?.Mentor,

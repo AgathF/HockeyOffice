@@ -47,7 +47,7 @@ namespace HockeyOffice
             return 13-practice-department-study;
         }
 
-        string Potential27(Player p)
+        internal string PeakBand28(Player p)
         {
             // Group remaining growth in five-point bins before narrowing.
             // Even the best dossier can't disclose the exact development limit.
@@ -59,8 +59,13 @@ namespace HockeyOffice
             int width=Math.Min(99-rating,4+(radius-2)*Math.Min(11,Math.Max(0,95-rating))/11);
             int low=Math.Max(rating,Math.Min(99-width,rating+group+2-width/2));
             int high=low+width;
+            return rating>=99?"99":Range(low,high);
+        }
+
+        string Potential27(Player p)
+        {
             var active=PendingV2(p);
-            return (rating>=99?"Максимальный рейтинг": "Потенциал "+Range(low,high))+" · учтено игр "+games+
+            return (p.Overall>=99?"Максимальный рейтинг":"Потенциал "+PeakBand28(p))+" · учтено игр "+Sample27(p)+
                 (active==null?"":" · отчёт к "+DateOf(active.ReadyDay));
         }
     }

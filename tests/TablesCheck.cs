@@ -44,6 +44,22 @@ namespace HockeyOffice
         private void TableContent41(ListView list)
         {
             TablesExpect41(list.Items.Count > 10, "missing player data");
+            if(list==roster)
+            {
+                foreach(ListViewItem row in list.Items)
+                {
+                    var p=(Player)row.Tag;
+                    TablesExpect41(row.SubItems[1].Text==p.DisplayAge344(game.Date).ToString() &&
+                        row.ToolTipText.Contains(p.MeasurementsText()) &&
+                        CardText(p).Contains(game.ContractText41(p)),"roster data for "+p.Name);
+                }
+                var byAge=(SortableTable)list;
+                byAge.SortColumn(1);
+                var sorted=list.Items.Cast<ListViewItem>().Select(row=>((Player)row.Tag).DisplayAge344(game.Date)).ToArray();
+                TablesExpect41(sorted.SequenceEqual(sorted.OrderBy(x=>x)),"roster age sort");
+                byAge.ClearSort();
+                return;
+            }
             int first = list.Columns.Cast<ColumnHeader>().Single(c=>c.Text=="Рост, см").Index;
             TablesExpect41(list.Columns[first + 2].DisplayIndex == 2, "age out of view");
             foreach (ListViewItem row in list.Items)
@@ -68,7 +84,7 @@ namespace HockeyOffice
         private void WidthsMatch41(int rosterName, int age, int marketName)
         {
             TablesExpect41(roster.Columns[0].Width == rosterName, "roster " + roster.Columns[0].Width + " vs " + rosterName);
-            TablesExpect41(roster.Columns[12].Width == age, "age " + roster.Columns[12].Width + " vs " + age);
+            TablesExpect41(roster.Columns[1].Width == age, "age " + roster.Columns[1].Width + " vs " + age);
             TablesExpect41(players.Columns[0].Width == marketName, "market " + players.Columns[0].Width + " vs " + marketName);
         }
 
@@ -100,27 +116,34 @@ namespace HockeyOffice
 
         internal void TableCheck41(int pass)
         {
+            pages.SelectedTab=squad28;
+            Application.DoEvents();
             WindowTableCheck41(pass);
             int originalWidth = roster.Columns[0].Width;
             if (pass == 0)
             {
                 Console.WriteLine("Checking roster and market...");
-                pages.SelectedIndex = 0;
                 Application.DoEvents();
                 TableContent41(roster);
                 roster.Columns[0].Width = 231;
-                roster.Columns[12].Width = 91;
-                pages.SelectedIndex = 1;
+                roster.Columns[1].Width = 91;
+                team28.Modes[1].PerformClick();
+                roster.Columns[0].Width=172;
+                team28.Modes[0].PerformClick();
+                TablesExpect41(roster.Columns[0].Width==231,"switching views changed match widths");
+                pages.SelectedTab=market28;
                 Application.DoEvents();
                 TableContent41(players);
                 players.Columns[0].Width = 214;
+                pages.SelectedTab=squad28;
+                Application.DoEvents();
                 RefreshAll(null);
                 ScaleWorkspace();
                 WidthsMatch41(231, 91, 214);
                 Size original = ClientSize;
                 ClientSize = new Size(1470, 900);
                 Application.DoEvents();
-                TablesExpect41(Math.Abs((double)roster.Columns[0].Width / roster.Columns[12].Width - 231.0/91) < 0.02,
+                TablesExpect41(Math.Abs((double)roster.Columns[0].Width / roster.Columns[1].Width - 231.0/91) < 0.02,
                     "relative proportions on changing window size");
                 foreach (int i in new int[]{3, 0, 2, 1, 0, 3, 1})
                 {
@@ -143,7 +166,10 @@ namespace HockeyOffice
             else
             {
                 WidthsMatch41(231, 91, 214);
-                ResetTables41(TabKey(pages.TabPages[0]));
+                team28.Modes[1].PerformClick();
+                TablesExpect41(roster.Columns[0].Width==172,"development width reload");
+                team28.Modes[0].PerformClick();
+                ResetTables41(TabKey(squad28));
                 TablesExpect41(roster.Columns[0].Width != originalWidth, "reset missed roster");
                 TablesExpect41(players.Columns[0].Width == 214, "reset changed market");
             }

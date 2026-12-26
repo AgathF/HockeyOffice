@@ -90,76 +90,11 @@ namespace HockeyOffice
 
     internal partial class Office
     {
-        readonly Button[] tasks26=new Button[3];
-        Button all26,star26,options26,read26;
-        Label empty26,interestTitle26,searchTitle26;
+        Button star26,options26,read26;
+        Label interestTitle26,searchTitle26;
         Button report26;
 
-        void BuildTasks26(TabPage home)
-        {
-            empty26=LabelAt(home,"На сегодня срочных дел нет.",16,52,715,42);
-            empty26.TextAlign=ContentAlignment.MiddleLeft;
-            for(int i=0;i<tasks26.Length;i++)
-            {
-                var b=ActionAt(home,"",16+248*i,51,240,(s,e)=>{
-                    if(((Button)s).Tag is AgendaItem26 item)Jump26(item);
-                });
-                b.Height=45;
-                b.TextAlign=ContentAlignment.MiddleCenter;
-                b.UseMnemonic=false;
-                // Draw the two lines independently. WinForms flat buttons drop line two on compact layouts.
-                b.Paint+=(s,e)=>{
-                    if(!(b.Tag is AgendaItem26 item))return;
-                    int h=b.ClientSize.Height/2;
-                    var flags=TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix|TextFormatFlags.HorizontalCenter|
-                        TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis;
-                    TextRenderer.DrawText(e.Graphics,item.When,b.Font,new Rectangle(4,1,b.Width-8,h),b.ForeColor,flags);
-                    TextRenderer.DrawText(e.Graphics,item.Title,b.Font,new Rectangle(4,h-1,b.Width-8,h),b.ForeColor,flags);
-                };
-                tasks26[i]=b;
-            }
-            all26=ActionAt(home,"Все задачи",765,51,197,(s,e)=>{
-                if(!Running14 && !FocusDesk("Задачи менеджера  ·  HockeyOffice"))
-                    ManagerUi26.All(this,game.Agenda26,Jump26);
-            });
-            all26.Height=45;
-        }
-
-        void FitTasks26()
-        {
-            // Keep the four shortcuts in reach even with a horizontally scrollable page.
-            int available=viewport.ClientSize.Width-pages.Left-2*tasks26[0].Left-14;
-            if(available>=all26.Right || available<560)return;
-            int width=available/4;
-            int start=tasks26[0].Left;
-            int i=0;
-            foreach(var b in tasks26.Concat(new[]{all26}))
-            {
-                b.Left=start+i++*width;
-                b.Width=width-5;
-            }
-        }
-
-        void RefreshTasks26()
-        {
-            var all=game.Agenda26();
-            int count=all.Count(t=>!t.Notice);
-            all26.Text=count>0?"Все задачи · "+count:"Все задачи";
-            empty26.Visible=all.Length==0;
-            for(int i=0;i<3;i++)
-            {
-                var b=tasks26[i];
-                var t=all.ElementAtOrDefault(i);
-                b.Tag=t;
-                b.Visible=t!=null;
-                if(t==null)continue;
-                b.AccessibleName=t.When+" · "+t.Title;
-                b.Invalidate();
-                b.AccessibleDescription=t.Detail;
-                b.BackColor=t.Notice?ClubUi.Paper:t.Today?Color.FromArgb(153,68,17):ClubUi.Mint;
-                b.ForeColor=t.Notice?ClubUi.Ink:Color.White;
-            }
-        }
+        void RefreshTasks26()=>desk28.Agenda(game.Agenda26());
 
         void Jump26(AgendaItem26 t)
         {
@@ -191,6 +126,7 @@ namespace HockeyOffice
                     var job=list?.Items.Cast<ListViewItem>().FirstOrDefault(x=>(x.Tag as Player)?.Id==t.Target);
                     if(job!=null){job.Selected=true;job.Focused=true;job.EnsureVisible();}
                     break;
+                case "scouts":OpenScoutTab36(1);break;
                 case "stars":ShowStars26();break;
             }
         }

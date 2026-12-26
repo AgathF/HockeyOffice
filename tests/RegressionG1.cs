@@ -86,7 +86,7 @@ namespace HockeyOffice
     {
         internal void CheckFeedG1()
         {
-            pages.SelectedIndex = 3;
+            pages.SelectedTab=journal.FindPage26();
             foreach (string separator in new[] { " ", "\r\n\r\n" })
             {
                 string news = string.Join(separator, Enumerable.Repeat(Hockey.Clubs[0], 119));

@@ -7,8 +7,6 @@ namespace HockeyOffice
 {
     internal sealed partial class CoopDesk
     {
-        readonly FlowLayoutPanel tasks26=Row();
-
         FavoriteView26 Star26(PlayerRow p)=>State.Sport.Favorites26?.FirstOrDefault(f=>f.Id==p.Id);
         void ToggleStar26(PlayerRow p)=>Act("favorite",p.Id,0,Star26(p)==null);
         void ReadStar26(PlayerRow p)
@@ -33,19 +31,6 @@ namespace HockeyOffice
                 State.Next==state.Next && State.League.Version==state.League.Version)return true;
             Info("Данные клуба изменились. Откройте список заново.");
             return false;
-        }
-        void RenderTasks26(Overview state)
-        {
-            var all=state.Sport.Agenda26??Array.Empty<AgendaItem26>();
-            tasks26.SuspendLayout();
-            while(tasks26.Controls.Count>0)tasks26.Controls[0].Dispose();
-            tasks26.Controls.Add(Button("Все задачи · "+all.Count(x=>!x.Notice),()=>{
-                if(ValidDesk26(state))
-                    ManagerUi26.All(this,()=>all,t=>Jump26(state,t));
-            },true));
-            foreach(var item in all.Take(3))
-                tasks26.Controls.Add(Button((item.Notice?"К сведению":item.When)+" · "+item.Title,()=>Jump26(state,item)));
-            tasks26.ResumeLayout();
         }
         void ShowStars26()
         {
@@ -79,6 +64,9 @@ namespace HockeyOffice
                     scope23.SelectedIndex=State.Sport.Reports.Any(r=>r.Player==item.Target &&
                         r.Started>state.League.Day && r.Due==item.Due)?5:1;
                     SelectRow(scouts23,x=>((PlayerRow)x).Id==item.Target);break;
+                case "scouts":
+                    find23.Clear();position23.SelectedIndex=0;min23.Value=0;maxAge23.Value=99;
+                    scope23.SelectedIndex=1;Tabs.SelectedTab=scouts23.FindPage26();break;
                 case "stars":ShowStars26();break;
             }
         }

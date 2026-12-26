@@ -68,7 +68,7 @@ namespace HockeyOffice
             }
             Fetch(new Query{Kind="season",Year=year});
         }
-        internal void ShowTotals(SeasonData s)
+        internal void ShowTotals(SeasonData s,bool calendar=false)
         {
             var f=SeasonWindow24(s,division24.SelectedIndex,Archive22.Has(s.Year)?Array.Empty<PlayerRow>():People23().ToArray(),
                 key=>Fetch(new Query{Kind="game",Target=key}),(id,kind)=>{
@@ -88,7 +88,7 @@ namespace HockeyOffice
                     var row=Person23(id);
                     if(row!=null)ShowMenu23(list,point,row);
                     else Info("Хоккеист больше не участвует в текущей карьере.",true);
-                });
+                },calendar?State.Club:-1);
             f.Show(this);
         }
 

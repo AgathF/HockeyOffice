@@ -30,7 +30,7 @@ namespace HockeyOffice
         {
             widthsFile41 = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath(0))), "profile.columns");
             ReadWidths41();
-            TrackTable41(roster, "roster", true);
+            TrackTable41(roster, "squad28-0", true);
             TrackTable41(players, "market", true);
             TrackTable41(letters, "mail", true);
             TrackTable41(lines, "lines", true);
@@ -151,8 +151,8 @@ namespace HockeyOffice
 
         private IEnumerable<WidthGroup41> PageTables41(string key)
         {
-            return tables41.Where(t => t.Value.Workspace && t.Key.Parent is TabPage &&
-                TabKey((TabPage)t.Key.Parent) == key).Select(t => t.Value);
+            return tables41.Where(t => t.Value.Workspace && t.Key.FindPage26() is TabPage page &&
+                TabKey(page) == key).Select(t => t.Value);
         }
 
         private void ResetTables41(string key)

@@ -64,29 +64,6 @@ namespace HockeyOffice
             else map.SetProfile(fits);
         }
 
-        // ScaleWorkspace restores the design bounds before each pass. On smaller
-        // screens keep the first roster column and the entire ice visible together.
-        private void FitRosterPositions()
-        {
-            if (pages==null || roster.Parent==null) return;
-            int right = viewport.ClientSize.Width - pages.Left - roster.Parent.Left - 9;
-            if (right >= rosterMap.Right) return;
-            int gap = Math.Max(10,roster.Font.Height/2);
-            int minList = Math.Min(260, Math.Max(190, roster.Columns[0].Width+20));
-            // Preserve the first five columns wherever the position map can still fit.
-            int core=roster.Columns.Cast<ColumnHeader>().Where(c=>c.DisplayIndex<5).Sum(c=>c.Width)
-                +SystemInformation.VerticalScrollBarWidth+5;
-            int width = Math.Max(290,Math.Min(rosterMap.Width,right-roster.Left-gap-Math.Max(core,minList)));
-            int left = Math.Max(roster.Left+minList+gap, right-width);
-            int height = Math.Min(rosterMap.Height, (int)Math.Ceiling(width*0.46));
-            int bottom = rosterCard.Parent.Bottom;
-            roster.Width = left-gap-roster.Left;
-            rosterMap.SetBounds(left,rosterMap.Top,width,height);
-            portrait.Left=Math.Min(portrait.Left,rosterMap.Right+gap);
-            int top = rosterMap.Bottom+gap/2;
-            rosterCard.Parent.SetBounds(left,top,width,bottom-top);
-        }
-
         private void SetupProfileWindow(Form dialog, ProfilePositions content, TableLayoutPanel top, params Button[] actions)
         {
             // Keep the action bar visible. In a narrow window switch to two rows

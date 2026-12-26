@@ -101,7 +101,7 @@ namespace HockeyOffice
                 ShowActions42(source,e.Location,HitPlayer42(source,e.Location));
                 return;
             }
-            if (e.Button!=MouseButtons.Left || e.Clicks>1) return;
+            if (source==roster || e.Button!=MouseButtons.Left || e.Clicks>1) return;
             // A tick in a trade package selects the asset. A name opens the profile.
             if (source is ListView list && (list.Name=="ComparePlayersV2" ||
                 list.CheckBoxes && (list.HitTest(e.Location).Location & ListViewHitTestLocations.StateImage)!=0)) return;
@@ -310,8 +310,8 @@ namespace HockeyOffice
         {
             if (game.Youth41.Contains(p)) { OpenAcademy41(p.Id); return; }
             if (game.Farm.Contains(p)) { OpenFarm(1,p.Id); return; }
-            positionFilter.SelectedIndex=0;
-            pages.SelectedIndex=0;
+            pages.SelectedTab=squad28;
+            team28.FocusPlayer(p);
             FocusRow42(roster,p.Id);
             Activate();
         }

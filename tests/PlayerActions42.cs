@@ -100,6 +100,7 @@ namespace HockeyOffice
                       game.WinReserve41(game.Club)==0,"G6 store and sponsor, no salary bonus reserve");
             }
 
+            pages.SelectedTab=squad28;
             positionFilter.SelectedIndex=2;
             ((SortableTable)roster).SortColumn(0);
             roster.Items[0].Selected=true;
@@ -120,7 +121,7 @@ namespace HockeyOffice
             }
             CloseDesks();
 
-            pages.SelectedIndex=1;
+            pages.SelectedTab=market28;
             marketPosition.SelectedIndex=1;
             ((SortableTable)players).SortColumn(0);
             var rival=players.Items.Cast<ListViewItem>().Take(5).Last(i=>((Player)i.Tag).Team>=0);
@@ -154,7 +155,7 @@ namespace HockeyOffice
             Click(menu,"Добавить");
             Check(game.Watchlist.Contains(target.Id) && game.Watchlist.Count==1,"only the target is watched");
 
-            pages.SelectedIndex=0;
+            pages.SelectedTab=squad28;
             positionFilter.SelectedIndex=0;
             var pupil=game.Players.First(x=>x.Team==game.Club && x.BirthYear>0 && game.Date.Year-x.BirthYear<=23 && !x.Relief);
             MentorWindow42(pupil);

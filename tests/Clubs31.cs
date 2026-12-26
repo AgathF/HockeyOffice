@@ -105,6 +105,8 @@ namespace HockeyOffice
             foreach(int team in Hockey.Teams)
             {
                 if(game.Club!=team) LoadClub31(team);
+                pages.SelectedTab=squad28;
+                if(!team28.Detailed)team28.Overview.PerformClick();
                 Application.DoEvents();
                 AssertIce(game.Club==team && game.OpeningHash31==Career.Archive31,"correct opening");
                 AssertIce(game.Players.Count(p=>p.Team>=0 && p.Profile31.Map!="??????")==373,"archive");

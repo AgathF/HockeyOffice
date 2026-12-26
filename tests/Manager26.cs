@@ -207,8 +207,8 @@ namespace HockeyOffice
             RefreshAll(null);
             pages.SelectedIndex=0;
             Application.DoEvents();
-            check(tasks26[0].Visible && ((AgendaItem26)tasks26[0].Tag).Mail==game.Inbox.IndexOf(exchange),"home shows exchange");
-            all26.PerformClick();Application.DoEvents();
+            check(desk28.Tasks[0].Visible && ((AgendaItem26)desk28.Tasks[0].Tag).Mail==game.Inbox.IndexOf(exchange),"home shows exchange");
+            desk28.All.PerformClick();Application.DoEvents();
             var desk=Desks.Single(d=>d.Name=="Agenda26");
             var rows=Descendants14(desk).OfType<ListView>().Single();
             check(rows.Items.Count>=3 && rows.Items[0].Selected,"task details list");
@@ -224,8 +224,8 @@ namespace HockeyOffice
                 zoom.SelectedIndex=i;
                 ClientSize=i==1?new System.Drawing.Size(1040,690):new System.Drawing.Size(1000,540);
                 pages.SelectedIndex=0;ScaleWorkspace();Application.DoEvents();
-                check(tasks26.All(b=>b.Bottom<roster.Top && b.Right<all26.Left) &&
-                    all26.Bottom<roster.Top,"agenda bounds "+i);
+                check(desk28.Tasks.All(b=>b.Top>desk28.All.Bottom && b.Right<desk28.Mail[0].Left &&
+                    b.Bottom<=desk28.ClientSize.Height),"agenda bounds "+i);
                 shot(this,"tasks26-"+i);
                 pages.SelectedTab=recruiting;
                 shortlistMode.SelectedIndex=2;
@@ -238,7 +238,7 @@ namespace HockeyOffice
             }
             zoom.SelectedIndex=1;
             pages.SelectedIndex=0;
-            tasks26[0].PerformClick();Application.DoEvents();
+            desk28.Tasks[0].PerformClick();Application.DoEvents();
             check(pages.SelectedTab==inbox && SelectedLetter==exchange,"home selects exact letter");
             decline.PerformClick();Application.DoEvents();
             check(!game.Agenda26().Any(t=>t.Mail==game.Inbox.IndexOf(exchange)),"answer clears task");

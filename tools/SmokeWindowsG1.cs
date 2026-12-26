@@ -73,7 +73,7 @@ internal class SmokeWindowsG1
                 var all = ((IEnumerable)Field(game,"Games")).Cast<object>().ToArray();
                 var player = ((IEnumerable)Field(game,"Players")).Cast<object>().First(x => (int)Field(x,"Team")==0);
                 var pages=(TabControl)Field(f,"pages");
-                pages.SelectedIndex=3;
+                pages.SelectedIndex = 4;
                 var panel=((LinkLabel)Field(f,"journal")).Parent;
                 var pieces=panel.Controls.OfType<LinkLabel>().ToArray();
                 var expected=((IEnumerable)Field(game,"News")).Cast<object>().Where(n=>(int)Field(n,"Day")==day).Reverse().Select(n=>"•  "+Field(n,"Text"));

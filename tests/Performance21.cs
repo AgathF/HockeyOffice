@@ -32,7 +32,7 @@ namespace HockeyOffice
             Expect(game.Room==null && pendingMarket21 && players.Items.Count==0,"hidden market");
             var tabsHandle=pages.Handle;
             var handle=players.Handle;
-            pages.SelectedIndex=1;
+            pages.SelectedTab=market28;
             pool73.SelectedIndex=3;
             var expected=game.Players.Where(p=>p.Team<0 && !p.Retired &&
                 (game.Domestic82(game.Club,p) || game.OnInternationalMarket85(p,game.Club))).ToArray();
@@ -45,9 +45,9 @@ namespace HockeyOffice
             Expect(Selected==chosen,"search");
             marketQuery.Clear();
             Expect(Selected==chosen && players.Items.Count==expected.Length,"reset");
-            pages.SelectedIndex=0;
+            pages.SelectedTab=squad28;
             RefreshAll(chosen.Id);
-            pages.SelectedIndex=1;
+            pages.SelectedTab=market28;
             Expect(Selected==chosen,"deferred selection, pending="+pendingMarket21+" rows="+players.Items.Count+" index="+pages.SelectedIndex);
             using(var board=new ClubWindow232(game,"monthly",action=>action()))
             {

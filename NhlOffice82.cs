@@ -7,7 +7,7 @@ namespace HockeyOffice
     internal partial class Office
     {
         Label wageLabel82,feeLabel82;
-        Button draftButton82,tradeButton82,reserveButton82,statsButton82,academyButton82;
+        Button tradeButton82;
         // General editors keep G6 integer units. Exact cash and contract
         // amounts have their own USD format and are not converted twice.
         static void Currency82(Control root)
@@ -28,13 +28,8 @@ namespace HockeyOffice
         void Adapt82()
         {
             bool pro=Nhl82.Is(game.Club);
-            draftButton82.Text=pro?(game.Draft84!=null?"Драфт и права НХЛ":"Заявка НХЛ"):"Выпускники школы";
-            reserveButton82.Text=pro?"Резерв и лимиты":"ВХЛ и резерв";
-            academyButton82.Text=pro?"Заявка НХЛ":"Академия";
-            statsButton82.Text=game.HasNhl82?"Статистика лиг":"База КХЛ";
             wageLabel82.Text=pro?"× 100 тыс. $":"Оклад, млн ₽";
             fee.Visible=feeLabel82.Visible=!pro;
-            ((SortableTable)roster).Caption14(8,pro?"Под потолком, млн USD":"Зарплата, млн ₽");
         }
         void OpenCap82()=>CapForPlayer36(null);
         void CapForPlayer36(Player p)

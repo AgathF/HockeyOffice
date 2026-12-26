@@ -73,7 +73,7 @@ internal static class CoopScreens
             {
                 f.Show(); WaitFor(()=>!f.Busy && f.State!=null);
                 Snap(f,"office");
-                f.roster.Items[0].Selected=true;
+                f.Tabs.SelectedIndex=1;Application.DoEvents();Snap(f,"my-team");
                 Find(f,"Карточка").PerformClick();WaitFor(()=>!f.Busy && f.OwnedForms.Length==1);
                 var card=f.OwnedForms[0];
                 Snap(card,"card");
@@ -88,9 +88,9 @@ internal static class CoopScreens
                 f.ClientSize=new Size(800,555);Snap(f,"small");
                 Find(f,"Готов").PerformClick();WaitFor(()=>!f.Busy);
                 CoopChecks.Check(f.State.League.Seats[0].Ready,"ready click");
-                f.Tabs.SelectedIndex=3;Snap(f,"mail");
-                f.Tabs.SelectedIndex=1;Snap(f,"bids");
-                f.Tabs.SelectedIndex=2;Snap(f,"tactics");
+                f.Tabs.SelectedIndex=5;Snap(f,"mail");
+                f.Tabs.SelectedIndex=3;Snap(f,"bids");
+                f.Tabs.SelectedIndex=4;Snap(f,"tactics");
                 f.ClientSize=new Size(1060,730);
                 f.Scale(new SizeF(1.25f,1.25f));
                 f.ClientSize=new Size(1060,730);
@@ -144,8 +144,8 @@ internal static class CoopScreens
                         CoopChecks.Step(room,owner,31);CoopChecks.Step(room,owner,8);
                         WaitFor(()=>!guest.Busy && !retry.Visible && guest.State.League.Day==40);
                         CoopChecks.Check(guest.Tabs.Enabled,"locked after reconnect");
-                        guest.Tabs.SelectedIndex=4;Snap(guest,"rejoined");
-                        guest.Tabs.SelectedIndex=5;
+                        guest.Tabs.SelectedIndex=6;Snap(guest,"rejoined");
+                        guest.Tabs.SelectedIndex=7;
                         Find(guest,"Статистика и тренеры").PerformClick();
                         WaitFor(()=>!guest.Busy && guest.OwnedForms.Length>0);
                         var stats=guest.OwnedForms[0];Snap(stats,"totals");

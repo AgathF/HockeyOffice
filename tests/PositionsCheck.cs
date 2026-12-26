@@ -227,7 +227,7 @@ namespace HockeyOffice
 
         private static void DoubleClickRow(ListView table)
         {
-            typeof(ListView).GetMethod("OnDoubleClick",BindingFlags.Instance|BindingFlags.NonPublic)
+            typeof(ListView).GetMethod(table.Parent is Squad28?"OnItemActivate":"OnDoubleClick",BindingFlags.Instance|BindingFlags.NonPublic)
                 .Invoke(table,new object[]{ EventArgs.Empty });
             Application.DoEvents();
         }
@@ -290,7 +290,8 @@ namespace HockeyOffice
             // Exercise the real event handlers with the unmodified player database.
             AssertIce(game.Day==0 && game.Club==0,"baseline 0.41.5");
             UsePositionSource(LocalPositionView.Open);
-            pages.SelectedIndex=0;
+            pages.SelectedTab=squad28;
+            team28.Overview.PerformClick();
             ClientSize=new Size(1040,690);
             Application.DoEvents();
             AssertProfile(rosterMap,"------");
@@ -325,7 +326,7 @@ namespace HockeyOffice
                 AssertIce(rosterCard.Text.Contains(current.Name) && (string)portrait.Tag==current.Id,"same selection for portrait, card and map");
                 AssertProfile(rosterMap,"------");
             }
-            pages.SelectedIndex=1; Application.DoEvents();
+            pages.SelectedTab=market28; Application.DoEvents();
             var other=game.Players.First(x=>x.Team==1 && !x.Retired);
             marketQuery.Text=other.Name;
             Application.DoEvents();
@@ -356,7 +357,7 @@ namespace HockeyOffice
             AssertIce(Desks.Last().Text.Contains(other.Name),"report entry");
             AssertProfile(ProfileIce(Desks.Last()),"------");
             game.Reports.Remove(report);nameFilter.Clear();CloseDesks();
-            pages.SelectedIndex=0;Application.DoEvents();
+            pages.SelectedTab=squad28;Application.DoEvents();
             Console.WriteLine("PASS unmodified roster / history / attributes / contract / renewal / market search / club / scouting");
         }
 
@@ -506,7 +507,7 @@ namespace HockeyOffice
             AssertProfile(ProfileIce(profile),"------");
             CloseDesks();
             Console.WriteLine("PASS detached CSV -> both live forms / newer assessment / ownership change");
-            pages.SelectedIndex=0;RefreshAll(null);
+            pages.SelectedTab=squad28;RefreshAll(null);
             Console.WriteLine("PASS partial / refreshed same ID / live zoom / repeated profile / manager revocation");
         }
 

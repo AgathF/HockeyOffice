@@ -40,7 +40,7 @@ namespace HockeyOffice
                 if(!ok)throw new InvalidDataException(s);
                 Console.WriteLine("PASS "+s);
             }
-            var p=game.Players.First(x=>x.Team==game.Club && !x.Relief && !x.Retired && game.ListingView87(x).Issue==null);
+            var p=game.Players.First(x=>x.Team==game.Club && !x.Relief && !x.Retired && game.ListingView87(x).Issue==null && game.ListingView87(x).SaleIssue==null);
             FocusRoster42(p);
             Application.DoEvents();
             tradeButton82.PerformClick();
@@ -54,31 +54,25 @@ namespace HockeyOffice
             Order Make(string kind)=>Order.Local(game,kind,p.Id);
             Order Dialog(bool post)
             {
-                bool inspected=false;
-                using(var timer=new Timer{Interval=80})
+                Order result=null;
+                ListingDesk87.Show(this,v,true,Make,()=>{},o=>result=o);
+                Application.DoEvents();
+                var dlg=Desks.Single(f=>f.Text.StartsWith("Предложить продажу"));
+                var panel=dlg.Controls.OfType<TableLayoutPanel>().Single();
+                if(post)
                 {
-                    timer.Tick+=(s,e)=>{
-                        var dlg=Application.OpenForms.Cast<Form>().FirstOrDefault(f=>f!=this && f.Text.StartsWith("Предложить продажу"));
-                        if(dlg==null)return;
-                        timer.Stop();
-                        var panel=dlg.Controls.OfType<TableLayoutPanel>().Single();
-                        if(post)
-                        {
-                            var button=panel.Controls.OfType<FlowLayoutPanel>().SelectMany(r=>r.Controls.OfType<Button>()).Single(b=>b.Text.StartsWith("Разместить"));
-                            inspected=true;
-                            button.PerformClick();
-                        }
-                        else
-                        {
-                            inspected=panel.Controls.OfType<DataGridView>().Single().Rows.Count==v.Rows.Length;
-                            dlg.Close();
-                        }
-                    };
-                    timer.Start();
-                    var result=ListingDesk87.Show(this,v,true,Make,()=>{});
-                    Check(inspected,post?"post dialog":"comparison grid · "+v.Rows.Length);
-                    return result;
+                    var button=panel.Controls.OfType<FlowLayoutPanel>().SelectMany(r=>r.Controls.OfType<Button>())
+                        .Single(b=>b.Text.StartsWith("Разместить"));
+                    button.PerformClick();
+                    Check(result!=null && dlg.IsDisposed,"post dialog");
                 }
+                else
+                {
+                    Check(panel.Controls.OfType<DataGridView>().Single().Rows.Count==v.Rows.Length,
+                        "comparison grid · "+v.Rows.Length);
+                    dlg.Close();
+                }
+                return result;
             }
             var cmd=Dialog(true);
             Check(cmd?.Kind=="post87" && cmd.Years==28 && Decision231.Local(game,cmd).Ok,"dialog to shared decision");

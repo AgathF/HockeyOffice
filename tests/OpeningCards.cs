@@ -253,7 +253,7 @@ namespace HockeyOffice
         {
             var other=game.Players.First(x=>x.Team>=0 && x.Team!=game.Club && direct.Any(r=>r[0]==x.Id));
             var goalie=game.Everyone31().Single(x=>x.Position=="Вратарь" && direct.Any(r=>r[0]==x.Id));
-            pages.SelectedIndex=1;Application.DoEvents();
+            pages.SelectedTab=market28;Application.DoEvents();
             marketQuery.Text=other.Name;Application.DoEvents();
             Require(Selected==other,"actual market");
             DoubleClickRow(players);Application.DoEvents();
@@ -278,7 +278,7 @@ namespace HockeyOffice
             game.Reports.Add(report);game.Observe31(other,report);
             var prior=game.View31(other);
             game.MovePlayer(other,game.Club);
-            pages.SelectedIndex=0;
+            pages.SelectedTab=squad28;
             RefreshAll(other.Id);
             Application.DoEvents();
             roster.SelectedItems.Clear();
@@ -286,7 +286,8 @@ namespace HockeyOffice
             member.Selected=true;
             member.EnsureVisible();
             Application.DoEvents();
-            Require(rosterCard.Text.Contains("средняя уверенность") && rosterCard.Text.Contains("Штаб"),"roster transfer");
+            team28.Overview.PerformClick();Application.DoEvents();
+            Require(rosterCard.Text.Contains(other.Name) && rosterCard.Text.Contains(game.Potential(other)),"roster transfer");
             CheckRosterBounds();
             PositionChecks.Capture(this,"04-roster");
             foreach(int pct in new[]{100,125,150})

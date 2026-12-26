@@ -171,7 +171,7 @@ internal static class SmokeCompact
         var pages = (TabControl)Get(office, "pages");
         var days = (ComboBox)Get(office, "newsDay");
         var panel = ((LinkLabel)Get(office, "journal")).Parent;
-        pages.SelectedIndex = 3;
+        pages.SelectedIndex = 4;
         foreach (int offset in new[] { 0, 1, 0 })
         {
             days.SelectedIndex = offset;
