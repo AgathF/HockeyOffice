@@ -97,12 +97,20 @@ namespace HockeyOffice
             return StaffBlock18(s,cost)==null;
         }
 
-        string StaffBlock18(Snapshot62 s,int cost)
+        string StaffBlock18(Snapshot62 s,int cost,bool head=true)
         {
             if(cost==0)return null;
             if(s.Cash17?.Danger==true)return "угроза текущим выплатам";
             if(s.Cash17?.Gap>0 && s.Cash17.Low<cost*Million41*3)return "разрыв и недостаточный резерв на 35 дней";
             if(Cash[s.Team]<ProtectedFunds(s.Team)+cost)return "защищённые средства";
+            var cal=s.Cash17?.Calendar;
+            if(cal!=null && !Managed(s.Team))
+            {
+                // Appointments are prepaid. Replace the tentative hiring request
+                // with the actual offer, never pay the assistant twice.
+                long room=cal.Free+(head?cal.HeldHead:0);
+                if(room<cost*Million41)return "не покрыт платёжный календарь до августа";
+            }
             if(s.Low<cost)return "минимум кассы ниже цены";
             if(s.Horizon[1].FreeCash<0 && cost>s.Balance*.12)return "обязательства следующего года";
             return null;
@@ -121,7 +129,7 @@ namespace HockeyOffice
             if(d==null || d.Until>Day || Managed(s.Team))return;
             int t=s.Team;
             int price=Renewal232(d);
-            if(CanPayStaff62(s,price) && !(Office62(t).Course==Direction62.Recovery && d.Role>0 && StaffValue(d.Role,t)<84))
+            if(StaffBlock18(s,price,d.Role==0)==null && !(Office62(t).Course==Direction62.Recovery && d.Role>0 && StaffValue(d.Role,t)<84))
             {
                 var result=Contract232(Computer232(t),d,true,true);
                 if(result.Applied){s.Low-=result.Cost/1e6;return;}
@@ -314,7 +322,7 @@ namespace HockeyOffice
             double priority=Department62(s,role);
             double price=.20+a.Manager.Thrift*.003;
             var candidate=PeopleMarket.Where(p=>p.Role==role && !p.Name.Contains(" · ") &&
-                    !StaffDeals.Any(d=>d.Name==p.Name) && CanPayStaff62(s,exit+Request23(p,null)+Fee23(p,null)))
+                    !StaffDeals.Any(d=>d.Name==p.Name) && StaffBlock18(s,exit+Request23(p,null)+Fee23(p,null),false)==null)
                 .Select(p=>new { Person=p, Gain=Grade(p)-StaffValue(role,t)+Math.Min(4,.45*priority)+
                     Focus62(s,p)-price*(exit+p.Price-(expired?current?.Salary??0:0)) })
                 .OrderByDescending(x=>x.Gain).FirstOrDefault();

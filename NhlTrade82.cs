@@ -89,6 +89,7 @@ namespace HockeyOffice
         void ExecuteSwap82(Player a,Player b)
         {
             int first=a.Team,second=b.Team;
+            int start=Transactions41.Count;
             foreach(var p in new[]{a,b})
             {
                 int from=p.Team,to=from==first?second:first;
@@ -98,6 +99,8 @@ namespace HockeyOffice
                 Route5(p,"Обмен НХЛ",from,to,Hockey.Clubs[from],Hockey.Clubs[to],"НХЛ","НХЛ",Managed(from)?"Менеджер":"ИИ");
             }
             MoveContracts82(a,b);
+            foreach(var d in Transactions41.Skip(start).Where(x=>x.Kind=="Обмен НХЛ"))
+                d.Exchange18=d.Player==a.Id?View18(second,a,b):View18(first,b,a);
             Changed62(first,true);Changed62(second,true);
             foreach(var x in NhlOffers82.Where(x=>x.Give==a.Id || x.Take==a.Id || x.Give==b.Id || x.Take==b.Id).ToArray())
             {
@@ -159,7 +162,7 @@ namespace HockeyOffice
                 .ThenBy(x=>x.a.Id,StringComparer.Ordinal).ThenBy(x=>x.b.Id,StringComparer.Ordinal))
             {
                 int partner=pair.b.Team;
-                if(Busy(partner) || CanSwap82(pair.a,pair.b)!=null ||
+                if(Busy(partner) || ValidateSwap18(pair.a,pair.b,false,true)!=null ||
                     !Legal(pair.a,pair.b,pair.gain<gap || v.Active>MaxActive82(y)) || !Legal(pair.b,pair.a,false))continue;
                 ExecuteSwap82(pair.a,pair.b);
                 // The other club may already have completed its morning.
@@ -184,7 +187,8 @@ namespace HockeyOffice
                 if(a==null)continue;
                 foreach(var b in clubs.Where(t=>t!=team).SelectMany(t=>players[t])
                     .Where(b=>b.Position==a.Position && Math.Abs(b.Overall-a.Overall)<=4 && Math.Abs(b.Wage-a.Wage)<=15))
-                    if(SwapGain82(a,b)>.25 && SwapGain82(b,a)>.25 && CanSwap82(a,b)==null)
+                    if(SwapGain82(a,b)>.25 && SwapGain82(b,a)>.25 && CanSwap82(a,b)==null &&
+                        SafePartner15(a.Team,a,b) && SafePartner15(b.Team,b,a))
                     {ExecuteSwap82(a,b);return;}
             }
         }

@@ -115,8 +115,8 @@ namespace HockeyOffice
             int moves=c.Transactions41.Count;
             var second=c.Game15(a,b,false,1);
             Assert15(!second.Forfeit24 && c.Transactions41.Count>moves &&
-                c.AnnualWages(a)==prior+rights.Where(p=>c.Players.Contains(p)).Sum(p=>p.Wage*Million41) &&
-                c.VhlTable(2026).Sum(x=>x.Games)==2,"emergency Reserve");
+                c.AnnualWages(a)==prior+rights.Where(p=>c.Players.Contains(p) && !p.Relief).Sum(p=>p.Wage*Million41) &&
+                c.VhlTable(2026).Sum(x=>x.Games)==2,"emergency Reserve "+second.Reason15+" salary="+c.AnnualWages(a)+" prior="+prior);
             c=Reload15(c,"called");
             Assert15(c.AnnualWages(a)>prior && c.VhlGames.Count==2,"called reload");
             c.Day++;
@@ -177,6 +177,8 @@ namespace HockeyOffice
             c=Reload15(c,"backup");
             Assert15(!c.Game15(a,b,false).Forfeit24 && c.AnnualWages(a)==salary,"backup appearance");
             c.Day++;c.FarmMorning();
+            Assert15(c.Players.Any(x=>x.Id==keeper && x.Relief) && c.AnnualWages(a)==salary,"hold during temporary injury");
+            c.Day+=5;c.FarmMorning();
             Assert15(c.Farm.Single(x=>x.Id==keeper).JuniorRights && c.Players.All(x=>x.Id!=keeper),"return after backup");
             Console.WriteLine("PASS temporary backup, same employer and salary, save and return");
 

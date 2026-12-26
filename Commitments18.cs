@@ -115,6 +115,7 @@ namespace HockeyOffice
                 {
                     if(q==p || q.Team!=t || q.Position!=p.Position || q.InSystem || q.ReturnDay>Day ||
                         q.ContractEnd41>FinanceYear41 || q.Morale<15 || q.Cooldown41>Day || Reserved85(q.Id) || Refuses42(q))continue;
+                    if(Keeper42(q) && (Lower7(t) || LowerSoon18(t)) && !LowerKeeper18(t,q))continue;
                     int years=Term62(t,q);
                     int ask=RenewalAsk41(q,years,RenewalRole64(q));
                     if(ask>=cost || ask>FutureRoom41(q,years))continue;

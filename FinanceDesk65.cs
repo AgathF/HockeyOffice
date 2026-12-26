@@ -91,6 +91,9 @@ namespace HockeyOffice
             string detail=c.Risk18(t,v)+"\r\nДо "+Date(v.Until)+" · поступления по договорам "+Cash86(v.Receipts)+
                 ", платежи и резервы "+Cash86(v.Costs)+". Включены взносы фарму "+Cash86(v.Farm)+
                 " и разовые суммы заявок "+Cash86(v.Promises)+".";
+            if(v.HeadPlan>0)Row("Заявка на поиск главного тренера. В свободных деньгах учтена только покрытая часть. "+
+                "Зарплата по уже оплаченному договору повторно не удерживается.",
+                "План найма",Cash86(v.HeadPlan),"Защищено "+Cash86(v.HeldHead));
             Row(detail,"Можно потратить сегодня",Cash86(v.Free),"Резерв "+Cash86(v.Reserve));
             Row(detail+"\r\nВключены оценка выездов, заявок и минимального состава. Без будущей кассы матчей, продаж, займов и помощи.",
                 "Риск платежа",Cash86(v.Short),v.First<0?"Покрытие до "+Date(v.Until):Date(v.First)+" · "+v.Risk.What+" · "+Cash86(-v.Risk.Net));
@@ -110,7 +113,7 @@ namespace HockeyOffice
                 "Выдано фондом "+Cash86(actual.Sum(e=>Math.Max(0,e.FundFlow16))));
             foreach(var sheet in v.Sheets)
             {
-                Row("По договорам за год "+Cash86(sheet.Signed)+". Открытые ставки "+Cash86(sheet.Offers)+
+                Row("По договорам за год "+Cash86(sheet.Signed)+". Изменение по заявкам "+Cash86(sheet.Offers)+
                     ". Минимальные вакансии "+Cash86(sheet.Vacancies)+". Годовой пол проверяется отдельно по зачтённой базе.",
                     "Состав с июня "+sheet.Year,Cash86(sheet.Planned),sheet.FloorBudget==0?"План без взносов":"Ориентир пола "+Cash86(sheet.FloorBudget));
             }

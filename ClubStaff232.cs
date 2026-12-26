@@ -108,6 +108,9 @@ namespace HockeyOffice
                     return Denied232("Договор уже не действует.");
                 if(renew && d.Until>Day+365)return Denied232("Продление доступно в последний год.");
                 int cost=renew?Renewal232(d):Severance62(d);
+                if(actor.Automatic && Active65 && !Nhl82.Is(t) && cost>0 &&
+                    StaffBlock18(SnapshotFor62(t),cost,d.Role==0)!=null)
+                    return Denied232("План выплат не покрывает договор.");
                 if(cost>0 && cost*Million41>Available14(t))return Denied232("На счёте недостаточно денег.");
                 int end=renew?d.Until+365:Day;
                 string note=(renew?"Продление до "+DateOf(end):"Расторжение")+" · "+d.Name;
@@ -207,7 +210,8 @@ namespace HockeyOffice
                 return Denied232("Нет согласия владельца на переход.");
             int exit=Severance62(old),total=salary+fee+exit;
             long cost=total*Million41;
-            if(actor.Automatic && p.Role==0 && !CanPayStaff62(SnapshotFor62(t),total))
+            if(actor.Automatic && (p.Role==0 || Active65 && !Nhl82.Is(t)) &&
+                StaffBlock18(SnapshotFor62(t),total,p.Role==0)!=null)
                 return Denied232("План выплат не покрывает назначение.");
             if(Available14(t)<cost)return Denied232("На договор, компенсации и замену нужно "+total+" млн ₽.");
             if(pending)

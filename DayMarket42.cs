@@ -137,6 +137,7 @@ namespace HockeyOffice
             if(!b.Approved || Managed(b.Seller))return 0;
             if(b.Take.Any(x=>x.Resolve(this)?.Team!=b.Seller) || b.Give.Any(x=>x.Resolve(this)?.Team!=b.Buyer))
                 return double.MinValue;
+            if(b.Registration18!=0)return b.Fee-LeaguePrice42(b);
             double cost=0;
             AsManager(b.Desk42,()=>{
                 if(b.Kind42==TermsKind42.Exchange)cost=DomesticQuote42(b).Them?.Required??double.MaxValue;

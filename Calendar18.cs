@@ -37,7 +37,10 @@ namespace HockeyOffice
         internal long Cash,Low,Low35,Reserve,Receipts,Costs,Promises,Payroll,Charges,Farm,PotentialFine,NextBase;
         internal int LowDay,First=-1,Until,Serial;
         internal Point Risk;
-        internal long Free=>Math.Max(0,Low);
+        // An open search is a budget request, not another wage payable.
+        internal long HeadPlan;
+        internal long HeldHead=>Math.Min(Math.Max(0,Low),HeadPlan);
+        internal long Free=>Math.Max(0,Low)-HeldHead;
         internal long Short=>Math.Max(0,-Low);
         internal void Add(int day,int order,long net,string what)
         {
@@ -90,7 +93,7 @@ namespace HockeyOffice
 
         // The June boundary belongs to payroll. A new August CF1 agreement is
         // indicative until PlanYear65 signs it. Only an existing ad can carry over.
-        internal CashCalendar18 Calendar18(int t)
+        internal CashCalendar18 Calendar18(int t,LeagueBid24 omit=null)
         {
             var a=Accounts[t];var book=Finance65[t];
             int next=SeasonYear+1,aug=August(next);
@@ -101,6 +104,17 @@ namespace HockeyOffice
             for(int y=FinanceYear41;y<=next;y++)
             {
                 var sheet=Sheet18(t,y,roster);
+                if(World73 && !dormant && !(y==next && paused))
+                {
+                    // Payroll follows the employer. Usable depth follows the
+                    // registration list, including legal loans and tomorrow's availability.
+                    int review=Math.Max(Day+1,sheet.Start);
+                    var eligible=Roster18(t).Where(p=>!p.Relief && !p.JuniorRights &&
+                        p.ContractEnd41+p.NextTerm41>y && (y==FinanceYear41 || p.Team==t) &&
+                        (y!=next || !field.V.Contains(t) || !Keeper42(p) || LowerKeeper18(t,p)));
+                    var pool=OnDate18(t,eligible,review);
+                    foreach(var pos in FarmRoles)sheet.Missing[Side18(pos)]=MinimumSide15(pos)-pool.Count(p=>p.Position==pos);
+                }
                 // Keep the registration target separate from contracted cash.
                 if(y==next && field.K.Contains(t) && !dormant)sheet.FloorBudget=KhlRules41.Floor(y)*Million41;
                 cal.Sheets.Add(sheet);
@@ -150,7 +164,9 @@ namespace HockeyOffice
                 }
             }
 
-            Promises18(t,cal);
+            Promises18(t,cal,omit);
+            if(!dormant && !StaffBids23.Any(o=>o.Team==t && o.Role==0 && o.Day==Day))
+                cal.HeadPlan=StaffNeed18(t)*Million41;
             foreach(var s in cal.Sheets)
                 if(!dormant && !(s.Year==next && paused))s.Vacancies=s.Missing.Sum(x=>Math.Max(0,x))*3*Million41;
             long owed=a.Accrued,tax=book.TaxRemainder,debt=a.Debt;
@@ -172,7 +188,7 @@ namespace HockeyOffice
                 cal.Payroll+=owed;cal.Charges+=fee;
                 cal.Add(last,5,-owed-fee,"ведомость и взносы");
                 // A bid filling an opening replaces its minimum wage allowance.
-                long extra=sheet.Planned-sheet.Signed;
+                long extra=Math.Max(0,sheet.Planned-sheet.Signed);
                 int days=Math.Max(0,last-first+1);
                 long hold=extra*days/sheet.Days;
                 cal.Add(last,5,-hold-hold*Terms65.All[t].Bps/10000,"заявки и минимум состава");
@@ -182,7 +198,7 @@ namespace HockeyOffice
             return cal;
         }
 
-        void Promises18(int t,CashCalendar18 cal)
+        void Promises18(int t,CashCalendar18 cal,LeagueBid24 omit)
         {
             var seen=new HashSet<string>();
             void Hold(string id,int wage,int years,int fee,Player p)
@@ -202,12 +218,28 @@ namespace HockeyOffice
                 Hold(o.PlayerId,o.Wage,o.Years,ContractPolicy42.Signing(o.Signing),Person85(o.PlayerId));
             foreach(var o in InternationalBids85.Where(o=>o.Buyer==t && (o.Approved?o.Due:o.Until)>=Day))
                 Hold(o.Player,o.Rights?0:o.Wage,o.Years,o.Fee,o.Rights?null:Person85(o.Player));
-            foreach(var o in LeagueBids24.Where(o=>o.Has(t) && (o.Approved || o.Sender==t && o.Until>=Day)))
+            var released=new HashSet<string>();
+            foreach(var o in LeagueBids24.Where(o=>o!=omit && o.Has(t) && (o.Approved || o.Sender==t && o.Until>=Day)))
             {
                 cal.Promises+=Math.Max(0,o.Buyer==t?o.Fee:-o.Fee)*Million41;
                 if(o.Rights)continue;
+                // A binding package replaces its outgoing salaries only once.
+                if(o.Approved && o.Registration18>0)
+                foreach(var leg in o.Buyer==t?o.Give:o.Take)
+                {
+                    var p=leg.Resolve(this);
+                    if(p==null || p.Team!=t || !released.Add(p.Id))continue;
+                    foreach(var s in cal.Sheets)
+                    {
+                        if(p.ContractEnd41+p.NextTerm41<=s.Year)continue;
+                        s.Offers-=Rate18(p,s.Year);
+                        if(!p.InSystem && p.ReturnDay<=Math.Max(s.Start,Day))s.Missing[Side18(p.Position)]++;
+                    }
+                }
                 foreach(var leg in o.Buyer==t?o.Take:o.Give)Hold(leg.Id,leg.Wage,leg.Years,0,leg.Resolve(this));
             }
+            foreach(var o in StaffBids23.Where(o=>o.Team==t && o.Day==Day))
+                cal.Promises+=(o.Salary+o.Fee+Severance62(Post23(t,o.Role)))*Million41;
             cal.Add(Day,0,-cal.Promises,"предложения и компенсации");
         }
     }

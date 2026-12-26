@@ -1,3 +1,56 @@
+# HockeyOffice 0.42.0-rc18-integration
+
+Кандидат для независимой проверки одиночной карьеры Windows. [Изменения и проверка](docs/RC18-Integration.md) · [Финансы](docs/RC18-Finance.md) · [Составы](docs/RC18-Rosters.md) · [Штаб](docs/RC18-Staff.md) · [Первые шаги](First-5-minutes.txt).
+
+Распакуйте Windows и Source в **разные пустые каталоги**. Для игры запустите Start-HockeyOffice.cmd в копии Windows. Новый профиль %LOCALAPPDATA%\HockeyOffice-042-RC18-Integration. Проверяйте старые слоты на копиях. Обратная совместимость новой записи со старым EXE не обещана. Каталоги неизменяемой передачи оставьте без изменений.
+
+## Воспроизведение
+
+Нужны Windows, PowerShell 7.2+, .NET Framework 4.8 и Roslyn с C# 7.3. Эталонный компилятор из VS 2019 Build Tools с библиотеками Framework64\v4.0.30319. В корне распакованного Source либо чистой копии Git выполните команды ниже. Укажите свою копию Windows того же кандидата. Для первичной сборки подходят также проверенные 12 входов Club AI v2. Ресурсы восстанавливаются по контрольным суммам, в публичный Git не входят.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\RC18\windows'
+.\build.ps1 -Package
+Get-FileHash .\artifacts\windows\HockeyOffice.exe -Algorithm SHA256
+~~~
+
+Сверьте результат со строкой windows/HockeyOffice.exe в SHA256-0.42.0-rc18-integration.txt. Для подготовки Source ZIP из индекса Git и проверки обоих архивов запустите .\tools\Verify-RC4.ps1 в проверенной рабочей копии после -Package. Тестовые программы Study собираются последовательно. Каждый запуск сборки с -Study заменяет artifacts\tests\Study.exe. Входы, сохранения и необработанные результаты остаются в artifacts.
+
+## Адресные проверки
+
+Для воспроизведения нужны локальный стенд RC17 с квитанциями, отчёт v1.8 на 5f5f3fbffe2af27a26381331b76122d38220a98b и сохранение Club AI v2 с планом версии 2. Получение такого сохранения описано в финансовом отчёте. В примере используются новые пути для копий и квитанции. Проверка Windows требует рабочего стола и запускает только одиночный режим в отдельных временных профилях.
+
+~~~powershell
+.\tools\Copy-Finance18.ps1 -Qa ..\RC17-QA-local -Report ..\Work-042-RC17-Acceptance -Out artifacts\cases18 -Integration
+.\build.ps1 -Study HockeyOffice.Integration18
+.\artifacts\tests\Study.exe artifacts\cases18 summer coach keeper cash nhl
+.\build.ps1 -Study HockeyOffice.Staff18
+.\artifacts\tests\Study.exe unit
+.\artifacts\tests\Study.exe matrix artifacts\cases18
+.\build.ps1 -Study HockeyOffice.Rosters18
+.\artifacts\tests\Study.exe artifacts\cases18 cash refusal thin loans manual farm deadline closed
+.\build.ps1 -Study HockeyOffice.ClubAiV2
+.\artifacts\tests\Study.exe dates evidence plan
+.\build.ps1 -Study HockeyOffice.AI17
+.\artifacts\tests\Study.exe season
+.\build.ps1 -Study HockeyOffice.Finance18
+.\artifacts\tests\Study.exe calendar window artifacts\cases18\K3-455.xml D:\control\plan.xml
+.\artifacts\tests\Study.exe artifacts\cases18 queue
+.\build.ps1 -Study HockeyOffice.ClubControlV2
+.\artifacts\tests\Study.exe artifacts\cases18\K1-0.xml 35
+.\tools\Check-Integration18.ps1 -Slots ..\RC17-QA-local\stops -Receipt artifacts\checks18.json
+~~~
+
+Только чтение готовой поставки, с доступом к GitHub для сверки опубликованной ветки.
+
+~~~powershell
+.\tools\Verify-Integration18.ps1 -Manifest F:\KHL\RC18-Acceptance\READY.json
+~~~
+
+Сборщик New-Integration18.ps1 предназначен для интегратора после проверок и публикации. Он требует новый каталог назначения, проверенные SHA двух входов, исходную квитанцию RC17 и путь к квитанции Check-Integration18. Манифест появляется в конце, после чистой пересборки и проверки передачи. Следующий стенд следует создавать отдельно от Game. Профиль four и версия наблюдателя указаны в [отчёте](docs/RC18-Integration.md).
+
+## Архив инструкций RC18 Finance
+
 # HockeyOffice 0.42.0-rc18-finance
 
 Промежуточная версия до объединения. [Расчёт, ограничения и контрольные случаи](docs/RC18-Finance.md). Для игры запустите Start-HockeyOffice.cmd в отдельной копии Windows. Профиль %LOCALAPPDATA%\HockeyOffice-042-RC18-Finance. Используйте копии старых слотов.
@@ -32,7 +85,7 @@ Get-FileHash .\artifacts\windows\HockeyOffice.exe -Algorithm SHA256
 .\tools\Check-Fund16.ps1 -Mode starts
 .\tools\Check-Fund16.ps1 -Mode ui
 .\build.ps1 -Study HockeyOffice.ClubAiV2
-.\artifacts\tests\Study.exe dates evidence plan staff
+.\artifacts\tests\Study.exe dates evidence plan plan staff
 ~~~
 
 Сверьте EXE со строкой windows/HockeyOffice.exe в SHA256-0.42.0-rc17-club-ai-v2.txt. Эталонный инструмент сборки — Roslyn из VS 2019 Build Tools с библиотеками Framework64\v4.0.30319. Режимы start и ui требуют рабочего стола и используют временные профили. Каждый режим Study заменяет предыдущий исполняемый файл. Запускайте их последовательно. Продолжение слотов RC16 и RC17 описано в отчёте.

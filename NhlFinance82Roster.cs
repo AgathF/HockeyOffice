@@ -327,6 +327,8 @@ namespace HockeyOffice
         }
 
         internal string CanSwap82(Player a,Player b,bool fromReserve=false)
+            => ValidateSwap18(a,b,fromReserve,false);
+        string ValidateSwap18(Player a,Player b,bool fromReserve,bool compliance)
         {
             int y=CapYear82;
             if(a==null || b==null || a.Team==b.Team || !Nhl82.Is(a.Team) || !Nhl82.Is(b.Team) ||
@@ -355,7 +357,7 @@ namespace HockeyOffice
                     if(Projection82(p.Team,next,incoming,p,0,0)>10*NhlRules82.Upper(next))
                         return "Недостаточно места под потолком на будущий сезон.";
             }
-            return null;
+            return RepeatAllowed18(a,b,compliance)?null:"Клубы уже обменивали этот пакет. Потребность и условия не изменились.";
         }
         internal void MoveContracts82(Player a,Player b)
         {

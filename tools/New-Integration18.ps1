@@ -31,7 +31,8 @@ if((Invoke-Rc18Git $root @('status','--porcelain','--untracked-files=all')) -or
    (Invoke-Rc18Git $root @('remote','get-url','origin')) -cne $repo -or
    (Invoke-Rc18Git $root @('branch','--show-current')) -cne $branch -or
    (Invoke-Rc18Git $root @('merge-base',$base.gameSha,'HEAD')) -cne $base.gameSha){throw 'Wrong checkout'}
-foreach($part in $RostersSha,$StaffSha){
+if($RostersSha -cne '4a6b06603cf1c525a46e7933c4340b2a3e739a83' -or $StaffSha -cne '50d558f1d4341cd539ab05593e8740b177f691b9'){throw 'Wrong RC18 inputs'}
+foreach($part in $RostersSha,$StaffSha,'081bf473b0f1418ebe5f353d2a00864a340ab405'){
     if($part -cnotmatch '^[a-f0-9]{40}$' -or (Invoke-Rc18Git $root @('merge-base',$part,'HEAD')) -cne $part){throw 'Missing parent'}
 }
 if($Bundle){

@@ -23,6 +23,9 @@ namespace HockeyOffice
         public int Buyer,Seller,Fee,Until;
         public bool Rights,Counter,Approved;
         public Leg24[] Take,Give;
+        // The AI has no manager desk. Only the host planner sets this due day.
+        [System.Xml.Serialization.XmlAttribute] public int Registration18;
+        public bool ShouldSerializeRegistration18()=>Registration18!=0;
         internal bool Has(int t)=>Buyer==t || Seller==t;
         internal int Sender=>Counter?Seller:Desk42;
         internal IEnumerable<Leg24> All=>Take.Concat(Give);
@@ -96,7 +99,7 @@ namespace HockeyOffice
         public bool ShouldSerializeLeagueBids24()=>LeagueBids24.Count>0;
         internal Answer Submit24(LeagueBid24 bid,Response preview)
         {
-            if(bid.Buyer!=Club || !World73)return Answer.No("Нет права подачи заявки.");
+            if(bid.Buyer!=Club || !World73 || bid.Registration18!=0)return Answer.No("Нет права подачи заявки.");
             var issue=VerifyDeal24(bid);
             if(issue!=null)return Answer.No(issue);
             bool person=Managed(bid.Seller);
@@ -120,11 +123,22 @@ namespace HockeyOffice
         }
 
         string VerifyDeal24(LeagueBid24 b)
+            => ValidateLeague18(b,false);
+
+        string ValidateLeague18(LeagueBid24 b,bool automatic)
         {
-            if(b.Buyer!=Club || b.Seller==Club || !Offices7.Contains(b.Seller) || Day>b.Until || b.Fee<0 || b.Fee>10000 ||
+            if(!World73 || b.Buyer==b.Seller || !Offices7.Contains(b.Buyer) || !Offices7.Contains(b.Seller) ||
+                (automatic ? Managed(b.Buyer) || Managed(b.Seller) || !Cross73(b.Buyer,b.Seller) || b.Rights ||
+                    !b.Approved || b.Kind42!=TermsKind42.League || b.Registration18<Day || b.Registration18>Day+1 :
+                    b.Buyer!=Club || b.Registration18!=0) ||
+                b.Take.Length==0 || b.Take.Length>3 || b.Give.Length>3 || Day>b.Until || b.Fee<0 || b.Fee>10000 ||
                 b.All.Select(x=>x.Id).Distinct().Count()!=b.All.Count() || b.Take.Any(x=>x.Resolve(this)?.Team!=b.Seller) ||
                 b.Give.Any(x=>x.Resolve(this)?.Team!=b.Buyer))return "Истёк срок, изменился состав или игрок указан дважды.";
-            if(b.Take.Length==1 && b.Give.Length<=1)return Check73(b.Single(this)).Reason;
+            if(automatic){
+                string issue=Terms18(b);
+                if(issue!=null)return issue;
+            }
+            if(b.Take.Length==1 && b.Give.Length<=1)return Check73(b.Single(this),automatic).Reason;
             if(b.Rights || !Window73(b.Seller,b.Buyer) || b.Give.Length==0)return "Проверьте окно обменов и состав пакета.";
             if(Available14(b.Buyer)<b.Fee*Million41 || Accounts[b.Buyer].Unpaid73>0)return "Не хватает средств на компенсацию или осталась просрочка.";
 
@@ -132,7 +146,7 @@ namespace HockeyOffice
             {
                 var player=leg.Resolve(this);
                 int t=player.Team==b.Buyer?b.Seller:b.Buyer;
-                if(Block73(player,player.Team)!=null || Rights73(player) || leg.Wage<1 || leg.Wage>250 ||
+                if(Block73(player,player.Team)!=null || Reserved85(player.Id) || Rights73(player) || leg.Wage<1 || leg.Wage>250 ||
                     leg.Years<1 || leg.Years>4 || leg.Role<0 || leg.Role>2 ||
                     !Lower7(t) && player.AgeIn(FinanceYear41)>=22 && leg.Wage<3)return "Недопустимый статус или договор в пакете.";
                 var consent=Consent73(player,t,leg.Wage,leg.Years,leg.Role,Wage73(player,t,leg.Years,leg.Role));
@@ -151,7 +165,7 @@ namespace HockeyOffice
                 var terms=(buyer?b.Take:b.Give).ToDictionary(x=>x.Id);
                 var added=terms.Values.Select(x=>x.Resolve(this)).ToArray();
                 var lost=(buyer?b.Give:b.Take).Select(x=>x.Resolve(this)).ToArray();
-                var pool=(Lower7(team)?LowerRoster7(Registry7.VId(team)):Players.Where(p=>p.Team==team && !p.Retired && !p.Relief))
+                var pool=Roster18(team).Where(p=>!p.Relief && !p.JuniorRights)
                     .Except(lost).Concat(added).ToArray();
                 if(FarmRoles.Any(pos=>pool.Count(p=>p.Position==pos)<MinimumSide15(pos)))
                     return "Нельзя оставить клуб без глубины на позиции.";
@@ -204,28 +218,32 @@ namespace HockeyOffice
             }
             else
             {
-                LeagueBids24.Remove(b);Notify24(b,other,"Предложение снято");
+                LeagueBids24.Remove(b);Changed62(b.Buyer);Changed62(b.Seller);Notify24(b,other,"Предложение снято");
             }
             Room.Version++;
             return Answer.Yes(o.Kind=="counter"?"Новая цена отправлена.":o.Kind=="accept"?"Передано на регистрацию.":"Заявка закрыта.");
         }
 
-        internal void SettleLeague24()
+        internal void SettleLeague24()=>SettleBatch18(false);
+
+        void SettleBatch18(bool automatic)
         {
-            if(LeagueBids24.Count==0)return;
+            if(!LeagueBids24.Any(x=>(x.Registration18!=0)==automatic && x.Registration18<=Day))return;
             // One locked pass before the calendar changes. Every later package is
             // rechecked against the new ledger, even when only one leg overlaps.
             var occupied=new HashSet<string>();
-            foreach(var b in Ordered42().ToArray())
+            foreach(var b in Ordered42().Where(x=>(x.Registration18!=0)==automatic && x.Registration18<=Day).ToArray())
             {
                 bool lost=b.All.Any(x=>occupied.Contains(x.Id));
-                bool stale=lost || Day>=b.Until && !b.Approved || Day>b.Until ||
+                bool stale=lost || automatic && (!b.Approved || b.Kind42!=TermsKind42.League || b.Registration18!=Day) ||
+                    Day>=b.Until && !b.Approved || Day>b.Until ||
                     b.Take.Any(x=>x.Resolve(this)?.Team!=b.Seller) || b.Give.Any(x=>x.Resolve(this)?.Team!=b.Buyer);
                 if(!b.Approved && !stale)continue;
                 bool success=false;
                 string failure=lost?"Выбрана другая заявка или участник пакета уже перешёл.":
                     Day>=b.Until?"Истёк срок согласования.":"Изменился владелец. Пересогласуйте сделку.";
-                if(!stale)AsManager(b.Desk42,()=>{
+                void Register()
+                {
                     failure=SettlementIssue87(b);
                     if(failure!=null)return;
                     if(b.Kind42!=TermsKind42.League)
@@ -235,12 +253,12 @@ namespace HockeyOffice
                         if(success)foreach(int t in new[]{b.Buyer,b.Seller})Notify24(b,t,"Сделка зарегистрирована",false);
                         return;
                     }
-                    failure=VerifyDeal24(b);
+                    failure=ValidateLeague18(b,automatic);
                     if(failure!=null)return;
                     if(b.Take.Length==1 && b.Give.Length<=1)
                     {
                         var d=b.Single(this);
-                        failure=CloseDeal73(d,approval:b);
+                        failure=CloseDeal73(d,ai:automatic,approval:b);
                         success=d.Take.Team==b.Buyer;
                     }
                     else
@@ -250,16 +268,21 @@ namespace HockeyOffice
                         {
                             var p=leg.Resolve(this);
                             int dest=p.Team==b.Buyer?b.Seller:b.Buyer;
-                            var deal=Begin41("обмен",p,dest,leg==b.Take[0]?b.Fee:0,captureIntent:false);
+                            var deal=Begin41("обмен",p,dest,leg==b.Take[0]?b.Fee:0,automatic:automatic,captureIntent:false);
                             deal.Role17=leg.Role;
                             Sign73(p,dest,leg.Wage,leg.Years,leg.Role);
                             deal.Public5.Conditions="Пакет "+b.Id.Substring(0,8)+" · согласие получено";
                             PayFee41(deal);Finish41(deal,p);
                         }
-                        foreach(int t in new[]{b.Buyer,b.Seller})Notify24(b,t,"Пакет зарегистрирован",false);
+                        if(!automatic)foreach(int t in new[]{b.Buyer,b.Seller})Notify24(b,t,"Пакет зарегистрирован",false);
                         success=true;
                     }
-                });
+                }
+                if(!stale){
+                    if(automatic)Register();else AsManager(b.Desk42,Register);
+                }
+                if(automatic)Trace62(b.Buyer,"Центр регистрации · "+b.Key42+" · "+
+                    (success?"исполнено · "+b.Fee+" млн ₽":failure+" Пересмотр "+DateOf(Day+1)));
                 if(success)occupied.UnionWith(b.All.Select(x=>x.Id));
                 else foreach(int t in new[]{b.Buyer,b.Seller})
                 {
@@ -268,7 +291,7 @@ namespace HockeyOffice
                         "После повторной проверки состав или финансовые условия не подтверждены. Запросите новую заявку.";
                     MailTo(t,"Рынок","Сделка закрыта",reason+"\r\n"+b.Description(this,t).Split('\r')[0],Day,b.Take[0].Id);
                 }
-                LeagueBids24.Remove(b);
+                LeagueBids24.Remove(b);Changed62(b.Buyer);Changed62(b.Seller);
             }
         }
     }

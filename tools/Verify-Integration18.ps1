@@ -11,6 +11,8 @@ if($r.status -cne 'READY' -or $r.version -cne '0.42.0-rc18-integration' -or
    $r.rc17ObserverSha -cne 'bdae237a26868836f1df02e16a644a25a7ac85b3' -or
    $r.aiVariant -cne 'RC18-Integration' -or $r.aiVersion -ne 2 -or $r.boardVersion -ne 2 -or
    $r.financeSha -cne '081bf473b0f1418ebe5f353d2a00864a340ab405' -or $r.financeTree -cne '912827f163c56f4a2f637a86038b8f9fa0abdbbc' -or
+   $r.rostersSha -cne '4a6b06603cf1c525a46e7933c4340b2a3e739a83' -or $r.rostersTree -cne '77257da67263499e9521b7f3de4fcebed91af3f4' -or
+   $r.staffSha -cne '50d558f1d4341cd539ab05593e8740b177f691b9' -or $r.staffTree -cne '29b6380db2c468e79af49df81a081a9b3a610ecc' -or
    $r.baseTree -cne '5a2a23df288ca2b561596e8f0f1d75cbf3904b0e' -or $r.initialClubs -ne 84 -or
    $r.startDate -cne '2026-08-01' -or $r.playerSkills -cne 'v6.1 full' -or !$r.verification -or $r.financeLabel -cne 'CF1' -or
    $r.fundVersion -ne 1 -or $r.saveFormat -ne 6 -or
@@ -60,11 +62,11 @@ foreach($part in 'finance','rosters','staff'){
        $report -ne (Join-Path $game "docs/RC18-$part.md")){throw "Provenance $part"}
     Assert-Rc18Hash $report $r[$part+'ReportSha256']
 }
-$home=Split-Path (Get-Item -LiteralPath $Manifest).FullName
-if($game -ne (Join-Path $home 'Game') -or $win -ne (Join-Path $home 'windows') -or
-   $r.windowsZip -ne (Join-Path $home "HockeyOffice-Windows-$($r.version).zip") -or
-   $r.sourceZip -ne (Join-Path $home "HockeyOffice-Source-$($r.version).zip") -or
-   $r.sha256File -ne (Join-Path $home "SHA256-$($r.version).txt")){throw 'Mixed delivery roots'}
+$deliveryRoot=Split-Path (Get-Item -LiteralPath $Manifest).FullName
+if($game -ne (Join-Path $deliveryRoot 'Game') -or $win -ne (Join-Path $deliveryRoot 'windows') -or
+   $r.windowsZip -ne (Join-Path $deliveryRoot "HockeyOffice-Windows-$($r.version).zip") -or
+   $r.sourceZip -ne (Join-Path $deliveryRoot "HockeyOffice-Source-$($r.version).zip") -or
+   $r.sha256File -ne (Join-Path $deliveryRoot "SHA256-$($r.version).txt")){throw 'Mixed delivery roots'}
 if((Get-Content "$game/HockeyOffice/Saves.cs" -Raw) -cnotmatch 'Format84\s*=\s*c\.Active65\?6:' -or
    (Get-Content "$game/Mandate17.cs" -Raw) -cnotmatch 'new Mandate17\{Version=2,' -or
    (Get-Content "$game/FundLedger16.cs" -Raw) -cnotmatch 'public int Version=1;' -or

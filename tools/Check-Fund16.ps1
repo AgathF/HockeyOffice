@@ -17,7 +17,7 @@ try{
         $env:LOCALAPPDATA=$run
         & .\Start-HockeyOffice.cmd --check-rc18
         if($LASTEXITCODE){throw 'Start-HockeyOffice.cmd'}
-        Get-Content "$run/HockeyOffice-042-RC18-Finance-Check/PASS.txt"
+        Get-Content "$run/HockeyOffice-042-RC18-Integration-Check/PASS.txt"
         return
     }
     $slot=$null

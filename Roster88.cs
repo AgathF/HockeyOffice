@@ -30,31 +30,7 @@ namespace HockeyOffice
             return true;
         }
 
-        // Domestic leagues retain their own windows, quotas and economic checks.
-        // Count affiliated goalies once. A manager's summer mandate ends in August.
-        void DomesticDepth88()
-        {
-            if(!World73 || Date.Day%7!=2 || Date.Month==6 || Date.Month==7)return;
-            foreach(int t in Playing16.Where(x=>!Nhl82.Is(x)))
-            {
-                if(Managed(t) && (!Assisted(t) || Date.Month!=8) || !RegistrationWindow42(t,Date.AddDays(2)) ||
-                    AgentOffers.Any(o=>o.Club==t) || Money(t)<=0 || Accounts[t].Unpaid73>0)continue;
-                var pool=Lower7(t)?Eligible73(t):Players.Where(p=>p.Team==t).Concat(Farm.Where(p=>p.Team==t && CanRegister(t,p)));
-                var keepers=pool.Where(p=>Keeper42(p) && Ready88(p)).ToList();
-                if(keepers.Count>=2)continue;
-                var free=Players.Where(p=>p.Team<0 && Keeper42(p) && !p.InSystem && Ready88(p) &&
-                        FitsRoster62(t,p) && !Cooling41(p))
-                    .Select(p=>new{P=p,Ask=Quote(p,t,false,1,0,0).Ask,Grade=MarketRating36(t,p)})
-                    .Where(x=>x.Ask>0 && x.Ask*Million41<=Money(t) && x.Grade>=(Lower7(t)?58:64))
-                    .OrderByDescending(x=>x.Grade-.28*x.Ask-.25*Math.Max(0,x.P.AgeIn(SeasonYear)-30))
-                    .ThenBy(x=>x.P.Id,StringComparer.Ordinal);
-                foreach(var x in free.Take(10))
-                {
-                    SubmitFreeAgentOffer(x.P,t,x.Ask,1,0,automatic:true);
-                    if(AgentOffers.Any(o=>o.Club==t))break;
-                }
-            }
-        }
+        void DomesticDepth88()=>PrepareRosters18();
 
         // Selection tie-break for an actual trial. It expires with minutes or time,
         // never exposes hidden ceilings to the coach and never overrides a chosen starter.
@@ -185,8 +161,19 @@ namespace HockeyOffice
                 if(current.Active>23 && current.Used<=current.Limit(y))Trim88(t,false);
                 if(left==7 || left<0 && (Day/7)%3==t%3)Promote88(t);
             }
-            if(b.Emergency88.NextBid>Day || left>61 || !RegistrationWindow42(t,Date.AddDays(2)))return;
-            if(DevelopKeeper88(b,camp))Recall88(b,Net88,!camp,false);
+            if(left>61 || Freeze87)return;
+            if(!RegistrationWindow42(t,Date.AddDays(2)))
+            {
+                if(!Managed(t) && Main82(t).Concat(Subs82(t)).Count(Keeper42)<3 &&
+                    !AgentOffers.Any(o=>o.Club==t) && !InternationalBids85.Any(o=>o.Buyer==t))
+                {
+                    if(!DevelopKeeper88(b,true))TradeDepth88(t,Net88,Main82(t).ToArray());
+                }
+                return;
+            }
+            if(b.Emergency88.NextBid>Day)return;
+            bool insurance=!Managed(t) && (camp || Date>=NhlRules82.Deadline(y).AddDays(-21));
+            if(DevelopKeeper88(b,insurance))Recall88(b,Net88,!camp,false);
             var active=Main82(t).ToArray();
             var bench=Subs82(t).ToArray();
             var depth=active.Concat(bench).ToArray();
@@ -197,14 +184,15 @@ namespace HockeyOffice
             {
                 int need=RoleSlots(role);
                 int ready=depth.Count(p=>p.Position==role && p.ReturnDay<=Day+2 && p.WaiverUntil==0);
-                if(ready<need || role==Net88 && ready<3 && camp && !Managed(t))wants.Add(role);
+                if(ready<need || role==Net88 && ready<3 && insurance)wants.Add(role);
             }
             var v=Count82(t,y,active,bench);
             long waiting=pending.Sum(o=>(long)o.Wage)*100000;
             long gap=NhlRules82.Lower(y)-v.Floor-waiting+Math.Max(0,v.Active-23)*NhlRules82.Buried(y);
             bool crisis=depth.Count(p=>Keeper42(p) && p.ReturnDay<=Day+2)<2;
             if(gap<=0 && (wants.Count==0 || pending.Length>0) || pending.Length>=3)return;
-            if(!camp && !crisis && Day%7!=t%7)return;
+            bool thin=insurance && !camp && depth.Count(Keeper42)<3;
+            if(!camp && !crisis && !thin && Day%7!=t%7)return;
             b.Emergency88.NextBid=Day+(gap>0 && camp && left<=14?1:2);
             int places=23-(camp?Math.Max(v.Active,active.Length):v.Active)-pending.Length;
             bool chronic=wants.Any(r=>depth.Count(p=>p.Position==r && p.ReturnDay<=Day+21)<RoleSlots(r));
@@ -243,7 +231,7 @@ namespace HockeyOffice
                     if(AgentOffers.Any(o=>o.Club==t && o.PlayerId==p.Id))return;
                 }
             }
-            if(chronic && wants.Count>0 && pending.Length==0)TradeDepth88(t,crisis?Net88:wants[0],active);
+            if((chronic || thin) && wants.Count>0 && pending.Length==0)TradeDepth88(t,crisis || thin?Net88:wants[0],active);
         }
     }
 }

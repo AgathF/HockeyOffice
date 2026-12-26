@@ -202,12 +202,18 @@ namespace HockeyOffice {
             foreach(var q in RenewalOrder15(roster,team)){
                 int need=q.Position=="Вратарь"?3:q.Position=="Защитник"?8:14;
                 int kept=roster.Count(x=>x.Position==q.Position&&x.Team==team&&x.ContractEnd41>SeasonYear+1&&!x.InSystem);
+                if(World73 && !Managed(team) && Keeper42(q) && (Lower7(team) || LowerSoon18(team))){
+                    kept=roster.Count(x=>x.Team==team && x.ContractEnd41>SeasonYear+1 && !x.InSystem &&
+                        x.ReturnDay<=August(SeasonYear+1) && LowerKeeper18(team,x));
+                }
                 int role=RenewalRole64(q);
                 int term=(Managed(team)||q.AgeIn(FinanceYear41)>=33)?1:
                     plan.Youth>.44 && q.AgeIn(FinanceYear41)<=23 && Observe41(q,team).ExpectedGain>1.5?3:2;
                 if(!Managed(team)) term=Term62(team,q);
                 int cost=RenewalAsk41(q,term,role);
                 bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Overall+Observe41(q,team).ExpectedGain>=81&&kept<need+2);
+                if(World73 && !Managed(team) && Keeper42(q) && (Lower7(team) || LowerSoon18(team)) &&
+                    !LowerKeeper18(team,q))keep=false;
                 if(!Managed(team)) keep=keep && SummerKeep62(team,q,cost,kept,need) &&
                     SummerRoom18(team,q,cost,kept,roster);
                 int charge=q.AgeIn(FinanceYear41)<=20?0:cost;
