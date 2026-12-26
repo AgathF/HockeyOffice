@@ -11,6 +11,8 @@ namespace HockeyOffice
         internal string Protection42(int t,Player[] leaving,Player[] joining)
         {
             if(Managed(t) || leaving.Length==0)return null;
+            var cover=ReleaseKeeper18(t,leaving,joining);
+            if(cover!=null)return cover;
             var roster=Players.Where(x=>x.Team==t && !x.Retired && !x.Relief && !x.InSystem).ToArray();
             var after=roster.Except(leaving).Concat(joining).Where(x=>x.ReturnDay<=Day+7).ToArray();
             var plan=Plan419(t);

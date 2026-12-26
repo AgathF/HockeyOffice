@@ -1,3 +1,22 @@
+# HockeyOffice 0.42.0-rc18-rosters
+
+Одиночная карьера Windows. [Изменения, ограничения, локальные проверки и передача](docs/RC18-Rosters.md).
+
+Распакуйте Source и Windows в разные новые каталоги. Игра запускается из Windows через Start-HockeyOffice.cmd и использует %LOCALAPPDATA%\HockeyOffice-042-RC18-Rosters. Проверяйте старые карьеры на копиях. Сохранения с отложенным обменом продолжайте в RC18.
+
+Для сборки нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn с C# 7.3. Из корня Source выполните команды ниже, указав путь к своей распакованной Windows. Восстановление сверяет 12 разрешённых ресурсов. В Git они не входят.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\RC18\windows'
+.\build.ps1 -Package
+.\tools\Check-Rosters18.ps1
+Get-FileHash .\artifacts\windows\HockeyOffice.exe -Algorithm SHA256
+~~~
+
+Эталонная сборка использует VS 2019 Build Tools и библиотеки Framework64\v4.0.30319. В Git после подготовки индекса запустите .\tools\Verify-RC4.ps1 для сборки Source ZIP и сверки обоих архивов. Контрольные суммы находятся в artifacts\SHA256-0.42.0-rc18-rosters.txt.
+
+## Архив инструкций Club AI v2
+
 # HockeyOffice 0.42.0-rc17-club-ai-v2
 
 Игровой эксперимент для одиночной карьеры Windows. [Решения и проверки](docs/ClubAI-v2.md) · [Исправление рынка](docs/MarketFixV2.md) · [Первые шаги](First-5-minutes.txt).

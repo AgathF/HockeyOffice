@@ -89,13 +89,9 @@ namespace HockeyOffice
         // skater scoring have separate scales. Never rescale the actual skills.
         internal double Ready73(Player p,int observer)
         {
-            var v=VhlStats.Where(s=>s.Id==p.Id && s.Year==SeasonYear).ToArray();
-            int shots=v.Sum(s=>s.Shots),games=v.Sum(s=>s.Games);
-            double form=Keeper42(p)?80*(.09*shots-v.Sum(s=>s.Against))/(shots+300):
-                6*(v.Sum(s=>s.Goals+s.Assists)-games*(p.Position=="Защитник"?.22:.43))/(games+24.0);
             var view=Observation62(p,observer);
             double skills=view==null?p.Overall:view.Min.Select((m,i)=>(m+view.Max[i])*.5).Average();
-            return .8*p.Overall+.2*skills+Math.Max(-3,Math.Min(3,form))-
+            return .8*p.Overall+.2*skills+Form18(p)-
                 (Lower7(p.Team)&&!Lower7(observer)?2.4:0);
         }
         internal int Price73(Player p,int observer,Leg24 incoming=null)

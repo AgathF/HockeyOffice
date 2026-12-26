@@ -11,9 +11,10 @@ namespace HockeyOffice
         // whose minutes are recorded by FarmGame.
         internal static int MinimumSide15(string pos)=>pos=="Вратарь"?2:pos=="Защитник"?5:10;
 
-        bool Available15(Player p)=>!p.Retired && p.ReturnDay<=Day && p.WaiverUntil==0 &&
-            p.LastFarmGame!=Day && (p.AffiliateId==0 || p.AssignedDay<Day) &&
-            (p.AppearanceDays.Count==0 || p.AppearanceDays.Last()!=Day);
+        bool Available15(Player p)=>AvailableOn18(p,Day);
+        static bool AvailableOn18(Player p,int day)=>!p.Retired && p.ReturnDay<=day && p.WaiverUntil==0 &&
+            p.LastFarmGame!=day && (p.AffiliateId==0 || p.AssignedDay<day) &&
+            (p.AppearanceDays.Count==0 || p.AppearanceDays.Last()!=day);
 
         internal Player[] LowerPool15(int t)=>Eligible73(t).Where(Available15).ToArray();
         Player[] DomesticPool15(int t)=>Lower7(t)?LowerPool15(t):
@@ -33,7 +34,7 @@ namespace HockeyOffice
             if(p.JuniorRights || p.AffiliateId<=0)return true;
             int host=Registry7.VSlot(p.AffiliateId);
             if(host<0 || !Lower7(host) || host==p.Team)return true;
-            return !Managed(host) && LowerPool15(host).Count(x=>x!=p && x.Position==p.Position)>=MinimumSide15(p.Position);
+            return !Managed(host) && HostCovered18(p,host,Day);
         }
 
         bool CanStaff15(int t)=>!Managed(t) || Assisted(t) && Date.Month>=6 && Date.Month<=8;
@@ -131,7 +132,7 @@ namespace HockeyOffice
                 int want=emergency?MinimumSide15(pos):RoleSlots(pos);
                 if(pool.Count(p=>p.Position==pos)>=want)continue;
                 var rights=Farm.Where(p=>p.Team==t && p.Position==pos && !p.Retired && p.WaiverUntil==0 &&
-                    p.LastFarmGame!=Day && p.ReturnDay<=Day && !p.Relief && !Reserved85(p.Id) && RecallSafe15(p))
+                    RecallReady18(p,Day) && RecallSafe15(p))
                     .OrderBy(p=>p.JuniorRights).ThenBy(p=>p.Wage).ThenByDescending(p=>p.Overall)
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
                 foreach(var p in rights)
@@ -139,6 +140,7 @@ namespace HockeyOffice
                     if(!CanRegister(t,p) || pool.Any(x=>ForeignQuota.Key(x)==ForeignQuota.Key(p)))continue;
                     bool urgent=emergency && p.JuniorRights && Lower7(t) && Active65 &&
                         AnnualWages(t)+p.Wage*Million41>LowerBudget15(t);
+                    if(emergency && Keeper42(p) && p.JuniorRights && pool.Any(Keeper42) && TemporaryGap18(t))continue;
                     Recall(p,automatic:true);
                     if(!Players.Contains(p))continue;
                     if(urgent)Trace62(t,"Аварийный вызов из своего резерва · "+pos+" · "+p.Wage+" млн ₽ в год.");
@@ -204,7 +206,7 @@ namespace HockeyOffice
         {
             if(!CanStaff15(t))return;
             var p=Farm.Where(x=>x.Team==t && x.JuniorRights && Keeper42(x) && !x.Retired &&
-                    x.WaiverUntil==0 && x.ReturnDay<=Day && x.LastFarmGame!=Day && !Reserved85(x.Id) &&
+                    RecallReady18(x,Day) &&
                     CanRegister(t,x)).OrderByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault();
             if(p==null)return;
             Recall(p,true);
@@ -216,11 +218,10 @@ namespace HockeyOffice
             if(!World73 || Nhl82.Is(Club))return;
             var next=NextClubGame();
             if(next==null || next.Day!=Day+1 && next.Day!=Day+3)return;
-            var source=Lower7(Club)?Eligible73(Club):Players.Where(p=>p.Team==Club && !p.Retired);
-            var pool=ForeignQuota.Unique(source.Where(p=>p.ReturnDay<=next.Day && p.WaiverUntil==0)).ToArray();
+            var pool=OnDate18(Club,Roster18(Club),next.Day);
             string gap=Shortage15(pool);
-            if(gap!="")Receive("Заявка","Проверьте состав на "+DateOf(next.Day),gap+
-                ". Вызовите резерв через «Мой состав» или согласуйте договор до закрытия окна. При недопуске возможен технический результат.",Day);
+            if(gap!="" || pool.Count(Keeper42)==2 && !Backups18(Club,next.Day).Any())
+                Advice18(next.Day,gap);
         }
 
         // Gate both sides at the actual start, after pending73 and all KHL calls.

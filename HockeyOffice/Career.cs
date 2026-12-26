@@ -3349,7 +3349,13 @@ namespace HockeyOffice
 			{
 				return "Период списка отказов завершён 23 января.";
 			}
-			if (Players.Count((Player q) => q.Team == p.Team && q.Position == p.Position && q.ReturnDay <= Day) <= 1)
+			if(World73 && Keeper42(p) && Players.Count(q=>q!=p && q.Team==p.Team && !q.Relief && !q.Retired &&
+                Keeper42(q) && q.ReturnDay<=Day && q.WaiverUntil==0 && !Reserved85(q.Id))<2)
+                return "Для заявки оставьте двух доступных вратарей.";
+			if(World73 && Keeper42(p) && !Managed(p.Team) && (!p.CanGoDirect ||
+                Managed(Registry7.VSlot(affiliate)) || !HostCovered18(p,Registry7.VSlot(affiliate),Day+1)) &&
+                ReleaseKeeper18(p.Team,new[]{p},Array.Empty<Player>()) is string gap18)return gap18;
+            if (Players.Count((Player q) => q.Team == p.Team && q.Position == p.Position && q.ReturnDay <= Day) <= 1)
 			{
 				return "Нельзя отправить последнего здорового игрока позиции.";
 			}
@@ -3488,12 +3494,20 @@ namespace HockeyOffice
 			{
 				return "В основной команде уже есть вратарь-легионер. Допускается только один.";
 			}
-			if(World73 && (automatic || relief || !Managed(team)) && !RecallSafe15(p))return "Игрок нужен клубу ВХЛ для заявки.";
+			if(World73 && (!RecallReady18(p,Day) || relief && !Keeper42(p)))return "Вызов сегодня недоступен. Проверьте права, возраст и участие в матче.";
+            if(World73 && !RecallSafe15(p))return "Игрок нужен клубу ВХЛ для заявки.";
+            if(World73 && p.JuniorRights && !relief && !RegistrationWindow42(team,Date))return "Окно первого договора закрыто. Доступна только разрешённая экстренная подмена.";
+            if(World73 && !Lower7(team) && !relief && p.AgeIn(SeasonYear)>21 &&
+                Roster18(team).Count(q=>q.ReturnDay<=Day && q.AgeIn(SeasonYear)>21 && !q.Relief)>=25)
+                return "В основном списке уже 25 старших игроков.";
 			string issue=relief ? null : Issue41(team,p,p,p.JuniorRights ? p.Wage : 0,p.Years,automated:automatic);
 			if(issue!=null)return issue;
 			LeaveAffiliate24(p);
 			var call=Begin41(relief ? "подмена" : "вызов",p,team,automatic:automatic || relief || !Managed(team));
 			string text = Affiliate.NameOf(p.AffiliateId);
+            if(World73 && p.AffiliateId>0 && !p.JuniorRights)
+                call.Public5.Conditions="Регистрация отзыва из "+text+
+                    (Players.Any(x=>x.Team==team && x.Position==p.Position && x.ReturnDay>Day)?" · ЦИБ уведомлён о замене травмированного":"");
 			Farm.Remove(p);
 			Players.Add(p);
 			p.ShortUntil = (p.AffiliateId = 0);
@@ -3551,7 +3565,7 @@ namespace HockeyOffice
 			{
 				List<Player> players = Players;
 				Func<Player, bool> predicate = (Player q) => q != p && q.Team == p.Team && q.Position == "Вратарь" && q.ReturnDay <= Day && !q.Retired;
-				if (players.Any(predicate))
+				if (World73 ? !HoldCover18(p) : players.Any(predicate))
 				{
 					Players.Remove(p);
 					Farm.Add(p);
@@ -4589,6 +4603,7 @@ namespace HockeyOffice
 				}
 			}
 			SettleLeague24();
+            PrepareLower18();
 			Pacts24.RemoveAll(x=>x.Until<=Day || Day+1>=August(SeasonYear+1));
 			SubmitComputerResponses();
 			TrainStyles();
@@ -4607,6 +4622,7 @@ namespace HockeyOffice
 				OpenNewSeason(true);
 			}
 			ReleaseAgents040();
+            SettleBatch18(true);
 			FarmMorning();
             if(World73)ResolveWaivers87();
 			if(HasNhl82)FinanceDay82();

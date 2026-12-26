@@ -12,18 +12,22 @@ namespace HockeyOffice
         internal IEnumerable<Player> MatchPool73(int t)=>World73 && Lower7(t)?
             Players.Concat(Farm.Where(p=>p.AffiliateId>0 && !p.Retired)):starting88==null?(IEnumerable<Player>)Players:Players.Concat(starting88);
         internal IEnumerable<Player> Eligible73(int t)
+            => EligibleOn18(t,LowerRoster7(Registry7.VId(t)),Day);
+
+        IEnumerable<Player> EligibleOn18(int t,IEnumerable<Player> roster,int day)
         {
+            bool readyToday(Player p)=>AvailableOn18(p,day);
             int age25=0,age29=0,imports=0,importKeepers=0,own=0,count=0;
             int keeperLimit=KeeperLimit64(t);
-            var pool=LowerRoster7(Registry7.VId(t)).Where(x=>!x.Retired && x.WaiverUntil==0 &&
+            var pool=roster.Where(x=>!x.Retired && x.WaiverUntil==0 &&
                 (!x.JuniorRights || x.Team==t && x.Relief))
-                .OrderBy(x=>x.ReturnDay>Day).ThenBy(x=>x.LastFarmGame==Day || x.AffiliateId>0 && x.AssignedDay>=Day)
+                .OrderBy(x=>x.ReturnDay>day).ThenBy(x=>x.LastFarmGame==day || x.AffiliateId>0 && x.AssignedDay>=day)
                 .ThenByDescending(x=>x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal);
             // Protect both goalies and the minimum lines before spending age and
             // import slots on extra forwards. Keep the existing ranking within a role.
-            var ranked=pool.GroupBy(ForeignQuota.Key).Select(g=>g.FirstOrDefault(p=>p.Id==g.Key && Available15(p)) ??
-                g.FirstOrDefault(Available15) ?? g.First()).ToArray();
-            var ready=ranked.Where(Available15).ToArray();
+            var ranked=pool.GroupBy(ForeignQuota.Key).Select(g=>g.FirstOrDefault(p=>p.Id==g.Key && readyToday(p)) ??
+                g.FirstOrDefault(readyToday) ?? g.First()).ToArray();
+            var ready=ranked.Where(readyToday).ToArray();
             var first=FarmRoles.SelectMany(pos=>ready.Where(p=>p.Position==pos).Take(MinimumSide15(pos))).ToArray();
             // If the best 17 compete for a limited slot, prefer a legal complete
             // group to an extra veteran on an already covered position.
@@ -35,10 +39,10 @@ namespace HockeyOffice
             foreach(var p in first.Concat(ranked.Except(first)))
             {
                 int age=p.AgeIn(SeasonYear);bool foreign=CountsAt64(t,p);
-                if(count>=42 || p.Team==t && own>=32 || (foreign && (Keeper42(p) && importKeepers>=keeperLimit || imports>=ForeignQuota.Limit)) ||
+                if(count>=42 || (p.Team==t || p.AffiliateId<=0) && own>=32 || (foreign && (Keeper42(p) && importKeepers>=keeperLimit || imports>=ForeignQuota.Limit)) ||
                     (age>=25 && age25>=17) || (age>=29 && age29>=7))continue;
                 if(foreign && Keeper42(p))importKeepers++;
-                count++;if(p.Team==t)own++;if(foreign)imports++;if(age>=25)age25++;if(age>=29)age29++;
+                count++;if(p.Team==t || p.AffiliateId<=0)own++;if(foreign)imports++;if(age>=25)age25++;if(age>=29)age29++;
                 yield return p;
             }
         }

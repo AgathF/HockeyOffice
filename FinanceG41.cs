@@ -9,6 +9,7 @@ namespace HockeyOffice
     {
         [XmlAttribute] public string Id, Kind, Actor, Player, Other;
         public PublicDeal5 Public5;
+        public ExchangeView18 Exchange18;
         // Set by Begin41 or a pending quote, consumed only after settlement.
         internal string Intent17,Plan17;
         internal int Role17=-1;
@@ -184,6 +185,8 @@ namespace HockeyOffice
                 if(!international && add!=null && add.Team>=0 && add.Team!=t)
                     return drop==null?"Игрок НХЛ доступен только для обмена.":CanSwap82(add,drop);
                 if(add!=null && add.Team!=t && !RegistrationWindow42(t,Date))return "Окно регистрации НХЛ закрыто до 1 июля.";
+                if(add!=null && add.Team!=t && drop==null && !IncomingRoom18(t,add,wage))
+                    return "При возвращении из списка травмированных во время паузы не хватит места или запаса под потолком.";
                 if(wage>0 && wage<NhlRules82.MinOffer(CapYear82+Math.Max(0,term-1)))return "Предложение ниже минимального оклада НХЛ.";
                 if(add!=null && add.Team!=t && Book82(t)?.Emergency88?.Calls.Any(c=>c.Exception)==true)
                 {
@@ -203,6 +206,8 @@ namespace HockeyOffice
                     if(Projection82(t,y,add,drop,wage,term)>10*NhlRules82.Upper(y))return "Превышение потолка НХЛ на сезон "+y+"/"+(y+1)%100+".";
                 return null;
             }
+            if(World73 && drop!=null && Keeper42(drop) && add==null &&
+                ReleaseKeeper18(t,new[]{drop},Array.Empty<Player>()) is string gap18)return gap18;
             signing=ContractPolicy42.Signing(signing);
             if(add!=null && add!=drop && add.Team!=t && !RegistrationWindow42(t,Date))
                 return "Период переходов и дозаявок завершён "+(Lower7(t)?"1 февраля":"25 января")+". Открытие 1 июня.";

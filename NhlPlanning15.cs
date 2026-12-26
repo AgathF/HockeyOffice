@@ -65,7 +65,7 @@ namespace HockeyOffice
             int t=b.Team,y=b.Year;
             if(Managed(t) || Freeze87 || Date>NhlRules82.Deadline(y) ||
                 b.Emergency88.Ir.Count==0 && b.Exempt.Count==0)return;
-            int until=Day+1;
+            int until=Day+3;
             if(Date.Month==12 && (Date.Day==18 || Date.Day==19))until=Day+27-Date.Day;
             if(Date>=NhlRules82.Deadline(y).AddDays(-1))until=(new DateTime(y+1,4,10)-Fixture.Start).Days;
             foreach(int day in ReturnDays15(b).Where(d=>d<=until).ToArray())
@@ -74,6 +74,11 @@ namespace HockeyOffice
                 {
                     var v=ReturnTotals14(b,day,out var projected,out var bench,out int pending,out _);
                     int max=MaxActive82(y,day);
+                    if(v.Floor<NhlRules82.Lower(y) && pending==0 && day>Day && v.Used<=v.Limit(y))
+                    {
+                        long loss=Count82(t,y).Floor-v.Floor;
+                        if(loss>0 && TradeLimit15(t,y,loss))continue;
+                    }
                     if(v.Active<=max && v.Used<=v.Limit(y))
                     {
                         // If relief expires after the market shuts, leave room
@@ -108,7 +113,7 @@ namespace HockeyOffice
                     }
                     // Ordinary exempt moves can wait for tomorrow unless a
                     // freeze or deadline would then prohibit them.
-                    if(best.Direct && day==Day+1 && Date<NhlRules82.Deadline(y) && !TransferFreeze87(Date.AddDays(1)))break;
+                    if((best.Direct || day>Day+1) && Date<NhlRules82.Deadline(y) && !TransferFreeze87(Date.AddDays(1)))break;
                     if(Valid82(Count82(t,y,a.Where(p=>p!=best.P),Subs82(t).Concat(new[]{best.P})),y)!=null)break;
                     if(best.Direct)Change88(best.P,false);
                     else Start87(best.P);

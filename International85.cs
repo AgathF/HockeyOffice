@@ -172,7 +172,7 @@ namespace HockeyOffice
             var r=Draft84.Find(p.Id);
             if((Nhl82.Is(buyer) || rights) && r?.Held==true && day>new DateTime(r.End,6,1))
                 return "Права истекут до регистрации. После 1 июня проверьте владельца.";
-            if(!rights && Nhl82.Is(p.Team) && TransferFreeze87(day))return FreezeNote87;
+            if(!rights && p.Team>=0 && (Nhl82.Is(p.Team) || Nhl82.Is(buyer)) && TransferFreeze87(day))return FreezeNote87;
             if(!RegistrationWindow42(buyer,day) || (!rights && p.Team>=0 && !RegistrationWindow42(p.Team,day)))
                 return "К регистрации окно будет закрыто. Повторите после "+(rights || Nhl82.Is(buyer) || Nhl82.Is(p.Team)?"1 июля.":"1 июня.");
             if(!rights && p.Team>=0 && p.ContractEnd41>0 && day>=new DateTime(p.ContractEnd41,Nhl82.Is(p.Team)?7:6,1))
