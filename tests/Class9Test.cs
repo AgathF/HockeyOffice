@@ -70,7 +70,7 @@ namespace HockeyOffice
             Class9Test.Require(reply.Ok,reply.Text);
             Class9Test.Require(!Decision231.Local(this,order).Ok && Transactions41.Count==n+1 && DraftPick==kid.Id &&
                 Players.Contains(kid) && !Youth41.Contains(kid) && !Farm.Contains(kid) && kid.Signed && !kid.JuniorRights &&
-                kid.Years==2 && kid.Wage==3 && kid.Ceiling==ceiling && kid.Profile31==profile && Draft84.Find(kid.Id)==claim,"one contract");
+                kid.Years==YouthYears9(kid) && kid.PaidCoaches9 && kid.Wage==3 && kid.Ceiling==ceiling && kid.Profile31==profile && Draft84.Find(kid.Id)==claim,"one contract");
             Class9Test.Require(AnnualWages(Club)==payroll+3*Million41 && Transactions41.Last().Public5.FromLeague==History5.M,"annual charge and record");
             Console.WriteLine("PASS school promotion, conflicts, rights, repeat, projection, wage");
             var slot=Path.Combine(Environment.GetEnvironmentVariable("HOCKEY_HOME"),"class.xml");

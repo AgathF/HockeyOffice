@@ -189,6 +189,7 @@ namespace HockeyOffice
                 Add(items,"Открыть профиль",x=>OpenProfile(x,source.FindForm()));
                 Add(items,"Характеристики",OpenAttributes);
                 Add(items,"Сравнить с игроком…",OpenCompare36);
+                if(game.YouthMarket9().Contains(p))Add(items,"Рынок молодёжи…",x=>OpenYouthMarket9(x.Id));
             }
             Add(items,"Статистика по сезонам",OpenPlayerHistory);
             Add(items,"Карьера, награды и переходы",x=>HistoryWindow5(2,id:x.Id));

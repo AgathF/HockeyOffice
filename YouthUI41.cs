@@ -49,7 +49,8 @@ namespace HockeyOffice
             var profile=button("Характеристики");
             var funding=button("Финансирование школы");
             var own=button("Мой клуб");
-            footer.Controls.AddRange(new Control[]{call,actions,profile,funding});
+            var market=button("Рынок молодёжи");
+            footer.Controls.AddRange(new Control[]{market,call,actions,profile,funding});
             var info=new TextBox { ReadOnly=true, Dock=DockStyle.Bottom, Multiline=true, ScrollBars=ScrollBars.Vertical,
                 ForeColor=ink, BackColor=Color.FromArgb(238,245,251), BorderStyle=BorderStyle.FixedSingle, Height=Math.Max(96,Font.Height*5+10) };
 
@@ -96,7 +97,7 @@ namespace HockeyOffice
             Func<Player> pick=delegate {
                 if(tabs.SelectedIndex==0) return selected(roster) as Player;
                 var stat=tabs.SelectedIndex==1 ? selected(stats) as JuniorStat41 : null;
-                return stat==null ? null : game.Youth41.FirstOrDefault(p=>p.Id==stat.Id);
+                return stat==null ? null : game.YouthMarket9().FirstOrDefault(p=>p.Id==stat.Id);
             };
             Func<Player,string> restriction=delegate(Player p) {
                 if(p.Team!=game.Club) return "В фарм можно перевести только своего воспитанника.";
@@ -131,12 +132,10 @@ namespace HockeyOffice
                         (p==null ? "\r\nИгрок уже покинул МХЛ. Сохранена статистика выбранного сезона." : ""));
                 }
                 else if(p==null) info.Text="В выбранной команде нет хоккеистов по этому фильтру.";
-                else info.Text=p.Name+"  ·  "+p.MeasurementsText()+"  ·  Потенциал "+game.Potential(p)+
+                else info.Text=p.Name+"  ·  "+p.MeasurementsText()+"  ·  "+game.YouthTerms9(p)+
                     (p.Id.StartsWith("intake-") ? "  ·  Выпускник игровой школы" : "")+"\r\n"+
                     game.JuniorLine41(p,season)+"\r\n"+
-                    (p.Team==game.Club ? "Развитие  ·  штаб "+game.CoachDevelopment(p.Team,p).ToString("F0")+
-                        "/100  ·  школа +"+Math.Round((game.SchoolBoost41(p.Team)-1)*100)+"%  ·  "+
-                        (p.Detailed341 ? "план развития учитывает практику и восстановление" : p.Overall>=p.Ceiling ? "игрок достиг потенциала" : "до улучшения навыка "+Math.Max(0,(int)Math.Ceiling(78-p.MinutesCredit))+" усл. мин.")+"\r\n" : "")+
+                    game.YouthTip9(p)+"\r\n"+
                     (game.Movement9(game.Club,p,up)??(up?"Доступен вызов · ставка основы 1 млн ₽/год.":"Доступен возврат в МХЛ."))+"  ·  "+(p.Registered9?"заявлен":"школа вне заявки")+"\r\n"+(restriction(p)=="" ?
                     "Перевод в фарм освобождает место в МХЛ. Хоккеист продолжит развитие в резерве." : restriction(p));
             };
@@ -232,6 +231,7 @@ namespace HockeyOffice
                 grid.SelectedIndexChanged+=delegate { describe(); };
             }
             own.Click+=delegate { if(first>=0) team.SelectedIndex=first; };
+            market.Click+=delegate { OpenYouthMarket9(pick()?.Id); };
             profile.Click+=delegate { Player p=pick(); if(p!=null) OpenAttributes(p); };
             funding.Click+=delegate { OpenFunding41(); };
             call.Click+=delegate {var player=pick();if(player==null)return;string result=Decide231(NewOrder231(player.Called9?"returnMhl":"callMhl",player));render();info.Text=result+"\r\n"+info.Text;};
@@ -243,7 +243,7 @@ namespace HockeyOffice
                 info.Text=result+"\r\n"+info.Text;
             };
             Action<string> reveal=id=>{
-                var p=game.Youth41.Find(x=>x.Id==id);
+                var p=game.Youth41.Concat(game.Players.Where(x=>x.Called9)).FirstOrDefault(x=>x.Id==id);
                 if(p==null) return;
                 tabs.SelectedIndex=0;
                 pos.SelectedIndex=0;

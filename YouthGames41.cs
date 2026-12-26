@@ -14,6 +14,9 @@ namespace HockeyOffice
         [XmlAttribute] public int Year, Day, Stage, Home, Away, A, B;
         [XmlAttribute] public int Extra; // 0 regulation, 1 overtime, 2 shootout
         public string Sheet82;
+        // The match sheet also lists unused substitutes. They never enter Sheet82.
+        [XmlAttribute] public string BenchHome9,BenchAway9;
+        [XmlAttribute,System.ComponentModel.DefaultValue(0)] public int Missing9;
         internal int Winner { get { return A > B ? Home : Away; } }
     }
 
@@ -24,6 +27,7 @@ namespace HockeyOffice
         [XmlAttribute] public int Year, Team, Stage, Games, Goals, Assists, Minutes, Shots, Against;
         [XmlAttribute] public string Position;
         public GoalieLog5 Decisions5;
+        [XmlAttribute] public int OnAgainst9,TeamAgainst9,TeamGoals9,Observed9,Recent9;
     }
 
     public partial class Career
@@ -86,28 +90,49 @@ namespace HockeyOffice
 
         private List<JuniorShift41> JuniorRoster41(IEnumerable<Player> available, Random rnd)
         {
-            var roster = new List<JuniorShift41>(19);
+            var roster=new List<JuniorShift41>(21);
             int senior=0;
-            var sorted = available.Where(p => YouthAllowed9(p) && !p.AppearanceDays.Contains(Day) && !p.Retired && p.ReturnDay <= Day && p.AssignedDay <= Day &&
-                    p.LastFarmGame != Day && p.WaiverUntil <= Day)
-                .OrderByDescending(p => p.Overall * p.Efficiency() + rnd.NextDouble() * 9.0
-                    - (p.Position == "Вратарь" && p.LastFarmGame >= 0 && p.LastFarmGame >= Day-2 ? 7 : 0))
-                .Where(p=>p.AgeIn(SeasonYear)!=20 || ++senior<=5).Take(23).ToLookup(p => p.Position);
-            // 3 forward groups of 60 minutes and 2 defence groups of 60.
-            // If a line is short, the untracked reserves cover only the vacant shifts.
-            foreach (string role in new[] {"Вратарь", "Защитник", "Нападающий"})
+            bool Add(Player p,bool bench=false)
             {
-                bool g = role == "Вратарь", d = role == "Защитник";
-                var players = sorted[role].ToArray();
-                int[] minutes = g ? new[] {60} : d ? new[] {23,23,20,20,17,17}
-                    : new[] {19,19,19,16,16,16,14,14,14,11,11,11};
-                for(int i=0;i<minutes.Length;i++)
-                {
-                    Player p = i < players.Length ? players[i] : null;
-                    roster.Add(new JuniorShift41 { Player=p, Goalie=g, Defence=d, Minutes=minutes[i],
-                        Quality=p == null ? 53.0 : p.Overall * p.Efficiency() });
-                }
+                if(p.AgeIn(SeasonYear)==20 && senior>=5)return false;
+                if(p.AgeIn(SeasonYear)==20)senior++;
+                roster.Add(new JuniorShift41{Player=p,Goalie=Keeper42(p),Defence=p.Position=="Защитник",
+                    Quality=p.Overall*p.Efficiency(),Minutes=bench?-1:0});
+                return true;
             }
+            var ordered=available.Where(ReadyMhl9).GroupBy(p=>p.Id).Select(x=>x.First())
+                .OrderByDescending(p=>MarketRating36(p.Team,p)+YouthTrust9(p)+rnd.NextDouble()*7
+                    -p.Fatigue*.13-(Keeper42(p) && p.LastFarmGame>=0 && p.LastFarmGame>=Day-2?10:0)).ToList();
+            foreach(var p in ordered.Where(Keeper42))
+            {
+                Add(p,roster.Count!=0);
+                if(roster.Count==2)break;
+            }
+            if(roster.Count<2)return null;
+            foreach(string role in new[]{"Защитник","Нападающий"})
+            {
+                int n=RoleSlots(role);
+                foreach(var p in ordered.Where(x=>x.Position==role))
+                    if(Add(p) && --n==0)break;
+            }
+            foreach(var p in ordered.Where(x=>!Keeper42(x) && roster.All(s=>s.Player!=x)))
+            {
+                if(roster.Count>=20)break;
+                Add(p);
+            }
+            if(roster.Count<15)return null;
+            // Keep a third keeper on the sheet when eligible, without a fictitious appearance.
+            var extra=ordered.FirstOrDefault(x=>Keeper42(x) && roster.All(s=>s.Player!=x));
+            if(extra!=null)Add(extra,true);
+            roster[0].Minutes=60;
+            var ice=roster.Where(s=>!s.Goalie).OrderByDescending(s=>s.Defence).ToArray();
+            int split=Math.Min(6,Math.Max(4,ice.Length/3));
+            int[] d={23,23,20,20,17,17}, f={19,19,19,16,16,16,14,14,14,11,11,11};
+            for(int i=0;i<120;i++)ice[i%split].Minutes++;
+            for(int i=0;i<180;i++)ice[split+i%(ice.Length-split)].Minutes++;
+            if(split==6)for(int i=0;i<6;i++)ice[i].Minutes=d[i];
+            if(ice.Length-split==12)for(int i=0;i<12;i++)ice[split+i].Minutes=f[i];
+            foreach(var bench in roster.Where(s=>s.Minutes<0))bench.Minutes=0;
             return roster;
         }
 
@@ -137,24 +162,23 @@ namespace HockeyOffice
             int overtime, Random rnd, double opposition)
         {
             // Three-on-three before a shootout. Playoff overtime uses five skaters.
+            var field=roster.Where(s=>!s.Goalie).ToArray();
             for(int i=0;i<overtime;i++)
             {
                 roster[0].Minutes++;
-                int d = (i%3)*2 + 1;
-                int f = (i%4)*3 + 7;
-                roster[d].Minutes++;
-                roster[f].Minutes++;
-                roster[f+1].Minutes++;
-                if(stage>=2) { roster[d+1].Minutes++; roster[f+2].Minutes++; }
+                for(int j=0;j<(stage>=2?5:3);j++)field[(i*5+j)%field.Length].Minutes++;
             }
             foreach (var shift in roster)
             {
                 var p = shift.Player;
-                if(p==null) continue;
+                if(shift.Minutes==0)continue;
                 JuniorStat41 stat = shift.Stat = JuniorRecord41(p,team,stage);
                 shift.PriorGoals82=stat.Goals;shift.PriorAssists82=stat.Assists;
                 shift.PriorShots82=stat.Shots;shift.PriorAgainst82=stat.Against;
                 stat.Games++;
+                stat.Observed9++;
+                stat.TeamGoals9+=goals;
+                stat.TeamAgainst9+=allowed;
                 stat.Minutes += shift.Minutes;
                 if(shift.Goalie)
                 {
@@ -164,6 +188,14 @@ namespace HockeyOffice
                 }
                 p.LastFarmGame=Day;
                 LoadAndLearn33(p,shift.Minutes,League33.Mhl,opposition);
+            }
+            // Sample the defending unit for each actual conceded goal. No
+            // blocked shots, penalties, plus-minus or individual shots inferred.
+            for(int goal=0;goal<allowed;goal++)
+            {
+                int count=stage<2 && goal==allowed-1 && allowed>goals && overtime>0?3:5;
+                foreach(var s in field.OrderBy(x=>-Math.Log(1-rnd.NextDouble())*
+                    Math.Max(.55,1+.012*(x.Quality-60))/x.Minutes).Take(count))s.Stat.OnAgainst9++;
             }
             for(int goal=0;goal<goals;goal++)
             {
@@ -176,6 +208,7 @@ namespace HockeyOffice
                 var second=JuniorPick41(roster,rnd,scorer,first);
                 if(second.Stat!=null) second.Stat.Assists++;
             }
+            foreach(var shift in roster.Where(x=>x.Minutes>0))FormMhl9(shift);
         }
 
         private void JuniorMatch41(ILookup<int,Player> squads, int home, int away, int stage)
@@ -183,6 +216,15 @@ namespace HockeyOffice
             var rnd = new Random(unchecked(BargainingSeed + Day*16979 + home*631 + away*3701 + stage*10501));
             var h=JuniorRoster41(squads[1000+home],rnd);
             var a=JuniorRoster41(squads[1000+away],rnd);
+            if(h==null || a==null)
+            {
+                int missing=(h==null?1:0)+(a==null?2:0);
+                bool host=h!=null || missing==3 && home<away;
+                JuniorGames41.Add(new JuniorGame41{Year=SeasonYear,Day=Day,Stage=stage,Home=home,Away=away,
+                    A=host?1:0,B=host?0:1,Missing9=missing});
+                return;
+            }
+            string Bench(List<JuniorShift41> side)=>string.Join("|",side.Where(s=>s.Minutes==0).Select(s=>s.Player.Id));
             double diff = Math.Min(0.42,Math.Max(-0.42,0.048*(JuniorStrength41(h)-JuniorStrength41(a))));
             double pace = stage>=2 ? 0.94 : 1;
             int x=GoalsVhl(rnd,pace*2.99*Math.Exp(diff));
@@ -196,7 +238,7 @@ namespace HockeyOffice
                 if(extra==2) minutes=limit;
                 if(rnd.NextDouble() < 0.52+diff*(extra==2 ? 0.10 : 0.34)) x++; else y++;
             }
-            JuniorGames41.Add(new JuniorGame41 { Year=SeasonYear, Day=Day, Stage=stage, Home=home, Away=away, A=x, B=y, Extra=extra });
+            JuniorGames41.Add(new JuniorGame41 { Year=SeasonYear, Day=Day, Stage=stage, Home=home, Away=away, A=x, B=y, Extra=extra, BenchHome9=Bench(h), BenchAway9=Bench(a) });
             // The shootout decider is in the result only, never a goal or a save on the player card.
             if(extra==2) { if(x>y) x--; else y--; }
             JuniorBox41(h,home,stage,x,y,minutes,rnd,JuniorStrength41(a));
@@ -317,7 +359,26 @@ namespace HockeyOffice
             if(Day<YouthStartDay41 || Day<=JuniorProcessed41 || Youth41==null || Youth41.Count==0) return;
             JuniorProcessed41=Day;
             MonthSchools9();
-            ReserveTraining33(Youth41);
+            // The opening import can have just one registered keeper. Select
+            // from the ordinary academy pool once, never from fictitious shifts.
+            if(Date.Month==8 && Day<=Math.Max(YouthStartDay41,August(SeasonYear))+1)
+            {
+                int size=Youth41.Count;
+                foreach(var group in Youth41.GroupBy(x=>x.JuniorClub41).ToArray())
+                {
+                    if(group.Count(x=>Keeper42(x) && YouthAllowed9(x))>=2)continue;
+                    AcademyIntake9(group.Key,"Игорь Павел Олег Максим Семён Виктор".Split(' '),
+                        "Чернов Белкин Елисеев Жуков Ручьёв Пахомов Зыков Уваров Иванов Черкасов".Split(' '));
+                }
+                if(size!=Youth41.Count)RegisterYouth9();
+            }
+            YouthSchedule9();
+            YouthTraining9();
+            YouthReview9();
+        }
+
+        void YouthSchedule9()
+        {
             int day=Day-August(SeasonYear);
             var date=new DateTime(SeasonYear,8,1).AddDays(day);
             // Copy 2026/27 by calendar date, leaving February 29 open.
@@ -421,6 +482,8 @@ namespace HockeyOffice
                 string stats=shots>0 ? (100.0*(shots-allowed)/shots).ToString("F1")+"% ОБ  ·  пропущено "+allowed :
                     (goals+assists)+" очк. ("+goals+"+"+assists+")";
                 string phase=stage.Key==0 ? "Рег." : stage.Key==1 ? "Плей-ин" : "Плей-офф";
+                if(shots==0 && stage.Any(s=>s.Observed9>0))
+                    stats+=" · на льду при "+stage.Sum(s=>s.OnAgainst9)+" пропущенных за "+stage.Sum(s=>s.Observed9)+" игр.";
                 lines.Add(phase+"  "+games+" игр.  ·  "+stats+"  ·  "+stage.Sum(s=>s.Minutes)+" мин");
             }
             return lines.Count==0 ? "Нет игр" : string.Join("   /   ",lines);

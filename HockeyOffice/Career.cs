@@ -2507,7 +2507,7 @@ namespace HockeyOffice
 		{
 			if (Club < 0 || Nhl82.Is(Club) || Suspended16(Club) || !Offices7.Contains(Club) || DraftYear == SeasonYear)
 				return Array.Empty<Player>();
-			bool Available(Player p) => p.Team == Club && p.JuniorRights && !p.Signed && !p.Retired &&
+			bool Available(Player p) => ClearYouth9(p) && p.Team == Club && p.JuniorRights && !p.Signed && !p.Retired &&
 				!p.Relief && p.WaiverUntil == 0 && p.ShortUntil == 0 && !Reserved85(p.Id) &&
 				p.ReturnDay <= Day && p.LastFarmGame != Day && !p.AppearanceDays.Contains(Day) &&
 				p.MoveDay9 != Day + 1 && p.AgeIn(SeasonYear) >= 18 && p.AgeIn(SeasonYear) <= 21;
@@ -2533,7 +2533,8 @@ namespace HockeyOffice
 			if (!RegistrationWindow42(Club,Date)) return "Окно первого договора закрыто до 1 июня.";
 			if (!CanRegister(Club,player)) return Registration73(Club,player) ?? "Игрок не проходит ограничения заявки.";
 			if (Accounts[Club].Unpaid73 > 0) return "Сначала погасите задержанные зарплаты.";
-			string issue = Issue41(Club,player,player,3,2);
+			int years9=YouthYears9(player);
+			string issue = YouthMoney9(Club,TutorPay9(player,3,years9)) ?? Issue41(Club,player,player,3,years9);
 			if (issue != null) return issue;
 			bool school = Youth41.Contains(player);
 			bool longShot = source.Length == 6 && Mid36(player) == source.Min(q => Mid36(q));
@@ -2552,12 +2553,13 @@ namespace HockeyOffice
 				LeaveAffiliate24(player);
 				Farm.Remove(player);
 			}
+			PayTutors9(Club,player,3,years9);
 			player.JuniorRights = player.Registered9 = player.Called9 = false;
 			player.AffiliateId = 0;
 			player.AssignedDay = player.ClubEntryDay = Day;
 			player.MoveDay9 = Day + 1;
 			player.Wage = 3;
-			player.Years = 2;
+			player.Years = years9;
 			player.Role = Hockey.Roles[0];
 			player.Signed = true;
 			player.ContractStartSeason = FinanceYear41;
@@ -3509,6 +3511,8 @@ namespace HockeyOffice
             if(World73 && !Lower7(team) && !relief && p.AgeIn(SeasonYear)>21 &&
                 Roster18(team).Count(q=>q.ReturnDay<=Day && q.AgeIn(SeasonYear)>21 && !q.Relief)>=25)
                 return "В основном списке уже 25 старших игроков.";
+			if(!ClearYouth9(p))return "Права переданы или идут переговоры.";
+			if(!relief && p.JuniorRights && YouthMoney9(team,TutorPay9(p,p.Wage,p.Years))!=null)return "Не покрыта выплата тренерам.";
 			string issue=relief ? null : Issue41(team,p,p,p.JuniorRights ? p.Wage : 0,p.Years,automated:automatic);
 			if(issue!=null)return issue;
 			LeaveAffiliate24(p);
@@ -3524,6 +3528,7 @@ namespace HockeyOffice
 			{
 				if (!relief)
 				{
+					PayTutors9(team,p,p.Wage,p.Years);
 					p.Signed = true;
 					p.JuniorRights = false;
 					p.ContractStartSeason = (Date.Month==6||Date.Month==7)?SeasonYear+1:SeasonYear; StartContract41(p);
@@ -4632,6 +4637,8 @@ namespace HockeyOffice
 			{
 				OpenNewSeason(true);
 			}
+			YouthDayMarket9();
+			SearchDay9();
 			ReleaseAgents040();
             SettleBatch18(true);
 			FarmMorning();
@@ -7432,6 +7439,8 @@ namespace HockeyOffice
 
 		internal void RetirePro(Player p)
 		{
+			if (p == null || p.Retired) return;
+			p.Search9 = p.SearchStop9 = p.BreakUntil9 = 0;
 			var retirement=p.Team>=0 && !p.JuniorRights ? Begin41("завершение карьеры",p,-1,automatic:true) : null;
 			if(retirement!=null)Leave41(p);
 			else if(!Transactions41.Any(x=>x.Day==Day && x.Player==p.Id && x.Kind=="завершение карьеры"))
@@ -7468,26 +7477,10 @@ namespace HockeyOffice
 
 		internal void ContinueGenerated(Player p, int former = -1)
 		{
-			if (former >= 0 && p.AgeIn(SeasonYear) <= 25 && (p.Id.StartsWith("academy-") || p.Id.StartsWith("intake-") || p.Id.StartsWith("rookie-")))
-			{
-				Players.Remove(p);
-				p.Team = former;
-				p.AffiliateId = ReserveClub(former);
-				p.AssignedDay = Day;
-				p.JuniorRights = (p.TwoWay = true);
-				p.Signed = false;
-				p.Wage = 3;
-				p.Years = 2;
-				Farm.Add(p);
-				Route5(p,"возврат в резерв",-1,former,"Свободный агент",History5.Farm(p.AffiliateId,former),null,History5.V,Managed(former)?"штаб":"ИИ");
-				Log(p.Name + " вернулся в резерв по окончании договора.");
-			}
-			else if (p.Id.StartsWith("academy-") || p.Id.StartsWith("intake-") || p.Id.StartsWith("rookie-") || p.Id == "free1" || p.Id == "free2" || p.Id == "free3")
-			{
-				p.Retired = true;
-				Route5(p,"завершение карьеры",-1,-1,"Свободный агент","Завершил карьеру",null,null,"Игрок");
-				Log(p.Name + " покинул систему клуба по окончании договора.");
-			}
+			// Expiry alone neither restores old rights nor ends a playing career.
+			if (p == null || p.Retired || p.Signed || p.Team >= 0 || p.InSystem || p.JuniorRights ||
+				p.Holder9 > 0 || p.Search9 > 0 || !Players.Contains(p) || !Alumnus9(p)) return;
+			SetSearch9(p);
 		}
 
 		internal void RebuildDepartments()

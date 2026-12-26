@@ -37,7 +37,7 @@ namespace HockeyOffice
 		public static void Write(Career c, string path)
 		{
 			c.ValidateNhl82();
-            c.ValidateDraft84();
+            c.ValidateDraft84(); c.ValidateExits9();
             c.ValidateInternational85();
             c.Validate65();
             c.ValidatePlans17();
@@ -145,7 +145,7 @@ namespace HockeyOffice
                 career.ValidateProfiles31();
                 career.ValidateNhl82();
                 if(career.Format84<2 && career.HasNhl82){career.MigrateMinutes84();career.OpenDraftBook84(true);}
-                career.ValidateDraft84();
+                career.ValidateDraft84(); career.ValidateExits9();
                 career.ValidateInternational85();
                 if(career.Active65 && career.Format84==5)career.InitFund16();
                 career.Validate65();

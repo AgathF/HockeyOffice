@@ -100,6 +100,8 @@ namespace HockeyOffice
             if (p == null || string.IsNullOrEmpty(p.Id) || p.Retired || p.AgeIn(SeasonYear) < 18 ||
                 p.Attributes == null || p.Attributes.Length != 6 || !FarmRoles.Contains(p.Position) ||
                 team < -1 || (team>=0 && !Offices7.Contains(team)) || FindPro(p.Id) != null) return false;
+            if (!ClearYouth9(p) || Youth41.Contains(p) && (p.Team!=team || p.MoveDay9==Day+1 || p.LastFarmGame==Day ||
+                !WindowG41(Date) || !YouthDepth9(p) || !YouthAllowed9(p)))return false;
             if (affiliate > 0 && !Farms7().Any(a => a.Id == affiliate && a.Parent == team)) return false;
             if (affiliate <= 0)
             {
@@ -332,15 +334,21 @@ namespace HockeyOffice
             // JuniorRights denotes unsigned KHL rights in 0.40, not an age limit.
             // Retire veterans gradually. Keep young players, including late bloomers.
             int age = p.AgeIn(SeasonYear);
-            if (!p.JuniorRights || age < 25 || p.WaiverUntil > 0 || p.ShortUntil > 0) return false;
+            if (!p.JuniorRights || age < 25 || p.WaiverUntil > 0 || p.ShortUntil > 0 || p.Signed ||
+                p.Relief || p.NextTerm41>0 || p.ContractEnd41>FinanceYear41 || p.JuniorEnd9>FinanceYear41 ||
+                p.ReturnDay>Day || p.Claims.Count>0 || Committed9(p)) return false;
             Random rng = new Random(BargainingSeed ^ (SeasonYear*631) ^ StringSeed(p.Id));
             bool retire = age >= 43 || (age >= 35 && rng.NextDouble() <
                 Measurements.Bound(.09 * (age - 34) + .012 * (71 - p.Overall)
                 + .005 * (70 - p.NaturalFitness) + .015 * p.RecoveryLoss, .04, .86));
-            bool market = !retire && !p.Id.StartsWith("intake-") && !p.Id.StartsWith("academy-") &&
-                !p.Id.StartsWith("rookie-") && age >= 27 && p.Overall >= 74 && p.LastSeasonGames >= 10 &&
-                rng.NextDouble() < Math.Min(.5, .08 + .04 * (p.Overall - 74)) &&
-                source.Count(x => x.AffiliateId == p.AffiliateId && x.Position == p.Position) > RoleSlots(p.Position);
+            // An uncontracted domestic graduate eventually needs a real offer.
+            // No deadline here supersedes a registered term or an active claim.
+            double estimate=MarketRating36(p.Team<0?Club:p.Team,p);
+            bool spare=source.Count(x=>x.Team==p.Team && x.AffiliateId==p.AffiliateId &&
+                x.Position==p.Position && !x.Retired)>RoleSlots(p.Position);
+            bool market = !retire && (Alumnus9(p) ? (age>=29 || spare || World73 && p.LastSeasonGames==0) :
+                age >= 27 && estimate >= 74 && p.LastSeasonGames >= 10 &&
+                rng.NextDouble() < Math.Min(.5, .08 + .04 * (estimate - 74)) && spare);
             if (!retire && !market) return false;
             Route5(p,retire?"завершение карьеры":"выход на рынок",p.Team,-1,History5.Farm(p.AffiliateId,p.Team),
                 retire?"Завершил карьеру":"Свободный агент",History5.V,null);
@@ -356,6 +364,7 @@ namespace HockeyOffice
             else
             {
                 AgeSeason33(p);
+                if(Alumnus9(p))SetSearch9(p);
                 Log(p.Name + " · вышел на рынок из ВХЛ.");
             }
             return true;
@@ -371,7 +380,7 @@ namespace HockeyOffice
                 p.ShortUntil != 0 || p.Claims.Count > 0 || p.ReturnDay > Day || p.RehabDays > 0 ||
                 p.Opening != null || p.AppearanceDays.Count != 0 || p.CareerCups.Count != 0 ||
                 p.Role != null || p.TrainingFocus >= 0 || p.VhlClass41 < 0 ||
-                protectedIds.Contains(p.Id)) return false;
+                protectedIds.Contains(p.Id) || Committed9(p) || p.JuniorEnd9>FinanceYear41) return false;
             if (p.VhlClass41 == SeasonYear) return true;
             return p.AgeIn(SeasonYear) >= 22 && p.AssignedDay < August(SeasonYear-1)+60 &&
                    p.LastSeasonGames < (p.Position == "Вратарь" ? 4 : 9);
@@ -398,7 +407,7 @@ namespace HockeyOffice
                 if (excess < 1) continue;
                 // Use the observed level and minutes. The exact ceiling is private.
                 extra.AddRange(group.Where(p => CanMoveVhl41(p,protectedIds))
-                    .OrderBy(p => p.Overall + .35*Math.Max(0,23-p.AgeIn(SeasonYear))
+                    .OrderBy(p => MarketRating36(p.Team<0?Club:p.Team,p) + .35*Math.Max(0,23-p.AgeIn(SeasonYear))
                                 - .40*Math.Max(0,p.AgeIn(SeasonYear)-23)
                                 + .16*Math.Min(8,p.LastSeasonGames))
                     .ThenBy(p => p.Id,StringComparer.Ordinal).Take(excess));
@@ -415,12 +424,11 @@ namespace HockeyOffice
                         if (counts[id].Count() < depth) vacancies[role].Add(id);
             }
             int ours = 0, moved = 0;
-            foreach (var p in extra.OrderByDescending(x => x.Overall).ThenBy(x=>x.Id,StringComparer.Ordinal))
+            foreach (var p in extra.OrderByDescending(x => MarketRating36(x.Team<0?Club:x.Team,x)).ThenBy(x=>x.Id,StringComparer.Ordinal))
             {
                 int pos = Array.IndexOf(FarmRoles,p.Position);
                 int destination = vacancies[pos].FirstOrDefault();
-                if (destination<=0 && FieldFor7()?.Custom==true && !World73) continue;
-                if (World73 && destination<=0) {
+                if (destination<=0) {
                     if(p.Team>=0)continue; // retained rights stay with the organization
                     Independent41.Remove(p);
                     Free9(p,-1,History5.Farm(p.AffiliateId,p.Team),History5.V);
@@ -444,8 +452,7 @@ namespace HockeyOffice
                     p.AssignedDay = p.ClubEntryDay = Day;
                     Independent41.Add(p);
                 }
-                // Outside the simulated leagues only the transfer record and complete
-                // historical season totals are kept. This is not a retirement event.
+                // Without a vacancy the player went to the market above or retained his rights.
             }
             if (ours > 0)
                 Receive("Академия", "Состав резерва", "После оценки глубины состава " + ours +

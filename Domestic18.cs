@@ -42,7 +42,7 @@ namespace HockeyOffice
 
         bool RecallReady18(Player p,int day)
         {
-            if(p.Retired || p.Team<0 || p.Relief || p.ReturnDay>day || p.WaiverUntil!=0 ||
+            if(!ClearYouth9(p) || p.Retired || p.Team<0 || p.Relief || p.ReturnDay>day || p.WaiverUntil!=0 ||
                 p.LastFarmGame==day || p.AppearanceDays.Count!=0 && p.AppearanceDays.Last()==day || Reserved85(p.Id) ||
                 p.JuniorRights && p.AgeIn(SeasonYear)<18)return false;
             if(p.AffiliateId<=0 || p.JuniorRights)return true;
@@ -95,7 +95,7 @@ namespace HockeyOffice
         {
             var students=Youth41.Where(x=>x.Team==t && !x.Retired && Keeper42(x) && x.ReturnDay<=Day).ToArray();
             if(students.Length<2)return null;
-            return students.Where(p=>p.AgeIn(SeasonYear)>=18 && p.LastFarmGame!=Day && p.WaiverUntil==0 &&
+            return students.Where(p=>ClearYouth9(p) && YouthAllowed9(p) && YouthDepth9(p) && p.AgeIn(SeasonYear)>=18 && p.LastFarmGame!=Day && p.WaiverUntil==0 &&
                 p.Attributes?.Length==6 && !Reserved85(p.Id) && CanRegister(t,p) && FindPro(p.Id)==null)
                 .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
         }
@@ -166,7 +166,7 @@ namespace HockeyOffice
                 if(active>=3 && !Deadline62)continue;
                 if(active<2 && !Managed(t) && !Lower7(t))
                 {
-                    var readyJunior=Youth41.FirstOrDefault(x=>x.Team==t && Keeper42(x) && Movement9(t,x,true)==null);
+                    var readyJunior=Youth41.FirstOrDefault(x=>x.Team==t && Keeper42(x) && YouthDepth9(x) && Movement9(t,x,true)==null);
                     if(readyJunior!=null && Move9(t,readyJunior,true).Ok && ++active>=2)continue;
                 }
                 var backup=Backups18(t,Day).OrderBy(p=>p.JuniorRights).ThenByDescending(p=>p.Overall)

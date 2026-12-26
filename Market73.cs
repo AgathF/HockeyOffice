@@ -23,7 +23,7 @@ namespace HockeyOffice
     {
         internal bool Cross73(int a,int b)=>World73 && a>=0 && b>=0 && Lower7(a)!=Lower7(b);
         internal bool Desk73(int a,int b)=>World73 && a>=0 && b>=0 && (Lower7(a)||Lower7(b));
-        internal bool Rights73(Player p)=>World73 && p!=null && p.JuniorRights && Farm.Contains(p) &&
+        internal bool Rights73(Player p)=>World73 && ClearYouth9(p) && p.JuniorRights && Farm.Contains(p) &&
             p.AffiliateId<0 && !p.Signed && !p.Retired && p.Team>=0 && p.AgeIn(SeasonYear)>=18 && !p.Relief && p.WaiverUntil==0;
         internal string Block73(Player p,int owner)
         {
@@ -31,6 +31,7 @@ namespace HockeyOffice
             if(p.AffiliateId>0)return "Командирован. Переход обсуждается с владельцем после отзыва.";
             if(p.Retired || p.Relief || p.WaiverUntil>0 || p.ShortUntil>Day)return "Нет допуска к постоянному переходу.";
             if(Cooling41(p))return "Пауза 28 дней после перехода.";
+            if(p.Called9)return "Сначала верните игрока в МХЛ.";
             if(Rights73(p))return null;
             if(p.JuniorRights || p.InSystem || !Players.Contains(p))return "Сначала урегулируйте статус прав.";
             if(p.NextWage41>0)return "Уже подписано продление.";

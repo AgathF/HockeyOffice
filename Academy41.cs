@@ -110,10 +110,11 @@ namespace HockeyOffice
             }
         }
         internal string Graduate41(Player p){
-            if(p==null||!Youth41.Contains(p)||p.Team!=Club)return "Права на игрока не принадлежат вашей школе.";
+            if(!ClearYouth9(p)||!Youth41.Contains(p)||p.Team!=Club)return "Права на игрока не принадлежат вашей школе.";
             if(p.AgeIn(SeasonYear)<18)return "Переход в резерв доступен с 18 лет.";
             if(p.ReturnDay>Day)return "Дождитесь восстановления игрока.";
             if(p.LastFarmGame==Day)return "Игрок уже выходил на лёд сегодня.";
+            if(!YouthDepth9(p) || p.MoveDay9==Day+1 || !WindowG41(Date))return "Проверьте глубину состава, окно и дату перемещения.";
             if(!GraduateVhl41(p,Club))return "Не удалось перевести игрока. Проверьте свободные места в резерве.";
             Youth41.Remove(p);
             string result=p.Name+" переходит в резерв · "+Affiliate.NameOf(p.AffiliateId)+". Вызвать его можно в разделе «ВХЛ и резерв».";

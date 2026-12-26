@@ -94,8 +94,10 @@ namespace HockeyOffice
 
         internal void ExitSchool9(Player p)
         {
-            int t=p.Team;
+            int t=p.Owner9;
             if(!Youth41.Remove(p))return;
+            YouthOffers9.RemoveAll(b=>b.Id==p.Id);
+            p.Holder9=p.HeldUntil9=0;
             p.Registered9=false;
             if(p.Retired || FindPro(p.Id)!=null)return;
             // Ownership may survive the season. An independent graduate has no employer.
@@ -105,7 +107,7 @@ namespace HockeyOffice
 
         internal string Movement9(int t,Player p,bool up)
         {
-            if(p==null || t<0 || p.Team!=t || p.Retired || Nhl82.Is(t) || Lower7(t) || Suspended16(t) ||
+            if(!ClearYouth9(p) || t<0 || p.Team!=t || p.Retired || Nhl82.Is(t) || Lower7(t) || Suspended16(t) ||
                !Offices7.Contains(t) || !JuniorData41.Clubs.TryGetValue(p.JuniorClub41,out var team) ||
                int.Parse(team[2])!=t || (up?!Youth41.Contains(p):!Players.Contains(p) || !p.Called9))
                 return "Нужны действующие права клуба КХЛ и его молодёжная команда.";
