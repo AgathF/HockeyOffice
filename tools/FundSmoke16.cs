@@ -29,7 +29,7 @@ static class FundSmoke16
             string file=Path.Combine(root,"opening-"+team+".xml");
             Saves.Write(c,file);
             c=Saves.Read(file);c.Advance();
-            Check(c.Day==1 && c.Club==team && c.Fund16.Journal.Count(x=>x.Source=="seed")==1,"reload");
+            Check(c.Day==1 && c.Format84==6 && c.Offices62.Any(x=>x.Team==team && x.Board17!=null && x.Board17.Version==2) && c.Club==team && c.Fund16.Journal.Count(x=>x.Source=="seed")==1,"reload");
             Audit(c);
             Console.WriteLine("PASS "+league+" 84 clubs / save / reload / next day");
         }
@@ -55,8 +55,16 @@ static class FundSmoke16
                 Check(!budget.Modal && rows.Any(x=>x.Text=="Можно потратить сегодня") &&
                     rows.Any(x=>x.Text=="Риск платежа") && rows.Any(x=>x.Text=="План сезона · поступления") &&
                     f.Requests.Count==0 && f.Journal.Count==1,"calendar and confirmed sources");
+                foreach(string desk in new[]{"staff","market"})
+                {
+                    Call(office,"OpenClub232",desk);
+                    var other=Windows(office).Single(w=>w!=budget);
+                    var grid=(ListView)Field(Field(other,"Panel232"),"Grid");
+                    Check(grid.Items.Count>0 && budget.Visible && budget.Enabled && other.Visible && !other.Modal,desk);
+                    other.Close();
+                }
                 budget.Close();
-                Console.WriteLine("PASS Windows budget, dated reserve, sources");
+                Console.WriteLine("PASS Windows budget, dated reserve, sources, staff, market");
                 for(int i=0;i<2;i++)Call(office,"OpenClub232","fund");
                 var list=Windows(office);
                 Check(list.Length==2 && list.All(w=>w.Visible && !w.Modal),"two modeless windows");

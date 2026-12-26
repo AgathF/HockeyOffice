@@ -20,7 +20,7 @@ $hashes=@{
 $end=@{V1=735;K2=737;V3=739}
 Push-Location "$run/windows"
 try {
-    & $compiler /nologo /target:exe /platform:x64 /reference:HockeyOffice.exe /out:CheckStopsV2.exe $source
+    & $compiler /nologo /codepage:65001 /target:exe /platform:x64 /reference:HockeyOffice.exe /out:CheckStopsV2.exe $source
     if($LASTEXITCODE){throw 'Compilation'}
     foreach($name in 'V1','K2','V3'){
         $copy=New-Item -ItemType Directory -Path "$run/$name"
