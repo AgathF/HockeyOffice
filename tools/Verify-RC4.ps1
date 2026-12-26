@@ -4,7 +4,7 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $v=(Get-Content VERSION -Raw).Trim()
-    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration','0.42.0-rc19-integration'){'0.42.0-rc14-windows'}else{$v}
+    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration'){'0.42.0-rc14-windows'}else{$v}
     $hostFiles=@('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','Nhl82.dat','History51.gz','Draft84.dat')
     $source="artifacts/HockeyOffice-Source-$v.zip"
     git -c core.whitespace=cr-at-eol diff --cached --check
@@ -31,18 +31,19 @@ try {
             $names=@($entries.FullName)
             $need=switch($kind) {
                 'Windows' {
-                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration'){'StaffPool18.csv'}
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration'){'StaffPool18.csv'}
                     @('HockeyOffice.exe','Start-RC6.cmd','Start-Control-RC10.cmd','Start-HockeyOffice.cmd','Demo/Goalie.cmd','Demo/Draft.cmd',
                       'VERSION','THIRD_PARTY_NOTICES.md','First-5-minutes.txt','HockeyOffice-042-Feedback.txt')+$hostFiles
                 }
                 'Source' {
-                    if($v -in '0.42.0-rc18-staff-v3','0.42.0-rc19-integration'){'CoachDevelopment18.cs','tests/CoachYear18.cs','docs/RC18-Staff-v3.md'}
-                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration'){'StaffPool18.csv','StaffPool18.cs','Invited18.cs','docs/RC18-Staff-v2.md','tests/Bench18.cs'}
-                    if($v -eq '0.42.0-rc19-integration'){
+                    if($v -in '0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration'){'CoachDevelopment18.cs','tests/CoachYear18.cs','docs/RC18-Staff-v3.md'}
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration'){'StaffPool18.csv','StaffPool18.cs','Invited18.cs','docs/RC18-Staff-v2.md','tests/Bench18.cs'}
+                    if($v -eq '0.42.0-rc20-integration'){'VhlControl20.cs','VhlReset20.cs','tests/Vhl20.cs','docs/RC20.md'}
+                    if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration'){
                         'Retirement19.cs','tests/Careers19.cs','tests/Review19.cs','docs/RC19/README.md',
                         'docs/RC19/follow-up.mjs','Release9.cs','Mammoth9.cs','tests/Mammoth9Test.cs'
                     }
-                    if($v -in '0.42.0-rc18-integration','0.42.0-rc19-integration'){
+                    if($v -in '0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration'){
                         'Calendar18.cs','Commitments18.cs','RosterBudget18.cs','Domestic18.cs','ReturnTrades18.cs','MarketRosters18.cs',
                         'StaffMarket18.cs','Trial18.cs','Vacancy18.cs','tests/Rosters18.cs','tests/Staff18.cs','tests/Finance18.cs',
                         'tests/Integration18.cs','tools/Copy-Finance18.ps1','tools/Verify-Integration18.ps1','tools/Check-Integration18.ps1',
@@ -110,7 +111,7 @@ try {
                     throw "Research or legacy output in $kind"
                 }
             }
-            if($v -eq '0.42.0-rc19-integration' -and ($names -match '(^|/)LocalPlayers/|(^|/)intake-076[.](jpg|txt)$')){throw 'Local profile'}
+            if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration' -and ($names -match '(^|/)LocalPlayers/|(^|/)intake-076[.](jpg|txt)$')){throw 'Local profile'}
             foreach($n in $need) { if($n -cnotin $names){throw "Missing $kind $n"} }
             if($kind -eq 'Source' -and (Compare-Object $expected $names -CaseSensitive)) {throw 'Source archive differs from index'}
             if($kind -eq 'Windows' -and ($names | Where-Object {

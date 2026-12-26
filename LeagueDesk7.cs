@@ -189,7 +189,8 @@ namespace HockeyOffice
             int y=c.SeasonYear+1;
             var v=(final?r.Cases.FirstOrDefault(x=>x.Team==c.Club):null)??c.Evaluate7(c.Club);
             string stage=r==null?(c.Date>new DateTime(c.SeasonYear+1,3,1)?"Следующая проверка в новом сезоне":"Прогноз"):new[]{"","Предварительная оценка","Исправление замечаний","Повторная проверка","Решение совета"}[r.Stage];
-            heading.Text=(c.Dynamic7?"":"Фиксированный состав · ")+stage+"    /    "+Career.SeasonName(y)+"     ·     "+v.Decision;
+            heading.Text=(c.Dynamic7?"":"Приём в КХЛ выключен · ")+stage+"    /    "+Career.SeasonName(y)+"     ·     "+
+                (c.Case20(c.Club)==null?v.Decision:c.Label20(c.Club));
             heading.ForeColor=v.Hard?Red:Teal;
             tiles[0].Text="Гарантии и касса / план\n"+Money(v.Funds)+" / "+Money(v.Plan);
             tiles[1].Text="Долг / поток\n"+Money(v.Debt)+" / "+Money(v.Flow);
@@ -202,17 +203,18 @@ namespace HockeyOffice
                 "   /   "+v.Reason+"\r\nОбязательства по зарплатам "+Money(v.Future)+"   ·   пол КХЛ "+Money(v.Floor)+
                 "   ·   задержки выплат "+(v.Arrears<0?"нет данных":Money(v.Arrears))+"   ·   вратари "+v.Goalies+"   ·   полевые "+v.Skaters+
                 "\r\nФинансовый директор    /    "+v.Advice;
+            if(c.Case20(c.Club)!=null && !c.Suspended16(c.Club))detail.Text=c.Status20(c.Club)+"\r\n"+detail.Text;
             IEnumerable<Verdict7> list=r==null?new[]{v}:r.Cases.Select(x=>x.Team==c.Club?v:x);
             foreach(var x in list.OrderByDescending(x=>x.Team==c.Club).ThenByDescending(x=>x.Candidate?x.Offered && x.Ready:x.Hard).ThenBy(x=>x.Candidate).ThenByDescending(x=>x.Offered))
                 Row(decisions,x.Team==c.Club,Hockey.Clubs[x.Team],c.LeagueName7(x.Team),x.Decision,x.Team==c.Club?x.Reason:"Индивидуальные условия доступны клубу");
             if(!final && !(r==null && c.Date>new DateTime(y,3,1)))
             {
                 var f=c.File7(c.Club);
-                if(c.Dynamic7 && v.Candidate && c.Date<=new DateTime(y,3,1))Action7(f.Wants?"Отозвать заявку":c.Suspended16(c.Club)?"Вернуться в ВХЛ":"Подать заявку в КХЛ","bid",true);
+                if(c.Dynamic7 && c.Case20(c.Club)==null && v.Candidate && c.Date<=new DateTime(y,3,1))Action7(f.Wants?"Отозвать заявку":c.Suspended16(c.Club)?"Вернуться в ВХЛ":"Подать заявку в КХЛ","bid",true);
                 if(c.TrancheText16(c.Club)!=null)Action7("Запросить досрочный взнос","advance",true);
                 if(!f.Rented)Action7("Запасная арена · 45 млн","rent",v.Condition<55 || v.Seats<v.MinSeats);
                 if(!f.Economy)Action7("Сократить расходы","economy");
-                if(v.Debt==0 && !c.Suspended16(c.Club) && (!c.Active65 || c.Finance65[c.Club].Loans==0))Action7("Кредит · 120 млн","loan");
+                if(v.Debt==0 && !c.Limited20(c.Club) && !c.Suspended16(c.Club) && (!c.Active65 || c.Finance65[c.Club].Loans==0))Action7("Кредит · 120 млн","loan");
                 else if(v.Debt>0 && !c.Leagues.Files.Any(x=>x.Team==c.Club && x.Rescheduled))Action7("Рассрочка долга · 2 млн","reschedule");
                 if(v.Due>0||v.Arrears>0)Action7("Погасить просрочку","pay");
                 var offer=c.Suspended16(c.Club)?null:c.Offers6(c.Club).Where(d=>d.Covers(y)).OrderByDescending(d=>d.Annual).FirstOrDefault();

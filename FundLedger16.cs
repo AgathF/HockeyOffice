@@ -215,7 +215,7 @@ namespace HockeyOffice
         internal ClubResult232 Repay16(ClubActor232 actor,int amount,bool apply)=>Decide232(actor,apply,t=>{
             if(amount<=0 || amount>Early16(t))return Denied232("Проверьте остаток долга и свободные деньги после обязательств.");
             return Plan232("Возврат в фонд КХЛ "+Rub16(amount)+". Сначала ближайшие платежи.",()=>Return16(t,amount,true),-amount);
-        });
+        },mandatory:true);
 
         void Collect16(int t)
         {

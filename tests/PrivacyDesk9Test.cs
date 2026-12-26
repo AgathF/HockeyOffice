@@ -52,10 +52,14 @@ namespace HockeyOffice
                 c.Watchlist.Add(x.Id);
                 var own=Projection.Card(c,first,x.Id);
                 var rival=Projection.Card(c,second,x.Id);
+                c.Finance65[first.Club].Control=new Control20{Phase=Phase20.Workout,Since=c.Day,Year=c.SeasonYear,Cause="case20-private"};
                 var one=Projection.Personal(c,first,0);
                 var two=Projection.Personal(c,second,0);
                 var a=Wire.Json().Serialize(one);
                 var b=Wire.Json().Serialize(two);
+                Require(one.Leagues24.Recovery20 && !two.Leagues24.Recovery20 &&
+                    a.Contains("case20-private") && !b.Contains("case20-private") &&
+                    !Wire.Json().Serialize(one.League).Contains("case20-private"),"workout private to its own desk");
                 var row=one.League.Players.Single(p=>p.Id==x.Id);
                 var range=SkillGuideV2.Band(row.RatingText36);
                 Require(Clean(a) && Clean(b) && Clean(Wire.Json().Serialize(own)) && Clean(Wire.Json().Serialize(rival)),

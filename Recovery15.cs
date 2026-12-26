@@ -42,7 +42,7 @@ namespace HockeyOffice
             long already=-RecoveryUsed15(t);
             if(already<0)return 0;
             long surplus=a.Journal.Where(e=>e.Day>=August(SeasonYear) && e.Trace65.Source!=Pool15)
-                .Sum(e=>e.Net-e.Rescue73-Math.Max(0,e.DebtFlow)-Math.Max(0,e.Other));
+                .Sum(e=>e.Net-e.Rescue73-Aid20(e)-Math.Max(0,e.DebtFlow)-Math.Max(0,e.Other));
             // Up to one fifth of realised surplus, capped at 1/8 of CF1 reference.
             long room=Math.Min(surplus/5,p.Reference/8)-already;
             if(room<=0)return 0;

@@ -187,7 +187,8 @@ namespace HockeyOffice
             lock(Transactions41)
             {
                 foreach(var bid in AgentOffers.Where(x=>x.Club==t && x.Due>=Day).ToArray())
-                    if(stale(Players.Find(p=>p.Id==bid.PlayerId),bid.Role,bid.Wage))
+                    if(stale(Players.Find(p=>p.Id==bid.PlayerId),bid.Role,bid.Wage) &&
+                        !Vacancy20(t,Players.Find(p=>p.Id==bid.PlayerId),bid.Wage,bid.Years))
                     {
                         AgentOffers.Remove(bid);
                         Declined17(t,bid.PlayerId);

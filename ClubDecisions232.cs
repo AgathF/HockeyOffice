@@ -75,13 +75,16 @@ namespace HockeyOffice
                 Until=until,Cost=cost??Math.Max(0,-delta),Pending=pending } };
 
         ClubResult232 Decide232(ClubActor232 actor,bool apply,Func<int,ClubPlan232> quote,
-            Delegation232 area=Delegation232.None,bool settlement=false)
+            Delegation232 area=Delegation232.None,bool settlement=false,bool mandatory=false)
         {
             lock(Transactions41)
             {
                 if(!CanAct232(actor,area,settlement))
                     return ClubResult232.Refuse("Нет полномочий, день изменился или клуб уже готов.");
                 var plan=quote(actor.Team);
+                if(!mandatory && plan.Result.Ok && plan.Result.Delta<0 && Limited20(actor.Team) && area!=Delegation232.FarmAid &&
+                    Room20(actor.Team,AnnualWages(actor.Team),plan.Result.Cost,plan.Result.Cost) is string limit)
+                    return ClubResult232.Refuse(limit);
                 plan.Result.Text=NhlMoney82.Caption(actor.Team,plan.Result.Text);
                 if(apply && plan.Result.Ok)
                 {

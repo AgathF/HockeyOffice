@@ -37,7 +37,7 @@ namespace HockeyOffice
         {
             return Decide232(actor,apply,t=>{
                 var a=Accounts[t];
-                if(Suspended16(t))return Denied232("Клуб приостановлен. Новый кредит недоступен.");
+                if(Suspended16(t) || Limited20(t))return Denied232("Клуб под контролем. Новый кредит недоступен.");
                 if(Active65 && Finance65[t].Loans!=0)return Denied232("Разовый кредит этой карьеры уже использован.");
                 if(a.Debt!=0)return Denied232("Сначала погасите действующий кредит.");
                 return Plan232("Кредит "+ClubMoney86.Amount(t,Loan232)+" на 24 месяца. В месяц "+
@@ -55,7 +55,7 @@ namespace HockeyOffice
                 long amount=DuePayment232(t,0,Money(t));
                 if(amount<=0)return Denied232("Нет просрочки или свободных денег.");
                 return Plan232("Погашение задолженности · "+ClubMoney86.Cash(t,amount)+".",()=>PayDue73(t,false),-amount);
-            });
+            },mandatory:true);
         }
 
         long DuePayment232(int team,long due,long cash) =>
@@ -153,7 +153,7 @@ namespace HockeyOffice
                     },-cost);
                 }
                 return Denied232("Решение уже использовано или не требуется.");
-            });
+            },mandatory:kind=="pay");
         }
     }
 }

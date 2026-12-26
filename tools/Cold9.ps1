@@ -13,9 +13,9 @@ $old=$env:LOCALAPPDATA
 try{
     $env:LOCALAPPDATA=$run
     Write-Output $run
-    $p=Start-Process -FilePath "$dir/Start-HockeyOffice.cmd" -ArgumentList '--check-rc19' -WorkingDirectory $dir -WindowStyle Hidden -PassThru -Wait
+    $p=Start-Process -FilePath "$dir/Start-HockeyOffice.cmd" -ArgumentList '--check-rc20' -WorkingDirectory $dir -WindowStyle Hidden -PassThru -Wait
     if($p.ExitCode){throw "exit $($p.ExitCode)"}
-    $profileDir=Join-Path $run 'HockeyOffice-042-RC19-Check'
+    $profileDir=Join-Path $run 'HockeyOffice-042-RC20-Check'
     if(Test-Path "$profileDir/loaded.tsv"){throw 'Raw export'}
     Get-Content "$profileDir/Windows9.txt","$profileDir/PASS.txt"
     Get-FileHash -LiteralPath $archive | Format-List Hash

@@ -201,6 +201,7 @@ namespace HockeyOffice
         ClubPlan232 Appointment232(ClubActor232 actor,StaffCandidate p,StaffContract source,int salary,int fee,StaffBid23 bid)
         {
             int t=actor.Team;
+            if(Case20(t)?.Phase==Phase20.Paused)return Denied232("Банкротство · найм закрыт на сезон.");
             string issue=StaffAvailability232(t,p,source);
             if(issue!=null)return Denied232(issue);
             if(actor.Automatic && StaffBids23.Any(x=>x.Name==p.Name))
@@ -231,6 +232,7 @@ namespace HockeyOffice
                 return Denied232("Нет согласия владельца на переход.");
             int exit=Severance62(old),total=salary+fee+exit;
             long cost=total*Million41;
+            if(Limited20(t) && Room20(t,AnnualWages(t),cost,cost) is string limit20)return Denied232(limit20);
             if(actor.Automatic && (p.Role==0 || Active65 && !Nhl82.Is(t)) &&
                 StaffBlock18(SnapshotFor62(t),total,p.Role==0)!=null)
                 return Denied232("План выплат не покрывает назначение.");

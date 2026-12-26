@@ -189,6 +189,16 @@ namespace HockeyOffice
             if (line!=null) { line.ReleasedCap=line.EarnedCap; line.ReleasedAd=line.Ad; }
             Departures41.Add(q.Departure);
             Post(t,new ClubEntry { Day=Day, Settlement=q.Now, Bonus=q.Bonus, Description="Расторжение "+record.Id+" · "+p.Name });
+            ClearContract20(p,market);
+            ClearNegotiations42(new[]{p});
+            ConfirmRelease5(record.Id,p,t,record.Actor,record);
+            string result=Hockey.Clubs[t]+" · "+p.Name+" · "+q.Terms;
+            Log(result);
+            return result;
+        }
+
+        static void ClearContract20(Player p,int market)
+        {
             p.Team=-1;
             p.Spell64=null;p.Included64=p.NextIncluded64=0;
             p.Signed=p.OpeningExempt=p.TwoWay=false;
@@ -200,11 +210,6 @@ namespace HockeyOffice
             p.Role=p.RoleReview=null;
             p.AppearanceDays.Clear();
             p.Wage=market;
-            ClearNegotiations42(new[]{p});
-            ConfirmRelease5(record.Id,p,t,record.Actor,record);
-            string result=Hockey.Clubs[t]+" · "+p.Name+" · "+q.Terms;
-            Log(result);
-            return result;
         }
 
         void ReviewRelease42()

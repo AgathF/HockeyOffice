@@ -112,6 +112,7 @@ namespace HockeyOffice
             (p.Team==t?.94:Lower7(t)?.74:.83);
         string YouthMoney9(int t,long cost)
         {
+            if(Limited20(t) && Room20(t,AnnualWages(t),cost,cost)!=null)return "Санация · нет средств на покупку прав.";
             if(Accounts[t].Unpaid73>0 || Available14(t)<cost || Active65 && !Managed(t) && YouthRoom9(t)<cost)
                 return "Нет свободных средств после обязательных платежей.";
             return null;

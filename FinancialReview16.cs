@@ -89,6 +89,12 @@ namespace HockeyOffice
         // value. It is not a subsidy for future sporting expenses.
         internal void DormantSchedule16(int t,List<Bill65> bills)
         {
+            // A dissolved senior team has neither a new operating plan nor a second
+            // subsidy. Prior invoices are carried separately by PlanYear65.
+            if(Case20(t)?.Phase==Phase20.Finish || Case20(t)?.Phase==Phase20.Paused)
+            {
+                bills.Clear();return;
+            }
             bills.RemoveAll(x=>x.Value>0 && x.Source!="owner" && x.Source!="region");
             long outstanding=Math.Max(0,Accounts[t].Unpaid73+FundPastDue16(t)+UnpaidFine16(t)+
                 Reserved14(t)-Math.Max(0,Money(t)));
@@ -172,7 +178,7 @@ namespace HockeyOffice
                 ", не хватает "+Rub16(x.Missing)+". Будущие зарплаты "+Rub16(v.Future)+". Банк "+Rub16(v.Debt)+".",
                 "Источники на будущий сезон · "+x.Evidence+". До срока они не пополняют кассу.",
                 "ВХЛ · "+(v.CanV?"условия допуска выполнены":"нет допуска")+". Покрытие "+Rub16(x.LowerFunds)+" / "+Rub16(x.LowerPlan)+
-                ". При отказе обеих лиг клуб пропустит сезон. Управление можно продолжить через «Состав лиг».",
+                ". При финансовом кризисе сначала назначается оздоровление. Вне соревнований доступен раздел «Состав лиг».",
                 v.Decision+" · "+v.Reason+". "+v.Advice};
             if(Review7Now?.Stage==4 && Active65)
             {
@@ -182,8 +188,9 @@ namespace HockeyOffice
             }
             var record=Leagues.Files.FirstOrDefault(q=>q.Team==v.Team && q.Year==SeasonYear);
             if(record?.Advance16!=null)lines.Add(record.Advance16);
+            if(Case20(v.Team)?.Phase==Phase20.Paused)return Status20(v.Team);
             if(Suspended16(v.Team))lines.Add("Сохранены счета, договоры и права. Для возвращения устраните просрочки, подтвердите бюджет, арену и состав и подайте заявку в ВХЛ до 1 марта.");
-            if(!Dynamic7)lines.Add("Состав лиг зафиксирован. Переходов нет. Долг и график его возврата сохраняются.");
+            if(!Dynamic7)lines.Add("Приём в КХЛ выключен. Санкции за провал санации действуют. Долг и график его возврата сохраняются.");
             if(Review7Now?.Stage!=4)lines.Add("До 15 апреля погасите просрочки, выполните план и обеспечьте покрытие. Подайте документы к 15 марта.");
             return string.Join("\r\n",lines);
         }

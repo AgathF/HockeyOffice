@@ -25,7 +25,7 @@ namespace HockeyOffice
             if(game.Dynamic7==(k==1))return invalid;
             if(game.Review7Now?.Stage>0)return Answer.No("Комиссия уже начала текущий цикл.");
             game.Enable7(k==1);
-            return Answer.Yes(game.Dynamic7?"Динамика включена. Приём заявок до 1 марта.":"Состав лиг зафиксирован. История сохранена.");
+            return Answer.Yes(game.Dynamic7?"Динамика включена. Приём заявок до 1 марта.":"Приём в КХЛ выключен. Санкции за провал санации действуют.");
         }
         internal Answer Job16()
         {
@@ -43,7 +43,8 @@ namespace HockeyOffice
             var f=game.File7(club);
             if(o.Target=="bid")
             {
-                if(!game.Dynamic7)return Answer.No("Состав лиг зафиксирован.");
+                if(game.Case20(club)!=null)return Answer.No(game.Status20(club));
+                if(!game.Dynamic7)return Answer.No("Приём в КХЛ выключен.");
                 bool paused=game.Suspended16(club);
                 if((!game.Lower7(club) && !paused) || game.Date>new DateTime(game.SeasonYear+1,3,1))return Answer.No("Подать заявку может клуб ВХЛ до 1 марта.");
                 if(!f.Wants && (!f.Independent || game.LinkFor73(club)!=null))return Answer.No("Сначала завершите соглашение и подтвердите самостоятельность.");

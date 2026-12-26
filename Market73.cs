@@ -166,6 +166,8 @@ namespace HockeyOffice
             }
             if(s==Club && !ai && !Managed(t) && (q!=null || d.Fee>BuyingPrice(p,t).Value))return a.Stop("Покупатель не подтверждает такую цену.");
             if(d.Fee<a.Fee && !Managed(s))return a.Stop("Клуб просит "+a.Fee+" млн ₽ с учётом глубины состава, срока договора и ценности замены.");
+            if(d.Rights && Limited20(t) && Room20(t,AnnualWages(t),d.Fee*Million41,d.Fee*Million41)!=null)
+                return a.Stop("Санация · покупка прав не согласована.");
             if(d.Rights)return a;
             bool terms(int w,int y,int r)=>w>=1 && w<=250 && y>=1 && y<=4 && r>=0 && r<=2;
             if(!terms(d.Wage,d.Years,d.Role) || q!=null && !terms(d.ReturnWage,d.ReturnYears,d.ReturnRole))return a.Stop("Проверьте срок, роль и оклад.");

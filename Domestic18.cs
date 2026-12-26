@@ -100,13 +100,13 @@ namespace HockeyOffice
                 .OrderByDescending(p=>Estimate9(t,p)).ThenBy(p=>p.Id,StringComparer.Ordinal).FirstOrDefault();
         }
 
-        bool LowerSoon18(int t)=>Dynamic7 && !Lower7(t) && Review7Now?.Plan?.V.Contains(t)==true;
+        bool LowerSoon18(int t)=>Case20(t)?.Phase==Phase20.Demotion || Dynamic7 && !Lower7(t) && Review7Now?.Plan?.V.Contains(t)==true;
         bool LowerKeeper18(int t,Player p)=>Keeper42(p) && !p.Relief &&
             (!ForeignQuota.Applies(t) || !ForeignQuota.CountsFor(t,p,SeasonYear+1,true));
 
         void PrepareLower18()
         {
-            if(!World73 || !Dynamic7 || Review7Now?.Plan==null || Date.Month<6 || Date.Month>7)return;
+            if(!World73 || Date.Month<6 || Date.Month>7)return;
             foreach(int t in Khl7().Where(LowerSoon18))
             {
                 if(Players.Count(x=>x.Team==t && !x.Retired && LowerKeeper18(t,x) && x.ReturnDay<=August(SeasonYear+1))>=2)continue;

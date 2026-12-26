@@ -88,6 +88,7 @@ namespace HockeyOffice
         bool RenewalRoom15(Player p,int wage)
         {
             int t=p.Team;
+            if(Renewal20(p,wage)!=null)return false;
             if(!Active65 || !Lower7(t))return true;
             int year=p.ContractEnd41;
             var next=ContractsOf41(t).Where(x=>x!=p && x.ContractEnd41+x.NextTerm41>year).ToArray();
@@ -126,7 +127,7 @@ namespace HockeyOffice
 
         Player[] FillReserve15(int t,Player[] pool,bool emergency)
         {
-            if(!CanStaff15(t))return pool;
+            if(!CanStaff15(t) && !(emergency && Order20(t)))return pool;
             foreach(string pos in FarmRoles)
             {
                 int want=emergency?MinimumSide15(pos):RoleSlots(pos);

@@ -56,6 +56,12 @@ namespace HockeyOffice
             if (ForeignQuota.Applies(t) && roster.Count(p=>p.Position=="Вратарь" && CountsAt64(t,p))>1)
                 return ForeignQuota.KeeperWarning;
             var now = Limits41(t,leaving:leaving,joining:joining);
+            if(Limited20(t))
+            {
+                long paid=Math.Max(0,fee)*Million41;
+                if(Room20(t,now.Payroll,joining.Sum(p=>(long)p.Wage)*Million41+paid,paid)!=null)
+                    return "Обмен превышает лимит санации одной из сторон.";
+            }
             var baseline = Limits41(t,registered:true);
             long ceiling = SalaryCap*Million41;
             // The five-player KHL limit is applied when selecting the match squad.

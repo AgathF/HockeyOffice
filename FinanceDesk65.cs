@@ -51,6 +51,11 @@ namespace HockeyOffice
         {
             var b=c.Finance65[t];var shop=a.Retail6;
             FundingRows14();
+            if(c.Case20(t)!=null)
+            {
+                string status=c.Status20(t);
+                Row(status,"Контроль лиги",c.Label20(t),status);
+            }
             var near=c.Project65(t,30);var far=c.Project65(t,60);
             string caution="Учтены долг, действующие договоры, календарь и оценка продаж. Просроченный взнос родителя не считается поступлением. Без новых займов, помощи и неподписанной рекламы. "+
                 "После 1 августа показано условное продление базовых поступлений.";

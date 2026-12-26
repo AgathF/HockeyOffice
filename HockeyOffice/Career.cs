@@ -1320,6 +1320,7 @@ namespace HockeyOffice
 			SeasonYear++;
 			ApplyField7(field7);
             NewYear65();
+            NewYear20();
             snapshots62.Clear();
             OpenPlans17();
 			if(develop){InternYear9();PlaceMentors9();SyncPosts9();}
@@ -3512,6 +3513,7 @@ namespace HockeyOffice
 				return "Игрок недоступен. Проверьте отказы, травму и дату последнего матча.";
 			}
 			int team = p.Team;
+            if(Case20(team)?.Phase==Phase20.Paused)return "В сезоне паузы вызов недоступен.";
 			if (!CanRegister(team, p))
 			{
 				return "В основной команде уже есть вратарь-легионер. Допускается только один.";
@@ -3523,7 +3525,7 @@ namespace HockeyOffice
                 bool minimum=OnDate18(team,Roster18(team).Where(x=>!x.Relief),Day+1)
                     .Count(x=>x.Position==p.Position)<MinimumSide15(p.Position);
                 bool lowerPair=Keeper42(p) && LowerSoon18(team) && LowerKeeper18(team,p);
-                if(!RosterRoom18(team,p,p.Wage,p.Years,minimum || lowerPair))
+                if(!Vacancy20(team,p,p.Wage,p.Years) && !RosterRoom18(team,p,p.Wage,p.Years,minimum || lowerPair))
                     return "Новый договор не покрыт к сроку выплаты.";
             }
             if(World73 && p.JuniorRights && !relief && !RegistrationWindow42(team,Date))return "Окно первого договора закрыто. Доступна только разрешённая экстренная подмена.";
@@ -3531,7 +3533,7 @@ namespace HockeyOffice
                 Roster18(team).Count(q=>q.ReturnDay<=Day && q.AgeIn(SeasonYear)>21 && !q.Relief)>=25)
                 return "В основном списке уже 25 старших игроков.";
 			if(!ClearYouth9(p))return "Права переданы или идут переговоры.";
-			if(!relief && p.JuniorRights && YouthMoney9(team,TutorPay9(p,p.Wage,p.Years))!=null)return "Не покрыта выплата тренерам.";
+			if(!relief && p.JuniorRights && !Vacancy20(team,p,p.Wage,p.Years) && YouthMoney9(team,TutorPay9(p,p.Wage,p.Years))!=null)return "Не покрыта выплата тренерам.";
 			string issue=relief ? null : Issue41(team,p,p,p.JuniorRights ? p.Wage : 0,p.Years,automated:automatic);
 			if(issue!=null)return issue;
 			LeaveAffiliate24(p);
@@ -4085,11 +4087,12 @@ namespace HockeyOffice
 			if(o.Cross85)return CanClose85(p,o.Club,0,o.Wage,o.Years,o.Role,false,Date);
             if(!CanRegister(o.Club,p))return Registration73(o.Club,p)??"Нет места для вратаря-легионера.";
 			if(o.Automatic41 && o.Role>CredibleRole42(p,o.Club))return "Штаб не подтверждает обещанную роль.";
-			if(!Managed(o.Club) && !FitsRoster62(o.Club,p))return "Клуб уже закрыл позицию.";
+			bool cover20=o.Signing==0 && Vacancy20(o.Club,p,o.Wage,o.Years);
+            if(!cover20 && !Managed(o.Club) && !FitsRoster62(o.Club,p))return "Клуб уже закрыл позицию.";
 			if(o.Wage<MinimumOffer41(p,o.Club,o.Years,o.Role))return "Запрос агента изменился. Пересмотрите оклад и роль.";
 			string issue=Issue41(o.Club,p,null,o.Wage,o.Years,o.Signing,automated:o.Automatic41);
 			if(issue!=null)return issue;
-			if(!Managed(o.Club) && (Limits41(o.Club,p,null,o.Wage,o.Signing,true).Cap>AiLimit41(o.Club)*Million41 ||
+			if(!cover20 && !Managed(o.Club) && (Limits41(o.Club,p,null,o.Wage,o.Signing,true).Cap>AiLimit41(o.Club)*Million41 ||
 				!Sustainable62(SnapshotFor62(o.Club),p,o.Wage,o.Years)))return "Клуб оставляет резерв на будущие договоры.";
 			return null;
 		}
@@ -4673,6 +4676,7 @@ namespace HockeyOffice
             StaffDomestic15();
 			AccrueRoster();
 			FinanceDay();
+            ControlDay20();
 			ReportRecoveries();
 			ExpireStaff();
             ForManagers(ScoutMorning36);

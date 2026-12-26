@@ -128,7 +128,7 @@ namespace HockeyOffice
         string ValidateLeague18(LeagueBid24 b,bool automatic)
         {
             if(!World73 || b.Buyer==b.Seller || !Offices7.Contains(b.Buyer) || !Offices7.Contains(b.Seller) ||
-                (automatic ? Managed(b.Buyer) || Managed(b.Seller) || !Cross73(b.Buyer,b.Seller) || b.Rights ||
+                (automatic ? Managed(b.Buyer) || Managed(b.Seller) || !Cross73(b.Buyer,b.Seller) && !RecoveryBid20(b) || b.Rights ||
                     !b.Approved || b.Kind42!=TermsKind42.League || b.Registration18<Day || b.Registration18>Day+1 :
                     b.Buyer!=Club || b.Registration18!=0) ||
                 b.Take.Length==0 || b.Take.Length>3 || b.Give.Length>3 || Day>b.Until || b.Fee<0 || b.Fee>10000 ||
@@ -178,6 +178,15 @@ namespace HockeyOffice
                 foreach(bool registered in new[]{true,false})
                 {
                     var cap=Limits41(team,registered:registered,leaving:lost,joining:added,agreed24:p=>terms[p.Id].Wage);
+                    if(registered && Limited20(team))
+                    {
+                        long spent=buyer?b.Fee*Million41:0;
+                        if(Room20(team,cap.Payroll,terms.Values.Sum(l=>(long)l.Wage)*Million41+spent,spent)!=null)
+                            return "Пакет превышает лимит санации одной из сторон.";
+                    }
+                    if(registered && Active65 && Lower7(team) && cap.Payroll>ReferencePay15(team)*120/100 &&
+                        cap.Payroll>AnnualWages(team) && !Managed(team))
+                        return "ВХЛ · пакет увеличивает неподъёмную ведомость.";
                     if(cap.Cap>Cap73(team)*Million41 && (!Active65 || !Lower7(team) || cap.Cap>=Limits41(team,registered:registered).Cap) || cap.Floor<Minimum41(team) && cap.Floor<Limits41(team,registered:registered).Floor)
                         return "Пакет нарушает финансовые лимиты.";
                     if(!Managed(team) && registered && Forecast41(team,cap.Payroll-AnnualWages(team),buyer?b.Fee:-b.Fee,lost,added).Low<Math.Min(0,Forecast41(team).Low))

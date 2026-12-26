@@ -20,6 +20,7 @@ namespace HockeyOffice
         [XmlAttribute] public long Opening,Advance,External,Limit,Drawn,TaxRemainder;
         [XmlAttribute] public bool Bought;
         public FarmRequest14 Request14;
+        public Control20 Control;
         [XmlAttribute] public int LastAsk14=-1;
         [XmlAttribute] public bool DelegateFarm14;
         public List<Bill65> Bills=new List<Bill65>();
@@ -103,7 +104,7 @@ namespace HockeyOffice
             int start=August(b.Year),end=August(b.Year+1);
             // Before emergency support. Remove borrowing, include principal repayments and due wages.
             long net=a.Journal.Where(e=>e.Day>=start && e.Day<end)
-                .Sum(e=>e.Net-e.Rescue73-RecoveryIncome15(e)+e.Salary-e.Due73-Math.Max(0,e.DebtFlow)-Math.Max(0,e.FundFlow16));
+                .Sum(e=>e.Net-e.Rescue73-RecoveryIncome15(e)-Aid20(e)+e.Salary-e.Due73-Math.Max(0,e.DebtFlow)-Math.Max(0,e.FundFlow16));
             long unit=(long)ClubMoney86.Scale(t);
             bool bad=net < -p.Tolerance || a.Unpaid73>unit;
             b.Bad=bad?b.Bad+1:0;
@@ -312,6 +313,7 @@ namespace HockeyOffice
                    a.Journal.Any(x=>x.Trace65==null || x.Trace65.Paid!=x.Net || x.Trace65.Currency!=p.Currency) || a.Journal.Select(x=>x.Trace65.Id).Distinct().Count()!=a.Journal.Count ||
                    a.Journal.Sum(e=>e.Net)+b.Opening!=a.LastCash*Million41+a.Remainder)
                     throw new InvalidDataException("Расхождение в финансовом журнале "+p.Id);
+                ValidateControl20(t,b);
                 // A missing payment flag must never cause a second receipt after reload.
                 var entries=a.Journal.Where(e=>e.Trace65.Source!="charge" &&
                     (e.Day>=August(b.Year) || e.Trace65.Source=="pay" || e.Trace65.Source=="farm"))

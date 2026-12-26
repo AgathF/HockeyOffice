@@ -125,6 +125,7 @@ namespace HockeyOffice {
         if(p.NextWage41>0)return "Продление уже подписано.";
         if(years<1||years>4||role<0||role>2||wage<1||wage>250)return "Проверьте параметры предложения.";
         if(Reserved85(p.Id))return "Сначала завершите или отмените международную заявку.";
+        if(Renewal20(p,wage) is string limit20)return limit20;
         bool nhl=Nhl82.Is(p.Team);
         if(nhl && RenewalWindow82(p)!=null)return RenewalWindow82(p);
         if(nhl && wage<NhlRules82.MinOffer(p.ContractEnd41+years-1))return "Предложение ниже минимальной ставки НХЛ.";
@@ -218,7 +219,7 @@ namespace HockeyOffice {
                     SummerRoom18(team,q,cost,kept,roster);
                 int charge=q.AgeIn(FinanceYear41)<=20?0:cost;
                 int reserve=lowerPlan?VacancyCost15(roster,team,q):ReservePayroll41(roster,team,q);
-                if(!Suspended16(team) && keep && !Refuses42(q) && charge+reserve<=available && (!lowerPlan || (cost+reserve)*Million41<=cashRoom) &&
+                if(!Suspended16(team) && keep && Renewal20(q,cost)==null && !Refuses42(q) && charge+reserve<=available && (!lowerPlan || (cost+reserve)*Million41<=cashRoom) &&
                     cost<=FutureRoom41(q,term) && q.Morale>=15 && q.Cooldown41<=Day && !Reserved85(q.Id)){
                     var renewal=Begin41("продление",q,team,automatic:true);
                     int included=cost-BaseDemand64(q,team,term,role,true);

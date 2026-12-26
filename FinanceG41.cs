@@ -241,6 +241,13 @@ namespace HockeyOffice
                     if(next>Cap73(t,y)*Million41)
                         return "Превышен потолок сезона "+y+"/"+(y+1)+" на "+Amount41(next-Cap73(t,y)*Million41)+" млн ₽.";
                 }
+                if(Limited20(t) && !sendDown && (add!=drop || wage>0))
+                {
+                    if(fee==0 && signing==0 && (drop==null || drop==add) && Vacancy20(t,add,wage,term))return null;
+                    long spent=(Math.Max(0,fee)+signing)*Million41;
+                    var denied=Room20(t,after.Payroll,(wage>0?wage:add.Wage)*Million41+spent,spent,add.Id);
+                    if(denied!=null)return denied;
+                }
                 if(checkPlan && (automated || !Managed(t)))
                 {
                     long delta=after.Payroll-AnnualWages(t);

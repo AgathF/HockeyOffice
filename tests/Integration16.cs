@@ -154,10 +154,10 @@ namespace HockeyOffice
             var r=c.Review7Now;
             var x=r.Cases.Single(v=>v.Team==0);
             Console.WriteLine(c.CaseText16(x));
-            Assert15(r.Stage==4 && r.Plan!=null && r.Plan.Paused16.Contains(0) && c.Khl7().Contains(0) &&
-                x.Finance16.Used==2 && x.Finance16.Opens==2030 && prior==c.FundDebt16(0),"refusal "+r.Summary);
+            Assert15(r.Stage==4 && r.Plan!=null && r.Plan.K.Contains(0) && c.Case20(0)?.Phase==Phase20.Warning && c.Khl7().Contains(0) &&
+                x.Finance16.Used==2 && x.Finance16.Opens==2030 && prior==c.FundDebt16(0),"workout before refusal "+r.Summary);
             c=Reload15(c,"after");c.HearingDate16(4,16);
-            Assert15(c.Review7Now.Summary==r.Summary && c.Review7Now.Plan.Paused16.Contains(0),"frozen decision");
+            Assert15(c.Review7Now.Summary==r.Summary && c.Review7Now.Plan.K.Contains(0),"frozen decision");
             c=Saves.Read(file);c.Enable7(false);c.HearingDate16(4,15);
             Assert15(c.Review7Now.Stage==4 && c.Review7Now.Plan==null && c.FundDebt16(0)==prior &&
                 c.Approved7().K.Contains(0) && !c.Dynamic7,"fixed field");
@@ -178,7 +178,7 @@ namespace HockeyOffice
             x=c.Review7Now.Cases.Single(v=>v.Team==0);
             Assert15(c.Review7Now.Plan.K.Contains(0) && !x.Hard && x.Finance16.Late==0 && x.Finance16.Next>0 &&
                 c.FundDebt16(0)>0 && c.FundPastDue16(0)==0 && x.Finance16.Used==2,"rescue "+c.CaseText16(x));
-            Console.WriteLine("PASS fixed field, suspension, owner rescue, stale window, future debt "+c.FundDebt16(0));
+            Console.WriteLine("PASS fixed field, initial warning, owner rescue, stale window, future debt "+c.FundDebt16(0));
         }
 
         internal static void TransitionTest16()
@@ -198,7 +198,14 @@ namespace HockeyOffice
                     Assert15(terms.CanV && terms.Hard && terms.Finance16.Late==0,"separate V decision "+c.CaseText16(terms));
                 }
                 c.HearingDate16(4,15);
-                var field=c.Review7Now.Plan;
+                // RC20: the current commission can no longer skip the recovery steps.
+                // Recreate an already approved pre-RC20 plan to check compatibility at the boundary.
+                Assert15(c.Review7Now.Plan.K.Contains(0),"premature sanction");
+                c.Finance65[0].Control=null;
+                var field=c.Review7Now.Plan=c.BuildField7(new[]{0},Array.Empty<int>(),out string problem,
+                    paused:lower?Array.Empty<int>():new[]{0});
+                Assert15(field!=null,"legacy calendar "+problem);
+                field.News=c.FieldNews16(field);
                 Console.WriteLine(field.News);
                 Assert15(field.V.Contains(0)==lower && field.Paused16.Contains(0)!=lower && !field.K.Contains(0),"July decision");
                 // Freeze independent inputs after April to isolate the season barrier.
