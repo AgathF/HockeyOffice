@@ -88,6 +88,8 @@ namespace HockeyOffice
             Add("list",o=>Only(o,"tc"),d=>d.List(),Impact231.Public);
             foreach(string k in new[]{"down","rehab"}) Add(k,o=>Only(o,"to"),d=>d.Down(),Impact231.Roster);
             Add("promote",o=>Only(o,"t"),d=>d.Promote(),Impact231.Roster);
+            Add("callMhl",o=>Only(o,"t"),d=>d.Move9(true),Impact231.Roster);
+            Add("returnMhl",o=>Only(o,"t"),d=>d.Move9(false),Impact231.Roster);
             Add("graduate",o=>Only(o,"t"),d=>d.Graduate(),Impact231.Roster);
             Add("claim",o=>Only(o,"tc"),d=>d.Claim());
             Add("draft",o=>Only(o,"tc"),d=>d.Draft(),Impact231.Roster);

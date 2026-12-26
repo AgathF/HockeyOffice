@@ -418,6 +418,7 @@ namespace HockeyOffice
 				basis = date.Month == 8 && date.Day == 1 ? "" : " на 01.08." + year;
 				return start + year - 2026;
 			}
+			if(BirthMD9>0 && BirthYear>0){basis=ModelBirth9?" · дата модельная":" · по дате рождения";return (int)Age9(date);}
 			basis = BirthYear > 0 ? " в " + date.Year + " г." : " по модели";
 			return AgeIn(date.Year);
 		}

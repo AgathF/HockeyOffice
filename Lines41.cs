@@ -74,6 +74,7 @@ namespace HockeyOffice
             }
             var roster = selected.Keepers.Concat(defence ? selected.Forwards : selected.Defenders).Concat(next).ToArray();
             if (roster.Select(ForeignQuota.Key).Distinct().Count() != roster.Length) return "Хоккеист уже есть в заявке.";
+            if (World73 && Khl7().Contains(Club)) return KhlSheet9(Club,roster);
             if (quota && roster.Count(p=>CountsAt64(Club,p)) > ForeignQuota.Limit) return "В заявке окажется больше пяти легионеров. Замените одного из них.";
             return null;
         }

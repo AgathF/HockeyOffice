@@ -1,0 +1,5 @@
+source,league,rows,duplicate_id,missing_hw,missing_hw_pct,implausible,unknown_role_or_year,possible_senior,possible_senior_measured,used,train,holdout,games25_positive
+YouthFull,MHL,1089,0,97,8.907,0,0,49,48,944,702,242,0
+VhlReserve,VHL,875,0,0,0,0,0,0,0,875,648,227,698
+PlayerMeasurements,KHL,557,0,0,0,0,0,0,0,557,419,138,
+Nhl82.Camp,NHL,996,0,0,0,0,0,0,0,996,736,260,

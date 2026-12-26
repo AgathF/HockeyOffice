@@ -164,6 +164,11 @@ namespace HockeyOffice
                 var ready=Lower7(t)?DomesticPool15(t).Where(Keeper42).ToArray():OnDate18(t,owned[t],Day);
                 int active=ready.Count(x=>!x.Relief);
                 if(active>=3 && !Deadline62)continue;
+                if(active<2 && !Managed(t) && !Lower7(t))
+                {
+                    var readyJunior=Youth41.FirstOrDefault(x=>x.Team==t && Keeper42(x) && Movement9(t,x,true)==null);
+                    if(readyJunior!=null && Move9(t,readyJunior,true).Ok && ++active>=2)continue;
+                }
                 var backup=Backups18(t,Day).OrderBy(p=>p.JuniorRights).ThenByDescending(p=>p.Overall)
                     .ThenBy(p=>p.Id,StringComparer.Ordinal).ToList();
                 bool temporary=TemporaryGap18(t);

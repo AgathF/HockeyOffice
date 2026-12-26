@@ -165,6 +165,18 @@ namespace HockeyOffice
             !string.IsNullOrWhiteSpace(p?.EligibleNation85)?CountryName(p.EligibleNation85):
             fact?.Eligible??"";
 
+        // Eligibility is an independent fact. A Russian passport removes the
+        // import charge, but cannot reserve an extra place for a national player.
+        internal static bool Russia9(Player p)=>Eligible64(p,Fact(p))=="Россия";
+
+        internal static bool? Local9(Player p,string host)
+        {
+            if(p.RussianCitizen85)return true;
+            var citizenship=Citizenship64(p,Fact(p));
+            if(citizenship=="")return null;
+            return Includes64(citizenship,c=>c=="Россия" || c==host);
+        }
+
         // A non-Russian KHL club may participate in a later VHL season.
         static bool Abroad64(int team,Player p,out string reason)
         {

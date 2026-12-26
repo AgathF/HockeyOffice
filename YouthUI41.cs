@@ -44,11 +44,12 @@ namespace HockeyOffice
             var footer=new FlowLayoutPanel { Dock=DockStyle.Bottom, AutoSize=true, Padding=new Padding(6,4,6,6) };
             Func<string,Button> button=text=>new Button { Text=text, AutoSize=true, BackColor=blue, ForeColor=Color.White,
                 FlatStyle=FlatStyle.Flat, Padding=new Padding(7,3,7,3) };
+            var call=button("Вызвать в КХЛ");
             var actions=button("Перевести в фарм");
             var profile=button("Характеристики");
             var funding=button("Финансирование школы");
             var own=button("Мой клуб");
-            footer.Controls.AddRange(new Control[]{actions,profile,funding});
+            footer.Controls.AddRange(new Control[]{call,actions,profile,funding});
             var info=new TextBox { ReadOnly=true, Dock=DockStyle.Bottom, Multiline=true, ScrollBars=ScrollBars.Vertical,
                 ForeColor=ink, BackColor=Color.FromArgb(238,245,251), BorderStyle=BorderStyle.FixedSingle, Height=Math.Max(96,Font.Height*5+10) };
 
@@ -108,7 +109,11 @@ namespace HockeyOffice
                 if(busy) return;
                 int view=tabs.SelectedIndex;
                 Player p=pick();
-                actions.Visible=view==0;
+                bool up=p==null || !p.Called9;
+                call.Text=up?"Вызвать в КХЛ":"Вернуть в МХЛ";
+                call.Visible=view<2;
+                call.Enabled=p!=null && game.Movement9(game.Club,p,up)==null;
+                actions.Visible=view==0 && up;
                 actions.Enabled=p!=null && view==0 && restriction(p)=="";
                 profile.Visible=view<2;
                 profile.Enabled=p!=null;
@@ -132,7 +137,7 @@ namespace HockeyOffice
                     (p.Team==game.Club ? "Развитие  ·  штаб "+game.CoachDevelopment(p.Team,p).ToString("F0")+
                         "/100  ·  школа +"+Math.Round((game.SchoolBoost41(p.Team)-1)*100)+"%  ·  "+
                         (p.Detailed341 ? "план развития учитывает практику и восстановление" : p.Overall>=p.Ceiling ? "игрок достиг потенциала" : "до улучшения навыка "+Math.Max(0,(int)Math.Ceiling(78-p.MinutesCredit))+" усл. мин.")+"\r\n" : "")+
-                    (restriction(p)=="" ?
+                    (game.Movement9(game.Club,p,up)??(up?"Доступен вызов · ставка основы 1 млн ₽/год.":"Доступен возврат в МХЛ."))+"  ·  "+(p.Registered9?"заявлен":"школа вне заявки")+"\r\n"+(restriction(p)=="" ?
                     "Перевод в фарм освобождает место в МХЛ. Хоккеист продолжит развитие в резерве." : restriction(p));
             };
 
@@ -173,7 +178,7 @@ namespace HockeyOffice
                     if(view==0)
                     {
                         var totals=rows.ToLookup(s=>s.Id);
-                        foreach(var p in game.Youth41.Where(p=>p.AffiliateId==1000+id && !p.Retired && (pos.SelectedIndex==0 || p.Position==pos.Text)).OrderByDescending(p=>game.Mid36(p)).ThenBy(p=>p.Name))
+                        foreach(var p in game.Youth41.Concat(game.Players.Where(x=>x.Called9)).Where(p=>p.JuniorClub41==id && !p.Retired && (pos.SelectedIndex==0 || p.Position==pos.Text)).OrderByDescending(p=>game.Mid36(p)).ThenBy(p=>p.Name))
                         {
                             p.PreparePhysique();
                             string status=p.ReturnDay>game.Day ? "Допуск ≈ "+game.Return63(p) : p.LastFarmGame==game.Day ? "Сегодня играл" : "Готов";
@@ -229,6 +234,7 @@ namespace HockeyOffice
             own.Click+=delegate { if(first>=0) team.SelectedIndex=first; };
             profile.Click+=delegate { Player p=pick(); if(p!=null) OpenAttributes(p); };
             funding.Click+=delegate { OpenFunding41(); };
+            call.Click+=delegate {var player=pick();if(player==null)return;string result=Decide231(NewOrder231(player.Called9?"returnMhl":"callMhl",player));render();info.Text=result+"\r\n"+info.Text;};
             actions.Click+=delegate {
                 var p=pick();
                 if(p==null || restriction(p)!="" || !game.Youth41.Contains(p)) return;

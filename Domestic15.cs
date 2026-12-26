@@ -18,7 +18,7 @@ namespace HockeyOffice
 
         internal Player[] LowerPool15(int t)=>Eligible73(t).Where(Available15).ToArray();
         Player[] DomesticPool15(int t)=>Lower7(t)?LowerPool15(t):
-            ForeignQuota.Unique(Players.Where(p=>p.Team==t && Available15(p))).ToArray();
+            ForeignQuota.Unique(Players.Where(p=>p.Team==t && !p.InSystem && Available15(p) && KhlAge9(t,p))).ToArray();
 
         static string Shortage15(Player[] pool)
         {
@@ -236,7 +236,11 @@ namespace HockeyOffice
             }
             if(pool.Count(Keeper42)==1){Backup15(t);pool=DomesticPool15(t);}
             if(!Lower7(t))pool=SelectSquad(t,SystemFor(t),null).All.ToArray();
-            string issue=Shortage15(pool);
+            string issue;
+            if(Lower7(t))issue=Shortage15(pool);
+            else if(!KhlLocals9(t,Players.Where(p=>p.Team==t && !p.InSystem)))
+                issue="КХЛ · иностранному клубу нужны десять граждан своей страны или России в основной заявке.";
+            else issue=KhlSheet9(t,pool)??"";
             if(issue=="")return null;
             if(Managed(t))MailTo(t,"Заявка","Не хватает игроков",issue+
                 ". Откройте резерв, вызовите своих игроков или предложите договор свободному агенту до закрытия окна.",Day);

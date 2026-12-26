@@ -87,11 +87,12 @@ namespace HockeyOffice
         private List<JuniorShift41> JuniorRoster41(IEnumerable<Player> available, Random rnd)
         {
             var roster = new List<JuniorShift41>(19);
-            var sorted = available.Where(p => !p.Retired && p.ReturnDay <= Day && p.AssignedDay <= Day &&
+            int senior=0;
+            var sorted = available.Where(p => YouthAllowed9(p) && !p.AppearanceDays.Contains(Day) && !p.Retired && p.ReturnDay <= Day && p.AssignedDay <= Day &&
                     p.LastFarmGame != Day && p.WaiverUntil <= Day)
                 .OrderByDescending(p => p.Overall * p.Efficiency() + rnd.NextDouble() * 9.0
                     - (p.Position == "Вратарь" && p.LastFarmGame >= 0 && p.LastFarmGame >= Day-2 ? 7 : 0))
-                .ToLookup(p => p.Position);
+                .Where(p=>p.AgeIn(SeasonYear)!=20 || ++senior<=5).Take(23).ToLookup(p => p.Position);
             // 3 forward groups of 60 minutes and 2 defence groups of 60.
             // If a line is short, the untracked reserves cover only the vacant shifts.
             foreach (string role in new[] {"Вратарь", "Защитник", "Нападающий"})

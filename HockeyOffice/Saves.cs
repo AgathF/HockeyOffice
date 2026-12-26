@@ -54,7 +54,7 @@ namespace HockeyOffice
 				}
 				if (File.Exists(path))
 				{
-					if (string.Equals(c.PreviousSlot31, path, StringComparison.OrdinalIgnoreCase))
+					if (string.Equals(c.OldFile9,path,StringComparison.OrdinalIgnoreCase) || string.Equals(c.PreviousSlot31, path, StringComparison.OrdinalIgnoreCase))
                     {
                         // Compare a re-read before replacing the old slot. The rollback copy
                         // survives further cooperative autosaves and rotation of .bak.
@@ -63,10 +63,10 @@ namespace HockeyOffice
                             verified.Everyone31().Count()!=c.Everyone31().Count() ||
                             verified.Room?.Id!=c.Room?.Id || verified.OfficialSheets.Count!=c.OfficialSheets.Count)
                             throw new InvalidDataException("Не удалось проверить перенос. Исходный слот сохранён.");
-                        var backup=path+(c.Preserve343?".pre-g343.bak":c.Migrated342?".pre-g342.bak":".pre-0415.bak");
+                        var backup=path+(c.OldFile9!=null?".pre-g9.bak":c.Preserve343?".pre-g343.bak":c.Migrated342?".pre-g342.bak":".pre-0415.bak");
                         if(File.Exists(backup)) backup+="."+Guid.NewGuid().ToString("N");
                         File.Replace(text,path,backup);
-                        c.PreviousSlot31=null;
+                        c.PreviousSlot31=c.OldFile9=null;
                     }
                     else File.Replace(text, path, c.Room == null ? Backup41(path, c) : path + ".bak");
 					if (string.Equals(c.BackupBeforeCompact, path, StringComparison.OrdinalIgnoreCase)) c.BackupBeforeCompact = null;
@@ -141,7 +141,8 @@ namespace HockeyOffice
 				{
 					item3.StartedDay = career.Day;
 				}
-				career.ValidateProfiles31();
+				career.Migrate9(path);
+                career.ValidateProfiles31();
                 career.ValidateNhl82();
                 if(career.Format84<2 && career.HasNhl82){career.MigrateMinutes84();career.OpenDraftBook84(true);}
                 career.ValidateDraft84();

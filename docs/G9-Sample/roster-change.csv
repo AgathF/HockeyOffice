@@ -1,0 +1,4 @@
+mode,n,both_unchanged,dh_min,dh05,dh50,dh95,dh_max,dw_min,dw05,dw50,dw95,dw_max
+metric,12,1,0,0,0,3.9,5,-2,-1.45,1.5,6.35,8
+units_checked,10,1,0,0,0,4.1,5,-1,-0.55,1.5,6.65,8
+units_checked_changed,9,0,0,0,0,4.2,5,-1,-0.6,2,6.8,8

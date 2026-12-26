@@ -161,6 +161,7 @@ namespace HockeyOffice
             string id="rook84-"+year.ToString(CultureInfo.InvariantCulture)+"-"+serial.ToString("x8",CultureInfo.InvariantCulture);
             string name=Name(country,names,new Random(key^0x4ab21c13));
             var p=Unsigned(id,name,role==2?"Вратарь":role==1?"Защитник":"Нападающий",birth.Year);
+            p.BirthMD9=birth.Month*100+birth.Day;p.ModelBirth9=true;
             p.NhlCountry82=country;
             p.Source="Драфт НХЛ "+year+" · игровой воспитанник";
             Profile(p,year,slot,age,style,hand,target,quality,rng);

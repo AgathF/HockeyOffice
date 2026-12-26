@@ -161,11 +161,10 @@ namespace HockeyOffice
                 var r=b.Find(p.Id);
                 if(r==null)
                 {
-                    // A generated academy class has a birth year only. Use July 1
-                    // for that class, never fill a missing real birthday this way.
-                    if(!p.Id.StartsWith("intake-") && !p.Id.StartsWith("academy-") &&
-                       !p.Id.StartsWith("rookie-") && p.Profile31?.Model!="generated-3")continue;
-                    b.Add(r=new Claim84{Id=p.Id,Name=p.Name,Born=p.BirthYear*10000+701,Source="Школа · дата оценочная"});
+                    bool generated=p.Id.StartsWith("intake-") || p.Id.StartsWith("academy-") || p.Id.StartsWith("rookie-");
+                    p.Birth9(generated);
+                    if(p.BirthMD9==0)continue;
+                    b.Add(r=new Claim84{Id=p.Id,Name=p.Name,Born=p.BirthYear*10000+p.BirthMD9,Source=p.ModelBirth9?"Школа · дата модельная":"Школа · подтверждённая дата"});
                 }
                 if(!CanDraft84(p,r,year))continue;
                 b.Pool.Add(p.Id);

@@ -28,7 +28,7 @@ namespace HockeyOffice
             if (SeasonYear==2026) {
                 foreach (var r in LeagueData.ReadRows("YouthFull.csv")){
                     int birth = int.Parse(r[3]);
-                    if (!existing.Add(PersonKey41(r[1],birth)) || other.Contains(PersonKey41(r[1],0))) continue;
+                    if (Dates9.Alias(r[0]) || !existing.Add(PersonKey41(r[1],birth)) || other.Contains(PersonKey41(r[1],0))) continue;
                     int club=int.Parse(r[4]);
                     if(OpeningSkills341.Modern(SkillsVersion341))
                     {
@@ -84,6 +84,7 @@ namespace HockeyOffice
                 if(ProfileSchema31==3) p.Initialize31(Day);
             }
             p.PreparePhysique();
+            Paper9(p);
             Youth41.Add(p);
         }
         void Replenish41(){
@@ -130,16 +131,15 @@ namespace HockeyOffice
             Log(result); return result;
         }
         void AcademyYear41() {
+            foreach(var q in Players.Concat(Farm).Where(x=>x.Called9 && (x.Team<0 || !AgeMhl9(x) || x.JuniorEnd9<=SeasonYear || x.AffiliateId!=0)))q.Called9=q.Registered9=false;
             Mature63();
             foreach(var p in Youth41) AgeSeason33(p);
             int ours=0;
-            foreach(var p in Youth41.Where(q=>q.AgeIn(SeasonYear)>20).OrderByDescending(q=>q.Overall).ToArray()){
-                if (GraduateVhl41(p,p.Team)) {
-                    Youth41.Remove(p);
-                    if(p.Team==Club)ours++;
-                }
+            foreach(var p in Youth41.Where(q=>q.AgeIn(SeasonYear)>20 || q.AgeIn(SeasonYear)==20 && q.BirthMD9>0 && !AgeMhl9(q)).ToArray()){
+                if(p.Team==Club)ours++;
+                ExitSchool9(p);
             }
-            ThinAcademy41(); Replenish41(); SchoolYear41();
+            ThinAcademy41(); Replenish41(); RegisterYouth9(); SchoolYear41();
             if(ours>0)Receive("Академия","Выпуск МХЛ", "Завершили обучение "+ours+" воспитанников. Отбор и переходы указаны в окне «ВХЛ и резерв». Бюджет школы на новый сезон устанавливается в академии.",Day);
         }
     }

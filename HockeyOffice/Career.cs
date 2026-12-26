@@ -3911,7 +3911,7 @@ namespace HockeyOffice
 			Player[] pool = World73 && Lower7(team)
                 ? LowerPool15(team)
                 : ForeignQuota.Unique((recalls==null?Players:Players.Concat(recalls)).Where(p => p.Team == team && !p.Retired &&
-                    p.ReturnDay <= Day && (Nhl82.Is(team) ? p.WaiverUntil==0 : !World73 || Available15(p)))).ToArray();
+                    p.ReturnDay <= Day && (Nhl82.Is(team) ? p.WaiverUntil==0 : KhlAge9(team,p) && (!World73 || !p.InSystem && Available15(p))))).ToArray();
 			Func<string, Player[]> func = (string pos) => ProjectUnit(team, pos, style, int.MaxValue, pool.Where((Player p) => p.Position == pos));
 			bool flag = QuotaApplies64(team);
 			Player[] array = (from p in func("Вратарь")
@@ -3927,7 +3927,7 @@ namespace HockeyOffice
 			MatchSelection matchSelection2 = matchSelection;
 			if (!flag || matchSelection2.All.Count(p=>CountsAt64(team,p)) <= 5)
 			{
-				return PlannedSquad41(team, matchSelection2,style);
+				return Dress9(team,PlannedSquad41(team,matchSelection2,style),forwards,defence);
 			}
 			int num = 5 - array2.Count(p=>CountsAt64(team,p));
 			int num2 = -1;
@@ -3971,7 +3971,7 @@ namespace HockeyOffice
 					}
 				}
 			}
-			return PlannedSquad41(team, matchSelection2,style);
+			return Dress9(team,PlannedSquad41(team,matchSelection2,style),forwards,defence);
 		}
 
 		private static int Priority(Player p)
@@ -4436,6 +4436,7 @@ namespace HockeyOffice
 			career.Migrate41(true);
             if(solo73)career.StartWorld73(club);
 			career.HistoryStart5=0;
+			career.Migrate9();
 			career.StartProfiles31();
             if(career.HasNhl82)career.OpenDraftBook84(false);
             career.BeginImportance64();
@@ -7091,7 +7092,8 @@ namespace HockeyOffice
                 {
                     if(initial!=null && id==NextStartingGoalie)return initial;
                     var line=Lineup(id);
-                    var issue=MatchIssue15(home,stage,line)??MatchIssue15(away,stage,line);
+                    var issue=domestic?KhlProtocol9(home,line)??KhlProtocol9(away,line):
+                        MatchIssue15(home,stage,line)??MatchIssue15(away,stage,line);
                     if(issue!=null)throw new InvalidOperationException(issue);
                     return line;
                 }

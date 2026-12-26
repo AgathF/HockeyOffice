@@ -419,7 +419,13 @@ namespace HockeyOffice
             {
                 int pos = Array.IndexOf(FarmRoles,p.Position);
                 int destination = vacancies[pos].FirstOrDefault();
-                if (destination<=0 && FieldFor7()?.Custom==true) continue;
+                if (destination<=0 && FieldFor7()?.Custom==true && !World73) continue;
+                if (World73 && destination<=0) {
+                    if(p.Team>=0)continue; // retained rights stay with the organization
+                    Independent41.Remove(p);
+                    Free9(p,-1,History5.Farm(p.AffiliateId,p.Team),History5.V);
+                    continue;
+                }
                 if (destination > 0) vacancies[pos].RemoveAt(0);
                 if (p.Team == Club)
                 {
