@@ -178,7 +178,7 @@ namespace HockeyOffice
             var link=old??new Link7{Parent=parent,Affiliate=id};
             link.Limit=limit;link.Through=Math.Max(SeasonYear,link.Through)+years;
             if(old==null)s.Links.Add(link);
-            var f=File7(Club);f.Independent=false;f.Wants=false;
+            var f=File7(Club);f.Independent=false;f.Wants=f.Support21=false;
             Log(Hockey.Clubs[Club]+" · "+Status73(Club));
             return "Соглашение зарегистрировано. "+Status73(Club);
         }

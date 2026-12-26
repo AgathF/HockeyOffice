@@ -19,7 +19,7 @@ namespace HockeyOffice
         public int[] Upper,Lower,Partners;
         public string League,Review,Partnership,LicenseKey16,Early16;
         public bool Paused16,Control16,Recovery20;
-        public bool Dynamic,Bid,Linked;
+        public bool Dynamic,Bid,Linked,CanSupport21,Support21;
         public int Limit;
         public string[] Requests,Labels;
     }
@@ -52,13 +52,15 @@ namespace HockeyOffice
                 if(verdict!=null)
                 {
                     review.Add(c.CaseText16(verdict));
-                    review.Add("Финансирование "+Career.Amount41(verdict.Funds)+" / "+Career.Amount41(verdict.Plan)+" млн ₽. "+verdict.Advice);
+                    review.Add("Финансирование "+Career.Amount41(verdict.Coverage21)+" / "+Career.Amount41(verdict.Plan)+" млн ₽. "+verdict.Advice);
                 }
             }
             double total=Career.Composite72(c.Average72(t));
             review.Add("Устойчивость за три сезона · "+(total<0?"пока нет данных":total.ToString("0.0")+" из 100"));
             foreach(var y in c.Window72(t))review.Add(y.Year+" · "+y.League+"   "+string.Join("    ",Enumerable.Range(0,7).Select(i=>Career.Names72[i]+" "+Career.Weights72[i]+"%  "+(y.Mark[i]<0?"—":y.Mark[i].ToString("0.0")))));
             return new Board24{Upper=c.Khl7(),Lower=c.Vhl7(),League=c.LeagueName7(t),Dynamic=c.Dynamic7,Bid=c.File7(t).Wants,
+                CanSupport21=c.Active65 && lower && c.Dynamic7 && c.Case20(t)==null && c.Rating21(t) &&
+                    c.Date<=new DateTime(c.SeasonYear+1,3,1),Support21=c.File7(t).Support21,
                 LicenseKey16=c.LicenseKey16(t),Early16=c.TrancheText16(t),Control16=c.Active65,Recovery20=c.Case20(t)!=null,Paused16=c.Suspended16(t),
                 Linked=link!=null,Limit=link?.Limit??10,Review=string.Join("\r\n",review),Partnership=string.Join("\r\n",rows),
                 Partners=!lower?Array.Empty<int>():link==null?c.Partners73(t):new[]{link.Parent},
@@ -128,6 +130,8 @@ namespace HockeyOffice
                 if(b.Early16!=null)Action("Досрочный взнос","advance",b.Early16);
                 if(b.Dynamic && !b.Recovery20 && b.Paused16)Action(b.Bid?"Отозвать заявку":"Возврат в ВХЛ","bid","Изменить заявку ВХЛ?");
                 if(b.Dynamic && !b.Recovery20 && low)Action(b.Bid?"Отозвать заявку":"Заявка в КХЛ","bid",b.Bid?"Снять заявку?":"Подать заявку на повышение?");
+                if(b.CanSupport21)Action(b.Support21?"Без поддержки":"С поддержкой","support21",
+                    b.Support21?"Оставить заявку за свой счёт?":Career.Terms21+" Подать заявку?");
                 Action("Аренда","rent","Заплатить 45 млн ₽ за запасную арену?");
                 Action("Экономия","economy","Перейти на экономичный проезд, свою базу и тариф на выручку?");
                 Action("Перенос платежей","reschedule","Заплатить 2 млн ₽ за уменьшение платежа до 2,5 млн ₽ в месяц?");

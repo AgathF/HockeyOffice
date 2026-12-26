@@ -6,7 +6,7 @@ namespace HockeyOffice
     public partial class Career
     {
         internal bool HasFundDesk16(int team)=>Active65 &&
-            (Member16(team) || Requests16(team).Any() || UnpaidFine16(team)>0);
+            (Member16(team) || Loans16(team).Any() || UnpaidFine16(team)>0);
     }
 
     internal sealed partial class ClubBoard23
@@ -15,7 +15,7 @@ namespace HockeyOffice
         {
             var b=c.Fund16;
             string info="Откройте «Стабилизационный фонд КХЛ» в списке разделов. "+
-                "Займы без процентов идут только игрокам. Остаток долга клуба "+Rub(c.FundDebt16(t))+
+                "Ведомость и переход в КХЛ финансируются отдельно. Остаток долга клуба "+Rub(c.FundDebt16(t))+
                 ", просрочено "+Rub(c.FundPastDue16(t))+".";
             Row(info,"Стабилизационный фонд КХЛ",Rub(b.Free),"Свободно для выдачи");
         }
@@ -64,7 +64,7 @@ namespace HockeyOffice
                 Row("На счёт поступает только чистая сумма.","Чистая выплата",Rub(net),"Зачислено "+Rub(receipts.Sum(x=>x.Paid)));
             }
             else Row("Старые обязательства сохраняются. Новая помощь недоступна.","Клуб вне КХЛ","—","Только погашение");
-            Row(terms,"Одобрения за 4 сезона",count+" из 2",count>=2?"Третья помощь недоступна":"С "+(c.SeasonYear-3)+"/"+(c.SeasonYear-2));
+            Row(terms,"На зарплаты за 4 сезона",count+" из 2",count>=2?"Третья помощь недоступна":"С "+(c.SeasonYear-3)+"/"+(c.SeasonYear-2));
             Row("Общий денежный остаток включает резервы. Дебиторская задолженность отделена от свободных денег.",
                 "Деньги фонда",Rub(b.Cash),"Займы к возврату "+Rub(b.Receivable));
             Row("План проверяет экономию, подтверждённое покрытие и отсутствие просрочки по займу.","Долг клуба",Rub(debt),
@@ -76,12 +76,12 @@ namespace HockeyOffice
                 if(available>0)Offer(pay,"return-"+token,"Погасить досрочно",(v,apply)=>c.Repay16(actor,v[0],apply),
                     Num("Возврат, ₽",(int)available,1,(int)available));
             }
-            foreach(var r in c.Requests16(t).OrderByDescending(x=>x.Year))
+            foreach(var r in c.Loans16(t).OrderByDescending(x=>x.Year))
             {
                 string detail="Запрос "+Rub(r.Asked)+", дефицит "+Rub(r.Gap)+", подтверждено "+Rub(r.Approved)+
                     ", резерв "+Rub(r.Reserved)+". "+r.Reason;
                 Row(detail,Date(r.Day),r.Decision<0?"В очереди":r.Approved==0?"Отказ":r.Repeat?"Повторное одобрение":"Одобрено",
-                    "Игрокам "+Rub(r.Issued));
+                    (r.Entry!=null?"На переход ":"Игрокам ")+Rub(r.Issued));
                 foreach(var p in r.Parts)
                     Row("Начислено "+Rub(p.Amount)+", возвращено "+Rub(p.Paid)+". "+r.Contract,
                         Date(p.Due),Rub(p.Left),p.Left==0?"Погашено":p.Due<c.Day?"Просрочено":"К возврату");
@@ -91,7 +91,7 @@ namespace HockeyOffice
                     Rub(f.Paid),"К уплате "+Rub(f.Assessed-f.Paid));
             foreach(var op in b.Journal.Where(e=>e.Team==t).Reverse())
                 Row(op.Contract+" · книга клуба "+op.CashId,Date(op.Day),Rub(op.Amount),
-                    op.Source=="issue16"?"На зарплаты":op.Source=="return16"?"Возврат":op.Source=="floor16"?"Оплаченный взнос":"Доля лиги");
+                    op.Source=="issue21"?"На переход":op.Source=="issue16"?"На зарплаты":op.Source=="return16"?"Возврат":op.Source=="floor16"?"Оплаченный взнос":"Доля лиги");
         }
     }
 }

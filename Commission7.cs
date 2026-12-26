@@ -32,6 +32,7 @@ namespace HockeyOffice
             var ranks=Standings().Select((x,i)=>new{t=x.Club,rank=i+1})
                 .Concat(VhlTable(SeasonYear).Select((x,i)=>new{t=Registry7.VSlot(x.Id),rank=i+1}))
                 .ToDictionary(x=>x.t,x=>x.rank);
+            if(stage<=2)foreach(int t in Vhl7())ApplyAI21(t);
             r.Cases=Khl7().Concat(Vhl7()).Concat(FieldFor7()?.Paused16??Array.Empty<int>())
                 .Select(t=>Assess7(t,ranks.TryGetValue(t,out int rank)?rank:0)).ToList();
             if(stage<4)
@@ -159,11 +160,12 @@ namespace HockeyOffice
             }
             var exits=r.Cases.Where(c=>Khl7().Contains(c.Team) && (Refuse16(r,c) || Case20(c.Team)?.Phase==Phase20.Demotion)).OrderBy(v=>v.Score).ToArray();
             var eligible=r.Cases.Where(v=>v.Candidate && v.Ready && v.Offered && Case20(v.Team)==null && Vhl7().Contains(v.Team) &&
-                !Farms7().Any(a=>a.Id==Registry7.VId(v.Team) && a.Parent>=0)).OrderByDescending(v=>v.Score).ToArray();
+                !Farms7().Any(a=>a.Id==Registry7.VId(v.Team) && a.Parent>=0)).OrderByDescending(v=>v.Index72).ThenByDescending(v=>v.Score)
+                .ThenBy(v=>Registry7.Keys[v.Team]).ToArray();
             int[] down=exits.Select(v=>v.Team).ToArray();
             var back=r.Cases.Where(c=>Suspended16(c.Team) && (Case20(c.Team)?.Phase==Phase20.Paused || c.Offered && c.CanV)).Select(c=>c.Team).ToArray();
             var paused=FieldFor7().Paused16.Except(back).Concat(exits.Where(v=>!v.CanV && Case20(v.Team)?.Phase!=Phase20.Demotion).Select(v=>v.Team)).ToArray();
-            int limit=down.Length>0?down.Length:Khl7().Length<Calendar7.MaxK?1:0;
+            int limit=Khl7().Length-down.Length<Calendar7.MaxK?1:0;
             int[] up=eligible.Take(limit).Select(v=>v.Team).ToArray();
             r.Plan=BuildField7(down,up,out string issue,false,blocked,paused,back);
             // A candidate or arena must not veto an otherwise feasible refusal.
@@ -225,14 +227,16 @@ namespace HockeyOffice
             {
                 if(!Calendar7.Validate(next,out issue))throw new InvalidOperationException("Ошибка календаря · "+issue);
                 int[] up=next.K.Except(Khl7()).ToArray();
-                var valid=up.Where(t=>Offices7.Contains(t)?IndependentReady73(t):CanOpen7(t)).ToArray();
+                var valid=up.OrderByDescending(t=>r.Cases.FirstOrDefault(c=>c.Team==t)?.Index72??-1)
+                    .ThenBy(t=>Registry7.Keys[t]).Where(t=>(Offices7.Contains(t)?IndependentReady73(t):CanOpen7(t)) &&
+                        Confirm21(r,t)).Take(1).ToArray();
                 if(valid.Length!=up.Length)
                 {
                     var rebuilt=BuildField7(Khl7().Except(next.K).ToArray(),valid,out issue,false,null,next.Paused16,
                         FieldFor7().Paused16.Except(next.Paused16).ToArray());
                     if(rebuilt==null)throw new InvalidOperationException("Изменение заявки · "+issue);
                     next=rebuilt;
-                    next.News=FieldNews16(next)+" Кандидат утратил собственный состав или самостоятельность.";
+                    next.News=FieldNews16(next)+" Заявка не прошла итоговую проверку состава, финансирования или лимита одного повышения.";
                     foreach(var c in r.Cases.Where(c=>up.Except(valid).Contains(c.Team)))c.Decision="Заявка на повышение отозвана";
                 }
             }
@@ -276,6 +280,7 @@ namespace HockeyOffice
             var outgoing=old.Except(next.K).ToArray();
             next.Manager=Club;
             Leagues.Seasons.Add(next);
+            foreach(int t in incoming)Register21(t,completed);
             ClosePausedAdsV2();
             Notice73();
             cachedCalendarYear=0;cachedCalendar=null;tableCount41=-1;

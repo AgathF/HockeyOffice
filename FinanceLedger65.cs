@@ -104,7 +104,7 @@ namespace HockeyOffice
             int start=August(b.Year),end=August(b.Year+1);
             // Before emergency support. Remove borrowing, include principal repayments and due wages.
             long net=a.Journal.Where(e=>e.Day>=start && e.Day<end)
-                .Sum(e=>e.Net-e.Rescue73-RecoveryIncome15(e)-Aid20(e)+e.Salary-e.Due73-Math.Max(0,e.DebtFlow)-Math.Max(0,e.FundFlow16));
+                .Sum(e=>e.Net-e.Rescue73-RecoveryIncome15(e)-Aid20(e)-Grant21(e)+e.Salary-e.Due73-Math.Max(0,e.DebtFlow)-Math.Max(0,e.FundFlow16));
             long unit=(long)ClubMoney86.Scale(t);
             bool bad=net < -p.Tolerance || a.Unpaid73>unit;
             b.Bad=bad?b.Bad+1:0;
@@ -122,7 +122,7 @@ namespace HockeyOffice
                 b.External=p.External;
                 if(!review && !freeze)b.Decision="Базовый взнос ВХЛ стабилен. "+(reduce?"Линия помощи сокращена":"Линия пересмотрена");
             }
-            else b.External+=b.External*change/1000000;
+            else b.External=External21(t,b.Year+1,b.External+b.External*change/1000000);
             b.History.Add(new Year65{Year=b.Year,Net=net,Limit=b.Limit,Drawn=b.Drawn,Arrears=a.Unpaid73,
                 Review=b.Decision,Trust=a.Trust});
             b.Limit=Math.Max(0,b.Limit+b.Limit*change/1000000);

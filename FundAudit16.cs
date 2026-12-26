@@ -66,6 +66,10 @@ namespace HockeyOffice
                         Check(x.Amount>0 && e.League==e.Net && e.League>0 && trace.Held16==x.Amount &&
                             x.Amount==(e.Net+x.Amount)*15/100 && links.Add(x.Contract),"центральная выплата");
                         break;
+                    case "issue21":
+                        Check(x.Amount<0 && e.FundFlow16==e.Net && e.Net==-x.Amount && links.Add(x.Contract),"переход "+x.Contract);
+                        issued-=x.Amount;
+                        break;
                     case "issue16":
                         var key=x.Team+"/"+x.Contract+"/"+x.Day;
                         Check(x.Amount<0 && e.FundFlow16==e.Net && e.Net==-x.Amount && links.Add(x.Contract) &&
@@ -97,9 +101,35 @@ namespace HockeyOffice
                     ops[f.Contract].Sum(e=>e.Amount)==f.Paid,"начисление "+f.Contract);
             }
             Check(b.Fines.Sum(x=>x.Paid)==b.Journal.Where(e=>e.Source=="floor16").Sum(e=>e.Amount),"итог штрафов");
+            Check(b.Requests.Where(r=>r.Entry!=null).GroupBy(r=>r.Year).All(g=>g.Count()==1),"одно повышение за сезон");
             foreach(var r in b.Requests)
             {
                 var entries=ops[r.Contract];
+                if(r.Entry!=null)
+                {
+                    var q=r.Entry;int t=r.Team;
+                    Check(t>=0 && t<Nhl82.First && r.Year>2026 && r.Year<=SeasonYear && r.Day==August(r.Year) &&
+                        r.Day>=seed.Day && r.Day<=Day && Lower7(t,r.Year-1) && Khl7(r.Year).Contains(t) &&
+                        r.Decision==r.Day && r.PayDay==r.Day && r.IssuedOn==r.Day && r.Reserved==0 &&
+                        q.Requested && q.Approved && q.Total==r.Gap && q.Total>0 && q.Total<=4*FundMax16+3 &&
+                        q.Net?.Length==3 && q.Stress?.Length==3 && q.Net.All(z=>z>=0) && q.Stress.All(z=>z>=0) &&
+                        q.Base==Market21(t) && q.Media>0 && q.Media<=120*Million && q.Loan>0 && q.Loan<=FundMax16 &&
+                        q.Loan==r.Issued && r.Approved==r.Issued && r.Asked==r.Issued && r.Parts.Count==4,"договор "+r.Contract);
+                    var grants=Accounts[t].Journal.Where(e=>e.Trace65.Contract==r.Contract && e.Trace65.Source=="grant21").ToArray();
+                    Check(grants.Length==2 && grants.All(e=>e.Day==r.Day && e.Net==e.Region+e.Founder) &&
+                        grants.Sum(e=>e.Region)==q.Region && grants.Sum(e=>e.Founder)==q.Owner &&
+                        entries.All(e=>e.Team==t && (e.Source=="issue21" && e.Day==r.Day || e.Source=="return16" && e.Day>=r.Day)) &&
+                        -entries.Where(e=>e.Source=="issue21").Sum(e=>e.Amount)==r.Issued &&
+                        entries.Where(e=>e.Source=="return16").Sum(e=>e.Amount)==r.Parts.Sum(p=>p.Paid),"взносы "+r.Contract);
+                    for(int i=0;i<4;i++)
+                    {
+                        var part=r.Parts[i];
+                        Check(part.Due==Maturity21(r.Year,i) && part.Amount==Terms65.Part(r.Issued,4,i) &&
+                            part.Paid>=0 && part.Paid<=part.Amount &&
+                            part.Paid==entries.Where(e=>e.Source=="return16" && dueDates[e.CashId]==part.Due).Sum(e=>e.Amount),"график "+r.Contract);
+                    }
+                    continue;
+                }
                 Check(r.Day>=seed.Day && r.Day<=Day && r.Year<=SeasonYear && r.Day>=August(r.Year) && r.Day<August(r.Year+1) &&
                     r.Team>=0 && r.Team<Finance65.Length && !Nhl82.Is(r.Team) && Khl7(r.Year).Contains(r.Team) && r.Asked>0 &&
                     (r.Decision==-1?r.Day==Day && r.Approved==0:r.Decision==r.Day) &&

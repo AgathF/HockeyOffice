@@ -26,7 +26,7 @@ namespace HockeyOffice
             return Math.Max(0,gross-p.Staff-p.Operations-b.Affiliate-12*MonthlyUpkeep(t))/(repeat?5:4);
         }
 
-        internal long Required16(int t)=>Requests16(t).Where(x=>x.Active).Sum(r=>
+        internal long Required16(int t)=>Loans16(t).Where(x=>x.Active).Sum(r=>
             r.Reserved>0?LastPart16(r.Reserved):r.Parts.Max(p=>p.Left));
         static long LastPart16(long value)=>Terms65.Part(value,3,2);
 

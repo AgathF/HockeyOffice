@@ -11,6 +11,8 @@ namespace HockeyOffice
     {
         [XmlAttribute] public int Year,Team,Base=75,School=8;
         [XmlAttribute] public bool Wants,Youth=true,Venue=true,Rented,Economy,Rescheduled,Independent=true;
+        [XmlAttribute] public bool Support21;
+        public bool ShouldSerializeSupport21()=>Support21;
         [XmlAttribute] public long WageArrears=-1,Overdue,Backing;
         [XmlAttribute] public int OfferedSeats;
         [XmlAttribute] public int Notice16=-1,Ground16=-1,Short16=-1,Control16,Flag16;
@@ -25,6 +27,8 @@ namespace HockeyOffice
         [XmlAttribute] public double Score,Condition;
         public string Decision,Reason,Advice,VenueInfo;
         public Record16 Finance16;
+        public Entry21 Entry;
+        internal long Coverage21=>Funds+(Entry?.Approved==true?Entry.Total:0);
         [XmlAttribute] public double Index72=-1;
         [XmlAttribute] public int Seasons72;
         [XmlAttribute] public bool Warning72,Review72;
@@ -215,6 +219,8 @@ namespace HockeyOffice
             if(lower && strength<61 && !conflict)issues.Add("неконкурентоспособная основа");
             if(!lower && v.Conditional && issues.Count==0)issues.Add("часть бюджета зависит от продаж билетов");
             AssessHistory72(v,issues,action);
+            Consider21(v,f,!v.Hard && !late && !conflict && f.Base>=45 && depth &&
+                v.Potential>=3200 && strength>=61 && v.Future<=rule.Cap*Million,issues,action);
             v.Decision=lower?(!f.Wants?"Заявка не подана":v.Ready?"Кандидат допущен":"Отказ кандидату"):
                 v.Hard?"Оздоровление":v.Conditional?"Условный допуск":"Лицензия подтверждена";
             if(Suspended16(t))v.Decision=!f.Wants?"Заявка на возврат не подана":v.CanV?"Кандидат в ВХЛ":"Приостановлен";

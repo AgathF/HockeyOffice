@@ -192,11 +192,11 @@ namespace HockeyOffice
             heading.Text=(c.Dynamic7?"":"Приём в КХЛ выключен · ")+stage+"    /    "+Career.SeasonName(y)+"     ·     "+
                 (c.Case20(c.Club)==null?v.Decision:c.Label20(c.Club));
             heading.ForeColor=v.Hard?Red:Teal;
-            tiles[0].Text="Гарантии и касса / план\n"+Money(v.Funds)+" / "+Money(v.Plan);
+            tiles[0].Text=(v.Entry?.Approved==true?"С пакетом / план":"Гарантии и касса / план")+"\n"+Money(v.Coverage21)+" / "+Money(v.Plan);
             tiles[1].Text="Долг / поток\n"+Money(v.Debt)+" / "+Money(v.Flow);
             tiles[2].Text="Места / требование\n"+v.Seats.ToString("N0")+" / "+v.MinSeats.ToString("N0");
             tiles[3].Text="Состояние / база\n"+v.Condition.ToString("0")+" / "+v.Base+"  из 100";
-            tiles[0].ForeColor=v.Funds<v.Plan?Red:Teal;tiles[1].ForeColor=v.Flow<0?Red:Ink;
+            tiles[0].ForeColor=v.Coverage21<v.Plan?Red:Teal;tiles[1].ForeColor=v.Flow<0?Red:Ink;
             tiles[2].ForeColor=v.Seats<v.MinSeats?Red:Ink;tiles[3].ForeColor=v.Condition<55?Red:Ink;
             detail.Text=v.Finance16!=null?(final?"С 1 августа · "+r.Summary+"\r\n":"")+c.CaseText16(v):
                 (final?"С 1 августа · "+r.Summary:r?.Stage==3?"Решение 15 апреля":r==null && c.Date>new DateTime(y,3,1)?"Срок подачи документов прошёл":"Срок исправления до 15 марта "+y+" г.")+
@@ -211,6 +211,8 @@ namespace HockeyOffice
             {
                 var f=c.File7(c.Club);
                 if(c.Dynamic7 && c.Case20(c.Club)==null && v.Candidate && c.Date<=new DateTime(y,3,1))Action7(f.Wants?"Отозвать заявку":c.Suspended16(c.Club)?"Вернуться в ВХЛ":"Подать заявку в КХЛ","bid",true);
+                if(c.Active65 && c.Dynamic7 && c.Lower7(c.Club) && c.Case20(c.Club)==null && c.Date<=new DateTime(y,3,1) && c.Rating21(c.Club))
+                    Action7(f.Support21?"Отказаться от поддержки":"Заявка с поддержкой","support21",true);
                 if(c.TrancheText16(c.Club)!=null)Action7("Запросить досрочный взнос","advance",true);
                 if(!f.Rented)Action7("Запасная арена · 45 млн","rent",v.Condition<55 || v.Seats<v.MinSeats);
                 if(!f.Economy)Action7("Сократить расходы","economy");
@@ -234,7 +236,8 @@ namespace HockeyOffice
             controls.Controls.Add(Button7(label,()=>
             {
                 var order=c.LicenseOrder16(kind);
-                string terms=kind=="advance"?c.TrancheText16(c.Club):kind=="loan"?"24 месяца, 5 млн ₽ в месяц и 1% остатка.":kind=="reschedule"?
+                string terms=kind=="support21"?(c.File7(c.Club).Support21?"Оставить заявку на повышение за свой счёт.":Career.Terms21):
+                    kind=="advance"?c.TrancheText16(c.Club):kind=="loan"?"24 месяца, 5 млн ₽ в месяц и 1% остатка.":kind=="reschedule"?
                     "Основной платёж 2,5 млн ₽, проценты сохраняются.":kind=="economy"?
                     "Своя база, экономичный проезд и тариф на выручку.":kind=="rent"?"Оплата сразу за следующий сезон.":"";
                 Confirm(label+"? "+terms,()=>feedback.Text=change(()=>Decision231.Local(c,order).Text));

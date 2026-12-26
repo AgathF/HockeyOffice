@@ -11,7 +11,7 @@ namespace HockeyOffice
             Add("dynamic24",o=>Only(o,"oc") && o.Confirm && (o.Option==0 || o.Option==1),d=>d.Dynamic24(),Impact231.Public);
             Add("vacancy16",o=>Only(o,"oc") && o.Confirm && o.Option>=0 && o.Option<Nhl82.First,d=>d.Job16());
             Add("license24",o=>Only(o,"tca") && o.Confirm && (o.Arg==null || Token(o.Arg)) &&
-                new[]{"bid","rent","reschedule","pay","economy","loan","advance"}.Contains(o.Target),d=>d.License24());
+                new[]{"bid","support21","rent","reschedule","pay","economy","loan","advance"}.Contains(o.Target),d=>d.License24());
             Add("linkReply24",o=>Only(o,"tc") && Id(o.Target),d=>d.LinkReply24(),Impact231.Roster,Audience231.Participants);
             Add("exhibition24",o=>Only(o,"oc") && o.Confirm && Registry7.Slot(o.Option)>=0,d=>d.Exhibition24(),Impact231.Public);
         }
@@ -41,14 +41,21 @@ namespace HockeyOffice
             if(o.Arg!=null && o.Arg!=game.LicenseKey16(club))return Answer.No("Данные изменились. Откройте решение ещё раз.");
             if(o.Target=="advance")return o.Arg==null?invalid:ClubAnswer231(game.Accelerate16(Actor,true));
             var f=game.File7(club);
-            if(o.Target=="bid")
+            if(o.Target=="bid" || o.Target=="support21")
             {
                 if(game.Case20(club)!=null)return Answer.No(game.Status20(club));
                 if(!game.Dynamic7)return Answer.No("Приём в КХЛ выключен.");
                 bool paused=game.Suspended16(club);
                 if((!game.Lower7(club) && !paused) || game.Date>new DateTime(game.SeasonYear+1,3,1))return Answer.No("Подать заявку может клуб ВХЛ до 1 марта.");
                 if(!f.Wants && (!f.Independent || game.LinkFor73(club)!=null))return Answer.No("Сначала завершите соглашение и подтвердите самостоятельность.");
-                f.Wants=!f.Wants;
+                if(o.Target=="support21")
+                {
+                    if(o.Arg==null || !game.Active65 || paused || !game.Rating21(club) || !f.Independent || game.LinkFor73(club)!=null)
+                        return Answer.No("Нужны самостоятельный клуб ВХЛ и рейтинг от 75 за завершённые сезоны.");
+                    f.Support21=!f.Support21;f.Wants=true;
+                    return Answer.Yes(f.Support21?"Заявка на повышение с поддержкой подана.":"Заявка сохранена без поддержки.");
+                }
+                f.Wants=!f.Wants;f.Support21=false;
                 if(paused)return Answer.Yes(f.Wants?"Подана заявка на восстановление в ВХЛ.":"Заявка отозвана.");
                 return Answer.Yes(f.Wants?"Заявка на вступление в КХЛ подана.":"Клуб отказался от повышения.");
             }

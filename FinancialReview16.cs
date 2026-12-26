@@ -24,11 +24,11 @@ namespace HockeyOffice
             int y=SeasonYear+1;
             var deals=Accounts[t].Retail6.Deals;
             long external=lower?Base14.Support(p)-p.Region:
-                (Lower7(t)||Suspended16(t)?p.External:Finance65[t].External);
+                (Lower7(t)||Suspended16(t)?p.External:External21(t,y,Finance65[t].External));
             var farms=lower?Enumerable.Empty<Terms65>():FieldFor7().Links
                 .Where(l=>l.Dependent && l.Parent==t).Select(l=>Terms65.All[Registry7.VSlot(l.Affiliate)]);
             var schedule=p.Plan(y,lower,-1,farms,external,0,Base14.Farm);
-            if(!lower)SplitLeague16(schedule);
+            if(!lower){SplitLeague16(schedule);Rights21(schedule,t,y);}
             foreach(var d in deals)Terms65.Sponsor(schedule,t,y,d);
             if(evidence!=null)
                 foreach(var g in schedule.Where(x=>x.Source=="owner" || x.Source=="region" || x.Source=="ad")
@@ -152,7 +152,7 @@ namespace HockeyOffice
             var f=File7(t);
             var b=Active65?Finance65[t]:null;
             return string.Join("/",SeasonYear,Day,Review7Now?.Stage??0,Dynamic7?1:0,b?.Serial??0,
-                f.Wants?1:0,f.Economy?1:0,f.Rented?1:0,f.Rescheduled?1:0,Accounts[t].Unpaid73,FundPastDue16(t),Money(t));
+                f.Wants?1:0,f.Support21?1:0,f.Economy?1:0,f.Rented?1:0,f.Rescheduled?1:0,Accounts[t].Unpaid73,FundPastDue16(t),Money(t));
         }
 
         internal Order LicenseOrder16(string kind)
@@ -174,12 +174,21 @@ namespace HockeyOffice
                 (x.Opens>0?"Старое одобрение выйдет из окна 01.08."+x.Opens+". ":"")+"План "+(x.PlanOk?"соблюдён или не требуется.":"нарушен."),
                 "Тело займа "+Rub16(x.Principal)+", из него просрочено "+Rub16(x.Past)+". По графику до августа "+Rub16(x.Current)+
                 ", в следующем сезоне "+Rub16(x.Next)+". Штрафы "+Rub16(x.Fine)+".",
-                "КХЛ · покрытие "+Rub16(v.Funds)+" / "+Rub16(v.Plan)+", прогноз билетов "+Rub16(v.Receipts)+
-                ", не хватает "+Rub16(x.Missing)+". Будущие зарплаты "+Rub16(v.Future)+". Банк "+Rub16(v.Debt)+".",
+                (v.Entry?.Net!=null?
+                    "КХЛ · свои гарантии и касса "+Rub16(v.Funds)+", план "+Rub16(v.Plan)+
+                    (v.Entry.Approved?". С пакетом план покрыт":". Без пакета не хватает "+Rub16(Math.Max(0,v.Plan-v.Funds))):
+                    "КХЛ · покрытие "+Rub16(v.Funds)+" / "+Rub16(v.Plan)+", прогноз билетов "+Rub16(v.Receipts)+
+                    ", не хватает "+Rub16(x.Missing))+". Будущие зарплаты "+Rub16(v.Future)+". Банк "+Rub16(v.Debt)+".",
                 "Источники на будущий сезон · "+x.Evidence+". До срока они не пополняют кассу.",
                 "ВХЛ · "+(v.CanV?"условия допуска выполнены":"нет допуска")+". Покрытие "+Rub16(x.LowerFunds)+" / "+Rub16(x.LowerPlan)+
                 ". При финансовом кризисе сначала назначается оздоровление. Вне соревнований доступен раздел «Состав лиг».",
                 v.Decision+" · "+v.Reason+". "+v.Advice};
+            if(v.Entry!=null)
+            {
+                var q=v.Entry;
+                string state=q.Approved?"С поддержкой":q.Requested?"Поддержка запрошена":"Поддержка по заявке";
+                lines.Insert(0,state+" · рейтинг "+(v.Index72<0?"—":v.Index72.ToString("0.00"))+" из 100 · порог 75 · одно место за сезон при наличии вакансии.\r\n"+Details21(q));
+            }
             if(Review7Now?.Stage==4 && Active65)
             {
                 lines.Insert(0,"Сегодня · тело займа "+Rub16(FundDebt16(v.Team))+", просрочено "+Rub16(FundPastDue16(v.Team))+

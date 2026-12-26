@@ -90,7 +90,7 @@ namespace HockeyOffice
                     h.Arrears=a.Unpaid73;h.Debt=a.Debt;
                     h.Rescue=entries.Sum(x=>x.Rescue73);
                     long outflow=entries.Sum(x=>Math.Max(0,-(x.Net-x.DebtFlow-x.Other)));
-                    h.Flow=entries.Sum(x=>x.Net-x.DebtFlow+x.Investment-x.Other-x.Rescue73);
+                    h.Flow=entries.Sum(x=>x.Net-x.DebtFlow+x.Investment-x.Other-x.Rescue73-Capital21(x));
                     if(entries.Any(x=>x.Salary>0 || x.Operations>0))
                     {
                         double scale=Math.Max(Million,(double)outflow);

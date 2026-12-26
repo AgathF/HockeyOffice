@@ -100,7 +100,9 @@ namespace HockeyOffice
             var farms=field.K.Contains(t)?field.Links.Where(x=>x.Dependent && x.Parent==t && x.Through>=field.Year)
                 .Select(x=>Registry7.VSlot(x.Affiliate)).Where(i=>field.V.Contains(i)).Select(i=>Terms65.All[i])
                 :Enumerable.Empty<Terms65>();
+            if(field.K.Contains(t))external=External21(t,year,external);
             var plan=p.Plan(year,lower,parent,farms,external,advance,Base14.Farm);
+            if(field.K.Contains(t))Rights21(plan,t,year);
             if(field.Paused16.Contains(t))DormantSchedule16(t,plan);
             if(field.K.Contains(t))SplitLeague16(plan);
             else plan.RemoveAll(x=>x.Source=="league");

@@ -41,7 +41,8 @@ namespace HockeyOffice
         [XmlAttribute] public bool Repeat;
         [XmlAttribute] public string Reason;
         public List<FundPart16> Parts=new List<FundPart16>();
-        internal string Contract=>"loan16/"+Team+"/"+Year;
+        public Entry21 Entry;
+        internal string Contract=>(Entry==null?"loan16/":"entry21/")+Team+"/"+Year;
         internal long Debt=>Parts.Sum(x=>x.Left);
         internal bool Active=>Reserved>0 || Debt>0;
     }
@@ -117,10 +118,11 @@ namespace HockeyOffice
         }
 
         internal long UnpaidFine16(int t)=>Fund16?.Fines.Where(f=>f.Team==t).Sum(f=>f.Assessed-f.Paid)??0;
-        internal IEnumerable<FundRequest16> Requests16(int t)=>Fund16==null?
+        internal IEnumerable<FundRequest16> Requests16(int t)=>Loans16(t).Where(r=>r.Entry==null);
+        internal IEnumerable<FundRequest16> Loans16(int t)=>Fund16==null?
             Enumerable.Empty<FundRequest16>():Fund16.Requests.Where(r=>r.Team==t);
-        IEnumerable<FundPart16> Parts16(int t)=>Requests16(t).SelectMany(r=>r.Parts).Where(p=>p.Left>0);
-        internal long FundDebt16(int t)=>Requests16(t).Sum(r=>r.Debt);
+        IEnumerable<FundPart16> Parts16(int t)=>Loans16(t).SelectMany(r=>r.Parts).Where(p=>p.Left>0);
+        internal long FundDebt16(int t)=>Loans16(t).Sum(r=>r.Debt);
         internal long FundPastDue16(int t)=>Parts16(t).Where(p=>p.Due<Day).Sum(p=>p.Left);
         internal long FundService16(int t,int year)=>Parts16(t)
             .Where(p=>p.Due>=Math.Max(Day,August(year)) && p.Due<August(year+1)).Sum(p=>p.Left);
@@ -199,7 +201,7 @@ namespace HockeyOffice
 
         void Return16(int t,long budget,bool early)
         {
-            var order=from r in Requests16(t) from p in r.Parts
+            var order=from r in Loans16(t) from p in r.Parts
                       where p.Left>0 && (early || p.Due<=Day)
                       orderby p.Due,r.IssuedOn select new{r,p};
             foreach(var x in order)
