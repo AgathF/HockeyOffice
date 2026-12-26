@@ -194,6 +194,8 @@ namespace HockeyOffice
             Add(items,"Статистика по сезонам",OpenPlayerHistory);
             Add(items,"Карьера, награды и переходы",x=>HistoryWindow5(2,id:x.Id));
             var available=Projection.Actions82(game,p);
+            if(available.HasFlag(PlayerOptions231.Scout))
+                Add(items,ManagerUi26.StarText(game.Star26(p.Id)!=null),Star26);
             if(!p.Retired && !p.Relief)
                 items.Add(new ToolStripSeparator());
             ToolStripItemCollection growth=null,management=null,talk=null;

@@ -46,6 +46,8 @@ namespace HockeyOffice
             if(player.Relief || player.Retired)return;
             var scout=new Button {ForeColor=Color.White,BackColor=Mint,Name="ProfileScout36"};
             var report=new Button {Text="Отчёт скаута",Name="ProfileReport36"};
+            var star=new Button{Name="ProfileStar26"};
+            star.Click+=(s,e)=>Star26(player);
             scout.Click+=(s,e)=>PlayerScoutActionV2(player);
             report.Click+=(s,e)=>OpenScoutReportV2(player);
             Action redraw=()=>{
@@ -54,11 +56,14 @@ namespace HockeyOffice
                     game.Best(player)==null?"Назначить скаута":"Повторный анализ";
                 scout.Enabled=!player.Relief && !player.Retired && game.ScoutTarget36(player.Id)==player;
                 report.Enabled=game.Best(player)!=null;
+                star.Text=ManagerUi26.StarText(game.Star26(player.Id)!=null);
+                star.Enabled=scout.Enabled && player.Profile31!=null;
             };
             redraw();
             refresh+=redraw;
             buttons.Add(scout);
             buttons.Add(report);
+            buttons.Add(star);
         }
 
         // Context menu and both profile views share this route, even when a

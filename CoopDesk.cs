@@ -68,6 +68,7 @@ namespace HockeyOffice
             market.Controls.Add(Row(ledger82,exchange82,draft84,worldMarket85));
             market.Controls.Add(Row(filter,search,Button("Профиль",Card),
                 Button("Назначить скаута",()=>ForSelected23(roster,Scout23)),Button("Штат и рынок скаутов",()=>Office36())));
+            market.Controls.Add(tasks26);
             role.SelectedIndex=1;
             search.TextChanged+=(a,b)=>DrawPlayers();filter.SelectedIndexChanged+=(a,b)=>DrawPlayers();
 
@@ -89,6 +90,7 @@ namespace HockeyOffice
             messages.Controls.Add(Row(Button("Обсудить",Reply23,true),Button("Совет штаба",()=>Consult64(null)),Button("Почта клуба",ClubMail23),Button("Прочитано",ReadMail),Button("Прочитать все",()=>Act("readAll")),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
             inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
             inbox.DoubleClick+=(a,b)=>{
+                if(Selected(inbox) is Letter digest && digest.Subject==Alerts26.Subject)ShowStars26();
                 if(Selected(inbox) is Letter topic && topic.Staff64 && topic.Choices?.Length>0)Consult64(topic);
                 if(Selected(inbox) is Letter mail && mail.Subject=="Отчёт готов" && Person23(mail.Player) is PlayerRow p)
                     Report23(p);
@@ -208,6 +210,7 @@ namespace HockeyOffice
                 if(next || v.Price!=previousPrice) price.SelectedIndex=v.Price;
                 DrawPlayers();DrawGames();
                 RenderSport23();
+                RenderTasks26(v);
                 ClubRender23(v);
                 Render24(v);
                 division24.Visible=v.Leagues24!=null;

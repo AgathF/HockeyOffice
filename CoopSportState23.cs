@@ -15,13 +15,13 @@ namespace HockeyOffice
 
         void CaptureSport23(Career c)
         {
-            Watch23=c.Watchlist; Pick23=c.DraftPick; Year23=c.DraftYear;
+            Favorites26=c.Favorites26; Watch23=c.Watchlist; Pick23=c.DraftPick; Year23=c.DraftYear;
             Forwards23=c.ForwardLine; Backs23=c.DefencePair; Units23=c.Special418;
             Promotion23=c.CoachPick; PromotionUntil23=c.CoachPickUntil; LastRequest23=c.LastLineRequest;
         }
         void ApplySport23(Career c)
         {
-            c.Watchlist=Watch23; c.DraftPick=Pick23; c.DraftYear=Year23;
+            c.Favorites26=Favorites26; c.Watchlist=Watch23; c.DraftPick=Pick23; c.DraftYear=Year23;
             c.ForwardLine=Forwards23; c.DefencePair=Backs23; c.Special418=Units23;
             c.CoachPick=Promotion23; c.CoachPickUntil=PromotionUntil23; c.LastLineRequest=LastRequest23;
         }
@@ -86,6 +86,8 @@ namespace HockeyOffice
     }
     internal sealed class SportView23
     {
+        public FavoriteView26[] Favorites26;
+        public AgendaItem26[] Agenda26;
         public string[] Watched, Forwards, Defenders, Keepers, Agreements, Destinations, Friendly;
         public int[] Farms,Buyers;
         public Reserve23[] Reserve;
@@ -195,7 +197,8 @@ namespace HockeyOffice
             var v=new SportView23 {
                 Advice86=c.StaffShortlist86(),Department9=c.DepartmentView9(),
                 Waivers87=c.WaiverBoard87(c.Club),
-                Watched=c.Watchlist.ToArray(),
+                Watched=c.Watchlist.ToArray(), Agenda26=c.Agenda26(),
+                Favorites26=c.Favorites26.Select(c.FavoriteView26).Where(x=>x!=null).ToArray(),
                 Friendly=c.PendingFixtures || c.Played24(c.Club) ? null : c.Players.Where(x=>x.Team==c.Club &&
                     x.AppearanceDays.Contains(c.Day)).Select(x=>x.Id).ToArray(),
                 Forwards=squad.Forwards.Select(p=>p.Id).ToArray(), Defenders=squad.Defenders.Select(p=>p.Id).ToArray(),

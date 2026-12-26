@@ -90,7 +90,7 @@ namespace HockeyOffice
             p.Search9=p.SearchStop9=p.BreakUntil9=0;
             if(AgentOffers.Any(o=>o.PlayerId==p.Id))
                 NotifyBidders(AgentOffers.Where(o=>o.PlayerId==p.Id).ToArray(),p,"Срок предложения истёк.");
-            ForManagers(()=>{ClearNegotiations42(new[]{p});Watchlist.Remove(p.Id);});
+            ForManagers(()=>{ClearNegotiations42(new[]{p});Forget26(p.Id);});
             LeagueBids24.RemoveAll(b=>b.Until<Day && b.All.Any(x=>x.Id==p.Id));
             InternationalBids85.RemoveAll(b=>b.Player==p.Id && b.Until<Day && b.Due<Day);
             EndPlayerCommitments(p);

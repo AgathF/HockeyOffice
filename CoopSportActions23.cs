@@ -146,7 +146,7 @@ namespace HockeyOffice
             // A manager may remove a stale entry after retirement or a transfer.
             if(!o.Confirm)
             {
-                game.Watchlist.RemoveAll(id=>id==o.Target);
+                game.Forget26(o.Target);
                 return Answer.Yes("Наблюдение снято.");
             }
             var target=game.ScoutTarget36(o.Target);

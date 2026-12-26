@@ -263,6 +263,7 @@ namespace HockeyOffice
                 game.Day==day && game.Games.Count==count && !projection.Text.Contains("%"),"no test result or residual odds");
             settings.Close();Application.DoEvents();
             Assert(File.GetLastWriteTimeUtc(activeSave)==fileBefore && !CardText(player).Contains("Дата рождения ·"),"preferences independent of save");
+            CheckDesk26(Shot,quick);
             if(snapshot!=null)
             {
                 var old=Saves.Read(snapshot);

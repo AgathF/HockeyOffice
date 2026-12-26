@@ -4400,7 +4400,8 @@ namespace HockeyOffice
 
 		public void ToggleInterest(Player player)
 		{
-			if (player != null && !Watchlist.Remove(player.Id) && ScoutTarget36(player.Id) == player)
+			if (player!=null && Watchlist.Contains(player.Id))Forget26(player.Id);
+            else if (player!=null && ScoutTarget36(player.Id)==player)
 			{
 				Watchlist.Add(player.Id);
 			}
@@ -4691,6 +4692,7 @@ namespace HockeyOffice
 			else
 			{
 				PendingFixtures = true;
+                ForManagers(CheckFavorites26);
 			}
 		}
 
@@ -4717,6 +4719,7 @@ namespace HockeyOffice
             Commission7();
             ForManagers(WarnSide15);
             ForManagers(CoachMail62);
+            ForManagers(CheckFavorites26);
         }
 
 		internal Report Best(Player p)
@@ -5867,7 +5870,7 @@ namespace HockeyOffice
 					if (p.Team < 0)
 					{
 						Players.Remove(p);
-						Watchlist.Remove(p.Id);
+						Forget26(p.Id);
 						Reports.RemoveAll((Report r) => r.PlayerId == p.Id);
 						AgentOffers.RemoveAll((AgentOffer o) => o.PlayerId == p.Id);
 						Talks.RemoveAll((Talk o) => o.PlayerId == p.Id);
@@ -7410,7 +7413,7 @@ namespace HockeyOffice
 			p.Relief = false;
 			AgentOffers.RemoveAll((AgentOffer o) => o.PlayerId == p.Id);
 			Talks.RemoveAll((Talk o) => o.PlayerId == p.Id);
-			Watchlist.Remove(p.Id);
+			Forget26(p.Id);
 			if(retirement!=null)Finish41(retirement,p);
 			Retirements++;
 			Log(p.Name + " завершил игровую карьеру.");

@@ -1,11 +1,11 @@
-# HockeyOffice 0.42.0-rc25-integration
+# HockeyOffice 0.42.0-rc26-integration
 
 Для игры распакуйте локальную Windows-сборку в отдельную папку и запустите Start-HockeyOffice.cmd. [Первые действия](First-5-minutes.txt) · [Перенос, замеры и проверки HM46](docs/Performance21.md).
 
-Для воспроизведения используйте новый каталог исходников и отдельный каталог Windows владельца. Нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn C# 7.3. Сборка проверена компилятором VS 2019 Build Tools. Скрипт восстановления сверяет 12 основных ресурсов. Дополнительно он сверяет и восстанавливает Birth9.csv и Birth21.csv, если эти локальные справочники есть в архиве Windows. [Порядок импорта и проверки](docs/RC25.md).
+Для воспроизведения используйте новый каталог исходников и отдельный каталог Windows владельца. Нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn C# 7.3. Сборка проверена компилятором VS 2019 Build Tools. Скрипт восстановления сверяет 12 основных ресурсов. Дополнительно он сверяет и восстанавливает Birth9.csv и Birth21.csv, если эти локальные справочники есть в архиве Windows. [Порядок импорта и проверки](docs/RC25.md). [Проверки задач, избранного и перехода с RC25](docs/RC26.md).
 
 ~~~powershell
-$windows='D:\Games\RC25\windows'
+$windows='D:\Games\RC26\windows'
 .\tools\Restore-RC4.ps1 -WindowsDirectory $windows
 .\build.ps1 -Package
 .\tools\Cold9.ps1

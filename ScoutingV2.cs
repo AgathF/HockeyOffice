@@ -246,6 +246,8 @@ namespace HockeyOffice
         }
         void NotifyScoutV2(Player p,Report r)
         {
+            // Favorites use the personal daily digest, including the manager's opt-out.
+            if(Star26(p.Id)!=null)return;
             Inbox.Add(new ClubMessage { Day=Day,Sender=r.Author,Subject="Отчёт готов",PlayerId=p.Id,
                 Body=p.Name+". Прогноз развития "+Potential(p)+"\r\n"+r.FinalTerms+
                     "\r\n\r\nДвойной щелчок по письму откроет отчёт." });

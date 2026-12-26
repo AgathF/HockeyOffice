@@ -71,6 +71,8 @@ namespace HockeyOffice
                 Add("Выбрать новичка…",()=>ConfirmPlayer23(p,"Оформить выпуск в основу на три сезона за 3 млн ₽ в год с выплатой наставникам?","draft"));
             }
             Add("Открыть профиль",()=>Inspect23(p));
+            if(p.Actions.HasFlag(PlayerOptions231.Scout))
+                Add(ManagerUi26.StarText(Star26(p)!=null),()=>ToggleStar26(p));
             if(!Nhl82.Is(state.Club) && (p.Age<=23 || p.Extra36))
                 Add("Рынок молодёжи…",()=>Inspect23(p,card=>YouthDialog9(p,card)));
             Add("Статистика по сезонам",()=>Fetch(new Query{Kind="seasons51",Target=p.Id}));

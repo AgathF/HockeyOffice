@@ -116,7 +116,12 @@ namespace HockeyOffice
         internal void Acquired36(Player p,int team)
         {
             // A transfer does not cancel paid work or create a report.
-            if(Managed(team))AsManager(team,()=>Watchlist.RemoveAll(id=>id==p.Id));
+            if(Managed(team))AsManager(team,()=>{
+                var star=Star26(p.Id);
+                if(star!=null && star.Team!=team && (star.Mask & Alerts26.Move)!=0)
+                    Summary26(new[]{p.Name+" — теперь в вашем клубе."});
+                Forget26(p.Id);
+            });
         }
 
         internal void ScoutMorning36()

@@ -78,6 +78,9 @@ namespace HockeyOffice
             Add("mentor",o=>Only(o,"ta") && Token(o.Arg),d=>d.Mentor());
             Add("unmentor",o=>Only(o,"t"),d=>d.Unmentor());
             Add("watch",o=>Only(o,"tc"),d=>d.Watch());
+            Add("favorite",o=>Only(o,"tc"),d=>d.Favorite26());
+            Add("favoriteOptions",o=>Only(o,"to") && o.Option>=0 && o.Option<=Alerts26.All,d=>d.Favorite26());
+            Add("favoriteRead",o=>Only(o,"to") && o.Option>=0,d=>d.Favorite26());
             Add("scout",o=>Only(o,"to"),d=>d.Scout());
             Add("department9",o=>Only(o,"o") && o.Option>=1 && o.Option<=3,d=>d.Department9(),Impact231.Public);
             Add("trip9",o=>Only(o,"o") && o.Option>=0 && o.Option<=6,d=>d.Department9());

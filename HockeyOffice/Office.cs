@@ -114,7 +114,7 @@ namespace HockeyOffice
 
 		private readonly TabPage recruiting = new TabPage("Интересы и отчёты");
 
-		private readonly ComboBox shortlistMode = Choice(new string[2] { "В интересах", "Готовые отчёты" });
+		private readonly ComboBox shortlistMode = Choice(new[] { "В интересах", "Готовые отчёты", "★ Избранные", "Изменения" });
 
 		private readonly TextBox marketQuery = new TextBox
 		{
@@ -1580,17 +1580,18 @@ namespace HockeyOffice
             roster.Columns[12].Width=62;
             roster.Columns[2].DisplayIndex=3;
             roster.Columns[5].DisplayIndex=4;
-			Place(tabPage, roster, 16, 60, 485, 360);
+			BuildTasks26(tabPage);
+            Place(tabPage, roster, 16, 102, 485, 318);
 			Panel panel2 = new Panel
 			{
 				AutoScroll = true
 			};
-			Place(tabPage, rosterMap, 520, 60, 328, 148);
-			Place(tabPage, panel2, 520, 216, 328, 147);
+			Place(tabPage, rosterMap, 520, 102, 328, 148);
+			Place(tabPage, panel2, 520, 256, 328, 109);
 			rosterCard.AutoSize = true;
 			rosterCard.MaximumSize = new Size(298, 0);
 			panel2.Controls.Add(rosterCard);
-			Place(tabPage, portrait, 851, 62, 112, 150);
+			Place(tabPage, portrait, 851, 102, 112, 115);
 			portrait.Paint += delegate(object s, PaintEventArgs e)
 			{
 				if (portrait.Image == null && portrait.Tag != null)
@@ -1792,6 +1793,7 @@ namespace HockeyOffice
 			letters.DoubleClick+=(s,e)=>{
 				var msg=SelectedLetter;
 				if(msg?.Staff64!=null && string.IsNullOrEmpty(msg.Resolution))Consult64(msg);
+                if(msg?.Subject==Alerts26.Subject)ShowStars26();
                 if(msg?.Subject=="Отчёт готов")OpenScoutReportV2(Resolve42(msg.PlayerId));
                 if(msg?.Subject==Career.ListingSubject87 && Resolve42(msg.PlayerId) is Player own && own.Team==game.Club)
                     Listing87(own,game.Ad87(own)?.Sale==true);
@@ -1901,17 +1903,22 @@ namespace HockeyOffice
 					ShowScout();
 				}
 			};
-			Title(LabelAt(recruiting, "Интересы и отчёты", 16, 12, 600, 40), 16);
+			interestTitle26=LabelAt(recruiting,"Интересы и отчёты",16,12,318,38);
+            Title(interestTitle26,16);
+            BuildStars26();
 			Place(recruiting, shortlistMode, 16, 65, 210, 30);
-			LabelAt(recruiting, "Поиск по имени", 250, 68, 145, 26);
+			searchTitle26=LabelAt(recruiting, "Поиск по имени", 250, 68, 145, 26);
 			Place(recruiting, nameFilter, 394, 65, 240, 30);
 			SetupTable(shortlist);
-			ActionAt(recruiting,"Отчёт или наблюдение",702,61,239,(s,e)=>{var p=ShortlistPlayer;if(p!=null && game.Best(p)!=null)OpenScoutReportV2(p);else OpenScoutPickerV2(p);});
-			shortlist.Columns.Add("Хоккеист", 180);
-			shortlist.Columns.Add("Клуб", 120);
-			shortlist.Columns.Add("Наблюдение", 180);
-			Place(recruiting, shortlist, 16, 115, 525, 320);
-			Place(recruiting, reportBody, 557, 115, 412, 320);
+			report26=ActionAt(recruiting,"Отчёт или наблюдение",702,61,239,(s,e)=>{var p=ShortlistPlayer;if(p!=null && game.Best(p)!=null)OpenScoutReportV2(p);else OpenScoutPickerV2(p);});
+			shortlist.Columns.Add("Хоккеист", 147);
+			shortlist.Columns.Add("Клуб", 113);
+			shortlist.Columns.Add("Наблюдение", 121);
+            shortlist.Columns.Add("★",38).DisplayIndex=0;
+            shortlist.Columns.Add("Оценка",65);
+            shortlist.Columns.Add("Клубу",85);
+			Place(recruiting, shortlist, 16, 115, 594, 320);
+			Place(recruiting, reportBody, 622, 115, 348, 320);
 			Place(recruiting, shortlistNote, 16, 443, 945, 32);
 			shortlistInterest = ActionAt(recruiting, "Убрать из интересов", 16, 486, 211, delegate
 			{
@@ -2124,6 +2131,8 @@ namespace HockeyOffice
 					}
 					ScaleTables41(Math.Max((double)num2, num5));
 					FitRosterPositions();
+                    FitTasks26();
+                    FitStars26();
 					rosterCard.MaximumSize = new Size(Math.Max(60, rosterCard.Parent.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
 					foreach (ListViewItem item2 in lines.Items)
 					{
@@ -2482,6 +2491,8 @@ namespace HockeyOffice
             bool reportsOnly=shortlistMode.SelectedIndex==1;
             var byPlayer=game.Reports.Where(r=>Projection.PrivateReport9(game,r)).ToLookup(r=>r.PlayerId);
             IEnumerable<string> ids=reportsOnly?byPlayer.Select(group=>group.Key):game.Watchlist.AsEnumerable();
+            if(shortlistMode.SelectedIndex>=2)
+                ids=game.Favorites26.Where(f=>shortlistMode.SelectedIndex==2 || f.Unread).Select(f=>f.Id);
             string filter=nameFilter.Text.Trim();
             shortlist.BeginUpdate();
             shortlist.Items.Clear();
@@ -2494,14 +2505,21 @@ namespace HockeyOffice
                 var job=history.FirstOrDefault(r=>r.ReadyDay>game.Day);
                 string status=!reportsOnly && job!=null?(job.StartedDay>game.Day?"Очередь":"К "+game.DateOf(job.ReadyDay)):
                     report!=null?"Готов "+game.DateOf(report.ReadyDay):"Без задания";
-                var row=ScoutRowV2(shortlist,player,player.Name,game.ClubNameV2(player),status);
+                var star=game.Star26(player.Id);
+                int price=star==null?0:game.Observe26(player).Price;
+                var row=ScoutRowV2(shortlist,player,player.Name,game.ClubNameV2(player).Split('·')[0].Trim(),status,
+                    star==null?"☆":"★",game.Rating36(player),price>0?price+" млн ₽":"—");
+                if(star?.Unread==true){row.BackColor=Color.FromArgb(224,243,239);row.SubItems[2].Text="● Новое";}
                 row.Selected=player==prev;
             }
             if(shortlist.Items.Count>0 && !shortlist.Items.Cast<ListViewItem>().Any(item=>item.Selected))
                 shortlist.Items[0].Selected=true;
             shortlist.EndUpdate();
-            shortlistNote.Text=shortlist.Items.Count>0?"Хоккеистов в списке "+shortlist.Items.Count:
+            shortlistNote.Text=shortlist.Items.Count>0?"В списке · "+shortlist.Items.Count+"     ★ "+game.Favorites26.Count+
+                "     С изменениями · "+game.Favorites26.Count(f=>f.Unread)+"     Нажмите звезду рядом с фамилией, чтобы изменить отметку.":
                 filter.Length>0?"По вашему запросу никого не найдено.":
+                shortlistMode.SelectedIndex==3?"Все изменения просмотрены.":
+                shortlistMode.SelectedIndex==2?"Нажмите ☆ в списке интересов или выберите «В избранное» в меню хоккеиста.":
                 reportsOnly?"Здесь появятся хоккеисты с завершёнными отчётами.":"Добавьте хоккеиста в наблюдение из меню по правой кнопке.";
             ShowShortlistPlayer();
         }
@@ -2514,15 +2532,16 @@ namespace HockeyOffice
             shortlistAssign.Enabled=p!=null && Projection.Actions82(game,p).HasFlag(PlayerOptions231.Scout);
             shortlistInterest.Enabled=p!=null && (shortlistAssign.Enabled || game.Watchlist.Contains(p.Id));
             shortlistInterest.Text=MarkCaption(p);
+            var header26=StarDetails26(p);
             if(p==null){reportBody.Clear();return;}
             var notes=game.Reports.Where(r=>Projection.PrivateReport9(game,r) && game.LocalReportV2(r,p)).OrderByDescending(r=>r.ReadyDay)
                 .Select(r=>"Отчёт от "+game.DateOf(r.ReadyDay)+" · "+r.Author+"\r\n"+
                     Projection.ReportNote9(game,r)).ToList();
             var job=game.PendingV2(p);
-            if(job!=null && shortlistMode.SelectedIndex==0)
+            if(job!=null && shortlistMode.SelectedIndex!=1)
                 notes.Insert(0,job.Author+" · "+(job.StartedDay>game.Day?"В очереди до "+game.DateOf(job.StartedDay):"В работе")+
                     " · Отчёт к "+game.DateOf(job.ReadyDay)+(job.PreliminaryTerms==null?"":"\r\nПредварительные условия\r\n"+job.PreliminaryTerms));
-            reportBody.Text=p.Name+"\r\n\r\n"+(notes.Count==0?"Отчётов пока нет.":string.Join("\r\n\r\n",notes));
+            reportBody.Text=header26+"\r\n\r\n"+(notes.Count==0?"Отчётов пока нет.":string.Join("\r\n\r\n",notes));
         }
 
 		private void ShowScout()
@@ -5527,6 +5546,7 @@ namespace HockeyOffice
                 (game.Leagues!=null?game.LeagueName7(game.Club)+"   ·   ":"")+
                 (fixture.Home==game.Club?"Дома":"В гостях")+"\r\n"+
                 "Соперник · "+Hockey.Clubs[fixture.Home==game.Club?fixture.Away:fixture.Home];
+            RefreshTasks26();
             pending21=game.Decisions().Count();
             InboxButton21(game.Inbox.Count(m=>!m.Seen));
 		}
@@ -6519,7 +6539,8 @@ namespace HockeyOffice
 		private Button[] PageButtons(TabPage tab)
 		{
 			return (from b in tab.Controls.OfType<Button>()
-				where b != decline && b != counter && (TesterView21.Enabled || !diagnostic21.Contains(b))
+				where b != decline && b != counter && !tasks26.Contains(b) && b!=all26 &&
+                    b!=star26 && b!=options26 && b!=read26 && (TesterView21.Enabled || !diagnostic21.Contains(b))
 				select b).ToArray();
 		}
 
@@ -9142,6 +9163,7 @@ namespace HockeyOffice
 				return;
 			}
             if(!Decision231.Local(game,Mail231(m,"read")).Ok)return;
+            if(m.Sender=="Правление" && m.Subject=="План на сезон")RefreshTasks26();
 			foreach (ListViewItem selectedItem in letters.SelectedItems)
 			{
 				if (selectedItem.Tag == m)

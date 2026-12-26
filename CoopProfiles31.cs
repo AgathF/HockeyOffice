@@ -110,6 +110,10 @@ namespace HockeyOffice
             if(p.Actions.HasFlag(PlayerOptions231.Scout))
             {
                 tools.Controls.Add(ClubUi.Button("Назначить скаута",()=>Scout23(p)));
+                tools.Controls.Add(ClubUi.Button(ManagerUi26.StarText(Star26(p)!=null),()=>{
+                    var current=Person23(p.Id);
+                    if(current!=null){f.Close();ToggleStar26(current);}
+                }));
                 if(p.International36)
                 {
                     var r=InternationalRow36(p);
