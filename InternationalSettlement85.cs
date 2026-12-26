@@ -117,7 +117,7 @@ namespace HockeyOffice
                 Post(to,new ClubEntry{Day=Day,Other=-Cost85(to,b.Fee),Description=note});
                 Post(from,new ClubEntry{Day=Day,Other=Cost85(from,b.Fee),Description=note});
             }
-            Finish41(row,p);
+            Finish41(row,p,hire:!b.Rights);
             row.Public5.Currency="RUB";
             if(!b.Rights && Reserve82.Contains(p))row.Public5.To="Резерв · "+Hockey.Clubs[to];
             if(b.Rights)

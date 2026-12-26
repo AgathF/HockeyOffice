@@ -88,6 +88,8 @@ namespace HockeyOffice
             "История клубов","Итоги и награды","Статистика игроков","Рекорды сезона","Все рекорды","Моя карьера"};
         readonly ComboBox section=Choice(captions,250),years=Choice(new string[0],110);
         readonly TextBox search23=Field(151),detail=TextArea();
+        readonly PictureBox careerMedal=new PictureBox{Dock=DockStyle.Left,Width=100,Visible=false,
+            SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White};
         readonly Label summary=ClubUi.Label("",10,true),counter=ClubUi.Label("");
         internal readonly ListView Grid=new SortableTable{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,
             MultiSelect=false,HideSelection=false,ForeColor=Ink,BorderStyle=BorderStyle.FixedSingle};
@@ -111,6 +113,8 @@ namespace HockeyOffice
             forward=ClubUi.Button("›",()=>ChangeOffset23(ClubBoard23.Size));
             split.Panel1.Controls.Add(Grid);
             split.Panel2.Controls.Add(detail);
+            split.Panel2.Controls.Add(careerMedal);
+            careerMedal.Disposed+=(s,e)=>careerMedal.Image?.Dispose();
             Controls.Add(split);
             var actions=Row(submit,back,counter,forward);
             detail.AccessibleDescription="Дважды нажмите, чтобы открыть подробности в отдельном окне.";
@@ -197,6 +201,18 @@ namespace HockeyOffice
         void ShowChoice()
         {
             var r=Grid.SelectedItems.Count==0?null:(ClubRow23)Grid.SelectedItems[0].Tag;
+            // Only use the label already visible in this manager's private history.
+            string title=Current?.Section=="career" ? r?.Cells.ElementAtOrDefault(1) : null;
+            bool earned=title==Career.AwardText9(Mammoth9.Award,true)[1];
+            bool show=earned || title==Career.AwardText9(Mammoth9.Award,false)[1];
+            if(show && careerMedal.AccessibleName!=title)
+            {
+                var previous=careerMedal.Image;
+                careerMedal.Image=MedalArt.Special9(earned,160);
+                careerMedal.AccessibleName=title;
+                previous?.Dispose();
+            }
+            careerMedal.Visible=show;
             detail.Text=r==null?"Здесь пока нет записей. Уточните поиск или выберите другой раздел.":
                 string.Join("   ·   ",r.Cells.Where(x=>!string.IsNullOrEmpty(x)))+"\r\n"+r.Info;
             bool quote=r?.Key?.StartsWith("quote/")==true;

@@ -163,9 +163,9 @@ namespace HockeyOffice
                 State.Sport.Additional36.Where(p=>p.International36));
             var list=pool.Where(p=> k==0 ? p.Plays24(State.Club) : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club :
                 k==4?p.Listed:k==5?State.Sport.Watched.Contains(p.Id):k==6?State.Sport.Own.TryGetValue(p.Id,out var own) && own.Unhappy:true)
-                .Where(p=> (p.Name+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
+                .Where(p=> (p.DisplayName9+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
                 .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
-            Fill(roster,list.Select(p=>Item(p,(p.Jersey>0?"№"+p.Jersey+"  ":"")+p.Name,p.Position,p.Group36??Team(p.Team),Rating82(p),p.Age,Salary82(p),
+            Fill(roster,list.Select(p=>Item(p,(p.Jersey>0?"№"+p.Jersey+"  ":"")+p.DisplayName9,p.Position,p.Group36??Team(p.Team),Rating82(p),p.Age,Salary82(p),
                 Status23(p))),x=>((PlayerRow)x).Id);
             Selected31();
         }

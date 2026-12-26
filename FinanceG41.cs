@@ -397,7 +397,7 @@ namespace HockeyOffice
                 Before=before.Cap,SellerBefore=p.Team>=0 ? Limits41(p.Team).Cap : 0,CashBefore=Money(t),ForecastBefore=Forecast41(t).Low,
                 SellerCashBefore=p.Team>=0 ? Money(p.Team) : 0,PayrollBefore=before.Payroll,FutureBefore=FutureCap41(t,FinanceYear41+1)};
         }
-        void Finish41(Decision41 d,Player p)
+        void Finish41(Decision41 d,Player p,bool hire=false,Player otherHire=null)
         {
             if(Transactions41.Any(x=>x.Id==d.Id))return;
             int t=d.Buyer>=0 ? d.Buyer : d.Seller;
@@ -414,6 +414,11 @@ namespace HockeyOffice
             // Maintain named stock at the confirmed roster change, never while rendering a form.
             if(d.Seller>=0 && Managed(d.Seller) && Accounts[d.Seller].Retail6!=null)RefreshShop6(d.Seller);
             if(d.Buyer>=0 && d.Buyer!=d.Seller && Managed(d.Buyer) && Accounts[d.Buyer].Retail6!=null)RefreshShop6(d.Buyer);
+            if(hire)
+            {
+                HiredMammoth9(p);
+                if(otherHire!=null)HiredMammoth9(otherHire);
+            }
         }
         void PayFee41(Decision41 d)
         {

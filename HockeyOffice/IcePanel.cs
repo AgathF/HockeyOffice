@@ -130,7 +130,7 @@ namespace HockeyOffice
 			{
 				if (id == Path.GetFileName(id))
 				{
-					string text = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Portraits", id + ".jpg");
+					string text = Mammoth9.Portrait(id);
 					if (File.Exists(text))
 					{
 						try
@@ -167,7 +167,7 @@ namespace HockeyOffice
 			bool flag = match.Period < 3 && p.Id == match.Carrier;
 			g.FillRectangle(flag ? Brushes.LightGoldenrodYellow : Brushes.White, rectangle);
 			Image image = Portrait(p.Id);
-			string text = p.Name.Split(' ').Last();
+			string text = Mammoth9.Surname(p.Name);
 			int width2 = TextRenderer.MeasureText(g, text, Font, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width;
 			int num = Math.Min(Math.Max(28, width - 18 - width2), Math.Min(66, Math.Min(width / 3, RowSize - 9)));
 			Rectangle bounds = new Rectangle(x + 4, y + (rectangle.Height - num) / 2, num, num);

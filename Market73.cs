@@ -222,7 +222,7 @@ namespace HockeyOffice
                 record.Public5.Conditions=(Cross73(t,s)?(q==null?"Трёхсторонний переход":"Два связанных перехода")+" · согласие получено · прежние договоры прекращены":"Новые договоры зарегистрированы")+
                     " · "+p.Name+" до мая "+p.ContractEnd41+(q==null?"":" · "+q.Name+" до мая "+q.ContractEnd41);
             }
-            PayFee41(record);Finish41(record,p);
+            PayFee41(record);Finish41(record,p,hire:!ai && !d.Rights,otherHire:q);
             if(d.Rights)
             {
                 var h=record.Public5;h.From=Hockey.Clubs[s];h.To=Hockey.Clubs[t];h.FromLeague=LeagueName7(s);h.ToLeague=LeagueName7(t);

@@ -48,7 +48,7 @@ namespace HockeyOffice
             } else Replenish41();
             SchoolYear41();
         }
-        void NewJunior41(string id,string name,int club,string pos,int birth,double basis,int height,int weight,bool generated,Candidate9 candidate=null){
+        void NewJunior41(string id,string name,int club,string pos,int birth,double basis,int height,int weight,bool generated,Candidate9 candidate=null,Mammoth9 special=null){
             var row=JuniorData41.Clubs[club];
             int team=int.Parse(row[2]);
             bool modern=generated || OpeningSkills341.Modern(SkillsVersion341);
@@ -84,6 +84,7 @@ namespace HockeyOffice
                 PlayerModel.Prospect(p);p.PrepareDevelopment();
                 if(ProfileSchema31==3) p.Initialize31(Day);
             }
+            special?.Prepare(p);
             Paper9(p);
             if(generated){p.Learn9(BargainingSeed);p.Body9(SeasonYear);}
             p.PreparePhysique();

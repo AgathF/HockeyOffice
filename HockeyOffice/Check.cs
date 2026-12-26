@@ -1986,7 +1986,7 @@ namespace HockeyOffice
 		{
 			Career c = Career.New(0);
 			ClubAccount clubAccount = c.Accounts[0];
-			Expect(Career.Awards.Length == 75 && Career.Awards.Select((string[] a, int i) => int.Parse(a[0]) == i + 1).All((bool x) => x), "75 entries in order");
+			Expect(Career.Awards.Length == 76 && Career.Awards.Select((string[] a, int i) => int.Parse(a[0]) == i + 1).All((bool x) => x), "76 entries in order");
 			string[][] awards = Career.Awards;
 			foreach (string[] array in awards)
 			{
@@ -2684,7 +2684,7 @@ namespace HockeyOffice
 			try
 			{
 				Expect(array2.All((Image x) => x != null), "all illustrated sources");
-				for (int num4 = 51; num4 <= 75; num4++)
+				for (int num4 = 51; num4 <= Career.Awards.Length; num4++)
 				{
 					using (Bitmap bitmap = MedalArt.Icon(num4, "", true, array2, 200))
 					{

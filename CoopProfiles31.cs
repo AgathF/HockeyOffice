@@ -7,7 +7,11 @@ using static HockeyOffice.ClubUi;
 
 namespace HockeyOffice
 {
-    internal sealed partial class PlayerRow { public string Country64; }
+    internal sealed partial class PlayerRow
+    {
+        public string Country64;
+        internal string DisplayName9 => Id==Mammoth9.Id ? Mammoth9.Name(false) : Name;
+    }
 
     internal sealed partial class CoopDesk
     {
@@ -93,9 +97,9 @@ namespace HockeyOffice
             Style(f,"Карточка игрока",800,560);
             f.MinimumSize=new Size(440,330);
             var text=TextArea();
-            var view=new ProfilePositions(text);
+            var view=new ProfilePositions(text,p.Id);
             view.Map.SetVisible(x,p.Position);
-            string heading=p.Name+"    /    "+Rating82(p)+"\r\n"+(p.Group36??Team(p.Team))+"\r\n"+p.Position+"   ·   "+
+            string heading=p.DisplayName9+"    /    "+Rating82(p)+"\r\n"+(p.Group36??Team(p.Team))+"\r\n"+p.Position+"   ·   "+
                 (x.AgeText344??SkillGuideV2.AgeText(p.Age))+"\r\n"+SkillGuideV2.Positions(x)+"   ·   "+Visible31.Hand(x,goalie);
             view.Present(heading,heading+"\r\n"+(string.IsNullOrEmpty(x.CountryNote)?"":x.CountryNote+"\r\n")+
                 SkillGuideV2.Digest(x,goalie)+"\r\n"+SportPresentation231.Summary(x));
