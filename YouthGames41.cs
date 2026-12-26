@@ -316,6 +316,7 @@ namespace HockeyOffice
         {
             if(Day<YouthStartDay41 || Day<=JuniorProcessed41 || Youth41==null || Youth41.Count==0) return;
             JuniorProcessed41=Day;
+            MonthSchools9();
             ReserveTraining33(Youth41);
             int day=Day-August(SeasonYear);
             var date=new DateTime(SeasonYear,8,1).AddDays(day);

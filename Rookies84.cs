@@ -155,6 +155,8 @@ namespace HockeyOffice
             style=DraftWeights84.Styles[role][Pick(rng,DraftWeights84.Style[role])];
             int quality=Pick(rng,DraftWeights84.Quality[band-1]);
             double target=Level(band,quality,rng);
+            var tail=Candidate9.Draw(key^0x7eaa,age,.67,0);
+            if(tail.Max>=93)target=Math.Max(target,tail.Ready);
             // Multiplication by an odd number permutes the 32-bit indices. Sorting
             // public IDs should not sort the class by its pre-draft quality band.
             uint serial=unchecked((uint)index*2654435761u+(uint)year*7919u);
@@ -164,7 +166,10 @@ namespace HockeyOffice
             p.BirthMD9=birth.Month*100+birth.Day;p.ModelBirth9=true;
             p.NhlCountry82=country;
             p.Source="Драфт НХЛ "+year+" · игровой воспитанник";
-            Profile(p,year,slot,age,style,hand,target,quality,rng);
+            Profile(p,year,slot,age,style,hand,Math.Min(84,target),quality,rng);
+            p.Ceiling=Math.Max(p.Ceiling,tail.Max>=93?tail.Max:0);
+            p.Learn9(key);
+            p.Body9(year-1,true);
             return p;
         }
 

@@ -2286,7 +2286,7 @@ namespace HockeyOffice
 			sortableTable2.Columns.Add("Лучший сценарий", 175);
 			TrackTable41(sortableTable2, "skills");
 			bool flag = p.Position == "Вратарь";
-			ListViewGroup listViewGroup = sortableTable2.Groups.Add("size", "Телосложение" + (p.HasMeasurements ? "" : " · игровая модель"));
+			ListViewGroup listViewGroup = sortableTable2.Groups.Add("size", "Телосложение · " + p.BodyHistory9());
 			sortableTable2.Items.Add(new ListViewItem(new string[4]
 			{
 				"Рост",
@@ -3032,7 +3032,7 @@ namespace HockeyOffice
 			grid.Columns.Add("Амплуа", 122);
 			grid.Columns.Add("Возраст", 80);
 			grid.Columns.Add("Уровень", 80);
-			grid.Columns.Add("Сильная сторона", 210);
+			grid.Columns.Add("Источник прав", 210);
 			grid.Columns.Add("Рост и вес", 195);
 			Label note = new Label
 			{
@@ -3062,21 +3062,20 @@ namespace HockeyOffice
 				string text = ((grid.SelectedItems.Count == 1) ? ((string)grid.SelectedItems[0].Tag) : null);
 				bool flag = game.DraftYear == game.SeasonYear;
 				int num = game.Cap73(game.Club) - game.Payroll(game.Club);
-				note.Text = Career.SeasonName(game.SeasonYear) + "  •  Свободно на оклады " + num + " млн ₽\r\n" + (flag ? "Выбор сделан. Дважды щёлкните по строке, чтобы открыть профиль. Новый набор 1 августа." : "Здесь клуб выбирает одного из шести выпускников своей школы. Это игровой набор, общего драфта КХЛ нет. Для отказов откройте «ВХЛ и резерв». Договор двусторонний.");
+				note.Text = Career.SeasonName(game.SeasonYear) + "  •  Свободно на оклады " + num + " млн ₽\r\n" + (flag ? "Выбор сделан. Дважды щёлкните по строке, чтобы открыть профиль. Новый набор 1 августа." : "В списке до шести доступных игроков школы и резерва. Выберите одного для выпуска в основу. Двойной щелчок открывает профиль. Для обратимого вызова воспользуйтесь разделом МХЛ.");
 				grid.BeginUpdate();
 				grid.Items.Clear();
 				foreach (Player item in flag ? (from x in game.Players.Concat(game.Farm)
 					where x.Id == game.DraftPick
 					select x) : game.ProspectClass())
 				{
-					int num2 = Array.IndexOf(item.Attributes, item.Attributes.Max());
 					ListViewItem listViewItem = new ListViewItem(new string[6]
 					{
 						item.Name,
 						item.Position,
 						item.DisplayAge344(game.Date).ToString(),
-						item.Overall.ToString(),
-						((item.Position == "Вратарь") ? Hockey.GoalieSkills : Hockey.Skills)[num2] + "  " + item.Attributes[num2],
+						game.Rating36(item),
+						item.JuniorClub41 > 0 ? History5.School(item.JuniorClub41) : "Резерв клуба",
 						item.MeasurementsText()
 					})
 					{
@@ -3096,10 +3095,9 @@ namespace HockeyOffice
 			};
 			grid.DoubleClick += delegate
 			{
-				if (game.DraftYear == game.SeasonYear)
-				{
-					OpenProfile(game.FindPro(game.DraftPick), f);
-				}
+				if (grid.SelectedItems.Count != 1) return;
+				string id = (string)grid.SelectedItems[0].Tag;
+				OpenProfile(game.FindPro(id) ?? game.Youth41.Find(p => p.Id == id), f);
 			};
 			sign.Click += delegate
 			{

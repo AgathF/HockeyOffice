@@ -16,6 +16,7 @@ namespace HockeyOffice
         {
             if (units <= 0 || p.Retired || p.ReturnDay > Day || p.GrowthRoom341 <= 0) return;
             p.PrepareDevelopment();
+            p.Learn9(BargainingSeed);
             if(p.Uses343 && !p.CanPay343(SeasonYear)) return;
             double credit = units * Development33.Trainability(p,SeasonYear) * Development33.Readiness(p);
             // A long healthy spell outside the lineup reduces transfer from drills to play.
@@ -28,34 +29,41 @@ namespace HockeyOffice
             if (match) p.MinutesCredit += credit;
             else p.PracticeProgress += credit;
             double threshold = match ? 105 : 24;
-            if ((match ? p.MinutesCredit : p.PracticeProgress) < threshold) return;
+            // More than one threshold can be crossed by a long match. Never
+            // consume experience for a channel that made no real change.
+            int step=0;
+            while((match?p.MinutesCredit:p.PracticeProgress)>=threshold && p.GrowthRoom341>0)
+            {
+                int seed=unchecked(BargainingSeed+Day*113+(match?31:71)+step++*65537);
+                if(!Spend9(p,match,seed,out var channel))break;
+                var log=p.Log33(SeasonYear);
+                if(match){p.MinutesCredit-=threshold;log.IceGains++;}
+                else{p.PracticeProgress-=threshold;log.PracticeGains++;}
+                Development33.Mark(log,Day,match?1:2,channel);
+            }
+        }
 
-            var log = p.Log33(SeasonYear);
-            int seed = unchecked(BargainingSeed + Day*113 + (match ? 31 : 71));
+        bool Spend9(Player p,bool match,int seed,out int channel)
+        {
             bool focus = p.TrainingFocus >= 0 && Development33.Sample(p.Id,seed,"focus") < (match ? .23 : .54+.068*Active63(p.Team,Plan63.Video));
             int first = focus ? p.TrainingFocus : (int)(Development33.Sample(p.Id,seed,"channel")*6);
             first = CoachedSkill41(TeachingStaff41(p.Team),p,first,SeasonYear);
-            if (p.Uses343)
-            {
-                if(!Improve343(p,first,seed,out var channel343)) return;
-                if(match) { p.MinutesCredit-=threshold; log.IceGains++; }
-                else { p.PracticeProgress-=threshold; log.PracticeGains++; }
-                Development33.Mark(log,Day,match ? 1 : 2,channel343);
-                return;
-            }
+            if(p.Uses343)return Improve343(p,first,seed,out channel);
             int cap = Math.Min(99,p.Ceiling+3);
             var v = p.Profile31;
             bool goalie = p.Position=="Вратарь";
             for (int j=0;j<6;j++)
             {
-                int channel = (first+j)%6;
+                channel = (first+j)%6;
                 string main = Skills31.Main(goalie,channel);
-                if (p.Attributes[channel]>=cap || !p.CanTrainSkill(SeasonYear,channel)) continue;
-                // Credit one legacy channel, then distribute practice among its specific skills.
-                // No change can compound by re-projecting all six attributes into the profile.
-                p.Attributes[channel]++;
-                if (v!=null)
+                if(v==null)
                 {
+                    if(p.Attributes[channel]>=cap || !p.CanTrainSkill(SeasonYear,channel))continue;
+                    p.Attributes[channel]++;
+                }
+                else
+                {
+                    bool gained=false;
                     foreach (var d in v.Keys)
                     {
                         if (d.Channel!=channel || v.Points[d.Index]>=cap) continue;
@@ -64,15 +72,18 @@ namespace HockeyOffice
                         if (rate<=-.8 || (Development33.Curve(d.Key)==Curve33.Trait && !target)) continue;
                         double chance = .58 + Math.Min(.30,.11*rate);
                         if (d.Key==main || target || Development33.Sample(p.Id,seed,d.Key)<chance)
+                        {
                             v.Points[d.Index]++;
+                            gained=true;
+                        }
                     }
+                    if(!gained)continue;
                 }
-                if(match) p.MinutesCredit-=threshold; else p.PracticeProgress-=threshold;
                 Skills341.Refresh(p);
-                Development33.Mark(log,Day,match ? 1 : 2,channel);
-                if (match) log.IceGains++; else log.PracticeGains++;
-                return;
+                return true;
             }
+            channel=-1;
+            return false;
         }
 
         internal void IceGrowth33(Player p, double minutes, League33 league, double opposition)
@@ -82,13 +93,18 @@ namespace HockeyOffice
             if(ledger.LastIce343==Day) return;
             ledger.LastIce343=Day;
             double school = p.DevelopmentAge343(SeasonYear)<23 && (league==League33.Mhl || league==League33.Vhl)
-                ? SchoolBoost41(p.Team)+Junior63(p)-1 : 1;
+                ? SchoolBoost41(p.Team) : 1;
             double staff = FarmSpeed41(TeachingGrade41(TeachingStaff41(p.Team),p));
-            double role = Development33.Exposure(p.Position,minutes);
-            if(league==League33.Nhl) role*=RolePractice84(p);
-            double challenge = Development33.Challenge(p.Overall,opposition);
-            double normalization = league==League33.Mhl ? 19 : league==League33.Vhl ? 18 : 20;
-            Earn33(p,true, normalization * role * challenge * Development33.Teaching42(staff,facility:school));
+            Earn33(p,true,MatchUnits9(p,minutes,league,opposition,Development33.Teaching42(staff,facility:school)));
+        }
+
+        static double MatchUnits9(Player p,double minutes,League33 league,double opposition,double teaching)
+        {
+            double role=Development33.Exposure(p.Position,minutes);
+            if(league==League33.Nhl || league==League33.Khl)role*=RolePractice84(p);
+            double challenge=Development33.Challenge(p.Overall,opposition);
+            double normalization=league==League33.Mhl ? 19 : league==League33.Vhl ? 18 : 20;
+            return normalization*role*challenge*teaching;
         }
 
         private void LoadAndLearn33(Player p,double minutes,League33 level,double opposition,double effort=1)
@@ -138,6 +154,7 @@ namespace HockeyOffice
         {
             if (p.Retired || p.Progress33?.LastAge==SeasonYear) return;
             p.PrepareDevelopment();
+            p.Learn9(BargainingSeed);
             var log = p.Log33(SeasonYear);
             log.LastAge=SeasonYear;
             bool goalie=p.Position=="Вратарь";

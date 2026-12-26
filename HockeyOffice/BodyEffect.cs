@@ -19,17 +19,22 @@ namespace HockeyOffice
 		internal BodyEffect(Player p)
 		{
 			p.PreparePhysique();
-			double num = p.HeightCm - Measurements.Height(p);
-			double num2 = p.BaseWeightKg - Measurements.Weight(p);
-			double muscleChangeKg = p.MuscleChangeKg;
-			double fatChangeKg = p.FatChangeKg;
-			bool flag = p.Position == "Вратарь";
-			Strength = Measurements.Bound(0.14 * num2 + 0.035 * num + 0.86 * muscleChangeKg, -4.5, 5.0);
-			Skating = Measurements.Bound(-0.034 * num2 + 0.31 * muscleChangeKg - 0.83 * fatChangeKg, -6.0, 2.0);
-			Reach = (flag ? 0.0 : Measurements.Bound(0.004 * num, -0.07, 0.07));
-			Acceleration = Measurements.Bound(-0.0022 * num2 + 0.009 * muscleChangeKg - 0.013 * fatChangeKg, -0.13, 0.07);
-			Load = 1.0 + Measurements.Bound(0.0012 * num2 - 0.006 * muscleChangeKg + 0.023 * fatChangeKg, -0.04, 0.17);
-			Coverage = (flag ? Measurements.Bound(0.13 * num, -1.5, 1.8) : 0.0);
+			double cm = p.HeightCm - Measurements.Height(p);
+			double kg = p.BaseWeightKg - Measurements.Weight(p);
+			double muscle = p.MuscleChangeKg, fat = p.FatChangeKg;
+			bool goalie = p.Position == "Вратарь";
+			// Measured opening profiles already include skating, strength and balance.
+			// Their physical skill modifiers use only changes since the observation.
+			bool measured = p.Profile31?.Origin341!=null && p.VerifiedSize41;
+			double dKg = measured ? (p.MeasuredKg9>0 ? p.BaseWeightKg-p.MeasuredKg9 : 0) : kg;
+			double dCm = measured ? (p.MeasuredCm9>0 ? p.HeightCm-p.MeasuredCm9 : 0) : cm;
+			double residual = p.Profile31==null ? 1.0 : .30;
+			Strength = Measurements.Bound(residual*(0.14*dKg + 0.035*dCm) + 0.86*muscle, -4.5, 5.0);
+			Skating = Measurements.Bound(-0.034*residual*dKg + 0.31*muscle - 0.83*fat, -6.0, 2.0);
+			Acceleration = Measurements.Bound(-0.0022*residual*dKg + 0.009*muscle - 0.013*fat, -0.13, 0.07);
+			Reach = goalie ? 0.0 : Measurements.Bound(0.004*cm, -0.07, 0.07);
+			Load = 1.0 + Measurements.Bound(0.0012*kg - 0.006*muscle + 0.023*fat, -0.04, 0.17);
+			Coverage = goalie ? Measurements.Bound(0.13*residual*cm, -1.5, 1.8) : 0.0;
 		}
 
 		internal double Weighted(int[] weights)

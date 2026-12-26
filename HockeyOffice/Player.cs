@@ -292,9 +292,11 @@ namespace HockeyOffice
 				}
 				else
 				{
-					int num = (Health.Risk(Id + "height") + Health.Risk(Id + "frame") - 100) / 5;
-					HeightCm = Measurements.Height(this) + num;
-					BaseWeightKg = Measurements.Weight(this) + (int)Math.Round(0.72 * (double)num) + (Health.Risk(Id + "mass") - 50) / 5 - ((Id ?? "").StartsWith("rookie-") ? 4 : 0);
+					var frame = new Frame9(this, OverseasFrame9 || !string.IsNullOrEmpty(NhlId82));
+					double age = BodyYear9>0 ? Age9(new DateTime(BodyYear9,8,1)) :
+						BirthYear>0 ? Measurements.Bound(2026-BirthYear,16,30) : 25;
+					if(HeightCm<=0) HeightCm=frame.Height(age);
+					if(BaseWeightKg<=0) BaseWeightKg=frame.Weight(age);
 				}
 			}
 		}
@@ -379,7 +381,7 @@ namespace HockeyOffice
 		internal string MeasurementsText()
 		{
 			PreparePhysique();
-			return HeightCm + " см  ·  " + WeightKg.ToString("0.#") + " кг" + (HasMeasurements ? "" : " (модель)");
+			return HeightCm + " см  ·  " + WeightKg.ToString("0.#") + " кг (" + BodyLabel9 + ")";
 		}
 
 		internal static string SignedBody(double kg)
@@ -394,7 +396,7 @@ namespace HockeyOffice
 		internal string BodyReport()
 		{
 			BodyEffect body = Body;
-			return "Физическая форма  ·  база " + BaseWeightKg + " кг  →  сейчас " + WeightKg.ToString("F1") + " кг\r\nМодель карьеры  ·  мышцы " + SignedBody(MuscleChangeKg) + " кг  ·  жир " + SignedBody(FatChangeKg) + " кг\r\nВ матче  ·  " + ((Position == "Вратарь") ? "перемещение " : "катание ") + SignedBody(body.Skating) + ((Position == "Вратарь") ? "  ·  игра вблизи " : "  ·  борьба ") + SignedBody(body.Strength) + ((Position == "Вратарь") ? ("  ·  перекрытие ворот " + SignedBody(body.Coverage)) : ("  ·  досягаемость " + SignedBody(body.Reach * 100.0) + " см")) + "  ·  усталость " + SignedBody(100.0 * (body.Load - 1.0)) + "%\r\n" + ((LowLoadDays > 9) ? "Долгий простой. После допуска возвращайте нагрузку постепенно." : ("Регулярная нагрузка поддерживает форму. " + ((Position == "Вратарь") ? "Акцент на перемещении ускоряет возврат веса." : "Акцент на силовой борьбе помогает набрать мышцы.")));
+			return BodyHistory9()+"\r\nФизическая форма  ·  база " + BaseWeightKg + " кг  →  сейчас " + WeightKg.ToString("F1") + " кг\r\nМодель карьеры  ·  мышцы " + SignedBody(MuscleChangeKg) + " кг  ·  жир " + SignedBody(FatChangeKg) + " кг\r\nВ матче  ·  " + ((Position == "Вратарь") ? "перемещение " : "катание ") + SignedBody(body.Skating) + ((Position == "Вратарь") ? "  ·  игра вблизи " : "  ·  борьба ") + SignedBody(body.Strength) + ((Position == "Вратарь") ? ("  ·  перекрытие ворот " + SignedBody(body.Coverage)) : ("  ·  досягаемость " + SignedBody(body.Reach * 100.0) + " см")) + "  ·  усталость " + SignedBody(100.0 * (body.Load - 1.0)) + "%\r\n" + ((LowLoadDays > 9) ? "Долгий простой. После допуска возвращайте нагрузку постепенно." : ("Регулярная нагрузка поддерживает форму. " + ((Position == "Вратарь") ? "Акцент на перемещении ускоряет возврат веса." : "Акцент на силовой борьбе помогает набрать мышцы.")));
 		}
 
 		internal int AgeIn(int year)
@@ -436,7 +438,7 @@ namespace HockeyOffice
 			{
 				int num = ((Position == "Вратарь") ? Attributes[0] : ((Attributes[0] + Attributes[5]) / 2));
 				NaturalFitness = Math.Max(36, Math.Min(97, num + (Health.Risk(Id + "fitness") - 50) / 3));
-				PeakAge = PositionPeak344;
+				if(PeakSpan9<=0 || PeakAge<=0)PeakAge = PositionPeak344;
 				HockeySense = Attributes[4];
 			}
 		}

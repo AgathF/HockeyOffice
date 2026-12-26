@@ -13,7 +13,7 @@ namespace HockeyOffice
                 +(Keeper42(p)?.056*Active63(t,Plan63.Keeper):0);
             // School spending affects real reserve sessions, never fictitious AHL minutes.
             if(Nhl82.Is(t) && p.AgeIn(SeasonYear)<23 && Reserve82.Contains(p))
-                capacity+=SchoolBoost41(t)-1+Junior63(p)-1;
+                capacity+=SchoolBoost41(t)-1;
             if(capacity<=0) return 1;
             // Staff have already set the ordinary practice rate. Only scale the increment.
             return 1+capacity*Measurements.Bound(TeachingGrade41(TeachingStaff41(t),p)/85,.55,1.08);
@@ -78,12 +78,6 @@ namespace HockeyOffice
                 f.PipelineYear=SeasonYear;
                 f.Pipeline=.60*f.Pipeline+.40*SchoolCapacity63(t);
             }
-        }
-        double Junior63(Player p)
-        {
-            if(p.Team<0 || Accounts==null) return 1;
-            // Stable individual variation. Does not read the hidden ceiling or create talent.
-            return 1+.17*SiteData63(p.Team).Pipeline*(.4+.8*Development33.Sample(p.Id,0,"school63"));
         }
     }
 }

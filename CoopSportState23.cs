@@ -236,7 +236,14 @@ namespace HockeyOffice
                 reserves.AddRange(c.Reserve82.Where(p=>p.Team==c.Club && !p.Retired && !p.Relief)
                     .Select(p=>Row(p,"Резерв НХЛ")));
             else if(c.DraftYear!=c.SeasonYear)
-                reserves.AddRange(c.ProspectClass().Select(p=>Row(p,"Выбор новичка",false,true)));
+            {
+                var picks=new HashSet<string>(c.ProspectClass().Select(p=>p.Id));
+                foreach(var r in reserves.Where(r=>picks.Contains(r.Person.Id)))
+                {
+                    r.Prospect=true;
+                    r.Group+=" · выпускник";
+                }
+            }
             v.Reserve=reserves.ToArray();
             return v;
         }

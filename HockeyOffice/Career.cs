@@ -2501,93 +2501,79 @@ namespace HockeyOffice
 			DefenceReviewed = true;
 		}
 
+		// The shortlist is a view of existing rights. Opening it consumes no random
+		// numbers, changes no contract and creates no parallel player or NHL claim.
 		internal Player[] ProspectClass()
 		{
-			Random random = new Random(BargainingSeed + SeasonYear * 731 + Club * 31);
-			string[] first = new string[12]
-			{
-				"Андрей", "Михаил", "Всеволод", "Ярослав", "Павел", "Никита", "Илья", "Даниил", "Антон", "Егор",
-				"Матвей", "Марк"
-			};
-			string[] last = new string[12]
-			{
-				"Ветров", "Заречный", "Берестов", "Волнин", "Сиверский", "Рудин", "Баженов", "Вьюгин", "Таланов", "Вершинин",
-				"Озеров", "Смолин"
-			};
-			int offset = random.Next(last.Length);
-			int given = random.Next(first.Length);
-			return Enumerable.Range(0, 6).Select(delegate(int i)
-			{
-				string text = ((i < 3) ? "Нападающий" : ((i < 5) ? "Защитник" : "Вратарь"));
-				int level = random.Next(66, 76);
-				int[] array = (from j in Enumerable.Range(0, 6)
-					select level + random.Next(-5, 6)).ToArray();
-				string id = "rookie-" + SeasonYear + "-" + Club + "-" + i;
-				Player player = new Player
-				{
-					Id = id,
-					Name = first[(given + i * 5) % first.Length] + " " + last[(offset + i) % last.Length],
-					Team = -1,
-					BirthYear = SeasonYear - random.Next(18, 21),
-					Position = text,
-					Attributes = array,
-					Overall = People.Rating(text, array),
-					Teamwork = 50,
-					Discipline = 50,
-					FightTendency = 50,
-					FaceoffRating = array[3],
-					Wage = 3,
-					Years = 2,
-					Role = Hockey.Roles[0],
-					InjuryRisk = Health.Risk(id),
-					Source = "Выпускник школы · игровая генерация " + SeasonYear + "."
-				};
-				PlayerModel.Prospect(player);
-				player.PreparePhysique();
-				GeneratedSkills342.Create(player,Day,level,new Random(unchecked(BargainingSeed+SeasonYear*887+Club*773+i*37)));
-                player.Ceiling = Math.Min(99,player.Overall + random.Next(5, 20));
-				return player;
-			}).ToArray();
+			if (Club < 0 || Nhl82.Is(Club) || Suspended16(Club) || !Offices7.Contains(Club) || DraftYear == SeasonYear)
+				return Array.Empty<Player>();
+			bool Available(Player p) => p.Team == Club && p.JuniorRights && !p.Signed && !p.Retired &&
+				!p.Relief && p.WaiverUntil == 0 && p.ShortUntil == 0 && !Reserved85(p.Id) &&
+				p.ReturnDay <= Day && p.LastFarmGame != Day && !p.AppearanceDays.Contains(Day) &&
+				p.MoveDay9 != Day + 1 && p.AgeIn(SeasonYear) >= 18 && p.AgeIn(SeasonYear) <= 21;
+			var students = Youth41.Where(p => Available(p) && YouthAllowed9(p) && p.TwoWay &&
+				(p.JuniorDeal9 == JuniorDeal9.ThreeWay || p.JuniorDeal9 == JuniorDeal9.TwoWay) &&
+				FindPro(p.Id) == null);
+			var reserve = Farm.Where(p => Available(p) && FindPro(p.Id) == p && !Youth41.Contains(p));
+			// Give older cohorts priority. At equal age use actual game experience
+			// and a stable ID tie-break, never the secret rating or the ceiling.
+			var pool = students.Concat(reserve).GroupBy(p => p.Id).Select(g => g.First())
+				.OrderBy(p => p.BirthYear).ThenByDescending(p => p.LastSeasonGames)
+				.ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
+			var first = FarmRoles.SelectMany((pos,i) => pool.Where(p => p.Position == pos).Take(i+1)).ToArray();
+			return first.Concat(pool.Except(first)).Take(6).ToArray();
 		}
 
 		internal string PickRookie(string id)
 		{
-			if (DraftYear == SeasonYear)
+			if (DraftYear == SeasonYear) return "Выбор в этом сезоне уже сделан.";
+			var source = ProspectClass();
+			var player = source.FirstOrDefault(x => x.Id == id);
+			if (player == null) return "Права, договор или доступность изменились. Обновите список выпускников.";
+			if (!RegistrationWindow42(Club,Date)) return "Окно первого договора закрыто до 1 июня.";
+			if (!CanRegister(Club,player)) return Registration73(Club,player) ?? "Игрок не проходит ограничения заявки.";
+			if (Accounts[Club].Unpaid73 > 0) return "Сначала погасите задержанные зарплаты.";
+			string issue = Issue41(Club,player,player,3,2);
+			if (issue != null) return issue;
+			bool school = Youth41.Contains(player);
+			bool longShot = source.Length == 6 && Mid36(player) == source.Min(q => Mid36(q));
+			var rookieDeal = Begin41("новичок",player,Club);
+			rookieDeal.Previous = 0;
+			if (school)
 			{
-				return "Выбор в этом сезоне уже сделан.";
+				rookieDeal.Public5.From = History5.School(player.JuniorClub41);
+				rookieDeal.Public5.FromLeague = History5.M;
+				rookieDeal.Public5.FromClub = player.JuniorClub41;
+				Youth41.Remove(player);
+				player.VhlClass41 = -SeasonYear;
 			}
-			Player[] source = ProspectClass();
-			Player player = source.FirstOrDefault((Player x) => x.Id == id);
-			if (player == null || Players.Any((Player x) => x.Id == id))
+			else
 			{
-				return "Список изменился. Выберите новичка заново.";
+				LeaveAffiliate24(player);
+				Farm.Remove(player);
 			}
-			if (Issue41(Club,player,null,player.Wage,Math.Max(1,player.Years))!=null)
-			{
-				return "Освободите 3 млн ₽ под потолком. Выбор сохранён за клубом.";
-			}
-			var rookieDeal=Begin41("новичок",player,Club);
-			player.TwoWay = true;
+			player.JuniorRights = player.Registered9 = player.Called9 = false;
+			player.AffiliateId = 0;
+			player.AssignedDay = player.ClubEntryDay = Day;
+			player.MoveDay9 = Day + 1;
+			player.Wage = 3;
+			player.Years = 2;
+			player.Role = Hockey.Roles[0];
 			player.Signed = true;
-			player.ContractStartSeason = (Date.Month==6||Date.Month==7)?SeasonYear+1:SeasonYear; StartContract41(player);
-			player.ClubEntryDay = Day;
+			player.ContractStartSeason = FinanceYear41;
+			StartContract41(player);
 			player.LocationClub = Club;
-			player.PrepareDevelopment();
 			MovePlayer(player, Club);
-			player.Initialize31(Day);
 			Players.Add(player);
-			PrepareStyles();
+			if (school) RegisterYouth9();
 			player.StartingMarketRating = player.Overall;
 			player.StartingMarketWage = player.Wage;
-			CaptureOpening(player, "Из школы");
+			if (player.Opening == null || player.Opening.Year != SeasonYear) CaptureOpening(player, "Из школы");
 			Finish41(rookieDeal,player);
 			DraftYear = SeasonYear;
 			DraftPick = player.Id;
+			if (longShot) Unlock(75);
 			TrackDevelopment();
-			if (player.Overall == source.Min((Player x) => x.Overall))
-			{
-				Unlock(75);
-			}
 			ArenaAudio.Effect("sign");
 			string text = player.Name + " выбран клубом «" + Hockey.Clubs[Club] + "». Контракт на два сезона, 3 млн ₽ в год. Роль — ротация.";
 			Receive("Служба клуба", "Выпускники школы", text, Day);
@@ -2728,7 +2714,7 @@ namespace HockeyOffice
 				return 1.0;
 			}
 			DressingBond b = Bond(p.Id, player.Id, true);
-			if (++pair.Sessions == 10 && pair.Club == Club && p.Id.StartsWith("rookie-", StringComparison.Ordinal) && p.Id.Split('-').ElementAtOrDefault(2) == Club.ToString())
+			if (++pair.Sessions == 10 && pair.Club == Club && (DraftPick == p.Id || Transactions41.Any(d=>d.Kind=="новичок" && d.Buyer==Club && d.Player==p.Id) || p.Id.StartsWith("rookie-", StringComparison.Ordinal) && p.Id.Split('-').ElementAtOrDefault(2)==Club.ToString()))
 			{
 				Unlock(73);
 			}
@@ -3235,6 +3221,10 @@ namespace HockeyOffice
 
 		private void AddClass(int team, bool initial = false)
 		{
+			// Preserve the opening reserves for clubs without a farm. A real MHL
+			// system supplies all subsequent domestic rights through AcademyYear41.
+			if (Nhl82.Is(team) || (!initial && (JuniorData41.Clubs.Values.Any(x => int.Parse(x[2]) == team) ||
+				Youth41.Any(p => p.Team == team && !p.Retired)))) return;
 			string[] array = new string[24]
 			{
 				"Андрей", "Матвей", "Даниил", "Роман", "Арсений", "Глеб", "Александр", "Игорь", "Иван", "Тимур",
@@ -3251,18 +3241,25 @@ namespace HockeyOffice
 				"Тимофеев", "Михеев"
 			};
 			Random rng = new Random(BargainingSeed + SeasonYear * 631 + team * 883);
-			for (int i = 0; i < 3; i++)
+			// StartWorld73 may sign some of the first seven to fill actual
+			// opening vacancies. Draw extra rights only after those seven, so
+			// the IDs, roles, names and profiles in the opening team stay fixed.
+			bool openingVhl = initial && World73 && Lower7(team);
+			for (int pass = 0; pass < (openingVhl ? 6 : 3); pass++)
 			{
+				int i = pass % 3;
 				string pos = FarmRoles[i];
-				int num = Farm.Count((Player player2) => player2.Team == team && player2.Position == pos);
-				int num2 = (initial ? (new int[3] { 2, 2, 3 })[i] : Math.Max(0, (new int[3] { 2, 3, 5 })[i] - num));
-				if (!initial && i > 0 && num < (new int[3] { 3, 5, 8 })[i])
-				{
-					num2 = Math.Max(num2, i);
-				}
-				for (int num3 = 0; num3 < num2; num3++)
+				int target = (initial ? new[] {2,2,3} : new[] {2,3,5})[i];
+				if (pass >= 3)
+					target = i + 1 + Math.Max(0, RoleSlots(pos) - Players.Count(x => x.Team == team && x.Position == pos));
+				int num = Farm.Count(p => p.Team == team && p.Position == pos && !p.Retired && p.JuniorRights &&
+					!p.Signed && p.AgeIn(SeasonYear) >= 18 && p.AgeIn(SeasonYear) <= 21);
+				int num2 = Math.Max(0, target - num);
+				int offset = pass >= 3 ? num : 0;
+				for (int num3 = offset; num3 < offset + num2; num3++)
 				{
 					string id = "academy-" + SeasonYear + "-" + team + "-" + i + "-" + num3;
+					if (FindPro(id) != null || Youth41.Any(x => x.Id == id) || Draft84?.Find(id) != null) continue;
 					int num4 = 0;
 					string name;
 					do
@@ -3282,9 +3279,12 @@ namespace HockeyOffice
 					player.Overall = People.Rating(pos, array3);
 					player.BirthYear = SeasonYear - rng.Next(18, 21);
 					player.Ceiling = Math.Min(95, level + rng.Next(8, 24));
-					player.Source = "Выпускник школы · игровая генерация " + SeasonYear + ".";
+					player.Source = (initial ? "Стартовый резерв" : "Школа без команды МХЛ") + " · игровой выпуск " + SeasonYear + ".";
+					player.Birth9(true);
 					Player p = player;
 					GeneratedSkills342.Create(p,Day,level,new Random(unchecked(BargainingSeed+SeasonYear*937+team*53+i*233+num3)));
+                    p.Learn9(BargainingSeed);
+                    if(!initial)p.Body9(SeasonYear);
                     AddReserve(p, ReserveClub(team));
 					if (!initial) Route5(p,"выпуск школы",team,team,"Школа · "+History5.Club(team),History5.Farm(p.AffiliateId,team),null,History5.V,Managed(team)?"штаб":"ИИ");
 				}

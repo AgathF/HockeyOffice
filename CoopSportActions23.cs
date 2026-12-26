@@ -204,7 +204,7 @@ namespace HockeyOffice
         {
             if(game.DraftYear==game.SeasonYear || !game.ProspectClass().Any(x=>x.Id==o.Target))return invalid;
             var reply=game.PickRookie(o.Target);
-            if(game.DraftPick!=o.Target)return Answer.No(reply);
+            if(game.DraftYear!=game.SeasonYear || game.DraftPick!=o.Target)return Answer.No(reply);
             if(o.Confirm)
             {
                 var affiliate=game.Farms7().FirstOrDefault(x=>game.FarmSlot(club,x.Id));

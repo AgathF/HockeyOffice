@@ -64,7 +64,8 @@ namespace HockeyOffice
 
         internal void Migrate9(string path=null)
         {
-            if(Migration9>=1)return;
+            if(Migration9<2)PrepareGrowth9(true);
+            if(Migration9>=1){Migration9=2;return;}
             foreach(var p in Players.Concat(Farm).Concat(Independent41))
                 p.Birth9(p.Id.StartsWith("academy-") || p.Id.StartsWith("intake-") || p.Id.StartsWith("rookie-"));
             foreach(var p in Youth41)Paper9(p);
@@ -75,7 +76,7 @@ namespace HockeyOffice
                     q.AgeIn(SeasonYear)==20 && q.BirthMD9>0 && !AgeMhl9(q)).ToArray())ExitSchool9(p);
             }
             RegisterYouth9();
-            Migration9=1;
+            Migration9=2;
         }
 
         internal void Free9(Player p,int former,string from,string league)

@@ -131,8 +131,8 @@ namespace HockeyOffice
         }
         internal static double Learning(double level, double room)
         {
-            double ability = .30 + 1.22 / (1 + Math.Exp((level - 75) / 5.7));
-            return ability * (room <= 0 ? 0 : .18 + .82 * (1 - Math.Exp(-room / 5)));
+            double ability = .94 + .58 / (1 + Math.Exp((level - 75) / 5.7));
+            return ability * (room <= 0 ? 0 : .47 + .53 * (1 - Math.Exp(-room / 4)));
         }
         internal static double AgeRate(Curve33 c, double age, double peak, double physical, double fitness, int loss)
         {
@@ -154,7 +154,10 @@ namespace HockeyOffice
         }
         internal static double Rate(Player p, int year, string key)
         {
-            return AgeRate(Curve(key), p.DevelopmentAge343(year), p.PeakAge, p.PhysicalPeak, p.NaturalFitness, p.RecoveryLoss);
+            double span=p.PeakSpan9>0?p.PeakSpan9-2:0;
+            double rate=AgeRate(Curve(key),p.DevelopmentAge343(year),p.PeakAge+span,
+                p.PhysicalPeak+.35*span,p.NaturalFitness,p.RecoveryLoss);
+            return rate<0 && p.Decline9>0 ? Math.Max(-4.5,rate*p.Decline9) : rate;
         }
         // Separate deterministic samples. Reading a projection never advances the career RNG.
         internal static double Sample(string id, int seed, string item)
@@ -184,10 +187,17 @@ namespace HockeyOffice
 
         internal static double Trainability(Player p, int year)
         {
-            double age = p.DevelopmentAge343(year) - p.PeakAge;
-            double late = 1 / (1 + Math.Exp((age+1.5)/2.45));
-            return Learning(Skills341.Level(p), p.GrowthRoom341) * (.075 + .995 * late)
-                * (1 - .035 * Math.Min(10, p.RecoveryLoss));
+            int age=p.DevelopmentAge343(year);
+            double level=Skills341.Level(p),room=p.GrowthRoom341;
+            if(room<=0)return 0;
+            // Learning remains a continuous cost at the top end, with no
+            // cut at any displayed rating. The spurt shifts with maturation.
+            double learning=Learning(level,room);
+            int phase=age-p.Mature9;
+            double spurt=phase< -1?.5:phase==-1?.82:phase<=2?1.36:phase==3?1.13:1;
+            double prime=1/(1+Math.Exp((age-p.PeakAge-.5*(p.PeakSpan9-2))/2.1));
+            double transition=.79+.3/(1+Math.Exp((20.5-age)/1.2));
+            return learning*transition*(.055+prime)*spurt*(p.Pace9>0?p.Pace9:1)*(1-.035*Math.Min(10,p.RecoveryLoss));
         }
         internal static double Readiness(Player p)
         {

@@ -1,0 +1,3 @@
+source,n,dh_min,dh05,dh50,dh95,dh_max,dw_min,dw05,dw50,dw95,dw_max
+WJSS,10,0,0,0,4.1,5,-1,-0.55,1.5,6.65,8
+Model,10000,0,0,0,3,4,0,0,1,2,4

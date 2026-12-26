@@ -48,7 +48,7 @@ namespace HockeyOffice
             } else Replenish41();
             SchoolYear41();
         }
-        void NewJunior41(string id,string name,int club,string pos,int birth,double basis,int height,int weight,bool generated){
+        void NewJunior41(string id,string name,int club,string pos,int birth,double basis,int height,int weight,bool generated,Candidate9 candidate=null){
             var row=JuniorData41.Clubs[club];
             int team=int.Parse(row[2]);
             bool modern=generated || OpeningSkills341.Modern(SkillsVersion341);
@@ -62,7 +62,8 @@ namespace HockeyOffice
               Wage=3,StartingMarketWage=3,Years=2,JuniorRights=true,TwoWay=true,FaceoffRating=skills[3],
               Familiarity=Enumerable.Repeat(35.0,4).ToArray(),InjuryRisk=Health.Risk(id),
               Source=row[1]+" · "+(generated?"Набор школы "+SeasonYear+" · игровой воспитанник":"МХЛ 2026/27 · права и потенциал смоделированы")};
-            if(modern)
+            if(candidate!=null)candidate.Develop(p,Day);
+            else if(modern)
             {
                 if(generated || Day!=0 || id==Skills31.Hold || !OpeningSkills341.TryApply(p,"NHL",id))
                 {
@@ -83,31 +84,19 @@ namespace HockeyOffice
                 PlayerModel.Prospect(p);p.PrepareDevelopment();
                 if(ProfileSchema31==3) p.Initialize31(Day);
             }
-            p.PreparePhysique();
             Paper9(p);
+            if(generated){p.Learn9(BargainingSeed);p.Body9(SeasonYear);}
+            p.PreparePhysique();
             Youth41.Add(p);
         }
         void Replenish41(){
             string[] given="Марк Егор Илья Степан Пётр Михаил Ярослав Дмитрий Роман Вадим Никита Максим Александр Артур Антон Матвей Алексей Арсений Тимофей Павел Глеб Иван Фёдор Кирилл".Split(' ');
             string[] family="Зорин Петров Ершов Тихонов Рыбин Лунёв Орлов Костин Волков Виноградов Соболев Назаров Сафонов Марков Жуков Воробьёв Горшков Фомин Куликов Егоров Панов Козлов Шилов Макаров Руднев Чернов Семёнов Захаров Баландин Анохин Круглов Серов Мельников Никитин Кузнецов Лобанов".Split(' ');
-            foreach (int club in JuniorData41.Clubs.Keys.OrderBy(i=>i)){
-                var random=new Random(unchecked(BargainingSeed+SeasonYear*571+club*1187));
-                var names=new HashSet<string>(Youth41.Where(p=>p.JuniorClub41==club).Select(p=>p.Name));
-                int index=0;
-                foreach(var pos in new[]{"Вратарь","Защитник","Нападающий"}){
-                    int target=pos=="Вратарь"?3:pos=="Защитник"?9:15;
-                    int count=Youth41.Count(p=>p.JuniorClub41==club&&p.Position==pos);
-                    for(int i=count;i<target;i++){
-                        string name;
-                        do{name=given[random.Next(given.Length)]+" "+family[random.Next(family.Length)];}while(!names.Add(name));
-                        int age=random.Next(16,count==0?21:19);
-                        NewJunior41("intake-"+SeasonYear+"-"+club+"-"+index++,name,club,pos,SeasonYear-age,random.Next(51,63)+(age-16)*1.55,0,0,true);
-                    }
-                }
-            }
+            foreach(int club in JuniorData41.Clubs.Keys.OrderBy(i=>i))AcademyIntake9(club,given,family);
         }
         internal double SchoolBoost41(int team){
-            return team<0?1:1+Math.Sqrt(SchoolSpent41[team]/30.0)*.32;
+            if(team<0 || team>=SchoolSpent41.Length)return 1;
+            return 1+.065*Math.Sqrt(SchoolSpent41[team]/30.0)+.035*(Accounts?[team]?.Site63?.Pipeline??0);
         }
         internal string Invest41(int team,int amount) => Academy232(Legacy232(team),amount,true).Text;
         void SchoolYear41() {
@@ -133,6 +122,8 @@ namespace HockeyOffice
         void AcademyYear41() {
             foreach(var q in Players.Concat(Farm).Where(x=>x.Called9 && (x.Team<0 || !AgeMhl9(x) || x.JuniorEnd9<=SeasonYear || x.AffiliateId!=0)))q.Called9=q.Registered9=false;
             Mature63();
+            PrepareGrowth9(false);
+            foreach(var s in Schools9)s.Promoted=Players.Count(p=>p.Team>=0 && p.JuniorClub41==s.School && p.AppearanceDays.Count>0);
             foreach(var p in Youth41) AgeSeason33(p);
             int ours=0;
             foreach(var p in Youth41.Where(q=>q.AgeIn(SeasonYear)>20 || q.AgeIn(SeasonYear)==20 && q.BirthMD9>0 && !AgeMhl9(q)).ToArray()){
@@ -158,10 +149,10 @@ namespace HockeyOffice
             var go=new Button{Text="Вложить в академию",Dock=DockStyle.Fill,FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(15,77,123),ForeColor=Color.White};
             Action refresh=delegate{
                 int t=game.Club,paid=game.SchoolSpent41[t];
-                note.Text=Hockey.Clubs[t]+"   /   "+Career.SeasonName(game.SeasonYear)+"\r\nВложено "+paid+" млн ₽    ·    в кассе "+game.Cash[t]+" млн ₽\r\n\r\nДополнительные занятия ускоряют развитие за игровое время в МХЛ и в резерве до 23 лет. Без матчей прибавки нет. При достижении потенциала рост останавливается.\r\n\r\nОплата сразу, до 31 июля "+(game.SeasonYear+1)+". При повышении уровня списывается только разница. Вложения не возвращаются.";
+                note.Text=Hockey.Clubs[t]+"   /   "+Career.SeasonName(game.SeasonYear)+"\r\nВложено "+paid+" млн ₽    ·    в кассе "+game.Cash[t]+" млн ₽\r\n\r\nШкола учитывает ежемесячный бюджет, наставников и доступный лёд. Качество и охват растут несколько лет. Поздний платёж не меняет готовый выпуск.\r\n"+string.Join("\r\n",Career.JuniorClubs41().Where(x=>int.Parse(x[2])==t).Select(x=>x[1]+" · "+game.IntakeText9(int.Parse(x[0]))))+"\r\n\r\nОплата сразу, до 31 июля "+(game.SeasonYear+1)+". При повышении уровня списывается только разница. Вложения не возвращаются.";
                 choice.Items.Clear();
                 foreach(int n in Career.SchoolLevels41.Where(x=>x>paid))
-                    choice.Items.Add(n+" млн ₽  ·  +"+Math.Round(32*Math.Sqrt(n/30.0))+"% к развитию  ·  доплата "+(n-paid)+" млн ₽");
+                    choice.Items.Add(n+" млн ₽  ·  +"+Math.Round(6.5*Math.Sqrt(n/30.0))+"% к эффекту практики  ·  доплата "+(n-paid)+" млн ₽");
                 go.Enabled=choice.Enabled=choice.Items.Count>0;
                 if(go.Enabled)choice.SelectedIndex=0;else result.Text="Максимальный уровень до конца сезона.";
             };

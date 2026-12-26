@@ -102,7 +102,7 @@ namespace HockeyOffice
             reserveNote82.Text=nhl?"Вызов из резерва доступен в разделе «НХЛ» → «Заявка и ведомость».":
                 "Отправка в фарм доступна по ПКМ на игроке основы.";
             int k=pool23.SelectedIndex;
-            Fill(reserve23,State.Sport.Reserve.Where(r=>k<=0 || (k==1?!r.Youth && !r.Prospect && r.Until==0:
+            Fill(reserve23,State.Sport.Reserve.Where(r=>k<=0 || (k==1?!r.Youth && r.Until==0:
                 k==2?r.Youth:k==3?r.Until>0:r.Prospect)).Select(r=>{
                 var p=r.Person;
                 return Item(p,r.Group,p.Name,p.Position,p.Age,Rating82(p),r.Prospect?"Школа":Team(p.Team),

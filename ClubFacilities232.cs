@@ -73,6 +73,7 @@ namespace HockeyOffice
                     return Denied232("Выберите более высокий уровень. Вложения действуют до конца сезона.");
                 int delta=amount-SchoolSpent41[t];
                 long cost=delta*Million41;
+                if(Active65 && !Managed(t) && (Accounts[t].Unpaid73>0 || !Nhl82.Is(t) && (FieldFor7()==null || Calendar18(t).Free<cost)))return Denied232("Сначала обеспечьте обязательные платежи.");
                 if(Available14(t)<cost)return Denied232("Не хватает средств. Для перехода нужны ещё "+delta+" млн ₽.");
                 return Plan232("Подготовка · доплата "+ClubMoney86.Amount(t,cost)+" до 31 июля "+(SeasonYear+1)+".",()=>{
                     Post(t,new ClubEntry {Day=Day,Investment=cost,Description="Академия · развитие игроков, сезон "+SeasonName(SeasonYear)});

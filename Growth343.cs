@@ -12,6 +12,7 @@ namespace HockeyOffice
             int age=Profile31?.Origin341?.StartAge343 ?? 0;
             if(Uses343 && age>0) return age+year-2026;
             if(Uses343 && Career.BirthVhl344(this,out _)) return DisplayAge344(new DateTime(year,8,1));
+            if(BirthYear>0 && BirthMD9>0)return year-BirthYear-(BirthMD9>801?1:0);
             return AgeIn(year);
         }
 
