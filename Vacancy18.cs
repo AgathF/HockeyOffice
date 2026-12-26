@@ -25,6 +25,8 @@ namespace HockeyOffice
         internal int StaffNeed18(int t)
         {
             var b=Offices62.Find(o=>o.Team==t)?.Board17;
+            if(b?.Interim?.Invited==true)
+                return Math.Max(0,(Post23(t,0)?.Salary??0)-b.Interim.Advance);
             return b?.Vacancy18==null || Managed(t) || Post23(t,0)!=null && b.Interim==null?0:b.Vacancy18.Need;
         }
 
@@ -48,7 +50,7 @@ namespace HockeyOffice
         bool SearchDue18(int t,Mandate17 b)
         {
             if(b==null || b.Interim==null && Post23(t,0)!=null ||
-                b.Interim!=null && (!b.Interim.Vacancy || Managed(t)))return false;
+                b.Interim!=null && (b.Interim.Invited || !b.Interim.Vacancy || Managed(t)))return false;
             var v=b.Vacancy18;
             if(v==null)return true;
             if(v.Checked>=Day)return false;
@@ -78,7 +80,7 @@ namespace HockeyOffice
             bool notice=v.LastNotice<0 || Day-v.LastNotice>=(human?28:7) ||
                 reason!=v.Cause && Day-v.LastNotice>=3;
             v.Checked=Day;
-            v.Next=b.Interim!=null?Math.Min(Day+7,b.ReviewDue):Day+7;
+            v.Next=b.Interim!=null && b.ReviewDue>Day?Math.Min(Day+7,b.ReviewDue):Day+7;
             v.Market=MarketStamp18();
             v.Need=request;
             v.HasCash=request>0 && Available14(t)>=request*Million41;
@@ -89,7 +91,7 @@ namespace HockeyOffice
             v.Offers=search?.Offers??0;v.Refused=search?.Refused??0;
             v.Cause=reason;
             v.Owner=human?"менеджер":money?"финансовая служба":"генменеджер";
-            v.Action=human?"В «Мой клуб → Штаб» выберите помощника на пробный срок при наличии согласия или откройте рынок штаба.":
+            v.Action=human?"В «Мой клуб → Штаб» назначьте своего помощника или пригласите свободного и. о. на шесть матчей. Для постоянного договора откройте рынок штаба.":
                 money?"Проверить покрытие "+ClubMoney86.Cash(t,request*Million41)+" на найм без ущерба для зарплат.":
                 "Проверить новые освобождения, согласие на переход и готовность помощников.";
             if(b.DueGames==0 && !b.Closed)b.ReviewDue=v.Next;

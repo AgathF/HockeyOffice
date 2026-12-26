@@ -6,9 +6,9 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
 $version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
-# RC14 through RC18 Staff use the RC13 resource set. Verify all hashes and the embedded receipt.
-if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-nhl','0.42.0-rc15-rosters','0.42.0-rc16-merge','0.42.0-rc16-integration','0.42.0-rc16-fund','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-staff'){$version='0.42.0-rc13-g43-save'}
-if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected a supported Windows delivery from RC4 through RC18 Staff'}
+# RC14 through RC18 Staff v2 use the RC13 resource set. Verify all hashes and the embedded receipt.
+if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-nhl','0.42.0-rc15-rosters','0.42.0-rc16-merge','0.42.0-rc16-integration','0.42.0-rc16-fund','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-staff','0.42.0-rc18-staff-v2'){$version='0.42.0-rc13-g43-save'}
+if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected a supported Windows delivery from RC4 through RC18 Staff v2'}
 $hashes=[ordered]@{
     'PublicPositions32.csv'='27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA'
     'OpeningSides32.dat'='D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443'

@@ -96,6 +96,8 @@ namespace HockeyOffice
                 string result(Career career,bool recover)
                 {
                     var a=career.Office62(t);var agenda=a.Board17;
+                    var original=career.Post23(t,0);
+                    int originalSalary=original.Salary,originalEnd=original.Until;
                     string path="";
                     int first=games;
                     for(int i=1;i<=2;i++)
@@ -112,9 +114,14 @@ namespace HockeyOffice
                             continue;
                         }
                         var back=career.Post23(t,trial.Role);
-                        Check17(agenda.Interim==null && career.HeadName(t)!=old && back!=null &&
-                            back.Name==trial.Name && back.Salary==now.Salary && back.Until==now.Until &&
-                            career.StaffDeals.Count(d=>d.Name==trial.Name)==1,"return without rehiring old head");
+                        Check17(agenda.Interim==null && career.HeadName(t)!=old &&
+                            career.StaffDeals.Count(d=>d.Name==trial.Name)==1,"one post after interim");
+                        if(recover)
+                            Check17(back==null && career.HeadName(t)==trial.Name && before-career.Money(t)>cost &&
+                                career.NamedStaff41(trial.Name).Role==0,"successful interim succeeds dismissed head");
+                        else
+                            Check17(back==original && back.Name==trial.Name && back.Salary==originalSalary &&
+                                back.Until==originalEnd,"unsuccessful assistant returns");
                         break;
                     }
                     Console.WriteLine("staff-v2 synthetic continuation"+path);

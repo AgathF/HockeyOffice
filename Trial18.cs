@@ -8,6 +8,7 @@ namespace HockeyOffice
     public sealed partial class Mandate17
     {
         [XmlAttribute] public bool TrialUsed18;
+        [XmlAttribute] public string Declined18;
         public bool ShouldSerializeTrialUsed18()=>TrialUsed18;
         public Vacancy18 Vacancy18;
     }
@@ -85,15 +86,17 @@ namespace HockeyOffice
             return offers.Any(x=>VacancyTrial232(Computer232(s.Team),x.Contract,true).Applied);
         }
 
-        // Amend one paid deal until its existing end date. No severance or
-        // second prepaid year. The next renewal uses the full annual salary.
+        // Amend the same contract. Internal staff receive the difference for
+        // the remaining days. A guest receives the annual price less the advance.
         internal ClubResult232 Promote18(ClubActor232 actor,Snapshot62 s,string name,bool apply)
         {
             return Decide232(actor,apply,t=>{
                 var b=Offices62.Find(o=>o.Team==t)?.Board17;
                 var d=Post23(t,0);var trial=b?.Interim;
-                if(trial==null || !trial.Vacancy || b.Closed || trial.Name!=name || d==null || d.Name!=name ||
-                    d.Until<=Day || Day>=trial.Until || Post23(t,trial.Role)!=null || s.Team!=t || s.Day!=Day ||
+                if(trial==null || b.Closed || trial.Name!=name || d==null || d.Name!=name ||
+                    d.Until<=Day || Day>=trial.Until || !trial.Invited && Post23(t,trial.Role)!=null || s.Team!=t || s.Day!=Day ||
+                    trial.DecideBy>0 && Day>=trial.DecideBy ||
+                    !actor.Automatic && (!trial.ByManager || !trial.Passed) ||
                     StaffBids23.Any(x=>x.Name==name || x.Team==t && (x.Role==0 || x.Role==trial.Role)) ||
                     actor.Automatic && (s.Games<b.DueGames || s.Points-b.WarningPoints<b.Required))
                     return Denied232("Испытательный срок ещё не пройден или договор изменился.");
@@ -101,21 +104,23 @@ namespace HockeyOffice
                 if(p==null || !CanApproach(p,t) || AliasEmployed18(p,d) || Grade(p)<72 ||
                     BenchScore62(s,p.ActingHeadV2())<68)return Denied232("Нет согласия на постоянную работу.");
                 int paid=d.Salary>0?d.Salary:p.Price;
-                int salary=Math.Max(paid+1,2*Request23(p,d));
-                int extra=(int)Math.Ceiling((salary-paid)*(d.Until-Day)/365m);
-                if(salary>StaffMax232 || !CanPayStaff62(s,extra) || Available14(t)<extra*Million41)
+                int salary=trial.Invited?d.Salary:Math.Max(paid+1,2*Request23(p,d));
+                int extra=trial.Invited?salary-trial.Advance:(int)Math.Ceiling((salary-paid)*(d.Until-Day)/365m);
+                int end=trial.Invited?trial.Until-InterimLimitV2+365:d.Until;
+                if(extra<=0 || salary>StaffMax232 || !CanPayStaff62(s,extra) || Available14(t)<extra*Million41)
                     return Denied232("Не покрыта доплата до конца договора.");
-                string note=name+" · главный тренер до "+DateOf(d.Until)+
-                    $", годовой оклад {salary} млн ₽. Доплата за остаток срока {extra} млн ₽.";
+                string note=name+" · главный тренер до "+DateOf(end)+
+                    ", годовой оклад "+ClubMoney86.Amount(t,salary*Million41)+". Доплата за остаток срока "+
+                    ClubMoney86.Amount(t,extra*Million41)+".";
                 return Plan232(note,()=>{
-                    if(Graduates.Contains(p)){p.Role=0;p.Price=salary;}
-                    else
+                    if(p.Role!=0 && Graduates.Contains(p)){p.Role=0;p.Price=salary;}
+                    else if(p.Role!=0)
                     {
                         var head=p.ActingHeadV2();
                         head.Price=salary;
                         Promoted18.Add(head);
                     }
-                    d.Salary=salary;d.Previous=70;
+                    d.Salary=salary;d.Previous=70;d.Until=end;
                     b.Interim=null;b.Vacancy18=null;
                     Post(t,new ClubEntry{Day=Day,StaffCost=extra*Million41,Description="Утверждение тренера · "+name});
                     Accounts[t].LastBoardReview=Day;
@@ -123,7 +128,7 @@ namespace HockeyOffice
                     b.Decision="утверждение";
                     Record17(t,"утверждение",note,name,-extra*Million41);
                     Log("Главным тренером клуба «"+Hockey.Clubs[t]+"» утверждён "+name+".");
-                },-extra*Million41,d.Until);
+                },-extra*Million41,end);
             });
         }
     }

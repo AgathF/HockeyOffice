@@ -3037,7 +3037,7 @@ namespace HockeyOffice
 		internal int OutsideFee(StaffCandidate p)
 		{
 			string text = MarketOrigin(p);
-			if (!(text == "Свободен"))
+			if (text != "Свободен" && text != StaffPool18.Break)
 			{
 				if (!(text == "ВХЛ"))
 				{
@@ -3058,6 +3058,8 @@ namespace HockeyOffice
 		internal string ExternalTerms(StaffCandidate p)
 		{
 			string text = MarketOrigin(p);
+			if(text==StaffPool18.Break)
+				return "После перерыва · без выкупа. "+(CanApproach(p)?"Готов обсуждать возвращение.":"Пока не готов вернуться. Новый контакт с "+DateOf(90*(Day/90+1))+".");
 			return text + ((text == "Свободен") ? "" : (" · " + p.Employer)) + "   |   Оклад " + p.Price + " млн ₽ + надбавка за переезд " + MovePremium(p) + "% = " + RequestedStaffSalary(p) + " млн ₽/год. Компенсация " + OutsideFee(p) + " млн ₽." + (CanApproach(p) ? "" : (" Сейчас агент отклонил переезд. Новый контакт с " + DateOf(90 * (Day / 90 + 1)) + "."));
 		}
 

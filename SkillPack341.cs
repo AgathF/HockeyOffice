@@ -33,7 +33,7 @@ namespace HockeyOffice
             if(original.Value.Hash!=Digest || full.Value.Hash!=Snapshots11.Full)throw Invalid();
         }
         internal static InvalidDataException Invalid() =>
-            new InvalidDataException("Не совпадают версия, схема или контрольная сумма PlayerSkills. Проверьте снимок карьеры и комплект RC18 Staff.");
+            new InvalidDataException("Не совпадают версия, схема или контрольная сумма PlayerSkills. Проверьте снимок карьеры и комплект RC18 Staff v2.");
 
         internal sealed class Row
         {

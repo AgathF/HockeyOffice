@@ -38,8 +38,17 @@ namespace HockeyOffice
             var trial=b.Interim;
             if(trial==null)return true;
             var d=Post23(t,0);
-            return (b.EarlyExitV2!=null || trial.Vacancy && b.TrialUsed18) && !b.Closed && d!=null && d.Name==trial.Name &&
-                d.Until>trial.Until && (trial.Role==1 || trial.Role==2) && Post23(t,trial.Role)==null &&
+            if(b.Closed || d==null || d.Name!=trial.Name || trial.DecideBy<0 || trial.DecideBy>trial.Until ||
+                trial.DecideBy>0 && (!trial.ByManager || !trial.Passed) || trial.Passed && !trial.ByManager)return false;
+            if(trial.Invited)
+            {
+                var p=NamedStaff41(d.Name);
+                if(!trial.Vacancy || p==null || p.Role<0 || p.Role>2 || d.Until!=trial.Until ||
+                    d.Salary<=0 || d.Salary>StaffMax232 || trial.Advance!=TrialCost18(d.Salary) ||
+                    trial.Until-InterimLimitV2>Day || trial.Until<=Day-1)return false;
+            }
+            else if(d.Until<=trial.Until || trial.Advance!=0 || trial.Role<1 || trial.Role>2 || Post23(t,trial.Role)!=null)return false;
+            return (b.EarlyExitV2!=null || trial.Vacancy && b.TrialUsed18) &&
                 (!trial.Vacancy || trial.Until>0 && b.ReviewDue<trial.Until && Named18(trial.Name)) &&
                 b.DueGames==b.WarningGames+6 && (b.WarningGames==trial.FirstGame || b.WarningGames==trial.FirstGame+6);
         }
@@ -74,8 +83,8 @@ namespace HockeyOffice
             });
         }
 
-        // Expiry only restores the role reserved in the original employment
-        // agreement. Permanent appointments go through Hire232 separately.
+        // A guest has no reserved position in this club. The guaranteed
+        // trial pay stays with the coach even if the club declines the option.
         void ReturnInterimV2(int t)
         {
             lock(Transactions41)
@@ -84,7 +93,12 @@ namespace HockeyOffice
                 var trial=b?.Interim;
                 if(trial==null)return;
                 var d=Post23(t,0);
-                if(d!=null && d.Name==trial.Name && Post23(t,trial.Role)==null)
+                if(trial.Invited)
+                {
+                    b.Declined18=trial.Name;
+                    if(d!=null && d.Name==trial.Name)RemoveStaff232(d);
+                }
+                else if(d!=null && d.Name==trial.Name && Post23(t,trial.Role)==null)
                 {
                     d.Role=trial.Role;
                     SetStaffValue(d.Role,t,trial.Value);
@@ -94,7 +108,10 @@ namespace HockeyOffice
                 Changed62(t,true);
                 if(b.Year==SeasonYear && !Suspended16(t))ChangeCoach17(t);
                 b.Decision="завершение работы и. о.";
-                Record17(t,"возврат помощника",trial.Name+" · "+StaffCandidate.Roles[trial.Role],trial.Name);
+                if(trial.Invited)Record17(t,"конец пробы",trial.Name+" · договор завершён, тренер снова доступен.",trial.Name);
+                else Record17(t,"возврат помощника",trial.Name+" · "+StaffCandidate.Roles[trial.Role],trial.Name);
+                if(trial.ByManager)MailTo(t,"Штаб","Испытательный срок завершён",trial.Name+
+                    (trial.Invited?" вернулся на рынок.":" вернулся на прежнюю должность."),Day);
             }
         }
 
@@ -132,7 +149,8 @@ namespace HockeyOffice
         internal bool CanApproach(StaffCandidate p,int team)
         {
             int num = MovePremium(p);
-            if (num == 0 && MarketOrigin(p)!="МХЛ")
+            bool returning=MarketOrigin(p)==StaffPool18.Break;
+            if (num == 0 && MarketOrigin(p)!="МХЛ" && !returning)
             {
                 return true;
             }
@@ -149,7 +167,8 @@ namespace HockeyOffice
                 orderby g.Day descending
                 select g).Take(12).ToArray();
             int num3 = ((array.Length >= 6) ? ((int)Math.Round(20.0 * (array.Average((PeriodGame g) => (g.Score[(g.Home != team) ? 1 : 0] <= g.Score[(g.Home == team) ? 1 : 0]) ? 0.0 : 1.0) - 0.5))) : 0);
-            return new Random(num2).Next(100) >= ((num == 80) ? 80 : 35) - num3;
+            int barrier=returning ? (Lower7(team)?55:30) : num==80 ? 80 : 35;
+            return new Random(num2).Next(100) >= barrier-num3;
         }
 
         internal string StaffAvailability232(int t,StaffCandidate p,StaffContract source)
@@ -164,7 +183,8 @@ namespace HockeyOffice
                 return "До завершения временной работы переход недоступен.";
             if(p.Role<5 && AliasEmployed18(p,source))return "У специалиста уже есть договор.";
             if(p.Origin!=null && !CanApproach(p,t))
-                return "Агент отклонил переезд. Новый контакт с "+DateOf(90*(Day/90+1))+".";
+                return (MarketOrigin(p)==StaffPool18.Break?"Пока не готов вернуться.":"Агент отклонил переезд.")+
+                    " Новый контакт с "+DateOf(90*(Day/90+1))+".";
             return null;
         }
 

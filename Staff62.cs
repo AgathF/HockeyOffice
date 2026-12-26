@@ -14,7 +14,8 @@ namespace HockeyOffice
                 if(a.LastCheck==Day) continue;
                 a.LastCheck=Day;
                 var b=a.Board17;
-                if(b?.Interim!=null && (Managed(t) && !b.Interim.ByManager || Day>=b.Interim.Until))
+                if(b?.Interim!=null && (Managed(t) && !b.Interim.ByManager || Day>=b.Interim.Until ||
+                    b.Interim.DecideBy>0 && Day>=b.Interim.DecideBy))
                 {
                     if(Managed(t) && !b.Interim.ByManager)ReturnInterimV2(t);
                     else ReviewInterimV2(SnapshotFor62(t));
@@ -280,6 +281,7 @@ namespace HockeyOffice
                 if(search.Consent>0 && search.Affordable==0)VacancyPlan18(s,search);
                 return true;
             }
+            if(TryInvite18(s))return true;
             VacancyPlan18(s,search);
             return false;
         }
@@ -313,8 +315,9 @@ namespace HockeyOffice
             int exit=Severance62(current);
             double priority=Department62(s,role);
             double price=.20+a.Manager.Thrift*.003;
-            var candidate=PeopleMarket.Where(p=>p.Role==role && !p.Name.Contains(" · ") &&
-                    !StaffDeals.Any(d=>d.Name==p.Name) && CanPayStaff62(s,exit+Request23(p,null)+Fee23(p,null)))
+            var candidate=PeopleMarket.Where(p=>p.Role==role && p.Name!=a.Board17?.Declined18 && !p.Name.Contains(" · ") &&
+                    !StaffDeals.Any(d=>d.Name==p.Name) && !StaffBids23.Any(bid=>bid.Name==p.Name) &&
+                    CanPayStaff62(s,exit+Request23(p,null)+Fee23(p,null)) && StaffAvailability232(t,p,null)==null)
                 .Select(p=>new { Person=p, Gain=Grade(p)-StaffValue(role,t)+Math.Min(4,.45*priority)+
                     Focus62(s,p)-price*(exit+p.Price-(expired?current?.Salary??0:0)) })
                 .OrderByDescending(x=>x.Gain).FirstOrDefault();

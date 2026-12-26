@@ -4,13 +4,19 @@ using System.Xml.Serialization;
 
 namespace HockeyOffice
 {
-    // One existing assistant's contract is reassigned, never copied. Its end date,
-    // underlying salary and original Previous value are unchanged throughout.
+    // A club assistant keeps the original contract and reserved role. An
+    // invited coach has a single short contract and no previous post here.
     public sealed class InterimV2
     {
         [XmlAttribute] public string Name;
         [XmlAttribute] public int Role,Value,Until,FirstGame;
         [XmlAttribute] public bool Vacancy,ByManager;
+        [XmlAttribute] public int Advance,DecideBy;
+        [XmlAttribute] public bool Passed;
+        [XmlIgnore] public bool Invited=>Role==-1;
+        public bool ShouldSerializeAdvance()=>Advance!=0;
+        public bool ShouldSerializeDecideBy()=>DecideBy!=0;
+        public bool ShouldSerializePassed()=>Passed;
     }
 
     public sealed partial class Mandate17
@@ -110,25 +116,49 @@ namespace HockeyOffice
             int t=s.Team;
             var b=Office62(t).Board17;var trial=b.Interim;
             if(trial==null)return false;
+            if(trial.DecideBy>0)
+            {
+                if(Day<trial.DecideBy)return false;
+                return EndTrial18(t);
+            }
             if(s.Games<b.DueGames && Day<trial.Until)
             {
-                if(!Managed(t) && trial.Vacancy && SearchDue18(t,b))
+                if(!Managed(t) && !trial.Invited && trial.Vacancy && SearchDue18(t,b))
                     VacancyPlan18(s,SearchCoach18(s,null,0,false));
                 return false;
             }
             int earned=s.Points-b.WarningPoints;
             string detail=$"{trial.Name} · за {s.Games-b.WarningGames} игр {earned} очк. при задаче {b.Required}";
             int next=TrialDateV2(t,trial.Until,s.Games);
-            if((!Managed(t) || trial.ByManager) && s.Games>=b.DueGames && earned>=b.Required &&
-                s.Games-trial.FirstGame==6 && next>Day)
+            bool success=Day<trial.Until && s.Games>=b.DueGames && earned>=b.Required;
+            if((!Managed(t) || trial.ByManager) && success && s.Games-trial.FirstGame==6 && next>Day)
             {
+                if(trial.ByManager)
+                {
+                    trial.Passed=true;
+                    MailTo(t,"Правление","Можно утвердить главного тренера",detail+
+                        ". Откройте «Мой клуб → Штаб». Без решения продолжим проверку ещё на шесть матчей до "+DateOf(next)+".",Day);
+                }
                 SetTrialV2(s,next);
                 Record17(t,"продолжение работы и. о.",detail+". Ещё 6 матчей до "+DateOf(next),trial.Name);
                 return false;
             }
             Record17(t,"итоги работы и. о.",detail,trial.Name);
-            if(trial.Vacancy && !Managed(t) && s.Games>=b.DueGames && earned>=b.Required &&
-                Promote18(Computer232(t),s,trial.Name,true).Applied)return true;
+            if(success && !Managed(t) && Promote18(Computer232(t),s,trial.Name,true).Applied)return true;
+            if(success && Managed(t) && trial.ByManager)
+            {
+                trial.Passed=true;
+                trial.DecideBy=Math.Min(trial.Until,Day+4);
+                MailTo(t,"Правление","Решение по главному тренеру",detail+
+                    ". Утвердите тренера в разделе «Штаб» до "+DateOf(trial.DecideBy)+" или проба завершится.",Day);
+                return false;
+            }
+            return EndTrial18(t);
+        }
+
+        bool EndTrial18(int t)
+        {
+            var b=Office62(t).Board17;
             ReturnInterimV2(t);
             b.Vacancy18=null;
             var after=SnapshotFor62(t);
@@ -139,7 +169,12 @@ namespace HockeyOffice
         void CloseInterimV2(Snapshot62 s)
         {
             int t=s.Team;
-            if(Office62(t).Board17.Interim!=null)ReturnInterimV2(t);
+            var b=Office62(t).Board17;
+            if(b.Interim==null)return;
+            // An eliminated team may finish its sixth game on this very day.
+            if(!Managed(t) && s.Games>=b.DueGames && s.Points-b.WarningPoints>=b.Required &&
+                Promote18(Computer232(t),s,b.Interim.Name,true).Applied)return;
+            ReturnInterimV2(t);
         }
     }
 }

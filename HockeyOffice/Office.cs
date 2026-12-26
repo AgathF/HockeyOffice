@@ -5865,6 +5865,8 @@ namespace HockeyOffice
 					form2.Controls.Add(button2);
 				}
 				textBox2.Text = coach.Name + "\r\n" + StaffCandidate.Roles[coach.Role] + " • " + game.Grade(coach) + "/100\r\n" + ((staffContract != null) ? (Hockey.Clubs[staffContract.Club] + " до " + game.DateOf(staffContract.Until)) : ((coach.ReadyYear > game.SeasonYear) ? ("Стажировка до " + coach.ReadyYear) : "Рынок штаба")) + "\r\n\r\n" + Career.SpecialtyNote41(coach) + "\r\n" + game.Evaluation(coach);
+				string background=StaffPool18.Background(coach);
+				if(background.Length>0)textBox2.AppendText("\r\n"+background);
 				ShowDesk(form2);
 			}
 			else
@@ -8247,7 +8249,8 @@ namespace HockeyOffice
 			}
 			table.Columns[5].DisplayIndex = 2;
 			TrackTable41(table, "coaches");
-			ComboBox filter = Choice(new string[7] { "Весь рынок", "Свободные главные", "ВХЛ", "НХЛ", "Другие зарубежные лиги", "Штаб КХЛ", "Бывшие игроки" });
+			ComboBox filter = Choice(new[] { "Весь рынок", "Свободные главные", "ВХЛ", "НХЛ", "Другие зарубежные лиги", "Штаб КХЛ", "Бывшие игроки",
+				"После паузы", "Главные МХЛ", "Кандидаты в и. о." });
 			filter.Dock = DockStyle.Top;
 			FlowLayoutPanel flowLayoutPanel2 = new FlowLayoutPanel();
 			flowLayoutPanel2.Dock = DockStyle.Top;
@@ -8310,14 +8313,20 @@ namespace HockeyOffice
 				Height = 38,
 				Text = "Заключить контракт на 365 дней"
 			};
+			var temporary=new Button {Dock=DockStyle.Bottom,Height=36,Text="Пригласить и. о."};
+			var trials=new Dictionary<string,ClubRow23>();
 			Func<StaffCandidate> selected = () => (table.SelectedItems.Count != 0) ? (table.SelectedItems[0].Tag as StaffCandidate) : null;
 			Action show = delegate
 			{
 				StaffCandidate p = selected();
+				ClubRow23 quote=null;
+				if(p!=null)trials.TryGetValue(p.Name,out quote);
+				temporary.Enabled=quote?.Key!=null;
+				temporary.Text=quote?.Key==null?"Пробный срок недоступен":quote.Submit+" · 6 матчей";
 				StaffContract staffContract = ((p == null) ? null : game.StaffDeals.FirstOrDefault((StaffContract d) => d.Name == p.Name));
 				CoachCard coachCard = ((p == null) ? null : CoachCard.Find(p.Name));
 				dossier.Enabled = p != null;
-				sign.Enabled = p != null && (staffContract == null || staffContract.Club != game.Club);
+				sign.Enabled = p != null && game.StaffAvailability232(game.Club,p,staffContract)==null;
 				sign.Text = ((staffContract == null) ? "Заключить контракт на 365 дней" : "Переговоры с клубом");
 				details.Text = ((p == null) ? "Выберите специалиста." : (((p.Role != 0) ? ("Подготовка по направлению «" + StaffCandidate.Roles[p.Role] + "», " + game.Grade(p) + "/100.") : ((p.Profile == 0) ? "Атакующие сочетания и больше времени лидерам." : "Скорость, отбор и равномерная ротация.")) + "\r\nГодовой оклад " + ClubMoney86.Amount(game.Club,p.Price*1000000L) + " списывается при подписании. Новый специалист занимает место действующего. Игровые кандидаты."));
 				if (p != null && p.Role == 5)
@@ -8336,19 +8345,30 @@ namespace HockeyOffice
 				}
 				if (p != null && staffContract == null && p.Origin != null)
 				{
-					details.Text = NhlMoney82.Caption(game.Club,game.ExternalTerms(p)) + "\r\n" + coachCard.CareerNote + "\r\n" + coachCard.Groups;
+					details.Text = NhlMoney82.Caption(game.Club,game.ExternalTerms(p)) + "\r\n" +
+						(coachCard==null ? StaffPool18.Background(p) : coachCard.CareerNote + "\r\n" + coachCard.Groups);
 					sign.Text = "Условия найма";
 				}
 				if (p != null)
 				{
 					TextBox textBox2 = details;
 					textBox2.Text = (p.Role == 5 ? "" : Career.SpecialtyNote41(p) + "\r\n") + textBox2.Text + "\r\n" + game.Evaluation(p);
+					if(quote!=null)details.Text=quote.Info+"\r\n"+details.Text;
 				}
 			};
 			Action refresh = delegate
 			{
 				table.Items.Clear();
-				foreach (StaffCandidate p in game.PeopleMarket)
+				trials.Clear();
+				temporary.Visible=game.Post23(game.Club,0)==null && !game.Suspended16(game.Club);
+				if(game.Post23(game.Club,0)==null && !game.Suspended16(game.Club))
+				{
+					var page=ClubBoard23.Read232(game.Local232(),"staff",game.SeasonYear,"",0);
+					foreach(var offer in page.Rows.Where(r=>r.Key?.StartsWith("staff/trial-")==true ||
+						r.Key?.StartsWith("staff/invite-")==true || r.Cells.Length>4 && r.Cells[0]=="Пригласить и. о."))
+						trials[offer.Cells[1]]=offer;
+				}
+				foreach (StaffCandidate p in game.PeopleMarket.GroupBy(p=>Career.PersonKey18(p.Name)).Select(g=>g.First()))
 				{
 					if (p.Role == 5 || !p.Name.Contains(" · "))
 					{
@@ -8360,7 +8380,7 @@ namespace HockeyOffice
 							if ((job.SelectedIndex <= 0 || p.Role == job.SelectedIndex - 1) && FoldName(p.Name).Contains(FoldName(search.Text.Trim())) && !((decimal)num4 < skillLow.Value) && !((decimal)num4 > skillHigh.Value) && !((decimal)num5 < feeLow.Value) && !((decimal)num5 > feeHigh.Value))
 							{
 								string text = game.MarketOrigin(p);
-								if ((filter.SelectedIndex != 1 || (staffContract == null && p.Role == 0 && (p.Origin == null || !(text != "Свободен")))) && (filter.SelectedIndex != 2 || (staffContract == null && !(text != "ВХЛ"))) && (filter.SelectedIndex != 3 || (staffContract == null && !(text != "НХЛ"))) && (filter.SelectedIndex != 4 || (staffContract == null && game.MovePremium(p) != 0 && !(text == "НХЛ"))) && (filter.SelectedIndex != 5 || staffContract != null) && (filter.SelectedIndex != 6 || p.FromId != null))
+								if (StaffFilter18(filter.SelectedIndex,p,staffContract,text,trials.ContainsKey(p.Name)))
 								{
 									table.Items.Add(new ListViewItem(new string[6]
 									{
@@ -8368,7 +8388,9 @@ namespace HockeyOffice
 										StaffCandidate.Roles[p.Role],
 										num4.ToString(),
 										num5.ToString(),
-										(staffContract != null) ? (Hockey.Clubs[staffContract.Club] + " до " + game.DateOf(staffContract.Until)) : ((p.Origin == null || text == "Свободен") ? "Свободен" : (text + " · " + p.Employer)),
+										(staffContract != null) ? (Hockey.Clubs[staffContract.Club] + " до " + game.DateOf(staffContract.Until)) :
+											(text==StaffPool18.Break ? (game.CanApproach(p)?"Пауза · готов вернуться":"Пауза · отказ") :
+											(p.Origin == null || text == "Свободен") ? "Свободен" : (text + " · " + p.Employer)),
 										Career.Specialty41(p)
 									})
 									{
@@ -8382,8 +8404,14 @@ namespace HockeyOffice
 				show();
 				if (table.Items.Count == 0)
 				{
-					details.Text = "Нет кандидатов по выбранным условиям.";
+					details.Text = filter.SelectedIndex==9?"Для пробы нужен свободный пост главного и шесть матчей в пределах 45 дней. Повторная проба в этом сезоне недоступна.":"Нет кандидатов по выбранным условиям.";
 				}
+			};
+			temporary.Click+=delegate
+			{
+				var p=selected();
+				if(p!=null && trials.TryGetValue(p.Name,out var choice) && choice.Key!=null)
+					ConfirmTrial18(form,choice,details);
 			};
 			table.SelectedIndexChanged += delegate
 			{
@@ -8454,6 +8482,7 @@ namespace HockeyOffice
 			form.Controls.Add(filter);
 			form.Controls.Add(details);
 			form.Controls.Add(dossier);
+			form.Controls.Add(temporary);
 			form.Controls.Add(sign);
 			refresh();
 			ShowDesk(form, refresh);
