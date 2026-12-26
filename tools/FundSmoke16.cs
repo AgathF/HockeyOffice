@@ -49,6 +49,14 @@ static class FundSmoke16
                 var game=(Career)Field(office,"game");
                 var f=game.Fund16;
                 Check(f.Requests.Count==0 && f.Journal.Count==1,"opening");
+                Call(office,"OpenClub232","budget");
+                var budget=Windows(office).Single();
+                var rows=((ListView)Field(Field(budget,"Panel232"),"Grid")).Items.Cast<ListViewItem>().ToArray();
+                Check(!budget.Modal && rows.Any(x=>x.Text=="Можно потратить сегодня") &&
+                    rows.Any(x=>x.Text=="Риск платежа") && rows.Any(x=>x.Text=="План сезона · поступления") &&
+                    f.Requests.Count==0 && f.Journal.Count==1,"calendar and confirmed sources");
+                budget.Close();
+                Console.WriteLine("PASS Windows budget, dated reserve, sources");
                 for(int i=0;i<2;i++)Call(office,"OpenClub232","fund");
                 var list=Windows(office);
                 Check(list.Length==2 && list.All(w=>w.Visible && !w.Modal),"two modeless windows");

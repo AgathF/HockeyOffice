@@ -16,9 +16,10 @@ namespace HockeyOffice
         {
             long cash=c.Money(t);
             var f=c.Forecast41(t);
-            Title("Касса "+Cash86(cash)+"   ·   резерв "+Cash86(c.Reserve(t)*1000000L)+"   ·   доступно по прогнозу "+Cash86(f.Free),
+            var calendar=c.Active65 && !Nhl82.Is(t)?c.Calendar18(t):null;
+            Title("Касса "+Cash86(cash)+"   ·   резерв "+Cash86(calendar?.Reserve??c.Reserve(t)*1000000L)+"   ·   доступно "+Cash86(calendar?.Free??f.Free),
                   "Статья|Сумма|Условия");
-            if(c.Active65)Desk65();
+            if(c.Active65)Desk65(calendar);
             Row(Join(c.Funds86(t),c.BudgetText41(t)),"Финансовый план",Cash86(f.End),"Прогноз на "+c.BudgetDate86(t));
             Row(Join(c.PayInfo73(t),"Единая зарплата. Персонал и объекты оплачиваются отдельно."),
                 "Игроки",Cash86(c.AnnualWages(t)),"В год");

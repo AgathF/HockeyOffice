@@ -53,6 +53,8 @@ namespace HockeyOffice
                 ? "Состав, договор или бюджет изменились. Согласуйте условия заново." : issue);
             Room.Requests.Remove(r);
             LeagueBids24.Add(b);
+            Changed62(b.Buyer);
+            Changed62(b.Seller);
             Room.Version++;
             int other=Club==b.Seller?b.Buyer:b.Seller;
             if(Managed(other)) Notify24(b,other,"Условия приняты · регистрация при смене дня");

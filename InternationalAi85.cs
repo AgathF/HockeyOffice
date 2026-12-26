@@ -124,7 +124,7 @@ namespace HockeyOffice
                     if(net<6.5-gm.Activity*.035)continue;
                     if(!nhl)
                     {
-                        if(!Room17(view,p,wage,fee) || !Sustainable62(view,p,wage,years) ||
+                        if(!RoomForTerm18(view,p,wage,fee,years) || !Sustainable62(view,p,wage,years) ||
                             CanClose85(p,t,fee,wage,years,role,false,day)!=null)continue;
                         net+=SystemFit17(view,p)+.26*NeedFit62(view,p);
                         if(net<Math.Max(Stay62(view).Value,6.5-gm.Activity*.035))continue;

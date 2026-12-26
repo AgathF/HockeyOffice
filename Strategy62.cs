@@ -90,7 +90,8 @@ namespace HockeyOffice
             Snapshot62 s;
             int fiscal=PayrollYear86(t);
             if(table==null && snapshots62.TryGetValue(t,out s) && s.Year==fiscal &&
-                Day==s.Day) return s;
+                Day==s.Day && (s.Cash17.Calendar==null || s.Cash17.Calendar.Serial==Finance65[t].Serial &&
+                    s.Cash17.Calendar.Cash==Money(t))) return s;
             var state=Office62(t);
             var team=Players.Where(p=>p.Team==t && !p.Relief && !p.Retired && !p.InSystem)
                 .OrderByDescending(p=>p.Overall).ThenBy(p=>p.Id,StringComparer.Ordinal).ToArray();

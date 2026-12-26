@@ -7,8 +7,10 @@ namespace HockeyOffice
     {
         internal long Low, Guaranteed, Local, Fixed, Payroll, Service, Gap, Buffer;
         internal bool Danger;
+        internal CashCalendar18 Calendar;
         internal string Basis=>$"минимум 35 дней {Low}, договоры {Guaranteed}, местная выручка {Local}, "+
-            $"постоянные расходы {Fixed}, состав со взносами {Payroll}, обслуживание {Service}, разрыв {Gap}";
+            $"постоянные расходы {Fixed}, состав со взносами {Payroll}, обслуживание {Service}, разрыв {Gap}"+
+            (Calendar==null?"":$", резерв до конца августа {Calendar.Reserve}, свободно {Calendar.Free}");
     }
 
     public partial class Career
@@ -21,6 +23,7 @@ namespace HockeyOffice
             var plan=new CashPlan17{Low=(long)(s.Low*1e6)};
             if(!Active65 || Nhl82.Is(t))return plan;
             var a=Accounts[t];var p=Terms65.All[t];
+            plan.Calendar=Calendar18(t);
             var near=Project65(t,35).Plan;
             plan.Low=near.Low-near.Bids;
             plan.Danger=plan.Low<0 || a.Unpaid73>0;
@@ -61,6 +64,14 @@ namespace HockeyOffice
             if(!Active65 || Nhl82.Is(t))return;
             var a=Office62(t);var b=a.Board17;
             if(b==null)return;
+            bool deadline=Deadline62 && WindowG41(Date.AddDays(17));
+            if(Member16(t) && (deadline || Date.Month==2 && Date.AddDays(1).Month==3 ||
+                Date.Month==5 && Date.Day==15 || Date.Month==8 && Date.Day==15))
+            {
+                var calendar=Calendar18(t);
+                Record17(t,"бюджет",Risk18(t,calendar));
+                if(!Managed(t) && calendar.Short>0 && Offers6(t).Any())ChooseDeals6(t,3);
+            }
             if(b.CutRentals && !b.Closed && b.HoldUntil>0 && Day>=b.HoldUntil)b.CutRentals=false;
             var near=Project65(t,35).Plan;
             long low=near.Low-near.Bids;
@@ -68,6 +79,16 @@ namespace HockeyOffice
             if(danger || low<AnnualWages(t)/100)b.SafeFrom=-1;
             else if(b.SafeFrom<0)b.SafeFrom=Day;
             if(b.Crisis==danger || !danger && (b.SafeFrom<0 || Day-b.SafeFrom<7))return;
+            // A receipt can cover the first payroll while the second one is
+            // about to enter the 35-day window. Never delay entering protection.
+            if(!danger)
+            {
+                var second=new DateTime(Date.Year,Date.Month,1).AddMonths(2).AddDays(-1);
+                if(Accounts[t].LastMonth==Day)second=second.AddDays(1).AddMonths(1).AddDays(-1);
+                int days=(second-Date).Days;
+                var two=days>35?Project65(t,days).Plan:near;
+                if(two.Low-two.Bids<AnnualWages(t)/100)return;
+            }
             Changed62(t);
             var s=SnapshotFor62(t);
             b.Crisis=danger;
@@ -94,6 +115,9 @@ namespace HockeyOffice
         }
 
         bool Room17(Snapshot62 s,Player p,int wage,int fee,Player leaving=null,bool renewal=false)
+            =>RoomForTerm18(s,p,wage,fee,0,leaving,renewal);
+
+        bool RoomForTerm18(Snapshot62 s,Player p,int wage,int fee,int years,Player leaving=null,bool renewal=false)
         {
             int t=s.Team;
             if(!Active65 || Nhl82.Is(t) || Managed(t))return true;
@@ -102,12 +126,15 @@ namespace HockeyOffice
             int annual=wage>0?wage:p.Wage;
             int net=annual-(leaving?.Wage??(renewal?p.Wage:0));
             if(!need && !renewal && b?.CutRentals==true && p.AgeIn(s.Year)>=28 && (fee>0 || annual>12))return false;
-            if(net<=0 && fee<=0)return true;
             var plan=s.Cash17;
             bool essential=need && (Keeper42(p) || annual<=(Lower7(t)?5:12));
+            if(!CalendarRoom18(s,p,wage,fee,leaving,renewal,essential,years))return false;
+            if(net<=0 && fee<=0 && !renewal)return true;
+            if(renewal && plan.Calendar!=null &&
+                Exposure18(t,plan.Calendar,p,wage,fee,null,true)==0)return true;
             if(!essential && (plan.Danger || b?.Crisis==true))return false;
             if(!essential && plan.Gap>0 && (long)(s.Balance*1e6)<plan.Gap+plan.Buffer && net>0)return false;
-            if(renewal)return plan.Low>=plan.Buffer || net<=0;
+            if(renewal)return plan.Low>=plan.Buffer;
             // A full year's net cost plus employer charges is an upper bound
             // on the next 35 days. Only borderline cases need a second projection.
             long bound=Math.Max(0,fee)*Million41+Math.Max(0,net)*Million41*2;

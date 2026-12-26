@@ -126,6 +126,28 @@ namespace HockeyOffice
             .Where(p=>p.Due>=Math.Max(Day,August(year)) && p.Due<August(year+1)).Sum(p=>p.Left);
         internal int FundApprovals16(int t,int year)=>Requests16(t)
             .Count(r=>r.Approved>0 && r.Year>=year-3 && r.Year<=year);
+        // Optional implementation exists only in the study build. A production
+        // executable cannot switch policy via a slot, UI or environment variable.
+        partial void PaidWindow18(ref int firstDay);
+        bool PaidPolicy18(int day)
+        {
+            int first=int.MaxValue;
+            PaidWindow18(ref first);
+            return day>=first;
+        }
+        internal int FundPlaces18(int t,int year)=>PaidPolicy18(Day)?
+            Requests16(t).Count(r=>r.Year>=year-3 && r.Year<=year && (r.Issued>0 || r.Reserved>0)):
+            FundApprovals16(t,year);
+
+        bool CorrectWindow18(FundRequest16 r)
+        {
+            // A continuation can include prior decisions made under policy A.
+            if(!PaidPolicy18(r.Day))return FundApprovals16(r.Team,r.Year)<=2 &&
+                (r.Approved==0 || r.Repeat==(FundApprovals16(r.Team,r.Year)==2));
+            int prior=Requests16(r.Team).Count(p=>p.Year>=r.Year-3 && p.Year<r.Year &&
+                (p.Issued>0 || p.Reserved>0 || p.Approved>0 && p.PayDay>r.Day));
+            return r.Approved==0 || prior<2 && r.Repeat==(prior==1);
+        }
         internal bool FundPlanOk16(int t)
         {
             if(!Requests16(t).Any(r=>r.Active))return true;

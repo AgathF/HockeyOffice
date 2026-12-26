@@ -120,6 +120,10 @@ namespace HockeyOffice
             if(!Managed(t) && !Nhl82.Is(t) && Office62(t).Board17?.Crisis==true)return;
             long budget=Math.Min(surplus/8,Math.Min(free/12+Math.Min(450000,surplus/50),
                 new long[]{1650000,3200000,6000000,450000}[profile]));
+            // Weekly replenishment is short-cycle working capital. Protect the
+            // next payroll, including bids, without blocking a profitable sale
+            // on the basis of an unsigned annual subsidy.
+            if(Active65 && !Nhl82.Is(t) && budget>0)budget=Math.Min(budget,Project65(t,35).Plan.Free);
             if(budget<=0) return;
             // Use the club's own schedule. Commerce runs before today's fixtures.
             int games=Fixtures7(t,SeasonYear).Count(f=>f.Home==t && f.Day>=Day && f.Day<Day+7 && f.Day>Accounts[t].LastGate);

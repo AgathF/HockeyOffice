@@ -33,6 +33,15 @@ namespace HockeyOffice
             var cap=new EnvelopeV2{Cash=100,Wages35=.12};
             cap.Room[0]=cap.Room[1]=40;
             Check17(cap.Fits(top) && !cap.Fits(top,blue) && cap.Fits(second,blue),"two needs under one ceiling");
+            var calendar=new CashCalendar18{Until=90};
+            var sheet=new Payroll18{Year=s.Year,Days=365,Vacancies=3000000};
+            sheet.Missing[2]=1;calendar.Sheets.Add(sheet);
+            top.Move.Wage=second.Move.Wage=3;
+            calendar.Low=0;
+            Check17(!c.PairRoom18(t,calendar,top,second),"cannot credit one opening twice");
+            calendar.Low=1000000;
+            Check17(c.PairRoom18(t,calendar,top,second),"one remaining wage fits");
+            top.Move.Wage=second.Move.Wage=0;
             cap.Room[1]=39;
             Check17(!cap.Fits(second,blue),"second year binds");
             cap.Room[1]=40;
@@ -97,6 +106,14 @@ namespace HockeyOffice
             // Controlled refusal, then ordinary scout-board candidates, registration and actual bid.
             foreach(int team in c.Playing16.Where(i=>!c.Managed(i) && !Nhl82.Is(i) && !c.Lower7(i)).OrderBy(i=>i))
             {
+                // This is a controlled refusal test. Fund the calendar as well
+                // as the 35-day window, leaving 100m for a live alternative.
+                var budget=c.Calendar18(team);
+                if(budget.Free<100000000)
+                {
+                    c.Adjust14(team,budget.Reserve+100000000);
+                    c.Changed62(team);
+                }
                 var snap=c.SnapshotFor62(team);
                 if(c.Office62(team).Board17.Crisis || snap.Cash17.Danger || c.AgentOffers.Any(o=>o.Club==team))continue;
                 foreach(var p in c.ScoutBoard36(team).Where(x=>x.Team<0 && !x.Relief && !x.Retired && x.ReturnDay<=c.Day &&

@@ -149,7 +149,7 @@ namespace HockeyOffice
             if(Office62(t).Course==Direction62.Cup && Deadline62 && healthy<RoleSlots(p.Position))
                 wage+=Math.Max(1,ask/12);
             if(wage>250 || role>CredibleRole42(p,t) || !Domestic82(t,p) || wage<MinimumOffer41(p,t,years,role) ||
-                wage<Quote(p,t,false,years,role,2).Accept || !Room17(s,p,wage,0) || !Sustainable62(s,p,wage,years) ||
+                wage<Quote(p,t,false,years,role,2).Accept || !RoomForTerm18(s,p,wage,0,years) || !Sustainable62(s,p,wage,years) ||
                 Limits41(t,p,null,wage,0,true).Cap>AiLimit41(t)*Million41 ||
                 Issue41(t,p,null,wage,years,automated:true)!=null) return null;
             double value=Merit62(s,p,wage,out var why);
@@ -162,7 +162,7 @@ namespace HockeyOffice
 
             if(Suspended16(t) || !FitsRoster62(t,p) || AgentOffers.Any(o=>o.Club==t) || !RegistrationWindow42(t,Date.AddDays(1))) return false;
             var s=SnapshotFor62(t);
-            return Eligible17(t,p) && Room17(s,p,wage,0) && Sustainable62(s,p,wage,2) && Merit62(s,p,wage,out _)>Stay62(s).Value;
+            return Eligible17(t,p) && RoomForTerm18(s,p,wage,0,2) && Sustainable62(s,p,wage,2) && Merit62(s,p,wage,out _)>Stay62(s).Value;
         }
 
         Move62 Stay62(Snapshot62 s)
@@ -282,7 +282,7 @@ namespace HockeyOffice
             }
             if(p.Team<0)
             {
-                if(!Eligible17(t,p) || !Room17(SnapshotFor62(t),p,move.Wage,0) || AgentOffers.Any(x=>x.Club==t))return false;
+                if(!Eligible17(t,p) || !RoomForTerm18(SnapshotFor62(t),p,move.Wage,0,move.Years) || AgentOffers.Any(x=>x.Club==t))return false;
                 SubmitFreeAgentOffer(p,t,move.Wage,move.Years,move.Role,automatic:true);
                 var offer=AgentOffers.FirstOrDefault(b=>b.Club==t && b.PlayerId==p.Id);
                 if(offer==null)Declined17(t,p.Id);

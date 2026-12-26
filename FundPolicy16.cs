@@ -8,6 +8,7 @@ namespace HockeyOffice
     {
         internal int Team,PayDay,Age,Count;
         internal long Asked,Gap,Payroll,Receipts,Cash,Costs,Backing,Amount;
+        internal long LaterFarm,ExpectedOwner;
         internal bool Cuts;
         internal string Denial;
     }
@@ -81,17 +82,24 @@ namespace HockeyOffice
                 (x.Source=="owner" || x.Source=="region" || x.Source=="ad" || x.Source=="league")).Sum(x=>x.Remaining);
             // Payroll and ring-fenced farm payments have precedence over optional expenses.
             // Neither old loans nor arrears on sanctions justify refinancing.
-            q.Costs=a.Unpaid73+Reserved14(t)+Charge65(t,q.Payroll)+FutureUpkeep63(t,q.PayDay)+
+            // Only a matured farm transfer can precede this payroll in Payments65.
+            // The rest remains protected from discretionary spending (Available14, Calendar18).
+            q.LaterFarm=-b.Bills.Where(x=>x.Source=="farm" && x.Remaining<0 && x.Due>q.PayDay).Sum(x=>x.Remaining);
+            q.Costs=a.Unpaid73+Reserved14(t)-q.LaterFarm+Charge65(t,q.Payroll)+FutureUpkeep63(t,q.PayDay)+
                 Math.Min(a.Debt,Principal7(t))+Interest14(a.Debt,q.Cash)+
                 b.Bills.Where(x=>x.Remaining<0 && x.Source!="pay" && x.Source!="farm" && x.Due<=q.PayDay).Sum(x=>-x.Remaining);
             if(Date.Month==8 && Date.Day<8 && a.CampYear!=SeasonYear)q.Costs+=CampCost(t,a.CampMode);
             for(int d=Day+1;d<=q.PayDay;d++)q.Costs+=Due63(t,d);
             q.Gap=Math.Max(0,q.Payroll-Math.Max(0,q.Cash+q.Receipts-q.Costs));
+            // FinanceDay attempts the existing line after ordinary wages, before Release16.
+            // An estimate for automatic filing only. No credit to cash or loan backing.
+            if(!Managed(t) && PayingParent14(t)<0)
+                q.ExpectedOwner=Math.Min(q.Gap,b.Left(a.Trust));
         }
 
         internal FundQuote16 QuoteFund16(int t,long asked)
         {
-            var q=new FundQuote16{Team=t,Asked=asked,PayDay=Day,Count=FundApprovals16(t,SeasonYear)};
+            var q=new FundQuote16{Team=t,Asked=asked,PayDay=Day,Count=FundPlaces18(t,SeasonYear)};
             if(!Member16(t)){q.Denial="Только для действующих клубов КХЛ.";return q;}
             q.Cuts=Economy16(t);
             Gap16(q);
@@ -115,6 +123,7 @@ namespace HockeyOffice
             return result+"\r\nСтарейшая задержка "+q.Age+" дн. Разрыв "+Rub16(q.Gap)+
                 ". Ведомость "+Rub16(q.Payroll)+", касса "+Rub16(q.Cash)+
                 ", поступления до срока "+Rub16(q.Receipts)+", защищённые суммы и расходы "+Rub16(q.Costs)+
+                ". Резерв фарма после ведомости "+Rub16(q.LaterFarm)+
                 ".\r\nПокрытие в год "+Rub16(q.Backing)+", занято "+Rub16(Required16(q.Team))+
                 ". Экономия "+(q.Cuts?"соблюдается.":"ещё доступна.");
         }
@@ -146,16 +155,19 @@ namespace HockeyOffice
                         if(existing.Decision<0)queue.Add(QuoteFund16(t,existing.Asked));
                         continue;
                     }
-                    if(Managed(t) || Fund16.Free==0 || FundApprovals16(t,SeasonYear)>=2)continue;
+                    if(Managed(t) || Fund16.Free==0 || FundPlaces18(t,SeasonYear)>=2)continue;
                     // AI waits until the eve of payday or a material arrear.
                     if(Accounts[t].Unpaid73==0 && Date.AddDays(2).Month==Date.Month)continue;
                     var offer=QuoteFund16(t,FundMax16);
-                    if(offer.Gap==0 || offer.PayDay>Day+1)continue;
+                    long needed=offer.Gap-offer.ExpectedOwner;
+                    if(needed<=0 || offer.PayDay>Day+1)continue;
                     if(!offer.Cuts)
                     {
                         Economy16(Computer232(t),true);
-                        offer=QuoteFund16(t,FundMax16);
                     }
+                    // Same queue and eligibility as a manager. If relief failed, the actual
+                    // arrear can still be submitted at the close of the payroll day.
+                    offer=QuoteFund16(t,Math.Min(needed,FundMax16));
                     if(offer.Amount>0)queue.Add(offer);
                 }
                 foreach(var candidate in queue.OrderByDescending(x=>x.Age).ThenByDescending(x=>x.Gap)

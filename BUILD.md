@@ -1,3 +1,21 @@
+# HockeyOffice 0.42.0-rc18-finance
+
+Промежуточная версия до объединения. [Расчёт, ограничения и контрольные случаи](docs/RC18-Finance.md). Для игры запустите Start-HockeyOffice.cmd в отдельной копии Windows. Профиль %LOCALAPPDATA%\HockeyOffice-042-RC18-Finance. Используйте копии старых слотов.
+
+Windows, .NET Framework 4.8, Roslyn с C# 7.3 (эталон VS 2019 Build Tools и Framework64\v4.0.30319), PowerShell 7.2+. Распакуйте Source и Windows в разные пустые каталоги. В корне Source или чистого Git восстановите 12 входов из локальной поставки Windows, соберите игру и сверьте хеш EXE со строкой windows/HockeyOffice.exe в SHA256-0.42.0-rc18-finance.txt.
+
+~~~powershell
+.\tools\Restore-RC4.ps1 -WindowsDirectory 'D:\Games\RC18\windows'
+.\build.ps1 -Package
+Get-FileHash .\artifacts\windows\HockeyOffice.exe
+.\build.ps1 -Study HockeyOffice.Finance18
+.\artifacts\tests\Study.exe calendar window
+~~~
+
+Каждый запуск сборки Study заменяет предыдущий тестовый файл. Для Source ZIP и проверки двух архивов запустите .\tools\Verify-RC4.ps1 в Git с проверенным индексом после -Package. Закрытые входы и результаты в artifacts не добавляйте в Git.
+
+## Архив инструкций Club AI v2
+
 # HockeyOffice 0.42.0-rc17-club-ai-v2
 
 Игровой эксперимент для одиночной карьеры Windows. [Решения и проверки](docs/ClubAI-v2.md) · [Исправление рынка](docs/MarketFixV2.md) · [Первые шаги](First-5-minutes.txt).

@@ -103,8 +103,7 @@ namespace HockeyOffice
                 Check(r.Day>=seed.Day && r.Day<=Day && r.Year<=SeasonYear && r.Day>=August(r.Year) && r.Day<August(r.Year+1) &&
                     r.Team>=0 && r.Team<Finance65.Length && !Nhl82.Is(r.Team) && Khl7(r.Year).Contains(r.Team) && r.Asked>0 &&
                     (r.Decision==-1?r.Day==Day && r.Approved==0:r.Decision==r.Day) &&
-                    r.Approved>=0 && r.Approved<=Limit16(r.Asked,r.Gap,FundMax16) && FundApprovals16(r.Team,r.Year)<=2 &&
-                    (r.Approved==0 || r.Repeat==(FundApprovals16(r.Team,r.Year)==2)) &&
+                    r.Approved>=0 && r.Approved<=Limit16(r.Asked,r.Gap,FundMax16) && CorrectWindow18(r) &&
                     r.Issued>=0 && r.Issued<=r.Approved && (r.Reserved==0 ||
                     r.Reserved==r.Approved && r.Issued==0 && r.PayDay>=Day && r.PayDay<=r.Day+30),"заявка "+r.Contract);
                 Check(entries.All(e=>e.Team==r.Team && (e.Source=="issue16" && e.Day==r.IssuedOn ||

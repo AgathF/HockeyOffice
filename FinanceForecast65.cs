@@ -103,6 +103,11 @@ namespace HockeyOffice
             int nextGame=0;
             while(nextGame<fixtures.Length && fixtures[nextGame].Day<=Day)nextGame++;
             long salary=AnnualWages(t)+delta,owed=a.Accrued,tax=book.TaxRemainder;
+            // Domestic rates expire or change on 1 June. Use the same individual
+            // integer accruals as AccrueEconomy41, including existing extensions.
+            var signed=Nhl82.Is(t)?null:ContractsOf41(t).ToArray();
+            var sheet=signed==null?null:Sheet18(t,y,signed);
+            int first=Day+1;
             int days=PayrollDays86(t,y);
             foreach(var bid in AgentOffers.Where(o=>o.Club==t && o.Due>=Day && o.PlayerId!=replacing))
                 view.Plan.Bids+=ContractPolicy42.Signing(bid.Signing)*Million41+
@@ -112,7 +117,8 @@ namespace HockeyOffice
             long gate=recent.Length>0?(long)recent.Average(e=>GateNet65(t,e)):
                 (long)(a.Ticket*Math.Max(0,Capacity(t)-seats)*.78)-MatchRent(t);
             var start=PayrollStart86(t,y);
-            for(var date=Date.AddDays(1);date<end;date=date.AddDays(1))
+            bool pending=sheet!=null && Date.AddDays(1).Month!=Date.Month && a.LastMonth<Day && LastAccrual41==Day;
+            for(var date=pending?Date:Date.AddDays(1);date<end;date=date.AddDays(1))
             {
                 int day=(date-Fixture.Start).Days;
                 while(nextBill<dues.Length && dues[nextBill].Due<=day)
@@ -131,7 +137,7 @@ namespace HockeyOffice
                     view.Flow(date,6,-CampCost(t,a.CampMode,players),"сборы");
                 if(!Suspended16(t) && date.Month==8 && date.Day==25 && a.PassYear!=date.Year)
                     view.Flow(date,2,(long)(PassSales(t,a.Discount)*demand),"абонементы");
-                view.Flow(date,5,-Due63(t,day),"платёж по стройке");
+                if(day>Day)view.Flow(date,5,-Due63(t,day),"платёж по стройке");
                 while(nextGame<fixtures.Length && fixtures[nextGame].Day==day)
                 {
                     var game=fixtures[nextGame++];
@@ -142,9 +148,12 @@ namespace HockeyOffice
                 {
                     y++;start=PayrollStart86(t,y);days=PayrollDays86(t,y);
                     if(Nhl82.Is(t))salary=Count82(t,y).Cash*10+delta;
+                    else sheet=Sheet18(t,y,signed);
                 }
-                owed+=Portion41(salary,(date-start).Days,days);
+                if(sheet==null)owed+=Portion41(salary,(date-start).Days,days);
+                else if(day>Day && delta!=0)owed+=Portion41(delta,(date-start).Days,days);
                 if(date.AddDays(1).Month==date.Month)continue;
+                if(sheet!=null){owed+=sheet.Period(first,day);first=day+1;}
                 view.Flow(date,5,-FutureUpkeep63(t,day),"содержание арены");
                 long principal=Math.Min(Principal7(t),view.Plan.Debt);
                 long service=principal+Interest14(view.Plan.Debt,view.Plan.End);

@@ -208,7 +208,8 @@ namespace HockeyOffice {
                 if(!Managed(team)) term=Term62(team,q);
                 int cost=RenewalAsk41(q,term,role);
                 bool keep=Managed(team)?Assisted(team)&&kept<need:(kept<need||q.Overall>=81||q.AgeIn(SeasonYear)<=23&&q.Overall+Observe41(q,team).ExpectedGain>=81&&kept<need+2);
-                if(!Managed(team)) keep=keep && SummerKeep62(team,q,cost,kept,need);
+                if(!Managed(team)) keep=keep && SummerKeep62(team,q,cost,kept,need) &&
+                    SummerRoom18(team,q,cost,kept,roster);
                 int charge=q.AgeIn(FinanceYear41)<=20?0:cost;
                 int reserve=lowerPlan?VacancyCost15(roster,team,q):ReservePayroll41(roster,team,q);
                 if(!Suspended16(team) && keep && !Refuses42(q) && charge+reserve<=available && (!lowerPlan || (cost+reserve)*Million41<=cashRoom) &&

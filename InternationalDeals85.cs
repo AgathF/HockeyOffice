@@ -151,6 +151,7 @@ namespace HockeyOffice
                 AgentOffers.Add(new AgentOffer{PlayerId=p.Id,Club=team,Due=due,Wage=wage,Years=years,Role=role,
                     Intent17=Purpose17(team,p,wage,fee,role,years),Plan17=Titles17[(int)Office62(team).Course],
                     Automatic41=!Managed(team),BidId=Wire.NewId(),Cross85=true});
+                Changed62(team);
                 return Answer.Yes("Предложение агенту записано. Выбор "+DateOf(due)+".");
             }
             if(old==null && InternationalBids85.Count(x=>x.Buyer==team)>=12)
@@ -165,6 +166,7 @@ namespace HockeyOffice
             if(keep || !human){b.Approved=true;b.Due=due;}
             if(old!=null)InternationalBids85.Remove(old);
             InternationalBids85.Add(b);
+            Changed62(team);
             if(human && !keep)MailTo(seller,"Международный рынок",p.Name+" · "+(rights?"права НХЛ":"запрос на освобождение"),
                 Hockey.Clubs[team]+" предлагает "+Compensation85(fee)+". Откройте международный рынок до "+DateOf(b.Until)+".",Day);
             return Answer.Yes(b.Approved?"Клуб согласен. Окончательное решение "+DateOf(b.Due)+".":"Запрос отправлен клубу. Дождитесь согласия.");

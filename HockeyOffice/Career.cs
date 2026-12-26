@@ -4140,6 +4140,7 @@ namespace HockeyOffice
 			agentOffer.Wage = wage;
 			agentOffer.Years = years;
 			agentOffer.Role = role;
+            Changed62(buyer);
 			if (Room != null) return "Заявка принята. Выбор агента " + DateOf(agentOffer.Due) + ".";
 			return "Агент готов обсуждать контракт. " + OfferStatus(p) + ".";
 		}

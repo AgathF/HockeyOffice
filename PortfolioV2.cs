@@ -144,6 +144,7 @@ namespace HockeyOffice
             internal readonly int[,] Missing=new int[3,3];
             internal readonly double[] Room=new double[3];
             internal double Cash, Wages35;
+            internal Func<LegV2,LegV2,bool> JointRoom;
             internal static int Side(string pos)=>pos=="Вратарь"?0:pos=="Защитник"?1:2;
 
             internal bool Fits(LegV2 a,LegV2 b=null)
@@ -152,6 +153,7 @@ namespace HockeyOffice
                     a.Move.Give!=null && (a.Move.Give.Id==b.Move.Give?.Id || a.Move.Give.Id==b.Move.Add.Id) ||
                     b.Move.Give?.Id==a.Move.Add.Id))return false;
                 if(a.Fee+(b?.Fee??0)+(a.Payroll+(b?.Payroll??0))*Wages35>Cash+1e-6)return false;
+                if(b!=null && JointRoom!=null && !JointRoom(a,b))return false;
                 for(int i=0;i<3;i++)
                 {
                     double use=a.Cap[i]+(b?.Cap[i]??0);
@@ -181,6 +183,7 @@ namespace HockeyOffice
             int t=s.Team;
             var e=new EnvelopeV2{Cash=Math.Max(0,(s.Cash17.Low-s.Cash17.Buffer)/1e6),
                 Wages35=35.0/PayrollDays86(t,s.Year)*(Active65?1+Terms65.All[t].Bps/10000.0:1.14)};
+            if(s.Cash17.Calendar!=null)e.JointRoom=(a,b)=>PairRoom18(t,s.Cash17.Calendar,a,b);
             for(int i=0;i<3;i++)
             {
                 int year=s.Year+i;

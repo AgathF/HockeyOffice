@@ -47,7 +47,7 @@ namespace HockeyOffice
                 "\r\nДоговор "+b.Contract+"   /   запись "+b.Id;
         }
 
-        void Desk65()
+        void Desk65(CashCalendar18 calendar)
         {
             var b=c.Finance65[t];var shop=a.Retail6;
             FundingRows14();
@@ -67,6 +67,7 @@ namespace HockeyOffice
             Row(caution,"Через 30 дней",Cash86(near.Plan.End),c.Risk65(near));
             Row(caution+"\r\nМинимум "+Cash86(far.Plan.Low)+" на "+far.Plan.LowDate.ToString("dd.MM.yyyy"),
                 "Через 60 дней",Cash86(far.Plan.End),c.Risk65(far));
+            if(calendar!=null)BudgetRows18(calendar);
             Row(c.PayInfo73(t),"Долг игрокам",Cash86(a.Unpaid73),"Начислено до срока "+Cash86(a.Accrued));
             if(c.HasFundDesk16(t))FundHeadline16();
             if(!c.Member16(t) && (c.Vhl7().Contains(t) || Nhl82.Is(t)))
@@ -82,6 +83,46 @@ namespace HockeyOffice
             Row(c.Next65(t)+"\r\nНет повторного зачисления сметы. Включены только подписанные договоры.",
                 "Ближайшие транши",Cash86(pending.Where(x=>x.Remaining>0).Sum(x=>x.Remaining)),c.Next65(t));
             foreach(var x in pending.Take(5))Row(Detail65(x),Date(x.Due),Cash86(x.Remaining),x.Title);
+        }
+
+        void BudgetRows18(CashCalendar18 v)
+        {
+            var b=c.Finance65[t];
+            string detail=c.Risk18(t,v)+"\r\nДо "+Date(v.Until)+" · поступления по договорам "+Cash86(v.Receipts)+
+                ", платежи и резервы "+Cash86(v.Costs)+". Включены взносы фарму "+Cash86(v.Farm)+
+                " и разовые суммы заявок "+Cash86(v.Promises)+".";
+            Row(detail,"Можно потратить сегодня",Cash86(v.Free),"Резерв "+Cash86(v.Reserve));
+            Row(detail+"\r\nВключены оценка выездов, заявок и минимального состава. Без будущей кассы матчей, продаж, займов и помощи.",
+                "Риск платежа",Cash86(v.Short),v.First<0?"Покрытие до "+Date(v.Until):Date(v.First)+" · "+v.Risk.What+" · "+Cash86(-v.Risk.Net));
+            Row("Утверждённый график сезона "+b.Year+". Ведомости и взносы по действующим договорам до "+Date(v.Until)+
+                " · "+Cash86(v.Payroll+v.Charges)+". Дальнейший базовый план "+Cash86(v.NextBase)+" пока условный.",
+                "План сезона · поступления",Cash86(b.Income+b.Bills.Where(x=>x.Year==b.Year && x.Source=="ad").Sum(x=>x.Value)),
+                "Постоянные расходы "+Cash86(-b.Bills.Where(x=>x.Year==b.Year && x.Source!="pay" && x.Value<0).Sum(x=>x.Value)));
+            var actual=a.Journal.Where(e=>e.Day>=Career.August(b.Year) && e.Day<=c.Day).ToArray();
+            long gate=actual.Sum(e=>e.Tickets+e.Passes),merch=actual.Sum(e=>e.Merch);
+            long venue=actual.Sum(e=>e.Food+e.Drinks+e.Parking+e.Events);
+            Row("Уже получено за сезон. Будущие продажи зависят от спроса и календаря. Доход от возможного плей-офф исключён."+
+                "\r\nБилеты и абонементы "+Cash86(gate)+", мерч "+Cash86(merch)+", арена "+Cash86(venue)+".",
+                "Фактические продажи",Cash86(gate+merch+venue),"Будущие продажи не входят в резерв");
+            Row("Учредитель и фонд платят по непокрытой ведомости. Одобрение фонда удерживает лимит до расчёта. "+
+                "Тело займа и банковский долг показаны отдельно.",
+                "Целевая помощь за сезон",Cash86(actual.Sum(e=>e.Rescue73)),
+                "Выдано фондом "+Cash86(actual.Sum(e=>Math.Max(0,e.FundFlow16))));
+            foreach(var sheet in v.Sheets)
+            {
+                Row("По договорам за год "+Cash86(sheet.Signed)+". Открытые ставки "+Cash86(sheet.Offers)+
+                    ". Минимальные вакансии "+Cash86(sheet.Vacancies)+". Годовой пол проверяется отдельно по зачтённой базе.",
+                    "Состав с июня "+sheet.Year,Cash86(sheet.Planned),sheet.FloorBudget==0?"План без взносов":"Ориентир пола "+Cash86(sheet.FloorBudget));
+            }
+            foreach(var group in b.Bills.Where(x=>x.Year==b.Year && x.Value>0 && x.Source!="farmAid").GroupBy(x=>x.Contract))
+            {
+                var line=group.First();
+                var next=group.Where(x=>x.Remaining>0).OrderBy(x=>x.Due).FirstOrDefault();
+                string dates=string.Join(" · ",group.OrderBy(x=>x.Due).Select(x=>Date(x.Due)+" "+Cash86(x.Remaining)));
+                Row(line.From+" → "+line.To+" · "+line.Currency+" · "+line.Contract+"\r\nОстатки по срокам · "+dates+
+                    "\r\nУдержано в фонд "+Cash86(group.Sum(x=>x.Held16))+". Суммы в графике уже после удержания.",
+                    line.Title,Cash86(group.Sum(x=>x.Value)),next==null?"Получено":Date(next.Due)+" · осталось "+Cash86(group.Sum(x=>x.Remaining)));
+            }
         }
 
         void Schedule65()

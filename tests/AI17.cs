@@ -300,12 +300,21 @@ namespace HockeyOffice
         internal static void SeasonTest17()
         {
             var c=Fresh15(0);
+            // Controlled case: compare the board's response after an affordable
+            // acquisition. No assumption that the first seven days generate one
+            // when the entire opening cash balance is protected.
+            foreach(int team in c.Khl7().Where(i=>!c.Managed(i)))
+            {
+                var forecast=c.Calendar18(team);
+                c.Adjust14(team,Math.Max(c.Money(team),forecast.Reserve+120000000));
+                c.Changed62(team);
+            }
             for(int i=0;i<7;i++)c.Advance();
             var a=c.Offices62.Where(x=>x.Team>0 && x.Team<22 && x.Board17.Cup>=2)
                 .First(x=>x.Board17.Additions.Any(h=>h.Purpose=="усиление"));
             int t=a.Team;
             var hire=a.Board17.Additions.First(x=>x.Purpose=="усиление");
-            Console.WriteLine("real "+Hockey.Clubs[t]+" "+hire.Player+" "+hire.Cost+" "+hire.Annual+" goal "+a.Board17.Cup);
+            Console.WriteLine("funded control "+Hockey.Clubs[t]+" "+hire.Player+" "+hire.Cost+" "+hire.Annual+" goal "+a.Board17.Cup);
             c=Reload15(c,"same");
             long failed=0;
             foreach(string variant in new[]{"loss","win","close","berth","repeat"})

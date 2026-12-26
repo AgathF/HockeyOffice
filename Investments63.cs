@@ -38,6 +38,7 @@ namespace HockeyOffice
             bool win=plan.Course==Direction62.Cup || plan.Course==Direction62.Playoffs;
             double reserve=Reserve(t)+s.Debt*.3+12+gm.Thrift*.13;
             double room=Math.Min(s.Balance-reserve,Math.Min(s.Low,s.Horizon.Min(y=>y.FreeCash)));
+            if(s.Cash17.Calendar!=null)room=Math.Min(room,s.Cash17.Calendar.Free/1e6);
             int pick=-1;
             double best=7+gm.Thrift*.08-gm.Risk*.035;
             string reason="недостаточно свободной кассы на три года";

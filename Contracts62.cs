@@ -65,9 +65,10 @@ namespace HockeyOffice
         {
             int t=player.Team;
             if(!Active65 || !Lower7(t))return false;
-            long delta=(wage-player.Wage)*Million41;
-            var forecast=Forecast41(t,delta);
-            return Accounts[t].Unpaid73>0 || forecast.Low<forecast.Bids;
+            // A new contract starts after expiry. Its cost cannot reduce the
+            // current payroll and is measured against the next legal roster.
+            var cal=Calendar18(t);
+            return Accounts[t].Unpaid73>0 || Exposure18(t,cal,player,wage,0,null,true)>cal.Free;
         }
 
         internal bool Extend62(Snapshot62 s)
@@ -117,6 +118,13 @@ namespace HockeyOffice
                 int cost=RenewalAsk41(p,years,role);
                 double ceiling=MarketWage(p)*(.99+.0017*a.Manager.Loyalty+(age<=24?.12:0));
                 if(a.Course==Direction62.Recovery) ceiling=Math.Min(ceiling,p.Wage);
+                if(years>1 && (cost>ceiling || cost>FutureRoom41(p,years) ||
+                    !Sustainable62(s,p,cost,years,true) || !Room17(s,p,cost,0,renewal:true)))
+                {
+                    // A shorter term still requires the agent's real asking price.
+                    years=1;
+                    cost=RenewalAsk41(p,years,role);
+                }
                 if(!Room17(s,p,cost,0,renewal:true) || cost>250 || cost>ceiling || !RenewalRoom15(p,cost) || RenewalRisk14(p,cost) || !Sustainable62(s,p,cost,years,true) ||
                     cost>FutureRoom41(p,years) || Enumerable.Range(p.ContractEnd41,years).Any(y=>
                         p.AgeIn(y)>20 && FutureCap41(t,y,drop:p)+Reentry42(t,p,y,cost*Million41)>Cap73(t,y)*Million41))
