@@ -272,7 +272,7 @@ namespace HockeyOffice
                             });
                             break;
                         case "season":
-                            if(q.Year<2026 || q.Year>game.SeasonYear) return Fail("Нет такого сезона.");
+                            if(q.Year<Archive22.First || q.Year>game.SeasonYear) return Fail("Нет такого сезона.");
                             r.Year=Projection.Year(game,q.Year); break;
                         case "game": r.Broadcast=Projection.Replay(game,q.Target); break;
                         case "join": case "sync": break;

@@ -33,7 +33,7 @@ namespace HockeyOffice
                 Check(!payload.Contains("NhlPay") && !payload.Contains("NhlModel") && !payload.Contains("Claims") &&
                     !payload.Contains("Forecast") && s.Divisions.Length==4,"public league view");
                 var v=s.Divisions.Single(x=>x.League==History5.V);
-                Check(v.Champions86.Single()[2]=="4:0" && v.Stage86==-2,"Petrov Cup from RC4 game rows");
+                Check(v.Champions86.Single(r=>r[0]==Career.SeasonName(2026))[2]=="4:0" && v.Stage86==-2,"Petrov Cup from RC4 game rows");
                 var pool=Projection.Additional36(c,c.PublicPool24().Select(x=>x.Id));
                 var person=pool.First(x=>x.Reserve86 && x.Team!=c.Club);
                 Check(person.Wage==0 && person.RatingText36.Contains("–"),"reserve scouting interval");
@@ -45,7 +45,7 @@ namespace HockeyOffice
                     Check(roster.Items.Cast<ListViewItem>().Any(item=>(string)item.Tag==person.Id && item.SubItems[6].Text=="Резерв НХЛ"),
                         "NHL reserve available from KHL without invented stats");
                     div.SelectedIndex=1;
-                    Check(history.Items.Count==1 && c.Club==club,"switching league leaves manager intact");
+                    Check(history.Items.Count==4 && c.Club==club,"switching league leaves manager intact");
                 }
                 if(args.Length==1)
                 {

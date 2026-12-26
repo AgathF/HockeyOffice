@@ -166,7 +166,7 @@ try {
     if ((Test-Path -LiteralPath $sides) -and (Get-FileHash $sides).Hash -ne 'D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443') { throw 'Incorrect Opening v2 grants' }
     if ($version -cne $project.Project.PropertyGroup[0].Version) { throw 'VERSION must match HockeyOffice.csproj' }
     $public = $project.Project.ItemGroup.GameData.Include.Split(';')
-    $tables = @($public)
+    $tables = @($public) + 'Seasons22.csv'
     if (Test-Path -LiteralPath 'PublicPositions32.csv') { $tables += 'PublicPositions32.csv' }
     $gameFiles = @(
         $public

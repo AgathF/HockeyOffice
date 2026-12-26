@@ -37,6 +37,7 @@ namespace HockeyOffice
     internal sealed class Division24
     {
         public string League,Cup;
+        public string[] Names22;
         public string[][] Champions86;
         public int[] CurrentTeams86;
         public int Stage86; // -2 closed, -1 break, otherwise the competition stage
@@ -130,6 +131,7 @@ namespace HockeyOffice
 
         internal static SeasonData Year(Career c,int year)
         {
+            if(Archive22.Has(year))return Archive22.Year(c,year);
             var stats=c.Stats5(year);
             var results=c.SeasonMatches(year).Where(g=>g.Period==3).ToArray();
             var moves=History5.Moves(c,year).OrderByDescending(x=>x.Day).ToArray();
@@ -175,7 +177,7 @@ namespace HockeyOffice
             {
                 var calendar=dates.OrderBy(g=>g.Day).ThenBy(g=>g.Home).ToArray();
                 var lines=stats.Rows.Where(x=>x.League==code && x.Games>0);
-                var champions=Champions86(c,code,year);
+                var champions=Champions86(c,code,year).Concat(Archive22.Finals(code)).ToArray();
                 bool closed=champions.Any(r=>r[0]==Career.SeasonName(year));
                 int played=calendar.Where(g=>!g.Future24).Select(g=>g.Stage).DefaultIfEmpty(0).Max();
                 int next=calendar.Where(g=>g.Future24).Select(g=>g.Stage).DefaultIfEmpty(-1).First();
@@ -206,7 +208,7 @@ namespace HockeyOffice
                 sections.Add(League(History5.M,"Кубок Харламова",c.JuniorRanks82(year),JuniorCalendar82(c,year)));
             }
             if(c.HasNhl82)sections.Add(League(History5.N,"Кубок Стэнли",MajorRanks82(north),nhl,c.NhlBracket82(year)));
-            return new SeasonData{Year=year,CurrentYear=c.SeasonYear,Through=c.Day,Years=c.Years5().ToArray(),Divisions=sections.ToArray()};
+            return new SeasonData{Year=year,CurrentYear=c.SeasonYear,Through=c.Day,Years=Archive22.Years(c),Divisions=sections.ToArray()};
         }
     }
 }

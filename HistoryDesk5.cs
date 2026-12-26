@@ -22,6 +22,7 @@ namespace HockeyOffice
             f.OpenPlayer=p=>OpenProfile(p,f);
             f.Legacy=OpenPlayerHistory;
             f.Budget=Budget5;
+            f.Archive=()=>OpenSeason82(Archive22.Start-1,Nhl82.Is(game.Club)?3:game.Lower7(game.Club)?1:0);
             ShowDesk(f,f.Sync);
             f.Sync();
             return f;
@@ -32,7 +33,7 @@ namespace HockeyOffice
     {
         internal Action<int> OpenClub;
         internal Action<Player> OpenPlayer,Legacy;
-        internal Action Budget;
+        internal Action Budget,Archive;
         readonly Career c;
         readonly Color ink,blue;
         readonly Color wash=Color.FromArgb(238,245,251);
@@ -65,6 +66,7 @@ namespace HockeyOffice
             banner.BackColor=ink;banner.Padding=new Padding(12,9,0,9);
             banner.Controls.Add(new Label{Text="История лиги",Font=large,ForeColor=Color.White,AutoSize=true,Margin=new Padding(0,1,26,0)});
             season.Name="HistoryYear";banner.Controls.Add(season);
+            banner.Controls.Add(Button5("Результаты 2023–2026",()=>Archive?.Invoke()));
             day.ForeColor=Color.White;banner.Controls.Add(day);
             status.BackColor=wash;status.ForeColor=ink;
             Controls.Add(tabs);Controls.Add(status);Controls.Add(banner);

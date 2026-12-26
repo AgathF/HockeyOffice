@@ -59,10 +59,18 @@ namespace HockeyOffice
             Fill(table,(rows??Array.Empty<RankRow>()).Select((t,n)=>Item(t,n+1,i==2?History5.School(t.Club):Team(t.Club),
                 t.Played,t.Wins,t.Goals+"–"+t.Against,t.Points)),x=>((RankRow)x).Club.ToString());
         }
-        void ShowSeason()=>Fetch(new Query{Kind="season",Year=2026+Math.Max(0,season.SelectedIndex)});
+        void ShowSeason()
+        {
+            int year=Archive22.First+Math.Max(0,season.SelectedIndex);
+            if(Archive22.Has(year) && division24.Text==History5.M)
+            {
+                Info("Архив до начала карьеры доступен для КХЛ, ВХЛ и НХЛ.",true);return;
+            }
+            Fetch(new Query{Kind="season",Year=year});
+        }
         internal void ShowTotals(SeasonData s)
         {
-            var f=SeasonWindow24(s,division24.SelectedIndex,People23().ToArray(),
+            var f=SeasonWindow24(s,division24.SelectedIndex,Archive22.Has(s.Year)?Array.Empty<PlayerRow>():People23().ToArray(),
                 key=>Fetch(new Query{Kind="game",Target=key}),(id,kind)=>{
                     var p=Person23(id);
                     if(p==null){Info("Игрок завершил карьеру или больше не доступен.",true);return;}
@@ -75,7 +83,7 @@ namespace HockeyOffice
                     else if((p.Actions & (p.Team==State.Club?PlayerOptions231.Renew:PlayerOptions231.Offer))!=0)Negotiate23(p,false);
                     else Info("Для этого игрока сейчас недоступны переговоры. Условия можно посмотреть в профиле.",true);
                 },(year,index)=>{
-                    division24.SelectedIndex=index;season.SelectedIndex=year-2026;ShowSeason();
+                    division24.SelectedIndex=index<division24.Items.Count?index:0;season.SelectedIndex=year-Archive22.First;ShowSeason();
                 },(list,point,id)=>{
                     var row=Person23(id);
                     if(row!=null)ShowMenu23(list,point,row);
@@ -109,6 +117,7 @@ namespace HockeyOffice
         internal static Form SeasonWindow24(SeasonData data,int initial,PlayerRow[] pool,Action<string> replay,
             Action<string,int> use,Action<int,int> changeYear=null,Action<ListView,Point,string> menu36=null)
         {
+            bool archive=Archive22.Has(data.Year);
             var f=new Form{Name="LeagueOverview82"};
             Style(f,"Обзор лиг · "+Career.SeasonName(data.Year),1150,695);
             f.MinimumSize=new Size(745,490);
@@ -118,19 +127,21 @@ namespace HockeyOffice
             var division=Choice(data.Divisions.Select(d=>d.League),95);
             division.Name="League82";
             var years=data.Years??new[]{data.Year};
-            var yearPick=Choice(years.Select(Career.SeasonName),130);
-            yearPick.SelectedIndex=Array.IndexOf(years,data.Year);yearPick.Enabled=changeYear!=null && years.Length>1;
+            var yearPick=Choice(Array.Empty<string>(),130);
+            yearPick.Name="LeagueYear22";
             var club=Choice(new[]{"Все клубы"},221);
             var search=Field(166,60);var status=Label("",10,true);
-            var upper=Row(division,yearPick,club,Label("Игрок"),search,status);
+            club.Name="LeagueClub22";
+            var upper=archive?Row(division,yearPick,club,status):Row(division,yearPick,club,Label("Игрок"),search,status);
             f.Controls.Add(tabs);f.Controls.Add(upper);
-            var heading=Banner("Обзор лиг   /   "+Career.SeasonName(data.Year)+"      ·      На "+Date(data.Through));
+            var heading=Banner("Обзор лиг   /   "+Career.SeasonName(data.Year)+
+                (archive?"      ·      Архив до начала карьеры":"      ·      На "+Date(data.Through)));
             f.Controls.Add(heading);
             var idList=new int[0];
             bool updating=false;
             Division24 current()=>data.Divisions[division.SelectedIndex];
             int team()=>club.SelectedIndex<=0?-1:idList[club.SelectedIndex-1];
-            string name(int t)=>t<0?"Итого":current().League==History5.M?History5.School(t):Team(t);
+            string name(int t)=>t<0?"Итого":archive?current().Names22[t]:current().League==History5.M?History5.School(t):Team(t);
             bool matches(int t)=>team()<0 || t==team();
             bool includes(string text)=>string.IsNullOrWhiteSpace(search.Text) || History5.Contains(text,search.Text);
             TabPage page(string title,ListView list)
@@ -187,19 +198,29 @@ namespace HockeyOffice
                 };
             }
             var ladder=Table("№|48","Клуб|220","Конференция|128","Дивизион|165","И|54","В|54","П|54","Шайбы|94","О|59","Зона плей-офф|157");
+            if(archive)
+            {
+                ladder.Columns[0].Width=38;ladder.Columns[1].Width=204;
+                for(int i=4;i<=6;i++)ladder.Columns[i].Width=43;
+                ladder.Columns[8].Width=45;ladder.Columns[9].Text="Отбор";
+                ladder.Columns.Insert(7,"ПО/ПБ",68);
+                ladder.Columns.Add("Плей-офф",150);
+            }
             var standing=page("Таблица",ladder);
             var region=Choice(new[]{"Вся лига"},217);
             var zone=Label("");
             standing.Controls.Add(Row(region,zone));
             var schedule=Table("Дата|110","Хозяева|197","Счёт|90","Гости|197","Этап|230","Протокол|139");
             var fixtures=page("Календарь",schedule);
-            var stage=Choice(new[]{"Все этапы","Регулярка","Плей-офф","Предсезонка"},175);
+            var stage=Choice(new[]{"Все этапы","Регулярка","Плей-офф","Предсезонка"}.Take(archive?3:4),175);
+            if(archive){schedule.Columns[5].Text="Исход";schedule.Columns[5].Width=202;schedule.Columns[4].Width=190;}
             void watch()
             {
-                if(!(Selected(schedule) is GameRow g) || g.Future24)return;
+                if(archive || !(Selected(schedule) is GameRow g) || g.Future24)return;
                 f.Close();replay(g.Key);
             }
-            fixtures.Controls.Add(Row(stage,Button("Открыть протокол",watch,true)));
+            fixtures.Controls.Add(archive?Row(stage,Label("ОТ — овертайм, Б — буллиты, +/− — техническое решение.")):
+                Row(stage,Button("Открыть протокол",watch,true)));
             schedule.DoubleClick+=(a,b)=>watch();
             var roster=Table("Хоккеист|217","Клуб|185","Амплуа|132","Лет|58","Рейтинг|83","Договор|196","Доступность|150");
             people(page("Составы сейчас",roster),roster);
@@ -213,8 +234,9 @@ namespace HockeyOffice
             var note=Label("");
             statsPage.Controls.Add(Row(part,metric,split,note));
             var playoffs=Table("Раунд|216","Клуб|201","Серия|81","Соперник|201","Победитель или следующая игра|308");
+            if(archive)playoffs.Columns[4].Text="Победитель серии";
             var cupPage=page("Плей-офф",playoffs);
-            var cupText=Label("");
+            var cupText=Label("");cupText.Name="CupStatus22";
             cupPage.Controls.Add(Row(cupText));
             var market=Table("Дата|110","Сделка|130","Получили|195","Отдали|178","Переход|248","Доплата|104");
             page("Переходы",market);
@@ -227,7 +249,30 @@ namespace HockeyOffice
             winners.Controls.Add(Row(outcome));
             var coaches=Table("Тренер|265","Минуты|132","Разница xG за 60 минут|250");
             var staff=page("Вклад тренера",coaches);
+            if(archive)
+            {
+                foreach(var tab in tabs.TabPages.Cast<TabPage>().Except(new[]{standing,fixtures,cupPage,winners}).ToArray())
+                {
+                    tabs.TabPages.Remove(tab);tab.Dispose();
+                }
+                search.Dispose();
+            }
+            string score(GameRow g)=>g.Future24?"—":archive && g.Forfeit?
+                (g.Finish22[0]=='+'?"+ : −":"− : +"):g.Goals+" : "+g.Against;
+            string result(GameRow g)
+            {
+                if(!archive)return g.Future24?"Ожидается":g.Forfeit?"Технический":g.Replay?"Повтор":"Сводка";
+                if(g.Forfeit)return "На льду "+g.Goals+":"+g.Against+(g.Finish22.Length>1?" "+g.Finish22.Substring(1):"");
+                return g.Finish22=="ОТ0"?"ОТ · 0 очков за поражение":g.Finish22==""?"Основное время":g.Finish22;
+            }
 
+            string finish(Division24 d,int t)
+            {
+                var last=d.Bracket.LastOrDefault(s=>s.Home==t || s.Away==t);
+                if(last==null)return "Не вышел";
+                if(last.Stage==5)return last.Winner==t?"Чемпион":"Финалист";
+                return Phase82(d,last.Stage);
+            }
             void rows(ListView list,IEnumerable<string[]> source)
             {
                 list.BeginUpdate();list.Items.Clear();
@@ -243,19 +288,34 @@ namespace HockeyOffice
                 string phase=champ!=null?"Чемпион · "+champ[1]:d.Stage86<0?"Пауза":Phase82(d,d.Stage86);
                 status.Text=phase;
                 rows(champions,history);
-                outcome.Text=d.Cup+"   ·   "+(history.Length==0?"Завершённых финалов пока нет.":"Итоги карьеры по выбранный сезон включительно.");
+                outcome.Text=d.Cup+"   ·   "+(history.Length==0?"Завершённых финалов пока нет.":junior?"Итоги карьеры по выбранный сезон включительно.":"До 2026/27 — архив, затем результаты карьеры. Двойной щелчок открывает сезон.");
                 var groups=d.Groups.ToDictionary(x=>x.Club);
                 var filtered=d.Table.Where(x=>region.SelectedIndex<=0 || groups[x.Club].Conference==region.Text || groups[x.Club].Division==region.Text);
                 Fill(ladder,filtered.Select((t,i)=>{
                     var r=groups[t.Club];
+                    if(archive)
+                    {
+                        int extra=t.Points-2*t.Wins;
+                        return Item(t,i+1,name(t.Club),r.Conference,r.Division,t.Played,t.Wins,t.Played-t.Wins-extra,extra,
+                            t.Goals+"–"+t.Against,t.Points,string.IsNullOrEmpty(r.Seed)?"—":r.Seed,finish(d,t.Club));
+                    }
                     return Item(t,i+1,name(t.Club),r.Conference??"—",r.Division??"—",t.Played,t.Wins,t.Played-t.Wins,t.Goals+"–"+t.Against,t.Points,r.Seed??"—");
                 }),x=>((RankRow)x).Club.ToString());
-                ladder.Columns[9].Width=nhl?157:0;
-                zone.Text=data.Year!=data.CurrentYear?"Дважды нажмите на клуб, чтобы открыть его статистику за выбранный сезон.":nhl?"Три места в дивизионе и две уайлд-кард на конференцию. Поражения включают ОТ и Б.":"Дважды нажмите на клуб, чтобы открыть его состав.";
+                if(archive)
+                {
+                    ladder.Columns[2].Width=major?112:0;ladder.Columns[3].Width=major?124:0;
+                    ladder.Columns[10].Width=nhl?106:0;
+                    if(team()>=0)
+                    {
+                        var selected=ladder.Items.Cast<ListViewItem>().FirstOrDefault(x=>((RankRow)x.Tag).Club==team());
+                        if(selected!=null){selected.Selected=true;selected.EnsureVisible();}
+                    }
+                }
+                else ladder.Columns[9].Width=nhl?157:0;
+                zone.Text=archive?"ПО/ПБ — поражения за одно очко. Двойной щелчок по клубу открывает его матчи.":data.Year!=data.CurrentYear?"Дважды нажмите на клуб, чтобы открыть его статистику за выбранный сезон.":nhl?"Три места в дивизионе и две уайлд-кард на конференцию. Поражения включают ОТ и Б.":"Дважды нажмите на клуб, чтобы открыть его состав.";
                 Fill(schedule,d.Calendar.Where(g=>(matches(g.Home)||matches(g.Away)) && (stage.SelectedIndex==0 ||
                     stage.SelectedIndex==1 && g.Stage==1 || stage.SelectedIndex==2 && g.Stage>1 || stage.SelectedIndex==3 && g.Stage==0))
-                    .Select(g=>Item(g,Date(g.Day),name(g.Home),g.Future24?"—":g.Goals+" : "+g.Against,name(g.Away),
-                        Phase82(d,g.Stage),g.Future24?"Ожидается":g.Forfeit?"Технический":g.Replay?"Повтор":"Сводка")),
+                    .Select(g=>Item(g,Date(g.Day),name(g.Home),score(g),name(g.Away),Phase82(d,g.Stage),result(g))),
                     x=>((GameRow)x).Key??"future"+((GameRow)x).Day+"/"+((GameRow)x).Home);
                 var pairs=d.Bracket!=null?d.Bracket.Where(s=>matches(s.Home)||matches(s.Away))
                     .Select(s=>new[]{Phase82(d,s.Stage),name(s.Home),s.A+" : "+s.B,name(s.Away),
@@ -264,7 +324,10 @@ namespace HockeyOffice
                     .GroupBy(g=>new{g.Stage,A=Math.Min(g.Home,g.Away),B=Math.Max(g.Home,g.Away)})
                     .OrderBy(g=>g.Key.Stage).ThenBy(g=>g.First().Day).Select(g=>SeriesLine82(d,g,name)).ToArray();
                 rows(playoffs,pairs);
-                cupText.Text=d.Cup+"   ·   "+(pairs.Length==0?"Пары ещё не определены для выбранных клубов.":"Счёт по победам в каждой серии.");
+                string summary=pairs.Length>0?"Счёт по победам в каждой серии.":
+                    archive?"Клуб не вышел в плей-офф в этом сезоне.":"Пары ещё не определены для выбранных клубов.";
+                cupText.Text=d.Cup+"   ·   "+summary;
+                if(archive)return;
                 var squad=junior?d.Youth.Where(p=>matches(p.Club) && includes(p.Name)).OrderBy(p=>p.Name)
                     .Select(p=>Item(p.Id,p.Name,name(p.Club),p.Position,p.Age,index36.TryGetValue(p.Id,out var jr)?Rating82(jr):"—","Школа","—")):
                     pool.Where(p=>(!p.Extra36 || nhl && p.Reserve86) && !p.Rights24 && (d.CurrentTeams86??idList).Any(t=>matches(t) && p.Plays24(t)) && includes(p.Name))
@@ -312,17 +375,42 @@ namespace HockeyOffice
                 region.Items.AddRange(d.Groups.Select(x=>x.Conference).Concat(d.Groups.Select(x=>x.Division))
                     .Where(x=>!String.IsNullOrEmpty(x)).Distinct().ToArray());
                 region.SelectedIndex=0;region.Visible=region.Items.Count>1;
+                years=data.Years??new[]{data.Year};
+                if(d.League==History5.M)years=years.Where(y=>!Archive22.Has(y)).ToArray();
+                yearPick.Items.Clear();yearPick.Items.AddRange(years.Select(Career.SeasonName).ToArray());
+                yearPick.SelectedIndex=Array.IndexOf(years,data.Year);
+                yearPick.Enabled=changeYear!=null && years.Length>1;
                 updating=false;redraw();
             }
-            ladder.DoubleClick+=(a,b)=>{if(Selected(ladder) is RankRow row){club.SelectedIndex=Array.IndexOf(idList,row.Club)+1;tabs.SelectedIndex=data.Year!=data.CurrentYear?3:2;if(data.Year!=data.CurrentYear)split.Checked=true;}};
+            ladder.DoubleClick+=(a,b)=>{
+                if(!(Selected(ladder) is RankRow row))return;
+                club.SelectedIndex=Array.IndexOf(idList,row.Club)+1;
+                if(archive){stage.SelectedIndex=0;tabs.SelectedTab=fixtures;return;}
+                tabs.SelectedIndex=data.Year!=data.CurrentYear?3:2;
+                if(data.Year!=data.CurrentYear)split.Checked=true;
+            };
+            // The archive omits MHL. Translate its NHL tab back to the live league index.
+            if(archive)initial=initial==3?2:initial==2?0:initial;
             division.SelectedIndex=Math.Max(0,Math.Min(data.Divisions.Length-1,initial));
             division.SelectedIndexChanged+=(a,b)=>reset();
             yearPick.SelectedIndexChanged+=(a,b)=>{
-                if(yearPick.SelectedIndex<0 || changeYear==null)return;
-                int index=division.SelectedIndex,y=years[yearPick.SelectedIndex];
+                if(updating || yearPick.SelectedIndex<0 || changeYear==null)return;
+                int index=current().League==History5.N?3:division.SelectedIndex,y=years[yearPick.SelectedIndex];
                 f.Close();changeYear(y,index);
             };
-            foreach(var input in new[]{club,stage,part,metric,region})input.SelectedIndexChanged+=(a,b)=>redraw();
+            champions.DoubleClick+=(a,b)=>{
+                if(champions.SelectedItems.Count==0 || changeYear==null)return;
+                int i=yearPick.Items.IndexOf(champions.SelectedItems[0].Text);
+                if(i==yearPick.SelectedIndex)tabs.SelectedTab=standing;
+                else if(i>=0)yearPick.SelectedIndex=i;
+            };
+            club.SelectedIndexChanged+=(a,b)=>{
+                if(archive && !updating && team()>=0 && region.SelectedIndex>0)region.SelectedIndex=0;
+                else redraw();
+            };
+            foreach(var input in new[]{stage,region})input.SelectedIndexChanged+=(a,b)=>redraw();
+            if(archive){reset();return f;}
+            foreach(var input in new[]{part,metric})input.SelectedIndexChanged+=(a,b)=>redraw();
             search.TextChanged+=(a,b)=>redraw();split.CheckedChanged+=(a,b)=>redraw();reset();
             f.Tag=new Action<SeasonData,PlayerRow[]>((next,players14)=>{
                 if(next==null || division.SelectedIndex<0 || division.SelectedIndex>=next.Divisions.Length)return;
@@ -351,6 +439,11 @@ namespace HockeyOffice
         void Overview24()=>OpenSeason82(game.SeasonYear,Nhl82.Is(game.Club)?3:game.Lower7(game.Club)?1:0);
         void OpenSeason82(int year,int initial)
         {
+            if(Archive22.Has(year))
+            {
+                ShowDesk(CoopDesk.SeasonWindow24(Projection.Year(game,year),initial,Array.Empty<PlayerRow>(),null,null,OpenSeason82));
+                return;
+            }
             var listed=LocalPool24();
             var pool=listed.Concat(Projection.Additional36(game,listed.Select(x=>x.Id))).ToArray();
             var view=CoopDesk.SeasonWindow24(Projection.Year(game,year),initial,pool,

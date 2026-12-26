@@ -15,9 +15,9 @@ Push-Location $dir
 try{
     if($Mode -eq 'start'){
         $env:LOCALAPPDATA=$run
-        & .\Start-HockeyOffice.cmd --check-rc21
+        & .\Start-HockeyOffice.cmd --check-rc22
         if($LASTEXITCODE){throw 'Start-HockeyOffice.cmd'}
-        Get-Content "$run/HockeyOffice-042-RC21-Check/PASS.txt"
+        Get-Content "$run/HockeyOffice-042-RC22-Check/PASS.txt"
         return
     }
     $slot=$null

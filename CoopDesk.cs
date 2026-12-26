@@ -203,7 +203,7 @@ namespace HockeyOffice
             {
                 draftDesk84?.Present(v.Draft84);
                 worldDesk85?.Present(v.International85);
-                if(season.Items.Count!=v.League.Year-2025) {season.Items.Clear();for(int y=2026;y<=v.League.Year;y++)season.Items.Add(y+" / "+(y+1));season.SelectedIndex=season.Items.Count-1;}
+                if(season.Items.Count!=v.League.Year-Archive22.First+1) {season.Items.Clear();for(int y=Archive22.First;y<=v.League.Year;y++)season.Items.Add(Career.SeasonName(y));season.SelectedIndex=season.Items.Count-1;}
                 if(next) { style.SelectedIndex=v.Style;load.SelectedIndex=1+v.Load;help.Checked=v.Help; }
                 if(next || v.Price!=previousPrice) price.SelectedIndex=v.Price;
                 DrawPlayers();DrawGames();

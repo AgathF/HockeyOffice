@@ -99,7 +99,7 @@ namespace HockeyOffice
     internal sealed class GameRow
     {
         public int Day, Home, Away, Goals, Against, Stage;
-        public string Key;
+        public string Key,Finish22;
         public bool Forfeit, Replay, Future24, Full24;
     }
     internal sealed class RankRow

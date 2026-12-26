@@ -1,4 +1,4 @@
-HockeyOffice 0.42.0-rc21-integration
+HockeyOffice 0.42.0-rc22-integration
 Лига и клуб
 Игровая дата и версия данных из меню карьер
 С чего начали и какие действия повторить
