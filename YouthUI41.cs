@@ -50,7 +50,8 @@ namespace HockeyOffice
             var funding=button("Финансирование школы");
             var own=button("Мой клуб");
             var market=button("Рынок молодёжи");
-            footer.Controls.AddRange(new Control[]{market,call,actions,profile,funding});
+            var mentors=button("Наставники");
+            footer.Controls.AddRange(new Control[]{market,mentors,call,actions,profile,funding});
             var info=new TextBox { ReadOnly=true, Dock=DockStyle.Bottom, Multiline=true, ScrollBars=ScrollBars.Vertical,
                 ForeColor=ink, BackColor=Color.FromArgb(238,245,251), BorderStyle=BorderStyle.FixedSingle, Height=Math.Max(96,Font.Height*5+10) };
 
@@ -92,6 +93,7 @@ namespace HockeyOffice
 
             bool busy=false;
             Func<int> selectedTeam=()=>int.Parse(clubs[Math.Max(0,team.SelectedIndex)][0]);
+            mentors.Click+=(s,e)=>OpenCoachDesk9(school:selectedTeam());
             Func<int> selectedYear=()=>tabs.SelectedIndex==0 ? season : season-Math.Max(0,year.SelectedIndex);
             Func<ListView,object> selected=g=>g.SelectedItems.Count==1 ? g.SelectedItems[0].Tag : null;
             Func<Player> pick=delegate {

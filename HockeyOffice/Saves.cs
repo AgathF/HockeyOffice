@@ -102,6 +102,7 @@ namespace HockeyOffice
 				career.ApplyPlayerModel();
 				career.PrepareStyles();
 				career.RepairNumbers();
+				career.MigrateIntern9();
 				career.PrepareStaffMarket();
 				bool original = career.ImportedCurrent == null;
 				career.RestoreCalendar();
@@ -152,6 +153,7 @@ namespace HockeyOffice
                 career.ValidatePlans17();
                 career.RestoreDeadlinesV2();
                 career.ClosePausedAdsV2();
+                career.SyncPosts9();
                 career.BeginImportance64();
                 return career;
 			}

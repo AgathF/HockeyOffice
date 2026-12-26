@@ -87,6 +87,7 @@ namespace HockeyOffice
                 if(d!=null && d.Name==trial.Name && Post23(t,trial.Role)==null)
                 {
                     d.Role=trial.Role;
+                    RecordPost9(d);
                     SetStaffValue(d.Role,t,trial.Value);
                 }
                 b.Interim=null;
@@ -241,6 +242,7 @@ namespace HockeyOffice
                     Description="Штаб · "+p.Name+" · контракт "+salary+" млн ₽, компенсация "+exit+" млн ₽"});
                 if(p.Origin!=null && !ReleasedOutside.Contains(p.Name))ReleasedOutside.Add(p.Name);
                 StaffDeals.Add(new StaffContract{Name=p.Name,Club=t,Role=p.Role,Salary=salary,Until=Day+365,Previous=p.Role==5?60:70});
+                RecordPost9(StaffDeals.Last());
                 if(p.Role==0)
                 {
                     HeadMoves++;

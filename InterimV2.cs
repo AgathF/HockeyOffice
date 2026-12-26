@@ -61,7 +61,7 @@ namespace HockeyOffice
         bool ConsentsV2(int t,StaffContract d,StaffCandidate p)
         {
             return d!=null && d.Club==t && (d.Role==1 || d.Role==2) && d.Until>Day+InterimLimitV2 &&
-                p!=null && Named18(d.Name) && p.Name==d.Name && p.Role==d.Role && Grade(p)>=72 &&
+                MayLead9(p) && Named18(d.Name) && p.Name==d.Name && p.Role==d.Role && Grade(p)>=72 &&
                 (d.Salary>0 || d.Salary==0 && p.Native==t && AnnualStaff(t)>0) &&
                 !AliasEmployed18(p,d) &&
                 !StaffDeals.Any(other=>other!=d && other.Name==d.Name) &&

@@ -94,7 +94,7 @@ namespace HockeyOffice
             ledger.LastIce343=Day;
             double school = p.DevelopmentAge343(SeasonYear)<23 && (league==League33.Mhl || league==League33.Vhl)
                 ? SchoolBoost41(p.Team) : 1;
-            double staff = FarmSpeed41(TeachingGrade41(TeachingStaff41(p.Team),p));
+            double staff = FarmSpeed41(TeachingGrade41(league==League33.Mhl?YouthStaff9(p.Team,p.JuniorClub41):TeachingStaff41(p.Team),p));
             Earn33(p,true,MatchUnits9(p,minutes,league,opposition,Development33.Teaching42(staff,facility:school)));
         }
 
@@ -139,6 +139,7 @@ namespace HockeyOffice
             int load=healthy ? (p.LastFarmGame>=0 && p.LastFarmGame==Day-1 ? 0 : 1) : 0;
             if(healthy && p.Team>=0 && load>0) load=SafeLoad63(p,Work418(p,load));
             if(p.RehabDays>0) load=Math.Min(1,load);
+            if(p.Registered9 && !p.Called9 && staff.Head>=76 && p.Fatigue>35)load=Math.Min(1,load);
             p.Acclimate();
             Recover63(p,load,0,false);
             p.ConditionBody(false,!healthy,load);

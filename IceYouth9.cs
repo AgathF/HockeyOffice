@@ -74,9 +74,9 @@ namespace HockeyOffice
 
         void YouthTraining9()
         {
-            foreach(var group in Youth41.GroupBy(x=>x.Team))
+            foreach(var group in Youth41.GroupBy(x=>new{x.Team,x.JuniorClub41}))
             {
-                var staff=TeachingStaff41(group.Key);
+                var staff=YouthStaff9(group.Key.Team,group.Key.JuniorClub41);
                 foreach(var p in group)
                 {
                     if(p.Retired || p.Progress33?.LastRest==Day)continue;

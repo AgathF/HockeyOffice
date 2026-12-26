@@ -34,6 +34,7 @@ namespace HockeyOffice
                 Value=StaffValue(d.Role,t),FirstGame=s.Games,Vacancy=vacancy,ByManager=byManager};
             SetStaffValue(d.Role,t,d.Previous);
             d.Role=0;
+            RecordPost9(d);
             HeadMoves++;
             Accounts[t].LastBoardReview=Day;
             ChangeCoach17(t);
@@ -98,7 +99,7 @@ namespace HockeyOffice
                     actor.Automatic && (s.Games<b.DueGames || s.Points-b.WarningPoints<b.Required))
                     return Denied232("Испытательный срок ещё не пройден или договор изменился.");
                 var p=NamedStaff41(name);
-                if(p==null || !CanApproach(p,t) || AliasEmployed18(p,d) || Grade(p)<72 ||
+                if(!MayLead9(p) || !CanApproach(p,t) || AliasEmployed18(p,d) || Grade(p)<72 ||
                     BenchScore62(s,p.ActingHeadV2())<68)return Denied232("Нет согласия на постоянную работу.");
                 int paid=d.Salary>0?d.Salary:p.Price;
                 int salary=Math.Max(paid+1,2*Request23(p,d));
@@ -117,6 +118,7 @@ namespace HockeyOffice
                     }
                     d.Salary=salary;d.Previous=70;
                     b.Interim=null;b.Vacancy18=null;
+                    RecordPost9(d);
                     Post(t,new ClubEntry{Day=Day,StaffCost=extra*Million41,Description="Утверждение тренера · "+name});
                     Accounts[t].LastBoardReview=Day;
                     ChangeCoach17(t);

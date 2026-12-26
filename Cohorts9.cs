@@ -84,16 +84,16 @@ namespace HockeyOffice
                 s.LastMonth=stamp;
                 if(t<0 || !Offices7.Contains(t) || Suspended16(t))
                 {
-                    s.Month(0,.12,60+Health.Risk("regional"+pair.Key)*.2,.32,.15+.04*s.Promoted);
+                    s.Month(0,.12,SchoolTeaching9(pair.Key,60+Health.Risk("regional"+pair.Key)*.2),.32,.15+.04*s.Promoted);
                     continue;
                 }
                 var head=CurrentStaff41(t,0);
-                s.Tutor=head?.Name;
+                s.Tutor=Jobs9.LastOrDefault(x=>x.School==pair.Key && x.End<0)?.Name ?? head?.Name;
                 double plant=.34*Active63(t,Plan63.School)+.24*Active63(t,Plan63.Ice);
                 double region=(.20+Arena.All[t].Seats/48000.0+.24*Active63(t,Plan63.Region))/
                     (1+.075*Rivals63(t)/(1+Active63(t,Plan63.Region)));
                 double alumni=.52*Accounts[t].Loyalty/100+.08*s.Promoted;
-                s.Month(SchoolSpent41[t],plant,JuniorStaff63(t),region,alumni);
+                s.Month(SchoolSpent41[t],plant,SchoolTeaching9(pair.Key,JuniorStaff63(t)),region,alumni);
             }
         }
 

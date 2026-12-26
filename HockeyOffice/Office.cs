@@ -1389,6 +1389,7 @@ namespace HockeyOffice
 			};
 			form.Padding = new Padding(14);
 			form.Controls.Add(richTextBox2);
+			if(staffCandidate!=null)form.Controls.Add(CoachJobsButton9(staffCandidate));
 			ShowDesk(form);
 		}
 
@@ -1679,16 +1680,17 @@ namespace HockeyOffice
 			});
 			Place(tabPage3, staff, 23, 81, 946, 221);
 			Place(tabPage3, style, 23, 320, 205, 30);
-			ActionAt(tabPage3, "Обсудить смену стиля", 247, 316, 238, delegate
+			ActionAt(tabPage3, "Обсудить смену стиля", 238, 316, 216, delegate
 			{
 				string text = Decide231(NewOrder231("style",option:style.SelectedIndex));
 				Desk14.Note(this, text, "Ответ тренера");
 			});
-			ActionAt(tabPage3, "Встреча с психологом", 530, 316, 245, delegate
+			ActionAt(tabPage3, "Встреча с психологом", 466, 316, 213, delegate
 			{
 				OpenPsychologist();
 			});
-			ActionAt(tabPage3, "Рынок тренеров", 791, 316, 177, delegate
+			ActionAt(tabPage3, "Карьеры", 689, 316, 104, (s,e)=>OpenCoachDesk9());
+			ActionAt(tabPage3, "Рынок тренеров", 801, 316, 167, delegate
 			{
 				OpenStaffMarket();
 			});
@@ -2396,6 +2398,7 @@ namespace HockeyOffice
             var more=new Button{Text="Действия ▾",Name="PlayerMenu36"};
             more.Click+=(s,e)=>ShowActions42(more,new Point(0,more.Height),player.Id);
             var actions=new List<Button>{skills,seasons51,history};
+            if(CoachLink9(player) is Button mentorLink)actions.Add(mentorLink);
             if(player.Team==game.Club && !player.Retired && !player.JuniorRights && !player.Relief &&
                 (game.Players.Contains(player)||game.Farm.Contains(player)))
             {
@@ -5827,7 +5830,7 @@ namespace HockeyOffice
 			StaffCandidate coach = target as StaffCandidate;
 			if (coach != null)
 			{
-				CoachCard coachCard = CoachCard.Find(coach.Name);
+				CoachCard coachCard = string.IsNullOrEmpty(coach.FromId) ? CoachCard.Find(coach.Name) : null;
 				if (coachCard != null)
 				{
 					OpenCoachCard(coachCard);
@@ -5849,6 +5852,7 @@ namespace HockeyOffice
 				TextBox textBox2 = textBox;
 				form2.Padding = new Padding(12);
 				form2.Controls.Add(textBox2);
+				if(coach.Role!=5)form2.Controls.Add(CoachJobsButton9(coach));
 				if (coach.FromId != null)
 				{
 					Button button = new Button();
@@ -6811,6 +6815,7 @@ namespace HockeyOffice
 			var timeline=new Button{Text="Карьера, награды и переходы",Dock=DockStyle.Bottom,Height=34};
 			timeline.Click+=(s,e)=>HistoryWindow5(2,id:p.Id);
 			form2.Controls.Add(timeline);
+			if(CoachLink9(p) is Button mentorLink)form2.Controls.Add(mentorLink);
 			if (p.Team == game.Club)
 			{
 				ComboBox focus = new ComboBox
@@ -8334,7 +8339,7 @@ namespace HockeyOffice
 				}
 				if (p != null && staffContract == null && p.Origin != null)
 				{
-					details.Text = NhlMoney82.Caption(game.Club,game.ExternalTerms(p)) + "\r\n" + coachCard.CareerNote + "\r\n" + coachCard.Groups;
+					details.Text = NhlMoney82.Caption(game.Club,game.ExternalTerms(p)) + "\r\n" + coachCard?.CareerNote + "\r\n" + coachCard?.Groups;
 					sign.Text = "Условия найма";
 				}
 				if (p != null)
@@ -8452,6 +8457,7 @@ namespace HockeyOffice
 			form.Controls.Add(filter);
 			form.Controls.Add(details);
 			form.Controls.Add(dossier);
+			form.Controls.Add(CoachJobsButton9(null,selected));
 			form.Controls.Add(sign);
 			refresh();
 			ShowDesk(form, refresh);

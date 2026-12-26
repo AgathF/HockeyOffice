@@ -70,7 +70,7 @@ namespace HockeyOffice
             }
             StaffCandidate c;
             if (StaffLookup41.ByName.TryGetValue(name, out c)) return c;
-            return Graduates.Find(g => g.Name == name && g.ReadyYear <= SeasonYear);
+            return Graduates.Find(g => g.Name == name && ReadyStaff9(g));
         }
 
         private StaffCandidate StaffAtPostV2(StaffContract deal)
@@ -120,8 +120,7 @@ namespace HockeyOffice
                     case 4: t.Psych = c.Profile; break;
                 }
             }
-            var card = head == null ? null : CoachCard.Find(head.Name);
-            t.Head = card != null ? card.Youth + ChangeOf(head.Name) : head != null ? Grade(head) : 67;
+            t.Head = head != null ? BenchSkill9(head,3) : 67;
             if (head != null && team == Club && Preferred41(head) != Style)
                 t.Head -= Measurements.Bound((head.StyleRating(Preferred41(head)) - head.StyleRating(Style)) * 0.18, 0, 3.5);
             return t;

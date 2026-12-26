@@ -3901,7 +3901,12 @@ namespace HockeyOffice
 					periodGame2.Fight(90, rng, matchPlayer, matchPlayer2);
 				}
 				Expect(periodGame2.Fights == 1 && periodGame2.FightSpirit[0] == 1 && matchPlayer.FightUntil == 390 && matchPlayer2.FightUntil == 390 && periodGame2.BoxVisits.Count((PenaltyVisit v) => v.Coincidental) == 2 && !periodGame2.Serving(1, 110).Any() && !periodGame2.Serving(0, 110).Any() && !periodGame2.Fight(100, rng, matchPlayer, matchPlayer2), "040 fight punishment and response");
-				Player coach = career2.Players.First((Player x) => x.Team == 0 && Health.Risk(x.Id + "mentor") < 70);
+				Player coach = career2.Players.First(x => {
+					if(x.Team != 0 || x.AgeIn(career2.SeasonYear) < 24) return false;
+					var probe = new Player { Id=x.Id, Teamwork=97, Discipline=97, HockeySense=97 };
+					var training = Vocation9.Draw(probe,career2.BargainingSeed,0,x.Letter64);
+					return training.Study && training.Pass;
+				});
 				coach.Teamwork = coach.Discipline = coach.HockeySense = 97;
 				coach.Leadership = 1;
 				double coaching = Career.CoachingBasis344(coach);
@@ -3910,12 +3915,14 @@ namespace HockeyOffice
 				career2.RetirePro(coach);
 				Expect(coach.Retired && !career2.PeopleMarket.Any((StaffCandidate s) => s.FromId == coach.Id) && career2.Graduates.Count == 1, "040 training year");
 				career2.SeasonYear++;
+				career2.Day = Career.August(career2.SeasonYear);
+				career2.InternYear9();
 				StaffCandidate candidate = career2.PeopleMarket.Single((StaffCandidate s) => s.FromId == coach.Id);
 				career2.Cash[0] = 100;
 				career2.SignStaff(candidate);
 				Saves.Write(career2, func(0));
 				career2 = Saves.Read(func(0));
-				Expect(career2.StaffDeals.Any((StaffContract d) => d.Name == coach.Name) && career2.Graduates.Single().FromId == coach.Id, "040 former player hired after training");
+				Expect(career2.StaffDeals.Any((StaffContract d) => d.Name == candidate.Name) && career2.Graduates.Single().FromId == coach.Id, "040 former player hired after training");
 				Career career3 = Career.New(0, 177);
 				while (career3.Day < 55)
 				{
