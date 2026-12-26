@@ -188,7 +188,8 @@ namespace HockeyOffice
                 if(r!=null)foreach(var j in r.Jobs)
                 {
                     int last=j.End<0?game.SeasonYear:Fixture.Start.AddDays(j.End).Year-(Fixture.Start.AddDays(j.End).Month<8?1:0);
-                    work.Rows.Add(Career.SeasonName(j.Year)+(last<=j.Year?"":"–"+Career.SeasonName(last)),j.League,j.Club,j.Title,game.DateOf(j.Start),
+                    work.Rows.Add(Career.SeasonName(j.Year)+(last<=j.Year?"":"–"+Career.SeasonName(last)),j.League,j.Club,j.Title+(j.Slot==game.Club && j.SchoolPay30>0?
+                        " · "+StaffPay30.Text(j.SchoolPay30/10m)+" млн ₽":""),game.DateOf(j.Start),
                         j.End<0?"По сей день":game.DateOf(j.End),j.Alumni);
                     foreach(var id in Pupils9(j).Distinct())
                     {

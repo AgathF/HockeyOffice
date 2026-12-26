@@ -3722,9 +3722,10 @@ namespace HockeyOffice
 			};
 			NumericUpDown pay = new NumericUpDown
 			{
-				Minimum = 1m,
+				Minimum = game.Request23(p,null),
+                DecimalPlaces=Nhl82.Is(game.Club)?0:1, Increment=Nhl82.Is(game.Club)?1m:.1m,
 				Maximum = Career.StaffMax232,
-				Value = game.RequestedStaffSalary(p),
+				Value = game.Request23(p,null),
 				Dock = DockStyle.Top
 			};
 			Button button = new Button();
@@ -3733,9 +3734,9 @@ namespace HockeyOffice
 			button.Text = NhlMoney82.Caption(game.Club,"Предложить годовой оклад, млн ₽");
 			button.Enabled = game.CanApproach(p);
 			Button button2 = button;
-            button2.Click+=(s,e)=>ConfirmHire232(f,p,null,(int)pay.Value,game.Fee23(p,null),result=>{
+            button2.Click+=(s,e)=>ConfirmHire232(f,p,null,Pay29.Input(pay),game.Fee23(p,null),result=>{
                 info.Text=result;
-                if(game.HeadName(game.Club)==p.Name)f.Close();
+                if(game.Post23(game.Club,p.Role)?.Name==p.Name)f.Close();
             });
 			f.Controls.Add(pay);
 			f.Controls.Add(info);
@@ -8288,6 +8289,7 @@ namespace HockeyOffice
 			skillHigh.Value = 100m;
 			NumericUpDown feeLow = Number(0, 1000);
 			NumericUpDown feeHigh = Number(0, 1000);
+            if(!Nhl82.Is(game.Club)){feeLow.DecimalPlaces=feeHigh.DecimalPlaces=1;feeLow.Increment=feeHigh.Increment=.1m;}
 			feeHigh.Value = 1000m;
 			NumericUpDown[] array3 = new NumericUpDown[4] { skillLow, skillHigh, feeLow, feeHigh };
 			foreach (NumericUpDown numericUpDown in array3)
@@ -8347,14 +8349,14 @@ namespace HockeyOffice
 				dossier.Enabled = p != null;
 				sign.Enabled = p != null && game.StaffAvailability232(game.Club,p,staffContract)==null;
 				sign.Text = ((staffContract == null) ? "Заключить контракт на 365 дней" : "Переговоры с клубом");
-				details.Text = ((p == null) ? "Выберите специалиста." : (((p.Role != 0) ? ("Подготовка по направлению «" + StaffCandidate.Roles[p.Role] + "», " + game.Grade(p) + "/100.") : ((p.Profile == 0) ? "Атакующие сочетания и больше времени лидерам." : "Скорость, отбор и равномерная ротация.")) + "\r\nГодовой оклад " + ClubMoney86.Amount(game.Club,p.Price*1000000L) + " списывается при подписании. Новый специалист занимает место действующего. Игровые кандидаты."));
+				details.Text = ((p == null) ? "Выберите специалиста." : (((p.Role != 0) ? ("Подготовка по направлению «" + StaffCandidate.Roles[p.Role] + "», " + game.Grade(p) + "/100.") : ((p.Profile == 0) ? "Атакующие сочетания и больше времени лидерам." : "Скорость, отбор и равномерная ротация.")) + "\r\nГодовой оклад " + ClubMoney86.Amount(game.Club,StaffPay30.Cash(game.Request23(p,staffContract))) + " списывается при подписании. Новый специалист занимает место действующего. Игровые кандидаты."));
 				if (p != null && p.Role == 5)
 				{
 					details.Text = "Финансовый советник • " + p.Skill + "/100. На рынке игроков оценит зарплату и компенсацию. В «Экономика → Продажи» появится диапазон цен с обоснованием. Повышает точность оценки цены сделки и учитывает риски долгих контрактов. У клуба ИИ влияет на ставки и резерв бюджета. Стоимость за год списывается при подписании.";
 				}
 				if (coachCard != null)
 				{
-					details.Text = coachCard.Groups + "\r\nОсновной стиль — " + Hockey.Styles[coachCard.Preferred] + ". Оклад " + ClubMoney86.Amount(game.Club,p.Price*1000000L) + " за год.";
+					details.Text = coachCard.Groups + "\r\nОсновной стиль — " + Hockey.Styles[coachCard.Preferred] + ". Оклад " + ClubMoney86.Amount(game.Club,StaffPay30.Cash(game.Request23(p,staffContract))) + " за год.";
 				}
 				if (p != null && p.Role == 0)
 				{
@@ -8395,7 +8397,7 @@ namespace HockeyOffice
 						if (p.Role != 5 || p.Native != game.Club || staffContract != null)
 						{
 							int num4 = game.Grade(p);
-							int num5 = game.Request23(p,staffContract);
+							decimal num5 = game.Request23(p,staffContract);
 							if ((job.SelectedIndex <= 0 || p.Role == job.SelectedIndex - 1) && FoldName(p.Name).Contains(FoldName(search.Text.Trim())) && !((decimal)num4 < skillLow.Value) && !((decimal)num4 > skillHigh.Value) && !((decimal)num5 < feeLow.Value) && !((decimal)num5 > feeHigh.Value))
 							{
 								string text = game.MarketOrigin(p);
@@ -8446,14 +8448,7 @@ namespace HockeyOffice
 					{
 						NegotiateStaff(p, staffContract);
 					}
-					else if (p.Origin != null)
-					{
-						OfferOutside(p);
-					}
-					else
-					{
-                        ConfirmHire232(table.FindForm(),p,null,game.Request23(p,null),game.Fee23(p,null),result=>details.Text=result);
-					}
+					else OfferOutside(p);
 				}
 			};
 			dossier.Click += delegate
@@ -8533,9 +8528,10 @@ namespace HockeyOffice
 			};
 			NumericUpDown pay = new NumericUpDown
 			{
-				Minimum = 1m,
+				Minimum = game.Request23(p,deal),
+                DecimalPlaces=Nhl82.Is(game.Club)?0:1, Increment=Nhl82.Is(game.Club)?1m:.1m,
 				Maximum = Career.StaffMax232,
-				Value = p.Price
+				Value = game.Request23(p,deal)
 			};
 			fee.SetBounds(300, 68, 110, 28);
 			pay.SetBounds(300, 110, 110, 28);
@@ -8549,7 +8545,7 @@ namespace HockeyOffice
 			dlg.Controls.Add(button2);
 			button2.Click += delegate
 			{
-                ConfirmHire232(dlg,p,deal,(int)pay.Value,(int)fee.Value,result=>{
+                ConfirmHire232(dlg,p,deal,Pay29.Input(pay),(int)fee.Value,result=>{
                     note.Text=result;
                     if(game.StaffDeals.Any(d=>d.Club==game.Club && d.Name==p.Name))dlg.Close();
                 });

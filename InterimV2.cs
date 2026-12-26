@@ -11,7 +11,9 @@ namespace HockeyOffice
         [XmlAttribute] public string Name;
         [XmlAttribute] public int Role,Value,Until,FirstGame;
         [XmlAttribute] public bool Vacancy,ByManager;
-        [XmlAttribute] public int Advance,DecideBy;
+        [XmlAttribute] public decimal Advance;
+        [XmlAttribute] public int DecideBy;
+        [XmlAttribute,System.ComponentModel.DefaultValue(false)] public bool Fine30;
         [XmlAttribute] public bool Passed;
         [XmlIgnore] public bool Invited=>Role==-1;
         public bool ShouldSerializeAdvance()=>Advance!=0;

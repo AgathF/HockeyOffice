@@ -5,6 +5,17 @@ namespace HockeyOffice
 {
     internal sealed partial class ClubBoard23
     {
+        // Keep whole units in the original slot. Only the two domestic staff
+        // forms use the third integer for a digit. Old whole offers still work.
+        ClubField23[] RateFields30(decimal ask,ClubField23 other,bool renew)
+        {
+            var rate=Num("Оклад, млн ₽",(int)ask,renew?0:(int)ask,Math.Max((int)ask,Career.StaffMax232));
+            if(Nhl82.Is(t))return renew?new[]{other}:new[]{rate,other};
+            rate.Tenths30=true;
+            var digit=Num("Десятые доли",StaffPay30.Digit(ask),0,9);
+            return renew?new[]{other,rate,digit}:new[]{rate,other,digit};
+        }
+
         void Staff()
         {
             Title(c.HeadName(t)+"   ·   "+Hockey.Styles[c.Style]+(actor.Member==null?"   ·   договоры и замены":"   ·   рынок закрывается при переходе дня"),
@@ -33,7 +44,7 @@ namespace HockeyOffice
                     $"За {Math.Max(0,s.Games-board.WarningGames)} из 6 игр набрано {Math.Max(0,s.Points-board.WarningPoints)} очк. Цель — {board.Required}.";
                 string condition=trial.Passed?price.Text:"Утверждение откроется после выполнения задачи за шесть матчей.";
                 var row=Row(Join(progress,condition),"Утверждение",name,Date(deadline),
-                    price.Ok?(price.Cost/1000000L).ToString():"",price.Ok?"Доступно":trial.Passed?"Недоступно":"Проверка");
+                    price.Ok?StaffPay30.Text(price.Cost/1000000m):"",price.Ok?"Доступно":trial.Passed?"Недоступно":"Проверка");
                 if(price.Ok)Offer(row,"promote-"+Id(name+"|"+board.Interim.Until),"Утвердить",
                     (v,apply)=>c.Promote18(actor,c.SnapshotFor62(t),name,apply));
             }
@@ -70,16 +81,29 @@ namespace HockeyOffice
                 }
                 if(d==null){Row("Откройте рынок штаба для назначения.",StaffCandidate.Roles[i],"Вакансия");continue;}
                 var p=c.PeopleMarket.FirstOrDefault(x=>x.Name==d.Name);
-                int price=c.Renewal232(d);
+                decimal price=c.Renewal232(d);
                 var r=Row(Join(p==null?"":c.Evaluation(p),p==null?"":Career.SpecialtyNote41(p),
                     c.Development18(d.Name,t),c.Deputy18(d),
-                    "Компенсация при увольнении "+c.Exit23(d)+" млн ₽. Продление на год за "+price+" млн ₽ доступно в последний год.",
+                    c.TwoRates30(d)?"С "+Date(d.Until-365)+" действует оплаченный оклад "+d.Salary+" млн ₽ в год.":"",
+                    "Компенсация при увольнении "+c.Exit23(d)+" млн ₽. Продление на год от "+price+" млн ₽ доступно в последний год.",
                     "Годовой договор оплачивается при подписании. Средства не входят в лимиты игроков."),
-                    StaffCandidate.Roles[i],d.Name,Date(d.Until),d.Salary>0?d.Salary.ToString():"Стартовый",p==null?"":c.Grade(p)+"/100");
+                    StaffCandidate.Roles[i],d.Name,Date(d.Until),d.Salary>0?StaffPay30.Text(c.BaseStaff30(d)):"Стартовый",p==null?"":c.Grade(p)+"/100");
                 if(d.Until<=c.Day)continue;
-                Offer(r,"contract-"+Id(d.Name+"|"+d.Until),"Подтвердить",(v,apply)=>c.Contract232(actor,d,v[0]==1,apply),
-                    Choice("Договор",d.Until<=c.Day+365?1:0,d.Until<=c.Day+365?
-                        new[]{"Уволить · "+c.Exit23(d)+" млн ₽","Продлить · "+price+" млн ₽"}:new[]{"Уволить · "+c.Exit23(d)+" млн ₽"}));
+                bool canExtend=d.Until<=c.Day+365;
+                var choice=Choice("Договор",canExtend?1:0,canExtend?
+                    new[]{"Уволить · "+c.Exit23(d)+" млн ₽","Продлить · от "+price+" млн ₽"}:new[]{"Уволить · "+c.Exit23(d)+" млн ₽"});
+                Offer(r,"contract-"+Id(d.Name+"|"+d.Until+"|"+StaffPay30.Cash(price)+"|"+StaffPay30.Cash(c.Exit23(d))),
+                    "Подтвердить",(v,apply)=>c.Contract232(actor,d,v[0]==1,apply,
+                        v[1]==0 && v[2]==0?(decimal?)null:v[1]+v[2]/10m),
+                    canExtend?RateFields30(price,choice,true):new[]{choice});
+            }
+            foreach(var group in c.SchoolPayroll30().Where(j=>j.Slot==t).GroupBy(j=>j.School))
+            {
+                string detail=string.Join("\r\n",group.Select(j=>j.Title+" · "+j.Name+" · "+
+                    StaffPay30.Text(j.SchoolPay30/10m)+" млн ₽ за сезон"));
+                Row(detail+"\r\nОплачено в рамках программы школы. Дополнительного списания у клуба нет.",
+                    "Наставники",group.First().Club,"Сезон",StaffPay30.Text(group.Sum(j=>j.SchoolPay30)/10m),
+                    "Из "+StaffPay30.Text(group.First().SchoolLimit30/10m)+" млн ₽");
             }
             BoardDiaryV2();
             if(board!=null && c.Post23(t,0)==null)Invitations18();
@@ -110,7 +134,7 @@ namespace HockeyOffice
         internal static string StaffKey231(Career c,StaffCandidate p,StaffContract source) =>
             "market/"+BidKey231(c,p,source,c.Post23(c.Club,p.Role));
         static string BidKey231(Career c,StaffCandidate p,StaffContract d,StaffContract old) =>
-            "bid-"+Id(p.Name+"|"+p.Role+"|"+d?.Club+"|"+d?.Until+"|"+old?.Name+"|"+c.Exit23(old));
+            "bid-"+Id(p.Name+"|"+p.Role+"|"+d?.Club+"|"+d?.Until+"|"+old?.Name+"|"+StaffPay30.Cash(c.Exit23(old)));
 
         void Market()
         {
@@ -124,7 +148,8 @@ namespace HockeyOffice
             {
                 var d=c.StaffDeals.FirstOrDefault(x=>x.Name==p.Name);
                 if(d?.Club==t)continue;
-                int ask=c.Request23(p,d),fee=c.Fee23(p,d,t);
+                decimal ask=c.Request23(p,d,t);
+                int fee=c.Fee23(p,d,t);
                 var old=c.Post23(t,p.Role);
                 bool outside=d==null && p.Origin!=null;
                 var r=Row(Join("Оклад за 365 дней оплачивается сразу. Условия перепроверяются перед списанием.",
@@ -135,8 +160,8 @@ namespace HockeyOffice
                     d!=null?Hockey.Clubs[d.Club]:outside?c.MarketOrigin(p):"Свободен",ask,fee);
                 if(c.StaffAvailability232(t,p,d)!=null)continue;
                 Offer(r,BidKey231(c,p,d,old),
-                    actor.Member==null?"Назначить":"Подать заявку",(v,apply)=>c.Hire232(actor,p,d,v[0],v[1],apply),Num("Оклад, млн ₽",ask,ask,Math.Max(ask,Career.StaffMax232)),
-                    Num("Выкуп, млн ₽",fee,d==null?fee:0,d==null?fee:Career.FeeMax232));
+                    actor.Member==null?"Назначить":"Подать заявку",(v,apply)=>c.Hire232(actor,p,d,v[0]+v[2]/10m,v[1],apply),
+                    RateFields30(ask,Num("Выкуп, млн ₽",fee,d==null?fee:0,d==null?fee:Career.FeeMax232),false));
             }
         }
 

@@ -224,7 +224,7 @@ namespace HockeyOffice
                 z.FormTest17(t,good?5:12,good?6:0);
                 if(variant=="protected")z.Accounts[t].LastBoardReview=z.Day-80;
                 var deal=z.Post23(t,0);
-                long before=z.Money(t);int cost=z.Severance62(deal);
+                long before=z.Money(t);decimal cost=z.Severance62(deal);
                 bool replaced=z.HeadReview62(after,true);
                 Console.WriteLine(variant+" "+head+" -> "+z.HeadName(t)+" decision "+plan.Decision+" cost "+(before-z.Money(t)));
                 if(good)Check17(!replaced && state.Warnings==0 && plan.DueGames==0,"recovery");

@@ -8,8 +8,9 @@ namespace HockeyOffice
     {
         internal StaffCandidate Person;
         internal StaffContract Source;
-        internal int Salary,Fee,Exit;
-        internal int Cost=>Salary+Fee+Exit;
+        internal int Fee;
+        internal decimal Salary,Exit;
+        internal decimal Cost=>Salary+Fee+Exit;
         internal double Score;
     }
 
@@ -18,7 +19,7 @@ namespace HockeyOffice
     internal sealed class Search18
     {
         internal int People,Occupied,External,Free,Contact,Consent,Affordable,Registered,Offers,Refused;
-        internal int Min;
+        internal decimal Min;
         internal readonly List<CoachOffer18> Options=new List<CoachOffer18>();
         internal string Block=>Contact==0?"нет доступных специалистов":Consent==0?"нет согласия":
             Affordable==0?"нет покрытия":Registered==0?"регистрация недоступна":
@@ -124,7 +125,7 @@ namespace HockeyOffice
         {
             int t=s.Team;
             var a=Office62(t);var b=a.Board17;
-            int exit=Severance62(current);
+            decimal exit=Severance62(current);
             double threshold=BenchScore62(s,Head(t))+(expired?2:1)-urgency;
             var result=new Search18();
             var occupied=StaffDeals.Where(x=>Named18(x.Name)).ToLookup(x=>PersonKey18(x.Name));
@@ -148,13 +149,13 @@ namespace HockeyOffice
                 result.Contact++;
                 if(StaffAvailability232(t,p,source)!=null)continue;
                 result.Consent++;
-                var x=new CoachOffer18{Person=p,Source=source,Salary=Request23(p,source),Fee=Fee23(p,source,t),Exit=exit};
+                var x=new CoachOffer18{Person=p,Source=source,Salary=Request23(p,source,t),Fee=Fee23(p,source,t),Exit=exit};
                 if(result.Min==0 || x.Cost<result.Min)result.Min=x.Cost;
                 if(!CanPayStaff62(s,x.Cost) || Available14(t)<x.Cost*Million41)continue;
                 result.Affordable++;
                 if(!Hire232(actor,p,source,x.Salary,x.Fee,false).Ok)continue;
                 result.Registered++;
-                x.Score=BenchScore62(s,p)-(.06+.001*a.Manager.Thrift)*x.Cost;
+                x.Score=BenchScore62(s,p)-(.06+.001*a.Manager.Thrift)*(double)x.Cost;
                 if(current==null || x.Score>=threshold)result.Options.Add(x);
             }
             return result;

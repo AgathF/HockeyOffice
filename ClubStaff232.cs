@@ -8,7 +8,8 @@ namespace HockeyOffice
     public sealed class StaffBid23
     {
         public string Id,Name,Previous;
-        public int Team,Day,Role,Salary,Fee,Seller,Until;
+        public int Team,Day,Role,Fee,Seller,Until;
+        public decimal Salary;
         public int PreviousUntil=-1;
         public bool Accepted;
     }
@@ -19,9 +20,9 @@ namespace HockeyOffice
         public bool ShouldSerializeStaffBids23()=>Room!=null && StaffBids23.Count>0;
         internal const int StaffMax232=500, FeeMax232=2000;
         internal StaffContract Post23(int team,int role)=>StaffDeals.FirstOrDefault(x=>x.Club==team && x.Role==role);
-        internal int Exit23(StaffContract contract)=>Severance62(contract);
-        internal int Request23(StaffCandidate p,StaffContract deal)=>
-            Math.Max(1,deal==null && p.Origin!=null?RequestedStaffSalary(p):p.Price);
+        internal decimal Exit23(StaffContract contract)=>Severance62(contract);
+        internal decimal Request23(StaffCandidate p,StaffContract deal,int team=-1)=>
+            Rate30(team<0?Club:team,p,deal);
         // The proposal is entered in the buyer's payroll units. Compare bids
         // and credit the seller at the same fixed game rate as G8.5.
         internal static long StaffCredit86(int buyer,int seller,int fee)=>
@@ -31,7 +32,11 @@ namespace HockeyOffice
             if(deal==null)return p.Origin==null?0:OutsideFee(p);
             return (int)Math.Ceiling(StaffCredit86(deal.Club,buyer<0?Club:buyer,AskFee(p,deal))/(decimal)Million41);
         }
-        internal int Renewal232(StaffContract d)=>Math.Max(1,Math.Max(d.Salary,NamedStaff41(d.Name)?.Price??0));
+        internal decimal Renewal232(StaffContract d)
+        {
+            var p=NamedStaff41(d.Name);
+            return Math.Max(d.Salary,p==null?1m:Rate30(d.Club,p,d));
+        }
 
         bool ValidInterimV2(int t,Mandate17 b)
         {
@@ -44,7 +49,7 @@ namespace HockeyOffice
             {
                 var p=NamedStaff41(d.Name);
                 if(!trial.Vacancy || p==null || p.Role<0 || p.Role>2 || d.Until!=trial.Until ||
-                    d.Salary<=0 || d.Salary>StaffMax232 || trial.Advance!=TrialCost18(d.Salary) ||
+                    d.Salary<=0 || d.Salary>StaffMax232 || trial.Advance!=TrialCost18(d.Salary,!trial.Fine30 || Nhl82.Is(t)) ||
                     trial.Until-InterimLimitV2>Day || trial.Until<=Day-1)return false;
             }
             else if(d.Until<=trial.Until || trial.Advance!=0 || trial.Role<1 || trial.Role>2 || Post23(t,trial.Role)!=null)return false;
@@ -66,8 +71,8 @@ namespace HockeyOffice
                     return Denied232("Временная передача команды недоступна.");
                 int due=TrialDateV2(t,Day+InterimLimitV2,s.Games);
                 if(due<=Day)return Denied232("До конца срока недостаточно матчей.");
-                int exit=Severance62(old);
-                long cost=exit*Million41;
+                decimal exit=Severance62(old);
+                long cost=StaffPay30.Cash(exit);
                 if(cost>Available14(t) || !CanPayStaff62(s,exit))return Denied232("Нет средств на компенсацию.");
                 string cause=resign?"заявление тренера в связи с потерей доверия команды":"решение клуба после невыполненного предупреждения";
                 string note=old.Name+" · "+cause;
@@ -116,7 +121,7 @@ namespace HockeyOffice
             }
         }
 
-        internal ClubResult232 Contract232(ClubActor232 actor,StaffContract d,bool renew,bool apply)
+        internal ClubResult232 Contract232(ClubActor232 actor,StaffContract d,bool renew,bool apply,decimal? offered=null)
         {
             return Decide232(actor,apply,t=>{
                 if(d!=null && d.Role==0 && Offices62.Find(o=>o.Team==t)?.Board17?.Interim!=null)
@@ -125,18 +130,32 @@ namespace HockeyOffice
                 if(d==null || d.Club!=t || Post23(t,d.Role)!=d || d.Until<=Day && !expiry)
                     return Denied232("Договор уже не действует.");
                 if(renew && d.Until>Day+365)return Denied232("Продление доступно в последний год.");
-                int cost=renew?Renewal232(d):Severance62(d);
+                decimal cost=renew?Renewal232(d):Severance62(d);
+                if(renew && offered.HasValue)
+                {
+                    if(!StaffPay30.Grid(offered.Value,t) || offered.Value<cost || offered.Value>StaffMax232)
+                        return Denied232("Проверьте оклад продления. Минимум "+cost+" млн ₽.");
+                    cost=offered.Value;
+                }
+                long charge=StaffPay30.Cash(cost);
+                if(renew && Limited20(t) && Room20(t,AnnualWages(t),charge,charge) is string limit20)
+                    return Denied232(limit20);
                 if(actor.Automatic && Active65 && !Nhl82.Is(t) && cost>0 &&
                     StaffBlock18(SnapshotFor62(t),cost,d.Role==0)!=null)
                     return Denied232("План выплат не покрывает договор.");
-                if(cost>0 && cost*Million41>Available14(t))return Denied232("На счёте недостаточно денег.");
+                if(charge>Available14(t))return Denied232("На счёте недостаточно денег.");
                 int end=renew?d.Until+365:Day;
                 string note=(renew?"Продление до "+DateOf(end):"Расторжение")+" · "+d.Name;
                 return Plan232(note+" · "+cost+" млн ₽.",()=>{
-                    if(renew){d.Until=end; d.Salary=cost;}
+                    if(renew)
+                    {
+                        decimal current=BaseStaff30(d);
+                        d.FirstSalary30=!Nhl82.Is(t) && d.Until>Day && current!=cost?current:0;
+                        d.Until=end;d.Salary=cost;
+                    }
                     else RemoveStaff232(d);
-                    if(cost>0)Post(t,new ClubEntry{Day=Day,StaffCost=cost*Million41,Description=note});
-                },-cost*Million41,end);
+                    if(cost>0)Post(t,new ClubEntry{Day=Day,StaffCost=charge,Description=note});
+                },-charge,end);
             });
         }
 
@@ -192,13 +211,13 @@ namespace HockeyOffice
             return null;
         }
 
-        internal ClubResult232 Hire232(ClubActor232 actor,StaffCandidate p,StaffContract source,int salary,int fee,bool apply)
+        internal ClubResult232 Hire232(ClubActor232 actor,StaffCandidate p,StaffContract source,decimal salary,int fee,bool apply)
         {
             return Decide232(actor,apply,t=>Appointment232(actor,p,source,salary,fee,null));
         }
 
         // Submission, direct appointment and final settlement share the very same quote.
-        ClubPlan232 Appointment232(ClubActor232 actor,StaffCandidate p,StaffContract source,int salary,int fee,StaffBid23 bid)
+        ClubPlan232 Appointment232(ClubActor232 actor,StaffCandidate p,StaffContract source,decimal salary,int fee,StaffBid23 bid)
         {
             int t=actor.Team;
             if(Case20(t)?.Phase==Phase20.Paused)return Denied232("Банкротство · найм закрыт на сезон.");
@@ -220,7 +239,9 @@ namespace HockeyOffice
             else if(StaffBids23.Any(x=>x.Team==t && x.Role==p.Role))
                 return Denied232("Отзовите прежнюю заявку на эту должность в разделе «Штаб».");
 
-            int ask=Request23(p,source),buyout=Fee23(p,source,t);
+            decimal ask=Request23(p,source,t);
+            int buyout=Fee23(p,source,t);
+            if(!StaffPay30.Grid(salary,t))return Denied232("Проверьте шаг оклада.");
             if(salary<ask)return Denied232("Встречный запрос · "+ask+" млн ₽ в год.");
             if(salary>Math.Max(ask,StaffMax232) || fee<0 || fee>FeeMax232)
                 return Denied232("Проверьте размер оклада и компенсации.");
@@ -230,8 +251,8 @@ namespace HockeyOffice
             bool pending=actor.Member!=null && bid==null;
             if(consent && !pending && (bid==null || !bid.Accepted))
                 return Denied232("Нет согласия владельца на переход.");
-            int exit=Severance62(old),total=salary+fee+exit;
-            long cost=total*Million41;
+            decimal exit=Severance62(old),total=salary+fee+exit;
+            long cost=StaffPay30.Cash(total);
             if(Limited20(t) && Room20(t,AnnualWages(t),cost,cost) is string limit20)return Denied232(limit20);
             if(actor.Automatic && (p.Role==0 || Active65 && !Nhl82.Is(t)) &&
                 StaffBlock18(SnapshotFor62(t),total,p.Role==0)!=null)
@@ -260,7 +281,7 @@ namespace HockeyOffice
                 }
                 if(fee>0)Post(t,new ClubEntry{Day=Day,StaffCost=fee*Million41,Description="Компенсация за "+p.Name});
                 if(old!=null)RemoveStaff232(old);
-                Post(t,new ClubEntry{Day=Day,StaffCost=(salary+exit)*Million41,
+                Post(t,new ClubEntry{Day=Day,StaffCost=StaffPay30.Cash(salary+exit),
                     Description="Штаб · "+p.Name+" · контракт "+salary+" млн ₽, компенсация "+exit+" млн ₽"});
                 if(p.Origin!=null && !ReleasedOutside.Contains(p.Name))ReleasedOutside.Add(p.Name);
                 StaffDeals.Add(new StaffContract{Name=p.Name,Club=t,Role=p.Role,Salary=salary,Until=Day+365,Previous=p.Role==5?60:70});
@@ -308,7 +329,7 @@ namespace HockeyOffice
                 {
                     var p=PeopleMarket.FirstOrDefault(x=>x.Name==group.Key);
                     bool taken=false;
-                    foreach(var b in group.Where(x=>Room.Members.Any(m=>m.Club==x.Team)).OrderByDescending(x=>Rubles85(x.Team,x.Salary))
+                    foreach(var b in group.Where(x=>Room.Members.Any(m=>m.Club==x.Team)).OrderByDescending(x=>Rubles85(x.Team,1)*x.Salary)
                         .ThenByDescending(x=>p!=null && p.Role==0?p.StyleRating(SystemFor(x.Team)):0)
                         .ThenBy(x=>Health.Risk(BargainingSeed+"/"+Day+"/"+x.Name+"/"+x.Team)).ThenBy(x=>x.Team))
                     {

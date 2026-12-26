@@ -105,33 +105,36 @@ namespace HockeyOffice
                 var p=NamedStaff41(name);
                 if(!MayLead9(p) || !CanApproach(p,t) || AliasEmployed18(p,d) || Grade(p)<72 ||
                     BenchScore62(s,p.ActingHeadV2())<68)return Denied232("Нет согласия на постоянную работу.");
-                int paid=d.Salary>0?d.Salary:p.Price;
-                int salary=trial.Invited?d.Salary:Math.Max(paid+1,2*Request23(p,d));
-                int extra=trial.Invited?salary-trial.Advance:(int)Math.Ceiling((salary-paid)*(d.Until-Day)/365m);
+                decimal paid=Math.Max(BaseStaff30(d),d.Salary);
+                decimal salary=trial.Invited?d.Salary:Math.Max(paid+1,2*Request23(p,d,t));
+                if(!trial.Invited && World73 && Lower7(t))salary=Math.Max(4m,salary);
+                decimal extra=trial.Invited?salary-trial.Advance:StaffPay30.Up((salary*(d.Until-Day)-RemainingStaff30(d))/365m,Nhl82.Is(t));
+                long charge=StaffPay30.Cash(extra);
+                if(Limited20(t) && Room20(t,AnnualWages(t),charge,charge) is string limit20)return Denied232(limit20);
                 int end=trial.Invited?trial.Until-InterimLimitV2+365:d.Until;
-                if(extra<=0 || salary>StaffMax232 || !CanPayStaff62(s,extra) || Available14(t)<extra*Million41)
+                if(extra<=0 || salary>StaffMax232 || !CanPayStaff62(s,extra) || Available14(t)<charge)
                     return Denied232("Не покрыта доплата до конца договора.");
                 string note=name+" · главный тренер до "+DateOf(end)+
-                    ", годовой оклад "+ClubMoney86.Amount(t,salary*Million41)+". Доплата за остаток срока "+
-                    ClubMoney86.Amount(t,extra*Million41)+".";
+                    ", годовой оклад "+ClubMoney86.Amount(t,StaffPay30.Cash(salary))+". Доплата за остаток срока "+
+                    ClubMoney86.Amount(t,charge)+".";
                 return Plan232(note,()=>{
-                    if(p.Role!=0 && Graduates.Contains(p)){p.Role=0;p.Price=salary;}
+                    if(p.Role!=0 && Graduates.Contains(p)){p.Role=0;p.PromotedRate30(salary);}
                     else if(p.Role!=0)
                     {
                         var head=p.ActingHeadV2();
-                        head.Price=salary;
+                        head.PromotedRate30(salary);
                         Promoted18.Add(head);
                     }
-                    d.Salary=salary;d.Previous=70;d.Until=end;
+                    d.Salary=salary;d.FirstSalary30=0;d.Previous=70;d.Until=end;
                     b.Interim=null;b.Vacancy18=null;
                     RecordPost9(d);
-                    Post(t,new ClubEntry{Day=Day,StaffCost=extra*Million41,Description="Утверждение тренера · "+name});
+                    Post(t,new ClubEntry{Day=Day,StaffCost=charge,Description="Утверждение тренера · "+name});
                     Accounts[t].LastBoardReview=Day;
                     ChangeCoach17(t);
                     b.Decision="утверждение";
-                    Record17(t,"утверждение",note,name,-extra*Million41);
+                    Record17(t,"утверждение",note,name,-charge);
                     Log("Главным тренером клуба «"+Hockey.Clubs[t]+"» утверждён "+name+".");
-                },-extra*Million41,end);
+                },-charge,end);
             });
         }
     }

@@ -4,7 +4,7 @@ Push-Location (Split-Path $PSScriptRoot)
 try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $v=(Get-Content VERSION -Raw).Trim()
-    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'0.42.0-rc14-windows'}else{$v}
+    $rules=if($v -in '0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc16-integration','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'0.42.0-rc14-windows'}else{$v}
     $hostFiles=@('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','Nhl82.dat','History51.gz','Draft84.dat')
     $source="artifacts/HockeyOffice-Source-$v.zip"
     git -c core.whitespace=cr-at-eol diff --cached --check
@@ -31,30 +31,31 @@ try {
             $names=@($entries.FullName)
             $need=switch($kind) {
                 'Windows' {
-                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'StaffPool18.csv'}
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'StaffPool18.csv'}
                     @('HockeyOffice.exe','Start-RC6.cmd','Start-Control-RC10.cmd','Start-HockeyOffice.cmd','Demo/Goalie.cmd','Demo/Draft.cmd',
                       'VERSION','THIRD_PARTY_NOTICES.md','First-5-minutes.txt','HockeyOffice-042-Feedback.txt')+$hostFiles
                 }
                 'Source' {
-                    if($v -eq '0.42.0-rc29-integration'){'Pay29.cs','VhlDepth29.cs','tests/Vhl29.cs','docs/RC29.md'}
-                    if($v -in '0.42.0-rc28-integration','0.42.0-rc29-integration'){'Office28.cs','ClubHome28.cs','Squad28.cs','CoopOffice28.cs','tests/Office28.cs','docs/RC28.md'}
-                    if($v -in '0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'Knowledge27.cs','tests/Knowledge27.cs','docs/RC27.md'}
-                    if($v -in '0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'Agenda26.cs','Favorites26.cs','Office26.cs','CoopOffice26.cs','tests/Manager26.cs','docs/RC26.md'}
-                    if($v -in '0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'Review72.cs','tests/Licensing23.cs','docs/RC23.md',
+                    if($v -eq '0.42.0-rc30-integration'){'StaffPay30.cs','tests/Staff30.cs','docs/RC30.md'}
+                    if($v -in '0.42.0-rc29-integration','0.42.0-rc30-integration'){'Pay29.cs','VhlDepth29.cs','tests/Vhl29.cs','docs/RC29.md'}
+                    if($v -in '0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'Office28.cs','ClubHome28.cs','Squad28.cs','CoopOffice28.cs','tests/Office28.cs','docs/RC28.md'}
+                    if($v -in '0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'Knowledge27.cs','tests/Knowledge27.cs','docs/RC27.md'}
+                    if($v -in '0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'Agenda26.cs','Favorites26.cs','Office26.cs','CoopOffice26.cs','tests/Manager26.cs','docs/RC26.md'}
+                    if($v -in '0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'Review72.cs','tests/Licensing23.cs','docs/RC23.md',
                         'OfficeUi21.cs','TermHelp21.cs','Birth21.cs','Statistics21.cs','TesterView21.cs',
                         'tests/UI21.cs','tests/DateAudit21.cs','tools/Import-Birth21.ps1','tools/Check-Birth21.ps1','tools/Check-Ui21.ps1','docs/RC25.md',
                         'CommerceArchive21.cs','Box21.cs','Rows21.cs','Archive21.cs','MarketIndex21.cs','Plans21.cs',
                         'tests/Performance21.cs','tools/Index-Perf1.ps1','tools/Check-Performance21.ps1','docs/Performance21.md'}
-                    if($v -in '0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'Seasons22.csv','Archive22.cs','tests/Seasons22.cs','docs/RC22.md'}
-                    if($v -in '0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'CoachDevelopment18.cs','tests/CoachYear18.cs','docs/RC18-Staff-v3.md'}
-                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'StaffPool18.csv','StaffPool18.cs','Invited18.cs','docs/RC18-Staff-v2.md','tests/Bench18.cs'}
-                    if($v -in '0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'Promotion21.cs','tests/Promotion21.cs','docs/RC21.md'}
-                    if($v -in '0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){'VhlControl20.cs','VhlReset20.cs','tests/Vhl20.cs','docs/RC20.md'}
-                    if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){
+                    if($v -in '0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'Seasons22.csv','Archive22.cs','tests/Seasons22.cs','docs/RC22.md'}
+                    if($v -in '0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'CoachDevelopment18.cs','tests/CoachYear18.cs','docs/RC18-Staff-v3.md'}
+                    if($v -in '0.42.0-rc18-staff-v2','0.42.0-rc18-staff-v3','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'StaffPool18.csv','StaffPool18.cs','Invited18.cs','docs/RC18-Staff-v2.md','tests/Bench18.cs'}
+                    if($v -in '0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'Promotion21.cs','tests/Promotion21.cs','docs/RC21.md'}
+                    if($v -in '0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){'VhlControl20.cs','VhlReset20.cs','tests/Vhl20.cs','docs/RC20.md'}
+                    if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){
                         'Retirement19.cs','tests/Careers19.cs','tests/Review19.cs','docs/RC19/README.md',
                         'docs/RC19/follow-up.mjs','Release9.cs','Mammoth9.cs','tests/Mammoth9Test.cs'
                     }
-                    if($v -in '0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration'){
+                    if($v -in '0.42.0-rc18-integration','0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration'){
                         'Calendar18.cs','Commitments18.cs','RosterBudget18.cs','Domestic18.cs','ReturnTrades18.cs','MarketRosters18.cs',
                         'StaffMarket18.cs','Trial18.cs','Vacancy18.cs','tests/Rosters18.cs','tests/Staff18.cs','tests/Finance18.cs',
                         'tests/Integration18.cs','tools/Copy-Finance18.ps1','tools/Verify-Integration18.ps1','tools/Check-Integration18.ps1',
@@ -122,7 +123,7 @@ try {
                     throw "Research or legacy output in $kind"
                 }
             }
-            if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration' -and ($names -match '(^|/)LocalPlayers/|(^|/)intake-076[.](jpg|txt)$')){throw 'Local profile'}
+            if($v -in '0.42.0-rc19-integration','0.42.0-rc20-integration','0.42.0-rc21-integration','0.42.0-rc22-integration','0.42.0-rc25-integration','0.42.0-rc26-integration','0.42.0-rc27-integration','0.42.0-rc28-integration','0.42.0-rc29-integration','0.42.0-rc30-integration' -and ($names -match '(^|/)LocalPlayers/|(^|/)intake-076[.](jpg|txt)$')){throw 'Local profile'}
             foreach($n in $need) { if($n -cnotin $names){throw "Missing $kind $n"} }
             if($kind -eq 'Source' -and (Compare-Object $expected $names -CaseSensitive)) {throw 'Source archive differs from index'}
             if($kind -eq 'Windows' -and ($names | Where-Object {

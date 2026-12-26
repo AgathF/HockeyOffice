@@ -185,9 +185,9 @@ namespace HockeyOffice
                 var guest=Offices62.Find(o=>o.Team==t)?.Board17?.Interim;
                 r.Staff=AnnualStaff(t)/1e6+StaffDeals.Where(d=>d.Club==t && d.Until<end &&
                     (guest?.Invited!=true || d.Role!=0 || d.Until-InterimLimitV2+365<end) &&
-                    (d.Until>=Math.Max(start,Day) || i>0)).Sum(d=>d.Salary);
+                    (d.Until>=Math.Max(start,Day) || i>0)).Sum(d=>(double)d.Salary);
                 // A vacant post is a planning request only. CF1 has no signed cash flow yet.
-                int search=i==0?StaffNeed18(t):0;
+                double search=i==0?(double)StaffNeed18(t):0;
                 r.Staff+=search;
                 double committed=(a.Retail6?.Deals.Where(d=>d.Covers(y)).Sum(d=>d.Annual)??0)/1e6;
                 r.Income=support+(i==0 ? partners : AdvanceDeduction7(t)/1e6+committed+.65*Math.Max(0,partners-committed))+

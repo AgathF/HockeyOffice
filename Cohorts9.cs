@@ -11,6 +11,7 @@ namespace HockeyOffice
         [XmlAttribute] public int School, LastMonth, LastClass, Children, Candidates, Selected, Promoted;
         [XmlAttribute] public double Budget, Site, Teaching, Reach, Reputation, Discovery;
         [XmlAttribute] public string Tutor;
+        [XmlAttribute,System.ComponentModel.DefaultValue(0)] public int StaffLimit30;
         internal double Quality=>.31*Budget+.24*Site+.34*Teaching+.11*Reputation;
         internal int Depth=>11+(int)Math.Round(5*Reach+11*Quality+2*Budget);
         internal void Month(double spent,double plant,double grade,double region,double careers)

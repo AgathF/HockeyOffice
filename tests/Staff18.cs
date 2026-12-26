@@ -65,7 +65,8 @@ namespace HockeyOffice
             Check17(q.Consent>0 && q.Affordable==0,"a willing coach but no cash");
             Check17(c.HeadReview62(s,true) && b.Interim!=null && b.Interim.Vacancy,"paid assistant");
             var d=c.Post23(t,0);var trial=b.Interim;
-            int previous=d.Previous,salary=d.Salary,until=d.Until,role=trial.Role;
+            int previous=d.Previous,until=d.Until,role=trial.Role;
+            decimal salary=d.Salary;
             int count=c.Accounts[t].Journal.Count;
             Check17(c.ValidInterimV2(t,b) && c.Money(t)==money && c.Post23(t,role)==null &&
                 c.StaffDeals.Count(x=>x.Name==d.Name)==1 && c.ClubStyle(t)==b.Style && c.StaffNeed18(t)>0,"single appointment at zero marginal cost");
@@ -102,7 +103,7 @@ namespace HockeyOffice
                 {
                     var appointed=promote.Post23(t,0);
                     var diff=before-promote.Money(t);
-                    var cost=(int)Math.Ceiling((appointed.Salary-c.NamedStaff41(d.Name).Price)*(until-promote.Day)/365m);
+                    var cost=Math.Ceiling((appointed.Salary-c.BaseStaff30(d))*(until-promote.Day)*10/365m)/10;
                     Check17(pboard.Interim==null && appointed.Name==trial.Name && appointed.Until==until &&
                         diff==cost*Million41 && cost>0 && promote.Post23(t,role)==null && promote.Protected17(t) &&
                         !promote.Promote18(promote.Computer232(t),state,trial.Name,true).Applied,"one pro-rated promotion");
@@ -233,7 +234,7 @@ namespace HockeyOffice
             var none=Setup18(4,3500000000);
             foreach(var x in none.StaffDeals.Where(x=>x.Club==4 && x.Role>0))x.Until=none.Day+40;
             var quoted=none.SnapshotFor62(4);
-            int minimum=none.SearchCoach18(quoted,null,0,false).Min;
+            double minimum=(double)none.SearchCoach18(quoted,null,0,false).Min;
             double initial=quoted.Low;
             quoted.Low=minimum-1;
             Check17(none.CanPayStaff62(quoted,1) && none.SearchCoach18(quoted,null,0,false).Affordable==0,"price, not a freeze");

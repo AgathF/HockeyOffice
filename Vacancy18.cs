@@ -8,9 +8,9 @@ namespace HockeyOffice
     // deadline or consume a warning set for an actual coach.
     public sealed class Vacancy18
     {
-        [XmlAttribute] public int Checked=-1,Next,LastNotice=-1,Market,Need,Contact,Consent,Affordable,Registered,Offers,Refused;
+        [XmlAttribute] public int Checked=-1,Next,LastNotice=-1,Market,Contact,Consent,Affordable,Registered,Offers,Refused;
         [XmlAttribute] public bool HasCash;
-        [XmlAttribute] public int Trigger35;
+        [XmlAttribute] public decimal Trigger35,Need;
         [XmlAttribute] public string Cause,Owner,Action;
     }
 
@@ -22,7 +22,7 @@ namespace HockeyOffice
             v.Affordable>=v.Registered && v.Registered>=v.Offers && v.Offers>=v.Refused && v.Refused>=0 &&
             !string.IsNullOrEmpty(v.Owner) && !string.IsNullOrEmpty(v.Cause) && !string.IsNullOrEmpty(v.Action);
 
-        internal int StaffNeed18(int t)
+        internal decimal StaffNeed18(int t)
         {
             var b=Offices62.Find(o=>o.Team==t)?.Board17;
             if(b?.Interim?.Invited==true)
@@ -73,7 +73,7 @@ namespace HockeyOffice
             var v=b.Vacancy18??(b.Vacancy18=new Vacancy18());
             bool human=Managed(t);
             bool money=search!=null && search.Consent>0 && search.Affordable==0;
-            int request=money?search.Min:0;
+            decimal request=money?search.Min:0;
             string reason=human?"решение менеджера":money?
                 StaffBlock18(s,request)??"недостаточно свободных средств":
                 b.Interim!=null && search.Affordable>0?"идёт проверка помощника":search.Block;
@@ -84,7 +84,7 @@ namespace HockeyOffice
             v.Market=MarketStamp18();
             v.Need=request;
             v.HasCash=request>0 && Available14(t)>=request*Million41;
-            int cover=request*(s.Cash17.Gap>0?3:1);
+            decimal cover=request*(s.Cash17.Gap>0?3:1);
             v.Trigger35=money && (s.Cash17.Danger || s.Cash17.Low<cover*Million41)?cover:0;
             v.Contact=search?.Contact??0;v.Consent=search?.Consent??0;
             v.Affordable=search?.Affordable??0;v.Registered=search?.Registered??0;
@@ -92,7 +92,7 @@ namespace HockeyOffice
             v.Cause=reason;
             v.Owner=human?"менеджер":money?"финансовая служба":"генменеджер";
             v.Action=human?"В «Мой клуб → Штаб» назначьте своего помощника или пригласите свободного и. о. на шесть матчей. Для постоянного договора откройте рынок штаба.":
-                money?"Проверить покрытие "+ClubMoney86.Cash(t,request*Million41)+" на найм без ущерба для зарплат.":
+                money?"Проверить покрытие "+ClubMoney86.Cash(t,StaffPay30.Cash(request))+" на найм без ущерба для зарплат.":
                 "Проверить новые освобождения, согласие на переход и готовность помощников.";
             if(b.DueGames==0 && !b.Closed)b.ReviewDue=v.Next;
             if(!human)Changed62(t);

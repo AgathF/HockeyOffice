@@ -133,7 +133,7 @@ namespace HockeyOffice
             var a=Setup18(4,3500000000);
             Vacate18(a,5);a.Adjust14(5,3500000000);a.Changed62(5);
             var helper=a.TrialList18(a.SnapshotFor62(4)).First(p=>p.Role==1 || p.Role==2);
-            int rate=a.TrialRate18(helper);
+            decimal rate=a.TrialRate18(helper);
             long seller=a.Money(5),buyer=a.Money(4);
             Check17(a.Invite18(a.Computer232(5),helper,false).Ok &&
                 a.Invite18(a.Computer232(4),helper,true).Applied && !a.Invite18(a.Computer232(5),helper,true).Applied &&

@@ -26,8 +26,8 @@ static class ProbeStaff18
         var legacy=raw.Where(p=>(p.Origin==null || (string)Call(c,"MarketOrigin",p)=="Свободен")
             && !c.StaffDeals.Any(d=>d.Name==p.Name)).ToArray();
         var open=heads.Where(p=>!occupied.Contains(Key(p.Name))).ToArray();
-        int Price(StaffCandidate p)=>(int)Call(c,"Request23",p,null)+(int)Call(c,"Fee23",p,null,t);
-        bool Pay(int amount)=>(bool)Call(c,"CanPayStaff62",snapshot,amount);
+        decimal Price(StaffCandidate p)=>(decimal)Call(c,"Request23",p,null,t)+(int)Call(c,"Fee23",p,null,t);
+        bool Pay(decimal amount)=>(bool)Call(c,"CanPayStaff62",snapshot,amount);
         var cash=Field(snapshot,"Cash17");
         var plan=c.Offices62.Single(x=>x.Team==t);
         Console.WriteLine($"IN {id} t={t} d={c.Day} g={Field(snapshot,"Games")} coach={c.HeadName(t)} managed={Call(c,"Managed",t)} course={plan.Course} v={plan.Board17.Version} low35={Field(cash,"Low")} danger={Field(cash,"Danger")} pay1={Pay(1)} raw={raw.Length} unique={heads.Length} jobs={c.StaffDeals.Count(d=>d.Role==0)} open={open.Length} legacy={legacy.Length} min={legacy.Select(Price).DefaultIfEmpty().Min()} pass={legacy.Count(p=>Pay(Price(p)))}");

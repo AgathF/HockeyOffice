@@ -61,7 +61,7 @@ namespace HockeyOffice
             foreach(var x in c.StaffDeals.Where(x=>x.Club==4 && x.Role>0))x.Until=c.Day+40;
             c.FormTest17(4,10,0);
             c.HeadReview62(c.SnapshotFor62(4),true);
-            long min=c.StaffNeed18(4)*Million41;
+            long min=StaffPay30.Cash(c.StaffNeed18(4));
             AssertR18(min>0 && c.Calendar18(4).HeldHead==0,"vacancy without cash");
             c.Day++;
             c.Adjust14(4,3500000000);c.Changed62(4);

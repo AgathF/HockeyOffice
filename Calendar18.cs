@@ -166,7 +166,7 @@ namespace HockeyOffice
 
             Promises18(t,cal,omit);
             if(!dormant && !StaffBids23.Any(o=>o.Team==t && o.Role==0 && o.Day==Day))
-                cal.HeadPlan=StaffNeed18(t)*Million41;
+                cal.HeadPlan=StaffPay30.Cash(StaffNeed18(t));
             foreach(var s in cal.Sheets)
                 if(!dormant && !(s.Year==next && paused))s.Vacancies=s.Missing.Sum(x=>Math.Max(0,x))*3*Million41;
             long owed=a.Accrued,tax=book.TaxRemainder,debt=a.Debt;
@@ -239,7 +239,7 @@ namespace HockeyOffice
                 foreach(var leg in o.Buyer==t?o.Take:o.Give)Hold(leg.Id,leg.Wage,leg.Years,0,leg.Resolve(this));
             }
             foreach(var o in StaffBids23.Where(o=>o.Team==t && o.Day==Day))
-                cal.Promises+=(o.Salary+o.Fee+Severance62(Post23(t,o.Role)))*Million41;
+                cal.Promises+=StaffPay30.Cash(o.Salary+o.Fee+Severance62(Post23(t,o.Role)));
             cal.Add(Day,0,-cal.Promises,"предложения и компенсации");
         }
     }

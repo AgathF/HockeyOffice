@@ -1310,12 +1310,13 @@ namespace HockeyOffice
 			StaffCandidate staffCandidate2 = source.First((StaffCandidate p) => p.Origin == "ВХЛ");
 			int num2 = c.RequestedStaffSalary(staffCandidate2);
 			int num3 = c.OutsideFee(staffCandidate2);
-			int exit232 = c.Exit23(c.Post23(c.Club,0));
+			long start232=c.Money(c.Club);
+			decimal exit232 = c.Exit23(c.Post23(c.Club,0));
 			c.HireOutside(staffCandidate2, num2 - 1);
 			Expect(c.Cash[c.Club] == num, "counteroffer is atomic");
 			c.HireOutside(staffCandidate2, num2);
 			c.HireOutside(staffCandidate2, num2);
-			Expect(c.HeadName(c.Club) == staffCandidate2.Name && c.Cash[c.Club] == num - num2 - num3 - exit232 && c.HeadStyle(c.Club, 2) == CoachCard.Find(staffCandidate2.Name).Styles[2], "outside appointment once");
+			Expect(c.HeadName(c.Club) == staffCandidate2.Name && c.Money(c.Club) == start232 - StaffPay30.Cash(num2+num3+exit232) && c.HeadStyle(c.Club, 2) == CoachCard.Find(staffCandidate2.Name).Styles[2], "outside appointment once");
 			int[] styles = new int[2]
 			{
 				c.SystemFor(0),
@@ -4088,12 +4089,12 @@ namespace HockeyOffice
 				c.Offer(p, array[0] - 1, 2, 1, array[1] - 1);
 				Expect(p.Team == 0 && c.Cash[0] == num - array[1] + 1 && c.Reports.Any((Report r) => r.PlayerId == p.Id), "negotiate below both opening asks during scouting");
 				StaffCandidate staffCandidate = StaffCandidate.Pool.Single((StaffCandidate x) => x.Role == 1 && x.Skill == 90);
-				int num2 = c.Cash[0];
+				long start232=c.Money(0);
 				int num3 = c.Payroll(0);
-				int exit232=c.Exit23(c.Post23(0,staffCandidate.Role));
+				decimal exit232=c.Exit23(c.Post23(0,staffCandidate.Role));
 				c.SignStaff(staffCandidate);
 				c.SignStaff(staffCandidate);
-				Expect(c.Staff[0].PowerPlay == 90 && c.Cash[0] == num2 - staffCandidate.Price - exit232 && c.Payroll(0) == num3, "specialist contract paid once outside cap");
+				Expect(c.Staff[0].PowerPlay == 90 && c.Money(0) == start232 - StaffPay30.Cash(staffCandidate.Price+exit232) && c.Payroll(0) == num3, "specialist contract paid once outside cap");
 				StaffCandidate staffCandidate2 = StaffCandidate.Pool.First((StaffCandidate x) => x.Role == 0 && x.Profile == 1);
 				c.SignStaff(staffCandidate2);
 				Player p2 = c.Players.First((Player x) => x.Team < 0);
@@ -4872,13 +4873,14 @@ namespace HockeyOffice
 			int num3 = c.Cash[0];
 			int num4 = c.Cash[1];
 			int num5 = c.AskFee(hire, deal);
-			int exit232=c.Exit23(c.Post23(0,hire.Role));
+			long start232=c.Money(0);
+			decimal exit232=c.Exit23(c.Post23(0,hire.Role));
 			c.TransferStaff(hire, 1, 1, hire.Price);
 			c.TransferStaff(hire, 1, num5, 1);
 			Expect(c.Cash[0] == num3 && c.Cash[1] == num4, "no payment on counter");
 			c.TransferStaff(hire, 1, num5, hire.Price);
 			c.TransferStaff(hire, 1, num5, hire.Price);
-			Expect(c.Cash[0] == num3 - num5 - hire.Price - exit232 && c.Cash[1] == num4 + num5 && c.Staff[0].PenaltyKill == hire.Skill && c.Staff[1].PenaltyKill == 70, "poach once and replace both roles");
+			Expect(c.Money(0) == start232 - StaffPay30.Cash(num5+hire.Price+exit232) && c.Cash[1] == num4 + num5 && c.Staff[0].PenaltyKill == hire.Skill && c.Staff[1].PenaltyKill == 70, "poach once and replace both roles");
 			int num6 = 0;
 			int num7 = 0;
 			int num8 = 0;

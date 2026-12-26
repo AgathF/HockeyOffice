@@ -91,7 +91,7 @@ namespace HockeyOffice
             foreach(var p in Players.Concat(Farm))p.Claims.Remove(t);
             ClearNegotiations42(roster);
             long players=roster.Where(p=>!p.Called9).Sum(Settlement20);
-            long salaries=staff.Sum(d=>(long)Severance62(d))*Million41;
+            long salaries=staff.Sum(d=>StaffPay30.Cash(Severance62(d)));
             Capitalise20(t,players+salaries,"Гарантия расчёта при банкротстве");
             if(players+salaries>0)Post(t,new ClubEntry{Day=Day,Settlement=players,StaffCost=salaries,
                 Description="Банкротство · расчёт с игроками и штабом"});

@@ -64,7 +64,7 @@ namespace HockeyOffice
             var seller=c.Room.Members[1];
             var d=c.StaffDeals.First(x=>x.Club==seller.Club && x.Role==1);
             var p=c.PeopleMarket.First(x=>x.Name==d.Name);
-            int salary=Math.Max(c.Request23(p,d),73),fee=13;
+            int salary=(int)Math.Ceiling(Math.Max(c.Request23(p,d),73)),fee=13;
             var viewer=c.Owner232(c.Room.Members[0]);
             long start=c.Money(0),revenue=c.Money(seller.Club);
             long cost=c.Hire232(viewer,p,d,salary,fee,false).Cost;

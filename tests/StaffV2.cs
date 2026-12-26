@@ -57,7 +57,7 @@ namespace HockeyOffice
                 z.FormTest17(t,success?6:games,success?6:0);
                 long before=z.Money(t);
                 var former=z.Post23(t,0);
-                long cost=z.Severance62(former)*Million41;
+                long cost=StaffPay30.Cash(z.Severance62(former));
                 int count=z.Accounts[t].Journal.Count;
                 bool changed=z.HeadReview62(view,true);
                 Console.WriteLine("staff-v2 synthetic "+key+" "+old+" => "+z.HeadName(t)+" cost "+(before-z.Money(t))+" goal "+target);
@@ -97,7 +97,8 @@ namespace HockeyOffice
                 {
                     var a=career.Office62(t);var agenda=a.Board17;
                     var original=career.Post23(t,0);
-                    int originalSalary=original.Salary,originalEnd=original.Until;
+                    decimal originalSalary=original.Salary;
+                    int originalEnd=original.Until;
                     string path="";
                     int first=games;
                     for(int i=1;i<=2;i++)

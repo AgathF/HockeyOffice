@@ -3062,12 +3062,14 @@ namespace HockeyOffice
 		internal string ExternalTerms(StaffCandidate p)
 		{
 			string text = MarketOrigin(p);
+            decimal rate=Request23(p,null);
+            if(p.Origin==null)return "Свободен · оклад от "+StaffPay30.Text(rate)+" млн ₽ за год. Выплата при подписании.";
 			if(text==StaffPool18.Break)
-				return "После перерыва · без выкупа. "+(CanApproach(p)?"Готов обсуждать возвращение.":"Пока не готов вернуться. Новый контакт с "+DateOf(90*(Day/90+1))+".");
-			return text + ((text == "Свободен") ? "" : (" · " + p.Employer)) + "   |   Оклад " + p.Price + " млн ₽ + надбавка за переезд " + MovePremium(p) + "% = " + RequestedStaffSalary(p) + " млн ₽/год. Компенсация " + OutsideFee(p) + " млн ₽." + (CanApproach(p) ? "" : (" Сейчас агент отклонил переезд. Новый контакт с " + DateOf(90 * (Day / 90 + 1)) + "."));
+				return "После перерыва · оклад от "+StaffPay30.Text(rate)+" млн ₽ за год, без выкупа. "+(CanApproach(p)?"Готов обсуждать возвращение.":"Пока не готов вернуться. Новый контакт с "+DateOf(90*(Day/90+1))+".");
+			return text + ((text == "Свободен") ? "" : (" · " + p.Employer)) + "   |   Оклад " + StaffPay30.Text(rate) + " млн ₽/год." + (MovePremium(p)>0?" Включена надбавка за переезд "+MovePremium(p)+"%.":"")+" Компенсация " + OutsideFee(p) + " млн ₽." + (CanApproach(p) ? "" : (" Сейчас агент отклонил переезд. Новый контакт с " + DateOf(90 * (Day / 90 + 1)) + "."));
 		}
 
-		internal string HireOutside(StaffCandidate p, int salary)
+		internal string HireOutside(StaffCandidate p, decimal salary)
 		{
 			if(p==null || p.Origin==null)return "Специалист недоступен.";
 			return Hire232(Local232(),p,null,salary,Fee23(p,null),true).Text;
@@ -6705,7 +6707,7 @@ namespace HockeyOffice
 					select p).FirstOrDefault();
 				if (staffCandidate != null)
 				{
-					Hire232(Computer232(team),staffCandidate,null,Request23(staffCandidate,null),Fee23(staffCandidate,null),true);
+					Hire232(Computer232(team),staffCandidate,null,Request23(staffCandidate,null,team),Fee23(staffCandidate,null,team),true);
 				}
 			}
 		}
@@ -7451,7 +7453,7 @@ namespace HockeyOffice
 					select p).FirstOrDefault();
 				if (staffCandidate != null)
 				{
-					Hire232(Computer232(t),staffCandidate,null,Request23(staffCandidate,null),Fee23(staffCandidate,null),true);
+					Hire232(Computer232(t),staffCandidate,null,Request23(staffCandidate,null,t),Fee23(staffCandidate,null,t),true);
 				}
 			}
 		}
@@ -7606,7 +7608,7 @@ namespace HockeyOffice
 			return Math.Max(2, (int)Math.Ceiling((double)p.Price * (0.65 + (double)Math.Min(730, Math.Max(0, deal.Until - Day)) / 365.0)));
 		}
 
-		internal string TransferStaff(StaffCandidate p, int seller, int fee, int salary)
+		internal string TransferStaff(StaffCandidate p, int seller, int fee, decimal salary)
 		{
 			var source=StaffDeals.FirstOrDefault(d=>d.Club==seller && d.Name==p?.Name);
 			if(source==null)return "Специалист недоступен для этого перехода.";

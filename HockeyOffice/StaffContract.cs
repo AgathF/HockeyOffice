@@ -12,6 +12,10 @@ namespace HockeyOffice
 
 		public int Previous;
 
-		public int Salary;
+		public decimal Salary;
+
+        // Only needed while a prepaid extension overlaps an earlier rate.
+        public decimal FirstSalary30;
+        public bool ShouldSerializeFirstSalary30()=>FirstSalary30>0;
 	}
 }

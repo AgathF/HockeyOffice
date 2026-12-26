@@ -159,7 +159,7 @@ namespace HockeyOffice
             a.Games=s.Games; s.Games=35; s.Points=13;
             Day+=21;
             var start=Money(t);
-            int exit=Severance62(StaffDeals.Single(x=>x.Club==t && x.Role==0));
+            decimal exit=Severance62(StaffDeals.Single(x=>x.Club==t && x.Role==0));
             bool fired=HeadReview62(s,true);
             Console.WriteLine(Decisions62.Last());
             var deal=StaffDeals.Single(x=>x.Club==t && x.Role==0);

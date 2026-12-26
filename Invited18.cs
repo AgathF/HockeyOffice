@@ -7,7 +7,7 @@ namespace HockeyOffice
 {
     public partial class Career
     {
-        static int TrialCost18(int salary)=>(int)Math.Ceiling(salary*InterimLimitV2/365m);
+        static decimal TrialCost18(decimal salary,bool whole=false)=>StaffPay30.Up(salary*InterimLimitV2/365m,whole);
 
         // Only an unattached specialist can take a short job. An outside
         // employer requires the normal transfer with its fee and approvals.
@@ -22,7 +22,12 @@ namespace HockeyOffice
             return !StaffDeals.Any(d=>d.Name==p.Name) && !StaffBids23.Any(x=>x.Name==p.Name);
         }
 
-        int TrialRate18(StaffCandidate p)=>Request23(p,null)*(p.Role==0?1:2);
+        decimal TrialRate18(StaffCandidate p,int team=-1)
+        {
+            int t=team<0?Club:team;
+            decimal quote=Request23(p,null,t)*(p.Role==0?1:2);
+            return World73 && Lower7(t)?Math.Max(4m,quote):quote;
+        }
 
         internal string Deputy18(StaffContract d)
         {
@@ -43,9 +48,9 @@ namespace HockeyOffice
             return PeopleMarket.Where(FreeForTrial18)
                 .GroupBy(p=>PersonKey18(p.Name)).Select(group=>group.First())
                 .Where(p=>StaffAvailability232(s.Team,p,null)==null)
-                .Select(p=>new{Person=p,Fit=BenchScore62(s,p.ActingHeadV2()),Annual=TrialRate18(p)})
+                .Select(p=>new{Person=p,Fit=BenchScore62(s,p.ActingHeadV2()),Annual=TrialRate18(p,s.Team)})
                 .Where(x=>x.Fit>=68 && x.Annual<=StaffMax232)
-                .OrderByDescending(x=>x.Fit-(.06+.001*Office62(s.Team).Manager.Thrift)*x.Annual)
+                .OrderByDescending(x=>x.Fit-(.06+.001*Office62(s.Team).Manager.Thrift)*(double)x.Annual)
                 .ThenBy(x=>x.Person.Name,StringComparer.Ordinal).Select(x=>x.Person);
         }
 
@@ -63,15 +68,16 @@ namespace HockeyOffice
                 int due=TrialDateV2(t,end,s.Games);
                 if(due<=Day || BenchScore62(s,p.ActingHeadV2())<68)
                     return Denied232("Недостаточно матчей или не подходит система тренера.");
-                int annual=TrialRate18(p),advance=TrialCost18(annual);
-                long cost=advance*Million41;
+                decimal annual=TrialRate18(p,t),advance=TrialCost18(annual,Nhl82.Is(t));
+                long cost=StaffPay30.Cash(advance);
+                if(Limited20(t) && Room20(t,AnnualWages(t),cost,cost) is string limit20)return Denied232(limit20);
                 if(advance<=0 || annual>StaffMax232 || !CanPayStaff62(s,advance) || Available14(t)<cost)
                     return Denied232("На пробный срок нужно "+ClubMoney86.Cash(t,cost)+". Причина отказа — "+
                         (StaffBlock18(s,advance)??"недостаточно свободных средств")+".");
                 int target=6+(b.Target<=6?1:0);
                 string text=p.Name+" · "+Hockey.Styles[Preferred41(p)]+". До "+DateOf(due)+
                     $" набрать {target} очк. за шесть матчей. Гарантия за 45 дней — "+ClubMoney86.Amount(t,cost)+
-                    " сразу, без возврата. При утверждении доплата "+ClubMoney86.Amount(t,annual*Million41-cost)+
+                    " сразу, без возврата. При утверждении доплата "+ClubMoney86.Amount(t,StaffPay30.Cash(annual)-cost)+
                     " за договор до "+DateOf(Day+365)+".";
                 return Plan232(text,()=>{
                     // Annual salary is the quoted rate. The only cash outflow
@@ -82,7 +88,7 @@ namespace HockeyOffice
                     b.TrialUsed18=true;
                     b.Vacancy18=null;
                     b.Interim=new InterimV2{Name=p.Name,Role=-1,FirstGame=s.Games,Until=end,
-                        ByManager=!actor.Automatic,Vacancy=true,Advance=advance};
+                        ByManager=!actor.Automatic,Vacancy=true,Advance=advance,Fine30=!Nhl82.Is(t)};
                     HeadMoves++;
                     Accounts[t].LastBoardReview=Day;
                     ChangeCoach17(t);
@@ -96,7 +102,7 @@ namespace HockeyOffice
         bool TryInvite18(Snapshot62 s)
         {
             int t=s.Team;
-            if(Managed(t) || !CanPayStaff62(s,1) || Available14(t)<Million41)return false;
+            if(Managed(t) || Available14(t)<100000L)return false;
             foreach(var p in TrialList18(s))
             {
                 var result=Invite18(Computer232(t),p,true);
@@ -121,7 +127,7 @@ namespace HockeyOffice
                 string detail=Join(StaffPool18.Background(p),StaffCandidate.Roles[p.Role]+" · "+
                     Career.Specialty41(p)+" · "+c.Grade(p)+"/100",quote.Text);
                 var row=Row(detail,"Пригласить и. о.",p.Name,quote.Ok?Date(quote.Until):"—",
-                    quote.Ok?(quote.Cost/1000000L).ToString():"—",quote.Ok?"6 игр":"Нет покрытия");
+                    quote.Ok?StaffPay30.Text(quote.Cost/1000000m):"—",quote.Ok?"6 игр":"Нет покрытия");
                 if(quote.Ok)Offer(row,"invite-"+Id(p.Name+"|"+p.Role+"|"+quote.Cost+"|"+quote.Until),
                     "Пригласить",(v,apply)=>c.Invite18(actor,p,apply));
             }

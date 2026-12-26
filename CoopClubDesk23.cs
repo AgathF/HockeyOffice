@@ -252,10 +252,24 @@ namespace HockeyOffice
             context.Text=string.Join("   ·   ",row.Cells.Where(x=>!string.IsNullOrEmpty(x)))+"\r\n"+row.Info;
             Controls.Add(context);
             var total=ClubUi.Label("",10,true);
-            foreach(var field in row.Fields)
+            ComboBox renewal=null;
+            bool fine=row.Fields.Any(f=>f.Tenths30);
+            foreach(var field in row.Fields.Take(fine?2:row.Fields.Length))
             {
                 Control input;
-                if(field.Options==null)
+                if(field.Tenths30)
+                {
+                    var num=Number(0,field.Max,field.Value);
+                    num.DecimalPlaces=1;num.Increment=.1m;
+                    num.Minimum=field.Value+row.Fields[2].Value/10m;
+                    num.Value=num.Minimum;
+                    if(renewal!=null)
+                        renewal.SelectedIndexChanged+=(s,e)=>num.Enabled=renewal.SelectedIndex==1;
+                    input=num;num.Width=125;
+                    fields.Add(()=>(int)Pay29.Input(num));
+                    digit30=()=>StaffPay30.Digit(Pay29.Input(num));
+                }
+                else if(field.Options==null)
                 {
                     var num=Number(field.Min,field.Max,field.Value);
                     input=num;num.Width=125;fields.Add(()=>Decimal.ToInt32(num.Value));
@@ -266,6 +280,7 @@ namespace HockeyOffice
                     var choice=Choice(field.Options,315);
                     choice.DropDownWidth=450;choice.SelectedIndex=field.Value;
                     input=choice;fields.Add(()=>choice.SelectedIndex);
+                    if(fine)renewal=choice;
                 }
                 input.AccessibleName=field.Label;input.Enabled=field.Max>field.Min;
                 var label=ClubUi.Label(field.Label);label.AutoSize=false;label.Width=160;label.Height=38;
@@ -296,10 +311,12 @@ namespace HockeyOffice
                 hint.Text="Заказ "+((long)v[2]*cost).ToString("N0")+unit+" · маржа "+(v[0]*(100-v[1])/100-cost)+unit+"/шт.";
             }
         }
+        readonly Func<int> digit30;
         internal int[] Values()
         {
             int[] result=new int[6];
             for(int i=0;i<fields.Count;i++)result[i]=fields[i]();
+            if(digit30!=null)result[2]=digit30();
             return result;
         }
     }

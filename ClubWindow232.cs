@@ -7,10 +7,11 @@ namespace HockeyOffice
 {
     internal partial class Office
     {
-        void ConfirmHire232(IWin32Window owner,StaffCandidate p,StaffContract source,int salary,int fee,Action<string> finish)
+        void ConfirmHire232(IWin32Window owner,StaffCandidate p,StaffContract source,decimal salary,int fee,Action<string> finish)
         {
             var key=ClubBoard23.StaffKey231(game,p,source);
-            var order=Order.ClubLocal231(game,key,salary,fee);
+            if(!StaffPay30.Grid(salary,game.Club)){finish("Проверьте шаг оклада.");return;}
+            var order=Order.ClubLocal231(game,key,(int)salary,fee,StaffPay30.Digit(salary));
             var quote=ClubBoard23.Decision232(game.Local232(),key,order.ClubFields231(),false);
             if(!quote.Ok){finish(quote.Text);return;}
             var text=quote.Text+"\r\n\r\nВсего со счёта клуба будет списано "+ClubMoney86.Cash(game.Club,quote.Cost)+". Подписать договор?";
@@ -42,7 +43,7 @@ namespace HockeyOffice
                 && next.Info==row.Info && next.Fields.Length==row.Fields.Length &&
                 next.Fields.Select((x,i)=>{
                     var y=row.Fields[i];
-                    return x.Label==y.Label && x.Min==y.Min && x.Max==y.Max && x.Value==y.Value &&
+                    return x.Label==y.Label && x.Tenths30==y.Tenths30 && x.Min==y.Min && x.Max==y.Max && x.Value==y.Value &&
                         (x.Options??new string[0]).SequenceEqual(y.Options??new string[0]);
                 }).All(x=>x);
             void Review()

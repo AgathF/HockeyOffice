@@ -27,6 +27,7 @@ namespace HockeyOffice
     {
         public string Label;
         public int Value, Min, Max;
+        public bool Tenths30;
         public string[] Options;
     }
 

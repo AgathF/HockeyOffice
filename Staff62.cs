@@ -86,24 +86,23 @@ namespace HockeyOffice
                 .32*development+.9*fit-change;
         }
 
-        int Severance62(StaffContract d)
+        decimal Severance62(StaffContract d)
         {
             if(d==null || d.Until<=Day) return 0;
-            int salary=d.Salary>0 ? d.Salary : NamedStaff41(d.Name)?.Price??0;
-            return (int)Math.Ceiling(.35*salary*(d.Until-Day)/365.0);
+            return StaffPay30.Up(.35m*RemainingStaff30(d)/365m,Nhl82.Is(d.Club));
         }
 
-        bool CanPayStaff62(Snapshot62 s,int cost)
+        bool CanPayStaff62(Snapshot62 s,decimal cost)
         {
             return StaffBlock18(s,cost)==null;
         }
 
-        string StaffBlock18(Snapshot62 s,int cost,bool head=true)
+        string StaffBlock18(Snapshot62 s,decimal cost,bool head=true)
         {
             if(cost==0)return null;
             if(s.Cash17?.Danger==true)return "угроза текущим выплатам";
             if(s.Cash17?.Gap>0 && s.Cash17.Low<cost*Million41*3)return "разрыв и недостаточный резерв на 35 дней";
-            if(Cash[s.Team]<ProtectedFunds(s.Team)+cost)return "защищённые средства";
+            if(Money(s.Team)<StaffPay30.Cash(ProtectedFunds(s.Team)+cost))return "защищённые средства";
             var cal=s.Cash17?.Calendar;
             if(cal!=null && !Managed(s.Team))
             {
@@ -112,14 +111,14 @@ namespace HockeyOffice
                 long room=cal.Free+(head?cal.HeldHead:0);
                 if(room<cost*Million41)return "не покрыт платёжный календарь до августа";
             }
-            if(s.Low<cost)return "минимальный остаток бюджета ниже цены";
-            if(s.Horizon[1].FreeCash<0 && cost>s.Balance*.12)return "обязательства следующего года";
+            if(s.Low<(double)cost)return "минимальный остаток бюджета ниже цены";
+            if(s.Horizon[1].FreeCash<0 && (double)cost>s.Balance*.12)return "обязательства следующего года";
             return null;
         }
 
         bool Appoint62(Snapshot62 s,StaffCandidate next)
         {
-            var result=Hire232(Computer232(s.Team),next,null,Request23(next,null),Fee23(next,null),true);
+            var result=Hire232(Computer232(s.Team),next,null,Request23(next,null,s.Team),Fee23(next,null,s.Team),true);
             if(!result.Applied)return false;
             s.Low-=result.Cost/1e6;
             return true;
@@ -129,7 +128,7 @@ namespace HockeyOffice
         {
             if(d==null || d.Until>Day || Managed(s.Team))return;
             int t=s.Team;
-            int price=Renewal232(d);
+            decimal price=Renewal232(d);
             if(StaffBlock18(s,price,d.Role==0)==null && !(Office62(t).Course==Direction62.Recovery && d.Role>0 && StaffValue(d.Role,t)<84))
             {
                 var result=Contract232(Computer232(t),d,true,true);
@@ -262,7 +261,7 @@ namespace HockeyOffice
             if(expired)
             {
                 int last=b.LastGame;
-                int renewal=Renewal232(current);
+                decimal renewal=Renewal232(current);
                 if(urgency>=5)
                 {
                     RemoveStaff232(current);
@@ -320,14 +319,14 @@ namespace HockeyOffice
             var a=Office62(t);
             if(a.Board17?.Interim?.Role==role)return;
             var current=StaffDeals.FirstOrDefault(d=>d.Club==t && d.Role==role);
-            int exit=Severance62(current);
+            decimal exit=Severance62(current);
             double priority=Department62(s,role);
             double price=.20+a.Manager.Thrift*.003;
             var candidate=PeopleMarket.Where(p=>p.Role==role && p.Name!=a.Board17?.Declined18 && !p.Name.Contains(" · ") &&
                     !StaffDeals.Any(d=>d.Name==p.Name) && !StaffBids23.Any(bid=>bid.Name==p.Name) &&
-                    StaffBlock18(s,exit+Request23(p,null)+Fee23(p,null),false)==null && StaffAvailability232(t,p,null)==null)
+                    StaffBlock18(s,exit+Request23(p,null,t)+Fee23(p,null,t),false)==null && StaffAvailability232(t,p,null)==null)
                 .Select(p=>new { Person=p, Gain=Grade(p)-StaffValue(role,t)+Math.Min(4,.45*priority)+
-                    Focus62(s,p)-price*(exit+p.Price-(expired?current?.Salary??0:0)) })
+                    Focus62(s,p)-price*(double)(exit+Request23(p,null,t)-(expired?current?.Salary??0:0)) })
                 .OrderByDescending(x=>x.Gain).FirstOrDefault();
             if(candidate==null || candidate.Gain<(expired?1:4))
             {
