@@ -59,13 +59,13 @@ namespace HockeyOffice
 
         static void Gallery(string root)
         {
-            var empty=Mammoth9.Folder(root,root);
-            Require(Mammoth9.ReadName(empty)==Mammoth9.PublicName && Mammoth9.Name(true)==Mammoth9.PublicName,"public alias");
+            var empty=Mammoth9.Folder(root);
+            Require(empty==null && Mammoth9.ReadName(empty)==Mammoth9.PublicName && Mammoth9.Name(true)==Mammoth9.PublicName,"public alias");
             var local=Directory.CreateDirectory(Path.Combine(root,"LocalPlayers")).FullName;
             File.WriteAllText(Path.Combine(local,Mammoth9.Id+".txt"),"Тест Игрок");
-            Require(Mammoth9.Folder(root,root)==empty,"incomplete pair");
+            Require(Mammoth9.Folder(root)==empty,"incomplete pair");
             using(var b=new Bitmap(160,160))b.Save(Path.Combine(local,Mammoth9.Id+".jpg"),System.Drawing.Imaging.ImageFormat.Jpeg);
-            Require(Mammoth9.ReadName(Mammoth9.Folder(root,root))=="Тест Игрок","portable pair");
+            Require(Mammoth9.ReadName(Mammoth9.Folder(root))=="Тест Игрок","portable pair");
             Require(Career.Awards.Length==76 && Career.Awards.Select((row,i)=>row.Length==4 && int.Parse(row[0])==i+1).All(x=>x),"award order");
             Require(Career.AwardText9(76,false).SequenceEqual(new[]{"76","?","Скрытое достижение","?"}) &&
                 Career.AwardText9(76,true)[1]=="Сургутский мамонтенок" &&
@@ -73,7 +73,9 @@ namespace HockeyOffice
             var sheets=MedalArt.Sheets();
             try
             {
-                Require(sheets.All(s=>s!=null),"source sheets");
+                Require(sheets.Take(4).All(s=>s!=null),"source sheets");
+                using(var fallback=MedalArt.Icon(30,"30",true,sheets.Take(4).ToArray()))
+                    Require(fallback.Width==84,"photo-free award fallback");
                 foreach(int size in new[]{62,84,320})
                 using(var closed=MedalArt.Icon(76,"М",false,sheets,size))
                 using(var open=MedalArt.Icon(76,"М",true,sheets,size))

@@ -50,3 +50,11 @@ __pycache__/
 History51.gz
 Nhl82.dat
 Draft84.dat
+
+# Owner-only materials kept outside the 0.42 release tree
+/Portraits/*.jpg
+/AwardArt/Razin.jpg
+/research/g84/*.parquet
+/KHL_2026-08-01_research.json
+/HockeyOffice-0.42.0-Feedback-*.txt
+/HockeyOffice-0.42.0-Draft-*.json

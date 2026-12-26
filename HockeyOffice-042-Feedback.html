@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>HockeyOffice 0.42.0 · Отчёт тестера</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112c43;--muted:#465e71;--line:#cbd8e1;--sea:#006956;--ice:#eff5f8}
+body{margin:0;background:var(--ice);color:var(--ink);font:16px/1.48 'Segoe UI',Arial,sans-serif}
+main,header>div,footer>div{max-width:980px;margin:auto;padding:0 24px}
+header{background:#102e48;color:white;border-bottom:5px solid #35cbb2}
+header>div{position:relative;padding-block:32px;overflow:hidden}
+header p{max-width:630px;color:#daeaf3}
+header small{font-weight:bold;letter-spacing:1.6px;color:#81ead7}
+svg{position:absolute;width:210px;right:26px;top:44px;color:#6d9db3}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.14;margin-top:8px}
+h2{font-size:22px;letter-spacing:-.4px}
+h3{font-size:17px}
+main{padding-bottom:30px}
+section{margin-top:20px;padding:24px;border:1px solid #d6e2eb;border-radius:14px;background:white}
+section p,.hint{color:var(--muted);font-size:15px}
+.num{color:var(--sea);font-size:15px;margin-right:12px;letter-spacing:1px}
+.grid,.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+label{display:block;font-weight:600;font-size:15px}
+input,textarea,select,button{font:inherit}
+input,select,textarea{width:100%;margin-top:6px;border:1px solid #9db1c1;border-radius:7px;padding:10px;color:var(--ink);background:#fcfdfe;font-weight:400}
+textarea{display:block;resize:vertical;min-height:74px}
+:focus-visible{outline:3px solid #008578;outline-offset:2px}
+button{border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font-weight:600;padding:10px 15px;cursor:pointer}
+button:hover{background:#e5f6f2;border-color:var(--sea)}
+.primary{color:white;background:var(--sea);border-color:var(--sea)}
+.primary:hover{background:#004e41}
+.flex{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.notice{padding:10px 0 0}
+progress{width:100%;height:10px;accent-color:var(--sea);display:block;margin:4px 0 18px}
+#score{font-weight:600;color:var(--sea)}
+.row{grid-template-columns:minmax(0,1fr) 205px;align-items:center;padding:16px 0;border-top:1px solid #dae3ea;gap:8px 18px}
+.row p,.row h3{margin:0}
+.row textarea{grid-column:1/-1;min-height:46px;margin:0;font-size:15px}
+.row[data-fail=true]{border-left:4px solid #ce5628;padding-left:14px}
+article{border:1px solid var(--line);padding:16px;margin:12px 0;border-radius:10px;background:#f4f8fa}
+article .flex{margin-bottom:10px}
+article h3{margin:0}
+#topics{margin-top:12px}
+footer{position:sticky;bottom:0;background:white;box-shadow:0 -4px 16px #132f4312;border-top:1px solid var(--line)}
+footer>div{padding-block:12px}
+footer .flex{justify-content:flex-start;gap:8px}
+#notice{font-size:14px;color:var(--muted);margin:4px 0 0}
+#output{display:none}
+@media(max-width:920px){svg{display:none}}
+@media(max-width:680px){main,header>div,footer>div{padding-inline:12px}section{padding:16px}.grid,.row{grid-template-columns:1fr}footer{position:static}button{font-size:14px}h2{font-size:20px}}
+@media print{body{background:white}main,header,footer{display:none}#output{display:block;font:11pt/1.45 Arial;white-space:pre-wrap;overflow-wrap:anywhere}}
+</style>
+<body>
+<header><div>
+<small>HOCKEYOFFICE &nbsp; / &nbsp; 0.42.0 &nbsp; / &nbsp; WINDOWS</small>
+<h1>Отчёт тестера</h1>
+<p>Начните карьеру, проведите матч и снова откройте сохранение. Отметьте, где возникли трудности. Для каждого сбоя добавьте отдельную карточку.</p>
+<svg viewBox="0 0 208 114" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<rect x="2" y="2" width="204" height="110" rx="35"/><path d="M66 3v108m76-108v108M18 10v94M190 10v94"/><g stroke="#70d9cd"><path d="M104 3v108"/><circle cx="104" cy="57" r="18"/><circle cx="104" cy="57" r="2"/><path d="M18 47a10 10 0 010 20M190 47a10 10 0 000 20"/></g><circle cx="41" cy="31" r="13"/><circle cx="41" cy="83" r="13"/><circle cx="167" cy="31" r="13"/><circle cx="167" cy="83" r="13"/></svg>
+</div></header>
+<main>
+<noscript>Для интерактивной формы нужен JavaScript. Можно заполнить соседний файл HockeyOffice-042-Feedback.txt.</noscript>
+<div class="notice hint">Форма работает офлайн. Ответы остаются на вашем устройстве. Перед закрытием сохраните отчёт или черновик. Сеть и Guest в проверку не входят.</div>
+<section><h2><span class="num">01</span>Условия игры</h2><div id="context" class="grid"></div></section>
+<section>
+<div class="flex"><h2><span class="num">02</span>Что удалось проверить</h2><span id="score"></span></div>
+<progress id="progress" aria-label="Проверено сценариев"></progress>
+<p>Пройдите доступные сценарии в любом порядке. Для короткой сессии достаточно старта, состава, матча и загрузки. Укажите, что именно было непонятно, даже если всё сработало.</p>
+<div id="topics"></div>
+</section>
+<section><h2><span class="num">03</span>Ошибки и неудобства</h2>
+<p>Если игра остановилась, запишите последнюю игровую дату и текст сообщения. Уточните, помогла ли загрузка. Укажите имя снимка экрана без личных данных. Сам файл в отчёт не включается.</p>
+<div id="issues"></div><button id="add">＋ Добавить проблему</button></section>
+<section><h2><span class="num">04</span>Впечатления и приоритеты</h2>
+<p>Для оценок от 1 до 5 единица означает «очень плохо», пятёрка — «отлично».</p>
+<div class="grid" id="feedback"></div></section>
+<section><h2>Как передать результат</h2>
+<p>Нажмите «Сохранить отчёт» и передайте полученный TXT организатору теста. Даже если ошибок нет, полезно знать, что вы проверили. Не прикладывайте сохранения, каталоги профилей или саму игру. Для продолжения позже скачайте черновик JSON и откройте его в этой форме.</p>
+</section>
+</main>
+<footer><div><div class="flex"><button id="report" class="primary">Сохранить отчёт · TXT</button><button id="draft">Скачать черновик</button><button id="load">Открыть черновик</button><input id="import" type="file" accept=".json" hidden><button id="print">Печать / PDF</button></div>
+<p id="notice" role="status">Ничего не отправляется автоматически.</p></div></footer>
+<pre id="output"></pre>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const context=[
+ ['Дата проверки','date'],['Псевдоним (по желанию)',''],
+ ['Сборка',['Windows','Tester']],['Лига',['КХЛ','ВХЛ','НХЛ']],
+ ['Клуб','Название клуба'],['Карьера',['Новая','Копия старой карьеры']],
+ ['Игровые даты и длительность','Например, 01–20.08.2026, 40 минут'],['Условия старта','Версия старого слота, динамика лиг, делегирование'],
+ ['Windows и экран','Версия Windows, разрешение, масштаб системы'],['Настройки игры','Масштаб страниц, режим тестера вкл. или выкл.']
+];
+const topics=[
+ ['Старт и офис','Удалось ли выбрать клуб, понять цель правления и найти ближайшую задачу? Открылось ли нужное письмо?'],
+ ['Состав и звенья','Выберите игрока, переключите «К матчу», «Развитие» и «Контракты». Сохранились ли фильтр и выделение? Открывается ли нужная карточка?'],
+ ['Матч и статистика','Сыграйте матч по календарю. Сходятся ли счёт, протокол и таблица? Контрольная игра остаётся в карьере и не меняет таблицу.'],
+ ['Сохранение и повторный запуск','Запишите дату, бюджет и состав. Закройте игру и продолжите карьеру. Что изменилось? Проходит ли следующий день?'],
+ ['Интерфейс и скорость','Измените размер окна и масштаб страницы. Где обрезается текст, пропадают кнопки или долго нет отклика? Укажите время ожидания.'],
+ ['Скаутинг и избранное','Добавьте игрока звёздочкой, настройте уведомления и откройте отчёт. Понятно ли, как меняется оценка потенциала?'],
+ ['Бюджет и рынок','Можно ли отличить остаток в кассе от доступных денег и потолка? Проверьте сумму за весь срок. В КХЛ и ВХЛ попробуйте 12,7 млн ₽ при продлении или переговорах со свободным агентом.'],
+ ['Тренерский штаб','Откройте договор и проверьте продление, аванс или компенсацию. В КХЛ и ВХЛ доступен шаг 100 тыс. ₽. Нет ли двойного списания?'],
+ ['Резерв и молодёжь','При травме проверьте замену, доступность резерва и регистрацию. В ВХЛ обратите внимание на нехватку игроков и технические поражения.'],
+ ['Длинная карьера','Если дошли до межсезонья, проверьте новый календарь, смену лиг и историю. Отметьте серии технических поражений, долги по зарплате, особенно в НХЛ, и даты задержек.']
+];
+const grade=['1','2','3','4','5'];
+const feedback=[['Понятность первых шагов',grade],['Удобство интерфейса',grade],['Скорость и стабильность',grade],['Правдоподобие симуляции',grade],
+ ['Что понравилось больше всего?',null],['Где пришлось искать помощь или угадывать?',null],
+ ['Что исправить в первую очередь и почему?',null],['Хотите продолжить карьеру? Что повлияло на решение?',null]];
+const bug=[['Краткое название','Что пошло не так?'],['Влияние',['Остановка / потеря данных','Мешает игре, есть обход','Неверные данные или расчёт','Неудобство / внешний вид']],
+ ['Дата в игре, лига, клуб, экран','Когда и где это произошло?'],['Повторяемость',['Всегда','Иногда','Один раз','Не удалось проверить']],
+ ['Действия по шагам',null],['Ожидаемый результат',null],['Фактический результат и текст ошибки',null],['Что помогло? Сколько ждали? Имя снимка',null]];
+function element(tag,parent,text){
+ const e=document.createElement(tag); if(text!==undefined)e.textContent=text; parent.append(e); return e;
+}
+function control(parent,[title,kind],bare=false){
+ const wrap=bare?parent:element('label',parent,title);
+ const field=element(kind===null?'textarea':Array.isArray(kind)?'select':'input',wrap);
+ field.setAttribute('aria-label',title);
+ if(Array.isArray(kind)){
+  field.add(new Option(bare?'Не проверялось':'Выберите…',''));
+  kind.forEach(s=>field.add(new Option(s,s)));
+ }else if(kind===null){field.rows=3}
+ else if(kind==='date'){field.type='date'}
+ else field.placeholder=kind;
+ return field;
+}
+const fields=(parent,defs)=>defs.map(def=>control(parent,def));
+const start=fields(by('context'),context),end=fields(by('feedback'),feedback);
+const checks=topics.map(([title,hint])=>{
+ const row=element('div',by('topics'));row.className='row';
+ const info=element('div',row);element('h3',info,title);element('p',info,hint);
+ const status=control(row,[title,['Всё получилось','Есть замечание','Блокирует игру','Не применимо']],true);
+ const note=control(row,['Комментарий — '+title,null],true);note.rows=1;note.placeholder='Наблюдения, цифры или номер проблемы';
+ return [status,note];
+});
+let problems=[],dirty=false;
+function refresh(){
+ let count=0,skip=0;
+ checks.forEach(([s])=>{
+  if(s.selectedIndex===4)skip++;else if(s.value)count++;
+  s.parentElement.dataset.fail=String([2,3].includes(s.selectedIndex));
+ });
+ by('score').textContent='Проверено '+count+' из '+(checks.length-skip);
+ by('progress').max=Math.max(1,checks.length-skip);by('progress').value=count;
+ problems.forEach((p,i)=>p.title.textContent='Проблема №'+(i+1));
+}
+function changed(){dirty=true;by('notice').textContent='Есть несохранённые ответы.';refresh()}
+function addProblem(){
+ const card=element('article',by('issues')),head=element('div',card);head.className='flex';
+ const title=element('h3',head),remove=element('button',head,'Удалить');
+ const grid=element('div',card);grid.className='grid';
+ const p={card,title,fields:fields(grid,bug)};problems.push(p);
+ remove.onclick=()=>{
+  if(p.fields.some(f=>f.value)&&!confirm('Удалить заполненную карточку?'))return;
+  card.remove();problems=problems.filter(x=>x!==p);changed();
+ };
+ refresh();return p.fields;
+}
+function snapshot(){
+ const values=arr=>arr.map(x=>x.value);
+ return {version:'0.42.0',context:values(start),checks:checks.map(values),bugs:problems.map(p=>values(p.fields)),feedback:values(end)};
+}
+function report(){
+ const data=snapshot(),out=['HockeyOffice 0.42.0 · Отчёт тестера',''];
+ const section=(title,defs,answers)=>{
+  out.push(title);answers.forEach((v,i)=>out.push(defs[i][0]+' — '+(v.trim()||'—')));out.push('');
+ };
+ section('Условия игры',context,data.context);
+ out.push('Проверки · '+by('score').textContent);
+ data.checks.forEach(([s,n],i)=>out.push(topics[i][0]+' — '+(s||'Не проверялось')+(n?'\n'+n:'')));
+ out.push('','Карточек проблем — '+data.bugs.length,'');
+ data.bugs.forEach((a,i)=>section('Проблема №'+(i+1),bug,a));
+ section('Впечатления и приоритеты · 1–5',feedback,data.feedback);
+ return out.join('\r\n');
+}
+function download(ext,body){
+ const blob=new Blob([ext==='txt'?'\uFEFF':'',body],{type:ext==='txt'?'text/plain;charset=utf-8':'application/json'});
+ const url=URL.createObjectURL(blob),a=element('a',document.body);
+ a.href=url;a.download='HockeyOffice-0.42.0-'+(ext==='txt'?'Feedback':'Draft')+'-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.'+ext;
+ a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ dirty=false;by('notice').textContent='Проверьте папку загрузок. Файл '+a.download;
+}
+function restore(d){
+ const valid=(a,defs)=>Array.isArray(a)&&a.length===defs.length&&a.every((v,i)=>typeof v==='string'&&
+  (!v||!Array.isArray(defs[i][1])||defs[i][1].includes(v)));
+ if(!d||d.version!=='0.42.0'||!valid(d.context,context)||!valid(d.feedback,feedback)||
+ !Array.isArray(d.checks)||d.checks.length!==checks.length||
+ !d.checks.every(a=>valid(a,[['',['Всё получилось','Есть замечание','Блокирует игру','Не применимо']],['',null]]))||
+ !Array.isArray(d.bugs)||d.bugs.length>250||!d.bugs.every(a=>valid(a,bug)))throw Error();
+ if(dirty&&!confirm('Заменить текущие ответы данными черновика?'))return;
+ const put=(arr,vals)=>arr.forEach((f,i)=>f.value=vals[i]);
+ put(start,d.context);put(end,d.feedback);checks.forEach((a,i)=>put(a,d.checks[i]));
+ by('issues').replaceChildren();problems=[];d.bugs.forEach(a=>put(addProblem(),a));
+ dirty=false;refresh();by('notice').textContent='Черновик открыт.';
+}
+document.addEventListener('input',e=>{if(e.target.type!=='file')changed()});
+by('add').onclick=()=>{addProblem()[0].focus();changed()};
+by('report').onclick=()=>download('txt',report());
+by('draft').onclick=()=>download('json',JSON.stringify(snapshot(),null,2));
+by('load').onclick=()=>by('import').click();
+by('import').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{if(file.size>2000000)throw Error();restore(JSON.parse(await file.text()))}
+ catch{by('notice').textContent='Нужен черновик JSON этой формы до 2 МБ. Ответы сохранены на экране.'}
+ e.target.value='';
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeprint',()=>by('output').textContent=report());
+by('print').onclick=()=>window.print();
+refresh();
+</script>
+</body></html>

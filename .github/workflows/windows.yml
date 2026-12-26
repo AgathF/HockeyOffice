@@ -1,60 +1,24 @@
-name: Windows
+name: Windows source checks
 on:
   workflow_dispatch:
   pull_request:
     branches: [main, develop]
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'archive/v0.42.0']
     tags: ['v*']
 permissions:
   contents: read
 jobs:
-  build:
-    name: Windows build and tests
+  source:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: ./build.ps1 -Test -Package
-        shell: powershell
-      - uses: actions/upload-artifact@v6
-        with:
-          name: HockeyOffice-Windows
-          path: build/HockeyOffice-Windows-*.zip
-          if-no-files-found: error
-  release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    runs-on: windows-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-      - uses: actions/download-artifact@v7
-        with:
-          name: HockeyOffice-Windows
-          path: build
-      - name: Publish tagged Windows build
+      - name: Check version, public files, links and C# compilation
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $v = (Get-Content VERSION -Raw).Trim()
-          if ($v -notmatch '^\d+\.\d+(\.\d+)?$') { throw 'Invalid version' }
-          if ($env:GITHUB_REF_NAME -ceq "main") {
-            $previous = git show HEAD^:VERSION
-            if ($LASTEXITCODE) { throw 'Cannot read previous version' }
-            if ($previous.Trim() -ceq $v) { exit 0 }
-            if (([version]$previous.Trim()) -ge ([version]$v)) { throw 'Expected a new version' }
-            $tag = gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/tags" -f "tag=v$v" -f "message=HockeyOffice $v" -f "object=$env:GITHUB_SHA" -f type=commit --jq .sha
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$v" -f "sha=$tag"
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          } elseif ($env:GITHUB_REF_NAME -cne "v$v") { throw 'Tag and VERSION differ.' }
-          gh release create "v$v" "build/HockeyOffice-Windows-$v.zip" --verify-tag --title "HockeyOffice $v" --notes-file "changes/$v.md"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        run: ./tools/Check-Source42.ps1
+      - name: Check offline feedback form
+        shell: pwsh
+        run: ./tools/Check-Feedback42.ps1

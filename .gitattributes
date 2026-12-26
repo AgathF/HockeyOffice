@@ -1,0 +1,6 @@
+# Keep historical logs, screenshots and working reports out of source downloads.
+docs/**/*.log export-ignore
+docs/**/*.png export-ignore
+docs/**/*.csv export-ignore
+docs/**/*.txt export-ignore
+docs/**/*.html export-ignore

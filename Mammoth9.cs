@@ -40,28 +40,24 @@ namespace HockeyOffice
             Discipline = rng.Next(88,100);
         }
 
-        // The private tester archive carries its own pair. The regular build only
-        // consults the current Windows user's profile. Neither is sent to guests.
-        internal static string Folder(string installation,string user)
+        // Only a complete, portable tester profile can override the public identity.
+        // Never import a profile from another installation or the user's AppData.
+        internal static string Folder(string installation)
         {
             string portable = Path.Combine(installation,"LocalPlayers");
             return File.Exists(Path.Combine(portable,Id+".txt")) && File.Exists(Path.Combine(portable,Id+".jpg"))
-                ? portable : Path.Combine(user,"HockeyOffice","LocalPlayers");
+                ? portable : null;
         }
 
-        internal static readonly string LocalFolder = Folder(AppDomain.CurrentDomain.BaseDirectory,
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+        internal static readonly string LocalFolder = Folder(AppDomain.CurrentDomain.BaseDirectory);
 
-        internal static string Name(bool shared)
-        {
-            if(shared)return PublicName;
-            return ReadName(LocalFolder);
-        }
+        internal static string Name(bool shared) => shared ? PublicName : ReadName(LocalFolder);
 
         internal static string ReadName(string folder)
         {
             try
             {
+                if (folder == null) return PublicName;
                 var file = new FileInfo(Path.Combine(folder,Id+".txt"));
                 if(file.Exists && file.Length<=512)
                 {
@@ -77,7 +73,7 @@ namespace HockeyOffice
 
         internal static string Portrait(string id)
         {
-            if(id==Id)
+            if(id==Id && LocalFolder!=null)
             {
                 string path = Path.Combine(LocalFolder,Id+".jpg");
                 if(File.Exists(path))return path;

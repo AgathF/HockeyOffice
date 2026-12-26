@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.42.0-rc30-integration</Version>
+    <Version>0.42.0</Version>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HockeyOffice</AssemblyName>
@@ -43,9 +43,10 @@
     <EmbeddedResource Include="PublicPositions32.csv" LogicalName="PublicPositions32.csv" Condition="Exists('PublicPositions32.csv')" />
     <EmbeddedResource Include="artifacts/OpeningSides32.dat" LogicalName="OpeningSides32.dat" Condition="Exists('artifacts/OpeningSides32.dat')" />
     <!-- The standalone compiler and ZIP builder use this same list. Keep patterns relative. -->
-    <GameFiles Include="Start-HockeyOffice.cmd;Start-Control-RC10.cmd;Start-RC6.cmd;Demo/*.cmd;First-5-minutes.txt;HockeyOffice-042-Feedback.txt;VERSION;THIRD_PARTY_NOTICES.md"/>
+    <GameFiles Include="Start-HockeyOffice.cmd;HockeyOffice-042-Feedback.html;First-5-minutes.txt;HockeyOffice-042-Feedback.txt;VERSION;THIRD_PARTY_NOTICES.md"/>
     <GameFiles Include="Sound/click.mp3;Sound/close.mp3;Sound/goal.mp3;Sound/shot.mp3;Sound/sign.mp3;Sound/whistle.mp3"/>
-    <GameFiles Include="AwardArt/*.jpg;AwardArt/76*.png;Portraits/*.jpg"/>
+    <GameFiles Include="AwardArt/*.jpg;AwardArt/76*.png"/>
+    <GameFiles Include="Portraits/*.jpg" Condition="Exists('Portraits')"/>
     <Content Include="artifacts/History51.gz" Link="History51.gz" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/History51.gz')" />
     <Content Include="artifacts/Draft84.dat" Link="Draft84.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Draft84.dat')" />
     <Content Include="artifacts/Nhl82.dat" Link="Nhl82.dat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('artifacts/Nhl82.dat')" />

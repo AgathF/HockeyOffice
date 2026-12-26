@@ -6,10 +6,11 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
 $version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
+$release42 = $version -eq '0.42.0'
 # RC14 through RC17 use the exact RC13 resource set. Verify all hashes and the embedded receipt.
-if($version -match '^0\.42\.0-(?:rc18-(?:g9(?:[1-6]|-mammoth(?:-v2)?)|staff-v[23])|rc19-integration|rc20-integration|rc21-integration|rc22-integration|rc23-integration|rc24-integration|rc25-integration|rc26-integration|rc27-integration|rc28-integration|rc29-integration|rc30-integration|rc20-performance-v1)$'){$version='0.42.0-rc13-g43-save'}
+if($version -eq '0.42.0' -or $version -match '^0\.42\.0-(?:rc18-(?:g9(?:[1-6]|-mammoth(?:-v2)?)|staff-v[23])|rc19-integration|rc20-integration|rc21-integration|rc22-integration|rc23-integration|rc24-integration|rc25-integration|rc26-integration|rc27-integration|rc28-integration|rc29-integration|rc30-integration|rc20-performance-v1)$'){$version='0.42.0-rc13-g43-save'}
 if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-nhl','0.42.0-rc15-rosters','0.42.0-rc16-merge','0.42.0-rc16-integration','0.42.0-rc16-fund','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){$version='0.42.0-rc13-g43-save'}
-if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected the complete Windows RC4/RC5/RC6/RC7/RC8/RC9/RC10/RC11/RC12/RC13/RC14/RC15/RC16/RC17 directory'}
+if($version -notin '0.42.0-rc4-pretest','0.42.0-rc4-review','0.42.0-rc5-leagues','0.42.0-rc5-country','0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save') {throw 'Expected a compatible HockeyOffice Windows source of game data (see BUILD.md)'}
 $hashes=[ordered]@{
     'PublicPositions32.csv'='27CC6FC799FD2846EE1E6963ABF0DD12926C8FB2C4AE27DE7E483730D0E233BA'
     'OpeningSides32.dat'='D84F99AB595B38D54359E75DEAE5177BE934B4EC2F2B45E47897E1EA12F83443'
@@ -22,7 +23,7 @@ $bytes=@{}
 foreach($name in 'Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat'){
     $bytes[$name]=[IO.File]::ReadAllBytes((Join-Path $game $name))
 }
-if($version -in '0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
+if(!$release42 -and $version -in '0.42.0-rc6-staff','0.42.0-rc7-skills','0.42.0-rc8-pretest','0.42.0-rc9-integration','0.42.0-rc10-integration','0.42.0-rc11-finance','0.42.0-rc11-data','0.42.0-rc12-integration','0.42.0-rc13-g43','0.42.0-rc13-g43-save'){
     $hashes['LegacyRC6.bin']='1B108E1462F005715BE2139365F8749E68013DAAAB9847F1FE5D03F324217117'
     $f=if($version -eq '0.42.0-rc6-staff'){'HockeyOffice.exe'}else{'LegacyRC6.bin'}
     $bytes['LegacyRC6.bin']=[IO.File]::ReadAllBytes((Join-Path $game $f))

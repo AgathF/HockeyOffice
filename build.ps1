@@ -112,7 +112,7 @@ function New-HockeyPackage {
     if(Test-Path 'artifacts/Birth21.csv'){ $exe += 'Birth21.csv' }
     if (!$csc -and (Test-Path -LiteralPath "$dir\HockeyOffice.exe.config")) { $exe += 'HockeyOffice.exe.config' }
     $kind = if ($Tester) { 'Tester' } else { 'Windows' }
-    Write-HockeyArchive $dir $kind ($exe + @('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','LegacyRC6.bin','Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + $gameFiles)
+    Write-HockeyArchive $dir $kind ($exe + @('Skills61.gz','Opening11.dat','Snapshots11.json','OpeningRC8.dat','Skills344.gz','Skills343.gz','History51.gz','Nhl82.dat','Draft84.dat') + $gameFiles)
 }
 
 function Write-HockeyArchive([string]$dir, [string]$kind, [string[]]$files) {
@@ -163,7 +163,6 @@ try {
     if ($Package -and (Get-FileHash 'artifacts/Draft84.dat').Hash -ne '3B2DEDAA055907D1E7C41974A98DD307DA0DA7B74A9FE371C6EFC93D118B65C9') { throw 'Expected Draft84 snapshot' }
     if ($Package -and (Get-FileHash 'artifacts/OpeningRC8.dat').Hash -ne '97e93f81ec975f1a090456d26fc9d4f9ce234f48c358c95a47e2c5b54944b21b') { throw 'Expected RC8 opening supplement' }
     if ($Package -and (Get-FileHash 'artifacts/Skills344.gz').Hash -ne 'fceca0420c340a797cb8a92edc937cd2f1d5efe65c0e6b63c9b4957352aa3c51') { throw 'Expected Skills344 v6' }
-    if ($Package -and (Get-FileHash 'artifacts/LegacyRC6.bin').Hash -ne '1B108E1462F005715BE2139365F8749E68013DAAAB9847F1FE5D03F324217117') { throw 'Expected frozen RC6 executable' }
     if(!(Test-Path 'artifacts/Snapshots11.json')) {throw 'Choose the RC11 snapshots with tools/Pack-RC11.py first. See BUILD.md.'}
     if ($Package -and (Get-FileHash 'artifacts/Opening11.dat').Hash -ne '0c1a02179cc71cdf41bbd606b404f840c0efc9fe611f192d9b284e805088a0ac') {throw 'Expected Opening11.dat VHL v2'}
     if ($Package -and (Get-FileHash 'artifacts/Skills61.gz').Hash -ne '77c67f7aee6d1fd23746f98c490c7f5f2b9d69fff3f2e5909cb578f12b45b62f') {throw 'Expected Skills61.gz full'}
