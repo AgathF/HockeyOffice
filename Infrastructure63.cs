@@ -14,7 +14,8 @@ namespace HockeyOffice
         [XmlAttribute] public long Price, Paid;
         [XmlAttribute] public int Closed, PaidStages;
         [XmlAttribute] public double Pipeline;
-        [XmlAttribute] public int PipelineYear;
+        [XmlAttribute] public int PipelineYear, LastMonth9;
+        [XmlAttribute] public double YearCapacity9;
         internal Facilities63 Copy()
         {
             var f=(Facilities63)MemberwiseClone();

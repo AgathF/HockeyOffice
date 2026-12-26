@@ -257,7 +257,9 @@ namespace HockeyOffice
             check(copy.Potential(saved)==priorForecast,"acquisition keeps dated forecast only");
             saved.Team=priorTeam;
             copy.Day+=Career.ScoutExpiryV2;
-            check(Scouting36Checks.Spread(copy.View31(saved))>refined,"stale observation widens");
+            check(copy.View31(saved).Observed.Contains("устарело"),"stale warning at 60 days");
+            copy.Day+=15;
+            check(Scouting36Checks.Spread(copy.View31(saved))>refined,"stale observation widens by 75 days");
         }
     }
 }

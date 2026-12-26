@@ -131,7 +131,9 @@ namespace HockeyOffice
                 if(p.Team==Club)ours++;
                 ExitSchool9(p);
             }
-            ThinAcademy41(); Replenish41(); RegisterYouth9(); SchoolYear41();
+            ThinAcademy41();
+            // Count only eligible registrations after expiry and the limit on overage players.
+            RegisterYouth9(); Replenish41(); RegisterYouth9(); SchoolYear41();
             if(ours>0)Receive("Академия","Выпуск МХЛ", "Завершили обучение "+ours+" воспитанников. Отбор и переходы указаны в окне «ВХЛ и резерв». Бюджет школы на новый сезон устанавливается в академии.",Day);
         }
     }

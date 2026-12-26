@@ -119,6 +119,7 @@ namespace HockeyOffice
             if(p.ReturnDay>Day || p.WaiverUntil!=0 || p.Relief || Reserved85(p.Id))return "Проверьте здоровье и обязательства.";
             if(p.MoveDay9==Day+1 || p.LastFarmGame==Day || p.AppearanceDays.Contains(Day))
                 return "Сегодня уже было перемещение или участие в игре.";
+            if(up && !YouthDepth9(p))return "В МХЛ не останется смены по позиции.";
             if(up && (FindPro(p.Id)!=null || !CanRegister(t,p)))return "Регистрация в основе недоступна.";
             if(up && (Accounts[t].Unpaid73>0 || Active65 && Available14(t)<Million41/12 ||
                 !RosterRoom18(t,p,1,1,true) || Limits41(t,p,null,1).Cap>SalaryCap*Million41))

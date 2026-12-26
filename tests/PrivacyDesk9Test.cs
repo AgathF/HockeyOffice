@@ -39,6 +39,13 @@ namespace HockeyOffice
                 var first=c.Room.Members.First();
                 var second=c.Room.Members.Last();
                 var x=c.Players.First(p=>p.Team==first.Club && !p.Relief && !p.Retired && !p.InSystem && p.Position=="Нападающий");
+                var youth=c.Youth41.First(p=>p.Team==first.Club && c.Movement9(first.Club,p,true)==null);
+                var ownCard=Projection.Card(c,first,youth.Id);
+                var otherCard=Projection.Card(c,second,youth.Id);
+                Require(ownCard.Youth9?.Blocks?.Length==7 && ownCard.Youth9.Blocks[5]==null &&
+                    otherCard.Youth9?.Blocks?[5]!=null && ownCard.Youth9.Terms!=otherCard.Youth9.Terms &&
+                    Clean(Wire.Json().Serialize(ownCard)) && Clean(Wire.Json().Serialize(otherCard)),
+                    "youth actions depend on club, no source data");
                 var assignment=new Report{PlayerId=x.Id,Author="Test",ReadyDay=c.Day,FinalTerms="private-marker"};
                 c.Observe31(x,assignment);
                 c.Reports.Add(assignment);

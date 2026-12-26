@@ -9,8 +9,6 @@ namespace HockeyOffice
     internal partial class Office
     {
         const string YouthCaption9="Рынок молодёжи";
-        static readonly string[] YouthKinds9={"youthTrial","youthBid","youthSign","youthAccept","youthDrop","callMhl","returnMhl"};
-        static readonly string[] YouthActions9={"Просмотр","Предложить за права","Первый контракт","Принять предложение","Отказаться от прав","Вызвать в КХЛ","Вернуть в МХЛ"};
 
         sealed class YouthRow9
         {
@@ -21,7 +19,6 @@ namespace HockeyOffice
             internal double Saves=>Shots==0 ? 0 : 100.0*(Shots-Against)/Shots;
         }
 
-        string YouthBlock9(Player p,int i)=>i<5 ? game.YouthIssue9(p,YouthKinds9[i]) : game.Movement9(game.Club,p,i==5);
 
         void OpenYouthMarket9(string focus=null)
         {
@@ -67,7 +64,7 @@ namespace HockeyOffice
             var metrics=Filter("Metric","Статистика МХЛ","Очки от 10","Голы от 5","Передачи от 5","Минут за матч от 15","Отражено от 90%","КН до 2,50");
             var trend=Filter("Trend","Динамика","Рост","Стабильно","Снижение","Нет игр");
             var level=Filter("Estimate","Оценка","От 60","От 65","От 70","От 75","От 80","Без оценки");
-            var action=Filter("Action",new[]{"Доступность"}.Concat(YouthActions9).ToArray());
+            var action=Filter("Action",new[]{"Доступность"}.Concat(Career.YouthLabels9).ToArray());
             filters.Controls.Add(search,0,0);
             for(int i=0;i<boxes.Count;i++)filters.Controls.Add(boxes[i],(i+1)%6,(i+1)/6);
             foreach(Control item in filters.Controls){item.Anchor=AnchorStyles.Left|AnchorStyles.Right;item.Margin=new Padding(5,2,5,2);}
@@ -148,7 +145,7 @@ namespace HockeyOffice
                     case 5:if(!r.Goalie || r.Saves<90)return false;break;
                     case 6:if(!r.Goalie || r.Minutes==0 || r.Against*60>2.5*r.Minutes)return false;break;
                 }
-                return action.SelectedIndex<=0 || YouthBlock9(r.Player,action.SelectedIndex-1)==null;
+                return action.SelectedIndex<=0 || game.YouthBlock9(r.Player,action.SelectedIndex-1)==null;
             }
             void Render()
             {
@@ -228,18 +225,18 @@ namespace HockeyOffice
                 while(menu.Items.Count>0)menu.Items[0].Dispose();
                 int day=game.Day,club=game.Club;
                 string quote=Terms(p);
-                for(int i=0;i<YouthKinds9.Length;i++)
+                for(int i=0;i<Career.YouthCommands9.Length;i++)
                 {
                     int actionIndex=i;
-                    string issue=YouthBlock9(p,i);
-                    var item=new ToolStripMenuItem(YouthActions9[i]){Enabled=issue==null,ToolTipText=issue??quote};
+                    string issue=game.YouthBlock9(p,i);
+                    var item=new ToolStripMenuItem(Career.YouthLabels9[i]){Enabled=issue==null,ToolTipText=issue??quote};
                     item.Click+=delegate
                     {
                         if(game.Day!=day || game.Club!=club || Current()!=p || Terms(p)!=quote ||
-                            YouthBlock9(p,actionIndex)!=null)
+                            game.YouthBlock9(p,actionIndex)!=null)
                         {Reload();info.Text="Условия изменились. Проверьте предложение заново.\r\n"+info.Text;return;}
-                        var order=NewOrder231(YouthKinds9[actionIndex],p);
-                        if(MessageBox.Show(f,quote+"\r\n\r\n"+YouthActions9[actionIndex]+" · "+p.Name+"?",
+                        var order=NewOrder231(Career.YouthCommands9[actionIndex],p);
+                        if(MessageBox.Show(f,quote+"\r\n\r\n"+Career.YouthLabels9[actionIndex]+" · "+p.Name+"?",
                             YouthCaption9,MessageBoxButtons.OKCancel,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.OK)return;
                         var result=Decide231(order);
                         Reload(); info.Text=result+"\r\n"+info.Text;
@@ -270,8 +267,8 @@ namespace HockeyOffice
             history.Click+=(s,e)=>OpenPlayerHistory(Current());
             terms.Click+=delegate{
                 var p=Current();if(p==null)return;
-                Desk14.Note(f,Quote(p)+"\r\n\r\n"+string.Join("\r\n",YouthActions9.Select((label,i)=>
-                    label+" · "+(YouthBlock9(p,i)??"доступно"))),p.Name+" · условия");
+                Desk14.Note(f,Quote(p)+"\r\n\r\n"+string.Join("\r\n",Career.YouthLabels9.Select((label,i)=>
+                    label+" · "+(game.YouthBlock9(p,i)??"доступно"))),p.Name+" · условия");
             };
             selectAction.Click+=delegate{Actions(selectAction,new Point(0,selectAction.Height));};
             f.Shown+=(s,e)=>Reload();

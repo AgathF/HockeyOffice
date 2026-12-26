@@ -1,4 +1,23 @@
-# HockeyOffice 0.42.0-rc18-integration
+# HockeyOffice 0.42.0-rc18-g96
+
+Для игры распакуйте локальную Windows-сборку в отдельную папку и запустите Start-HockeyOffice.cmd. [Первые действия](First-5-minutes.txt) · [Перенос и откат](docs/G9-Acceptance.md).
+
+Для воспроизведения используйте новый каталог исходников и отдельный каталог Windows владельца. Нужны PowerShell 7.2+, .NET Framework 4.8 и Roslyn C# 7.3. Сборка проверена компилятором VS 2019 Build Tools. Скрипт восстановления сверяет 12 основных ресурсов. Для серии со справочником дат МХЛ сохраните также дополнительный файл. Его отсутствие поддерживается. Подменённый справочник отклоняется.
+
+~~~powershell
+$windows='D:\Games\G9\windows'
+.\tools\Restore-RC4.ps1 -WindowsDirectory $windows
+if(Test-Path "$windows/Birth9.csv"){
+    if((Get-FileHash "$windows/Birth9.csv").Hash -ne 'F811196E5ECE49E30EA046B02B17EC7767A936B947C388247736A4D1AB6F1892'){throw 'Birth9'}
+    Copy-Item -LiteralPath "$windows/Birth9.csv" -Destination artifacts/Birth9.csv
+}
+.\build.ps1 -Package
+.\tools\Cold9.ps1
+~~~
+
+Архив и распакованная версия создаются в artifacts. Cold9 использует отдельный пустой профиль и требует рабочего стола Windows. Для версии без дат возьмите другой чистый каталог Source и пропустите блок if. Воспроизведение испытаний [описано отдельно](docs/G9-Acceptance.md). Все группы Check-G9 работают локально. Не запускайте общий ключ -Test для этой приёмки, он охватывает в том числе отложенные сценарии.
+
+## Архив · HockeyOffice 0.42.0-rc18-integration
 
 Кандидат для независимой проверки одиночной карьеры Windows. [Изменения и проверка](docs/RC18-Integration.md) · [Финансы](docs/RC18-Finance.md) · [Составы](docs/RC18-Rosters.md) · [Штаб](docs/RC18-Staff.md) · [Первые шаги](First-5-minutes.txt).
 

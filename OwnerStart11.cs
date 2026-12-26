@@ -1,15 +1,13 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HockeyOffice
 {
     // Owner-only, explicit offline smoke mode. An existing save can never be exported.
-    internal static class OwnerStart11
+    internal static partial class OwnerStart11
     {
         static void Check(bool ok,string detail)
         {
@@ -21,6 +19,7 @@ namespace HockeyOffice
             var root=Environment.GetEnvironmentVariable("HOCKEY_HOME");
             Check(!string.IsNullOrEmpty(root) && !Directory.Exists(root),"Требуется новый каталог проверки.");
             Directory.CreateDirectory(root);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             bool picked=false, finished=false;
             using(var timer=new Timer{Interval=140})
             {
@@ -41,67 +40,83 @@ namespace HockeyOffice
                 {
                     office.Opened14=delegate {
                         Check(picked,"Ожидался выбор клуба в пустом профиле.");
-                        office.ExportOpening11(root);
+                        office.CheckOpening9(root);
                         finished=true;
                         office.BeginInvoke(new Action(office.Exit14));
                     };
                     Application.Run(office);
                 }
             }
-            Check(finished,"Нет выгрузки новой карьеры.");
+            Check(finished,"Не удалось проверить новую карьеру.");
             File.WriteAllText(Path.Combine(root,"PASS.txt"),Snapshots11.Title);
-        }
-
-        internal static void Export(Career c,string root)
-        {
-            var all=c.Everyone31().Concat(c.Reserve82).Concat(c.DeferredAgents84).Concat(c.Draft84.Unsigned).ToArray();
-            int rows=0,roles=0;
-            using(var output=new StreamWriter(Path.Combine(root,"loaded.tsv"),false,Encoding.UTF8))
-            {
-                foreach(var p in all)
-                {
-                    var v=p.Profile31;
-                    if(v==null) { Check(p.Id==Skills31.Hold,"HOLD");continue; }
-                    v.Check(p,c.Day);
-                    var o=v.Origin341;
-                    bool club=o?.Selection=="v6";
-                    var results=new List<string>();
-                    if(club)
-                    {
-                        rows++;
-                        Check(p.Room343==Math.Max(0,o.Adjusted1000-10*o.Opening100) &&
-                            o.Used100343==0 && o.Lost343==0 && p.Ceiling==Skills341.Round(o.AdjustedPotential),"initial budget "+p.Id);
-                        foreach(var role in Skills31.Roles.Where(x=>x.Applies344(p.Position)))
-                            results.Add(role.Key+"="+role.Score(v.Points));
-                        foreach(var tactic in Tactic42.For(p.Position)) results.Add("t_"+tactic.Key+"="+tactic.Grade.Score(v.Points));
-                        results.Add((v.Goalie?"G_load":"load")+"="+Skills31.Load100344(v));
-                        roles+=results.Count;
-                    }
-                    string pool=c.DeferredAgents84.Contains(p)?"deferred":c.Reserve82.Contains(p)?"reserve":
-                        c.Draft84.Unsigned.Contains(p)?"draft":c.Youth41.Contains(p)?"youth":c.Farm.Contains(p)?"farm":p.Team<0?"free":"active";
-                    output.WriteLine(string.Join("\t",p.Id,o?.RatingId,o?.SourceId,pool,p.Team,p.Position,
-                        v.Model,Convert.ToBase64String(v.Points),o?.Evidence,o?.Baseline1000,o?.Adjusted1000,o?.Weight100000,
-                        o?.Opening100,p.Overall,p.PeakAge,p.Uses343?p.Room343:-1,v.Recovery344,
-                        v.RecoveryGrade344,Archive51.For(p.Id,v.Goalie).Count(),p.DisplayAge344(c.Date),p.DevelopmentAge343(2026),
-                        Tactic42.Leading344(p.Position,v.Points).Title,string.Join(",",results),p.Wage,p.ContractEnd41,
-                        v.Aggression342,v.Decisiveness342,p.BirthYear,ForeignQuota.Country(p),v.Map,v.Catches,v.Shoots));
-                }
-            }
-            Check(rows==2428 && roles==38263,"club count or roles "+rows+" "+roles);
-            Console.WriteLine("PASS loaded {0} entries · {1} statistical rows · {2} role scores",all.Length,rows,roles);
         }
 
     }
 
     internal partial class Office
     {
-        internal void ExportOpening11(string root)
+        internal void CheckOpening9(string root)
         {
             if(game.Day!=0 || game.Club!=0 || game.Active65!=Snapshots11.FinanceStart || !game.ValidData11 || game.DataStamp11!=Snapshots11.Client ||
                !File.Exists(activeSave) || !Path.GetFullPath(activeSave).StartsWith(
                    Path.GetFullPath(root)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Нет начального слота в отдельном профиле.");
-            OwnerStart11.Export(game,root);
+            game.Validate65();game.CheckOffice9();game.CheckIntel9();
+            if(game.Offices7.Distinct().Count()!=84 || game.Youth41.Select(p=>p.JuniorClub41).Distinct().Count()!=34)
+                throw new InvalidDataException("Состав лиг.");
+            T Get<T>(Form f,string name) where T:Control=>(T)f.Controls.Find(name,true).Single();
+            void Open(Form f)
+            {
+                f.ShowInTaskbar=false;
+                f.Show(this);
+                Application.DoEvents();
+            }
+            int market,keepers,coaches;
+            using(var f=YouthMarketWindow9(null,out var refreshMarket))
+            {
+                Open(f);refreshMarket();
+                var grid=Get<DataGridView>(f,"YouthGrid9");
+                market=grid.Rows.Count;
+                Get<ComboBox>(f,"YouthRole9").SelectedIndex=3;
+                keepers=grid.Rows.Count;
+                if(keepers==0 || market<=keepers || string.IsNullOrWhiteSpace(Get<TextBox>(f,"YouthTerms9").Text) ||
+                    grid.Rows.Cast<DataGridViewRow>().Any(x=>x.Cells[2].Value.ToString()!="Вратарь"))
+                    throw new InvalidDataException("Отбор на рынке молодёжи.");
+            }
+            using(var f=CoachWindow9(null,0,out var refreshCoach))
+            {
+                Open(f);refreshCoach();
+                var grid=Get<DataGridView>(f,"CoachList9");
+                coaches=grid.Rows.Count;
+                var search=Get<TextBox>(f,"CoachSearch9");
+                search.Text="____no_such_name____";
+                if(coaches<84 || grid.Rows.Count!=0)throw new InvalidDataException("Поиск по штабу.");
+                search.Clear();
+            }
+            var own=game.Players.First(x=>x.Team==game.Club && !x.Relief && !x.Retired);
+            if(!game.View31(own).Skills.All(s=>s.Value.Contains("–")))throw new InvalidDataException("Карточка.");
+            long opening=game.Money(game.Club);
+            using(var f=LocalDepartment9(out var refreshDesk))
+            {
+                Open(f);refreshDesk();
+                var grid=Get<DataGridView>(f,"Options9");
+                if(grid.Rows.Count!=11)throw new InvalidDataException("Набор команд.");
+                foreach(string kind in new[]{"department9","delegate9"})
+                {
+                    var row=grid.Rows.Cast<DataGridViewRow>().First(r=>((DepartmentOption9)r.Tag).Kind==kind);
+                    grid.CurrentCell=row.Cells[0];
+                    var plan=(DepartmentOption9)row.Tag;
+                    if(plan.Block!=null || !Get<Button>(f,"ApplyIntel9").Enabled)
+                        throw new InvalidDataException("Решение недоступно · "+plan.Block);
+                    Decide231(NewOrder231(plan.Kind,option:plan.Option));
+                    refreshDesk();
+                }
+            }
+            var loaded=Saves.Read(activeSave);
+            if(loaded.Department9(0)!=1 || loaded.OfficeIntel9(0).Mode!=1 || opening-loaded.Money(0)!=3000000)
+                throw new InvalidDataException("Бюджет и поручения.");
+            File.WriteAllText(Path.Combine(root,"Windows9.txt"),"market="+market+" keepers="+keepers+" coaches="+coaches+
+                " own intervals=OK, budget=3000000, delegated=1, reload=OK");
         }
     }
 }

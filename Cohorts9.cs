@@ -76,6 +76,7 @@ namespace HockeyOffice
         {
             if(Date.Day!=1 || Accounts==null)return;
             int stamp=Date.Year*12+Date.Month;
+            ObserveCapacity9(stamp);
             foreach(var pair in JuniorData41.Clubs)
             {
                 var s=SchoolFor9(pair.Key);
@@ -132,7 +133,7 @@ namespace HockeyOffice
             foreach(string pos in FarmRoles)
             {
                 int desired=pos=="Вратарь"?3:pos=="Защитник"?9:15;
-                int available=Youth41.Count(p=>p.JuniorClub41==club && p.Position==pos && AgeMhl9(p));
+                int available=Youth41.Count(p=>p.JuniorClub41==club && p.Position==pos && YouthAllowed9(p));
                 int needed=Math.Max(0,desired-available);
                 int candidates=Math.Max(needed,(int)Math.Round(target*desired/27.0));
                 var pool=new List<Candidate9>();

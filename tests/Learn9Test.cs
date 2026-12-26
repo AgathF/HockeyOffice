@@ -12,7 +12,7 @@ namespace HockeyOffice
         // Closed counterfactual on a detached player. No invented fixtures or
         // appearances in official history and no simulation RNG consumed.
         internal void SeasonLearn9(Player p,int year,League33 league=League33.Khl,double minutes=0,
-            int games=50,int practices=140,double teaching=1)
+            int games=50,int practices=140,double teaching=1,Action<int> onCredit=null)
         {
             int day=Day,season=SeasonYear;
             try
@@ -30,6 +30,7 @@ namespace HockeyOffice
                     Day=first+1+i*300/total;
                     bool game=(i+1)*games/total>i*games/total;
                     Earn33(p,game,game?MatchUnits9(p,minutes,league,opposition,teaching):teaching);
+                    onCredit?.Invoke(Day);
                 }
             }
             finally{Day=day;SeasonYear=season;}
@@ -43,7 +44,7 @@ namespace HockeyOffice
             if(!success)throw new InvalidDataException(label);
         }
 
-        static Player Prospect(int i,int age,string pos,int start=73,int limit=97)
+        internal static Player Prospect(int i,int age,string pos,int start=73,int limit=97)
         {
             var p=Rookies84.Unsigned("learning-test-"+i,"Тест",pos,2026-age);
             GeneratedSkills342.Create(p,1,start,new Random(i+1926));

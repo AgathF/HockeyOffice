@@ -25,7 +25,7 @@ namespace HockeyOffice
         static void RegisterYouthMarket9()
         {
             foreach(string k in new[]{"youthBid","youthTrial","youthSign","youthDrop","youthAccept"})
-                Add(k,o=>Only(o,"t"),d=>d.Youth9(),k=="youthSign" || k=="youthDrop"?Impact231.Roster:Impact231.Private);
+                Add(k,o=>Only(o,"t"),d=>d.Youth9(),k=="youthSign" || k=="youthDrop"?Impact231.Roster:k=="youthAccept"?Impact231.Public:Impact231.Private);
         }
     }
 

@@ -21,13 +21,18 @@ namespace HockeyOffice
                 int peak=p.Overall,first=0,first90=0,first95=0,start=p.Overall;
                 if(start>=93)throw new InvalidDataException("ready-made");
                 var steps=demo?new List<string>():null;
+                var dates=new Dictionary<int,int>();
+                Action<int> mark=day=>{
+                    foreach(int value in new[]{90,93,95})
+                        if(p.Overall>=value && !dates.ContainsKey(value))dates[value]=day;
+                };
                 bool senior=false;
                 for(int a=age;a<=32;a++)
                 {
                     int year=p.BirthYear+a;
                     // Identical conditional opportunity. No changes to the game calendar or payroll.
                     var level=nhl?League33.Nhl:a<18?League33.Mhl:a<20?League33.Vhl:League33.Khl;
-                    c.SeasonLearn9(p,year,level);
+                    c.SeasonLearn9(p,year,level,onCredit:demo?mark:null);
                     if(p.Overall>p.Ceiling || p.Overall!=Skills341.Round(Skills341.Level(p)))throw new InvalidDataException("unearned");
                     if(p.Overall>=90 && first90==0)first90=a;
                     if(p.Overall>=93 && first==0)first=a;
@@ -42,6 +47,14 @@ namespace HockeyOffice
                 if(first90!=0){High++;Age90+=first90;}
                 if(first!=0){Star++;Age93+=first;}
                 if(first95!=0){Top++;Age95+=first95;}
+                if(demo && (first90>0 && first90<=20 && Early==0 || first>=25 && Late==0))
+                {
+                    foreach(var kv in dates.OrderBy(x=>x.Key))
+                    {
+                        DateTime date=Fixture.Start.AddDays(kv.Value);
+                        Console.WriteLine("CROSS {0} {1} {2:yyyy-MM-dd} age={3:F3}",p.Id,kv.Key,date,p.Age9(date));
+                    }
+                }
                 if(first90>0 && first90<=20){if(demo && Early==0)Demos.AddRange(steps);Early++;}
                 if(first>=25){if(demo && Late==0)Demos.AddRange(steps);Late++;}
             }
@@ -128,6 +141,17 @@ namespace HockeyOffice
         {
             try{
                 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+                if(args.Length>0 && args[0]=="--demo")
+                {
+                    Demo(Career.New(0,5126,true));
+                    if(!File.ReadAllLines("docs/G9-Balance/trajectories.csv").SequenceEqual(Demos))
+                    {
+                        File.WriteAllLines("artifacts/trajectories-now.csv",Demos);
+                        throw new InvalidDataException("replay changed");
+                    }
+                    Console.WriteLine("REPLAY "+(Demos.Count-1)+" season rows identical");
+                    return 0;
+                }
                 int cycles=args.Length>0?int.Parse(args[0]):200;
                 Lines.Add("scenario,cohorts,candidates,selected,cap93,base90,base93,base95,by20at90,after24at93,maxBase,maxEntry,maxSkill,cohorts2stars,capPct,lowCap,hiCap,starPct,low93,hi93,pct90,low90,hi90,pct95,low95,hi95,age90,age93,age95,nLevels,avgEntry,avgPeak,ready75by21");
                 Demo(Career.New(0,5126,true));

@@ -198,6 +198,14 @@ namespace HockeyOffice
             }
         }
 
+        internal Player YouthKeeper9(int t)
+        {
+            if(Lower7(t) || Nhl82.Is(t))return null;
+            return Youth41.Where(x=>x.Team==t && Keeper42(x) && Movement9(t,x,true)==null)
+                .OrderByDescending(x=>MarketRating36(t,x)+YouthTrust9(x)).ThenBy(x=>x.Id,StringComparer.Ordinal)
+                .FirstOrDefault();
+        }
+
         void Advice18(int day,string gap)
         {
             if(gap!="" && !gap.Contains(Net88)){
@@ -207,7 +215,10 @@ namespace HockeyOffice
             var p=Backups18(Club,Day).FirstOrDefault(x=>(!x.JuniorRights || RegistrationWindow42(Club,Date)) &&
                 Issue41(Club,x,x,x.JuniorRights?x.Wage:0,x.Years)==null);
             string action=null;
-            if(p!=null)action="«ВХЛ и резерв» · вызовите "+p.Name+" сегодня. "+
+            var junior=YouthKeeper9(Club);
+            if(junior!=null)action="«Рынок молодёжи» · "+junior.Name+
+                " · доступен вызов из МХЛ без перевода в резерв. Ставка основы 1 млн ₽ в год. Возврат возможен со следующего дня.";
+            else if(p!=null)action="«ВХЛ и резерв» · вызовите "+p.Name+" сегодня. "+
                 (p.JuniorRights?"Договор "+p.Wage+" млн ₽ × "+p.Years+".":"Сохраняется оклад "+p.Wage+" млн ₽.");
             else if(RegistrationWindow42(Club,Date)){
                 var child=Junior18(Club);

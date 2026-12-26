@@ -68,6 +68,17 @@ namespace HockeyOffice
             double market=1/(1+.08*Rivals63(t)/(1+Active63(t,Plan63.Region)));
             return Math.Min(1,plant/3.6*market*JuniorStaff63(t)/80*(.65+.35*Math.Sqrt(SchoolSpent41[t]/30.0)));
         }
+        // The last day of the season cannot retroactively fund a year of training.
+        void ObserveCapacity9(int stamp)
+        {
+            foreach(int t in Offices7)
+            {
+                var f=SiteData63(t);
+                if(f.LastMonth9>=stamp)continue;
+                f.LastMonth9=stamp;
+                if(!Suspended16(t))f.YearCapacity9+=SchoolCapacity63(t)/12;
+            }
+        }
         void Mature63()
         {
             if(Accounts==null) return;
@@ -76,7 +87,8 @@ namespace HockeyOffice
                 var f=SiteData63(t);
                 if(f.PipelineYear==SeasonYear) continue;
                 f.PipelineYear=SeasonYear;
-                f.Pipeline=.60*f.Pipeline+.40*SchoolCapacity63(t);
+                f.Pipeline=.60*f.Pipeline+.40*Math.Min(1,f.YearCapacity9);
+                f.YearCapacity9=0;
             }
         }
     }

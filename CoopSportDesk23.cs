@@ -15,7 +15,7 @@ namespace HockeyOffice
         readonly ListView lines23=Table("Сочетание|120","Игрок|200","Задача|140","ББ|135","БМ|135","По договору|120","Интенсивность|140"),
             reserve23=Table("Раздел|215","Игрок|220","Амплуа|135","Возраст|85","Рейт.|70","Клуб|174","Условия|185"),
             scouts23=Table("Хоккеист|210","Клуб|168","Амплуа|130","Лет|58","Рейт.|64","Скаут|154","Готовность|175","Интервал|94");
-        readonly ComboBox scope23=Choice(new[]{"Наблюдение","В работе","Отчёты","Все игроки","Свободные агенты","Очередь","Совет штаба"},172),
+        readonly ComboBox scope23=Choice(new[]{"Наблюдение","В работе","Отчёты","Все игроки","Свободные агенты","Очередь","Совет штаба","Рынок молодёжи"},172),
             position23=Choice(new[]{"Любое амплуа","Нападающий","Защитник","Вратарь"},154),
             pool23=Choice(new[]{"Все","Фарм","МХЛ","Отказы","Выбор новичка"},162);
         readonly TextBox find23=Field(190,65), scoutText23=TextArea();
@@ -126,7 +126,7 @@ namespace HockeyOffice
                 reports.TryGetValue(p.Id,out var items);
                 var r=items?.FirstOrDefault(x=>k==1?x.Started<=State.League.Day && x.Due>State.League.Day:
                     k==5?x.Started>State.League.Day:k!=2 || x.Due<=State.League.Day);
-                if(k==6 && !advice.Any(x=>x.Id==p.Id) || k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2 || k==5) && r==null ||
+                if(k==7 && p.Age>23 || k==6 && !advice.Any(x=>x.Id==p.Id) || k==0 && !v.Watched.Contains(p.Id) || (k==1 || k==2 || k==5) && r==null ||
                     k==4 && (p.Team>=0 || !p.Actions.HasFlag(PlayerOptions231.Free)))continue;
                 rows.Add(Item(p,p.Name,p.Group36??Team(p.Team),p.Position,p.Age,Rating82(p),r?.Author??"—",r==null?"Не изучен":
                     r.Started>State.League.Day?"Очередь · "+Date(r.Started):
@@ -141,6 +141,11 @@ namespace HockeyOffice
         void ScoutText23()
         {
             var p=Selected(scouts23) as PlayerRow;
+            if(scope23.SelectedIndex==7)
+            {
+                scoutText23.Text="До 23 лет · ПКМ → Рынок молодёжи. Условия перехода, договор и вызов проверит офис клуба.";
+                return;
+            }
             if(scope23.SelectedIndex==6)
             {
                 var suggestion=State.Sport.Advice86?.FirstOrDefault(x=>x.Id==p?.Id);

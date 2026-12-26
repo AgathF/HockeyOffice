@@ -300,6 +300,7 @@ namespace HockeyOffice
             CardInfo result=null;
             c.AsManager(m.Club,()=>{
                 result=PlayerCard231(c,p);
+                result.Youth9=c.YouthPage9(p);
                 // Keep the host's data provenance out of every wire card.
                 result.Notes231.Sources=null;
                 if(Actions82(c,p).HasFlag(PlayerOptions231.Scout))
