@@ -15,7 +15,7 @@ namespace HockeyOffice
         internal const int Award = 76;
         internal static string Surname(string name) =>
             name==PublicName ? name.Split(' ')[0] : name.Split(' ').Last();
-        internal readonly int Year, School, Weight;
+        internal readonly int Year, School, Weight, Aggression, Discipline;
         internal readonly string Role, Hand;
         internal readonly Candidate9 Candidate;
 
@@ -34,6 +34,10 @@ namespace HockeyOffice
                 Max = tier<10 ? rng.Next(82,85) : tier<90 ? rng.Next(85,91) :
                     tier<95 ? 91 : rng.Next(92,97)
             };
+            // Draw last to preserve the school, position and potential in existing worlds.
+            Aggression = rng.Next(1,21);
+            // Even at aggression 20, discipline 88 yields at most 20 via Player.FoulRisk.
+            Discipline = rng.Next(88,100);
         }
 
         // The private tester archive carries its own pair. The regular build only
@@ -103,8 +107,19 @@ namespace HockeyOffice
             p.HeightCm = 192;
             p.BaseWeightKg = Weight;
             var v = p.Profile31;
-            if(v.Goalie)v.Catches = Hand;
-            else v.Shoots = Hand;
+            v.Aggression342 = Aggression;
+            int disciplineIndex = v.Goalie ? -1 : v.Find("discipline").Index;
+            if(v.Goalie)
+            {
+                v.Catches = Hand;
+                p.Discipline = Discipline;
+                p.Contact = Aggression;
+            }
+            else
+            {
+                v.Shoots = Hand;
+                v.Points[disciplineIndex] = (byte)Discipline;
+            }
             // Keep the generated style. A larger frame favours contact or post play
             // but still leaves room for a quick skater or a mobile goaltender.
             int build = 1+(Weight-90)/5;
@@ -121,10 +136,13 @@ namespace HockeyOffice
                 v.Points[skill.Index]=(byte)Skills341.Round(v.Points[skill.Index]+change);
             }
             Skills341.Refresh(p);
-            int shift = (int)Measurements.Bound(p.Overall,59,69)-p.Overall;
-            if(shift!=0)
+            // Discipline contributes to the skater rating. Keep it intact when rounding
+            // the rest of the profile back into the starting range.
+            while(p.Overall<59 || p.Overall>69)
             {
-                for(int i=0;i<v.Points.Length;i++)v.Points[i]=(byte)Skills341.Round(v.Points[i]+shift);
+                int shift = (int)Measurements.Bound(p.Overall,59,69)-p.Overall;
+                for(int i=0;i<v.Points.Length;i++)
+                    if(i!=disciplineIndex)v.Points[i]=(byte)Skills341.Round(v.Points[i]+shift);
                 Skills341.Refresh(p);
             }
             v.Original=p.Attributes.Select(x=>(byte)x).ToArray();

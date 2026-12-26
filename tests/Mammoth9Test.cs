@@ -31,6 +31,29 @@ namespace HockeyOffice
             Require(draws.Select(d=>d.Candidate.Max).Distinct().OrderBy(i=>i).SequenceEqual(Enumerable.Range(82,15)) &&
                 rare>850 && rare<1150 && core>15600 && core<16400,"potential");
             Require(draws.Select(d=>d.Role).Distinct().Count()==3 && draws.Select(d=>d.Hand).Distinct().Count()==2,"roles");
+            var cases=draws.GroupBy(d=>new {d.Role,d.Aggression,d.Discipline}).Select(g=>g.First()).ToArray();
+            Require(cases.Length==3*20*12,"all role, aggression and discipline combinations");
+            int low=100, high=0;
+            foreach(var d in cases)
+            {
+                var p=new Player{Id=Mammoth9.Id,Position=d.Role};
+                GeneratedSkills342.Create(p,0,d.Candidate.Ready,new Random(d.Candidate.Seed));
+                d.Prepare(p);
+                Skills341.Refresh(p);
+                Require(p.Contact==d.Aggression && p.Contact>=1 && p.Contact<=20 &&
+                    p.Discipline==d.Discipline && p.Discipline>=88 && p.Discipline<=99 &&
+                    p.FightTendency<=8 && p.Roughness<=22 && p.FoulRisk>=5 && p.FoulRisk<=20 &&
+                    p.Overall>=59 && p.Overall<=69,"derived tendencies for "+d.Role);
+                low=Math.Min(low,p.FoulRisk);
+                high=Math.Max(high,p.FoulRisk);
+                if(p.Profile31.Goalie)
+                {
+                    p.Id="ordinary-goalie";
+                    Skills341.Refresh(p);
+                    Require(p.Discipline==65 && p.Contact==9,"ordinary goalie defaults");
+                }
+            }
+            Console.WriteLine("PASS {0} combinations, aggression 1-20, derived foul risk {1}-{2}",cases.Length,low,high);
             Console.WriteLine("20,000 draws: Foxes {0}, Mammoths {1}, 85-90 {2}, 92+ {3}",fox,draws.Length-fox,core,rare);
         }
 
@@ -64,6 +87,31 @@ namespace HockeyOffice
             Console.WriteLine("PASS public fallback, portable profile, collection, locked and earned icons at 62/84/320");
         }
 
+        static void CheckLegacy(string root,string source,int age)
+        {
+            string input=Path.Combine(root,"july"+age+".xml"),output=Path.Combine(root,"august"+age+".xml");
+            File.Copy(source,input);
+            int goalie=Enumerable.Range(1,100000).First(n=>{
+                var d=new Mammoth9(n);
+                return d.School==30 && d.Year==2027 && d.Role=="Вратарь" && d.Candidate.Age==age &&
+                    d.Aggression==20 && d.Discipline==88;
+            });
+            var c=Career.LoadIntakeBoundary9(input,goalie);
+            var p=c.Youth41.Single(q=>q.Id==Mammoth9.Id);
+            Require(p.JuniorClub41==30 && p.Registered9 && !c.Badges.Earned.Contains(76),"first August");
+            Saves.Write(c,output);
+            var loaded=Saves.Read(output);
+            var copy=loaded.Youth41.Single(q=>q.Id==Mammoth9.Id);
+            Require(loaded.SpecialIntake9 && copy.BirthMD9==322 && p.Profile31.Points.SequenceEqual(copy.Profile31.Points) &&
+                p.Ceiling==copy.Ceiling && p.BaseWeightKg==copy.BaseWeightKg && copy.Name==p.Name,"August save");
+            var record=loaded.Draft84.Find(copy.Id);
+            Require(age==16 ? record==null : record?.Born==copy.BirthYear*10000+322,"draft eligibility and birth");
+            Skills341.Refresh(copy);
+            Require(copy.Contact==20 && copy.Profile31.Aggression342==20 && copy.Discipline==88 &&
+                copy.FoulRisk==p.FoulRisk && copy.FoulRisk<=20,"goalie tendencies after reload");
+            Console.WriteLine("PASS prior save day 364 -> 365, goalie age {0}, tendencies after reload and NHL eligibility",age);
+        }
+
         [STAThread] static int Main(string[] args)
         {
             string root=Directory.CreateDirectory(Path.Combine("artifacts","qa76-"+Guid.NewGuid().ToString("N"))).FullName;
@@ -72,25 +120,15 @@ namespace HockeyOffice
             {
                 if(args.Length==2 && args[0]=="legacy")
                 {
-                    // Copy first. Only the test instance uses a seed that selects this intake.
-                    string input=Path.Combine(root,"july.xml"),output=Path.Combine(root,"august.xml");
-                    File.Copy(args[1],input);
-                    var c=Career.LoadIntakeBoundary9(input,Seed(30));
-                    var p=c.Youth41.Single(q=>q.Id==Mammoth9.Id);
-                    Require(p.JuniorClub41==30 && p.Registered9 && !c.Badges.Earned.Contains(76),"first August");
-                    Saves.Write(c,output);
-                    var loaded=Saves.Read(output);
-                    var copy=loaded.Youth41.Single(q=>q.Id==Mammoth9.Id);
-                    Require(loaded.SpecialIntake9 && copy.BirthMD9==322 && p.Profile31.Points.SequenceEqual(copy.Profile31.Points) &&
-                        p.Ceiling==copy.Ceiling && p.BaseWeightKg==copy.BaseWeightKg && copy.Name==p.Name &&
-                        loaded.Draft84.Find(copy.Id)?.Born==copy.BirthYear*10000+322,"August save and draft");
-                    Console.WriteLine("PASS prior save day 364 -> 365, single registration, save/reload and NHL birth linkage");
+                    CheckLegacy(root,args[1],16);
+                    CheckLegacy(root,args[1],18);
                     return 0;
                 }
                 if(args.Contains("ui"))
                 {
                     Application.EnableVisualStyles();
                     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+                    if(args.Contains("cards"))Rc7Cards.Run(Career.New(12,4204,true),root);
                     using(var form=new Office(i=>Path.Combine(root,i+".xml")))form.AuditMammothUI9(Seed(24));
                     return 0;
                 }
@@ -129,6 +167,11 @@ namespace HockeyOffice
                 c.RegisterYouth9();
                 var p=c.Youth41.Single();
                 var v=p.Profile31;
+                v.Check(p,c.Day);
+                Skills341.Refresh(p);
+                Mammoth9Test.Require(p.Contact==draw.Aggression && v.Aggression342==draw.Aggression &&
+                    p.Discipline==draw.Discipline && p.FoulRisk>=5 && p.FoulRisk<=20 && p.Contact>=1 && p.Contact<=20 &&
+                    (v.Goalie || (Visible31.Behavior(v)&3)==1),"low aggression and foul risk after refresh");
                 Mammoth9Test.Require(p.BirthMD9==322 && p.Registered9 && p.ModelBirth9 &&
                     p.AgeIn(c.SeasonYear)==draw.Candidate.Age && p.Age9(new DateTime(c.SeasonYear,3,22))==draw.Candidate.Age &&
                     p.AgeText344(new DateTime(c.SeasonYear,8,1)).Contains("22 марта") &&
@@ -145,7 +188,7 @@ namespace HockeyOffice
                 c.SeasonYear+=30;
                 Mammoth9Test.Require(!c.EnrolMammoth9(draw.School),"retirement");
             }
-            Console.WriteLine("PASS 200 actual profiles, age, physical limits, hand, skill vectors, no replacement");
+            Console.WriteLine("PASS 200 actual profiles, low aggression and foul risk, age, physical limits, hand, skill vectors, no replacement");
         }
 
         internal static void AuditMammothMarket9(int seed)
@@ -194,7 +237,8 @@ namespace HockeyOffice
             }
             var p=Intake(c);
             var twin=Intake(replay);
-            Test(p.Profile31.Points.SequenceEqual(twin.Profile31.Points) && p.Ceiling==twin.Ceiling && p.BaseWeightKg==twin.BaseWeightKg,"replay");
+            Test(p.Profile31.Points.SequenceEqual(twin.Profile31.Points) && p.Ceiling==twin.Ceiling && p.BaseWeightKg==twin.BaseWeightKg &&
+                p.Contact==twin.Contact && p.FoulRisk==twin.FoulRisk,"replay");
             Test(!c.Badges.Earned.Contains(76),"spawn did not unlock");
             // The synthetic year above isolates school turnover. Move the same player to
             // a fully consistent opening world to run real commands and save validations.
@@ -253,6 +297,7 @@ namespace HockeyOffice
             c=Saves.Read(slot);
             var loaded=c.Players.Single(x=>x.Id==Mammoth9.Id);
             Test(c.Badges.Earned.Contains(76) && c.SpecialIntake9 && loaded.Profile31.Points.SequenceEqual(p.Profile31.Points) &&
+                loaded.Contact==p.Contact && loaded.FoulRisk==p.FoulRisk &&
                 loaded.Ceiling==p.Ceiling && loaded.BirthMD9==322 && loaded.Name==Mammoth9.Name(false),"round trip");
             c.ResetAwards();
             c.HiredMammoth9(new Player{Id="unrelated",Name=p.Name,Signed=true,Team=c.Club});
