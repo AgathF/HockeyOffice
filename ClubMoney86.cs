@@ -35,11 +35,11 @@ namespace HockeyOffice
             long advance=AdvanceDeduction7(t);
             string money(long x)=>ClubMoney86.Amount(t,x);
             var sheet=Limits41(t,registered:true);
-            return "Касса "+money(Money(t))+(Active65?" · базовые договоры на сезон ":" · бюджет учредителей на сезон ")+money(AnnualSupport(t)+advance)+
+            return "Бюджет "+money(Money(t))+(Active65?" · базовые договоры на сезон ":" · бюджет учредителей на сезон ")+money(AnnualSupport(t)+advance)+
                 (advance>0?" (включая аванс "+money(advance)+")":"")+
                 "\r\nВыплаты игрокам по плану "+money(AnnualWages(t))+" · "+BudgetLabel73(t)+
                 " при регистрации "+money(sheet.Cap)+" / "+money(Cap73(t,PayrollYear86(t))*Million41)+
-                "\r\nСтройка и торговля меняют кассу клуба. Зарплатный лимит от них не меняется.";
+                "\r\nСтройка и торговля меняют бюджет клуба. Зарплатный лимит от них не меняется.";
         }
 
         internal string SeasonPlan86(int t,Season62 h)
@@ -48,7 +48,7 @@ namespace HockeyOffice
             return SeasonName(h.Year)+" · "+ClubMoney86.Million(t)+" · выплаты "+m(h.Payroll)+
                 " · в лимите "+m(h.Cap)+" / "+m(h.Ceiling)+(h.Floor>0?" · пол "+m(h.Floor):"")+
                 " · истекает договоров "+h.Expiring+" · кандидатов из резерва "+h.Graduates+
-                "\r\nОценка затрат на замены "+m(h.Replacements)+" · прогноз кассы "+m(h.FreeCash)+
+                "\r\nОценка затрат на замены "+m(h.Replacements)+" · прогноз остатка бюджета "+m(h.FreeCash)+
                 " · обслуживание долга "+m(h.DebtService);
         }
 

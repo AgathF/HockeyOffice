@@ -173,7 +173,7 @@ namespace HockeyOffice
                 Review7Now!=null && Evaluate7(t).Finance16?.Crisis==true)return LicenceRisk20;
             if(a.Unpaid73>=5*Million41 || FundPastDue16(t)>0 || UnpaidFine16(t)>0 ||
                 Finance65[t].Bills.Any(q=>q.Source=="farm" && q.Remaining<0 && q.Due+30<=Day))return "просроченные платежи";
-            if(Money(t)<-basis/10 && (a.OverdraftDays>=30 || a.Unpaid73>0))return "кассовый дефицит";
+            if(Money(t)<-basis/10 && (a.OverdraftDays>=30 || a.Unpaid73>0))return "дефицит бюджета";
             if(x?.Phase==Phase20.Workout && AnnualWages(t)>Limit20(t) && (Money(t)<basis/6 ||
                 x.Strict || AnnualWages(t)>basis && Headroom18(Forecast41(t))<0))return "непосильная ведомость";
             if(Date.Month!=6 && Date.Month!=7 && Shortage15(Ready20(t))!="")return "не хватает игроков";

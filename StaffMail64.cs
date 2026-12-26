@@ -148,7 +148,7 @@ namespace HockeyOffice
                 {
                     h.Reviewed=Day;
                     m.Body+=GateReview64(h);
-                    m.Body+="\r\n\r\nИтог на "+DateOf(Day)+". Касса изменилась на "+StaffMoney86(Money(Club)-h.InitialCash)+
+                    m.Body+="\r\n\r\nИтог на "+DateOf(Day)+". Бюджет изменился на "+StaffMoney86(Money(Club)-h.InitialCash)+
                         " по всем операциям клуба. Эффект одного решения отдельно не измерен.";
                 }
                 if(!string.IsNullOrEmpty(m.Resolution) && h.Deferred!=1)continue;

@@ -177,7 +177,7 @@ namespace HockeyOffice
                             string cost=job.Cost36==0?"Входит в оклад":"Оплачено "+game.ScoutMoney36(job.Cost36);
                             string forecast=job.FutureWidth36>0?"   ·   прогноз через два сезона около "+job.FutureWidth36+" б.":"";
                             summary.Present(p.Name+"   /   "+job.Author+"   /   "+cost,
-                                "Отчёт к "+game.DateOf(job.ReadyDay)+"   ·   ориентир ширины общей оценки "+job.Span+" б."+forecast);
+                                "Отчёт к "+game.DateOf(job.ReadyDay)+(game.OwnNow27(p)?"   ·   уточнение потенциала":"   ·   ориентир ширины общей оценки "+job.Span+" б."+forecast));
                         }
                     }
                     profile.Enabled=compare.Enabled=p!=null;

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HockeyOffice · Три варианта состава</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f6;color:#152f45;font:15px/1.45 "Segoe UI",sans-serif}
+main{width:min(1120px,96%);margin:clamp(10px,4vh,44px) auto}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.7px}
+h2{font-size:22px}
+p{margin:9px 0 17px}
+small,.small{color:#486478;font-size:13px}
+#choose,.bar,header,footer,.line,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#choose{margin-top:16px}
+button,select{cursor:pointer;border:1px solid #b2c6d1;border-radius:4px;padding:8px 13px;background:white;color:#18496b;font:600 14px "Segoe UI",sans-serif}
+button:hover,select:hover{background:#e2f5f4}
+:focus-visible{outline:3px solid #e78d2b;outline-offset:1px}
+button[aria-pressed=true]{color:white;background:#00786b;border-color:#00786b}
+.frame{background:white;border:1px solid #b8cbd7;box-shadow:0 12px 34px #1638530e}
+header{background:#132f46;color:#fff;padding:14px 20px;gap:20px}
+header b{font-size:18px}
+header span{color:#a7e6db}
+.push{margin-left:auto}
+nav{background:#f3f7fa;padding:8px 16px;gap:16px;color:#516d80}
+nav b{border-bottom:3px solid #00786b;color:#00665d}
+#urgent{border-left:4px solid #d9770b;background:#ffefda;color:#85480f;padding:6px 12px}
+.bar{margin:14px 16px}
+#list{display:grid;grid-template-columns: minmax(0,1fr) auto;gap:12px;padding:0 16px 18px}
+.scroll{overflow:auto}
+table{width:100%;text-align:left;border-spacing:0;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:#224d6a;color:white;font-size:13px;font-weight:600}
+td,th{padding:10px 12px}
+td{border-bottom:1px solid #e2eaf0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f5fbfb}
+tbody tr[aria-selected=true]{background:#e0f3f0;box-shadow:inset 4px 0 #00786b}
+td button{padding:0;border:0;color:#153853;background:transparent;white-space:nowrap}
+td.rating{font-weight:bold;font-size:16px}
+.ok{color:#006e58}
+.out{color:#a34a15}
+aside{background:#f0f5f9;width:264px;padding:16px;border-top:4px solid #00786b}
+aside h2{font-size:18px}
+.line{justify-content:space-between;margin:9px 0;border-bottom:1px solid #d9e3eb;padding:3px 0 7px}
+footer{border-top:1px solid #dbe5ed;padding:12px 16px;color:#3a596c}
+#actions{border-top:1px solid #dbe5ed;background:#f2f7fa;padding:10px 16px}
+#actions span{margin-right:20px}
+#tasks{padding:0 16px 12px;color:#85480f}
+#tabs{display:flex;gap:4px;flex-wrap:wrap}
+#tabs button{padding:6px 10px}
+[hidden]{display:none!important}
+@media(max-width:850px){#list{grid-template-columns:minmax(0,1fr)}aside{width:100%}header{gap:9px}nav{gap:10px}.push{margin-left:0}td,th{padding:9px}#list{padding:0 8px 8px;gap:0}.bar{margin:10px}}
+</style>
+<main>
+<small>HOCKEYOFFICE &nbsp; / &nbsp; ЭСКИЗЫ С УСЛОВНЫМИ ДАННЫМИ</small>
+<h1>Как разгрузить «Мой состав»</h1>
+<div id="choose" aria-label="Вариант интерфейса">
+<button>1 · Компактный состав</button><button>2 · Отдельный офис</button><button>3 · Виды таблицы</button>
+</div>
+<p id="caption" aria-live="polite"></p>
+<section class="frame">
+<header><b>ХК Север</b> <span>04.09.2026</span> <div class="push">Бюджет &nbsp; 352,74 млн ₽</div><div>До потолка &nbsp; 100 млн ₽</div></header>
+<nav><strong id="office">Офис · 2</strong><b>Мой состав</b> Звенья &nbsp; Рынок &nbsp; Штаб &nbsp; Скауты &nbsp; Статистика &nbsp; Экономика</nav>
+<div class="bar" id="status"><span>Завтра · 19:00 · дома с «Волной»</span><button class="push" id="urgent" aria-expanded="false">Все задачи · 2</button></div>
+<div id="tasks" hidden>Сегодня · ответить на предложение обмена &nbsp; / &nbsp; Завтра · проверить заявку на матч</div>
+<div class="bar">
+<h2>Мой состав</h2>
+<div id="tabs"><button>К матчу</button><button>Развитие</button><button>Контракты</button></div>
+<select id="position" class="push" aria-label="Амплуа"><option value="">Все амплуа</option><option>Нападающий</option><option>Защитник</option><option>Вратарь</option></select>
+<label><input id="ready" type="checkbox"> Без травм</label>
+</div>
+<div id="list"><div class="scroll"><table aria-label="Игроки клуба"><thead id="head"></thead><tbody id="players"></tbody></table></div><aside id="card" hidden></aside></div>
+<footer><span id="count"></span><b id="name" class="push"></b><button id="info">Карточка</button><button id="more" aria-expanded="false">Ещё ▾</button></footer>
+<div id="actions" hidden><span>Сменить номер</span><span>Продлить контракт</span><span>Обсудить обмен</span><span>Перевести в резерв</span></div>
+</section>
+<p class="small">Переключайте варианты, фильтруйте игроков и выбирайте строки. В третьем варианте попробуйте «Развитие» и «Контракты». Разделы клуба и команды в меню показаны для примера.</p>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const labels=['Хоккеист','Амплуа','Возраст','Рейтинг','К игре','Форма','Потенциал','Матчи','Оклад, млн ₽','Договор до','Роль']
+const players=[
+ ['М. Лавров','Нападающий',26,84,'Готов','Отличная','84–90',24,64,'31.05.2028','Лидер'],
+ ['И. Мельников','Вратарь',22,82,'Готов','Хорошая','82–93',11,35,'31.05.2027','Основной'],
+ ['К. Белов','Защитник',29,81,'До 10.09','Восстановление','81–85',32,42,'31.05.2028','Основной'],
+ ['А. Лукин','Нападающий',19,79,'Готов','Хорошая','79–94',2,14,'31.05.2027','Ротация'],
+ ['В. Соколов','Защитник',25,78,'Готов','Обычная','78–87',17,23,'31.05.2029','Ротация'],
+ ['П. Рощин','Вратарь',31,77,'Готов','Обычная','77–81',8,20,'31.05.2027','Резерв'],
+ ['Д. Митин','Нападающий',21,76,'Готов','Хорошая','76–88',13,8,'31.05.2028','Резерв']
+]
+let mode=1, tab=0, pick=players[3], show=false
+const caption=[
+ 'Все дела свёрнуты в одну строку. Справа остаётся краткая карточка, редкие действия открываются через «Ещё».',
+ 'Матч, письма и задачи остаются в «Офисе». Здесь вся ширина отдана составу. Выберите хоккеиста и нажмите «Карточка».',
+ 'Три вида одной таблицы. Переключайте столбцы под задачу. Выбранный хоккеист и фильтры сохраняются.'
+]
+const groups=[[0,1,3,4,5,10],[0,1,2,3,6,7],[0,2,3,8,9,10]]
+function press(id,value){
+ Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===value)))
+}
+function render(){
+ press('choose',mode)
+ press('tabs',tab)
+ $('caption').textContent=caption[mode]
+ $('office').hidden=mode!==1
+ $('tabs').hidden=mode!==2
+ $('status').hidden=mode===1
+ $('tasks').hidden=mode===1 || $('urgent').getAttribute('aria-expanded')!=='true'
+ const group=players.filter(p=>(!$('position').value || p[1]===$('position').value) && (!$('ready').checked || p[4]==='Готов'))
+ if(!group.includes(pick))pick=group[0]
+ const cols=mode===2?groups[tab]:mode===1?[0,1,2,3,4,5,8]:[0,1,2,3,4]
+ $('head').innerHTML='<tr>'+cols.map(i=>'<th>'+labels[i]+'</th>').join('')+'</tr>'
+ $('players').innerHTML=''
+ for(const p of group){
+  const row=document.createElement('tr')
+  row.setAttribute('aria-selected',String(p===pick))
+  row.innerHTML=cols.map(i=>'<td class="'+(i===3?'rating':i===4?(p[4]==='Готов'?'ok':'out'):'')+'">'+
+    (i===0?'<button>'+p[0]+'</button>':p[i])+'</td>').join('')
+  row.onclick=()=>{pick=p;render();$('players').querySelector('[aria-selected=true] button').focus({preventScroll:true})}
+  $('players').appendChild(row)
+ }
+ $('count').textContent='Показано '+group.length+' из '+players.length
+ $('name').textContent=pick[0]
+ $('info').hidden=mode===0
+ $('info').textContent=show?'Закрыть карточку':'Карточка'
+ $('card').hidden=mode!==0 && !show
+ $('card').innerHTML='<h2>'+pick[0]+'</h2><small>'+pick[1]+' · '+pick[2]+' '+(pick[2]===21?'год':pick[2]===22?'года':'лет')+'</small>'+
+   [3,6,7,10,9].map(i=>'<div class="line"><span>'+labels[i]+'</span><b>'+pick[i]+'</b></div>').join('')+
+   '<small>Матчи, отдел скаутинга и отчёты уточняют потенциал.</small>'
+}
+Array.from($('choose').children).forEach((el,i)=>el.onclick=()=>{mode=i;show=false;render()})
+Array.from($('tabs').children).forEach((el,i)=>el.onclick=()=>{tab=i;render()})
+$('position').onchange=$('ready').onchange=render
+$('info').onclick=()=>{show=!show;render()}
+$('urgent').onclick=()=>{$('urgent').setAttribute('aria-expanded',String($('tasks').hidden));render()}
+$('more').onclick=()=>{
+ $('actions').hidden=!$('actions').hidden
+ $('more').setAttribute('aria-expanded',String(!$('actions').hidden))
+}
+render()
+</script>
+</html>

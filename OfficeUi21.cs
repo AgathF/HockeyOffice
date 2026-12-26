@@ -19,7 +19,7 @@ namespace HockeyOffice
         void BindMenu21()
         {
             foreach(var c in Descendants14(menu21))menuBounds21.Add(c,c.Bounds);
-            TermHelp21.Mark(finances,"Лимит ограничивает зарплаты. В кассе лежат деньги клуба. Доступную сумму смотрите в «Экономика» → «Бюджет».",true);
+            TermHelp21.Mark(finances,"Лимит ограничивает зарплаты. Бюджет показывает остаток на счёте клуба. Доступную сумму смотрите в «Экономика» → «Бюджет».",true);
             zoom.AccessibleName="Масштаб страниц офиса";
             club.AccessibleName="Выбрать клуб";
             nextFixture.ForeColor=ClubUi.Ink;
@@ -78,8 +78,8 @@ namespace HockeyOffice
                 TermHelp21.Mark(label,hint);
                 panel.Controls.Add(label);
             }
-            Row("Касса   "+Rubles(game.Money(team))+"     ·     Кредит к возврату   "+Rubles(account.Debt),
-                "Касса — остаток на счёте. Кредит возвращается по графику, а не весь сразу.");
+            Row("Бюджет   "+Rubles(game.Money(team))+"     ·     Кредит к возврату   "+Rubles(account.Debt),
+                "Бюджет — текущий остаток на счёте клуба. Кредит возвращается по графику, а не весь сразу.");
             if(game.Active65)
                 panel.Controls.Add(Line("Уже обещано фарм-клубу   "+Rubles(game.Reserved14(team))+
                     "     ·     Долг игрокам   "+Rubles(account.Unpaid73),width));

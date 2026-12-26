@@ -34,8 +34,7 @@ namespace HockeyOffice
                     row.Age=p.DisplayAge344(world.Date);
                     row.RatingText36=world.Rating36(p);
                     row.Rating=world.Mid36(p);
-                    if(!PrivacyDesk9Test.Intervals(view) || !view.Skills["shot_block"].Contains("–") ||
-                        !row.RatingText36.Contains("–"))throw new InvalidDataException("Owned card "+k);
+                    if(!PrivacyDesk9Test.Exact(view,p) || row.RatingText36!=p.Overall.ToString())throw new InvalidDataException("Owned card "+k);
                     using(var f=new SkillWindow31(row,key=>{},()=>{},()=>{}))
                     {
                         f.Opacity=0;

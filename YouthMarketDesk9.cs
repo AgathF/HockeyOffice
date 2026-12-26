@@ -74,7 +74,7 @@ namespace HockeyOffice
             grid.Name="YouthGrid9";grid.Columns[0].Frozen=true;
             grid.Columns[8].ToolTipText="Полевые — очки. Вратари — процент отражённых бросков при известных бросках.";
             grid.Columns[9].ToolTipText="Изменение доверия штаба по выступлениям в МХЛ";
-            grid.Columns[4].ToolTipText="Диапазон по сведениям клуба. Фильтр использует середину диапазона.";
+            grid.Columns[4].ToolTipText="Фильтр использует точный рейтинг своих игроков и середину диапазона для остальных.";
             var name=Look73.Title("",12,true);
             name.ForeColor=Look73.Mint;
             var info=new TextBox{Name="YouthTerms9",ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,
@@ -194,14 +194,14 @@ namespace HockeyOffice
                         string state=p.Owner9>=0 ? (p.Owner9==game.Club?"Наш клуб":"Другой клуб") :
                             junior.Contains(p.Id)?"Независимая школа":independent?"Независимый клуб ВХЛ":"Свободен";
                         string schoolName=p.JuniorClub41>0 ? History5.School(p.JuniorClub41) : "Без школы";
-                        game.RatingBand36(p,out int lo,out int hi);
+
                         double trendValue=game.YouthTrust9(p);
                         rows.Add(new YouthRow9{Player=p,Age=p.DisplayAge344(game.Date),Country=ForeignQuota.DisplayCountry(p),
                             League=junior.Contains(p.Id)?"МХЛ":p.AffiliateId>0?"ВХЛ":p.Team<0?"Вне лиг":game.LeagueName7(p.Team),
                             School=schoolName,Rights=state,Owner=p.Owner9>=0?Hockey.Clubs[p.Owner9]:junior.Contains(p.Id)?schoolName:independent?Affiliate.NameOf(p.AffiliateId):"Свободен",
                             Games=a.Sum(x=>x.Games),Minutes=a.Sum(x=>x.Minutes),Goals=a.Sum(x=>x.Goals),Assists=a.Sum(x=>x.Assists),
-                            Shots=a.Sum(x=>x.Shots),Against=a.Sum(x=>x.Against),Band=lo<hi?game.Rating36(p):"—",
-                            Estimate=lo<hi?game.Mid36(p):0,Trend=!a.Any(x=>x.Games>0)?"Нет игр":
+                            Shots=a.Sum(x=>x.Shots),Against=a.Sum(x=>x.Against),Band=game.Rating36(p),
+                            Estimate=game.Mid36(p),Trend=!a.Any(x=>x.Games>0)?"Нет игр":
                                 trendValue>.5?"Рост":trendValue<-.5?"Снижение":"Стабильно"});
                     }
                     rows=rows.OrderByDescending(x=>x.Estimate).ThenBy(x=>x.Player.Name).ToList();

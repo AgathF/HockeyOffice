@@ -70,7 +70,7 @@ namespace HockeyOffice
             string Rub(long n)=>approx?"≈ "+(Math.Round(n/20000000m)*20)+" млн ₽":Amount41(n)+" млн ₽";
             string terms=deal!=null?"Встречный контракт "+wage+" млн ₽ × "+deal.Years+" г. ":
                 league?"Отдельный договор с согласия игрока. ":"Действующие договоры сохраняются. ";
-            return terms+"Касса после сделки "+Amount41(Money(Club)+b.Cash*Million41)+" млн ₽.\r\n"+
+            return terms+"Бюджет после сделки "+Amount41(Money(Club)+b.Cash*Million41)+" млн ₽.\r\n"+
                 "Изменение расходов за год "+Rub(afterPay.Payroll-AnnualWages(Club))+
                 " · запас при заявке "+Rub(Cap73(Club)*Million41-afterPay.Cap)+".\r\n"+depth;
         }
@@ -152,7 +152,7 @@ namespace HockeyOffice
                 else
                 {
                     panel.Controls.Add(Look73.Title(v.Summary,10),0,1);
-                    var grid=Look73.Table(new[]{"Клуб","Получаем","В кассу","Ответ до"},new[]{205,331,142,124});
+                    var grid=Look73.Table(new[]{"Клуб","Получаем","В бюджет","Ответ до"},new[]{205,331,142,124});
                     panel.Controls.Add(grid,0,2);
                     var info=Look73.Title("",10);info.BackColor=Look73.Pale;panel.Controls.Add(info,0,3);
                     var yes=Look73.Button("Принять",true);var no=Look73.Button("Отклонить");

@@ -31,7 +31,7 @@ namespace HockeyOffice
             var next=s.Horizon[1];
             string m(double v)=>ClubMoney86.Plan(t,v)+" "+ClubMoney86.Million(t);
             string cash(long v)=>ClubMoney86.Amount(t,v);
-            string note="Касса "+cash(Money(t))+". По прогнозу до "+BudgetDate86(t)+
+            string note="Бюджет "+cash(Money(t))+". По прогнозу до "+BudgetDate86(t)+
                 " свободно "+cash(forecast.Free)+(forecast.Bids>0?" с учётом заявок на "+cash(forecast.Bids):"")+
                 ". Без новых займов и дохода от плей-офф.\r\n"+
                 SeasonName(s.Year)+" · выплаты "+m(now.Payroll)+". "+BudgetLabel73(t)+
@@ -47,11 +47,11 @@ namespace HockeyOffice
                 bool deficit=minimum<0;
                 pitch.Key="finance-budget";
                 pitch.Severity=deficit || now.Cap>now.Ceiling?3:2;
-                pitch.Subject=deficit?"Касса под риском":now.Cap>now.Ceiling?
+                pitch.Subject=deficit?"В бюджете может не хватить денег":now.Cap>now.Ceiling?
                     "Превышен лимит заявки":"На замены может не хватить лимита";
                 pitch.Signature=s.Year+"/"+(deficit?"cash":now.Cap>now.Ceiling?"cap":"next")+
                     "/"+(Money(t)<0?"red":"plan");
-                pitch.Body=(deficit?"Минимум кассы "+cash(forecast.Low)+" на "+
+                pitch.Body=(deficit?"Минимальный остаток бюджета "+cash(forecast.Low)+" на "+
                     forecast.LowDate.ToString("dd.MM")+(forecast.Bids>0?". Если пройдут все заявки, нужно покрыть "+
                     cash(-minimum):"")+".":now.Cap>now.Ceiling?"В заявке сверх лимита "+m(now.Cap-now.Ceiling)+
                     ". До новых подписаний проверьте состав.":"При текущей оценке замен в "+SeasonName(next.Year)+
@@ -64,7 +64,7 @@ namespace HockeyOffice
                     if(relief.Ok)
                         pitch.Options.Add(new StaffOption64 { Action="budget",Label="Проверить экстренную помощь",
                             Detail=Active65?HelpText65(t):"Доступно сейчас · учредитель может выделить "+cash(relief.Delta+relief.Cost)+
-                                ". На долги игрокам уйдёт "+cash(relief.Cost)+", в кассу поступит "+cash(relief.Delta)+
+                                ". На долги игрокам уйдёт "+cash(relief.Cost)+", в бюджет поступит "+cash(relief.Delta)+
                                 ". Повторный запрос в этом сезоне будет закрыт." });
                     else
                     {
@@ -182,7 +182,7 @@ namespace HockeyOffice
             return new StaffOption64 { Action="tickets",Label="Проверить тариф",
                 Detail="Доступно сейчас · "+DateOf(f.Day)+" · "+Hockey.Clubs[f.Away]+". Билет "+ClubMoney86.Cash(t,a.Ticket)+" → "+
                     ClubMoney86.Cash(t,best.Price)+", зрители "+current.Crowd+" → "+best.Crowd+
-                    ". Касса за матч по прогнозу +"+ClubMoney86.Cash(t,best.Net-current.Net)+
+                    ". Прогноз дохода за матч +"+ClubMoney86.Cash(t,best.Net-current.Net)+
                     ", с учётом себестоимости мерча +"+ClubMoney86.Cash(t,gain)+
                     ". Проверьте цели спонсоров. Тариф сохранится до следующей правки." };
         }
@@ -221,7 +221,7 @@ namespace HockeyOffice
                 "Окупаемость около "+q.Payback.ToString("F1")+" года. При падении спроса срок вырастет.";
             pitch.Options.Add(new StaffOption64 { Action="projects",Label="Изучить смету",
                 Detail="Доступно сейчас · "+Projects[q.Kind]+". Сейчас "+cash(q.Now)+", срок "+q.Days+
-                    " дн., потеря дохода на время работ "+cash(q.Lost)+". В кассе после оплаты "+cash(Money(t)-q.Now)+"." });
+                    " дн., потеря дохода на время работ "+cash(q.Lost)+". В бюджете после оплаты "+cash(Money(t)-q.Now)+"." });
             return true;
         }
     }

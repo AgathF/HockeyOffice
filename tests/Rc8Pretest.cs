@@ -124,7 +124,7 @@ namespace HockeyOffice
                 int t=Registry7.VSlot(key);
                 c.AsManager(t,()=>{
                     var list=c.StaffShortlist86();
-                    Check(list.Length>0 && list.All(x=>x.Terms.Contains("Касса") && x.Terms.Contains("₽")),"budget");
+                    Check(list.Length>0 && list.All(x=>x.Terms.Contains("Бюджет") && x.Terms.Contains("₽")),"budget");
                     foreach(var offer in list)
                     {
                         var p=c.ScoutTarget36(offer.Id);
@@ -149,7 +149,7 @@ namespace HockeyOffice
                     Check(c.VhlIssue87(loan,t)!=null && c.StaffLeadFor86(loan).Conditional,"loan is not owned");
                     Check(c.Players.Any(p=>c.VhlIssue87(p,t)==null),"no one-way contract");
                     log+=Hockey.Clubs[t]+" · "+string.Join(" / ",list.Select(x=>x.Id+" "+x.Route+" "+x.Terms))+
-                        "\n"+lead.Text+"\nКасса 0 · "+blocked.Text+"\nЦСКА · "+c.StaffLeadFor86(loan).Text+"\n";
+                        "\n"+lead.Text+"\nБюджет 0 · "+blocked.Text+"\nЦСКА · "+c.StaffLeadFor86(loan).Text+"\n";
                 });
             }
             File.WriteAllText(Path.Combine(root,"advice.txt"),log,Encoding.UTF8);

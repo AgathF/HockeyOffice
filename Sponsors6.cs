@@ -176,7 +176,7 @@ namespace HockeyOffice
                 Merchandise232(actor,x,(int)Math.Round(Market6.Prices[x.Kind]*multiplier),x.Markdown,0,false,true);
             shop.Note(Market6.Profiles[profile]+" · загрузка "+filled.ToString("P0")+
                 ", долг "+ClubMoney86.Amount(t,a.Debt)+". Билет "+ClubMoney86.Cash(t,a.Ticket)+", режим «"+PricePlans[a.PricePlan]+"». "+
-                new[]{"Сохраняем доступные цены.","Учитываем кассу и загрузку.","Используем высокий спрос.","Сокращаем партии, бережём резерв."}[profile]);
+                new[]{"Сохраняем доступные цены.","Учитываем выручку и заполняемость.","Используем высокий спрос.","Сокращаем партии, бережём резерв."}[profile]);
         }
     }
 }

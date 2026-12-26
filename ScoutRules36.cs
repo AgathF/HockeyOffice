@@ -35,14 +35,14 @@ namespace HockeyOffice
             if(Room!=null && Room.Members.Any(m=>m.Club==Club) &&
                 Room.Members.Any(m=>m.Club!=Club && m.Private?.Scouts.Any(c=>c.Name==s.Name && c.ThroughDay>Day)==true))
                 return "Специалист уже подписал договор с другим клубом.";
-            return CanPayScout36(Club,s.Price)?null:"В кассе недостаточно средств для найма.";
+            return CanPayScout36(Club,s.Price)?null:"В бюджете недостаточно средств для найма.";
         }
 
         internal string RenewIssue36(ScoutProfile s)
         {
             if(!ScoutProfile.Market.Contains(s) || EmployedThrough(s)<=Day)return "Нет действующего договора.";
             if(EmployedThrough(s)>Day+60)return "Продление доступно в последние 60 дней договора.";
-            return CanPayScout36(Club,s.Price)?null:"В кассе недостаточно средств для продления.";
+            return CanPayScout36(Club,s.Price)?null:"В бюджете недостаточно средств для продления.";
         }
 
         internal string FireIssue36(ScoutProfile s)
@@ -92,7 +92,7 @@ namespace HockeyOffice
             if(Queued36(s)>=ScoutProfile.QueueLimit36)return "У скаута уже пять заданий, включая текущее.";
             if((hire?Day+ScoutProfile.Term36:EmployedThrough(s))<plan.ReadyDay)
                 return "До конца договора не хватит времени. Продлите его или выберите другого скаута.";
-            if(!CanPayScout36(Club,plan.Cost+(hire?s.Price:0)))return "В кассе недостаточно средств для углублённого анализа.";
+            if(!CanPayScout36(Club,plan.Cost+(hire?s.Price:0)))return "В бюджете недостаточно средств для углублённого анализа.";
             return RepeatIssueV2(p,s,plan);
         }
 

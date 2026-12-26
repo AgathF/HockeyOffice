@@ -25,7 +25,7 @@ internal static class ViewerCheck31
                 string saved=p.Profile31.Map;
                 var card=c.View31(p);
                 Check(card.Positions.Values.Any(x=>x=="1" || x=="2" || x=="3"),"missing role "+p.Id);
-                Check(PrivacyDesk9Test.Intervals(card) && saved==p.Profile31.Map,"staff, no model write");
+                Check(PrivacyDesk9Test.Exact(card,p) && saved==p.Profile31.Map,"staff, no model write");
                 if(card.Observed.Contains("рекомендует")) staff++;
                 if(card.Hand=="?")
                 {
@@ -104,7 +104,7 @@ internal static class ViewerCheck31
             int oldTeam=p.Team;
             p.Team=1;
             Check(Card(room,b,p).Positions["C"]=="2" && Card(room,b,p).Positions["LW"]=="?" &&
-                Card(room,b,p).Skills.SequenceEqual(reported.Skills) && PrivacyDesk9Test.Intervals(Card(room,a,p)),
+                Card(room,b,p).Skills.SequenceEqual(reported.Skills) && PrivacyDesk9Test.Exact(Card(room,a,p),p),
                 "immediate transfer with old scout report");
             p.Team=oldTeam;
             Saves.Write(c,path);

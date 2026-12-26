@@ -204,7 +204,7 @@ namespace HockeyOffice
                 c.AsManager(t,()=>{
                     var report=c.Reports.Single(r=>r.PlayerId==kid.Id);
                     Require(report.ReadyDay<=c.Day && report.Scan31?.Club==t && report.Scan31.Intel9 &&
-                        PrivacyDesk9Test.Intervals(c.View31(kid)),"independent completed studies");
+                        (t==buyer?PrivacyDesk9Test.Exact(c.View31(kid),kid):PrivacyDesk9Test.Intervals(c.View31(kid))),"independent completed studies");
                 });
             }
             Require(c.Reports.All(r=>r.PlayerId!=kid.Id),"no leaked report");

@@ -15,6 +15,16 @@ namespace HockeyOffice
             if(!ok)throw new InvalidDataException(name);
             Console.WriteLine("PASS "+name);
         }
+        internal static bool ExactValues(CardInfo card)
+        {
+            return card.Skills.Count==Skills31.For(card.Position344=="Вратарь").Length &&
+                card.Skills.Values.All(s=>int.TryParse(s,out int n) && n>=1 && n<=99);
+        }
+        internal static bool Exact(CardInfo card,Player p)
+        {
+            return ExactValues(card) && card.Skills.Count==p.Profile31.Keys.Length &&
+                p.Profile31.Keys.All(d=>card.Skills[d.Key]==p.Profile31.Points[d.Index].ToString());
+        }
         internal static bool Intervals(CardInfo card)
         {
             return card.Skills.Count==Skills31.For(card.Position344=="Вратарь").Length &&
@@ -64,9 +74,10 @@ namespace HockeyOffice
                 var range=SkillGuideV2.Band(row.RatingText36);
                 Require(Clean(a) && Clean(b) && Clean(Wire.Json().Serialize(own)) && Clean(Wire.Json().Serialize(rival)),
                     "four DTOs exclude private fields");
-                Require(range!=null && range[0]<range[1] && row.Rating==(range[0]+range[1])/2 &&
-                    Projection.Public(c).Players.All(p=>p.Rating==0) && Intervals(own) && Intervals(rival) &&
-                    own.Options36?.Length>0 && rival.Options36?.Length>0 && rival.Focus==null,"owner and rival card intervals, safe sort key");
+                Require(range!=null && range[0]==x.Overall && range[1]==x.Overall && row.Rating==x.Overall &&
+                    two.League.Players.Single(p=>p.Id==x.Id).RatingText36.Contains("–") &&
+                    Projection.Public(c).Players.All(p=>p.Rating==0) && Exact(own,x) && Intervals(rival) &&
+                    own.Options36?.Length>0 && rival.Options36?.Length>0 && rival.Focus==null,"owner exact, rival intervals, safe sort key");
                 Require(!pair.Lan && a.Contains("private-marker") && !b.Contains("private-marker") &&
                     own.Scout=="private-marker" && rival.Scout==null && one.Sport.Watched.Contains(x.Id) &&
                     !two.Sport.Watched.Contains(x.Id) && c.Club==first.Club,"strictly separated reports and watchlists");
@@ -109,12 +120,14 @@ namespace HockeyOffice
             var other=active.First(x=>x.Team>=0 && x.Team!=c.Club && x.Position==p.Position);
             var group=new[]{p,goalie,other,c.Youth41.First(x=>x.Team==c.Club && !x.Retired && x.Profile31!=null),
                 c.Farm.First(x=>x.Team==c.Club && !x.Retired && x.Profile31!=null)};
-            check(group.All(x=>PrivacyDesk9Test.Intervals(c.View31(x)) && PrivacyDesk9Test.Intervals(Projection.Compare23(c,x)) &&
-                c.Rating36(x).Contains("–") && Projection.Actions82(c,x).HasFlag(PlayerOptions231.Scout)),
-                "five roster types, skill ranges and scouting for all");
+            bool Valid(Player x,CardInfo card)=>x.Team==c.Club?PrivacyDesk9Test.Exact(card,x):PrivacyDesk9Test.Intervals(card);
+            check(group.All(x=>Valid(x,c.View31(x)) && Valid(x,Projection.Compare23(c,x)) &&
+                (x.Team==c.Club?c.Rating36(x)==x.Overall.ToString():c.Rating36(x).Contains("–")) &&
+                Projection.Actions82(c,x).HasFlag(PlayerOptions231.Scout)),
+                "five roster types, exact own skills, rival ranges and scouting for all");
             var watch=Decision231.Local(c,Order.Local(c,"watch",p.Id).With(confirm:true));
             var watched=Projection.WatchColumns36(c,other);
-            check(watch.Ok && watched.Any(col=>col.Card.Id==p.Id && PrivacyDesk9Test.Intervals(col.Card)),
+            check(watch.Ok && watched.Any(col=>col.Card.Id==p.Id && PrivacyDesk9Test.Exact(col.Card,p)),
                 "watch own player through common decision path");
             void Open(Form f)
             {
@@ -156,16 +169,18 @@ namespace HockeyOffice
             var after=Snapshot();
             p.Overall=real;p.Ceiling=cap;p.Attributes=attr;p.Profile31.Points=points;
             var changed=Enumerable.Range(0,before.Length).Where(i=>before[i]!=after[i]);
-            check(!changed.Any(),"nine unchanged projections after latent mutation, changed="+String.Join(",",changed));
+            check(new[]{0,1,2,3,4}.All(changed.Contains) && changed.All(i=>i<6),
+                "own live skills and rating refresh without affecting pre-match estimates");
             var specialist=Array.FindIndex(ScoutProfile.Market,s=>c.AssignmentIssue(p,s,true)==null);
             check(specialist>=0,"own deep study offered");
+            int radius=c.Radius27(p);
             var applied=Decision231.Local(c,Order.Local(c,"scoutDeep",p.Id).With(specialist));
             var pending=c.PendingV2(p);
-            check(applied.Ok && pending!=null,"own deep study queued");
+            check(applied.Ok && pending!=null && c.Radius27(p)==radius,"queued study gives no advance knowledge");
             c.Day=pending.ReadyDay;c.ScoutMorning36();
             var done=Projection.PlayerCard231(c,p);
-            check(done.Reports23?.Length>0 && PrivacyDesk9Test.Intervals(done) &&
-                c.Rating36(p).Contains("–"),"own completed report remains uncertain");
+            check(done.Reports23?.Length>0 && PrivacyDesk9Test.Exact(done,p) && c.Radius27(p)<radius &&
+                c.Rating36(p)==p.Overall.ToString() && c.Potential(p).Contains("–"),"completed study refines potential only");
         }
     }
 }

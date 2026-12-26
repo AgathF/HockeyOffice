@@ -129,7 +129,7 @@ namespace HockeyOffice
                     string label=Plan63.Pages[i]+(i==5 && a.Work>=0?"  •":"");
                     ButtonAt(rail,label,0,Px(49+44*i),rw,Px(42),()=>SelectPage(page),page==state.Page);
                 }
-                LabelAt(rail,"В кассе",Px(12),Px(375),rw,Px(24),Font,muted,rail.BackColor);
+                LabelAt(rail,"В бюджете",Px(12),Px(375),rw,Px(24),Font,muted,rail.BackColor);
                 LabelAt(rail,Money(c.Money(t)),Px(12),Px(399),rw,Px(30),bold,ink,rail.BackColor);
                 LabelAt(rail,"Содержание / мес.",Px(12),Px(446),rw,Px(24),Font,muted,rail.BackColor);
                 LabelAt(rail,Money(c.MonthlyUpkeep(t)),Px(12),Px(470),rw,Px(28),bold,ink,rail.BackColor);
@@ -273,7 +273,7 @@ namespace HockeyOffice
                 if(k>=Plan63.Operator)
                 {
                     TextRow("После ввода   /   "+N(q.Seats)+" мест   ·   "+(k==Plan63.Build?"без аренды, 4 следующих взноса по "+Money(q.Now)+" через каждые 150 дней":
-                        "аренда "+Money(c.FutureRent63(t,k))+" за матч")+". Финансирование из кассы или кредита клуба.",muted);
+                        "аренда "+Money(c.FutureRent63(t,k))+" за матч")+". Финансирование из бюджета или кредита клуба.",muted);
                     if(k>=Plan63.Lease && t==0 && c.Shared63(t)) TextRow("После переезда клуб перестанет получать плату от «Драконов».",danger);
                     if(k>=Plan63.Lease) TextRow("На старой площадке останутся участки, парковка, трибуны, ложи, реклама и инженерные системы.",danger);
                 }
@@ -283,7 +283,7 @@ namespace HockeyOffice
                     project.Name+"   /   "+Money(q.Cost)+"\r\nВвод "+c.DateOf(c.Day+q.Days)+". Списать "+Money(q.Now)+" сейчас?"+
                     (q.Cost>q.Now?"\r\nОстаток по договору "+Money(q.Cost-q.Now)+" обязателен.":"")+
                     (k>=Plan63.Lease?"\r\nОбъекты старого участка будут утрачены.":"")+
-                    (stress<0?"\r\nЕсть риск кассового разрыва.":""),()=>Decision231.ClubLocal(c,"works/"+ClubBoard23.WorkKey231(k,q.Cost,q.Days)),true,5,()=>{
+                    (stress<0?"\r\nЕсть риск нехватки средств.":""),()=>Decision231.ClubLocal(c,"works/"+ClubBoard23.WorkKey231(k,q.Cost,q.Days)),true,5,()=>{
                         var fresh=c.EstimateWork63(t,k);
                         return fresh.Cost==q.Cost && fresh.Now==q.Now && fresh.Days==q.Days && c.Money(t)>=fresh.Now;
                     });
@@ -338,7 +338,7 @@ namespace HockeyOffice
             var forecast=c.Forecast41(t);
             TextRow("Деньги клуба   "+Money(c.Money(t))+"    ·    резерв "+Money(c.Reserve(t)*1000000L)+"    ·    долг "+Money(a.Debt),teal,true);
             TextRow("Содержание "+Money(c.MonthlyUpkeep(t))+" в месяц   ·   по стройке осталось "+Money(c.Outstanding63(t)),ink);
-            TextRow("Минимум кассы "+c.DateOf((forecast.LowDate-Fixture.Start).Days)+"   /   "+Money(forecast.Low-forecast.Bids)+
+            TextRow("Минимальный остаток бюджета "+c.DateOf((forecast.LowDate-Fixture.Start).Days)+"   /   "+Money(forecast.Low-forecast.Bids)+
                 " с учётом заявок"+(forecast.FirstShort.HasValue?"   ·   первый дефицит "+forecast.FirstShort.Value.ToString("dd.MM.yyyy"):""),forecast.Low<forecast.Bids?danger:teal,true);
             Heading("Финдиректор   /   прогноз остатка без плей-офф");
             foreach(var season in outlook.Horizon)

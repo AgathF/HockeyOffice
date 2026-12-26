@@ -161,7 +161,7 @@ namespace HockeyOffice
                 var own=s.Handle(s.Enter(winner==0?0:1,people[winner==0?0:1].Pin),new Query{Kind="card",Target=p.Id}).Card;
                 var other=s.Handle(s.Enter(loser==0?0:1,people[loser==0?0:1].Pin),new Query{Kind="card",Target=p.Id}).Card;
                 Require(card.Reports23!=null && card.Reports23.Any(x=>x.Contains(Hockey.Clubs[winner])) &&
-                    Scouting36Checks.Spread(card)>0 && PrivacyDesk9Test.Intervals(own) &&
+                    Scouting36Checks.Spread(card)>0 && PrivacyDesk9Test.Exact(own,p) &&
                     own.Reports23==null && other.Reports23==null && Scouting36Checks.Spread(other)>0,"current club in report, one owner, private scan");
                 c.AsManager(1,()=>{
                     var scan=c.LeadingV2(p,true);

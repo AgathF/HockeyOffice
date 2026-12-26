@@ -175,7 +175,7 @@ namespace HockeyOffice
                     }
                 }
                 if(now.Report>star.Report && wants(Alerts26.Report))
-                    notes.Add("готов отчёт скаута · оценка "+(star.Rating!=null && star.Rating!=rating?star.Rating+" → ":"")+rating);
+                    notes.Add(OwnNow27(p)?"готов отчёт скаута · "+Potential(p):"готов отчёт скаута · оценка "+(star.Rating!=null && star.Rating!=rating?star.Rating+" → ":"")+rating);
                 if(star.Checked<Day && now.End==Day+60 && star.End==now.End && wants(Alerts26.End))
                     notes.Add("до конца договора "+ContractText41(p)+" осталось 60 дней");
                 star.Rating=rating;

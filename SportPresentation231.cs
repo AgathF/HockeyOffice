@@ -58,7 +58,7 @@ namespace HockeyOffice
             if(ours)
             {
                 notes.Body=BodyNote9(p);
-                notes.Observation=c.ObservationSummary(p)+"\r\n"+c.IntelNote9(c.Club,p);
+                notes.Observation=c.ObservationSummary(p);
                 notes.Financial=Nhl82.Is(p.Team)?c.DealText41(p):c.MarketSummary(p);
                 // Progress normally captures a missing opening snapshot. A profile read
                 // must never start a new observation period in the authoritative world.
@@ -216,7 +216,7 @@ namespace HockeyOffice
                 parts.Add(TesterView21.Review(n.Review));
                 if(n.Styles!=null)parts.AddRange(n.Styles);
                 if(n.Observation!=null)parts.Add("\r\n"+n.Observation+
-                    "\r\nТренировки, матчи и отчёты помогают уточнять оценки. Изменение диапазона может отражать новые сведения.");
+                    "\r\nМатчи, скаутский отдел и отчёты скаутов уточняют прогноз развития.");
                 parts.Add("\r\nФинансовые условия\r\n"+n.Financial);
                 if(n.Season!=null)parts.Add("\r\nДинамика сезона\r\n"+n.Season);
             }
@@ -236,7 +236,7 @@ namespace HockeyOffice
         internal static string Summary(CardInfo card)
         {
             return String.Join("\r\n",new[]{card.Health23,card.Observed,card.Contract,
-                "Оценка потенциала   "+card.Forecast,"Совместимость   "+card.Fit,
+                card.Focus!=null?card.Forecast:"Прогноз развития   "+card.Forecast,"Совместимость   "+card.Fit,
                 Details(card)}
                 .Where(s=>!String.IsNullOrWhiteSpace(s)));
         }

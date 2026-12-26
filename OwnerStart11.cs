@@ -94,7 +94,11 @@ namespace HockeyOffice
                 search.Clear();
             }
             var own=game.Players.First(x=>x.Team==game.Club && !x.Relief && !x.Retired);
-            if(!game.View31(own).Skills.All(s=>s.Value.Contains("–")))throw new InvalidDataException("Карточка.");
+            var rival=game.Players.First(x=>x.Team>=0 && x.Team!=game.Club && !x.Relief && !x.Retired && x.Profile31!=null);
+            if(game.Rating36(own)!=own.Overall.ToString() ||
+                !game.View31(own).Skills.All(s=>s.Value==own.Profile31.Points[own.Profile31.Find(s.Key).Index].ToString()) ||
+                !game.Rating36(rival).Contains("–") || !game.View31(rival).Skills.All(s=>s.Value.Contains("–")))
+                throw new InvalidDataException("Карточка.");
             long opening=game.Money(game.Club);
             using(var f=LocalDepartment9(out var refreshDesk))
             {
@@ -116,7 +120,7 @@ namespace HockeyOffice
             if(loaded.Department9(0)!=1 || loaded.OfficeIntel9(0).Mode!=1 || opening-loaded.Money(0)!=3000000)
                 throw new InvalidDataException("Бюджет и поручения.");
             File.WriteAllText(Path.Combine(root,"Windows9.txt"),"market="+market+" keepers="+keepers+" coaches="+coaches+
-                " own intervals=OK, budget=3000000, delegated=1, reload=OK");
+                " own exact=OK, rival ranges=OK, budget=3000000, delegated=1, reload=OK");
         }
     }
 }

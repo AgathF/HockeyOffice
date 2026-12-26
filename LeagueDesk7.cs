@@ -192,7 +192,7 @@ namespace HockeyOffice
             heading.Text=(c.Dynamic7?"":"Приём в КХЛ выключен · ")+stage+"    /    "+Career.SeasonName(y)+"     ·     "+
                 (c.Case20(c.Club)==null?v.Decision:c.Label20(c.Club));
             heading.ForeColor=v.Hard?Red:Teal;
-            tiles[0].Text=(v.Entry?.Approved==true?"С пакетом / план":"Гарантии и касса / план")+"\n"+Money(v.Coverage21)+" / "+Money(v.Plan);
+            tiles[0].Text=(v.Entry?.Approved==true?"С пакетом / план":"Гарантии и бюджет / план")+"\n"+Money(v.Coverage21)+" / "+Money(v.Plan);
             tiles[1].Text="Долг / поток\n"+Money(v.Debt)+" / "+Money(v.Flow);
             tiles[2].Text="Места / требование\n"+v.Seats.ToString("N0")+" / "+v.MinSeats.ToString("N0");
             tiles[3].Text="Состояние / база\n"+v.Condition.ToString("0")+" / "+v.Base+"  из 100";

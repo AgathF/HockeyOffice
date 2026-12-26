@@ -56,7 +56,16 @@ namespace HockeyOffice
         void CompareStart9(ProgressRow row)
         {
             var p=row.P;
-            row.Last9=Perceived9(Club,p);
+            if(OwnNow27(p) && p.Opening.Team==Club && p.Opening.Rating>0 && p.Opening.Skills?.Length==6)
+            {
+                row.CurrentBand9=p.Overall.ToString();
+                row.StartBand9=p.Opening.Rating.ToString();
+                row.EstimateChange9=p.Overall-p.Opening.Rating;
+                row.Last9=p.Attributes;
+                row.Initial9=p.Opening.Skills;
+                return;
+            }
+            row.Last9=OwnNow27(p)?p.Attributes:Perceived9(Club,p);
             RatingBand36(p,out int lo,out int hi);
             row.CurrentBand9=Range(lo,hi);
             var first=p.Opening;

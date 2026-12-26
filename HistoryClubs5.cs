@@ -45,7 +45,7 @@ namespace HockeyOffice
                 (team==null?"Финансы":"На "+History5.Date(s.Day))+"   ·   расходы на состав "+wage+" млн ₽   ·   под потолком "+cap+" млн ₽"};
             if(manager && (live || team!=null))
             {
-                details.Add("Касса "+History5.Millions(team?.Cash??c.Money(t))+" млн ₽   ·   долг "+History5.Millions(team?.Debt??c.Accounts[t].Debt)+" млн ₽");
+                details.Add("Бюджет "+History5.Millions(team?.Cash??c.Money(t))+" млн ₽   ·   долг "+History5.Millions(team?.Debt??c.Accounts[t].Debt)+" млн ₽");
                 var badges=c.DatedBadges5.Where(b=>b.Owner==c.Badges.Key && b.Year==y && b.Team==t && c.Badges.Earned.Contains(b.Number));
                 details.Add("Достижения   ·   "+string.Join(", ",badges.Select(b=>Career.Awards[b.Number-1][1]).Distinct().DefaultIfEmpty("—")));
                 var alumni=new HashSet<string>(moves.Where(m=>m.Buyer==t && m.Year<=y && (m.Kind=="выпуск МХЛ" || m.Kind=="новичок" || m.Kind=="выпуск школы")).SelectMany(m=>m.Assets.Select(a=>a.Player)));

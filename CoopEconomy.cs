@@ -17,7 +17,7 @@ namespace HockeyOffice
             long cash=c.Money(t);
             var f=c.Forecast41(t);
             var calendar=c.Active65 && !Nhl82.Is(t)?c.Calendar18(t):null;
-            Title("Касса "+Cash86(cash)+"   ·   резерв "+Cash86(calendar?.Reserve??c.Reserve(t)*1000000L)+"   ·   доступно "+Cash86(calendar?.Free??f.Free),
+            Title("Бюджет "+Cash86(cash)+"   ·   резерв "+Cash86(calendar?.Reserve??c.Reserve(t)*1000000L)+"   ·   доступно "+Cash86(calendar?.Free??f.Free),
                   "Статья|Сумма|Условия");
             if(c.Active65)Desk65(calendar);
             Row(Join(c.Funds86(t),c.BudgetText41(t)),"Финансовый план",Cash86(f.End),"Прогноз на "+c.BudgetDate86(t));
@@ -35,11 +35,11 @@ namespace HockeyOffice
             if(c.Borrow232(actor,false).Ok)Offer(loan,"loan","Взять "+ClubMoney86.Amount(t,Career.Loan232),(v,apply)=>c.Borrow232(actor,apply));
             var due=Row(c.PayInfo73(t)+"\r\nПосле пополнения счёта долг гасится автоматически при обработке дня.",
                 "Просрочка зарплаты",Cash86(a.Unpaid73),"Дней в минусе "+a.OverdraftDays);
-            if(c.Arrears232(actor,false).Ok)Offer(due,"due","Погасить из кассы",(v,apply)=>c.Arrears232(actor,apply));
+            if(c.Arrears232(actor,false).Ok)Offer(due,"due","Погасить из бюджета",(v,apply)=>c.Arrears232(actor,apply));
             if(!c.Active65)
             {
             bool available=c.Support232(actor,false).Ok;
-            var help=Row("При дефиците или задержке выплат. Помощь поступает в кассу, затем погашается долг игрокам.",
+            var help=Row("При дефиците или задержке выплат. Помощь поступает в бюджет, затем погашается долг игрокам.",
                 "Помощь учредителя","до 60 млн ₽",available?"Доступна":a.RescueYear73==c.SeasonYear?"Получена в этом сезоне":"Нет оснований");
             if(available)Offer(help,"rescue","Запросить помощь",(v,apply)=>c.Support232(actor,apply));
             }
@@ -114,7 +114,7 @@ namespace HockeyOffice
             foreach(var h in c.SnapshotFor62(t,c.Standings()).Horizon)
                 Row(Join(c.SeasonPlan86(t,h),"Доходы "+ClubMoney86.Plan(t,h.Income)+" · работа клуба "+ClubMoney86.Plan(t,h.Operations)+
                     " · штаб "+ClubMoney86.Plan(t,h.Staff)),
-                    "Прогноз кассы · "+Career.SeasonName(h.Year),ClubMoney86.Plan(t,h.FreeCash),"—","—");
+                    "Прогноз остатка бюджета · "+Career.SeasonName(h.Year),ClubMoney86.Plan(t,h.FreeCash),"—","—");
         }
 
         void Sales()
@@ -205,7 +205,7 @@ namespace HockeyOffice
                     (x.Kind==1?" · известность "+x.Fame:""),
                     "Продано на арене "+product.Arena+" · маржа "+Cash86(product.GateMargin)+
                     " · онлайн "+product.Online+" · маржа "+Cash86(product.WebMargin),
-                    x.Active?"Ноль штук меняет только условия. Оплата заказа сразу из кассы.":"Игрок ушёл. Доступна распродажа остатков."),
+                    x.Active?"Ноль штук меняет только условия. Оплата заказа сразу из бюджета.":"Игрок ушёл. Доступна распродажа остатков."),
                     x.Label+(x.Active?"":" · ушёл"),Cash86(x.Retail),Cash86(x.Unit),x.Stock,
                     product.ArenaDemand,product.WebDemand,product.Lost);
                 Offer(r,ItemKey231(x),"Применить",

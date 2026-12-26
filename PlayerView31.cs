@@ -104,14 +104,18 @@ namespace HockeyOffice
 
         // One projection for headings, filters, recommendations and the guest.
         // Old slots have no overall snapshot. Use a public band until the next report.
-        internal void RatingBand36(Player p,out int lo,out int hi)=>Band9(Club,p,out lo,out hi);
+        internal void RatingBand36(Player p,out int lo,out int hi)
+        {
+            if(OwnNow27(p)){lo=hi=p.Overall;return;}
+            Band9(Club,p,out lo,out hi);
+        }
         internal void PublicBand36(Player p,out int lo,out int hi)=>Band9(-1,p,out lo,out hi);
         internal string Rating36(Player p)
         {
             RatingBand36(p,out int lo,out int hi);
             return Range(lo,hi);
         }
-        internal int Mid36(Player p)=>Estimate9(Club,p);
+        internal int Mid36(Player p)=>OwnNow27(p)?p.Overall:Estimate9(Club,p);
         internal CardInfo View31(Player p)
         {
             var card=new CardInfo { Id=p.Id };
@@ -127,16 +131,16 @@ namespace HockeyOffice
             card.CountryNote=CountryCard64(p);
             card.Position344=p.Position;
             card.AgeText344=p.AgeText344(Date);
-            bool owner=Club>=0 && p.Team==Club;
+            bool owner=OwnNow27(p);
             bool goalie=Keeper42(p);
             var view=IntelSlice9(Club,p);
             if(owner)card.Focus=p.Profile31?.Focus??"";
-            card.Development344=IntelNote9(Club,p)+" · "+ForecastV2(p);
-            card.Traits342=Visible31.Traits(view.Behavior342,goalie);
-            card.Observed=IntelAge9(Club,p)<0?"Публичная оценка":"Оценка клуба";
-            card.Observed+=" · "+DateOf(view.Day)+(IntelAge9(Club,p)>=60?" · устарело":"");
+            card.Development344=owner?Potential27(p):IntelNote9(Club,p)+" · "+ForecastV2(p);
+            card.Traits342=Visible31.Traits(owner && p.Profile31!=null?Visible31.Behavior(p.Profile31):view.Behavior342,goalie);
+            card.Observed=owner?"Точные данные клуба":IntelAge9(Club,p)<0?"Публичная оценка":"Оценка клуба";
+            if(!owner)card.Observed+=" · "+DateOf(view.Day)+(IntelAge9(Club,p)>=60?" · устарело":"");
             foreach(var d in Skills31.For(goalie))
-                card.Skills.Add(d.Key,p.Profile31==null?"?":Range(view.Min[d.Index],view.Max[d.Index]));
+                card.Skills.Add(d.Key,p.Profile31==null?"?":owner?p.Profile31.Points[d.Index].ToString():Range(view.Min[d.Index],view.Max[d.Index]));
             string map=view.Map;
             if(owner && p.Profile31!=null)
             {
@@ -190,6 +194,7 @@ namespace HockeyOffice
         {
             if(band==null) return "?";
             int lo=(band[0]+50)/100, hi=(band[1]+50)/100;
+            if(band[0]==band[1])return lo.ToString();
             if(lo>=hi){lo=Math.Max(1,lo-1);hi=Math.Min(99,hi+1);}
             return lo+"–"+hi;
         }

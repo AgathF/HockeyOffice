@@ -41,7 +41,7 @@ namespace HockeyOffice
             if(s.Cash17.Calendar!=null)room=Math.Min(room,s.Cash17.Calendar.Free/1e6);
             int pick=-1;
             double best=7+gm.Thrift*.08-gm.Risk*.035;
-            string reason="недостаточно свободной кассы на три года";
+            string reason="недостаточно свободных средств на три года";
             if(room>8 && !s.Cash17.Danger && s.Cash17.Gap<=Math.Max(0,room*1e6))
             {
                 double load=Crowd63(t)/Physical63(t);
@@ -88,7 +88,7 @@ namespace HockeyOffice
         }
         internal string Advice63(int t,Estimate63 q,Snapshot62 s)
         {
-            if(Stress63(t,q,s)<0) return "Риск кассового разрыва. Отложите проект или сократите другие обязательства.";
+            if(Stress63(t,q,s)<0) return "Риск нехватки средств. Отложите проект или сократите другие обязательства.";
             if(q.Kind==3 && Crowd63(t)<Physical63(t)*.95) return "Свободных мест хватает. Сначала проверьте спрос и тариф.";
             if(Plan63.All[q.Kind].Page>=2) return "Спортивный эффект. Прямой выручки нет, сохраняйте резерв на содержание.";
             if(q.Value<0) return "За 10 лет затраты могут не вернуться. Проверьте стоимость эксплуатации и спрос.";

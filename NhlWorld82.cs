@@ -93,7 +93,7 @@ namespace HockeyOffice
         {
             var v=Count82(Club,CapYear82);
             return "Заявка  "+(v.Used/1e6).ToString("N2")+" / "+(v.Limit(CapYear82)/1e6).ToString("N1")+" млн $\r\n"+
-                "Касса  "+(Money(Club)/1e7).ToString("N2")+" млн $";
+                "Бюджет  "+(Money(Club)/1e7).ToString("N2")+" млн $";
         }
 
         internal void Welcome82()

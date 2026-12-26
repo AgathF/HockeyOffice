@@ -156,7 +156,7 @@ namespace HockeyOffice
                 var side=q.Us;
                 string verdict=side.Required+q.Fee>3 ? "уступаем в цене" : side.Required+q.Fee< -3 ? "получаем выгоду" : "равноценный обмен";
                 advice.Text="Наш штаб · "+verdict+". "+side.Need+"   "+Hockey.Clubs[partner]+" · "+q.Them.Need
-                    +"\r\nКасса "+Career.Amount41(game.Money(game.Club))+" → "+Career.Amount41(side.Money)
+                    +"\r\nБюджет "+Career.Amount41(game.Money(game.Club))+" → "+Career.Amount41(side.Money)
                     +" · минимум "+Money(side.Budget.Low)+" · изменение годовых расходов "+Money(side.After.Payroll-game.AnnualWages(game.Club))
                     +"\r\nПосле заявки · потолок "+Money(side.After.Cap)+" / "+game.SalaryCap
                     +" · зарплаты к полу "+Money(side.After.Floor)+" / "+game.SalaryFloor+" млн ₽"
@@ -249,7 +249,7 @@ namespace HockeyOffice
                     +"\r\n\r\nСегодня · пособие "+M(q.Now)
                     +"\r\nУже начисленная зарплата остаётся в ведомости."
                     +(q.Future>0 ? "\r\nС 01.06."+(game.FinanceYear41+1)+" ещё "+M(q.Future)+" за "+(12*(q.Departure.End-game.FinanceYear41-1))+" мес. равными долями." : "")
-                    +"\r\nКасса "+M(game.Money(q.Team))+" → "+M(q.Cash)+" · минимум ≈ "+M(q.Low)
+                    +"\r\nБюджет "+M(game.Money(q.Team))+" → "+M(q.Cash)+" · минимум ≈ "+M(q.Low)
                     +"\r\nПосле заявки · потолок "+M(before.Cap)+" → "+M(q.Cap)+" / "+game.SalaryCap
                     +"\r\nЗарплаты к полу "+M(before.Floor)+" → "+M(q.Floor)+" / "+game.SalaryFloor
                     +"\r\n\r\nИгрок станет неограниченно свободным агентом. При возврате с 21 года до конца старого договора в зачёт идёт большая ставка за каждый сезон."

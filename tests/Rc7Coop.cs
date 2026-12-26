@@ -28,8 +28,8 @@ namespace HockeyOffice
                 profile.Keys.All(d=>card.Skills.ContainsKey(d.Key)),"wrong dictionary");
             Check(card.Notes231?.Sources==null && !string.IsNullOrEmpty(card.AgeText344),"card metadata");
             if(owned)
-                Check(PrivacyDesk9Test.Intervals(card) &&
-                    card.Focus==(profile.Focus??""),"owner intervals or focus");
+                Check(PrivacyDesk9Test.Exact(card,p) &&
+                    card.Focus==(profile.Focus??""),"owner skills or focus");
             else
                 Check(card.Focus==null && card.Notes231?.Body==null && card.Skills.Values.All(x=>{
                     var band=SkillGuideV2.Band(x);

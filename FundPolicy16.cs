@@ -121,7 +121,7 @@ namespace HockeyOffice
         {
             string result=q.Denial??("Предварительно до "+Rub16(q.Amount)+". Оплата "+DateOf(q.PayDay)+".");
             return result+"\r\nСтарейшая задержка "+q.Age+" дн. Разрыв "+Rub16(q.Gap)+
-                ". Ведомость "+Rub16(q.Payroll)+", касса "+Rub16(q.Cash)+
+                ". Ведомость "+Rub16(q.Payroll)+", бюджет "+Rub16(q.Cash)+
                 ", поступления до срока "+Rub16(q.Receipts)+", защищённые суммы и расходы "+Rub16(q.Costs)+
                 ". Резерв фарма после ведомости "+Rub16(q.LaterFarm)+
                 ".\r\nПокрытие в год "+Rub16(q.Backing)+", занято "+Rub16(Required16(q.Team))+

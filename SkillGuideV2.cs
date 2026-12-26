@@ -144,7 +144,7 @@ namespace HockeyOffice
             {
                 if(!card.Skills.TryGetValue(d.Key,out var text))return null;
                 var band=Band(text);
-                if(band==null || band[0]>=band[1])return null;
+                if(band==null || band[0]>band[1])return null;
                 marks[d.Index]=(byte)((band[0]+band[1])/2);
             }
             return Tactic42.Leading344(card.Position344,marks).Title;

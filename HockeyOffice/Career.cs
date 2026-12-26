@@ -1487,7 +1487,7 @@ namespace HockeyOffice
 				}
 				if (num == 24 && Managed(i))
 				{
-					MailTo(i, "Коммерческий отдел", "Абонементы проданы", clubAccount.PassCount + " мест на всю регулярку. Касса разовых билетов учитывает оставшиеся места.", Day);
+					MailTo(i, "Коммерческий отдел", "Абонементы проданы", clubAccount.PassCount + " мест на всю регулярку. На разовые билеты остались только непроданные места.", Day);
 				}
 				if (Date.AddDays(1.0).Month != Date.Month && clubAccount.LastMonth != Day)
 				{
@@ -1513,7 +1513,7 @@ namespace HockeyOffice
 					}
 					if (clubAccount.RedDays == 1 && Managed(i))
 					{
-						MailTo(i, "Финансовый директор", "Кассовый разрыв", Active65?"Касса отрицательна. Проценты идут только по кредиту. Сверьте ведомость и график поступлений.":"Баланс отрицательный. За овердрафт начисляется 1,8% в месяц. Сверьте расходы и условия кредита.", Day);
+						MailTo(i, "Финансовый директор", "Не хватает средств", Active65?"Бюджет в минусе. Проценты идут только по кредиту. Сверьте ведомость и график поступлений.":"Баланс отрицательный. За овердрафт начисляется 1,8% в месяц. Сверьте расходы и условия кредита.", Day);
 					}
 				}
 				else
@@ -2551,7 +2551,7 @@ namespace HockeyOffice
 			string issue = YouthMoney9(Club,TutorPay9(player,3,years9)) ?? Issue41(Club,player,player,3,years9);
 			if (issue != null) return issue;
 			bool school = Youth41.Contains(player);
-			bool longShot = source.Length == 6 && Mid36(player) == source.Min(q => Mid36(q));
+			bool longShot = source.Length == 6 && Estimate9(Club,player) == source.Min(q => Estimate9(Club,q));
 			var rookieDeal = Begin41("новичок",player,Club);
 			rookieDeal.Previous = 0;
 			if (school)
@@ -4812,7 +4812,7 @@ namespace HockeyOffice
 
 		internal int SkillSpan(Player p)
 		{
-			RatingBand36(p,out int lo,out int hi);
+			Band9(Club,p,out int lo,out int hi);
 			return Math.Max(4,hi-lo+1);
 		}
 
@@ -4837,7 +4837,7 @@ namespace HockeyOffice
 
 		public string Skill(Player p, int i)
 		{
-			MarkBand9(Club,p,Skills31.Main(Keeper42(p),i),out int lo,out int hi);
+			VisibleMark27(p,Skills31.Main(Keeper42(p),i),out int lo,out int hi);
 			return Range(lo,hi);
 		}
 
@@ -4854,6 +4854,7 @@ namespace HockeyOffice
 
 		private void VisibleFitBand36(Player p, int style, out int low, out int high)
 		{
+			if(OwnNow27(p)){low=high=Hockey.Fit(p,style);return;}
 			int radius=Math.Max(3,SkillSpan(p)/2), fit=EstimatedFit(p,Club,style);
 			low=Math.Max(1,fit-radius);
 			high=Math.Min(99,fit+radius);
@@ -5553,12 +5554,12 @@ namespace HockeyOffice
 			int i=Array.IndexOf(goalie?Hockey.GoalieSkills:Hockey.Skills,skill);
 			if(skill=="Отбор" && !goalie)
 			{
-				MarkBand9(Club,p,Skills31.Main(false,4),out int a,out int b);
-				MarkBand9(Club,p,Skills31.Main(false,5),out int c,out int d);
+				VisibleMark27(p,Skills31.Main(false,4),out int a,out int b);
+				VisibleMark27(p,Skills31.Main(false,5),out int c,out int d);
 				return new[]{(int)Math.Round(Takeaway(a,c)),(int)Math.Round(Takeaway(b,d))};
 			}
 			if(i<0 || i>=6)return null;
-			MarkBand9(Club,p,Skills31.Main(goalie,i),out int lo,out int hi);
+			VisibleMark27(p,Skills31.Main(goalie,i),out int lo,out int hi);
 			return new[]{lo,hi};
 		}
 
@@ -6442,7 +6443,7 @@ namespace HockeyOffice
 		internal string StyleAdvice(Player p)
 		{
 			int num = (from i in Enumerable.Range(0, Hockey.Styles.Length)
-				orderby EstimatedFit(p, Club, i) descending, i == Style descending
+				orderby (OwnNow27(p)?Hockey.Fit(p,i):EstimatedFit(p, Club, i)) descending, i == Style descending
 				select i).First();
 			string text = ((p.Position == "Вратарь") ? "" : (new string[4] { " и поддержка партнёров", ", дисциплина и поддержка партнёров", ", контактность и дисциплина", ", дисциплина и поддержка партнёров" })[num]);
 			return "По оценке штаба лучше всего подходит «" + Hockey.Styles[num] + "» · " + VisibleFit(p, num) + ". Важны " + Hockey.StyleKeys(p.Position, num) + text + ".";
@@ -6510,7 +6511,7 @@ namespace HockeyOffice
             num5=Math.Max(num5,retained/5*5);num6=Math.Max(num6,((retained+4)/5)*5);
 			int num7 = ((ask2 != 0) ? Math.Max(1, (int)Math.Round((double)ask2 * (0.74 - num * 0.5))) : 0);
 			int num8 = Math.Max(num7, (int)Math.Round((double)ask2 * (0.74 + num * 0.5)));
-			string text = staffCandidate.Name + " · " + staffCandidate.Skill + "/100 • " + p.Name + "\r\nЗарплата за сезон · " + num5 + "–" + num6 + " млн ₽. " + ((ask2 == 0) ? "Клубу 0 ₽, свободный агент." : ("Клубу разово · " + num7 + "–" + num8 + " млн ₽.")) + "\r\nСрок " + years + " г. · " + Hockey.Roles[role] + ". Под потолком до сделки " + num3 + " млн ₽, в кассе " + num4 + " млн ₽.\r\n" + AskingTerms(p, years, role) + "\r\nСовместимость " + VisibleFit(p) + ". " + ((Best(p) != null) ? "Учтён отчёт скаута." : "Без отчёта скаута диапазон шире.");
+			string text = staffCandidate.Name + " · " + staffCandidate.Skill + "/100 • " + p.Name + "\r\nЗарплата за сезон · " + num5 + "–" + num6 + " млн ₽. " + ((ask2 == 0) ? "Клубу 0 ₽, свободный агент." : ("Клубу разово · " + num7 + "–" + num8 + " млн ₽.")) + "\r\nСрок " + years + " г. · " + Hockey.Roles[role] + ". Под потолком до сделки " + num3 + " млн ₽, в бюджете " + num4 + " млн ₽.\r\n" + AskingTerms(p, years, role) + "\r\nСовместимость " + VisibleFit(p) + ". " + ((Best(p) != null) ? "Учтён отчёт скаута." : "Без отчёта скаута диапазон шире.");
 			if (!CanRegister(Club, p))
 			{
 				return text + "\r\nВ основной команде уже есть вратарь-легионер. Допускается только один.";

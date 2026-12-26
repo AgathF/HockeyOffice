@@ -113,7 +113,7 @@ namespace HockeyOffice
             var rows=Projection.Seasons51(c,card);
             Check(rows.Any(x=>x.Year<2026 && x.League==History5.N) &&
                 rows.Single(x=>x.Year==2026 && x.League==History5.N && x.Stage=="Регулярка").Games==1 &&
-                PrivacyDesk9Test.Intervals(c.View31(card)),"card "+card.Name);
+                PrivacyDesk9Test.Exact(c.View31(card),card),"card "+card.Name);
             using(var office=new Office(i=>Path.Combine(dir,"office-"+i+".xml")))
             {
                 office.Opacity=0;
@@ -174,7 +174,7 @@ namespace HockeyOffice
                     var own=Card(guest);
                     var foreign=Card(host);
                     Check(own.Hand==foreign.Hand && own.Hand!="?" && own.Skills.Count==Skills31.For(goalie).Length &&
-                        PrivacyDesk9Test.Intervals(own) &&
+                        PrivacyDesk9Test.Exact(own,p) &&
                         foreign.Skills.Values.All(v=>v=="?" || v.Contains("–")) && foreign.Focus==null,"public hand/private skills");
                 }
                 var order=Order.Make(nhl,"load").With(1);

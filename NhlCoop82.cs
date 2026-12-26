@@ -187,7 +187,7 @@ namespace HockeyOffice
             offers82.Text=cap==null?"Мои переговоры и входящие предложения. Суммы в млн ₽.":
                 "Оклады в сотнях тысяч USD. Входящие и исходящие обмены — в разделе «НХЛ».";
             if(cap!=null)
-                money.Text="Касса "+(v.Cash/10m).ToString("0.0")+" млн USD   ·   Заявка "+
+                money.Text="Бюджет "+(v.Cash/10m).ToString("0.0")+" млн USD   ·   Заявка "+
                     (cap.Used/1000000m).ToString("0.000")+" / "+(cap.Limit/1000000m).ToString("0.0")+
                     " млн USD   ·   Далее   "+v.NextGame;
         }

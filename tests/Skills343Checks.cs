@@ -199,7 +199,7 @@ internal static class Skills343Checks
             int checkYear=2026+nearPeak.PhysicalPeak+2-nearPeak.DevelopmentAge343(2026);
             Check(Development33.Rate(nearPeak,checkYear,"speed")<0 && Development33.Rate(nearPeak,checkYear,"passing")>0,"individual peak");
             var own=sk.First(p=>p.Team==0);
-            Check(c.View31(own).Skills.All(s=>s.Value.Contains("–")),"own skills");
+            Check(PrivacyDesk9Test.Exact(c.View31(own),own),"own skills");
             var zero=c.Players.First(p=>p.Uses343 && p.Room343==0 && p.ReturnDay<=c.Day);
             var z=Key(zero);
             c.EarnForTest33(zero,999);

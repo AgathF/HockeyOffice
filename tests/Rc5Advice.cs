@@ -39,7 +39,7 @@ namespace HockeyOffice
                             var recommendations=c.StaffShortlist86();
                             Check(recommendations.Length>0 && recommendations.Length<=3 &&
                                 recommendations.All(x=>c.ScoutTarget36(x.Id)!=null && x.Reason.Contains("совместимость") &&
-                                    x.Terms.Contains("Касса") && x.Terms.Contains(Nhl82.Is(t)?"USD":"₽")) &&
+                                    x.Terms.Contains("Бюджет") && x.Terms.Contains(Nhl82.Is(t)?"USD":"₽")) &&
                                 json.Serialize(view.Sport.Advice86)==json.Serialize(recommendations),
                                 Hockey.Clubs[t]+" · "+string.Join(" / ",recommendations.Select(x=>x.Id+" "+x.Route)));
                             var pool=c.StaffPool86().ToArray();

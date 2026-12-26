@@ -29,7 +29,7 @@ namespace HockeyOffice
         {
             var v=c.View31(p);
             Verify(v.Skills.Count==Skills31.For(p.Position=="Вратарь").Length &&
-                Spread(v)>0 && v.Positions.Count==6 && c.Rating36(p).Contains("–") &&
+                PrivacyDesk9Test.Exact(v,p) && v.Positions.Count==6 && c.Rating36(p)==p.Overall.ToString() &&
                 c.Potential(p)!=p.Ceiling.ToString(),"own profile "+v.Skills.Count);
         }
         static void Shared(string path)
@@ -88,8 +88,8 @@ namespace HockeyOffice
                 var theirCard=Projection.Card(c,c.Room.Members.Single(x=>x.Club==away.Club),p.Id);
                 var ownCard=Projection.Card(c,c.Room.Members.Single(x=>x.Club==home.Club),p.Id);
                 Verify(theirCard.Reports23?.Length>0 && Spread(theirCard)<Spread(card) &&
-                    ownCard.Reports23==null && Spread(ownCard)>0 && ownCard.Options36!=null,
-                    "private completed report, estimated owner view");
+                    ownCard.Reports23==null && PrivacyDesk9Test.Exact(ownCard,p) && ownCard.Options36!=null,
+                    "private completed report, exact owner view");
             }
         }
 
@@ -254,8 +254,9 @@ namespace HockeyOffice
             var priorForecast=copy.Potential(saved);
             saved.Team=copy.Club;
             Scouting36Checks.Estimated(copy,saved);
-            check(copy.Potential(saved)==priorForecast,"acquisition keeps dated forecast only");
+            check(copy.Potential(saved).Contains("Потенциал"),"acquisition opens club assessment");
             saved.Team=priorTeam;
+            check(copy.Potential(saved)==priorForecast,"prior forecast restored on departure");
             copy.Day+=Career.ScoutExpiryV2;
             check(copy.View31(saved).Observed.Contains("устарело"),"stale warning at 60 days");
             copy.Day+=15;

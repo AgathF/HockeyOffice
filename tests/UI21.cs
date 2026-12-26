@@ -79,6 +79,8 @@ namespace HockeyOffice
             pick.AcceptButton.PerformClick();
             Application.DoEvents();
             Assert(game!=null && Visible && roster.Items.Count>0 && pages.SelectedIndex==0,"first run");
+            Assert(finances.Text.Contains("Бюджет") && roster.Items.Cast<ListViewItem>().All(line27=>
+                line27.SubItems[6].Text==((Player)line27.Tag).Overall.ToString()),"budget and exact roster ratings");
             Assert(!TesterView21.Enabled && !pages.TabPages.Contains(matchTab) && TermHelp21.Enabled,"default visibility");
             var term=Descendants14(pages.SelectedTab).OfType<Label>().Single(x=>x.Text=="Оценка");
             Form bubble()=>Application.OpenForms.Cast<Form>().FirstOrDefault(f=>f.Name=="TermHelp21");

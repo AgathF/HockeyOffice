@@ -95,9 +95,9 @@ internal static class Card342
                 Check(groups.Length==3 && groups.Sum(g=>g.Length)==Skills31.For(goalie).Length,"column sizes");
                 game.LearnClub9(0,a,1);
                 var own=game.View31(a);
-                Check(PrivacyDesk9Test.Intervals(own),"own skills");
+                Check(PrivacyDesk9Test.Exact(own,a),"own skills");
                 Check(a.Profile31.Keys.All(d=>SkillGuideV2.Hint(d).Length>12),"complete key descriptions");
-                Check(game.Skill(a,0).Contains("–") && (own.Traits342==null)==goalie,"staff display");
+                Check(!game.Skill(a,0).Contains("–") && (own.Traits342==null)==goalie,"staff display");
                 var unseen=game.View31(b);
                 Check(unseen.Traits342==null && unseen.Focus==null && PrivacyDesk9Test.Intervals(unseen),
                     "public bands without observations");
@@ -106,7 +106,7 @@ internal static class Card342
                 string json=Wire.Json().Serialize(unseen);
                 Check(!new[]{"Origin341","Aggression342","Communication342","Ceiling","PriorMask","Points"}.Any(json.Contains),"private detail not serialized");
                 game.Club=1;
-                if(!goalie)Check(SkillGuideV2.Skating(own).Contains("–") && SkillGuideV2.Skating(game.View31(b)).Contains("–") &&
+                if(!goalie)Check(SkillGuideV2.Skating(own)=="80" && SkillGuideV2.Skating(game.View31(b))=="80" &&
                     SkillGuideV2.Skating(game.View31(a)).Contains("–"),"summary follows permissions");
                 game.Club=0;
                 game.LearnClub9(game.Club,b,2);

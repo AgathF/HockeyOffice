@@ -35,7 +35,7 @@ namespace HockeyOffice
                     }
                     if(e.FundFlow16!=0 || x.Source=="floor16" || x.Held16>0)
                     {
-                        Check(x.Id.StartsWith(Terms65.Club(t)+"/cash/") && !refs.ContainsKey(x.Id),"ссылка на кассу");
+                        Check(x.Id.StartsWith(Terms65.Club(t)+"/cash/") && !refs.ContainsKey(x.Id),"ссылка на бюджет");
                         refs.Add(x.Id,e);
                         if(x.Source=="return16")dueDates.Add(x.Id,x.Due);
                     }

@@ -308,7 +308,7 @@ namespace HockeyOffice
             long current=Limits41(t,add,drop,wage,signing).Cap;
             long headroom=Cap73(t)*Million41-after.Cap;
             string cash=Amount41(Money(t)-((long)fee+signing)*Million41);
-            return "Касса "+cash+" млн ₽   ·   прогноз минимума "+fmt(plan.Low)+" млн ₽"
+            return "Бюджет "+cash+" млн ₽   ·   прогноз минимума "+fmt(plan.Low)+" млн ₽"
                 +"\r\nГодовые расходы на игроков изменятся на "+fmt(delta)+" млн ₽"
                 +"\r\nМесто под потолком сейчас "+fmt(Cap73(t)*Million41-current)+"   ·   после заявки "+fmt(headroom)+" млн ₽"
                 +"\r\nНа "+(FinanceYear41+1)+"/"+((FinanceYear41+2)%100)+" занято "+fmt(next)+" из "+Cap73(t,FinanceYear41+1)+" млн ₽"

@@ -9,7 +9,7 @@ namespace HockeyOffice
     {
         // Scenario from visible inputs alone. No exact ceiling, match RNG, or future observations.
         internal static string Band(string visible, string key, string position, int age, int overall,
-            double opportunity, bool peak)
+            double opportunity, bool peak, int radius=4)
         {
             if (string.IsNullOrEmpty(visible) || visible=="?") return "Нет оценки";
             string[] pair=visible.Split('–');
@@ -29,7 +29,7 @@ namespace HockeyOffice
                 best=Math.Max(best,center);
             }
             double projected=peak ? best : center;
-            double spread=(high-low)*.5 + (position=="Вратарь" ? 1 : 0) + (peak ? 4 : 2);
+            double spread=(high-low)*.5 + (position=="Вратарь" ? 1 : 0) + (peak ? radius : Math.Max(2,(radius+1)/2));
             return Math.Max(1,Math.Min(98,(int)Math.Floor(projected-spread)))+"–"+
                 Math.Max(2,Math.Min(99,(int)Math.Ceiling(projected+spread)));
         }

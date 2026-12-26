@@ -83,7 +83,7 @@ namespace HockeyOffice
                             continue;
                         }
                         if(own!=null || y==c.SeasonYear)
-                            Row(Join(own?.Limits,"Касса "+Rub(own?.Cash??c.Money(t))+" · долг "+Rub(own?.Debt??a.Debt)),
+                            Row(Join(own?.Limits,"Бюджет "+Rub(own?.Cash??c.Money(t))+" · долг "+Rub(own?.Debt??a.Debt)),
                                 Career.SeasonName(y),History5.Results(c.Stats5(y),t),Hockey.Clubs[t]);
                     }
                     if(!c.Badges.Earned.Contains(Mammoth9.Award))

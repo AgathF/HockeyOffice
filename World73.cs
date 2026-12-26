@@ -121,7 +121,7 @@ namespace HockeyOffice
             a.Accrued-=due;a.Paid73+=paid;a.Unpaid73=total-paid;
             if(Leagues!=null)File7(t).WageArrears=a.Unpaid73;
             if(current && a.Unpaid73>0 && Managed(t))MailTo(t,"Бухгалтерия","Задержка зарплаты",PayInfo73(t)+
-                ". Пополните кассу. Погашение из доступных средств идёт ежедневно.",Day);
+                ". Пополните бюджет. Погашение из доступных средств идёт ежедневно.",Day);
         }
         internal string Rescue73(int t) => Support232(Legacy232(t),true).Text;
 

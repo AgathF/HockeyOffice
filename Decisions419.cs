@@ -31,7 +31,7 @@ namespace HockeyOffice
         static string PublicReason419(string issue)
         {
             if(issue==null)return null;
-            if(issue.Contains("дефицит"))return "по прогнозу возможен кассовый разрыв.";
+            if(issue.Contains("дефицит"))return "по прогнозу возможен дефицит средств.";
             if(issue.Contains("пола"))return "слишком низкие зарплаты относительно пола.";
             if(issue.Contains("сезона"))return "не хватит места под потолком будущего сезона.";
             if(issue.Contains("денег"))return "не хватает средств на выплату.";

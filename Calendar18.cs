@@ -53,7 +53,7 @@ namespace HockeyOffice
         {
             long balance=Cash;
             Low35=Low=Cash;LowDay=today;
-            if(Cash<0){First=today;Risk=new Point{Day=today,Net=Cash,What="отрицательная касса"};}
+            if(Cash<0){First=today;Risk=new Point{Day=today,Net=Cash,What="отрицательный остаток бюджета"};}
             foreach(var e in Events.OrderBy(x=>x.Day).ThenBy(x=>x.Order))
             {
                 balance+=e.Net;

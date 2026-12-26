@@ -134,7 +134,7 @@ namespace HockeyOffice
                     if(batch.Count!=0)grid.Rows.AddRange(batch.ToArray());
                     if(grid.Rows.Count>0)grid.CurrentCell=grid[0,index];
                     title.Text="Рынок лиг    /    "+Hockey.Clubs[game.Club]+"     ·     "+game.Date.ToString("dd.MM.yyyy")+
-                        "     ·     "+grid.Rows.Count+" игроков     ·     "+(Nhl82.Is(game.Club)?NhlRules82.Usd(game.Money(game.Club)/10):Rubles(game.Money(game.Club)))+" в кассе";
+                        "     ·     "+grid.Rows.Count+" игроков     ·     "+(Nhl82.Is(game.Club)?NhlRules82.Usd(game.Money(game.Club)/10):Rubles(game.Money(game.Club)))+" в бюджете";
                 }
                 finally{grid.ResumeLayout();filling=false;}
                 detail();
@@ -226,7 +226,7 @@ namespace HockeyOffice
                 void reset()
                 {
                     agree.Enabled=false;response.ForeColor=Look73.Ink;
-                    response.Text="Касса "+Career.Amount41(game.Money(buyer))+" млн ₽. "+game.BudgetLabel73(buyer)+" — "+game.Cap73(buyer)+" млн ₽. Проверьте предложение.";
+                    response.Text="Бюджет "+Career.Amount41(game.Money(buyer))+" млн ₽. "+game.BudgetLabel73(buyer)+" — "+game.Cap73(buyer)+" млн ₽. Проверьте предложение.";
                 }
                 void initial()
                 {
@@ -252,7 +252,7 @@ namespace HockeyOffice
                     string risk=a.Accepted && !rights && game.Active65 && game.Lower7(buyer)?game.BudgetRisk14(buyer,
                         game.Limits41(buyer,p,outgoing(),(int)wage.Value).Payroll,(int)fee.Value):"";
                     if(risk.Length>0)response.ForeColor=Color.Maroon;
-                    response.Text=a.Reason??(risk+"Условия согласованы. После регистрации в кассе останется "+
+                    response.Text=a.Reason??(risk+"Условия согласованы. После регистрации в бюджете останется "+
                         Career.Amount41(game.Money(buyer)-(long)fee.Value*1000000)+" млн ₽. "+(rights?"Контракт не заключается.":"Оклад гарантирован. Премий нет."));
                 };
                 void Review()
@@ -266,7 +266,7 @@ namespace HockeyOffice
                     {
                         agree.Enabled=false;
                         response.ForeColor=Color.Maroon;
-                        response.Text=Stale14+(available?" Снова запросите ответ. Касса "+Career.Amount41(game.Money(buyer))+
+                        response.Text=Stale14+(available?" Снова запросите ответ. Бюджет "+Career.Amount41(game.Money(buyer))+
                             " млн ₽. "+(game.Check73(current()).Reason??""):" Переход недоступен либо заявка уже подана.");
                     }
                 }

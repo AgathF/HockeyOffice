@@ -26,7 +26,7 @@ namespace HockeyOffice
             if(c.Club<0 || c.Club!=p.Team)return "Оценка соперника доступна по отчёту скаута.";
             string focus=p.Profile31?.Keys.FirstOrDefault(x=>x.Key==p.Profile31.Focus)?.Name??"выбор штаба";
             return "Оценка штаба "+c.Rating36(p)+" · "+p.AgeText344(c.Date)+" · акцент "+focus+".\r\n"+
-                c.IntelNote9(c.Club,p)+"\r\nСценарии зависят от практики, возраста и амплуа. "+
+                c.Potential(p)+" · Чем больше игр, тем точнее прогноз. Помогают отдел скаутинга и отчёты скаутов.\r\nСценарии зависят от практики, возраста и амплуа. "+
                 "Новые сведения могут изменить прогноз даже без изменения навыков.";
         }
     }
@@ -42,7 +42,7 @@ namespace HockeyOffice
             if(p.ReturnDay>Day)return "После допуска";
             double usage=Outlook33.Opportunity(p);
             if(p.RehabDays>0 || p.Fatigue>52)usage*=.8;
-            return Outlook33.Band(visible,key,p.Position,p.DisplayAge344(Date),Mid36(p),usage,peak);
+            return Outlook33.Band(visible,key,p.Position,p.DisplayAge344(Date),Mid36(p),usage,peak,Radius27(p));
         }
     }
 }

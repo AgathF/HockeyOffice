@@ -177,7 +177,7 @@ namespace HockeyOffice
                 Games=games,League=league,Width=width,FutureWidth=potential,Days=days,
                 Deep36=deep,Cost=deep?1:0,StartDay=start,ReadyDay=start+days,Matches36=fit.Count,
                 Score36=quality+forecast/3-4*width-2*(start+days-Day)-scout.Price,
-                Reason36=(fit.Count>0?string.Join(", ",fit):"вне специализации")+" · матчей "+games
+                Reason36=(fit.Count>0?string.Join(", ",fit):"вне специализации")+" · игр в статистике "+games
             };
         }
 
@@ -210,6 +210,7 @@ namespace HockeyOffice
 
         internal string ForecastV2(Player p)
         {
+            if(OwnNow27(p))return Potential27(p);
             var r=ForecastReport36(p);
             if(r!=null)
             {
@@ -249,7 +250,7 @@ namespace HockeyOffice
             // Favorites use the personal daily digest, including the manager's opt-out.
             if(Star26(p.Id)!=null)return;
             Inbox.Add(new ClubMessage { Day=Day,Sender=r.Author,Subject="Отчёт готов",PlayerId=p.Id,
-                Body=p.Name+". Прогноз развития "+Potential(p)+"\r\n"+r.FinalTerms+
+                Body=p.Name+". "+(OwnNow27(p)?"":"Прогноз развития ")+Potential(p)+"\r\n"+r.FinalTerms+
                     "\r\n\r\nДвойной щелчок по письму откроет отчёт." });
         }
     }

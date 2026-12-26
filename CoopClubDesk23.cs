@@ -132,7 +132,7 @@ namespace HockeyOffice
             Grid.DoubleClick+=(s,e)=>Edit();
             Block();
         }
-        internal void ShowPreview(string text,string title="Пробный расчёт · без изменений в кассе")
+        internal void ShowPreview(string text,string title="Пробный расчёт · без изменений в бюджете")
         {
             detail.Text=text;
             var form=new Form{StartPosition=FormStartPosition.CenterParent,Size=new Size(650,385),

@@ -137,9 +137,9 @@ namespace HockeyOffice
         static string Visible(Career c,Player p)
         {
             var card=c.View31(p);
-            Check(card.Skills.Values.All(s=>s.Contains("–")),"single skill");
+            Check(c.OwnNow27(p)?PrivacyDesk9Test.Exact(card,p):PrivacyDesk9Test.Intervals(card),"skill permissions");
             foreach(var role in Skills31.Roles.Where(x=>x.Applies344(p.Position)))
-                Check(Visible31.Display(Visible31.RoleBand(card,role)).Contains("–"),"single role");
+                Check(Visible31.Display(Visible31.RoleBand(card,role)).Contains("–")!=c.OwnNow27(p),"role permissions");
             var json=Wire.Json().Serialize(card);
             Check(new[]{"Press9","Sights9","Ceiling","Profile31","Pace9","Mature9","PeakAge","Origin341"}.All(k=>!json.Contains(k)),"private fields");
             return json+"|"+c.Rating36(p)+"|"+c.MarketRating36(c.Club,p)+"|"+
@@ -247,14 +247,14 @@ namespace HockeyOffice
             p.Attributes=Enumerable.Repeat(12,6).ToArray();
             p.Overall=12;p.Ceiling=97;p.Pace9=2;
             c.KnowDay9();
-            Check(start==Visible(c,p),"live truth leak");
+            Check(start!=Visible(c,p) && c.Rating36(p)=="12","live update for owner");
             p.Overall=original;p.Ceiling=limit;p.Pace9=learning;p.Profile31.Points=truePoints;p.Attributes=attrs;
             var scout=ScoutProfile.Market.FirstOrDefault(x=>c.EmployedThrough(x)>c.Day+30);
             if(scout==null){scout=ScoutProfile.Market[0];c.Hire(scout);}
             Check(c.AssignmentIssue(p,scout,false)==null,"own inquiry "+c.AssignmentIssue(p,scout,false));
             c.Assign(p,scout,false);
             var order=c.PendingV2(p);
-            Check(order!=null && Visible(c,p).Contains("Отчёт") && c.AssignmentIssue(p,scout,false)!=null,"pending");
+            Check(order!=null && Visible(c,p).Contains("отчёт к") && c.AssignmentIssue(p,scout,false)!=null,"pending");
             int observations=p.Sights9.Single(x=>x.T==0).N;
             c.Day=order.ReadyDay-1;
             c.ScoutMorning36();
@@ -289,7 +289,7 @@ namespace HockeyOffice
             rival.ClubEntryDay=c.Day;
             c.Acquired36(rival,0);
             c.Band9(0,rival,out int x1,out int x2);
-            Check(pre==c.Estimate9(0,rival) && x2-x1>=b-a && c.Rating36(rival).Contains("–"),"transfer");
+            Check(pre==c.Estimate9(0,rival) && x2-x1>=b-a && c.Rating36(rival)==rival.Overall.ToString(),"transfer");
             rival.Role="test-change";
             rival.ReturnDay=c.Day+14;
             c.Band9(0,rival,out int y1,out int y2);

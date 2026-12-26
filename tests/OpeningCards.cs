@@ -105,7 +105,7 @@ namespace HockeyOffice
                 var visitor=c.View31(p);
                 Require(visitor.Hand==own.Hand && visitor.Positions.Values.All(x=>x=="?") &&
                     visitor.Focus==null && !visitor.Observed.Contains("Штаб") &&
-                    PrivacyDesk9Test.Intervals(own) && PrivacyDesk9Test.Intervals(visitor),"privacy "+p.Id);
+                    PrivacyDesk9Test.Exact(own,p) && PrivacyDesk9Test.Intervals(visitor),"privacy "+p.Id);
                 n++;
             }
             c.Club=0;

@@ -40,7 +40,7 @@ namespace HockeyOffice
         void Works()
         {
             var s=c.SnapshotFor62(t,c.Standings());
-            Title("Касса "+Cash86(c.Money(t))+"   ·   "+(a.Work<0?"Выберите проект, чтобы увидеть расчёт":Career.Projects[a.Work]+" до "+Date(a.Completion)),
+            Title("Бюджет "+Cash86(c.Money(t))+"   ·   "+(a.Work<0?"Выберите проект, чтобы увидеть расчёт":Career.Projects[a.Work]+" до "+Date(a.Completion)),
                 "Проект|Направление|Уровень|Смета, "+ClubMoney86.Million(t)+"|Дни|Доступность");
             foreach(int k in Enumerable.Range(0,Plan63.All.Length).OrderBy(i=>Plan63.All[i].Page))
             {

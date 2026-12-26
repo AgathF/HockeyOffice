@@ -38,6 +38,7 @@ namespace HockeyOffice
 
         internal string IntelNote9(int t,Player p)
         {
+            if(t==Club && OwnNow27(p))return "Рейтинг и навыки известны точно";
             var obs=KnownTo9(t,p);
             if(obs==null)return p.Press9==null?"Пока нет данных · ориентир по возрасту":
                 "Публичная оценка · "+DateOf(p.PressDay9)+" · низкая уверенность";

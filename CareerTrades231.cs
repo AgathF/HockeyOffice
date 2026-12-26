@@ -53,7 +53,7 @@ namespace HockeyOffice
                     q.Accepted ? "Клуб согласен." : q.Them.Need+" Встречные условия · "+Career.Payment42(q.Minimum);
                 response.Preview="Получаем · "+string.Join(", ",q.Take.Select(p=>p.Name))+
                     "\r\nОтдаём · "+string.Join(", ",q.Give.Select(p=>p.Name))+"\r\n"+Career.Payment42(q.Fee)+
-                    "\r\nНаша касса после обмена · "+Career.Amount41(q.Us.Money)+" млн ₽.\r\n"+
+                    "\r\nНаш бюджет после обмена · "+Career.Amount41(q.Us.Money)+" млн ₽.\r\n"+
                     (game.Managed(q.Partner) ? "Условия регистрации соблюдены." :
                         "Под потолком · "+Career.Amount41(game.SalaryCap*1000000L-q.Us.After.Cap)+" млн ₽.")+"\r\n"+their;
                 return q.Accepted ? Answer.Yes("Предварительный расчёт.") : Answer.No(response.Preview);
@@ -75,7 +75,7 @@ namespace HockeyOffice
                 var release=ReleaseTerms(game,who,o.Role==1,o.Option);
                 if(release.Issue!=null)return Answer.No(release.Issue);
                 response.Preview=who.Name+" · "+release.Terms+"\r\nК выплате сейчас "+Career.Amount41(release.Now)+
-                    " млн ₽. Остаток в кассе "+Career.Amount41(release.Cash)+" млн ₽.";
+                    " млн ₽. Остаток в бюджете "+Career.Amount41(release.Cash)+" млн ₽.";
             }
             return Answer.Yes("Предварительный расчёт.");
         }

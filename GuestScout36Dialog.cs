@@ -24,6 +24,7 @@ namespace HockeyOffice
             if(Busy || offline || State==null)return;
             var state=State;
             bool plan=player!=null;
+            bool own=plan && state.Club>=0 && player.Team==state.Club;
             poll.Stop();
             try
             {
@@ -38,7 +39,7 @@ namespace HockeyOffice
                     var title=Banner(plan?player.Name+"  /  "+(player.Group36??Team(player.Team))+"  /  "+player.Position:
                         "Служба скаутинга    ·    в штате "+staff.Count(s=>s.Hired)+" из "+ScoutProfile.Limit36);
                     title.AutoEllipsis=true;
-                    var grid=plan?Table("Скаут|175","Специализация|270","Задания|87","Начало|100","Отчёт к|100","Ориентир|93","Доплата|112"):
+                    var grid=plan?Table("Скаут|175","Специализация|270","Задания|87","Начало|100","Отчёт к|100",own?"Прогноз|93":"Ориентир|93","Доплата|112"):
                         Table("Скаут|172","Специализация|263","Стаж|58","Точность|84","Молодёжь|96","Потенциал|95","Задания|80","За год|118","Договор до|108");
                     var note=TextArea();note.Dock=DockStyle.Bottom;note.Height=f.Font.Height*6+12;
                     var mode=Choice(new[]{"Обычный анализ","Углублённый анализ"},211);
@@ -96,8 +97,8 @@ namespace HockeyOffice
                             assignNow.Text=q.Start>day?"В очередь":"Назначить";
                             details+="\r\n"+q.League+"   ·   матчей "+q.Games+"   ·   начало "+Date(q.Start)+
                                 "   ·   отчёт к "+Date(q.Due)+"   ·   оплата "+q.Cost+
-                                "\r\n"+q.Reason+"   ·   Ориентир ширины общей оценки "+q.Width+" б., прогноза через два сезона "+q.FutureWidth+
-                                " б. Точность зависит от наблюдений и состояния игрока.";
+                                "\r\n"+q.Reason+(own?"   ·   Скаут уточнит потенциал. «Прогноз» показывает навык скаута по шкале до 100.":"   ·   Ориентир ширины общей оценки "+q.Width+" б., прогноза через два сезона "+q.FutureWidth+
+                                " б. Точность зависит от наблюдений и состояния игрока.");
                             string block=s.Hired?q.Issue:q.HireIssue??"Сначала наймите скаута. Задание подтверждается отдельно.";
                             if(!String.IsNullOrEmpty(block))details+="\r\n"+block;
                         }
@@ -118,7 +119,7 @@ namespace HockeyOffice
                         Fill(grid,visible.Select(s=>{
                             var q=Quote(s);
                             string count=s.Hired?s.Count+"/"+ScoutProfile.QueueLimit36:"—";
-                            var item=plan?Item(s,s.Name,s.Specialty,count,Date(q.Start),Date(q.Due),"≈ "+q.Width+" б.",q.Cost):
+                            var item=plan?Item(s,s.Name,s.Specialty,count,Date(q.Start),Date(q.Due),own?s.Potential.ToString():"≈ "+q.Width+" б.",q.Cost):
                                 Item(s,s.Name,s.Specialty,s.Experience,s.Accuracy,s.Youth,s.Potential,count,s.Price,s.Hired?Date(s.Until):"—");
                             if(s==best || !plan && s.Hired)item.ForeColor=Mint;
                             return item;

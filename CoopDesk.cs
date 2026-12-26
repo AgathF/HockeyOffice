@@ -198,7 +198,7 @@ namespace HockeyOffice
             var me=v.League.Seats.First(x=>x.Club==v.Club);
             Text="Кабинет менеджера   ·   HockeyOffice";
             header.Text=(v.Leagues24?.League??"КХЛ")+"  ·  "+Team(v.Club)+"   /   "+me.Name+"     ·     "+Date(v.League.Day)+(host?"     ·     Хост":"");
-            money.Text="Касса "+v.Cash+" млн ₽      Ведомость "+v.Payroll+" / "+v.Cap+" млн ₽      Пол "+v.Floor+"      Далее   "+v.NextGame;
+            money.Text="Бюджет "+v.Cash+" млн ₽      Ведомость "+v.Payroll+" / "+v.Cap+" млн ₽      Пол "+v.Floor+"      Далее   "+v.NextGame;
             Money82(v);
 
             if(change || first || v.League.Version!=previousVersion)

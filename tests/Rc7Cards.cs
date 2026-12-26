@@ -75,7 +75,7 @@ namespace HockeyOffice
                 var v=views[i];
                 Check(v.AgeText344==p.AgeText344(c.Date) && v.Focus!=null && v.Development344!=null &&
                     v.Hand==PublicPositions32.Hand(c,p) && v.Skills.Count==defs.Length &&
-                    PrivacyDesk9Test.Intervals(v),"own skill intervals");
+                    PrivacyDesk9Test.Exact(v,p),"own skills");
                 var midpoint=defs.Select(d=>SkillGuideV2.Band(v.Skills[d.Key])).Select(band=>(byte)((band[0]+band[1])/2)).ToArray();
                 Check(SkillGuideV2.BestTactic344(v)==Tactic42.Leading344(p.Position,midpoint).Title,
                     "visible tactical profile");

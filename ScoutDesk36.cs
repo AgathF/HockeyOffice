@@ -31,7 +31,7 @@ namespace HockeyOffice
             Func<bool> current=()=>game==career && game.Club==home &&
                 (!picking || (!target.Retired && !target.Relief && game.ScoutTarget36(target.Id)==target));
             var staff=picking
-                ? ScoutListV2("Скаут","Специализация","Занятость","Отчёт к","Разброс","Доплата","Оклад за год")
+                ? ScoutListV2("Скаут","Специализация","Занятость","Отчёт к",game.OwnNow27(target)?"Прогноз":"Разброс","Доплата","Оклад за год")
                 : ScoutListV2("Скаут","Специализация","Стаж","Точность","Юниоры","Прогноз","Срок","Задания","За год","В штате до");
             staff.Name="SpecialistsV2";
             var mode=ClubUi.Choice(new[]{"Обычный анализ","Углублённый анализ"},window.Font.Height*10);
@@ -100,7 +100,7 @@ namespace HockeyOffice
                     assignNow.Text=plan.StartDay>game.Day?"В очередь":"Назначить";
                     string timing="Начало "+game.DateOf(plan.StartDay)+"   ·   "+plan.Days+" дн.   ·   Отчёт к "+game.DateOf(plan.ReadyDay)+
                         "   ·   "+(plan.Cost==0?"Задание входит в оклад":"Доплата "+game.ScoutMoney36(plan.Cost));
-                    string expectation="Примерный разброс оценки — "+plan.Width+" б., прогноза на два сезона — "+plan.FutureWidth+
+                    string expectation=game.OwnNow27(target)?"Рейтинг и навыки известны. Скаут уточнит потенциал. «Прогноз» показывает навык скаута по шкале до 100.":"Примерный разброс оценки — "+plan.Width+" б., прогноза на два сезона — "+plan.FutureWidth+
                         " б. Чем уже интервал, тем точнее оценка.";
                     detail.Present(headline+"   /   "+plan.Reason36,scores,timing,expectation,issue);
                 }
@@ -156,7 +156,7 @@ namespace HockeyOffice
                             var plan=plans[s];
                             string load=!hired?"На рынке":jobs==0?"Свободен":"Заданий "+jobs+"/"+ScoutProfile.QueueLimit36;
                             row=ScoutRowV2(staff,s,s.Name,focus,load,game.DateOf(plan.ReadyDay),
-                                "≈ "+plan.Width+" б.",plan.Cost>0?game.ScoutMoney36(plan.Cost):"В окладе",wage);
+                                game.OwnNow27(target)?s.Potential.ToString():"≈ "+plan.Width+" б.",plan.Cost>0?game.ScoutMoney36(plan.Cost):"В окладе",wage);
                             if(best==s)row.BackColor=Color.FromArgb(218,244,237);
                         }
                         else

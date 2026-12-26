@@ -69,7 +69,7 @@ namespace HockeyOffice
                 ClubMoney86.Amount(Club,account.Unpaid73)+". Проверьте средства клуба.","К бюджету",Day);
             int monthEnd=Day+DateTime.DaysInMonth(Date.Year,Date.Month)-Date.Day;
             if(account.Debt>0 && monthEnd<=Day+7 && account.LastMonth<monthEnd)
-                Add("budget","Платёж по кредиту","Списание в конце месяца. Проверьте остаток в кассе.",
+                Add("budget","Платёж по кредиту","Списание в конце месяца. Проверьте остаток в бюджете.",
                     "К бюджету",monthEnd,notice:true);
             foreach(var p in Players.Where(p=>p.Team==Club && !p.Retired && !p.InSystem && !p.Relief && !p.JuniorRights))
             {

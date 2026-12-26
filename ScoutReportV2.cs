@@ -86,11 +86,11 @@ namespace HockeyOffice
                 var fit=ManagerPositions31.From(View31(x));
                 return primary.Any(i=>fit[i]>PositionFit.Unavailable);
             })
-                .OrderByDescending(x=>Estimate9(Club,x)).ThenBy(x=>x.Name).ToArray();
+                .OrderByDescending(x=>Mid36(x)).ThenBy(x=>x.Name).ToArray();
             int need=primary.Length==0?RoleSlots(p.Position):primary.Sum(i=>i==5?2:i>=3?3:4);
             RatingBand36(p,out int lo,out int hi);
-            int ahead=peers.Count(x=>{Band9(Club,x,out int a,out int b);return a>hi;});
-            int overlap=peers.Count(x=>{Band9(Club,x,out int a,out int b);return a<=hi && b>=lo;});
+            int ahead=peers.Count(x=>{RatingBand36(x,out int a,out int b);return a>hi;});
+            int overlap=peers.Count(x=>{RatingBand36(x,out int a,out int b);return a<=hi && b>=lo;});
             int possible=ahead+overlap;
             bool shortHanded=peers.Length<need;
             bool reliable=scan?.Intel9==true && !scan.Migrated && !stale && hi-lo<=10 && scan.Sample>=8;
@@ -107,7 +107,7 @@ namespace HockeyOffice
             if(p.ReturnDay>Day)risks.Add("Недоступен до "+Return63(p)+".");
             if(primary.Length==0)risks.Add("Точная позиция не подтверждена. Сравнение по амплуа.");
             if(ahead>=need)risks.Add("За место придётся конкурировать с полной группой игроков.");
-            if(overlap>0)risks.Add("Оценка пересекается с уровнем конкурентов. Уточните её перед выбором роли.");
+            if(!owner && overlap>0)risks.Add("Оценка пересекается с уровнем конкурентов. Уточните её перед выбором роли.");
             if(risks.Count==0)risks.Add("По открытым данным явных ограничений нет.");
             string verdict=owner?"Игрок уже в составе. Сравните с партнёрами по позиции.":
                 !reliable?"Пока недостаточно данных для решения о переходе.":
@@ -123,17 +123,21 @@ namespace HockeyOffice
             yield return new Section("Игровые специализации",Leaders(c,goalie));
             yield return new Section("Подходящие позиции",Positions(c)+"   ·   "+Visible31.Hand(c,goalie));
             yield return new Section("Конкуренция в составе", (shortHanded?"Дефицит":"Есть конкуренция")+"   ·   мест "+need+"   ·   кандидатов "+peers.Length+
-                "\r\n"+(peers.Length==0?"Нет прямых конкурентов.":possible==0?"Все уступают по рейтингу.":("Не слабее кандидата — "+ahead+". Внутри интервала — "+overlap+"."))+"\r\n"+
+                "\r\n"+(peers.Length==0?"Нет прямых конкурентов.":possible==0?"Все уступают по рейтингу.":("Рейтинг выше у "+ahead+" игроков. "+(owner?"Такой же рейтинг у ":"В пределах оценки — ")+overlap+"."))+"\r\n"+
                 string.Join(", ",peers.Take(3).Select(x=>x.Name+" "+Rating36(x)).DefaultIfEmpty("")));
             yield return new Section("Предполагаемая роль",(!reliable?"Требуется уточнение":possible==0?(goalie?"Кандидат на место первого вратаря":p.Position=="Защитник"?"Кандидат в первую пару":"Кандидат в первое звено"):possible<need?"Глубина основного состава":ahead<need?"Граница состава и резерва":"Резерв")+
                 ". Оценка по общему рейтингу, без контрактных обещаний.");
-            yield return new Section("Перспективы развития",Potential(p)+"\r\nОриентир на перспективу. Реальный рост зависит от возраста и практики.");
+            string projection=Potential(p);
+            if(owner && scan?.Intel9==true && !scan.Migrated && scan.FutureLow>0)
+                projection+="\r\nНа два сезона по отчёту от "+DateOf(report.ReadyDay)+" · "+
+                    Range(scan.FutureLow,Math.Min(99,scan.FutureLow+scan.FutureWidth-1));
+            yield return new Section("Перспективы развития",projection+"\r\nРеальный рост зависит от возраста и практики.");
             yield return new Section("Возможные риски",string.Join(" ",risks),System.Drawing.Color.Sienna);
             yield return new Section("Зарплата и запрос клуба за переход",(report.FinalTerms??"Финансовых сведений нет.")+
                 "\r\nУсловия на дату отчёта. Перед сделкой проверьте текущий запрос.");
             var last=Reports.Where(x=>LocalReportV2(x,p)).Max(x=>x.ReadyDay);
             yield return new Section("Достоверность   ·   "+(stale?"устарело":reliable?"достаточная":"ограниченная"),
-                report.Author+"  ·  "+DateOf(report.ReadyDay)+"  ·  ширина оценки "+report.Span+" на дату отчёта. "+IntelNote9(Club,p)+
+                report.Author+"  ·  "+DateOf(report.ReadyDay)+(owner?"  ·  "+IntelNote9(Club,p):"  ·  ширина оценки "+report.Span+" на дату отчёта. "+IntelNote9(Club,p))+
                 (scan?.League==null?"":"\r\nМатчей в выборке "+scan.Sample+"  ·  уровень "+scan.League)+
                 "\r\nПоследнее наблюдение  "+DateOf(last)+
                 (scan?.Migrated==true?"  ·  перенесено из старого слота":""));

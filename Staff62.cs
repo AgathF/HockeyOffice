@@ -112,7 +112,7 @@ namespace HockeyOffice
                 long room=cal.Free+(head?cal.HeldHead:0);
                 if(room<cost*Million41)return "не покрыт платёжный календарь до августа";
             }
-            if(s.Low<cost)return "минимум кассы ниже цены";
+            if(s.Low<cost)return "минимальный остаток бюджета ниже цены";
             if(s.Horizon[1].FreeCash<0 && cost>s.Balance*.12)return "обязательства следующего года";
             return null;
         }

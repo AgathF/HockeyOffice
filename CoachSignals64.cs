@@ -26,8 +26,8 @@ namespace HockeyOffice
     {
         string CoachRange9(Player p,string key)
         {
-            MarkBand9(Club,p,key,out int lo,out int hi);
-            return lo<hi ? lo+"–"+hi : "нужны наблюдения";
+            VisibleMark27(p,key,out int lo,out int hi);
+            return Range(lo,hi);
         }
 
         public List<UnitReview64> LowerReviews64=new List<UnitReview64>();

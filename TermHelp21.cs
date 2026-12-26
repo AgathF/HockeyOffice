@@ -10,7 +10,7 @@ namespace HockeyOffice
     {
         internal const int Delay=1000;
         internal const string Guide="Задержите курсор над выделенным словом на секунду. Отключить подсказки — «Карьера» → «Настройки страницы».";
-        internal const string Rating="Интервал показывает оценку клуба. Чем он уже, тем точнее известен уровень игрока.";
+        internal const string Rating="Рейтинг и навыки своих игроков точные. Матчи, отдел скаутинга и отчёты скаутов уточняют потенциал. У соперников показан диапазон оценок.";
         static string SettingsFile=>Path.Combine(Path.GetDirectoryName(Saves.FileFor(0)),"profile.hints");
         static bool Read()
         {

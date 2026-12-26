@@ -67,7 +67,7 @@ namespace HockeyOffice
                 Offer(row,id,"Сохранить поручение",(v,apply)=>c.Delegate232(actor,area,v[0]==1,apply),Flag("Поручить отделу",on));
             }
             Delegation("sponsors","Договоры","Занять свободные рекламные места",Delegation232.Sponsors,shop.DelegateDeals);
-            Delegation("stock","Склад","Закупать товар из свободной кассы",Delegation232.Stock,shop.AutoStock);
+            Delegation("stock","Склад","Закупать товар из доступных средств",Delegation232.Stock,shop.AutoStock);
             Delegation("prices","Цены","Управлять тарифами и ценами магазина",Delegation232.Prices,shop.DelegatePrices);
             Row(caution,"Через 30 дней",Cash86(near.Plan.End),c.Risk65(near));
             Row(caution+"\r\nМинимум "+Cash86(far.Plan.Low)+" на "+far.Plan.LowDate.ToString("dd.MM.yyyy"),
@@ -100,7 +100,7 @@ namespace HockeyOffice
                 "Зарплата по уже оплаченному договору повторно не удерживается.",
                 "План найма",Cash86(v.HeadPlan),"Защищено "+Cash86(v.HeldHead));
             Row(detail,"Можно потратить сегодня",Cash86(v.Free),"Резерв "+Cash86(v.Reserve));
-            Row(detail+"\r\nВключены оценка выездов, заявок и минимального состава. Без будущей кассы матчей, продаж, займов и помощи.",
+            Row(detail+"\r\nВключены оценка выездов, заявок и минимального состава. Без будущей выручки от матчей, продаж, займов и помощи.",
                 "Риск платежа",Cash86(v.Short),v.First<0?"Покрытие до "+Date(v.Until):Date(v.First)+" · "+v.Risk.What+" · "+Cash86(-v.Risk.Net));
             Row("Утверждённый график сезона "+b.Year+". Ведомости и взносы по действующим договорам до "+Date(v.Until)+
                 " · "+Cash86(v.Payroll+v.Charges)+". Дальнейший базовый план "+Cash86(v.NextBase)+" пока условный.",

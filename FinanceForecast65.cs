@@ -70,7 +70,7 @@ namespace HockeyOffice
             long now=Money(t)-upFront*Million41-settlement;
             view.Plan=new Outlook41{End=now,Low=now,LowDate=Date,Debt=a.Debt};
             view.Parts[0]=now;
-            view.Flow(Date,4,-a.Unpaid73,now<0?"касса уже отрицательная":"просроченная зарплата");
+            view.Flow(Date,4,-a.Unpaid73,now<0?"бюджет уже в минусе":"просроченная зарплата");
             // A missed receipt is a claim, not spendable cash. Keep the payer liability.
             var flows=book.Bills.Where(x=>x.Source!="pay" && x.Remaining!=0 &&
                 !(x.Source=="farm" && x.Remaining>0 && x.Due<=Day)).ToList();

@@ -58,7 +58,7 @@ namespace HockeyOffice
             long limit=Cap73(Club,y)*Million41;
             long room=limit-Limits41(Club,registered:true).Cap;
             long next=Cap73(Club,y+1)*Million41-FutureCap41(Club,y+1);
-            return "Касса "+StaffMoney86(Money(Club))+". "+BudgetLabel73(Club)+" при заявке — "+
+            return "Бюджет "+StaffMoney86(Money(Club))+". "+BudgetLabel73(Club)+" при заявке — "+
                 StaffMoney86(limit)+". Свободно до сделки "+StaffMoney86(room)+
                 ", в "+SeasonName(y+1)+" по подписанным договорам "+StaffMoney86(next)+".";
         }
@@ -75,6 +75,7 @@ namespace HockeyOffice
 
         string StaffFit64(Player p,int slot)
         {
+            if(OwnNow27(p))return " Рейтинг "+Rating36(p)+", совместимость "+VisibleFit(p)+".";
             int days=IntelAge9(Club,p);
             Band9(Club,p,out int lo,out int hi);
             string source=days<0?"Публичная оценка":"Наблюдение от "+DateOf(Day-days);

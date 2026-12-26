@@ -156,7 +156,7 @@ namespace HockeyOffice
             var go=new Button{Text="Вложить в академию",Dock=DockStyle.Fill,FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(15,77,123),ForeColor=Color.White};
             Action refresh=delegate{
                 int t=game.Club,paid=game.SchoolSpent41[t];
-                note.Text=Hockey.Clubs[t]+"   /   "+Career.SeasonName(game.SeasonYear)+"\r\nВложено "+paid+" млн ₽    ·    в кассе "+game.Cash[t]+" млн ₽\r\n\r\nШкола учитывает ежемесячный бюджет, наставников и доступный лёд. Качество и охват растут несколько лет. Поздний платёж не меняет готовый выпуск.\r\n"+string.Join("\r\n",Career.JuniorClubs41().Where(x=>int.Parse(x[2])==t).Select(x=>x[1]+" · "+game.IntakeText9(int.Parse(x[0]))))+"\r\n\r\nОплата сразу, до 31 июля "+(game.SeasonYear+1)+". При повышении уровня списывается только разница. Вложения не возвращаются.";
+                note.Text=Hockey.Clubs[t]+"   /   "+Career.SeasonName(game.SeasonYear)+"\r\nВложено "+paid+" млн ₽    ·    в бюджете "+game.Cash[t]+" млн ₽\r\n\r\nШкола учитывает ежемесячный бюджет, наставников и доступный лёд. Качество и охват растут несколько лет. Поздний платёж не меняет готовый выпуск.\r\n"+string.Join("\r\n",Career.JuniorClubs41().Where(x=>int.Parse(x[2])==t).Select(x=>x[1]+" · "+game.IntakeText9(int.Parse(x[0]))))+"\r\n\r\nОплата сразу, до 31 июля "+(game.SeasonYear+1)+". При повышении уровня списывается только разница. Вложения не возвращаются.";
                 choice.Items.Clear();
                 foreach(int n in Career.SchoolLevels41.Where(x=>x>paid))
                     choice.Items.Add(n+" млн ₽  ·  +"+Math.Round(6.5*Math.Sqrt(n/30.0))+"% к эффекту практики  ·  доплата "+(n-paid)+" млн ₽");

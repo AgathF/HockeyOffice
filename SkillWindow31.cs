@@ -270,7 +270,7 @@ namespace HockeyOffice
             clear.Visible=b!=null;
             string roleUse=Role.SelectedIndex<roles.Length?Uses[grade.Key]:tasks36[Role.SelectedIndex-roles.Length].Task;
             string weights36=string.Join("   ·   ",grade.FactorsV2.Take(3).Select(x=>defs[x.Key].Name+" "+grade.Percent344(x.Value)));
-            selection.Text=b==null?"По роли   "+Score(a)+"    ·    "+roleUse+"\r\nСиним выделены    "+weights36+"    ·    Узкий интервал — точнее оценка":
+            selection.Text=b==null?"По роли   "+Score(a)+"    ·    "+roleUse+"\r\nСиним выделены    "+weights36+"    ·    У своих игроков навыки известны точно":
                 "По роли    А   "+people[id].Name+"   "+Score(a)+"     /     Б   "+people[opponent].Name+"   "+Score(b)+"      ·      Δ — минимальный перевес     ≈ — оценки пересекаются"+
                 "\r\n"+Differences344(defs,a,b)+"    ·    Синим выделены ключевые навыки роли";
             var body=new List<Section>();
@@ -414,9 +414,7 @@ namespace HockeyOffice
                 var row=Summary31(person);
                 row.Age=person.DisplayAge344(game.Date);
                 row.Group36=game.ClubNameV2(person);
-                game.RatingBand36(person,out int low,out int high);
-                row.RatingText36=low<high?low+"–"+high:"—";
-                row.Rating=low<high?(low+high)/2:0;
+                Projection.Ratings36(game,person,row);
                 return row;
             }
             f.Candidates36=()=>{
