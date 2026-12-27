@@ -173,7 +173,10 @@ namespace HockeyOffice
             typeof(Control).GetMethod("OnMouseUp",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(list,
                 new object[]{new MouseEventArgs(MouseButtons.Left,1,hit.X,hit.Y,0)});
             Application.DoEvents();
-            check(Desks.Any(x=>x.Name=="PlayerProfile36" && (string)x.Tag==RowId42(row.Tag)),"left click profile");
+            check(!Desks.Any(x=>x.Name=="PlayerProfile36"),"left click selects only");
+            row.Selected=true;
+            DoubleClickRow(list);
+            check(Desks.Any(x=>x.Name=="PlayerProfile36" && (string)x.Tag==RowId42(row.Tag)),"double click profile");
             CloseDesks();
             foreach(var candidate in c.Players.Where(x=>x.Team>=0 && x.Team!=c.Club && x.Position==own.Position &&
                 !x.Relief && !x.InSystem && !x.Retired && x.Profile31!=null).OrderByDescending(x=>x.Overall).Take(4))

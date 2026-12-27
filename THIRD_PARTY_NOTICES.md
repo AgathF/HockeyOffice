@@ -1,5 +1,9 @@
 # Происхождение данных и методов
 
+## 0.42.4 · Расширенный набор портретов
+
+Источники локальной проверки включают [НХЛ](https://www.nhl.com/player), [КХЛ](https://khlallstar.ru/), заявки [ВХЛ](https://r-hockey.ru/team/1181-Ugra/roster) и [МХЛ](https://r-hockey.ru/team/1647-Loco/roster) на R-Hockey, страницы клубов [СКА-ВМФ](https://vmf.ska.ru/team/roster/), [Торос](https://hctoros.ru/team/), [Звезда](https://star.cska-hockey.ru/players/265), [СКА-Юниор](https://junior.ska.ru/team/), [Калуга](https://www.hckaluga.ru/player-statistics/213) и [Colorado Eagles](https://www.coloradoeagles.com/players/detail/prishchepov). Права на изображения принадлежат их правообладателям. Фотографии и архивы с ними хранятся у владельца. Игра работает с файлами на диске и не обращается к этим сайтам.
+
 ## 0.42.1 · Локальные портреты
 
 Игра использует файлы из локальной установки владельца. Источник портрета [Джета Гривза](https://www.nhl.com/sv/player/jet-greaves-8482982/home) в проверочной сборке — [медиатека НХЛ](https://assets.nhle.com/mugs/nhl/20262027/CBJ/8482982.png). Портреты не входят в репозиторий. Игра не загружает их по сети.

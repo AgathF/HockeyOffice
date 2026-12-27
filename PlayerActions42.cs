@@ -36,6 +36,10 @@ namespace HockeyOffice
         private static string RowId42(object tag)
         {
             if (tag is Player p) return p.Id;
+            if (tag is PlayerRow choice) return choice.Id;
+            if (tag is NhlTradePlayer82 trade) return trade.Id;
+            if (tag is MarketRow85 international) return international.Id;
+            if (tag is DraftRow84 draft) return draft.Id;
             if (tag is NhlCapRow82 cap && (cap.Active || cap.Reserve)) return cap.Id;
             if (tag is StatRow stat) return stat.Id;
             if (tag is VhlStat lower) return lower.Id;
@@ -61,11 +65,13 @@ namespace HockeyOffice
         // Selection changes by keyboard, sorting and refresh never open a profile.
         private void BindPlayerActions42(Control root)
         {
-            if (root is ListView || root is DataGridView)
+            if (root is ListView || root is DataGridView || root is PlayerPortrait)
             {
                 root.MouseUp-=PlayerMouse42;
+                root.MouseDown-=PlayerDoubleClick424;
                 root.KeyDown-=PlayerKeys42;
                 root.MouseUp+=PlayerMouse42;
+                root.MouseDown+=PlayerDoubleClick424;
                 root.KeyDown+=PlayerKeys42;
                 return;
             }
@@ -74,6 +80,7 @@ namespace HockeyOffice
 
         private string HitPlayer42(Control source,Point at)
         {
+            if(source is PlayerPortrait portrait)return portrait.Tag as string;
             if (source is ListView list)
             {
                 var item=list.HitTest(at).Item;
@@ -93,22 +100,50 @@ namespace HockeyOffice
 
         private void PlayerMouse42(object sender,MouseEventArgs e)
         {
-            if (game==null || closingDesks || refreshing) return;
+            if (e.Button!=MouseButtons.Right || game==null || closingDesks || refreshing) return;
             var source=(Control)sender;
             if (source.IsDisposed || !source.ClientRectangle.Contains(e.Location)) return;
-            if (e.Button==MouseButtons.Right)
-            {
-                ShowActions42(source,e.Location,HitPlayer42(source,e.Location));
-                return;
-            }
-            if (source==roster || e.Button!=MouseButtons.Left || e.Clicks>1) return;
+            ShowActions42(source,e.Location,HitPlayer42(source,e.Location));
+        }
+
+        private void PlayerDoubleClick424(object sender,MouseEventArgs e)
+        {
+            // MouseUp always reports one click on native lists. The second press
+            // supplies the double-click count and the actual client coordinates.
+            if (e.Clicks!=2 || e.Button!=MouseButtons.Left || game==null || closingDesks || refreshing) return;
+            var source=(Control)sender;
+            if (source==roster || source.IsDisposed || !source.ClientRectangle.Contains(e.Location)) return;
             // A tick in a trade package selects the asset. A name opens the profile.
-            if (source is ListView list && (list.Name=="ComparePlayersV2" ||
-                list.CheckBoxes && (list.HitTest(e.Location).Location & ListViewHitTestLocations.StateImage)!=0)) return;
+            if (source is ListView list)
+            {
+                if (list.Name=="ComparePlayersV2" || list.Name=="PlayersByUnit36") return;
+                var hit=list.HitTest(e.Location);
+                if (list.CheckBoxes && (hit.Location & ListViewHitTestLocations.StateImage)!=0) return;
+                if (list==shortlist && hit.Item!=null && hit.SubItem==hit.Item.SubItems[3]) return;
+            }
             var p=Resolve42(HitPlayer42(source,e.Location));
             if(p==null)return;
             if(p.Retired)OpenPlayerHistory(p);
             else OpenProfile(p,source.FindForm());
+        }
+
+        // A paragraph may contain several names. LinkClicked identifies the link
+        // on the first release. WinForms suppresses it on the second release.
+        private void BindEntityLinks424(LinkLabel label,Player single=null)
+        {
+            LinkLabel.Link previous=null;
+            label.MouseDown+=(s,e)=>{if(e.Clicks==1)previous=null;};
+            label.LinkClicked+=(s,e)=>{
+                if(single!=null)return;
+                if(!(e.Link.LinkData is Player))OpenEntity(label.FindForm(),e.Link.LinkData);
+                else if(e.Button==MouseButtons.Left)previous=e.Link;
+            };
+            label.MouseDoubleClick+=(s,e)=>{
+                if(e.Button!=MouseButtons.Left)return;
+                var target=single??(previous!=null && label.Links.Contains(previous)?previous.LinkData as Player:null);
+                previous=null;
+                if(target!=null)OpenProfile(target,label.FindForm());
+            };
         }
 
         private void PlayerKeys42(object sender,KeyEventArgs e)

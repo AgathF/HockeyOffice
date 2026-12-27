@@ -180,26 +180,32 @@ namespace HockeyOffice
             var salary=Number(0,250,0);var term=Number(1,4,2);var role=Choice(Hockey.Roles,188);
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
             panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));panel.RowStyles.Add(new RowStyle(SizeType.Percent,100));panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            ListView Group(int club,int col)
+            TradeTable424 Group(int club,int col)
             {
-                var list=Table("Хоккеист|211","Амплуа|126","Рейт.|60");list.CheckBoxes=true;
+                var list=new TradeTable424{Name=col==0?"Take24":"Give24"};
+                if(owner is CoopDesk coop)coop.Bind23(list);
                 foreach(var p in pool.Where(x=>x.Team==club && x.LoanTo24<0 && !x.Rights24).OrderByDescending(x=>x.Id==order.Target).ThenByDescending(x=>x.Rating))
-                {
-                    var item=Item(p,p.Name,p.Position,Rating82(p));list.Items.Add(item);item.Checked=p.Id==order.Target;
-                }
-                panel.Controls.Add(Label((col==0?"Получаем из «":"Отдаём из «")+Team(club)+"»",10,true),col,0);
+                    list.AddRow(p,p.Id==order.Target);
+                panel.Controls.Add(Label((col==0?"Получаем из «":"Отдаём из «")+Team(club)+"» · млн ₽ · Сортировка по заголовкам",10,true),col,0);
                 panel.Controls.Add(list,col,1);return list;
             }
             var take=Group(order.Seller,0);var give=Group(order.Club,1);
             var bar=Row(Label("Клубу, млн ₽"),amount,Label("До трёх с каждой стороны. Для нескольких входящих нужен обмен."));
             panel.Controls.Add(bar,0,2);panel.SetColumnSpan(bar,2);
-            var terms=Row(Label("Первому игроку, млн ₽"),salary,Label("Лет"),term,role,Label("0 — условия агента, как для остальных."));
+            var recipient=Label("Первому игроку, млн ₽");
+            void ShowRecipient()
+            {
+                var first=take.Picks.FirstOrDefault();
+                recipient.Text=(first==null?"Первому игроку":first.Text)+", млн ₽";
+            }
+            take.HandleCreated+=(s,e)=>take.BeginInvoke(new Action(ShowRecipient));
+            take.ItemChecked+=(s,e)=>{if(take.Visible && take.FindForm()?.Visible==true)ShowRecipient();};
+            var terms=Row(recipient,salary,Label("Лет"),term,role,Label("0 — условия агента, как для остальных."));
             panel.Controls.Add(terms,0,3);panel.SetColumnSpan(terms,2);
-            string[] Ids(ListView list)=>list.CheckedItems.Cast<ListViewItem>().Select(row=>((PlayerRow)row.Tag).Id).ToArray();
-            return Editor24(owner,"Рынок лиг · покупка или пакет",panel,"Сверить договоры",1000,620,()=>{
+            return Editor24(owner,"Рынок лиг · покупка или пакет",panel,"Сверить договоры",1480,620,()=>{
                 order.Amount=(int)salary.Value;
                 if(order.Amount>0){order.Role=role.SelectedIndex;order.Years=(int)term.Value;}else order.Role=order.Years=0;
-                order.Take=Ids(take);order.Give=Ids(give);order.Target=order.Take.FirstOrDefault();order.Fee=(int)amount.Value;
+                order.Take=take.Ids();order.Give=give.Ids();order.Target=order.Take.FirstOrDefault();order.Fee=(int)amount.Value;
                 if(order.Give.Length==0)order.Give=null;
                 return order.Take.Length>0 && order.Take.Length<=3 && (order.Give?.Length??0)<=3 && (order.Take.Length==1 || order.Give!=null);
             },local);

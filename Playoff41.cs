@@ -333,7 +333,7 @@ namespace HockeyOffice
                     if (p == null) continue;
                     var link = new LinkLabel { AutoSize = true, Text = p.Name, LinkColor = blue,
                         Margin = new Padding(8, 8, 14, 4) };
-                    link.LinkClicked += (s,e)=>{if(e.Button==MouseButtons.Left)OpenProfile(p,f);};
+                    BindEntityLinks424(link,p);
                     link.MouseUp+=(s,e)=>{if(e.Button==MouseButtons.Right)ShowActions42(link,e.Location,p.Id);};
                     links.Controls.Add(link);
                     if(ids.Length==1)

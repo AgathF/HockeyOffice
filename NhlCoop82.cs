@@ -244,6 +244,13 @@ namespace HockeyOffice
         // synchronously here because the shared ledger editor immediately
         // re-reads the accepted state. Network failures use the normal retry
         // and receipt path (the original order id is retained).
+        internal void BindTrade82(ListView list)
+        {
+            list.MouseDown+=(s,e)=>{
+                if(e.Clicks==2 && e.Button==MouseButtons.Left && list.HitTest(e.Location).Item?.Tag is NhlTradePlayer82 choice &&
+                    Person23(choice.Id) is PlayerRow p)Inspect23(p);
+            };
+        }
         void OpenNhl82(bool trades,string focus36=null)
         {
             if(Busy || offline || State?.Cap82==null)return;
@@ -256,12 +263,17 @@ namespace HockeyOffice
                 else
                     NhlCapDesk82.Show(this,()=>State.Cap82,
                         (action,id)=>Submit82(Order.Make(State,"cap82",string.IsNullOrEmpty(id)?null:id).With(arg:action)),
-                        list=>list.MouseUp+=(sender,e)=>{
-                            if(!(list.HitTest(e.Location).Item?.Tag is NhlCapRow82 row) || row.Id==null ||
-                                !(Person23(row.Id) is PlayerRow person))return;
-                            var dialog=list.FindForm();
-                            if(e.Button==MouseButtons.Left){dialog.Close();BeginInvoke(new Action(()=>Inspect23(person)));}
-                            else if(e.Button==MouseButtons.Right)ShowMenu23(list,e.Location,person,dialog.Close);
+                        list=>{
+                            PlayerRow At(System.Drawing.Point pt)=>list.HitTest(pt).Item?.Tag is NhlCapRow82 row && row.Id!=null ? Person23(row.Id):null;
+                            list.MouseDown+=(sender,e)=>{
+                                if(e.Clicks!=2 || e.Button!=MouseButtons.Left || !(At(e.Location) is PlayerRow person))return;
+                                list.FindForm().Close();
+                                BeginInvoke(new Action(()=>Inspect23(person)));
+                            };
+                            list.MouseUp+=(sender,e)=>{
+                                if(e.Button==MouseButtons.Right && At(e.Location) is PlayerRow person)
+                                    ShowMenu23(list,e.Location,person,list.FindForm().Close);
+                            };
                         },focus36);
             }
             finally

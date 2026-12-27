@@ -96,7 +96,7 @@ namespace HockeyOffice
 			return matchCollection.Count.CompareTo(matchCollection2.Count);
 		}
 
-		public int Compare(object a, object b)
+		public virtual int Compare(object a, object b)
 		{
 			ListViewItem listViewItem = (ListViewItem)a;
 			ListViewItem listViewItem2 = (ListViewItem)b;

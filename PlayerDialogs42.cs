@@ -119,7 +119,7 @@ namespace HockeyOffice
                 ForeColor=ink,BackColor=f.BackColor,Multiline=true,BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical};
             f.Controls.Add(grid); f.Controls.Add(note); f.Controls.Add(footer);
             f.Controls.Add(Heading42(pupil.Name+"   /   "+pupil.Position+"   ·   "+pupil.AgeText344(game.Date)+
-                "     |     Один ученик у наставника, разница от 8 лет по году рождения"));
+                "     |     Один ученик, разница от 8 лет. Двойной щелчок по строке открывает профиль."));
             Func<Player> pick=()=>grid.SelectedItems.Count==1 ? Resolve42(RowId42(grid.SelectedItems[0].Tag)) : null;
             Func<Player,int> bond=m=>game.BondLevel(game.Bond(m.Id,pupil.Id));
             Func<Player,bool> available=m=>game.AvailableMentor344(m,pupil);

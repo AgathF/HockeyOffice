@@ -11,13 +11,17 @@ namespace HockeyOffice
         void Bind23(ListView list)
         {
             list.MouseUp+=(s,e)=>{
-                if(Busy || offline || State==null || e.Clicks>1)return;
+                if(Busy || offline || State==null || e.Button!=MouseButtons.Right)return;
                 var hit=list.HitTest(e.Location).Item;
                 if(!(hit?.Tag is PlayerRow p))return;
-                if(e.Button==MouseButtons.Right || e.Button==MouseButtons.Left &&
-                    State.Sport.Reserve.Any(r=>r.Prospect && r.Person.Id==p.Id))
-                    ShowMenu23(list,e.Location,p);
-                else if(e.Button==MouseButtons.Left && list!=team28.Grid)Inspect23(p);
+                ShowMenu23(list,e.Location,p);
+            };
+            list.MouseDown+=(s,e)=>{
+                if(e.Clicks!=2 || Busy || offline || State==null || e.Button!=MouseButtons.Left || list==team28.Grid)return;
+                var hit=list.HitTest(e.Location);
+                if(!(hit.Item?.Tag is PlayerRow p) ||
+                    list.CheckBoxes && (hit.Location & ListViewHitTestLocations.StateImage)!=0)return;
+                Inspect23(p);
             };
             list.KeyDown+=(s,e)=>{
                 if(e.KeyCode==Keys.Apps || e.KeyData==(Keys.Shift|Keys.F10))

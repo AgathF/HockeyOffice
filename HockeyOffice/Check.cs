@@ -193,6 +193,12 @@ namespace HockeyOffice
 			});
 		}
 
+		private static void DoubleLink424(LinkLabel label)
+		{
+			typeof(Control).GetMethod("OnMouseDoubleClick", BindingFlags.Instance | BindingFlags.NonPublic)
+				.Invoke(label,new object[]{new MouseEventArgs(MouseButtons.Left,2,6,6,0)});
+		}
+
 		private static void WaitForDay(Office form)
 		{
 			DateTime dateTime = DateTime.UtcNow.AddSeconds(12.0);
@@ -946,6 +952,8 @@ namespace HockeyOffice
 					profile.Close();
 				});
 				ClickLink(linkLabel, link);
+				Expect(!profileOpened, "single click leaves player link selected");
+				DoubleLink424(linkLabel);
 				Application.DoEvents();
 				Expect(profileOpened && clubOpened, "news to player to current club and back");
 				Children(form).OfType<Button>().Single((Button b) => b.Text == "Следующий день").PerformClick();
@@ -2465,10 +2473,8 @@ namespace HockeyOffice
 					Expect(source.Any((LinkLabel.Link x) => x.LinkData is int) && source.Any((LinkLabel.Link x) => x.LinkData is StaffCandidate), "team and coach links");
 					foreach (LinkLabel.Link item in source.Where((LinkLabel.Link x) => x.LinkData is Player).Take(2))
 					{
-						typeof(LinkLabel).GetMethod("OnLinkClicked", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(linkLabel, new object[1]
-						{
-							new LinkLabelLinkClickedEventArgs(item)
-						});
+						ClickLink(linkLabel, item);
+						DoubleLink424(linkLabel);
 					}
 					Application.DoEvents();
 					Expect(office.Enabled && office.Desks.Count == 2, "parallel profile windows");

@@ -5115,10 +5115,7 @@ namespace HockeyOffice
 			linkLabel.Height = 34;
 			linkLabel.TextAlign = ContentAlignment.MiddleLeft;
 			LinkLabel linkLabel2 = linkLabel;
-			linkLabel2.LinkClicked += delegate
-			{
-				OpenProfile(p, dlg);
-			};
+			BindEntityLinks424(linkLabel2,p);
 			dlg.Controls.Add(note);
 			dlg.Controls.Add(linkLabel2);
 			int length = (int)years.Value;
@@ -5611,10 +5608,7 @@ namespace HockeyOffice
 			label.Margin = Padding.Empty;
 			label.MaximumSize = LinkedBlockWidth(scroll);
 			scroll.Controls.Add(label);
-			label.LinkClicked += delegate(object s, LinkLabelLinkClickedEventArgs e)
-			{
-				OpenEntity(label.FindForm(), e.Link.LinkData);
-			};
+			BindEntityLinks424(label);
 		}
 
 		private void SetLinkedText(LinkLabel label, string value, bool linkEntities = true, ClubMessage message = null)

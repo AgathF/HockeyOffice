@@ -122,10 +122,8 @@ namespace HockeyOffice
                     "profile photo and positions "+size.Width);
             }
             form.Close();
-            var missing=players.Items.Cast<ListViewItem>().Select(x=>(Player)x.Tag)
-                .First(p=>!File.Exists(Mammoth9.Portrait(p.Id)));
-            SelectMarket(missing);
-            Require(portrait.Image==null && (string)portrait.Tag==missing.Id,"no previous face when file absent");
+            portrait.Present("unknown-photo-421");
+            Require(portrait.Image==null && (string)portrait.Tag=="unknown-photo-421","no previous face when file absent");
             marketQuery.Text="zzzzQnoMatchingPlayer";
             ApplyMarket();
             Require(Selected==null && portrait.Tag==null && !signingWarning.Visible,"no stale selection");

@@ -227,8 +227,11 @@ namespace HockeyOffice
 
         private static void DoubleClickRow(ListView table)
         {
-            typeof(ListView).GetMethod(table.Parent is Squad28?"OnItemActivate":"OnDoubleClick",BindingFlags.Instance|BindingFlags.NonPublic)
-                .Invoke(table,new object[]{ EventArgs.Empty });
+            var row=table.SelectedItems[0];
+            row.EnsureVisible();
+            var pt=(IntPtr)(45|((row.Bounds.Top+row.Bounds.Height/2)<<16));
+            PostMessage(table.Handle,0x203,(IntPtr)1,pt);
+            PostMessage(table.Handle,0x202,IntPtr.Zero,pt);
             Application.DoEvents();
         }
 

@@ -179,7 +179,7 @@ try {
             foreach ($pattern in $item.Include.Split(';')) {
                 if ($item.Condition -and !(Test-Path -Path $pattern)) { continue }
                 foreach ($file in Get-ChildItem -File -Path $pattern) {
-                    if ($file.Name -in 'PublicPositions32.csv','intake-076.jpg') { continue }
+                    if ($file.Name -eq 'PublicPositions32.csv' -or $file.BaseName -eq 'intake-076') { continue }
                     $file.FullName.Substring($PSScriptRoot.Length + 1)
                 }
             }

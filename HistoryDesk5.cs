@@ -279,7 +279,13 @@ namespace HockeyOffice
                 if(d==null)return;
                 info.Text=d.Detail;Empty(links);
                 foreach(var a in d.Assets.Where(x=>x.Player!=null))
-                    links.Controls.Add(Button5(a.Name,()=>OpenPerson(a.Player),true));
+                {
+                    var name=Caption(a.Name);
+                    name.ForeColor=blue;
+                    name.Cursor=Cursors.Hand;
+                    name.MouseDoubleClick+=(sender,click)=>{if(click.Button==MouseButtons.Left)OpenPerson(a.Player);};
+                    links.Controls.Add(name);
+                }
                 foreach(int t in new[]{d.Seller,d.Buyer}.Where(t=>t>=0).Distinct())
                     links.Controls.Add(Button5(History5.Club(t),()=>OpenClub(t)));
                 foreach(var t in minors.Where(d.Has))

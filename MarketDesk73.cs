@@ -93,7 +93,7 @@ namespace HockeyOffice
                 if(p!=null && YouthRoute9(p)){details.Text=p.Name+"    /    "+game.YouthTerms9(p)+"\r\n"+game.YouthTip9(p);return;}
                 details.Text=!ranges.Valid?MarketFilters422.Invalid:p==null?"Игроков с такими условиями нет.":p.Name+"    /    "+(junior(p)?game.ClubNameV2(p):game.Card73(p))+
                     (p.Team>=0 && !rights && !p.InSystem?"    ·    "+game.ContractText41(p):"")+
-                    "\r\nДля вашего клуба · "+game.MarketCountry64(p,game.Club)+"\r\nНХЛ — нагрузка под потолком, другие лиги — оклад. "+(issue??game.Block87(p,game.Club)??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Левая кнопка — профиль. Правая — действия с игроком."));
+                    "\r\nДля вашего клуба · "+game.MarketCountry64(p,game.Club)+"\r\nНХЛ — нагрузка под потолком, другие лиги — оклад. "+(issue??game.Block87(p,game.Club)??(game.OnInternationalMarket85(p,game.Club)?"На международном рынке проверьте договор и права. Покупка прав не меняет клуб.":rights?"Переход прав не означает подписания контракта.":game.Cross73(p.Team,game.Club)?"Между лигами нужны согласие игрока и новый контракт. Срок переходов — 25 января.":"Двойной щелчок открывает профиль. Правая кнопка открывает меню игрока."));
             }
             void load()
             {
@@ -175,7 +175,9 @@ namespace HockeyOffice
             string block=game.Block73(p,p.Team);
             if(block!=null){Desk14.Note(this,block);return;}
             bool rights=game.Rights73(p);int owner=p.Team,buyer=game.Club;
-            var choices=game.Players.Where(x=>x.Team==buyer && game.Block73(x,buyer)==null).OrderBy(x=>x.Name).ToArray();
+            var choices=game.Players.Where(x=>x.Team==buyer && game.Block73(x,buyer)==null)
+                .Select(x=>new {Player=x,Value=Math.Round(game.PriceG41(x,buyer).Club,1),Pay=game.VisibleWage41(x),
+                    Rating=game.Mid36(x),Age=x.DisplayAge344(game.Date)}).OrderBy(x=>x.Player.Name).ToArray();
             var f=new Form{Text="Согласование перехода",StartPosition=FormStartPosition.CenterParent,BackColor=Color.White,
                 Font=new Font("Segoe UI",10),ClientSize=new Size(850,540),MinimumSize=new Size(760,525)};
             {
@@ -183,8 +185,41 @@ namespace HockeyOffice
                 layout.Controls.Add(Look73.Title(p.Name+"     /     "+Hockey.Clubs[owner]+"   →   "+Hockey.Clubs[buyer],15,true),0,0);
                 layout.Controls.Add(Look73.Title(rights?"Только права. Игрок останется в резерве без нового контракта.":
                     "Сначала согласуйте цену с клубом, затем условия с игроками. Регистрация при переходе дня. Суммы в млн ₽.",10),0,1);
-                var swap=Choice(new[]{"Без обмена"}.Concat(choices.Select(x=>x.Name+" · "+x.Position)).ToArray());
-                swap.Width=337;swap.SelectedIndex=0;swap.Enabled=!rights;
+                var swap=Choice(new[]{"Без обмена"});
+                swap.Width=310;swap.DropDownWidth=575;swap.SelectedIndex=0;swap.Enabled=!rights;
+                var sort=Choice(new[]{"По имени","Ценность ↓","Ценность ↑","Зарплата ↓","Зарплата ↑","Рейтинг ↓","Возраст ↑","Амплуа"});
+                sort.Width=144;sort.SelectedIndex=0;sort.Enabled=!rights;
+                bool sorting=false;
+                void Fill()
+                {
+                    var selected=outgoing();
+                    var pay=System.Collections.Generic.Comparer<string>.Create(SortableTable.ComparePay14);
+                    var ordered=choices.OrderBy(x=>x.Player.Name);
+                    switch(sort.SelectedIndex)
+                    {
+                        case 1:ordered=choices.OrderByDescending(x=>x.Value);break;
+                        case 2:ordered=choices.OrderBy(x=>x.Value);break;
+                        case 3:ordered=choices.OrderByDescending(x=>x.Pay,pay);break;
+                        case 4:ordered=choices.OrderBy(x=>x.Pay,pay);break;
+                        case 5:ordered=choices.OrderByDescending(x=>x.Rating);break;
+                        case 6:ordered=choices.OrderBy(x=>x.Age);break;
+                        case 7:ordered=choices.OrderBy(x=>x.Player.Position);break;
+                    }
+                    choices=ordered.ThenBy(x=>x.Player.Name).ToArray();
+                    sorting=true;
+                    swap.BeginUpdate();
+                    try
+                    {
+                        swap.Items.Clear();
+                        swap.Items.Add("Без обмена");
+                        foreach(var x in choices)swap.Items.Add(x.Player.Name+" · "+x.Player.Position+
+                            " · цена ≈ "+x.Value.ToString("0.0")+" · оклад "+x.Pay+" · "+x.Rating+"/100 · "+x.Age+" лет");
+                        swap.SelectedIndex=1+Array.FindIndex(choices,x=>x.Player==selected);
+                    }
+                    finally{swap.EndUpdate();sorting=false;}
+                }
+                Fill();
+                sort.SelectedIndexChanged+=(s,e)=>Fill();
                 NumericUpDown number(int max,int min=0)=>new NumericUpDown{Width=72,Maximum=max,Minimum=min};
                 var fee=number(10000);var wage=number(250,1);var back=number(250,1);
                 var term=number(4,1);var years=number(4,1);
@@ -196,7 +231,7 @@ namespace HockeyOffice
                     var panel=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,AutoScroll=true};
                     panel.Controls.AddRange(controls);return panel;
                 }
-                layout.Controls.Add(line(label("Клубу",65),fee,label("Игрок взамен",135),swap),0,2);
+                layout.Controls.Add(line(label("Клубу",60),fee,label("Игрок взамен",110),swap,sort),0,2);
                 var first=line(label("В наш клуб",119),label("Оклад",61),wage,label("Срок",50),term,role);
                 var second=line(label("В другой клуб",119),label("Оклад",61),back,label("Срок",50),years,other);
                 first.Enabled=!rights;layout.Controls.Add(first,0,3);layout.Controls.Add(second,0,4);
@@ -207,7 +242,7 @@ namespace HockeyOffice
                 package.Visible=!rights && game.Desk73(buyer,owner);
                 package.Click+=(o,x)=>{
                     var order=NewOrder231("leagueTrade",p);order.Seller=owner;
-                    CoopDesk.Package24(f,LocalPool24(),order,ClubUi.Number(0,10000,(int)fee.Value),editor=>{
+                    CoopDesk.Package24(f,LocalPool24(owner),order,ClubUi.Number(0,10000,(int)fee.Value),editor=>{
                         var preview=Decision231.Estimate(game,order);
                         if(!preview.Result.Ok){Desk14.Note(editor,preview.Result.Text,"Согласование пакета");return;}
                         // Every review captures a new payload. A later edit may not rewrite a pending order.
@@ -226,7 +261,7 @@ namespace HockeyOffice
                     });
                 };
                 layout.Controls.Add(line(send,agree,package,cancel),0,6);
-                Player outgoing()=>swap.SelectedIndex<=0?null:choices[swap.SelectedIndex-1];
+                Player outgoing()=>swap.SelectedIndex<=0?null:choices[swap.SelectedIndex-1].Player;
                 long reviewedBalance=0;
                 int reviewedDay=-1;
                 void reset()
@@ -248,7 +283,7 @@ namespace HockeyOffice
                 Proposal73 current()=>new Proposal73{Take=p,Buyer=buyer,Seller=owner,Give=outgoing(),Rights=rights,
                     Fee=(int)fee.Value,Wage=(int)wage.Value,Years=(int)term.Value,Role=role.SelectedIndex,
                     ReturnWage=(int)back.Value,ReturnYears=(int)years.Value,ReturnRole=other.SelectedIndex};
-                swap.SelectedIndexChanged+=(o,x)=>initial();
+                swap.SelectedIndexChanged+=(o,x)=>{if(!sorting)initial();};
                 foreach(var n in new[]{fee,wage,term,back,years})n.ValueChanged+=(o,x)=>reset();
                 role.SelectedIndexChanged+=(o,x)=>reset();other.SelectedIndexChanged+=(o,x)=>reset();
                 send.Click+=(o,x)=>{

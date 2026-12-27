@@ -57,7 +57,7 @@ namespace HockeyOffice
             string title="Обмен · "+Hockey.Clubs[partner]+(letter==null ? "" : " · предложение от "+History5.Date(letter.Day));
             if (letter==null && take.Length==1) title+=" · "+take[0].Name;
             if (letter!=null && FocusDesk14(Desks.FirstOrDefault(x=>x.Name=="Letter42" && x.Tag==letter))) return;
-            var dialog=DealWindow42(title,1140,710);
+            var dialog=DealWindow42(title,1480,710);
             if(letter!=null){dialog.Name="Letter42";dialog.Tag=letter;}
             int day=game.Day;
             var layout=new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=2, RowCount=6 };
@@ -71,30 +71,19 @@ namespace HockeyOffice
                 layout.Controls.Add(control,0,row);
                 layout.SetColumnSpan(control,2);
             }
-            ListView Roster(int team,int column,Player[] marked)
+            TradeTable424 Roster(int team,int column,Player[] marked)
             {
                 var header=new Label { Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,
-                    Text=(column==0 ? "Отдаём" : "Получаем")+"   ·   "+Hockey.Clubs[team]+"   ·   млн ₽" };
+                    Text=(column==0 ? "Отдаём" : "Получаем")+"   ·   "+Hockey.Clubs[team]+"   ·   млн ₽   ·   Сортировка по заголовкам" };
                 layout.Controls.Add(header,column,0);
-                var list=new ListView { View=View.Details, CheckBoxes=true, FullRowSelect=true, MultiSelect=false,
-                    HideSelection=false, Dock=DockStyle.Fill, ShowItemToolTips=true, Name=column==0 ? "Give42" : "Take42" };
-                list.Columns.Add("Хоккеист",198);
-                list.Columns.Add("Роль",58);
-                list.Columns.Add("Ценность",78);
-                list.Columns.Add("Зарплата",86);
-                list.Columns.Add("До",98);
+                var list=new TradeTable424 { Name=column==0 ? "Give42" : "Take42" };
                 foreach (var p in game.Players.Where(x=>x.Team==team && !x.Retired && !x.InSystem && !x.Relief)
                     .OrderByDescending(x=>marked.Contains(x)).ThenBy(x=>x.Position).ThenBy(x=>x.Name))
                 {
-                    bool ok=game.Available42(p,team);
-                    string role=p.Position=="Вратарь" ? "ВР" : p.Position=="Защитник" ? "З" : "Н";
-                    var item=new ListViewItem(new[]{p.Name,role,game.PriceG41(p,game.Club).Club.ToString("0.0"),
-                        game.VisibleWage41(p),game.ContractText41(p)+(p.NextTerm41>0 ? " +" +p.NextTerm41 : "")})
-                        { Tag=p, Checked=marked.Contains(p), ToolTipText=ok ? p.Name : "Недоступен · резерв, договор или пауза после перехода" };
-                    if (!ok) item.ForeColor=Color.DimGray;
-                    list.Items.Add(item);
+                    list.AddPick(p,p.Name,p.Position,game.PriceG41(p,game.Club).Club.ToString("0.0"),
+                        game.VisibleWage41(p),game.Rating36(p),p.DisplayAge344(game.Date),game.TradeEnd424(p),
+                        marked.Contains(p),game.Available42(p,team));
                 }
-                list.Resize+=(s,e)=>list.Columns[0].Width=Math.Max(152,list.ClientSize.Width-345);
                 layout.Controls.Add(list,column,1);
                 return list;
             }
@@ -126,7 +115,7 @@ namespace HockeyOffice
             Player selected=take.FirstOrDefault();
             PackageQuote42 current=null;
             int? counterFee=null;
-            Player[] Picks(ListView list) => list.CheckedItems.Cast<ListViewItem>().Select(x=>(Player)x.Tag).ToArray();
+            Player[] Picks(TradeTable424 list) => list.Picks.Select(x=>(Player)x.Tag).ToArray();
             string Summary(Player[] players)
             {
                 double value=players.Sum(p=>game.PriceG41(p,game.Club).Club);
@@ -167,7 +156,7 @@ namespace HockeyOffice
             foreach (var list in new[]{ours,theirs})
             {
                 list.SelectedIndexChanged+=(s,e)=>{ if (list.SelectedItems.Count>0) selected=(Player)list.SelectedItems[0].Tag; };
-                list.ItemChecked+=(s,e)=>RefreshQuote();
+                dialog.Shown+=(s,e)=>list.ItemChecked+=(sender,args)=>RefreshQuote();
             }
             payer.SelectedIndexChanged+=(s,e)=>RefreshQuote();
             cash.ValueChanged+=(s,e)=>RefreshQuote();
@@ -202,7 +191,7 @@ namespace HockeyOffice
                     else advice.Text=result;
                 },()=>submit.Enabled && current!=null && q.Fee==current.Fee && q.Take.SequenceEqual(current.Take) && q.Give.SequenceEqual(current.Give));
             };
-            RefreshQuote();
+            dialog.Shown+=(s,e)=>RefreshQuote();
             ShowDesk(dialog,RefreshQuote);
         }
 

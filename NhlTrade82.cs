@@ -14,8 +14,8 @@ namespace HockeyOffice
     }
     public sealed class NhlTradePlayer82
     {
-        public int Team;
-        public string Id,Caption;
+        public int Team,Age;
+        public string Id,Caption,Name,Position,Pay,Value,Rating,End;
         public override string ToString()=>Caption;
     }
     public sealed class NhlExchange82
@@ -31,27 +31,37 @@ namespace HockeyOffice
         public bool ShouldSerializeNhlOffers82()=>NhlOffers82.Count!=0;
         internal NhlExchange82 ExchangeView82(int team)
         {
-            if(!HasNhl82 || !Nhl82.Is(team))return null;
+            if(!HasNhl82 || !Nhl82.Is(team) || Club!=team)return null;
+            NhlTradePlayer82 Choice(Player p)
+            {
+                string pay=VisibleWage41(p);
+                // Only use the manager's displayed range for the estimated value.
+                MarketBand422.Read(pay,out var low,out var high);
+                double cost=(double)(low+high)*500000/MarketBand422.RubPerUsd;
+                int age=p.DisplayAge344(Date);
+                return new NhlTradePlayer82{
+                    Id=p.Id,Team=p.Team,Name=p.Name,Position=p.Position,Age=age,
+                    Pay=pay,Rating=Rating36(p),End=TradeEnd424(p),Value=TradeMerit82(p,team,cost).ToString("0.0"),
+                    Caption=p.Name+" · "+p.Position+" · "+age+" · "+pay+" млн USD"
+                };
+            }
             return new NhlExchange82{Team=team,
                 Pending=NhlOffers82.Where(x=>x.Until>=Day && (x.From==team || x.To==team)).Select(x=>new NhlOffer82{Give=x.Give,Take=x.Take,Until=x.Until,From=x.From,To=x.To}).ToArray(),
                 Choices=Players.Where(p=>Nhl82.Is(p.Team)&&!p.Retired&&!p.Relief)
-                    .OrderBy(p=>p.Position).ThenBy(p=>p.Name).Select(p=>new NhlTradePlayer82{
-                        Id=p.Id,Team=p.Team,Caption=p.Name+" · "+p.Position+" · "+p.AgeIn(SeasonYear)+
-                        (p.Team==team?" · "+(Rate82(p,CapYear82).Net/1e6).ToString("N2")+" млн $":"")
-                    }).ToArray()};
+                    .OrderBy(p=>p.Position).ThenBy(p=>p.Name).Select(Choice).ToArray()};
         }
 
         // Relative value to the receiving GM. Do not query hidden potential.
+        double TradeMerit82(Player p,int team,double costUsd)
+        {
+            double talent=Estimate9(team,p);
+            double familiarity=EstimatedFit(p,team,ClubStyle(team));
+            return talent*.78+familiarity*.22-.24*Math.Max(0,p.AgeIn(SeasonYear)-29)
+                -.33*costUsd/1e6+.20*Math.Min(4,p.Years);
+        }
         double SwapGain82(Player mine,Player other)
         {
-            int team=mine.Team;
-            double Merit(Player p)
-            {
-                double talent=Estimate9(team,p);
-                double familiarity=EstimatedFit(p,team,ClubStyle(team));
-                return talent*.78+familiarity*.22-.24*Math.Max(0,p.AgeIn(SeasonYear)-29)
-                    -.33*Rate82(p,CapYear82).Net/1e6+.20*Math.Min(4,p.Years);
-            }
+            double Merit(Player p)=>TradeMerit82(p,mine.Team,Rate82(p,CapYear82).Net);
             return Merit(other)-Merit(mine);
         }
         internal string Swap82(string myId,string theirId,string action)
@@ -199,32 +209,53 @@ namespace HockeyOffice
         internal static void Show(IWin32Window owner,Func<NhlExchange82> refresh,Func<string,string,string,string> command,string focus=null)
         {
             var f=new Form{Text="Обмены НХЛ",StartPosition=FormStartPosition.CenterParent,Font=new Font("Segoe UI",10),
-                ClientSize=new Size(880,525),MinimumSize=new Size(780,480),BackColor=Color.White};
+                ClientSize=new Size(1480,750),MinimumSize=new Size(780,540),BackColor=Color.White};
             {
-                var panel=Look73.Layout(new[]{48,38,38,44,48,0,50,62});f.Controls.Add(panel);
+                var panel=Look73.Layout(new[]{42,38,0,48,108,50,58});f.Controls.Add(panel);
                 var view=refresh();if(view==null){f.Dispose();return;}
-                panel.Controls.Add(Look73.Title(Hockey.Clubs[view.Team]+"   /   Обмен действующими контрактами",15,true),0,0);
-                ComboBox Box(int i){var b=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};panel.Controls.Add(b,0,i);return b;}
-                var mine=Box(1);var club=Box(2);var other=Box(3);
-                var offer=Look73.Button("Предложить обмен",true);offer.Dock=DockStyle.Left;panel.Controls.Add(offer,0,4);
+                panel.Controls.Add(Look73.Title("Обмен НХЛ   ·   Ценность для нашего клуба в баллах   ·   Нагрузка в млн $   ·   Сортировка по заголовкам",11,true),0,0);
+                var sides=new TableLayoutPanel{ColumnCount=2,RowCount=2,Dock=DockStyle.Fill,Margin=Padding.Empty};
+                sides.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
+                sides.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
+                sides.RowStyles.Add(new RowStyle(SizeType.Absolute,38));
+                sides.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+                panel.Controls.Add(sides,0,1);panel.SetRowSpan(sides,2);
+                var club=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};
+                var mine=new TradeTable424(false){Name="Give82"};
+                var other=new TradeTable424(false){Name="Take82"};
+                sides.Controls.Add(Look73.Title("Отдаём   ·   "+Hockey.Clubs[view.Team],11,true),0,0);
+                sides.Controls.Add(club,1,0);
+                sides.Controls.Add(mine,0,1);sides.Controls.Add(other,1,1);
+                var offer=Look73.Button("Предложить обмен",true);offer.Dock=DockStyle.Left;panel.Controls.Add(offer,0,3);
                 var pending=Look73.Table(new[]{"Направление","Клуб","Отдаём","Получаем"},new[]{142,234,216,190});
-                panel.Controls.Add(pending,0,5);
+                panel.Controls.Add(pending,0,4);
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Fill};
                 var yes=Look73.Button("Принять",true);var no=Look73.Button("Отклонить");var cancel=Look73.Button("Отозвать");
-                bar.Controls.AddRange(new[]{yes,no,cancel});panel.Controls.Add(bar,0,6);
+                bar.Controls.AddRange(new[]{yes,no,cancel});panel.Controls.Add(bar,0,5);
                 var note=Look73.Title("Выберите своего игрока, клуб и встречный контракт. ИИ отвечает сразу, у другого менеджера есть пять дней.",10);
-                note.BackColor=Look73.Pale;panel.Controls.Add(note,0,7);
+                note.BackColor=Look73.Pale;panel.Controls.Add(note,0,6);
                 int[] teams=Nhl82.Teams.Where(t=>t!=view.Team).OrderBy(t=>Hockey.Clubs[t]).ToArray();
-                club.Items.AddRange(teams.Select(t=>Hockey.Clubs[t]).ToArray());
-                void LoadPlayers(ComboBox box,int t)
+                club.Items.AddRange(teams.Select(t=>"Получаем   ·   "+Hockey.Clubs[t]).ToArray());
+                string Pick(TradeTable424 table)=>table.SelectedItems.Count==1?
+                    ((NhlTradePlayer82)table.SelectedItems[0].Tag).Id:null;
+                void LoadPlayers(TradeTable424 box,int t)
                 {
-                    string id=(box.SelectedItem as NhlTradePlayer82)?.Id;
+                    string id=Pick(box)??focus;
                     var players=view.Choices.Where(p=>p.Team==t).ToArray();
-                    box.Items.Clear();box.Items.AddRange(players);
-                    if(players.Length>0)box.SelectedIndex=Math.Max(0,Array.FindIndex(players,p=>p.Id==id));
+                    var selected=players.FirstOrDefault(p=>p.Id==id)??players.FirstOrDefault();
+                    box.BeginUpdate();
+                    try
+                    {
+                        box.Items.Clear();
+                        foreach(var p in players)
+                            box.AddPick(p,p.Name,p.Position,p.Value,p.Pay,p.Rating,p.Age,p.End,p==selected);
+                    }
+                    finally{box.EndUpdate();}
+                    if(box.IsHandleCreated && box.SelectedItems.Count==1)box.SelectedItems[0].EnsureVisible();
                 }
+                var target=view.Choices.FirstOrDefault(x=>x.Id==focus);
+                club.SelectedIndex=target==null?0:Math.Max(0,Array.IndexOf(teams,target.Team));
                 club.SelectedIndexChanged+=(s,e)=>LoadPlayers(other,teams[club.SelectedIndex]);
-                club.SelectedIndex=0;
                 void Redraw()
                 {
                     LoadPlayers(mine,view.Team);LoadPlayers(other,teams[club.SelectedIndex]);pending.Rows.Clear();
@@ -240,7 +271,7 @@ namespace HockeyOffice
                 void Send(string action)
                 {
                     string a,b;
-                    if(action=="offer"){a=(mine.SelectedItem as NhlTradePlayer82)?.Id;b=(other.SelectedItem as NhlTradePlayer82)?.Id;}
+                    if(action=="offer"){a=Pick(mine);b=Pick(other);}
                     else
                     {
                         var x=pending.CurrentRow?.Tag as NhlOffer82;if(x==null)return;
@@ -260,15 +291,18 @@ namespace HockeyOffice
                             "\r\nПодтвердить обмен? При согласии обеих сторон он будет проведён сразу.",Apply,
                             ()=>view.Choices.Any(x=>x.Id==a && x.Caption==left?.Caption) &&
                                 view.Choices.Any(x=>x.Id==b && x.Caption==right?.Caption) &&
-                                (action!="offer" || ((mine.SelectedItem as NhlTradePlayer82)?.Id==a &&
-                                (other.SelectedItem as NhlTradePlayer82)?.Id==b)));
+                                (action!="offer" || (Pick(mine)==a && Pick(other)==b)));
                     else Apply();
                 }
                 offer.Click+=(s,e)=>Send("offer");yes.Click+=(s,e)=>Send("accept");no.Click+=(s,e)=>Send("reject");cancel.Click+=(s,e)=>Send("withdraw");
                 Redraw();
-                var target=view.Choices.FirstOrDefault(x=>x.Id==focus);
-                if(target!=null && target.Team==view.Team)mine.SelectedItem=target;
-                else if(target!=null){club.SelectedIndex=Array.IndexOf(teams,target.Team);other.SelectedItem=target;}
+                focus=null;
+                f.Shown+=(s,e)=>{
+                    foreach(var list in new[]{mine,other})
+                        if(list.SelectedItems.Count==1)list.SelectedItems[0].EnsureVisible();
+                };
+                if(owner is CoopDesk coop)
+                    foreach(var list in new[]{mine,other})coop.BindTrade82(list);
                 Desk14.Open(owner,f,()=>{view=refresh();if(view==null)f.Close();else Redraw();});
             }
         }

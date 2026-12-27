@@ -132,17 +132,13 @@ namespace HockeyOffice
             box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
             box.RowStyles.Add(new RowStyle(SizeType.AutoSize));box.RowStyles.Add(new RowStyle(SizeType.Percent,100));
             box.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            ListView Side(int team,string label,int col,string[] selected)
+            TradeTable424 Side(int team,string label,int col,string[] selected)
             {
-                var list=Table("Хоккеист|230","Амплуа|125","Рейт.|70","Оклад|72");
-                list.CheckBoxes=true;
+                var list=new TradeTable424{Name=col==0?"Take23":"Give23"};
+                Bind23(list);
                 foreach(var p in State.League.Players.Where(x=>x.Team==team).OrderByDescending(x=>x.Rating))
-                {
-                    var item=Item(p,p.Name,p.Position,Rating82(p),p.Wage>0?Pay29.Text(p.Wage,p.Cut29):"н/д");
-                    list.Items.Add(item);
-                    item.Checked=selected.Contains(p.Id);
-                }
-                box.Controls.Add(ClubUi.Label(label+" · "+Team(team),10,true),col,0);
+                    list.AddRow(p,selected.Contains(p.Id));
+                box.Controls.Add(ClubUi.Label(label+" · "+Team(team)+" · млн ₽ · Сортировка по заголовкам",10,true),col,0);
                 box.Controls.Add(list,col,1);
                 return list;
             }
@@ -151,10 +147,9 @@ namespace HockeyOffice
             var cost=Number(-10000,10000,reply==null?0:-reply.Fee);
             var bar=Row(ClubUi.Label("Доплата, млн ₽"),cost,ClubUi.Label("Плюс — платим мы. Минус — платит другой клуб."));
             box.Controls.Add(bar,0,2);box.SetColumnSpan(bar,2);
-            string[] Ids(ListView list)=>list.CheckedItems.Cast<ListViewItem>().Select(row=>((PlayerRow)row.Tag).Id).ToArray();
             var o=Order.Make(State,"package");o.Seller=partner;o.Ref23=reply?.Id;
-            if(!Edit23("Обмен с сохранением договоров",box,"Проверить условия",1060,620,()=>{
-                o.Trade(partner,Ids(take),Ids(give),(int)cost.Value,reply?.Id);
+            if(!Edit23("Обмен с сохранением договоров",box,"Проверить условия",1480,620,()=>{
+                o.Trade(partner,take.Ids(),give.Ids(),(int)cost.Value,reply?.Id);
                 return o.Take.Length>0 && o.Give.Length>0 && o.Take.Length<=40 && o.Give.Length<=40;
             }))return;
             Quote23(o);

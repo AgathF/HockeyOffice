@@ -188,14 +188,19 @@ namespace HockeyOffice
                 void menuAt(ListViewItem item,Point at)
                 {
                     if(item?.Tag is string id && menu36!=null && index36.ContainsKey(id))menu36(list,at,id);
-                    else action(0);
                 }
                 list.MouseUp+=(sender,e)=>{
                     var item=list.HitTest(e.Location).Item;
-                    if(item==null || e.Clicks>1)return;
+                    if(item==null || e.Button!=MouseButtons.Right)return;
                     item.Selected=true;item.Focused=true;
-                    if(e.Button==MouseButtons.Left)action(0);
-                    else if(e.Button==MouseButtons.Right)menuAt(item,e.Location);
+                    menuAt(item,e.Location);
+                };
+                list.MouseDown+=(sender,e)=>{
+                    if(e.Clicks!=2)return;
+                    var item=list.HitTest(e.Location).Item;
+                    if(item==null || e.Button!=MouseButtons.Left)return;
+                    item.Selected=true;item.Focused=true;
+                    action(0);
                 };
                 list.KeyDown+=(sender,e)=>{
                     if(list.SelectedItems.Count==0)return;
@@ -540,10 +545,15 @@ namespace HockeyOffice
     internal partial class Office
     {
         readonly CalendarChoice422 calendarChoice=new CalendarChoice422();
-        PlayerRow[] LocalPool24()=>game.PublicPool24().Select(p=>new PlayerRow{Id=p.Id,Name=p.Name,Team=p.Team,Position=p.Position,
+        PlayerRow[] LocalPool24(int partner=-1)=>game.PublicPool24()
+            .Where(p=>partner<0 || p.Team==game.Club || p.Team==partner).Select(p=>{
+            var row=new PlayerRow{Id=p.Id,Name=p.Name,Team=p.Team,Position=p.Position,
                 Rating=game.Mid36(p),RatingText36=game.Rating36(p),Age=p.DisplayAge344(game.Date),Back=p.ReturnDay,
                 Actions=Projection.Actions82(game,p),
-                Rights24=game.Rights73(p),LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1}).ToArray();
+                Rights24=game.Rights73(p),LoanTo24=p.AffiliateId>0?Registry7.VSlot(p.AffiliateId):-1};
+            if(partner>=0){row.Pay422=game.MarketPay14(p);game.TradeRow424(p,row);}
+            return row;
+        }).ToArray();
         void Overview24()=>OpenSeason82(game.SeasonYear,Nhl82.Is(game.Club)?3:game.Lower7(game.Club)?1:0);
         void OpenSeason82(int year,int initial)=>OpenSeason82(year,initial,-1);
         void OpenSeason82(int year,int initial,int calendarClub)

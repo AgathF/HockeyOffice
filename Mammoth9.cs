@@ -76,10 +76,9 @@ namespace HockeyOffice
         internal static string Portrait(string id)
         {
             if(string.IsNullOrWhiteSpace(id))return null;
-            if(id==Id && LocalFolder!=null)
+            if(string.Equals(id,Id,StringComparison.OrdinalIgnoreCase))
             {
-                string path = Path.Combine(LocalFolder,Id+".jpg");
-                if(File.Exists(path))return path;
+                return LocalFolder==null ? null : Path.Combine(LocalFolder,Id+".jpg");
             }
             string dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Portraits");
             // A colon in an NHL player key cannot be part of a Windows file name.
@@ -87,11 +86,12 @@ namespace HockeyOffice
                 id.Skip(4).All(c=>c>='0' && c<='9'))
             {
                 id="nhl-"+id.Substring(4);
-                string png=Path.Combine(dir,id+".png");
-                if(File.Exists(png))return png;
             }
             if(id.IndexOfAny(Path.GetInvalidFileNameChars())>=0)return null;
-            return Path.Combine(dir,id+".jpg");
+            string png=Path.Combine(dir,id+".png");
+            if(File.Exists(png))return png;
+            string jpg=Path.Combine(dir,id+".jpg");
+            return File.Exists(jpg)?jpg:Path.Combine(dir,id+".webp");
         }
 
         internal static Bitmap Headshot()=>LoadHeadshot(Id);
@@ -102,6 +102,7 @@ namespace HockeyOffice
             {
                 string path=Portrait(id);
                 if(!File.Exists(path))return null;
+                if(Path.GetExtension(path)==".webp")return WebPortrait424(path);
                 using(var image=Image.FromFile(path))return new Bitmap(image);
             }
             catch(IOException) { }
@@ -109,6 +110,30 @@ namespace HockeyOffice
             catch(ArgumentException) { }
             catch(OutOfMemoryException) { }
             return null;
+        }
+
+        // A few club sites publish only WebP. Use the Windows image codec where
+        // available, and leave the normal empty portrait on older installations.
+        static Bitmap WebPortrait424(string path)
+        {
+            try
+            {
+                using(var input=File.OpenRead(path))
+                {
+                    var frame=System.Windows.Media.Imaging.BitmapFrame.Create(input,
+                        System.Windows.Media.Imaging.BitmapCreateOptions.None,System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+                    var pixels=new System.Windows.Media.Imaging.FormatConvertedBitmap(frame,
+                        System.Windows.Media.PixelFormats.Pbgra32,null,0);
+                    var output=new Bitmap(pixels.PixelWidth,pixels.PixelHeight,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                    var data=output.LockBits(new Rectangle(Point.Empty,output.Size),System.Drawing.Imaging.ImageLockMode.WriteOnly,output.PixelFormat);
+                    try{pixels.CopyPixels(System.Windows.Int32Rect.Empty,data.Scan0,data.Stride*output.Height,data.Stride);}
+                    finally{output.UnlockBits(data);}
+                    return output;
+                }
+            }
+            catch(NotSupportedException){return null;}
+            catch(FormatException){return null;}
+            catch(System.Runtime.InteropServices.COMException){return null;}
         }
 
         internal void Prepare(Player p)

@@ -87,7 +87,7 @@ namespace HockeyOffice
     }
     internal sealed partial class PlayerRow
     {
-        public string Id, Name, Position, RatingText36, Group36, Pay422;
+        public string Id, Name, Position, RatingText36, Group36, Pay422, ClubValue424, End424;
         public int Team, Rating, Age, Wage, Cut29, Back;
     }
     internal sealed partial class CardInfo
@@ -245,6 +245,7 @@ namespace HockeyOffice
                     rows[p.Id].International36=c.OnInternationalMarket85(p,m.Club);
                     Ratings36(c,p,rows[p.Id]);
                     rows[p.Id].Pay422=c.MarketPay14(p);
+                    c.TradeRow424(p,rows[p.Id]);
                     if(p.AffiliateId>0)rows[p.Id].Group36=c.ClubNameV2(p);
                     string visible;
                     if(p.Team==m.Club || scanned.Contains(p.Id))
