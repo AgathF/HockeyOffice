@@ -16,6 +16,7 @@ namespace HockeyOffice
             public ColumnHeader[] Headers;
             public int[] Defaults;
             public int[] Pixels;
+            public int[] Minimum;
             public double Scale;
             public bool Workspace;
             public string Id(int index) { return Key + "|" + index; }
@@ -32,6 +33,8 @@ namespace HockeyOffice
             ReadWidths41();
             TrackTable41(roster, "squad28-0", true);
             TrackTable41(players, "market", true);
+            MeasureMarketColumns425();
+            players.FontChanged += (s, e) => MeasureMarketColumns425();
             TrackTable41(letters, "mail", true);
             TrackTable41(lines, "lines", true);
             TrackTable41(assignments, "scouting", true);
@@ -57,6 +60,7 @@ namespace HockeyOffice
             var headers = list.Columns.Cast<ColumnHeader>().ToArray();
             var group = new WidthGroup41 {
                 Key = key, Headers = headers, Workspace = workspace, Pixels = new int[headers.Length],
+                Minimum = new int[headers.Length],
                 Defaults = headers.Select(c => workspace && columnSizes.ContainsKey(c) ? columnSizes[c] : c.Width).ToArray()
             };
             tables41[list] = group;
@@ -98,12 +102,22 @@ namespace HockeyOffice
             catch (UnauthorizedAccessException) { }
         }
 
+        // Use the rendered font, independent of how wide the office window is.
+        // These are subitem keys, so sorting or moving a header cannot change them.
+        private void MeasureMarketColumns425()
+        {
+            int WidthOf(string text) => TextRenderer.MeasureText(text, players.Font).Width + 12;
+            var minimum = tables41[players].Minimum;
+            minimum[1] = Math.Max(WidthOf(ClubUi.Team(-1)), Hockey.Clubs.Max(WidthOf));
+            minimum[8] = WidthOf("Возраст ▼");
+        }
+
         private int WidthPixels41(WidthGroup41 group, int index, double scale)
         {
             double logical;
             if (!customWidths41.TryGetValue(group.Id(index), out logical))
                 logical = group.Defaults[index];
-            return (int)Math.Round(logical * scale);
+            return Math.Max(group.Minimum[index], (int)Math.Round(logical * scale));
         }
 
         private void ReadResize41(ListView list, int index)
@@ -115,9 +129,11 @@ namespace HockeyOffice
                 group.Headers[index] != list.Columns[index]) return;
             int width = list.Columns[index].Width;
             if (width < 0 || width == group.Pixels[index]) return;
-            group.Pixels[index] = width;
+            int actual = Math.Max(width, group.Minimum[index]);
+            group.Pixels[index] = actual;
+            if (width != actual) list.Columns[index].Width = actual;
             // Keep the original precision on all columns the user didn't touch.
-            customWidths41[group.Id(index)] = Math.Min(8192, width / group.Scale);
+            customWidths41[group.Id(index)] = Math.Min(8192, actual / group.Scale);
             columnsTimer41.Stop();
             columnsTimer41.Start();
         }

@@ -2793,11 +2793,12 @@ namespace HockeyOffice
 				}
                 if(!rows21.TryGetValue(item,out var row))
                 {
+                    string clubText=ClubUi.Team(item.Team);
+                    if(game.ListedByAi62(item))clubText+=" · "+game.AiTag19(item);
                     row=new ListViewItem(new[]{
-                        item.Name,
-                        item.Team<0?"Своб. агент":(game.ListedByAi62(item)?game.AiTag19(item)+" · ":"")+Hockey.Clubs[item.Team],
+                        item.Name,clubText,
                         PositionLabel(item),game.PublicRating82(item),game.VisibleFit(item,system),text
-                    }) { Tag=item };
+                    }) { Tag=item, ToolTipText=clubText };
                     AddPlayerInfo41(row,item);
                     row.SubItems.Add(game.MarketPay14(item));
                     rows21.Add(item,row);
@@ -4681,7 +4682,7 @@ namespace HockeyOffice
 				players.Columns.Add(array[i], array2[i]);
 			}
 			AddPlayerColumns41(players, 3);
-			players.Columns.Add(SortableTable.Pay14,170).DisplayIndex=3;
+			players.Columns.Add(SortableTable.Pay14,170).DisplayIndex=4;
             Place(market,marketRanges,12,61,963,34);
             marketRanges.Changed+=ApplyMarket;
 			LabelAt(market, "Имя или фамилия", 12, 5, 183, 22);

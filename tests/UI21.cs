@@ -26,6 +26,13 @@ namespace HockeyOffice
                 Application.SetCompatibleTextRenderingDefault(false);
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
                 if(args.Contains("tables")){TestTables.Main();return 0;}
+                string mode=args.Length>1?args[1]:"matrix";
+                if(mode=="market")
+                {
+                    var folder=Directory.CreateDirectory(Path.GetDirectoryName(Saves.FileFor(0)));
+                    File.WriteAllLines(Path.Combine(folder.FullName,"profile.columns"),new[]{
+                        "market|0|112","market|1|0.5","market|6|0","market|8|0","market|10|99"});
+                }
                 using(var guard=new System.Threading.Timer(o=>Environment.Exit(4),null,120000,-1))
                 using(var office=new Office(Saves.FileFor,Saves.PreviousFileFor,42191))
                 {
@@ -33,7 +40,7 @@ namespace HockeyOffice
                     Application.DoEvents();
                     using(var g=office.CreateGraphics())
                         Console.WriteLine("DPI "+g.DpiX+" / "+string.Join(" ",Screen.AllScreens.Select(s=>s.WorkingArea.ToString())));
-                    office.CheckUi21(root,args.Contains("quick"),args.Length>2?args[2]:null,args.Contains("views"),args.Contains("awards"),args.Contains("players"));
+                    office.CheckUi21(root,mode,args.Length>2?args[2]:null);
                 }
                 return 0;
             }
@@ -43,7 +50,7 @@ namespace HockeyOffice
 
     internal partial class Office
     {
-        internal void CheckUi21(string root,bool quick,string snapshot,bool views=false,bool awards=false,bool players424=false)
+        internal void CheckUi21(string root,string mode,string snapshot)
         {
             void Shot(Form f,string name)
             {
@@ -79,9 +86,11 @@ namespace HockeyOffice
             pick.AcceptButton.PerformClick();
             Application.DoEvents();
             Assert(game!=null && Visible && roster.Items.Count>0 && pages.SelectedTab==home28,"first run opens office");
-            if(awards){CheckAwards423(Shot,Assert);return;}
-            if(players424){CheckPlayers424(Shot,Assert);return;}
-            if(views){CheckViews422(Shot,Assert);return;}
+            if(mode=="awards"){CheckAwards423(Shot,Assert);return;}
+            if(mode=="players"){CheckPlayers424(Shot,Assert);return;}
+            if(mode=="views"){CheckViews422(Shot,Assert);return;}
+            if(mode=="market"){CheckMarket425(root,Assert);return;}
+            bool quick=mode=="quick";
             Shot(this,"office28");
             var firstMail=game.Inbox[(int)desk28.Mail[1].Tag];
             Assert(!firstMail.Seen && desk28.Tasks.All(b=>b.Visible) && game.Agenda26().Length==0,

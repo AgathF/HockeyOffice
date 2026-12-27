@@ -41,6 +41,77 @@ namespace HockeyOffice
             if (!ok) throw new Exception(detail);
         }
 
+        internal void CheckMarket425(string root,Action<bool,string> check)
+        {
+            pages.SelectedTab=market28;
+            Application.DoEvents();
+            var table=(SortableTable)players;
+            var age=table.Columns[8];
+            var club=table.Columns[1];
+            void VisibleColumns(string label)
+            {
+                Application.DoEvents();
+                var row=table.TopItem;
+                var a=row.SubItems[age.Index].Bounds;
+                var c=row.SubItems[club.Index].Bounds;
+                check(a.Width>=TextRenderer.MeasureText("Возраст",table.Font).Width &&
+                    c.Width>=Hockey.Clubs.Max(name=>TextRenderer.MeasureText(name,table.Font).Width) &&
+                    a.Left>=0 && a.Right==c.Left && c.Right<=table.ClientSize.Width &&
+                    table.ClientRectangle.IntersectsWith(a) && table.ClientRectangle.IntersectsWith(c),
+                    label+" age="+a+" club="+c+" width="+table.ClientSize.Width);
+            }
+            ClientSize=new Size(2480,1230);
+            zoom.SelectedIndex=1;
+            VisibleColumns("restore collapsed columns");
+            check(table.Columns[6].Width==0 &&
+                table.Columns[0].Width==(int)Math.Round(112*tables41[table].Scale) &&
+                table.Columns[10].Width==(int)Math.Round(99*tables41[table].Scale),"preserve other custom widths");
+            check(table.Items.Cast<ListViewItem>().All(row=>{
+                var p=(Player)row.Tag;
+                var name=ClubUi.Team(p.Team);
+                return row.SubItems[8].Text==p.DisplayAge344(game.Date).ToString() &&
+                    row.SubItems[1].Text.StartsWith(name) && row.ToolTipText.Contains(name);
+            }),"current age and club or free agent on all rows and in tooltips");
+            pool73.SelectedIndex=1;
+            table.SortColumn(3);table.SortColumn(3);
+            var target=table.Items.Cast<ListViewItem>().Single(x=>((Player)x.Tag).Id=="sim100394");
+            table.SelectedItems.Clear();target.Selected=true;
+            table.TopItem=table.Items[Math.Max(0,target.Index-2)];
+            table.Focus();Application.DoEvents();
+            check(target.SubItems[8].Text=="25" && target.SubItems[1].Text.StartsWith("Сибирь"),
+                "Stepan Nikulin, 25, Sibir");
+            using(var image=new Bitmap(table.Width,table.Height))
+            {
+                table.DrawToBitmap(image,new Rectangle(Point.Empty,table.Size));
+                image.Save(Path.Combine(root,"market-rows.png"),System.Drawing.Imaging.ImageFormat.Png);
+            }
+            table.SortColumn(age.Index);
+            var ages=table.Items.Cast<ListViewItem>().Select(row=>int.Parse(row.SubItems[8].Text)).ToArray();
+            check(ages.SequenceEqual(ages.OrderBy(n=>n)),"sort numeric age");
+            table.SortColumn(club.Index);
+            var clubs=table.Items.Cast<ListViewItem>().Select(row=>row.SubItems[1].Text).ToArray();
+            check(Selected==target.Tag && clubs.SequenceEqual(clubs.OrderBy(x=>x,StringComparer.Create(
+                System.Globalization.CultureInfo.GetCultureInfo("ru-RU"),true))),"sort clubs and keep selection");
+            age.Width=0;club.Width=1;
+            VisibleColumns("resize to zero");
+            ResetMarket();
+            ClientSize=new Size(1040,690);
+            foreach(int i in new[]{0,1,2,3})
+            {
+                zoom.SelectedIndex=i;
+                VisibleColumns("small window zoom "+zoom.Text);
+            }
+            ResetTables41(TabKey(market28));
+            VisibleColumns("default widths");
+            zoom.SelectedIndex=1;
+            int larger=club.Width+33;
+            club.Width=larger;
+            pages.SelectedTab=squad28;
+            pages.SelectedTab=market28;
+            ScaleWorkspace();
+            check(club.Width==larger,"wider club column survives tab change");
+        }
+
         private void TableContent41(ListView list)
         {
             TablesExpect41(list.Items.Count > 10, "missing player data");
