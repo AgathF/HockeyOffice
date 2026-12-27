@@ -172,6 +172,16 @@ namespace HockeyOffice
         // Keep private wages out of both cells and sorting keys.
         internal string MarketPay14(Player p)
         {
+            if(p.Team<0 && !p.Retired && !p.JuniorRights && !p.Relief && !p.InSystem)
+            {
+                if(HasNhl82 && !Domestic82(Club,p))
+                {
+                    if(CanNegotiate85(p,Club)!=null)return "—";
+                    int quote=Ask85(p,Club,p.AgeIn(SeasonYear)>=33?1:2,1);
+                    return "≈ "+SigningMoney(Club,quote*Million41);
+                }
+                return "≈ "+AgentRange422(p,Math.Max(6,Best(p)?.Span??22));
+            }
             string visible=VisibleWage41(p);
             if(visible=="—")return visible;
             return Nhl82.Is(p.Team) ? visible.TrimStart('$')+" млн USD" : visible+" млн ₽";

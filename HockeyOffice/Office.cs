@@ -2728,6 +2728,7 @@ namespace HockeyOffice
 		}
 
         readonly Dictionary<Player,ListViewItem> rows21=new Dictionary<Player,ListViewItem>();
+        readonly MarketFilters422 marketRanges=new MarketFilters422();
         Player[] sorted21;
         int system21;
         bool pendingMarket21;
@@ -2796,6 +2797,7 @@ namespace HockeyOffice
                     rows21.Add(item,row);
                 }
                 else if(row.SubItems[5].Text!=text)row.SubItems[5].Text=text;
+                if(!marketRanges.Matches(item.DisplayAge344(game.Date),row.SubItems[3].Text,row.SubItems[10].Text))continue;
                 matches.Add(row);
                 if(item.Id==id)chosen=row;
 			}
@@ -2813,9 +2815,16 @@ namespace HockeyOffice
                 }
                 finally { players.EndUpdate(); }
             }
-            if(matches.Count!=0)(chosen??matches[0]).Selected=true;
+            if(matches.Count!=0)
+            {
+                var selection=chosen??matches[0];
+                selection.Selected=true;
+                if(!same && players.Visible && players.IsHandleCreated)selection.EnsureVisible();
+            }
 			players.Columns[5].Text = (MeasureFilter ? "Фильтр" : "Оценка");
 			filterSummary.Text = "Найдено: " + players.Items.Count + " · " + (MeasureFilter ? (marketSkill.Text + " · от " + minSkill.Value + " до " + maxSkill.Value) : ((marketSkill.SelectedIndex > 0) ? "Весь интервал оценки внутри заданных границ." : ("Совместимость: " + Hockey.Styles[(marketStyle.SelectedIndex > 0) ? (marketStyle.SelectedIndex - 1) : game.Style] + ".")));
+            if(!marketRanges.Valid)filterSummary.Text=MarketFilters422.Invalid;
+            else filterSummary.Text+="\r\n≈ Запрос агента  ·  НХЛ — под потолком  ·  1 USD = 100 ₽";
 		}
 
 		private void Defaults()
@@ -4580,6 +4589,7 @@ namespace HockeyOffice
 			try
 			{
 				pool73.SelectedIndex=filterClub73.SelectedIndex=0;
+                marketRanges.Reset(Nhl82.Is(game.Club));
                 marketQuery.Clear();
 				ComboBox comboBox = marketPosition;
 				int selectedIndex = (marketStyle.SelectedIndex = 0);
@@ -4658,14 +4668,16 @@ namespace HockeyOffice
 
 		private void BuildMarket(TabPage market, TabControl tabs)
 		{
-			string[] array = new string[6] { "Хоккеист", "Клуб", "Амплуа", "Оценка", "Стиль", "Навык" };
+			string[] array = new string[6] { "Хоккеист", "Клуб", "Амплуа", "Рейтинг", "Стиль", "Навык" };
 			int[] array2 = new int[6] { 157, 110, 137, 78, 82, 81 };
 			for (int i = 0; i < array.Length; i++)
 			{
 				players.Columns.Add(array[i], array2[i]);
 			}
 			AddPlayerColumns41(players, 3);
-			players.Columns.Add(SortableTable.Pay14,220);
+			players.Columns.Add(SortableTable.Pay14,170).DisplayIndex=3;
+            Place(market,marketRanges,12,61,963,34);
+            marketRanges.Changed+=ApplyMarket;
 			LabelAt(market, "Имя или фамилия", 12, 5, 183, 22);
 			Place(market, marketQuery, 12, 28, 186, 29);
 			LabelAt(market, "Амплуа", 207, 5, 129, 22);
@@ -4739,13 +4751,13 @@ namespace HockeyOffice
 				ApplyMarket();
 			};
             pool73.DropDownWidth=230;filterClub73.DropDownWidth=215;
-            Place(market,pool73,12,68,117,28);
-            Place(market,filterClub73,135,68,131,28);
-            ActionAt(market,"Рынок лиг  ↗",272,65,107,(o,x)=>MarketDesk73());
-            worldMarket85=ActionAt(market,"Международный рынок",385,65,188,(o,x)=>OpenInternational85());
+            Place(market,pool73,12,104,117,28);
+            Place(market,filterClub73,135,104,131,28);
+            ActionAt(market,"Рынок лиг  ↗",272,101,107,(o,x)=>MarketDesk73());
+            worldMarket85=ActionAt(market,"Международный рынок",385,101,188,(o,x)=>OpenInternational85());
             pool73.SelectedIndexChanged+=(o,x)=>ApplyMarket();
             filterClub73.SelectedIndexChanged+=(o,x)=>ApplyMarket();
-            Place(market, players, 12, 105, 562, 323);
+            Place(market, players, 12, 141, 562, 287);
 			Place(market, filterSummary, 12, 432, 562, 41);
 			interest = ActionAt(market, "В список интересов", 12, 479, 170, delegate
 			{
@@ -4765,7 +4777,7 @@ namespace HockeyOffice
 			more.Click+=(s,e)=>{ if (Selected!=null) ShowActions42(more,new Point(0,more.Height),Selected.Id,true); else Desk14.Note(this,"Выберите хоккеиста в таблице рынка."); };
 			card.ForeColor = ink;
 			marketCard = new MarketPlayerCard(card);
-			Place(market, marketCard, 586, 70, 389, 173);
+			Place(market, marketCard, 586, 102, 389, 141);
 			wageLabel82=LabelAt(market, "Оклад, млн ₽", 586, 251, 109, 23);
 			var yearLabel=LabelAt(market, "Лет", 699, 251, 45, 23);
 			var roleLabel=LabelAt(market, "Роль", 751, 251, 129, 23);
@@ -4852,7 +4864,7 @@ namespace HockeyOffice
 			Place(matchTab, matchContext, 18, 384, 935, 48);
 			ActionAt(matchTab, "Календарь и таблица", 18, 435, 270, delegate
 			{
-				if(game.HasNhl82)Overview24();else if(game.Lower7(game.Club))OpenLicensing7(2);else OpenLeague();
+				ClubCalendar21();
 			});
 			ActionAt(matchTab, "История и статистика", 310, 435, 282, delegate { HistoryWindow5(); });
 			diagnostic21.Add(ActionAt(matchTab, "Новый тестовый матч", 613, 435, 350, delegate
@@ -5344,7 +5356,7 @@ namespace HockeyOffice
             });
             ActionAt(menu21, "Календарь", 670, 83, 137, delegate
 			{
-				if(game.HasNhl82)Overview24();else if(game.Lower7(game.Club))OpenLicensing7(2);else OpenLeague();
+				ClubCalendar21();
 			});
 			ActionAt(menu21, "До ближайшего события", 816, 83, 209, delegate
 			{

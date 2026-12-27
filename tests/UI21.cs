@@ -33,7 +33,7 @@ namespace HockeyOffice
                     Application.DoEvents();
                     using(var g=office.CreateGraphics())
                         Console.WriteLine("DPI "+g.DpiX+" / "+string.Join(" ",Screen.AllScreens.Select(s=>s.WorkingArea.ToString())));
-                    office.CheckUi21(root,args.Contains("quick"),args.Length>2?args[2]:null);
+                    office.CheckUi21(root,args.Contains("quick"),args.Length>2?args[2]:null,args.Contains("views"));
                 }
                 return 0;
             }
@@ -43,7 +43,7 @@ namespace HockeyOffice
 
     internal partial class Office
     {
-        internal void CheckUi21(string root,bool quick,string snapshot)
+        internal void CheckUi21(string root,bool quick,string snapshot,bool views=false)
         {
             void Shot(Form f,string name)
             {
@@ -79,6 +79,7 @@ namespace HockeyOffice
             pick.AcceptButton.PerformClick();
             Application.DoEvents();
             Assert(game!=null && Visible && roster.Items.Count>0 && pages.SelectedTab==home28,"first run opens office");
+            if(views){CheckViews422(Shot,Assert);return;}
             Shot(this,"office28");
             var firstMail=game.Inbox[(int)desk28.Mail[1].Tag];
             Assert(!firstMail.Seen && desk28.Tasks.All(b=>b.Visible) && game.Agenda26().Length==0,

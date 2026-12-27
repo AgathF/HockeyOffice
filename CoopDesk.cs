@@ -21,7 +21,8 @@ namespace HockeyOffice
         internal LanAccess HostNetwork {get=>roomUi.HostNetwork;set=>roomUi.HostNetwork=value;}
         internal void GuestNetwork(Action inspect,Action<Exception> failure,Func<bool> change=null)=>
             roomUi.GuestNetwork(inspect,failure,change);
-        internal readonly ListView roster=Table("Хоккеист|235","Амплуа|126","Клуб|174","Рейт.|70","Лет|65","Зарплата|80","Статус|148"),
+        readonly MarketFilters422 marketRanges=new MarketFilters422{Dock=DockStyle.Top,Height=39};
+        internal readonly ListView roster=Table("Хоккеист|205","Амплуа|120","Клуб|163","Рейтинг|83","Лет|57",SortableTable.Pay14+"|172","Статус|148"),
             bids=Table("Игрок|200","Покупатель|153","Продавец|153","Зарплата|85","Лет|54","Выплата|98","До|112"),
             inbox=Table("Дата|110","Отправитель|178","Тема|345","Статус|96"),
             games=Table("Дата|110","Хозяева|175","Счёт|90","Гости|175","Этап|132","Протокол|143"),
@@ -67,8 +68,14 @@ namespace HockeyOffice
             market.Controls.Add(Row(Label("Зарплата"),wage,Label("Лет"),years,role,Button("Обсудить роль",()=>Offer42(true)),Label("Клубу"),fee,terms82));
             worldMarket85=Button("Международный рынок",()=>OpenInternational85(),true);
             market.Controls.Add(Row(ledger82,exchange82,draft84,worldMarket85));
+            market.Controls.Add(marketRanges);
+            marketRanges.Changed+=DrawPlayers;
             market.Controls.Add(Row(filter,search,Button("Профиль",Card),
-                Button("Назначить скаута",()=>ForSelected23(roster,Scout23)),Button("Штат и рынок скаутов",()=>Office36())));
+                Button("Назначить скаута",()=>ForSelected23(roster,Scout23)),Button("Штат и рынок скаутов",()=>Office36()),
+                Button("Сбросить",()=>{
+                    if(State==null)return;
+                    marketRanges.Reset(Nhl82.Is(State.Club));search.Clear();filter.SelectedIndex=1;DrawPlayers();
+                })));
             filter.SelectedIndex=1;
             role.SelectedIndex=1;
             roster.SelectedIndexChanged+=(a,b)=>{
@@ -172,6 +179,7 @@ namespace HockeyOffice
             var list=pool.Where(p=> k==0 ? p.Plays24(State.Club) : k==1 ? p.Team<0 : k==2 ? p.Team>=0 && p.Team!=State.Club :
                 k==4?p.Listed:k==5?State.Sport.Watched.Contains(p.Id):k==6?State.Sport.Own.TryGetValue(p.Id,out var own) && own.Unhappy:true)
                 .Where(p=> (p.DisplayName9+" "+Team(p.Team)+" "+p.Position).IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0)
+                .Where(p=>marketRanges.Matches(p.Age,Rating82(p),Salary82(p)))
                 .OrderByDescending(p=>p.Rating).ThenBy(p=>p.Name);
             Fill(roster,list.Select(p=>Item(p,(p.Jersey>0?"№"+p.Jersey+"  ":"")+p.DisplayName9,p.Position,p.Group36??Team(p.Team),Rating82(p),p.Age,Salary82(p),
                 Status23(p))),x=>((PlayerRow)x).Id);
@@ -198,6 +206,7 @@ namespace HockeyOffice
             }
             if(!first && (change || previousVersion!=v.League.Version)) ClearViews31();
             State=v;
+            if(first)marketRanges.Reset(Nhl82.Is(v.Club));
             if(first || change)Pay29.Configure(wage,!Nhl82.Is(v.Club),v.Leagues24?.Lower.Contains(v.Club)==true);
             if(v.After==0)feed.Clear();
             if(feed.Count!=v.After)throw new InvalidOperationException("Ошибка порядка событий. Подключитесь заново.");

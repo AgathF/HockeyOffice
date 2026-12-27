@@ -87,7 +87,11 @@ namespace HockeyOffice
 
 		private int chosen;
 
-		private int hover = -1;
+		private int? hover;
+		private int? today;
+		private Func<int,string> clubName=t=>Hockey.Clubs[t];
+		private bool originalCodes=true;
+		internal int SelectedDay=>chosen;
 
 		private DateTime first;
 
@@ -103,9 +107,13 @@ namespace HockeyOffice
 			}
 		}
 
-		internal HockeyMonth(Career career)
+		internal HockeyMonth(Career career=null)
 		{
 			c = career;
+			AccessibleName="Календарь по месяцам";
+			Name="SeasonMonth422";
+			TabStop=true;
+			SetStyle(ControlStyles.Selectable,true);
 			DoubleBuffered = (base.ResizeRedraw = true);
 			BackColor = Color.White;
 			Button button = new Button
@@ -113,6 +121,16 @@ namespace HockeyOffice
 				Text = "Текущий месяц",
 				AutoSize = true
 			};
+			prev.Name="PreviousMonth422";prev.AccessibleName="Предыдущий месяц";
+			next.Name="NextMonth422";next.AccessibleName="Следующий месяц";
+			button.Name="CurrentMonth422";
+			foreach(var b in new[]{prev,next,button})
+			{
+				b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderSize=0;
+				b.BackColor=ClubUi.Paper;b.ForeColor=ClubUi.Ink;b.Cursor=Cursors.Hand;b.Height=31;
+			}
+			title.ForeColor=Navy;
+			details.ForeColor=ClubUi.Ink;
 			strip.Controls.AddRange(new Control[4] { prev, title, next, button });
 			base.Controls.Add(strip);
 			base.Controls.Add(details);
@@ -128,9 +146,7 @@ namespace HockeyOffice
 			};
 			button.Click += delegate
 			{
-				chosen = c.Day;
-				first = new DateTime(c.Date.Year, c.Date.Month, 1);
-				RenderMonth();
+				if(today.HasValue)SelectDay(today.Value);
 			};
 		}
 
@@ -145,6 +161,7 @@ namespace HockeyOffice
 
 		internal void RefreshMonth(int year, int team, List<int[]> fixtures, Dictionary<string, PeriodGame> results)
 		{
+			today=c.SeasonYear==year?(int?)c.Day:null;
 			dates.Clear();
 			rivals.Clear();
 			games.Clear();
@@ -203,14 +220,49 @@ namespace HockeyOffice
 			RenderMonth();
 		}
 
+		// In the shared league window only the games already visible in the
+		// table are available. Archive and youth team IDs use other directories.
+		internal void SetSchedule(int year,int? currentDay,int team,GameRow[] matches,
+			Func<int,string> name,Func<GameRow,string> score,Func<GameRow,string> phase,int day,bool useClubCodes)
+		{
+			season=year;today=currentDay;clubName=name;originalCodes=useClubCodes;
+			dates.Clear();rivals.Clear();games.Clear();
+			foreach(var match in matches)
+			{
+				string result=match.Future24?"":score(match);
+				Add(match.Day,name(match.Home)+" — "+name(match.Away)+"   "+result+"   ·   "+phase(match));
+				if(team>=0 && dates[match.Day].Count==1)
+				{
+					bool home=match.Home==team;
+					rivals[match.Day]=home?match.Away:match.Home;
+					games[match.Day]=(home?"Д":"В")+(match.Future24?(match.Stage>1?" ПО":""):" "+result);
+				}
+				else
+				{
+					rivals.Remove(match.Day);
+					int n=dates[match.Day].Count;
+					games[match.Day]=n+(n%100>=11 && n%100<=14?" матчей":n%10==1?" матч":n%10>=2 && n%10<=4?" матча":" матчей");
+				}
+			}
+			SelectDay(day,false);
+		}
+
+		internal void SelectDay(int day,bool notify=true)
+		{
+			DateTime value=Fixture.Start.AddDays(day);
+			if(value<new DateTime(season,8,1) || value>=new DateTime(season+1,8,1))return;
+			first=new DateTime(value.Year,value.Month,1);
+			chosen=day;
+			RenderMonth();
+			if(notify)PickDay?.Invoke(day);
+		}
+
 		internal void MoveMonth(int offset)
 		{
 			DateTime dateTime = first.AddMonths(offset);
 			if (!(dateTime < new DateTime(season, 8, 1)) && !(dateTime >= new DateTime(season + 1, 8, 1)))
 			{
-				first = dateTime;
-				chosen = (dateTime - Fixture.Start).Days;
-				RenderMonth();
+				SelectDay((dateTime-Fixture.Start).Days);
 			}
 		}
 
@@ -219,16 +271,17 @@ namespace HockeyOffice
 			title.Text = ru.TextInfo.ToTitleCase(first.ToString("MMMM yyyy", ru));
 			prev.Enabled = first.Month != 8;
 			next.Enabled = first.Month != 7;
-			strip.Controls[3].Enabled = c.SeasonYear == season;
+			strip.Controls[3].Enabled = today.HasValue;
 			details.Text = Info(chosen);
-			hover = -1;
+			AccessibleDescription=details.Text;
+			hover = null;
 			hint.SetToolTip(this, "");
 			Invalidate();
 		}
 
 		private string Info(int day)
 		{
-			return c.DateOf(day) + "   •   " + (dates.ContainsKey(day) ? string.Join("    /    ", dates[day]) : "Нет событий") + "      •   Выберите дату для подробностей";
+			return ClubUi.Date(day)+"   ·   "+(dates.ContainsKey(day)?string.Join("    /    ",dates[day]):"Нет событий");
 		}
 
 		private static void Print(Graphics g, string value, Font font, Rectangle r, Color color)
@@ -258,7 +311,7 @@ namespace HockeyOffice
 			int num3 = (int)(first.DayOfWeek + 6) % 7;
 			int num4 = DateTime.DaysInMonth(first.Year, first.Month);
 			int num5 = (num3 + num4 + 6) / 7;
-			using (Font font = new Font("Segoe UI", 8f, FontStyle.Bold))
+			using (Font font = new Font("Segoe UI", num2/num5>=58?9f:8f, FontStyle.Bold))
 			{
 				using (SolidBrush brush = new SolidBrush(Navy))
 				{
@@ -277,15 +330,23 @@ namespace HockeyOffice
 						cells[num6] = rectangle;
 						bool flag = games.ContainsKey(num6);
 						bool flag2 = rivals.ContainsKey(num6);
-						graphics.FillRectangle((num6 == c.Day) ? Brushes.PaleTurquoise : ((num6 == chosen) ? Brushes.LightCyan : (flag ? Brushes.AliceBlue : ((num8 >= 5) ? Brushes.WhiteSmoke : Brushes.White))), rectangle);
+						graphics.FillRectangle((num6 == today) ? Brushes.PaleTurquoise : ((num6 == chosen) ? Brushes.LightCyan : (flag ? Brushes.AliceBlue : ((num8 >= 5) ? Brushes.WhiteSmoke : Brushes.White))), rectangle);
 						graphics.DrawRectangle((num6 == chosen) ? Pens.Teal : Pens.Gainsboro, rectangle);
-						Print(graphics, (j + 1).ToString(), font, new Rectangle(rectangle.X + 4, rectangle.Y + 1, 22, 18), Navy);
+						Print(graphics, (j + 1).ToString(), font, new Rectangle(rectangle.X + 4, rectangle.Y + 1, 27, 18), Navy);
+						if(flag && rectangle.Height<40)
+						{
+							string small=flag2?games[num6]+" · "+clubName(rivals[num6]):games[num6];
+							Print(graphics,small,font,new Rectangle(rectangle.X+28,rectangle.Y,rectangle.Width-31,rectangle.Height),Blue);
+							continue;
+						}
 						if (flag2)
 						{
 							int num10 = rivals[num6];
 							int num11 = rectangle.Right - 48;
 							int num12 = rectangle.Top + 2;
-							using (SolidBrush brush2 = new SolidBrush(Color.FromArgb((num10<Colors.Length?Colors[num10]:0x226578) | -16777216)))
+							bool coded=originalCodes && num10>=0 && num10<Codes.Length;
+							string rival=clubName(num10);
+							using (SolidBrush brush2 = new SolidBrush(Color.FromArgb((coded?Colors[num10]:0x226578) | -16777216)))
 							{
 								graphics.FillPolygon(brush2, new Point[5]
 								{
@@ -296,12 +357,12 @@ namespace HockeyOffice
 									new Point(num11 + 3, num12 + 17)
 								});
 							}
-							Print(graphics, num10<Codes.Length?Codes[num10]:Hockey.Clubs[num10].Substring(0,3).ToUpperInvariant(), font, new Rectangle(num11 + 9, num12, 34, 17), Color.White);
+							Print(graphics, coded?Codes[num10]:rival.Substring(0,Math.Min(3,rival.Length)).ToUpperInvariant(), font, new Rectangle(num11 + 6, num12, 36, 17), Color.White);
 							bool flag3 = games[num6].StartsWith("Д");
 							string value = (flag3 ? "Дома" : "Выезд") + games[num6].Substring(1);
 							if (rectangle.Height >= 59)
 							{
-								Print(graphics, Hockey.Clubs[num10], font, new Rectangle(rectangle.X + 5, rectangle.Y + 26, rectangle.Width - 9, 16), Navy);
+								Print(graphics, rival, font, new Rectangle(rectangle.X + 5, rectangle.Y + 25, rectangle.Width - 9, 17), Navy);
 							}
 							Print(graphics, value, font, new Rectangle(rectangle.X + 5, (rectangle.Height >= 59) ? (rectangle.Y + 42) : (rectangle.Y + 23), rectangle.Width - 9, (rectangle.Height >= 59) ? (rectangle.Height - 43) : (rectangle.Height - 24)), flag3 ? Blue : Red);
 						}
@@ -325,7 +386,7 @@ namespace HockeyOffice
 			}
 		}
 
-		private int At(Point where)
+		private int? At(Point where)
 		{
 			foreach (KeyValuePair<int, Rectangle> cell in cells)
 			{
@@ -334,44 +395,48 @@ namespace HockeyOffice
 					return cell.Key;
 				}
 			}
-			return -1;
+			return null;
 		}
 
 		protected override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
-			int num = At(e.Location);
+			int? num = At(e.Location);
 			if (num != hover)
 			{
 				hover = num;
-				hint.SetToolTip(this, (num < 0) ? "" : Info(num));
+				hint.SetToolTip(this,num.HasValue?Info(num.Value):"");
 			}
 		}
 
 		protected override void OnMouseClick(MouseEventArgs e)
 		{
 			base.OnMouseClick(e);
-			int num = At(e.Location);
-			if (num >= 0)
-			{
-				chosen = num;
-				details.Text = Info(num);
-				if (PickDay != null)
-				{
-					PickDay(num);
-				}
-				Invalidate();
-			}
+			if(At(e.Location) is int day){Focus();SelectDay(day);}
 		}
 
 		protected override void OnMouseDoubleClick(MouseEventArgs e)
 		{
 			base.OnMouseDoubleClick(e);
-			int num = At(e.Location);
-			if (num >= 0 && ShowGames != null)
+			if(At(e.Location) is int day)ShowGames?.Invoke(day);
+		}
+
+		protected override bool ProcessCmdKey(ref Message msg,Keys key)
+		{
+			if(Focused && season!=0)
 			{
-				ShowGames(num);
+				switch(key)
+				{
+					case Keys.Left: SelectDay(chosen-1);return true;
+					case Keys.Right: SelectDay(chosen+1);return true;
+					case Keys.Up: SelectDay(chosen-7);return true;
+					case Keys.Down: SelectDay(chosen+7);return true;
+					case Keys.PageUp: MoveMonth(-1);return true;
+					case Keys.PageDown: MoveMonth(1);return true;
+					case Keys.Enter: ShowGames?.Invoke(chosen);return true;
+				}
 			}
+			return base.ProcessCmdKey(ref msg,key);
 		}
 
 		protected override void Dispose(bool disposing)

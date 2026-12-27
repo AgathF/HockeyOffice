@@ -27,6 +27,7 @@ namespace HockeyOffice
             quote=Look73.Button("Запросить условия"),accept=Look73.Button("Согласовать",true),
             cancel=Look73.Button("Отклонить / отозвать"),edit=Look73.Button("Пересмотреть условия");
         readonly FlowLayoutPanel terms;
+        readonly MarketFilters422 ranges=new MarketFilters422{Dock=DockStyle.Fill,Height=36};
         bool drawing;
         bool Inbox=>tabs.SelectedIndex==1;
         SortableTable Table=>tables[Inbox?1:0];
@@ -40,10 +41,12 @@ namespace HockeyOffice
             Text="Международный рынок";Name="InternationalWindow85";
             Font=new Font("Segoe UI",10);ForeColor=Look73.Ink;BackColor=Color.White;
             StartPosition=FormStartPosition.CenterParent;KeyPreview=true;
-            ClientSize=new Size(1190,728);MinimumSize=new Size(750,552);
+            // The search bar takes two lines at this width. Leave room for
+            // players below both the filters and the table's column headers.
+            ClientSize=new Size(1190,728);MinimumSize=new Size(750,640);
             var area=Screen.FromPoint(Cursor.Position).WorkingArea;
             Size=new Size(Math.Min(Width,area.Width),Math.Min(Height,area.Height));
-            var layout=Look73.Layout(new[]{48,48,0,90,44,48,48});
+            var layout=Look73.Layout(new[]{48,48,42,0,90,44,48,48});
             Controls.Add(layout);
             var title=Look73.Title("Международный рынок    /    "+Hockey.Clubs[team],14,true);
             title.ForeColor=Color.White;title.BackColor=Look73.Ink;title.Padding=new Padding(12,0,5,0);
@@ -54,27 +57,30 @@ namespace HockeyOffice
             count.Dock=DockStyle.None;count.AutoSize=true;count.Margin=new Padding(8,10,3,3);
             filters.Controls.Add(count);
             layout.Controls.Add(filters,0,1);
-            layout.Controls.Add(tabs,0,2);
+            ranges.Reset(initial.Nhl);
+            ranges.Changed+=()=>Fill();
+            layout.Controls.Add(ranges,0,2);
+            layout.Controls.Add(tabs,0,3);
             AddTable(0,"Хоккеисты");AddTable(1,"Заявки");
             details.Name="InternationalDetails85";details.AccessibleName="Статус и условия сделки";
             details.BackColor=Look73.Pale;details.BorderStyle=BorderStyle.None;
             var summary=new Panel{Dock=DockStyle.Fill};
             summary.Controls.AddRange(new Control[]{details,portrait});
-            layout.Controls.Add(summary,0,3);
+            layout.Controls.Add(summary,0,4);
             years.Width=47;wage.Width=65;fee.Width=65;
             string unit=initial.Nhl?"Оклад, ×100 тыс. USD/год":"Оклад, млн ₽/год";
             wage.AccessibleName=unit;years.AccessibleName="Срок, лет";fee.AccessibleName="Компенсация, млн ₽";
             role.AccessibleName="Обещанная роль";
             terms=ClubUi.Row(ClubUi.Label(unit),wage,ClubUi.Label("Лет"),years,role,ClubUi.Label("Клубу, млн ₽"),fee);
-            layout.Controls.Add(terms,0,4);
+            layout.Controls.Add(terms,0,5);
             var actions=ClubUi.Row(quote,offer,rights,accept,cancel,edit);
-            layout.Controls.Add(actions,0,5);
+            layout.Controls.Add(actions,0,6);
             var messages=new Panel{Dock=DockStyle.Fill,AutoScroll=true};
             notice.Dock=DockStyle.None;notice.AutoSize=true;notice.AutoEllipsis=false;
             messages.Controls.Add(notice);
             messages.SizeChanged+=(s,e)=>notice.MaximumSize=new Size(Math.Max(100,messages.Width-SystemInformation.VerticalScrollBarWidth-4),0);
-            layout.Controls.Add(messages,0,6);
-            foreach(var pair in new[]{new{Row=filters,Index=1},new{Row=terms,Index=4},new{Row=actions,Index=5}})
+            layout.Controls.Add(messages,0,7);
+            foreach(var pair in new[]{new{Row=filters,Index=1},new{Row=terms,Index=5},new{Row=actions,Index=6}})
             {
                 pair.Row.Margin=Padding.Empty;
                 layout.RowStyles[pair.Index].SizeType=SizeType.AutoSize;
@@ -85,7 +91,11 @@ namespace HockeyOffice
             position.SelectedIndexChanged+=(s,e)=>Fill();
             league.SelectedIndexChanged+=(s,e)=>Fill();
             available.CheckedChanged+=(s,e)=>Fill();
-            tabs.SelectedIndexChanged+=(s,e)=>{if(!drawing)ResetFilters();};
+            tabs.SelectedIndexChanged+=(s,e)=>{
+                ranges.Visible=!Inbox;
+                layout.RowStyles[2].Height=Inbox?0:42;
+                if(!drawing)ResetFilters();
+            };
             quote.Click+=(s,e)=>RequestTerms();
             offer.Click+=(s,e)=>Decide("intl85");rights.Click+=(s,e)=>Decide("rights85");
             accept.Click+=(s,e)=>Decide("accept85");cancel.Click+=(s,e)=>Decide("cancel85");
@@ -107,8 +117,10 @@ namespace HockeyOffice
                 HideSelection=false,MultiSelect=false,ShowItemToolTips=true,ForeColor=Look73.Ink,
                 BorderStyle=BorderStyle.None,Name="InternationalTable85_"+index,AccessibleName=name};
             tables[index]=table;
-            var widths=new[]{197,116,53,88,160,169,244};
-            foreach(string header in new[]{"Хоккеист","Амплуа","Лет","Лига","Клуб","Права","Статус"})
+            var widths=index==0?new[]{192,117,54,78,166,80,164,152,146}:new[]{197,116,53,88,160,169,244};
+            var headers=index==0?new[]{"Хоккеист","Амплуа","Лет","Рейтинг",SortableTable.Pay14,"Лига","Клуб","Права","Статус"}:
+                new[]{"Хоккеист","Амплуа","Лет","Лига","Клуб","Права","Статус"};
+            foreach(string header in headers)
                 table.Columns.Add(header,widths[table.Columns.Count]);
             table.Resize+=(s,e)=>{
                 int surplus=Math.Max(0,table.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-6-widths.Sum());
@@ -158,6 +170,7 @@ namespace HockeyOffice
             drawing=true;
             search.Clear();league.SelectedIndex=position.SelectedIndex=0;
             available.Checked=false;available.Text=Inbox?"Ждут ответа":"Доступные";
+            ranges.Reset(view.Nhl);
             drawing=false;
             Fill(focusId);
         }
@@ -181,7 +194,10 @@ namespace HockeyOffice
                 {
                     if(league.SelectedIndex>0 && r.League!=league.Text || position.SelectedIndex>0 && r.Position!=position.Text)continue;
                     if(available.Checked && !(Inbox?r.CanAccept:r.CanOffer || r.CanRights))continue;
-                    var fields=new[]{r.Name,r.Position,r.Age>0?r.Age.ToString():null,r.League,r.Club,r.Rights,r.Status};
+                    if(!Inbox && !ranges.Matches(r.Age,r.Rating422,r.Pay422))continue;
+                    string age=r.Age>0?r.Age.ToString():null;
+                    var fields=Inbox?new[]{r.Name,r.Position,age,r.League,r.Club,r.Rights,r.Status}:
+                        new[]{r.Name,r.Position,age,r.Rating422,r.Pay422,r.League,r.Club,r.Rights,r.Status};
                     if(query.Length>0 && !query.All(Normalize(string.Join(" ",fields)).Contains))continue;
                     var item=new ListViewItem(fields.Select(s=>string.IsNullOrWhiteSpace(s)?"—":s).ToArray()){Tag=r,ToolTipText=r.Detail??""};
                     if(Inbox && r.CanAccept)item.BackColor=Color.FromArgb(215,244,234);
@@ -241,7 +257,7 @@ namespace HockeyOffice
             SetTerms(row?.Wage??1,row?.Years??1,row?.Role??0,row?.Fee??0);
             if(row==null)
             {
-                details.Text=Table.Items.Count>0?"Выберите хоккеиста в таблице.":
+                details.Text=!Inbox && !ranges.Valid?MarketFilters422.Invalid:Table.Items.Count>0?"Выберите хоккеиста в таблице.":
                     Inbox && view.Inbox.Length==0?"Здесь появятся ваши предложения и запросы других клубов.":"Нет совпадений. Измените поиск или сбросьте фильтры.";
                 return;
             }

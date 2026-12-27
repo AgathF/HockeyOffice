@@ -12,6 +12,7 @@ namespace HockeyOffice
     internal sealed class MarketRow85
     {
         public string Id,Name,Position,League,Club,Rights,Status,Detail,Ref;
+        public string Rating422,Pay422;
         public int Age,Wage,Years,Role,Fee;
         public string Block36;
         internal static string Issue36(MarketRow85 row) => row==null
@@ -96,7 +97,12 @@ namespace HockeyOffice
             var pool=Players.Concat(nhl?Farm:Reserve82);
             if(nhl)pool=pool.Concat(Draft84.Unsigned);
             pool=pool.Where(p=>OnInternationalMarket85(p,Club));
-            var rows=pool.Select(p=>InternationalRow85(p,Club)).OrderByDescending(x=>x.CanOffer)
+            var rows=pool.Select(p=>{
+                var row=InternationalRow85(p,Club);
+                row.Rating422=Rating36(p);
+                row.Pay422=MarketPay14(p);
+                return row;
+            }).OrderByDescending(x=>x.CanOffer)
                 .ThenByDescending(x=>x.CanRights).ThenBy(x=>x.Name).ToArray();
             var inbox=new List<MarketRow85>();
             foreach(var b in InternationalBids85.Where(x=>x.Party(Club)))

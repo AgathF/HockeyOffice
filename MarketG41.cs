@@ -167,6 +167,14 @@ namespace HockeyOffice
             return Math.Max(protectedWage,
                 (int)Math.Ceiling(Math.Max(LeagueWage42(p,buyer)*fraction,Demand41(p,buyer,years,role,false)*.87)));
         }
+        string AgentRange422(Player p,int width)
+        {
+            int amount=Demand41(p,Club,2,1,p.Team==Club);
+            if(!Nhl82.Is(Club))return MoneyRange(amount,width);
+            int low=Low(amount,width);
+            return (low/10m).ToString("0.0")+"–"+((low+width-1)/10m).ToString("0.0")+" млн USD";
+        }
+
         internal string ScoutMoney41(Player p,int span)
         {
             int width=Math.Max(6,span);
@@ -179,12 +187,11 @@ namespace HockeyOffice
             if(Nhl82.Is(p.Team) || p.Team<0 && Nhl82.Is(Club) && Domestic82(Club,p))
             {
                 string agreement=p.Team<0?"Свободный агент НХЛ":"НХЛ · нагрузка "+VisibleWage41(p)+" млн до "+ContractText41(p);
-                int low=Low(Demand41(p,Club,2,1,p.Team==Club),width);
-                return agreement+"\r\nЗапрос на 2 года ≈ "+(low/10m).ToString("0.0")+"–"+((low+width-1)/10m).ToString("0.0")+
-                    " млн USD за сезон."+(p.Team>=0 && p.Team!=Club?" Обмен с сохранением договора.":"");
+                return agreement+"\r\nЗапрос на 2 года ≈ "+AgentRange422(p,width)+
+                    " за сезон."+(p.Team>=0 && p.Team!=Club?" Обмен с сохранением договора.":"");
             }
             string start=p.Team<0 ? "Свободный агент · без зарплаты" : "Зарплата "+VisibleWage41(p)+" млн ₽ до "+ContractText41(p)+" · "+PayEvidence41(p);
-            return start+"\r\nРынок "+MoneyRange(MarketWage(p),width)+" · запрос на 2 года "+MoneyRange(Demand41(p,Club,2,1,p.Team==Club),width)
+            return start+"\r\nРынок "+MoneyRange(MarketWage(p),width)+" · запрос на 2 года "+AgentRange422(p,width)
                 +(p.Team<0 ? "" : "\r\nПереход ≈ "+MoneyRange(ClubFee(p),width+4));
         }
     }

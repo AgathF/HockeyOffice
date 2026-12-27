@@ -169,8 +169,8 @@ namespace HockeyOffice
         InternationalWindow85 worldDesk85;
 
         static string Rating82(PlayerRow p)=>p.RatingText36??"—";
-        static string Salary82(PlayerRow p)=>p.Team<0?"—":p.Wage==0?"н/д":
-            Nhl82.Is(p.Team)?"$"+(p.Wage/10m).ToString("0.0"):Pay29.Text(p.Wage,p.Cut29);
+        static string Salary82(PlayerRow p)=>p.Pay422??(p.Team<0 || p.Wage==0?"—":
+            Nhl82.Is(p.Team)?(p.Wage/10m).ToString("0.0")+" млн USD":Pay29.Text(p.Wage,p.Cut29)+" млн ₽");
 
         void Money82(Overview v)
         {

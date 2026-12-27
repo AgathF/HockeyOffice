@@ -61,17 +61,10 @@ namespace HockeyOffice
 
         internal static int ComparePay14(string a,string b)
         {
-            // Both bounds in millions of RUB at the game's fixed 100 RUB/USD.
-            decimal Bound(string text,bool high)
-            {
-                if(string.IsNullOrEmpty(text) || text=="—")return -1;
-                string[] parts=text.Split(' ')[0].Split('–');
-                decimal n;
-                return decimal.TryParse(parts[high?parts.Length-1:0].Replace(',','.'),NumberStyles.Number,
-                    CultureInfo.InvariantCulture,out n)?n*(text.EndsWith("USD",StringComparison.Ordinal)?100:1):-1;
-            }
-            int result=Bound(a,false).CompareTo(Bound(b,false));
-            return result!=0?result:Bound(a,true).CompareTo(Bound(b,true));
+            MarketBand422.Read(a,out var aLow,out var aHigh);
+            MarketBand422.Read(b,out var bLow,out var bHigh);
+            int result=aLow.CompareTo(bLow);
+            return result!=0?result:aHigh.CompareTo(bHigh);
         }
 
 		private static string SurnameFirst(string name)

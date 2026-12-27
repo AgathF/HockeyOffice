@@ -44,6 +44,7 @@ namespace HockeyOffice
                 Team=p.Team,Group36=group,Extra36=true,Reserve86=Nhl82.Is(p.Team) && c.Reserve82.Contains(p),International36=c.OnInternationalMarket85(p,c.Club),Actions=Actions82(c,p),Jersey=p.Jersey,Back=p.ReturnDay,
                 Wage=p.Team==c.Club?p.Wage:0};
             Ratings36(c,p,row);
+            if(row.International36)row.Pay422=c.MarketPay14(p);
             return row;
         }
 

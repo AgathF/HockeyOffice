@@ -14,7 +14,7 @@ namespace HockeyOffice
             var order=(SortableTable)roster;
             order.ClearSort();
             order.SortColumn(0);order.SortColumn(0);team28.Reveal();
-            for(int i=0;i<3;i++)
+            for(int i=0;i<team28.Modes.Length;i++)
             {
                 team28.Modes[i].PerformClick();
                 Application.DoEvents();
@@ -22,6 +22,15 @@ namespace HockeyOffice
                 check(team28.Mode==i && team28.CurrentId==p.Id && roster.Width>=team28.Width-70 &&
                     team28.Card.Enabled && roster.Bottom<team28.Actions.Top,"full roster, selection "+key+"/"+i);
                 var row=roster.SelectedItems[0];
+                string value(string caption)=>row.SubItems[roster.Columns.Cast<ColumnHeader>()
+                    .Single(h=>h.Text.TrimEnd(' ','▲','▼')==caption).Index].Text;
+                check(value("Амплуа")==p.Position && (i!=0 && i!=3 ||
+                    value("Стиль")==game.VisibleFit(p)+"/100" &&
+                    value("Освоение")==Math.Round(p.Familiarity[game.Style])+"/100") &&
+                    (i!=3 || value("Потенциал")==game.PeakBand28(p) &&
+                     value("Контракт до")==game.ContractText41(p) &&
+                     value(Nhl82.Is(game.Club)?"Потолок, млн $":"Оклад, млн ₽")==game.RosterPay14(p)),
+                    "position, style and combined view "+key+"/"+i);
                 check(row.SubItems[i==2?2:3].Text==p.Overall.ToString() &&
                     (i!=0 || row.SubItems[1].Text==p.DisplayAge344(game.Date).ToString() &&
                         row.SubItems[7].Text.Length>0) &&

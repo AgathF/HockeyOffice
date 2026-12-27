@@ -10,6 +10,13 @@ namespace HockeyOffice
 {
     internal sealed partial class PlayerRow { public bool Reserve86; }
 
+    // View state belongs to this desk, not to the world or another manager.
+    internal sealed class CalendarChoice422
+    {
+        internal bool Month=true;
+        internal string ReopenClub;
+    }
+
     internal sealed class SeasonData
     {
         public int Year,CurrentYear,Through;
@@ -49,6 +56,7 @@ namespace HockeyOffice
     {
         readonly ComboBox season=Choice(new string[0],145), division24=Choice(new[]{History5.K,History5.V,History5.M,History5.N},105);
         int previousYear24;
+        readonly CalendarChoice422 calendarChoice=new CalendarChoice422();
         void DrawTable24()
         {
             if(State==null)return;
@@ -88,7 +96,7 @@ namespace HockeyOffice
                     var row=Person23(id);
                     if(row!=null)ShowMenu23(list,point,row);
                     else Info("Хоккеист больше не участвует в текущей карьере.",true);
-                },calendar?State.Club:-1);
+                },calendar?State.Club:-1,calendarChoice);
             f.Show(this);
         }
 
@@ -115,7 +123,8 @@ namespace HockeyOffice
 
         // All rows come from the same whitelisted projection in both modes.
         internal static Form SeasonWindow24(SeasonData data,int initial,PlayerRow[] pool,Action<string> replay,
-            Action<string,int> use,Action<int,int> changeYear=null,Action<ListView,Point,string> menu36=null,int calendarClub=-1)
+            Action<string,int> use,Action<int,int> changeYear=null,Action<ListView,Point,string> menu36=null,int calendarClub=-1,
+            CalendarChoice422 calendarChoice=null)
         {
             bool archive=Archive22.Has(data.Year);
             var f=new Form{Name="LeagueOverview82"};
@@ -123,7 +132,7 @@ namespace HockeyOffice
             f.MinimumSize=new Size(745,490);
             var area=Screen.PrimaryScreen.WorkingArea;
             f.Size=new Size(Math.Min(area.Width,f.Width),Math.Min(area.Height,f.Height));
-            var tabs=new TabControl{Dock=DockStyle.Fill,Padding=new Point(11,6),Multiline=true};
+            var tabs=new TabControl{Dock=DockStyle.Fill,Padding=new Point(11,6)};
             var division=Choice(data.Divisions.Select(d=>d.League),95);
             division.Name="League82";
             var years=data.Years??new[]{data.Year};
@@ -132,7 +141,8 @@ namespace HockeyOffice
             var club=Choice(new[]{"Все клубы"},221);
             var search=Field(166,60);var status=Label("",10,true);
             club.Name="LeagueClub22";
-            var upper=archive?Row(division,yearPick,club,status):Row(division,yearPick,club,Label("Игрок"),search,status);
+            var searchLabel=archive?null:Label("Игрок");
+            var upper=archive?Row(division,yearPick,club,status):Row(division,yearPick,club,searchLabel,search,status);
             f.Controls.Add(tabs);f.Controls.Add(upper);
             var heading=Banner("Обзор лиг   /   "+Career.SeasonName(data.Year)+
                 (archive?"      ·      Архив до начала карьеры":"      ·      На "+Date(data.Through)));
@@ -211,16 +221,89 @@ namespace HockeyOffice
             var zone=Label("");
             standing.Controls.Add(Row(region,zone));
             var schedule=Table("Дата|110","Хозяева|197","Счёт|90","Гости|197","Этап|230","Протокол|139");
+            schedule.Name="SeasonTable422";
             var fixtures=page("Календарь",schedule);
+            if(!archive)
+            {
+                void showSearch()=>searchLabel.Visible=search.Visible=tabs.SelectedTab!=fixtures;
+                f.Shown+=(a,b)=>showSearch();
+                tabs.SelectedIndexChanged+=(a,b)=>showSearch();
+            }
+            var preference=calendarChoice??new CalendarChoice422();
+            bool showMonth=preference.Month,syncing=false;
+            var month=new HockeyMonth{Dock=DockStyle.Fill};
+            fixtures.Controls.Add(month);
+            int? selectedDay=null;
+            string filterKey=null;
+            GameRow[] visible=Array.Empty<GameRow>();
             var stage=Choice(new[]{"Все этапы","Регулярка","Плей-офф","Предсезонка"}.Take(archive?3:4),175);
+            stage.Name="SeasonStage422";
             if(archive){schedule.Columns[5].Text="Исход";schedule.Columns[5].Width=202;schedule.Columns[4].Width=190;}
             void watch()
             {
                 if(archive || !(Selected(schedule) is GameRow g) || g.Future24)return;
                 f.Close();replay(g.Key);
             }
-            fixtures.Controls.Add(archive?Row(stage,Label("ОТ — овертайм, Б — буллиты, +/− — техническое решение.")):
-                Row(stage,Button("Открыть протокол",watch,true)));
+            var protocol=archive?null:Button("Открыть протокол",watch,true);
+            var byMonth=Look73.Button("Месяц");
+            var byTable=Look73.Button("Таблица");
+            byMonth.Name="MonthView422";byTable.Name="TableView422";
+            var toolbar=Row(byMonth,byTable,stage);
+            if(archive)toolbar.Controls.Add(Label("ОТ — овертайм, Б — буллиты, +/− — техническое решение."));
+            else toolbar.Controls.Add(protocol);
+            var guide=archive?null:Label("Двойной щелчок по дате откроет матчи в таблице.",9);
+            if(!archive)toolbar.Controls.Add(guide);
+            fixtures.Controls.Add(toolbar);
+            void updateProtocol()
+            {
+                if(!archive)protocol.Enabled=Selected(schedule) is GameRow game && !game.Future24 &&
+                    (!showMonth || visible.Count(g=>g.Day==game.Day)==1);
+            }
+            void pick(int day)
+            {
+                selectedDay=day;
+                syncing=true;
+                try
+                {
+                    if(!(Selected(schedule) is GameRow previous) || previous.Day!=day)
+                    {
+                        schedule.SelectedItems.Clear();
+                        var match=schedule.Items.Cast<ListViewItem>().FirstOrDefault(i=>((GameRow)i.Tag).Day==day);
+                        if(match!=null)match.Selected=match.Focused=true;
+                    }
+                    if(!showMonth && schedule.SelectedItems.Count>0)schedule.SelectedItems[0].EnsureVisible();
+                }
+                finally{syncing=false;}
+                updateProtocol();
+            }
+            void switchView(bool monthly)
+            {
+                showMonth=preference.Month=monthly;
+                month.Visible=monthly;schedule.Visible=!monthly;
+                byMonth.BackColor=monthly?Mint:Paper;byMonth.ForeColor=monthly?Color.White:Ink;
+                byTable.BackColor=monthly?Paper:Mint;byTable.ForeColor=monthly?Ink:Color.White;
+                if(!archive)guide.Visible=monthly && fixtures.Width>=900;
+                if(selectedDay.HasValue)
+                {
+                    if(monthly)month.SelectDay(selectedDay.Value,false);
+                    pick(selectedDay.Value);
+                }
+            }
+            byMonth.Click+=(s,e)=>switchView(true);
+            byTable.Click+=(s,e)=>switchView(false);
+            if(!archive)fixtures.Resize+=(s,e)=>guide.Visible=showMonth && fixtures.Width>=900;
+            month.PickDay=pick;
+            month.ShowGames=day=>{
+                if(!visible.Any(g=>g.Day==day))return;
+                selectedDay=day;switchView(false);schedule.Focus();
+            };
+            schedule.SelectedIndexChanged+=(a,b)=>{
+                if(syncing)return;
+                if(Selected(schedule) is GameRow g)selectedDay=g.Day;
+                updateProtocol();
+            };
+            fixtures.VisibleChanged+=(a,b)=>{if(fixtures.Visible && selectedDay.HasValue)pick(selectedDay.Value);};
+            switchView(showMonth);
             schedule.DoubleClick+=(a,b)=>watch();
             var roster=Table("Хоккеист|217","Клуб|185","Амплуа|132","Лет|58","Рейтинг|83","Договор|196","Доступность|150");
             people(page("Составы сейчас",roster),roster);
@@ -313,10 +396,23 @@ namespace HockeyOffice
                 }
                 else ladder.Columns[9].Width=nhl?157:0;
                 zone.Text=archive?"ПО/ПБ — поражения за одно очко. Двойной щелчок по клубу открывает его матчи.":data.Year!=data.CurrentYear?"Дважды нажмите на клуб, чтобы открыть его статистику за выбранный сезон.":nhl?"Три места в дивизионе и две уайлд-кард на конференцию. Поражения включают ОТ и Б.":"Дважды нажмите на клуб, чтобы открыть его состав.";
-                Fill(schedule,d.Calendar.Where(g=>(matches(g.Home)||matches(g.Away)) && (stage.SelectedIndex==0 ||
-                    stage.SelectedIndex==1 && g.Stage==1 || stage.SelectedIndex==2 && g.Stage>1 || stage.SelectedIndex==3 && g.Stage==0))
-                    .Select(g=>Item(g,Date(g.Day),name(g.Home),score(g),name(g.Away),Phase82(d,g.Stage),result(g))),
-                    x=>((GameRow)x).Key??"future"+((GameRow)x).Day+"/"+((GameRow)x).Home);
+                visible=d.Calendar.Where(g=>(matches(g.Home)||matches(g.Away)) && (stage.SelectedIndex==0 ||
+                    stage.SelectedIndex==1 && g.Stage==1 || stage.SelectedIndex==2 && g.Stage>1 || stage.SelectedIndex==3 && g.Stage==0)).ToArray();
+                string key=d.League+"/"+team()+"/"+stage.SelectedIndex;
+                int? today=data.Year==data.CurrentYear?(int?)data.Through:null;
+                if(!selectedDay.HasValue || filterKey!=key)
+                    selectedDay=(visible.FirstOrDefault(g=>g.Future24)??visible.FirstOrDefault())?.Day??
+                        today??Career.August(data.Year);
+                filterKey=key;
+                syncing=true;
+                try
+                {
+                    Fill(schedule,visible.Select(g=>Item(g,Date(g.Day),name(g.Home),score(g),name(g.Away),Phase82(d,g.Stage),result(g))),
+                        x=>((GameRow)x).Key??"future"+((GameRow)x).Day+"/"+((GameRow)x).Home);
+                    month.SetSchedule(data.Year,today,team(),visible,name,score,g=>Phase82(d,g.Stage),selectedDay.Value,!archive && !junior);
+                }
+                finally{syncing=false;}
+                pick(selectedDay.Value);
                 var pairs=d.Bracket!=null?d.Bracket.Where(s=>matches(s.Home)||matches(s.Away))
                     .Select(s=>new[]{Phase82(d,s.Stage),name(s.Home),s.A+" : "+s.B,name(s.Away),
                         s.Winner>=0?name(s.Winner):s.Next>=0?Date(s.Next):"—"}).ToArray():
@@ -396,6 +492,7 @@ namespace HockeyOffice
             yearPick.SelectedIndexChanged+=(a,b)=>{
                 if(updating || yearPick.SelectedIndex<0 || changeYear==null)return;
                 int index=current().League==History5.N?3:division.SelectedIndex,y=years[yearPick.SelectedIndex];
+                preference.ReopenClub=tabs.SelectedTab==fixtures?club.Text:null;
                 f.Close();changeYear(y,index);
             };
             champions.DoubleClick+=(a,b)=>{
@@ -409,16 +506,19 @@ namespace HockeyOffice
                 else redraw();
             };
             foreach(var input in new[]{stage,region})input.SelectedIndexChanged+=(a,b)=>redraw();
-            if(archive){reset();return f;}
-            foreach(var input in new[]{part,metric})input.SelectedIndexChanged+=(a,b)=>redraw();
-            search.TextChanged+=(a,b)=>redraw();split.CheckedChanged+=(a,b)=>redraw();reset();
-            if(calendarClub>=0)
+            if(!archive)
             {
-                club.SelectedIndex=Array.IndexOf(idList,calendarClub)+1;
-                tabs.SelectedTab=fixtures;
-                var first=schedule.Items.Cast<ListViewItem>().FirstOrDefault(r=>((GameRow)r.Tag).Future24);
-                if(first!=null){first.Selected=true;first.EnsureVisible();}
+                foreach(var input in new[]{part,metric})input.SelectedIndexChanged+=(a,b)=>redraw();
+                search.TextChanged+=(a,b)=>redraw();split.CheckedChanged+=(a,b)=>redraw();
             }
+            reset();
+            if(calendarClub>=0 || preference.ReopenClub!=null)
+            {
+                club.SelectedIndex=calendarClub>=0?Array.IndexOf(idList,calendarClub)+1:Math.Max(0,club.Items.IndexOf(preference.ReopenClub));
+                preference.ReopenClub=null;
+                tabs.SelectedTab=fixtures;
+            }
+            if(archive)return f;
             f.Tag=new Action<SeasonData,PlayerRow[]>((next,players14)=>{
                 if(next==null || division.SelectedIndex<0 || division.SelectedIndex>=next.Divisions.Length)return;
                 int t=team();string r=region.Text;
@@ -439,6 +539,7 @@ namespace HockeyOffice
 
     internal partial class Office
     {
+        readonly CalendarChoice422 calendarChoice=new CalendarChoice422();
         PlayerRow[] LocalPool24()=>game.PublicPool24().Select(p=>new PlayerRow{Id=p.Id,Name=p.Name,Team=p.Team,Position=p.Position,
                 Rating=game.Mid36(p),RatingText36=game.Rating36(p),Age=p.DisplayAge344(game.Date),Back=p.ReturnDay,
                 Actions=Projection.Actions82(game,p),
@@ -449,7 +550,7 @@ namespace HockeyOffice
         {
             if(Archive22.Has(year))
             {
-                ShowDesk(CoopDesk.SeasonWindow24(Projection.Year(game,year),initial,Array.Empty<PlayerRow>(),null,null,OpenSeason82));
+                ShowDesk(CoopDesk.SeasonWindow24(Projection.Year(game,year),initial,Array.Empty<PlayerRow>(),null,null,OpenSeason82,calendarChoice:calendarChoice));
                 return;
             }
             var listed=LocalPool24();
@@ -465,7 +566,7 @@ namespace HockeyOffice
                     else if(p.Team==game.Club && Projection.Actions82(game,p).HasFlag(PlayerOptions231.Renew))OpenRenewal41(p);
                     else if(OfferIssue36(p) is string issue)Desk14.Note(this,issue,p.Name);
                     else OpenNegotiation36(p);
-                },OpenSeason82,(list,point,id)=>ShowActions42(list,point,id),calendarClub);
+                },OpenSeason82,(list,point,id)=>ShowActions42(list,point,id),calendarClub,calendarChoice);
             ShowDesk(view,()=>{
                 var updated=LocalPool24();
                 ((Action<SeasonData,PlayerRow[]>)view.Tag)(Projection.Year(game,year),

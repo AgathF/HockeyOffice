@@ -1,5 +1,5 @@
 # Run WinForms on a temporary desktop without taking focus from the user.
-param([ValidateSet('matrix','quick','tables')][string]$Mode='matrix',[string]$Snapshot)
+param([ValidateSet('matrix','quick','tables','views')][string]$Mode='matrix',[string]$Snapshot)
 $ErrorActionPreference='Stop'
 if($Snapshot){$Snapshot=(Resolve-Path -LiteralPath $Snapshot).Path}
 Push-Location (Split-Path $PSScriptRoot)
