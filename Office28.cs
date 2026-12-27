@@ -38,11 +38,6 @@ namespace HockeyOffice
             rosterCard.Location=new Point(4,4);
             facts.Controls.Add(rosterCard);
             team28.Controls.AddRange(new Control[]{facts,portrait,rosterMap});
-            portrait.Paint+=(s,e)=>{
-                if(portrait.Image==null && portrait.Tag!=null)
-                    TextRenderer.DrawText(e.Graphics,"Нет фото",portrait.Font,portrait.ClientRectangle,Color.SlateGray,
-                        TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
-            };
             team28.SideLayout=r=>{
                 bool open=r.Width>0;
                 facts.Visible=portrait.Visible=rosterMap.Visible=open;

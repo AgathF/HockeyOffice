@@ -35,15 +35,19 @@ namespace HockeyOffice
             if(Room!=null && Room.Members.Any(m=>m.Club==Club) &&
                 Room.Members.Any(m=>m.Club!=Club && m.Private?.Scouts.Any(c=>c.Name==s.Name && c.ThroughDay>Day)==true))
                 return "Специалист уже подписал договор с другим клубом.";
-            return CanPayScout36(Club,s.Price)?null:"В бюджете недостаточно средств для найма.";
+            return CanPayScout36(Club,s.Price)?null:ScoutPaymentIssue(s,"найм скаута");
         }
 
         internal string RenewIssue36(ScoutProfile s)
         {
             if(!ScoutProfile.Market.Contains(s) || EmployedThrough(s)<=Day)return "Нет действующего договора.";
             if(EmployedThrough(s)>Day+60)return "Продление доступно в последние 60 дней договора.";
-            return CanPayScout36(Club,s.Price)?null:"В бюджете недостаточно средств для продления.";
+            return CanPayScout36(Club,s.Price)?null:ScoutPaymentIssue(s,"продление договора скаута");
         }
+
+        string ScoutPaymentIssue(ScoutProfile s,string purpose)=>Accounts[Club].Unpaid73>0?
+            "Сначала погасите долг по зарплате. Договор скаута стоит "+ScoutMoney36(s.Price)+".":
+            PaymentShortage(Club,purpose,s.Price*Million41);
 
         internal string FireIssue36(ScoutProfile s)
         {

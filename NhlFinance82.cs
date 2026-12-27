@@ -218,11 +218,12 @@ namespace HockeyOffice
                 SummerLow=two?0:charge,SummerHigh=charge};
         }
 
-        long ExtensionSpace86(Player p,int years,int wage,bool reserve)
-        {
-            return Enumerable.Range(p.ContractEnd41,years).Min(y=>NhlRules82.Upper(y)-Carry88(p.Team,y)-
-                FutureCap41(p.Team,y,drop:p)/10-ExtensionRate86(p,y,wage).Charge(reserve));
-        }
+        long ExtensionSpaceYear86(Player p,int y,int wage,bool reserve)=>
+            NhlRules82.Upper(y)-Carry88(p.Team,y)-FutureCap41(p.Team,y,drop:p)/10-
+            ExtensionRate86(p,y,wage).Charge(reserve);
+
+        long ExtensionSpace86(Player p,int years,int wage,bool reserve)=>
+            Enumerable.Range(p.ContractEnd41,years).Min(y=>ExtensionSpaceYear86(p,y,wage,reserve));
 
         NhlPay82 Rate82(Player p,int year,int offer=0)
         {

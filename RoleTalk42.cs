@@ -55,20 +55,22 @@ namespace HockeyOffice
                 if (p.NextWage41>0) return "Продление уже подписано.";
                 if (Refuses42(p)) return Conflict42(p);
                 int ask=RenewalAsk41(p,years,role);
-                return "Запрос агента "+(Nhl82.Is(Club)?NhlRules82.Usd(ask*100000L):Amount41(ExtensionAsk29(p,ask,role))+" млн ₽")+" за сезон.\r\n"+
+                string demand=ask>Pay29.MaxWage?WageLimit(Club,ask)+" Попробуйте изменить срок или роль.":
+                    "Запрос агента "+(Nhl82.Is(Club)?NhlRules82.Usd(ask*100000L):Amount41(ExtensionAsk29(p,ask,role))+" млн ₽")+" за сезон.";
+                return demand+"\r\n"+
                     Motive64(p,years,role)+RenewPreview41(p,years,wage,cut29)+"\r\n"+RolePitch42(p,role,true);
             }
             if(HasNhl82 && !Domestic82(Club,p))return "Для переговоров и проверки прав откройте международный рынок.";
             if(Nhl82.Is(Club))
             {
                 if(p.Team>=0)return "Используйте обмен с сохранением договора в меню НХЛ.";
-                return "Запрос агента "+NhlRules82.Usd(Demand41(p,Club,years,role,false)*100000L)+
-                    " за сезон.\r\n"+RolePitch42(p,role)+"\r\n"+Preview41(p,null,wage,years,0,fee);
+                return AskingTerms(p,years,role,true)+"\r\n"+RolePitch42(p,role)+"\r\n"+
+                    Preview41(p,null,wage,years,0,fee,includeIssue:false);
             }
-            long room=SalaryCap*Million41-Limits41(Club,p,null,wage,registered:true,cut29:cut29).Cap;
+            long room=Cap73(Club)*Million41-Limits41(Club,p,null,wage,registered:true,cut29:cut29).Cap;
             string request=AskingTerms(p,years,role,true);
-            string details=Managed(p.Team) ? "Компенсацию согласует менеджер клуба." : Preview41(p,null,wage,years,0,fee,cut29);
-            return "После заявки под потолком "+Amount41(room)+" млн ₽\r\n"+request+"\r\n"+
+            string details=Managed(p.Team) ? "Компенсацию согласует менеджер клуба." : Preview41(p,null,wage,years,0,fee,cut29,includeIssue:false);
+            return (Lower7(Club)?"Остаток лимита клуба после заявки ":"После заявки под потолком ")+Amount41(room)+" млн ₽\r\n"+request+"\r\n"+
                 RolePitch42(p,role)+"\r\n"+details;
         }
 

@@ -29,7 +29,7 @@ namespace HockeyOffice
         {
             bool pro=Nhl82.Is(game.Club);
             wageLabel82.Text=pro?"× 100 тыс. $":"Оклад, млн ₽";
-            fee.Visible=feeLabel82.Visible=!pro;
+            fee.Visible=feeLabel82.Visible=!pro && wage.Enabled;
         }
         void OpenCap82()=>CapForPlayer36(null);
         void CapForPlayer36(Player p)

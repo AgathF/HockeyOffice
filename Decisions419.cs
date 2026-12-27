@@ -34,7 +34,8 @@ namespace HockeyOffice
             if(issue.Contains("дефицит"))return "по прогнозу возможен дефицит средств.";
             if(issue.Contains("пола"))return "слишком низкие зарплаты относительно пола.";
             if(issue.Contains("сезона"))return "не хватит места под потолком будущего сезона.";
-            if(issue.Contains("денег"))return "не хватает средств на выплату.";
+            if(issue.Contains("денег") || issue.Contains("Доступно") && issue.Contains("Не хватает"))
+                return "не хватает средств на выплату.";
             return "не удастся зарегистрировать состав под потолком.";
         }
 

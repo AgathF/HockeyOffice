@@ -173,7 +173,7 @@ namespace HockeyOffice
             var pause=Talks.Find(x=>x.PlayerId==p.Id && x.Seller==p.Team && x.BlockedUntil>Day);
             string why=pause!=null?"Переговоры возобновятся "+DateOf(pause.BlockedUntil)+".":
                 !CanRegister(t,p)?Registration73(t,p)??ForeignQuota.KeeperWarning:
-                wage>250?"Запрос выше допустимого оклада.":BidIssue41(p,t,wage,2,0,payment);
+                wage>Pay29.MaxWage?WageLimit(t,wage):BidIssue41(p,t,wage,2,0,payment);
             if(why==null && !free && !managed)why=Protection42(p.Team,new[]{p},Array.Empty<Player>());
             return Result(free?"Свободный агент":"Переговоры с клубом",
                 "Запрос "+Salary85(t,wage)+" за сезон × 2. "+

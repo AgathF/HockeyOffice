@@ -35,9 +35,9 @@ namespace HockeyOffice
             if(fee<0 || fee>500 || (p.Team<0 && !rights && fee!=0))return "Проверьте компенсацию. За свободного агента она не взимается.";
             if(fee>Resale85(p,rights))return "Перепродажа в первый год. Максимум "+Resale85(p,rights)+" млн RUB. Уменьшите компенсацию.";
             if(fee>0 && Accounts[t].Unpaid73>0)return "Сначала погасите задержанные зарплаты.";
-            if(fee>0 && Available14(t)<Cost85(t,fee))return "Недостаточно денег на компенсацию. Уменьшите сумму или пополните бюджет.";
+            if(fee>0 && Available14(t)<Cost85(t,fee))return PaymentShortage(t,"компенсацию клубу",Cost85(t,fee));
             if(rights)return Limited20(t)?Room20(t,AnnualWages(t),Cost85(t,fee),Cost85(t,fee)):null;
-            if(years<1 || years>4 || wage<1 || wage>250 || role<0 || role>2)return "Проверьте оклад, срок и роль.";
+            if(years<1 || years>4 || wage<1 || wage>Pay29.MaxWage || role<0 || role>2)return "Проверьте оклад, срок и роль.";
             if(Entry85(p,t) && (wage!=10 || years!=EntryYears84(Draft84.Find(p.Id).Age(CapYear82))))
                 return "Для первого договора действуют фиксированные срок и оклад. Запросите условия ещё раз.";
             if(Nhl82.Is(t))
@@ -73,7 +73,8 @@ namespace HockeyOffice
                 reason=SellerIssue85(p,p.Team);
                 if(reason!=null)return reason;
                 int ask=Ask85(p,t,years,role);
-                if(wage<Math.Ceiling(ask*.88))return "Игрок отказался. Ориентир за сезон · "+Salary85(t,ask)+". Пересмотрите оклад и роль.";
+                if(wage<Math.Ceiling(ask*.88))return ask>Pay29.MaxWage?WageLimit(t,ask)+" Пересмотрите срок и роль.":
+                    "Игрок отказался. Ориентир за сезон · "+Salary85(t,ask)+". Пересмотрите оклад и роль.";
             }
             int seller=rights?Holder85(p):p.Team;
             if(seller>=0 && !Managed(seller))

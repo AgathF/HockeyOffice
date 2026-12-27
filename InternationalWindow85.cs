@@ -16,12 +16,13 @@ namespace HockeyOffice
         readonly TabControl tabs=new TabControl{Dock=DockStyle.Fill,Padding=new Point(16,6)};
         readonly SortableTable[] tables=new SortableTable[2];
         readonly Label count=Look73.Title("",9),notice=Look73.Title("",10,true);
+        readonly PlayerPortrait portrait=new PlayerPortrait{Name="InternationalPortrait",Width=88,Dock=DockStyle.Right};
         readonly TextBox details=ClubUi.TextArea(),search=ClubUi.Field(215,90);
         readonly ComboBox league=ClubUi.Choice(new[]{"Все лиги"},128),
             position=ClubUi.Choice(new[]{"Все амплуа","Нападающий","Защитник","Вратарь"},138),
             role=ClubUi.Choice(Hockey.Roles,162);
         readonly CheckBox available=new CheckBox{Text="Доступные",AutoSize=true,Margin=new Padding(8,10,5,3)};
-        readonly NumericUpDown wage=ClubUi.Number(1,250,1),years=ClubUi.Number(1,4,1),fee=ClubUi.Number(0,500,0);
+        readonly NumericUpDown wage=ClubUi.Number(1,Pay29.MaxWage,1),years=ClubUi.Number(1,4,1),fee=ClubUi.Number(0,500,0);
         readonly Button offer=Look73.Button("Предложить контракт",true),rights=Look73.Button("Приобрести права"),
             quote=Look73.Button("Запросить условия"),accept=Look73.Button("Согласовать",true),
             cancel=Look73.Button("Отклонить / отозвать"),edit=Look73.Button("Пересмотреть условия");
@@ -57,7 +58,9 @@ namespace HockeyOffice
             AddTable(0,"Хоккеисты");AddTable(1,"Заявки");
             details.Name="InternationalDetails85";details.AccessibleName="Статус и условия сделки";
             details.BackColor=Look73.Pale;details.BorderStyle=BorderStyle.None;
-            layout.Controls.Add(details,0,3);
+            var summary=new Panel{Dock=DockStyle.Fill};
+            summary.Controls.AddRange(new Control[]{details,portrait});
+            layout.Controls.Add(summary,0,3);
             years.Width=47;wage.Width=65;fee.Width=65;
             string unit=initial.Nhl?"Оклад, ×100 тыс. USD/год":"Оклад, млн ₽/год";
             wage.AccessibleName=unit;years.AccessibleName="Срок, лет";fee.AccessibleName="Компенсация, млн ₽";
@@ -66,7 +69,11 @@ namespace HockeyOffice
             layout.Controls.Add(terms,0,4);
             var actions=ClubUi.Row(quote,offer,rights,accept,cancel,edit);
             layout.Controls.Add(actions,0,5);
-            layout.Controls.Add(notice,0,6);
+            var messages=new Panel{Dock=DockStyle.Fill,AutoScroll=true};
+            notice.Dock=DockStyle.None;notice.AutoSize=true;notice.AutoEllipsis=false;
+            messages.Controls.Add(notice);
+            messages.SizeChanged+=(s,e)=>notice.MaximumSize=new Size(Math.Max(100,messages.Width-SystemInformation.VerticalScrollBarWidth-4),0);
+            layout.Controls.Add(messages,0,6);
             foreach(var pair in new[]{new{Row=filters,Index=1},new{Row=terms,Index=4},new{Row=actions,Index=5}})
             {
                 pair.Row.Margin=Padding.Empty;
@@ -114,6 +121,7 @@ namespace HockeyOffice
 
         void Message(string text,bool error=false)
         {
+            ((Panel)notice.Parent).AutoScrollPosition=Point.Empty;
             notice.ForeColor=error?Color.Firebrick:Look73.Ink;
             notice.Text=text;
         }
@@ -197,7 +205,7 @@ namespace HockeyOffice
 
         void SetTerms(int salary,int duration,int promise,int price)
         {
-            wage.Value=Math.Max(1,Math.Min(250,salary));years.Value=Math.Max(1,Math.Min(4,duration));
+            wage.Value=Math.Max(1,Math.Min(Pay29.MaxWage,salary));years.Value=Math.Max(1,Math.Min(4,duration));
             role.SelectedIndex=Math.Max(0,Math.Min(2,promise));fee.Value=Math.Max(0,Math.Min(500,price));
         }
 
@@ -218,8 +226,12 @@ namespace HockeyOffice
         {
             var row=Selected;
             notice.Text="";
+            portrait.Present(row?.Id,row?.Name);
+            portrait.Visible=row!=null;
             bool contract=row?.CanOffer==true,claim=row?.CanRights==true;
-            terms.Visible=offer.Visible=rights.Visible=quote.Visible=!Inbox;
+            details.ForeColor=!Inbox && row!=null && !contract && !claim?Color.Maroon:Look73.Ink;
+            terms.Visible=!Inbox && (contract || claim);
+            offer.Visible=rights.Visible=quote.Visible=!Inbox;
             accept.Visible=cancel.Visible=edit.Visible=Inbox;
             offer.Enabled=contract;rights.Enabled=claim;quote.Enabled=contract || claim;
             wage.Enabled=years.Enabled=contract && !row.Entry;role.Enabled=contract;

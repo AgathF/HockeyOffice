@@ -42,8 +42,8 @@ namespace HockeyOffice
             if(r==null || o.Fee==r.Fee)return Answer.No("Проверьте заявку и измените сумму.");
             var p=game.Players.Find(x=>x.Id==r.Player && x.Team==r.Seller);
             if(p==null || !game.Available42(p,r.Seller))return Answer.No("Игрок уже недоступен.");
-            if(m.Club==r.Buyer && game.BuyingIssue(p,r.Buyer,r.Seller,r.Salary,r.Term,r.Role,o.Fee,0)!=null)
-                return Answer.No("Невозможно зарегистрировать встречное предложение.");
+            if(m.Club==r.Buyer && game.BuyingIssue(p,r.Buyer,r.Seller,r.Salary,r.Term,r.Role,o.Fee,0) is string issue)
+                return Answer.No(issue);
             r.Counter23=!r.Counter23;
             r.Id=Wire.NewId(); // an acceptance of the former price must no longer match
             r.Fee=o.Fee;

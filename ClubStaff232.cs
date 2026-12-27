@@ -133,8 +133,10 @@ namespace HockeyOffice
                 decimal cost=renew?Renewal232(d):Severance62(d);
                 if(renew && offered.HasValue)
                 {
-                    if(!StaffPay30.Grid(offered.Value,t) || offered.Value<cost || offered.Value>StaffMax232)
-                        return Denied232("Проверьте оклад продления. Минимум "+cost+" млн ₽.");
+                    if(!StaffPay30.Grid(offered.Value,t))return Denied232("Проверьте шаг оклада.");
+                    if(offered.Value<cost || offered.Value>StaffMax232)
+                        return Denied232("Для продления нужен оклад от "+SigningMoney(t,StaffPay30.Cash(cost))+
+                            " до "+SigningMoney(t,StaffMax232*Million41)+". Предложено "+SigningMoney(t,StaffPay30.Cash(offered.Value))+".");
                     cost=offered.Value;
                 }
                 long charge=StaffPay30.Cash(cost);
@@ -143,7 +145,7 @@ namespace HockeyOffice
                 if(actor.Automatic && Active65 && !Nhl82.Is(t) && cost>0 &&
                     StaffBlock18(SnapshotFor62(t),cost,d.Role==0)!=null)
                     return Denied232("План выплат не покрывает договор.");
-                if(charge>Available14(t))return Denied232("На счёте недостаточно денег.");
+                if(charge>Available14(t))return Denied232(PaymentShortage(t,renew?"продление договора":"расторжение договора",charge));
                 int end=renew?d.Until+365:Day;
                 string note=(renew?"Продление до "+DateOf(end):"Расторжение")+" · "+d.Name;
                 return Plan232(note+" · "+cost+" млн ₽.",()=>{
@@ -242,22 +244,27 @@ namespace HockeyOffice
             decimal ask=Request23(p,source,t);
             int buyout=Fee23(p,source,t);
             if(!StaffPay30.Grid(salary,t))return Denied232("Проверьте шаг оклада.");
-            if(salary<ask)return Denied232("Встречный запрос · "+ask+" млн ₽ в год.");
-            if(salary>Math.Max(ask,StaffMax232) || fee<0 || fee>FeeMax232)
-                return Denied232("Проверьте размер оклада и компенсации.");
+            if(salary<ask)return Denied232("Специалист просит "+SigningMoney(t,StaffPay30.Cash(ask))+
+                " в год. Предложено "+SigningMoney(t,StaffPay30.Cash(salary))+".");
+            if(salary>Math.Max(ask,StaffMax232))
+                return Denied232("Максимальный оклад за год — "+SigningMoney(t,StaffPay30.Cash(Math.Max(ask,StaffMax232)))+
+                    ". Предложено "+SigningMoney(t,StaffPay30.Cash(salary))+".");
+            if(fee<0 || fee>FeeMax232)return Denied232("Компенсация клубу должна быть от нуля до "+SigningMoney(t,FeeMax232*Million41)+".");
             bool consent=source!=null && Managed(source.Club);
             if(source==null && fee!=buyout || source!=null && !consent && fee<Math.Ceiling(.84*buyout))
-                return Denied232("Компенсация недостаточна. Ориентир клуба "+buyout+" млн ₽.");
+                return Denied232("Клуб просит компенсацию "+SigningMoney(t,buyout*Million41)+
+                    ". Предложено "+SigningMoney(t,fee*Million41)+".");
             bool pending=actor.Member!=null && bid==null;
             if(consent && !pending && (bid==null || !bid.Accepted))
                 return Denied232("Нет согласия владельца на переход.");
             decimal exit=Severance62(old),total=salary+fee+exit;
             long cost=StaffPay30.Cash(total);
-            if(Limited20(t) && Room20(t,AnnualWages(t),cost,cost) is string limit20)return Denied232(limit20);
+            if(Limited20(t) && Room20(t,AnnualWages(t),cost,cost) is string limit20)
+                return Denied232(limit20+"\r\n"+StaffBreakdown(t,salary,fee,exit));
             if(actor.Automatic && (p.Role==0 || Active65 && !Nhl82.Is(t)) &&
                 StaffBlock18(SnapshotFor62(t),total,p.Role==0)!=null)
                 return Denied232("План выплат не покрывает назначение.");
-            if(Available14(t)<cost)return Denied232("На договор, компенсации и замену нужно "+total+" млн ₽.");
+            if(Available14(t)<cost)return Denied232(PaymentShortage(t,"найм",cost)+"\r\n"+StaffBreakdown(t,salary,fee,exit));
             if(pending)
                 return Plan232(p.Name+" · заявка до конца дня. При успехе будет списано "+total+" млн ₽.",()=>{
                     StaffBids23.Add(new StaffBid23 { Id=Guid.NewGuid().ToString("N"),Team=t,Day=Day,Name=p.Name,Role=p.Role,
@@ -333,15 +340,16 @@ namespace HockeyOffice
                         .ThenByDescending(x=>p!=null && p.Role==0?p.StyleRating(SystemFor(x.Team)):0)
                         .ThenBy(x=>Health.Risk(BargainingSeed+"/"+Day+"/"+x.Name+"/"+x.Team)).ThenBy(x=>x.Team))
                     {
-                        bool ok=false;
+                        ClubResult232 decision=null;
                         if(!taken)AsManager(b.Team,()=>{
                             var actor=Owner232(Room.Members.First(x=>x.Club==b.Team));
                             var source=StaffDeals.FirstOrDefault(x=>x.Name==b.Name);
-                            ok=Decide232(actor,true,t=>Appointment232(actor,p,source,b.Salary,b.Fee,b),settlement:true).Applied;
+                            decision=Decide232(actor,true,t=>Appointment232(actor,p,source,b.Salary,b.Fee,b),settlement:true);
                         });
+                        bool ok=decision?.Applied==true;
                         MailTo(b.Team,"Кадровая служба",ok?"Назначение в штабе":"Заявка не прошла",b.Name+
-                            (ok?" · оклад за год "+b.Salary+" млн ₽. Договор заключён до "+DateOf(Day+365)+".":
-                            taken?" · выбран другой клуб. Средства не списаны.":" · нет согласия, изменился состав штаба или не хватает средств. Списаний нет."),Day);
+                            (ok?" · оклад за год "+SigningMoney(b.Team,StaffPay30.Cash(b.Salary))+". Договор заключён до "+DateOf(Day+365)+".":
+                            taken?" · выбран другой клуб. Средства не списаны.":" · "+decision.Text+" Списаний нет."),Day);
                         taken|=ok;
                     }
                 }

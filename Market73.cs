@@ -83,7 +83,8 @@ namespace HockeyOffice
             if(Lower7(buyer) && !Lower7(p.Team) && Estimate9(buyer,p)>=81 && (role<2 || wage<p.Wage*1.50 ||
                 Estimate9(buyer,p)>=85 && p.AgeIn(SeasonYear)<33 && !WantsTrade42(p)))
                 return p.Name+" отказывается уходить из КХЛ. Приоритет — уровень соревнований и место в основе.";
-            if(wage<ask)return p.Name+" предлагает "+ask+" млн ₽ за сезон. Пересмотрите роль и срок.";
+            if(wage<ask)return (ask>Pay29.MaxWage?WageLimit(buyer,ask):p.Name+" предлагает "+ask+" млн ₽ за сезон.")+
+                " Пересмотрите роль и срок.";
             return null;
         }
         // Public production is shrunk for small samples. Save rate and
@@ -152,7 +153,10 @@ namespace HockeyOffice
                 return a.Stop("Переходы закрыты после "+(Lower7(t)&&Lower7(s)?"1 февраля":"25 января")+" до 1 июня.");
             if(d.Rights!=Rights73(p) || q!=null && (d.Rights || Rights73(q)))
                 return a.Stop("Права приобретаются отдельным соглашением.");
-            if(Available14(t)<d.Fee*Million || Accounts[t].Unpaid73>0 && !ReducingSwap14(d))return a.Stop("Нет средств или не погашена зарплатная задолженность.");
+            if(Available14(t)<d.Fee*Million)return a.Stop(t==Club?PaymentShortage(t,"компенсацию клубу",d.Fee*Million):
+                "Покупатель не может оплатить компенсацию.");
+            if(Accounts[t].Unpaid73>0 && !ReducingSwap14(d))return a.Stop(t==Club?"Сначала погасите долг по зарплате.":
+                "Покупатель не подтвердил оплату.");
             var package=ValueBid42(d);
             a.Fee=LeaguePrice42(package);
             if(!d.Rights)
@@ -166,10 +170,10 @@ namespace HockeyOffice
             }
             if(s==Club && !ai && !Managed(t) && (q!=null || d.Fee>BuyingPrice(p,t).Value))return a.Stop("Покупатель не подтверждает такую цену.");
             if(d.Fee<a.Fee && !Managed(s))return a.Stop("Клуб просит "+a.Fee+" млн ₽ с учётом глубины состава, срока договора и ценности замены.");
-            if(d.Rights && Limited20(t) && Room20(t,AnnualWages(t),d.Fee*Million41,d.Fee*Million41)!=null)
-                return a.Stop("Санация · покупка прав не согласована.");
+            if(d.Rights && Limited20(t) && Room20(t,AnnualWages(t),d.Fee*Million41,d.Fee*Million41) is string limit)
+                return a.Stop(t==Club?limit:"Санация · покупка прав не согласована.");
             if(d.Rights)return a;
-            bool terms(int w,int y,int r)=>w>=1 && w<=250 && y>=1 && y<=4 && r>=0 && r<=2;
+            bool terms(int w,int y,int r)=>w>=1 && w<=Pay29.MaxWage && y>=1 && y<=4 && r>=0 && r<=2;
             if(!terms(d.Wage,d.Years,d.Role) || q!=null && !terms(d.ReturnWage,d.ReturnYears,d.ReturnRole))return a.Stop("Проверьте срок, роль и оклад.");
             a.Wage=Wage73(p,t,d.Years,d.Role);
             if(q!=null)a.Other=Wage73(q,s,d.ReturnYears,d.ReturnRole);

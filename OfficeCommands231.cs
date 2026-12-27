@@ -98,8 +98,15 @@ namespace HockeyOffice
 
         string Estimate231(Order order)
         {
+            string text=Estimate231(order,out var issue);
+            return issue==null?text:issue+"\r\n\r\n"+text;
+        }
+
+        string Estimate231(Order order,out string issue)
+        {
             var estimate=Decision231.Estimate(game,order);
-            return estimate.Result.Ok ? estimate.Card.Request : estimate.Result.Text;
+            issue=estimate.Result.Ok?estimate.Card.SigningIssue:estimate.Result.Text;
+            return estimate.Result.Ok ? estimate.Card.Request : "";
         }
 
         string HireScout231(ScoutProfile scout)=>

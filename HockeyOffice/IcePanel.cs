@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -128,29 +127,7 @@ namespace HockeyOffice
 			Image value;
 			if (!portraits.TryGetValue(id, out value))
 			{
-				if (id == Path.GetFileName(id))
-				{
-					string text = Mammoth9.Portrait(id);
-					if (File.Exists(text))
-					{
-						try
-						{
-							using (Image original = Image.FromFile(text))
-							{
-								value = new Bitmap(original);
-							}
-						}
-						catch (ArgumentException)
-						{
-						}
-						catch (IOException)
-						{
-						}
-						catch (OutOfMemoryException)
-						{
-						}
-					}
-				}
+				value = Mammoth9.LoadHeadshot(id);
 				portraits[id] = value;
 			}
 			return value;

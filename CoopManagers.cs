@@ -183,7 +183,8 @@ namespace HockeyOffice
             if (!CanRegister(buyer, p)) return Registration73(buyer,p)??"Игрок не проходит ограничения заявки. Проверьте лимиты или состав обмена.";
             var reason=BidIssue41(p,buyer,wage,years,bonus,fee,cut29);
             if(reason!=null)return reason;
-            if (fee + bonus > Math.Max(0, Cash[buyer])) return "Компенсация превышает бюджет.";
+            if (fee + bonus > Math.Max(0, Cash[buyer]))
+                return PaymentShortage(buyer,"компенсацию клубу",(fee+bonus)*Million41);
             if (seller >= 0)
             {
                 if (p.Position == "Вратарь" && Players.Count(x => x.Team == seller && !x.Retired && x.Position == p.Position) <= 1)

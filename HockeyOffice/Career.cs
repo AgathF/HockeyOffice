@@ -4986,7 +4986,7 @@ namespace HockeyOffice
 				return "В основной команде уже есть вратарь-легионер. Допускается только один.";
 			}
 			bonus=ContractPolicy42.Signing(bonus);
-			if (wage < 1 || wage>250 || fee>10000 || years < 1 || years > 4 || role < 0 || role > 2 || fee < 0)
+			if (wage < 1 || wage>Pay29.MaxWage || fee>10000 || years < 1 || years > 4 || role < 0 || role > 2 || fee < 0)
 			{
 				return "Проверьте условия.";
 			}
@@ -5008,7 +5008,7 @@ namespace HockeyOffice
 			}
 			if ((long)fee + (long)bonus > Cash[Club])
 			{
-				return "Для компенсации недостаточно денег. Раунд не потрачен.";
+				return PaymentShortage(Club,"компенсацию клубу",(fee+bonus)*Million41)+" Раунд не потрачен.";
 			}
 			Talk talk = Talks.Find((Talk t) => t.PlayerId == p.Id);
 			if (talk == null)
@@ -5106,6 +5106,7 @@ namespace HockeyOffice
 				text = ((p.Team < 0) ? "" : (((fee >= terms2.Accept) ? ("Клуб согласен на компенсацию " + fee) : ("Встречный запрос клуба: " + terms2.Ask)) + " млн ₽.\r\n")) + ((agreed29) ? ("Игрок согласен на зарплату " + Pay29.Text(num,cut29)) : ("Встречный запрос агента · " + AskText29(p,terms.Ask,terms.Accept,role))) + " млн ₽/сезон при предложенных сроке и роли.";
 			}
 			if(Nhl82.Is(Club))text=NhlMoney82.Caption(Club,text);
+			if(!agreed29 && terms.Ask>Pay29.MaxWage)text+="\r\n"+WageLimit(Club,terms.Ask);
 			if (talk.Round >= 3)
 			{
 				talk.BlockedUntil = Day + 5;
@@ -5652,6 +5653,12 @@ namespace HockeyOffice
 			}
 			Talk talk = Talks.FirstOrDefault((Talk x) => x.PlayerId == p.Id && x.Seller == p.Team && x.BlockedUntil == 0);
 			Terms terms = Quote(p, Club, false, years, role, (talk != null && talk.PreviousYears == years && talk.PreviousRole == role) ? talk.WageSteps : 0);
+            if(terms.Ask>Pay29.MaxWage && Domestic82(Club,p) && !Nhl82.Is(p.Team))
+            {
+                string price=p.Team<0?"":Managed(p.Team)?" Компенсацию согласует менеджер клуба.":
+                    " Клуб запрашивает "+Quote(p,Club,true,years,role,talk?.FeeSteps??0).Ask+" млн ₽ за переход.";
+                return WageLimit(Club,terms.Ask)+" Попробуйте изменить срок или роль."+price;
+            }
 			if (Nhl82.Is(Club) && p.Team<0 && Domestic82(Club,p))
                 return "Запрос агента "+NhlRules82.Usd(terms.Ask*100000L)+" за сезон · "+years+" г. · "+Hockey.Roles[role];
             if (Nhl82.Is(p.Team))return Nhl82.Is(Club)?"Обмен с сохранением действующего договора.":"Откройте «Международный рынок» для согласования освобождения.";

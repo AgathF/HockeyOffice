@@ -30,7 +30,7 @@ namespace HockeyOffice
         static void RegisterInternational85()
         {
             bool Price(Order o)=>o.Fee>=0 && o.Fee<=500;
-            Add("intl85",o=>Only(o,"twyrf") && Price(o) && o.Amount>=1 && o.Amount<=250 &&
+            Add("intl85",o=>Only(o,"twyrf") && Price(o) && o.Amount>=1 && o.Amount<=Pay29.MaxWage &&
                 o.Years>=1 && o.Years<=4 && o.Role>=0 && o.Role<=2,d=>d.International85());
             Add("rights85",o=>Only(o,"tf") && Price(o),d=>d.International85());
             foreach(var k in new[]{"accept85","cancel85"})

@@ -12,11 +12,12 @@ namespace HockeyOffice
     // All ledgers, bids and limits use integer roubles. Zero is the legacy case.
     internal static class Pay29
     {
+        internal const int MaxWage=250;
         internal static long Rub(int ceiling,int cut=0)=>ceiling*1000000L-cut*100000L;
         internal static decimal Value(int ceiling,int cut)=>ceiling-cut/10m;
         internal static string Text(int ceiling,int cut)=>Value(ceiling,cut).ToString("0.#");
         internal static bool Valid(int team,int ceiling,int cut)=>cut==0 ||
-            cut>0 && cut<10 && ceiling>=1 && ceiling<=250 && !Nhl82.Is(team) && Rub(ceiling,cut)>=600000;
+            cut>0 && cut<10 && ceiling>=1 && ceiling<=MaxWage && !Nhl82.Is(team) && Rub(ceiling,cut)>=600000;
 
         internal static decimal Input(NumericUpDown editor)=>Math.Round(editor.Value,editor.DecimalPlaces,MidpointRounding.AwayFromZero);
 

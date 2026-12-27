@@ -68,11 +68,12 @@ namespace HockeyOffice
                 else if(Count82(t,CapYear82).Active>=MaxActive82(CapYear82) && !entry)reason="В заявке уже 23 игрока. Сначала переведите запасного в резерв.";
             }
             if(reason==null && !Nhl82.Is(t) && !Quota85(t,p))reason=Registration73(t,p)??ForeignQuota.KeeperWarning;
-            if(reason==null && wage>250)reason="Запрос выше допустимого оклада. Проверьте интерес после завершения договора.";
+            if(reason==null && wage>Pay29.MaxWage)
+                reason=WageLimit(t,wage)+(free?" Проверьте запрос позже.":" Вернитесь к переговорам после окончания договора.");
             if(right && access==null)access=Timing85(p,t,true,Date.AddDays(2));
             if(reason!=null && (!right || access!=null)){wage=0;fee=0;}
             string owner=r?.Held==true?(r.Review?"≈ ":"")+Hockey.Clubs[r.Owner]+" до 01.06."+r.End:"—";
-            string detail=MarketCountry64(p,t)+". "+Contract85(p)+" "+(reason??("Ориентир агента · "+Salary85(t,wage)+
+            string detail=MarketCountry64(p,t)+". "+Contract85(p)+(reason==null?" ":"\r\nКонтракт недоступен. ")+(reason??("Ориентир агента · "+Salary85(t,wage)+
                 " за сезон. "+(free?"Выбор через два дня.":"Требуется согласие клуба и игрока.")));
             if(right && access!=null)detail+=" "+access;
             if(right && access==null)detail+=" Передаются только права. Клуб, регистрация и договор не меняются.";

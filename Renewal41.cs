@@ -14,13 +14,15 @@ namespace HockeyOffice {
         foreach(int px in new[]{0,42,42,42,177,46,74})table.RowStyles.Add(new RowStyle(px==0?SizeType.Percent:SizeType.Absolute,px==0?100:px));
         var head=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=table.BackColor,ForeColor=Color.FromArgb(17,54,90),Dock=DockStyle.Fill,BorderStyle=BorderStyle.None};
         var years=new NumericUpDown{Minimum=1,Maximum=4,Value=initialYears,Dock=DockStyle.Fill};
-        var cash=new NumericUpDown{Minimum=nhl?NhlRules82.MinOffer(p.ContractEnd41):1,Maximum=250,Dock=DockStyle.Fill};
+        var cash=new NumericUpDown{Minimum=nhl?NhlRules82.MinOffer(p.ContractEnd41):1,Maximum=Pay29.MaxWage,Dock=DockStyle.Fill};
         var role=new ComboBox{Dock=DockStyle.Fill,DropDownStyle=ComboBoxStyle.DropDownList};
         
         role.Items.AddRange(Hockey.Roles);
         role.SelectedIndex=game.RenewalRole64(p);
         var quote=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=table.BackColor,BorderStyle=BorderStyle.None,Dock=DockStyle.Fill,ForeColor=Color.FromArgb(9,72,109)};
-        var result=new Label{Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
+        var result=ClubUi.TextArea();
+        result.BorderStyle=BorderStyle.None;
+        result.BackColor=table.BackColor;
         var ok=new Button{Text="Подписать продление",BackColor=Color.FromArgb(14,79,130),ForeColor=Color.White,Dock=DockStyle.Fill,FlatStyle=FlatStyle.Flat};
         var match=new Button{Text="Сумма по запросу",Dock=DockStyle.Fill};
         table.Controls.Add(head,0,0);table.SetColumnSpan(head,2);
@@ -39,18 +41,29 @@ namespace HockeyOffice {
                 "Влияют результаты, возраст, срок, роль и доверие."+
                 "\r\nДоверие к владельцу "+p.TrustOwner+"  ·  к тренеру "+p.TrustCoach+"  ·  мораль "+Math.Round(p.Morale)+
                 "\r\nНовая роль действует с начала продления. Ниже 82% запроса — пауза на неделю.";
-            quote.Text=Estimate231(Contract231(p,"renew",Pay29.Input(cash),(int)years.Value,role.SelectedIndex))+
+            var estimate=Estimate231(Contract231(p,"renew",Pay29.Input(cash),(int)years.Value,role.SelectedIndex),out var issue);
+            quote.Text=estimate+
                 (nhl?"\r\nС 01.07.":"\r\nС 01.06.")+p.ContractEnd41+(nhl?" по 30.06.":" по 31.05.")+(p.ContractEnd41+(int)years.Value)+".";
             ok.Enabled=match.Enabled=p.NextWage41<=0 && game.Day>=p.Cooldown41 && !Career.Refuses42(p);
             if(nhl && game.RenewalWindow82(p)!=null)ok.Enabled=match.Enabled=false;
+            if(match.Enabled && ask()>cash.Maximum)match.Enabled=false;
+            ok.Enabled&=issue==null;
+            result.Text=issue==null?"":"Продление недоступно\r\n"+issue;
+            result.ForeColor=issue==null?ClubUi.Ink:Color.Maroon;
+            result.BackColor=issue==null?table.BackColor:Color.FromArgb(255,239,230);
             if(p.NextWage41>0)quote.Text="Продление уже подписано. Условия указаны выше.";
             else if(p.Cooldown41>game.Day)quote.Text="Агент вернётся "+game.DateOf(p.Cooldown41)+".";
         };
-        match.Click+=(s,e)=>cash.Value=Math.Min(250,ask());
+        match.Click+=(s,e)=>cash.Value=Math.Min(cash.Maximum,ask());
         cash.ValueChanged+=(s,e)=>refresh();years.ValueChanged+=(s,e)=>refresh();role.SelectedIndexChanged+=(s,e)=>refresh();
-        ok.Click+=(s,e)=>{result.Text=Decide231(Contract231(p,"renew",Pay29.Input(cash),(int)years.Value,role.SelectedIndex).Confirmed());refresh();};
+        ok.Click+=(s,e)=>{
+            var answer=Decide231(Contract231(p,"renew",Pay29.Input(cash),(int)years.Value,role.SelectedIndex).Confirmed());
+            refresh();
+            result.Text=answer;
+            if(p.NextWage41>0){result.ForeColor=Color.DarkGreen;result.BackColor=table.BackColor;}
+        };
         head.TabStop=false;quote.TabStop=false;f.ActiveControl=years;
-        refresh();cash.Value=Math.Min(250,ask());ShowDesk(f,refresh);
+        refresh();cash.Value=Math.Min(cash.Maximum,ask());ShowDesk(f,refresh);
     }
  }
 }

@@ -112,8 +112,11 @@ namespace HockeyOffice
                 long charge=StaffPay30.Cash(extra);
                 if(Limited20(t) && Room20(t,AnnualWages(t),charge,charge) is string limit20)return Denied232(limit20);
                 int end=trial.Invited?trial.Until-InterimLimitV2+365:d.Until;
-                if(extra<=0 || salary>StaffMax232 || !CanPayStaff62(s,extra) || Available14(t)<charge)
-                    return Denied232("Не покрыта доплата до конца договора.");
+                if(Available14(t)<charge)return Denied232(PaymentShortage(t,"доплату до конца договора",charge));
+                if(extra<=0 || salary>StaffMax232 || !CanPayStaff62(s,extra))
+                    return Denied232("Доплата до конца договора — "+SigningMoney(t,charge)+". "+
+                        (salary>StaffMax232?"Оклад выше лимита "+SigningMoney(t,StaffMax232*Million41):
+                        StaffBlock18(s,extra)??"Проверьте сумму")+".");
                 string note=name+" · главный тренер до "+DateOf(end)+
                     ", годовой оклад "+ClubMoney86.Amount(t,StaffPay30.Cash(salary))+". Доплата за остаток срока "+
                     ClubMoney86.Amount(t,charge)+".";

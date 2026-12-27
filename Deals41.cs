@@ -124,18 +124,23 @@ namespace HockeyOffice {
         if(!RenewalRoster86(p))return "Игрок недоступен для продления.";
         if(p.WaiverUntil>0)return "До решения по отказам договор нельзя менять.";
         if(p.NextWage41>0)return "Продление уже подписано.";
-        if(years<1||years>4||role<0||role>2||wage<1||wage>250)return "Проверьте параметры предложения.";
+        if(years<1||years>4||role<0||role>2||wage<1||wage>Pay29.MaxWage)return "Проверьте параметры предложения.";
         if(Reserved85(p.Id))return "Сначала завершите или отмените международную заявку.";
         if(!Pay29.Valid(p.Team,wage,cut29) || wage==1 && cut29!=0 && !Lower7(p.Team))return "Проверьте сумму оклада.";
         if(Renewal20(p,wage,cut29) is string limit20)return limit20;
         bool nhl=Nhl82.Is(p.Team);
         if(nhl && RenewalWindow82(p)!=null)return RenewalWindow82(p);
-        if(nhl && wage<NhlRules82.MinOffer(p.ContractEnd41+years-1))return "Предложение ниже минимальной ставки НХЛ.";
+        if(nhl && wage<NhlRules82.MinOffer(p.ContractEnd41+years-1))return "Минимальный оклад НХЛ на этот срок — "+
+            Salary85(p.Team,NhlRules82.MinOffer(p.ContractEnd41+years-1))+" за сезон. Предложено "+Salary85(p.Team,wage)+".";
         if(Day<p.Cooldown41)return "Агент вернётся к переговорам "+DateOf(p.Cooldown41)+".";
         if(Refuses42(p))return "Игрок отказывается от продления. Сначала выполните договорённость о роли.";
-        if(nhl ? ExtensionSpace86(p,years,wage,Reserve82.Contains(p))<0 :
-           Enumerable.Range(p.ContractEnd41,years).Any(y=>p.AgeIn(y)>20 && FutureCap41(p.Team,y,drop:p)+Reentry42(p.Team,p,y,Pay29.Rub(wage,cut29))>Cap73(p.Team,y)*Million41))
-            return "Предложение превышает доступный лимит будущего сезона.";
+        for(int y=p.ContractEnd41;y<p.ContractEnd41+years;y++){
+            if(!nhl && p.AgeIn(y)<=20)continue;
+            long limit=nhl?10*NhlRules82.Upper(y):Cap73(p.Team,y)*Million41;
+            long after=nhl?limit-10*ExtensionSpaceYear86(p,y,wage,Reserve82.Contains(p)):
+                FutureCap41(p.Team,y,drop:p)+Reentry42(p.Team,p,y,Pay29.Rub(wage,cut29));
+            if(after>limit)return PayrollLimit(p.Team,y,limit,after);
+        }
         return null;
     }
     internal string Renew41(Player p,int years,int wage,int role,int cut29=0){
@@ -145,9 +150,11 @@ namespace HockeyOffice {
         int ask=RenewalAsk41(p,years,role);
         long minimum=ExtensionAsk29(p,ask,role);
         if(Pay29.Rub(wage,cut29)<minimum){
+            string demand=ask>Pay29.MaxWage?WageLimit(p.Team,ask):
+                "Встречное требование · "+(nhl?NhlRules82.Usd(ask*100000L):Amount41(minimum)+" млн ₽")+" за сезон.";
             if(Pay29.Rub(wage,cut29)*100<minimum*82){p.Cooldown41=Day+7;p.TrustOwner=Math.Max(0,p.TrustOwner-5);p.Morale=Math.Max(0,p.Morale-3);
-                return "Агент счёл сумму слишком низкой. Доверие снизилось. Вернуться можно "+DateOf(p.Cooldown41)+".";}
-            return "Встречное требование · "+(nhl?NhlRules82.Usd(ask*100000L):Amount41(minimum)+" млн ₽")+" за сезон. Можно изменить срок или роль.";
+                return demand+" Агент счёл сумму слишком низкой. Доверие снизилось. Вернуться можно "+DateOf(p.Cooldown41)+".";}
+            return demand+" Можно изменить срок или роль.";
         }
         var decision=Begin41("продление",p,p.Team);
         p.NextIncluded64=ask-BaseDemand64(p,p.Team,years,role,true);

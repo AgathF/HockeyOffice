@@ -3,6 +3,12 @@ using System.Linq;
 
 namespace HockeyOffice
 {
+    internal sealed partial class CardInfo
+    {
+        // Only populated for the requesting manager's draft, never in the player directory.
+        public string SigningIssue;
+    }
+
     internal sealed partial class Decision231
     {
         internal Answer PreviewContract(CardInfo card)
@@ -17,6 +23,10 @@ namespace HockeyOffice
                 var r=new Response();var a=LeagueTrade(r);card.Request=r.Preview??a.Text;return a;
             }
             bool allowed=true;
+            if(o.Kind=="renew")
+                card.SigningIssue=game.RenewalIssue86(p,o.Years,o.Amount,o.Role,o.Cut29);
+            else if(o.Kind=="offer" && game.Domestic82(club,p))
+                card.SigningIssue=game.BuyingIssue(p,club,o.Seller,o.Amount,o.Years,o.Role,o.Fee,o.Bonus,o.Cut29);
             card.Request=o.Kind=="role" ? game.RoleAnswer42(p,o.Role,false,out allowed)
                 : game.OfferPreview42(p,o.Amount,o.Years,o.Role,o.Fee,o.Cut29);
             return allowed ? Answer.Yes("Предварительный ответ. Раунд не потрачен.") : Answer.No(card.Request);

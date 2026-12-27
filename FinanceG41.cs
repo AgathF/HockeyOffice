@@ -191,7 +191,9 @@ namespace HockeyOffice
                 if(add!=null && add.Team!=t && !RegistrationWindow42(t,Date))return "Окно регистрации НХЛ закрыто до 1 июля.";
                 if(add!=null && add.Team!=t && drop==null && !IncomingRoom18(t,add,wage))
                     return "При возвращении из списка травмированных во время паузы не хватит места или запаса под потолком.";
-                if(wage>0 && wage<NhlRules82.MinOffer(CapYear82+Math.Max(0,term-1)))return "Предложение ниже минимального оклада НХЛ.";
+                int minimum=NhlRules82.MinOffer(CapYear82+Math.Max(0,term-1));
+                if(wage>0 && wage<minimum)return "Минимальный оклад НХЛ на этот срок — "+Salary85(t,minimum)+
+                    " за сезон. Предложено "+Salary85(t,wage)+".";
                 if(add!=null && add.Team!=t && Book82(t)?.Emergency88?.Calls.Any(c=>c.Exception)==true)
                 {
                     var before=Count82(t,CapYear82);
@@ -200,14 +202,21 @@ namespace HockeyOffice
                 }
                 var test=Limits82(t,add,drop,wage,true,false,null,null);
                 if(test.Cap>10*NhlRules82.Upper(CapYear82) && test.Cap>=Limits41(t,registered:true).Cap)
-                    return "Превышение потолка НХЛ на "+NhlRules82.Usd(test.Cap/10-NhlRules82.Upper(CapYear82))+". Проверьте заявку.";
+                    return PayrollLimit(t,CapYear82,10*NhlRules82.Upper(CapYear82),test.Cap);
                 if(drop!=null && test.Floor<Minimum41(t))return "Сумма окажется ниже пола НХЛ.";
-                if(Date<NhlRules82.Filing(CapYear82) && Limits82(t,add,drop,wage,false,false,null,null).Cap>10*NhlRules82.SummerLimit(CapYear82))
-                    return "Даже нижняя оценка превышает летний лимит НХЛ.";
+                if(Date<NhlRules82.Filing(CapYear82))
+                {
+                    long summer=Limits82(t,add,drop,wage,false,false,null,null).Cap;
+                    long limit=10*NhlRules82.SummerLimit(CapYear82);
+                    if(summer>limit)return OverLimit(t,"Летний лимит НХЛ на сезон "+SeasonName(CapYear82),limit,summer);
+                }
                 if(add!=null && drop==null && add.Team!=t && Date>=NhlRules82.Filing(CapYear82) && Count82(t,CapYear82).Active>=MaxActive82(CapYear82))
                     return "В заявке нет места. Переведите запасного в резерв.";
                 for(int y=CapYear82+1;y<CapYear82+term;y++)
-                    if(Projection82(t,y,add,drop,wage,term)>10*NhlRules82.Upper(y))return "Превышение потолка НХЛ на сезон "+y+"/"+(y+1)%100+".";
+                {
+                    long next=Projection82(t,y,add,drop,wage,term);
+                    if(next>10*NhlRules82.Upper(y))return PayrollLimit(t,y,10*NhlRules82.Upper(y),next);
+                }
                 return null;
             }
             if(World73 && drop!=null && Keeper42(drop) && add==null &&
@@ -224,16 +233,17 @@ namespace HockeyOffice
             var after=Limits41(t,add,drop,wage,signing,null,sendDown,rehab,cut29:cut29);
             long cap=Cap73(t)*Million41;
             if(after.Cap>cap && after.Cap>=Limits41(t).Cap)
-                return "Потолок превышен на "+Amount41(after.Cap-cap)+" млн ₽.";
+                return PayrollLimit(t,FinanceYear41,cap,after.Cap);
             if(!Registered41(t))
             {
                 var registration=Limits41(t,add,drop,wage,signing,true,sendDown,rehab,cut29:cut29);
                 if(registration.Cap>cap && registration.Cap>=Limits41(t,registered:true).Cap)
-                    return "При заявке не хватит "+Amount41(registration.Cap-cap)+" млн ₽ под потолком.";
+                    return PayrollLimit(t,FinanceYear41,cap,registration.Cap,true);
             }
             if(drop!=null && after.Floor<Minimum41(t) && after.Floor<Limits41(t).Floor)
                 return "Зарплаты основы ниже 90% пола на "+Amount41(Minimum41(t)-after.Floor)+" млн ₽.";
-            if((long)fee+signing>0 && Available14(t)<((long)fee+signing)*Million41)return "Недостаточно денег на разовые выплаты.";
+            if((long)fee+signing>0 && Available14(t)<((long)fee+signing)*Million41)
+                return PaymentShortage(t,signing>0?"разовые выплаты":"компенсацию клубу",((long)fee+signing)*Million41);
             if(add!=null)
             {
                 int end=wage>0 ? FinanceYear41+term : add.ContractEnd41+add.NextTerm41;
@@ -241,7 +251,7 @@ namespace HockeyOffice
                 {
                     long next=FutureCap41(t,y,add,drop,wage,term,cut29);
                     if(next>Cap73(t,y)*Million41)
-                        return "Превышен потолок сезона "+y+"/"+(y+1)+" на "+Amount41(next-Cap73(t,y)*Million41)+" млн ₽.";
+                        return PayrollLimit(t,y,Cap73(t,y)*Million41,next);
                 }
                 if(Limited20(t) && !sendDown && (add!=drop || wage>0))
                 {
@@ -289,20 +299,20 @@ namespace HockeyOffice
             return Issue41(buyer,p,null,wage,years,bonus,fee,cut29:cut29);
         }
 
-        internal string Preview41(Player add,Player drop,int wage,int years,int signing,int fee,int cut29=0)
+        internal string Preview41(Player add,Player drop,int wage,int years,int signing,int fee,int cut29=0,bool includeIssue=true)
         {
             int t=Club;
             if(Nhl82.Is(t))
             {
                 var test=Limits41(t,add,drop,wage,registered:true);
-                string problem=Issue41(t,add,drop,wage,years,fee:fee);
+                string problem=includeIssue?Issue41(t,add,drop,wage,years,fee:fee):null;
                 return "Изменение расходов клуба за год "+NhlRules82.Usd((test.Payroll-AnnualWages(t))/10)+
                     "\r\nСвободно после заявки "+NhlRules82.Usd(NhlRules82.Upper(CapYear82)-test.Cap/10)+
                     (problem==null?"":"\r\n"+problem);
             }
             signing=ContractPolicy42.Signing(signing);
             bool hidden=wage==0 && add!=null && PrivatePay41(add);
-            string issue=wage>0 ? BidIssue41(add,t,wage,years,signing,fee,cut29) : Issue41(t,add,drop,0,0,0,fee);
+            string issue=!includeIssue?null:wage>0 ? BidIssue41(add,t,wage,years,signing,fee,cut29) : Issue41(t,add,drop,0,0,0,fee);
             if(drop!=null && add!=null)issue=SwapIssue41(add,drop,fee);
             var after=Limits41(t,add,drop,wage,signing,true,cut29:cut29);
             long delta=after.Payroll-AnnualWages(t);

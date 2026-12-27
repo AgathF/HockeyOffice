@@ -361,6 +361,12 @@ namespace HockeyOffice
         {
             var p=Person23(o.Target);
             if (p==null || string.IsNullOrEmpty(cardInfo.Request)) { Info("Условия недоступны.",true); return; }
+            if(cardInfo.SigningIssue!=null)
+            {
+                MessageBox.Show(this,cardInfo.SigningIssue,p.Name+" · договор недоступен",
+                    MessageBoxButtons.OK,MessageBoxIcon.Information);
+                return;
+            }
             string msg=o.Kind=="role"?Career.RoleTerms42(p.Position,o.Role)+"\r\n"+cardInfo.Request+"\r\nСогласовать роль?":
                 DeskCommands231.OfferText(o,cardInfo.Request);
             if(DeskCommands231.Confirm(this,p.Name+" · переговоры",NhlMoney82.Caption(State.Club,msg)))

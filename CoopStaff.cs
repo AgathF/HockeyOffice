@@ -158,7 +158,11 @@ namespace HockeyOffice
                     outside?c.ExternalTerms(p):d!=null && c.Managed(d.Club)?"Переход требует согласия менеджера нынешнего клуба.":"",
                     StaffPool18.Background(p),c.Evaluation(p)),p.Name,StaffCandidate.Roles[p.Role],c.Grade(p),
                     d!=null?Hockey.Clubs[d.Club]:outside?c.MarketOrigin(p):"Свободен",ask,fee);
-                if(c.StaffAvailability232(t,p,d)!=null)continue;
+                if(c.StaffAvailability232(t,p,d) is string reason)
+                {
+                    r.Info="Найм недоступен. "+reason+"\r\n\r\n"+r.Info;
+                    continue;
+                }
                 Offer(r,BidKey231(c,p,d,old),
                     actor.Member==null?"Назначить":"Подать заявку",(v,apply)=>c.Hire232(actor,p,d,v[0]+v[2]/10m,v[1],apply),
                     RateFields30(ask,Num("Выкуп, млн ₽",fee,d==null?fee:0,d==null?fee:Career.FeeMax232),false));

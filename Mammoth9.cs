@@ -73,19 +73,32 @@ namespace HockeyOffice
 
         internal static string Portrait(string id)
         {
+            if(string.IsNullOrWhiteSpace(id))return null;
             if(id==Id && LocalFolder!=null)
             {
                 string path = Path.Combine(LocalFolder,Id+".jpg");
                 if(File.Exists(path))return path;
             }
-            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Portraits",id+".jpg");
+            string dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Portraits");
+            // A colon in an NHL player key cannot be part of a Windows file name.
+            if(id.StartsWith("nhl:",StringComparison.Ordinal) && id.Length>4 &&
+                id.Skip(4).All(c=>c>='0' && c<='9'))
+            {
+                id="nhl-"+id.Substring(4);
+                string png=Path.Combine(dir,id+".png");
+                if(File.Exists(png))return png;
+            }
+            if(id.IndexOfAny(Path.GetInvalidFileNameChars())>=0)return null;
+            return Path.Combine(dir,id+".jpg");
         }
 
-        internal static Bitmap Headshot()
+        internal static Bitmap Headshot()=>LoadHeadshot(Id);
+
+        internal static Bitmap LoadHeadshot(string id)
         {
             try
             {
-                string path=Portrait(Id);
+                string path=Portrait(id);
                 if(!File.Exists(path))return null;
                 using(var image=Image.FromFile(path))return new Bitmap(image);
             }

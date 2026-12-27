@@ -7,6 +7,73 @@ namespace HockeyOffice
 {
     internal partial class Office
     {
+        void NegotiateStaff(StaffCandidate p,StaffContract source)
+        {
+            int team=game.Club;
+            bool nhl=Nhl82.Is(team);
+            decimal ask=game.Request23(p,source);
+            int buyout=game.Fee23(p,source);
+            var window=new Form{Text="Переговоры · "+p.Name,Name="StaffNegotiation",Font=Font,
+                BackColor=Color.White,ClientSize=new Size(585,365),MinimumSize=new Size(460,360)};
+            var table=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=5,Padding=new Padding(14)};
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,66));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,34));
+            table.RowStyles.Add(new RowStyle(SizeType.Percent,40));
+            table.RowStyles.Add(new RowStyle(SizeType.Absolute,39));
+            table.RowStyles.Add(new RowStyle(SizeType.Absolute,39));
+            table.RowStyles.Add(new RowStyle(SizeType.Percent,60));
+            table.RowStyles.Add(new RowStyle(SizeType.Absolute,45));
+            window.Controls.Add(table);
+            void FullRow(Control control,int row)
+            {
+                table.Controls.Add(control,0,row);
+                table.SetColumnSpan(control,2);
+            }
+            var info=ClubUi.TextArea();
+            info.BorderStyle=BorderStyle.None;
+            info.Text=source==null?NhlMoney82.Caption(team,game.ExternalTerms(p)):
+                Hockey.Clubs[source.Club]+" запрашивает "+ClubMoney86.Amount(team,buyout*1000000L)+" за досрочный переход.";
+            FullRow(info,0);
+            var pay=new NumericUpDown{Name="StaffSalary",Dock=DockStyle.Fill,DecimalPlaces=nhl?0:1,Increment=nhl?1m:.1m,
+                Maximum=Math.Max(ask,Career.StaffMax232),Minimum=ask,Value=ask};
+            var fee=new NumericUpDown{Name="StaffBuyout",Dock=DockStyle.Fill,Enabled=source!=null,
+                Maximum=source==null?buyout:Career.FeeMax232,Value=Math.Min(buyout,Career.FeeMax232)};
+            void Field(string caption,NumericUpDown editor,int row)
+            {
+                editor.AccessibleName=NhlMoney82.Caption(team,caption);
+                table.Controls.Add(new Label{Text=editor.AccessibleName,Dock=DockStyle.Fill,TextAlign=ContentAlignment.TopLeft},0,row);
+                table.Controls.Add(editor,1,row);
+            }
+            Field("Оклад за год, млн ₽ (до "+pay.Maximum+")",pay,1);
+            Field("Выкуп, млн ₽"+(source==null?"":" (до "+fee.Maximum+")"),fee,2);
+            var note=ClubUi.TextArea();
+            note.Name="StaffQuote";
+            note.BorderStyle=BorderStyle.None;
+            FullRow(note,3);
+            var send=ClubUi.Button("Сделать предложение",()=>{},true);
+            send.Dock=DockStyle.Fill;
+            FullRow(send,4);
+            void RefreshQuote()
+            {
+                var price=game.Hire232(game.Local232(),p,source,Pay29.Input(pay),(int)fee.Value,false);
+                send.Enabled=price.Ok;
+                note.ForeColor=price.Ok?ClubUi.Ink:Color.Maroon;
+                note.BackColor=price.Ok?ClubUi.Paper:Color.FromArgb(255,239,230);
+                note.Text=price.Ok?"При подписании спишется "+ClubMoney86.Amount(team,price.Cost)+
+                    ". Доступно "+ClubMoney86.Amount(team,game.Available14(team))+".\r\n"+price.Text:
+                    "Найм недоступен\r\n"+price.Text;
+            }
+            pay.ValueChanged+=(s,e)=>RefreshQuote();
+            fee.ValueChanged+=(s,e)=>RefreshQuote();
+            send.Click+=(s,e)=>ConfirmHire232(window,p,source,Pay29.Input(pay),(int)fee.Value,result=>{
+                if(game.Post23(team,p.Role)?.Name==p.Name)window.Close();
+                else { note.ForeColor=Color.Maroon;note.Text=result; }
+            });
+            RefreshQuote();
+            window.ActiveControl=pay;
+            ShowDesk(window,RefreshQuote);
+        }
+
         void ConfirmHire232(IWin32Window owner,StaffCandidate p,StaffContract source,decimal salary,int fee,Action<string> finish)
         {
             var key=ClubBoard23.StaffKey231(game,p,source);

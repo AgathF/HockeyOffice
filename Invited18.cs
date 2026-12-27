@@ -71,7 +71,8 @@ namespace HockeyOffice
                 decimal annual=TrialRate18(p,t),advance=TrialCost18(annual,Nhl82.Is(t));
                 long cost=StaffPay30.Cash(advance);
                 if(Limited20(t) && Room20(t,AnnualWages(t),cost,cost) is string limit20)return Denied232(limit20);
-                if(advance<=0 || annual>StaffMax232 || !CanPayStaff62(s,advance) || Available14(t)<cost)
+                if(Available14(t)<cost)return Denied232(PaymentShortage(t,"пробный срок",cost));
+                if(advance<=0 || annual>StaffMax232 || !CanPayStaff62(s,advance))
                     return Denied232("На пробный срок нужно "+ClubMoney86.Cash(t,cost)+". Причина отказа — "+
                         (StaffBlock18(s,advance)??"недостаточно свободных средств")+".");
                 int target=6+(b.Target<=6?1:0);

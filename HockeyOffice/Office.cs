@@ -46,7 +46,7 @@ namespace HockeyOffice
 
 		private readonly ComboBox role = Choice(Hockey.Roles);
 
-		private readonly NumericUpDown wage = Number(1, 250);
+		private readonly NumericUpDown wage = Number(1, Pay29.MaxWage);
 
 		private readonly NumericUpDown years = Number(1, 4);
 
@@ -60,10 +60,18 @@ namespace HockeyOffice
 		private readonly Label finances = new Label();
 
 		private readonly Label card = new Label();
+		private MarketPlayerCard marketCard;
 
 		private readonly Label staff = new Label();
 
 		private readonly Label terms = new Label();
+		private Control[] offerFields;
+		private readonly Label signingWarning = new Label
+		{
+			Name="SigningWarning", AutoSize=true, Visible=false, Margin=Padding.Empty,
+			Padding=new Padding(8,5,8,5), BackColor=Color.FromArgb(255,239,230),
+			ForeColor=Color.FromArgb(139,44,21), UseMnemonic=false
+		};
 
 		private readonly TextBox reply = new TextBox();
 
@@ -314,10 +322,7 @@ namespace HockeyOffice
 
 		private static readonly int[] MatchIntervals = new int[4] { 1000, 500, 200, 50 };
 
-		private readonly PictureBox portrait = new PictureBox
-		{
-			SizeMode = PictureBoxSizeMode.Zoom
-		};
+		private readonly PlayerPortrait portrait = new PlayerPortrait();
 
 		private readonly Label trainingInfo = new Label();
 
@@ -1848,7 +1853,7 @@ namespace HockeyOffice
 			};
 			players.SelectedIndexChanged += delegate
 			{
-				if (!refreshing && Selected != null)
+				if (!refreshing)
 				{
 					Defaults();
 					Details();
@@ -1938,7 +1943,7 @@ namespace HockeyOffice
 			foreach (Control control in parent.Controls)
 			{
 				if(control==home28 || control==squad28)continue;
-                if (!(control is TabPage) && control != rosterCard && control != card && control != terms && control != journal && control != letterBody)
+                if (!(control is TabPage) && control != rosterCard && control != card && control != terms && control != signingWarning && control != journal && control != letterBody)
 				{
 					designBounds[control] = control.Bounds;
 				}
@@ -2013,6 +2018,7 @@ namespace HockeyOffice
 						designBound.Key.SetBounds((int)Math.Round((double)rectangle.X * num5), (int)Math.Round((double)rectangle.Y * num6), (int)Math.Round((double)rectangle.Width * num5), (int)Math.Round((double)rectangle.Height * num6));
 					}
 					ScaleTables41(Math.Max((double)num2, num5));
+                    FitMarketTerms();
 					FitOffice28(num,num2);
                     FitStars26();
 					foreach (ListViewItem item2 in lines.Items)
@@ -2039,11 +2045,6 @@ namespace HockeyOffice
                 if(matchTab.Parent==null)matchTab.Dispose();
 				CloseDesks();
 				Application.RemoveMessageFilter(this);
-			}
-			if (disposing && portrait.Image != null)
-			{
-				portrait.Image.Dispose();
-				portrait.Image = null;
 			}
 			base.Dispose(disposing);
 			if (disposing && normalFont != null)
@@ -2868,14 +2869,16 @@ namespace HockeyOffice
 		private void Details()
 		{
 			Player p = Selected;
+			marketCard.Present(p);
 			interest.Enabled = p != null;
 			interest.Text = MarkCaption(p);
 			if (p == null)
 			{
+				reply.Clear();
 				card.Text = "Нет игроков с такими условиями поиска."+(game.HasNhl82?
                     "\r\nДля поиска между НХЛ и российскими лигами откройте «Международный рынок».":"");
-				terms.Text = "Измените условия поиска или нажмите «Сбросить».";
                 wage.Enabled=years.Enabled=role.Enabled=fee.Enabled=false;
+				MarketTerms("Измените условия поиска или нажмите «Сбросить».");
                 send.Text="Сделать предложение";
                 send.Enabled = false;
 				return;
@@ -2889,13 +2892,9 @@ namespace HockeyOffice
                 Preview();
                 return;
             }
-			NumericUpDown numericUpDown2 = wage;
-			NumericUpDown numericUpDown3 = years;
 			send.Text=Nhl82.Is(p.Team)?"Предложить обмен НХЛ":"Сделать предложение";
-            bool flag = (role.Enabled = !Nhl82.Is(p.Team) && !p.Retired && p.Team != game.Club);
-			bool flag3 = (numericUpDown3.Enabled = flag);
-			numericUpDown2.Enabled = flag3;
-			fee.Enabled = !Nhl82.Is(p.Team) && p.Team >= 0 && !p.Retired && p.Team != game.Club;
+			wage.Enabled=years.Enabled=role.Enabled=!Nhl82.Is(p.Team) && !p.Retired && p.Team!=game.Club;
+			fee.Enabled=wage.Enabled && p.Team>=0;
 			send.Enabled=OfferIssue36(p)==null;
             if(ExchangeOnly87(p))
             {
@@ -2903,6 +2902,37 @@ namespace HockeyOffice
                 wage.Enabled=years.Enabled=role.Enabled=fee.Enabled=false;
             }
 			Preview();
+		}
+
+		private void FitMarketTerms()
+		{
+			if(offerFields==null || game==null)return;
+			// A foreign contract has its own editor. Never display a dummy salary for it.
+			bool edit=wage.Enabled;
+			foreach(var field in offerFields)field.Visible=edit;
+			fee.Visible=feeLabel82.Visible=edit && !Nhl82.Is(game.Club);
+			var panel=(Panel)terms.Parent;
+			int top=edit?Math.Max(wage.Bottom,role.Bottom)+5:wageLabel82.Top;
+			panel.SetBounds(panel.Left,top,panel.Width,Math.Max(1,send.Top-top-4));
+			int width=Math.Max(100,panel.Width-SystemInformation.VerticalScrollBarWidth-4);
+			signingWarning.MinimumSize=signingWarning.MaximumSize=terms.MaximumSize=new Size(width,0);
+			if(panel.AutoScrollPosition!=Point.Empty)panel.AutoScrollPosition=Point.Empty;
+			signingWarning.Location=Point.Empty;
+			terms.Location=new Point(0,signingWarning.Text.Length>0?signingWarning.Height+5:0);
+		}
+
+		private void MarketTerms(string text,string issue=null)
+		{
+			var panel=(Panel)terms.Parent;
+			panel.SuspendLayout();
+			try
+			{
+				signingWarning.Text=issue==null?"":"Подписание недоступно\r\n"+issue;
+				signingWarning.Visible=issue!=null;
+				terms.Text=text;
+				FitMarketTerms();
+			}
+			finally { panel.ResumeLayout(true); }
 		}
 
 		private void Preview()
@@ -2914,25 +2944,28 @@ namespace HockeyOffice
 			Player selected = Selected;
 			if (selected == null || selected.Team == game.Club)
 			{
-				terms.Text = selected==null?"Выберите хоккеиста на рынке.":"Игрок уже в вашем клубе. Для нового договора откройте «Мой состав» → «Продлить».";
+				MarketTerms(selected==null?"Выберите хоккеиста на рынке.":"Игрок уже в вашем клубе. Для нового договора откройте «Мой состав» → «Продлить».");
 				return;
 			}
-            if(OfferIssue36(selected) is string issue){terms.Text=issue;return;}
+            if(OfferIssue36(selected) is string issue){MarketTerms("",issue);return;}
+            if(YouthRoute9(selected)){MarketTerms(game.YouthTerms9(selected));return;}
             if(game.HasNhl82 && !game.Domestic82(game.Club,selected))
             {
-                terms.Text="Проверьте права, договор и условия в международных переговорах.";
+                MarketTerms("Проверьте права, договор и условия в международных переговорах.");
                 return;
             }
-			if(ExchangeOnly87(selected)){terms.Text="Возможен только обмен. Выберите игроков и проверьте условия обеих сторон.";return;}
-            if(game.Block87(selected,game.Club) is string restriction){terms.Text=restriction;return;}
-            if(Nhl82.Is(selected.Team)){terms.Text="Обмен игроками с сохранением договоров. Доплата за переход не предусмотрена.";return;}
-            if(game.Desk73(selected.Team,game.Club)){terms.Text=game.Card73(selected)+"\r\nУсловия и обмен можно обсудить через «Рынок лиг».";return;}
+			if(ExchangeOnly87(selected)){MarketTerms("Возможен только обмен. Выберите игроков и проверьте условия обеих сторон.");return;}
+            if(game.Block87(selected,game.Club) is string restriction){MarketTerms("",restriction);return;}
+            if(Nhl82.Is(selected.Team)){MarketTerms("Обмен игроками с сохранением договоров. Доплата за переход не предусмотрена.");return;}
+            if(game.Desk73(selected.Team,game.Club) || game.Rights73(selected)){MarketTerms(game.Card73(selected)+"\r\nУсловия и обмен можно обсудить через «Рынок лиг».");return;}
 			string text = game.OfferStatus(selected);
             if (role.SelectedIndex<0) return;
             int duration=(int)years.Value;
             var draft=Contract231(selected,"offer",Pay29.Input(wage),duration,role.SelectedIndex,(int)fee.Value);
-            terms.Text=DeskCommands231.Cost21(draft)+"\r\n"+Estimate231(draft)
-                +(text.Length==0 ? "" : "\r\n"+text);
+            var estimate=Estimate231(draft,out var blocked);
+            send.Enabled=blocked==null;
+            MarketTerms(DeskCommands231.Cost21(draft)+"\r\n"+estimate
+                +(text.Length==0 ? "" : "\r\n"+text),blocked);
 		}
 
 		private void OpenDraft()
@@ -3704,45 +3737,6 @@ namespace HockeyOffice
 			economyBody.Controls.Add(value);
 		}
 
-		private void OfferOutside(StaffCandidate p)
-		{
-			Form f = new Form
-			{
-				Text = "Переговоры · " + p.Name,
-				Font = Font,
-				ClientSize = new Size(540, 180),
-				StartPosition = FormStartPosition.CenterParent
-			};
-			Label info = new Label
-			{
-				Dock = DockStyle.Top,
-				Height = 100,
-				Text = NhlMoney82.Caption(game.Club,game.ExternalTerms(p)) + ((game.MovePremium(p) > 0) ? " Надбавка моделирует переезд и неопределённость международного контракта." : ""),
-				Padding = new Padding(8)
-			};
-			NumericUpDown pay = new NumericUpDown
-			{
-				Minimum = game.Request23(p,null),
-                DecimalPlaces=Nhl82.Is(game.Club)?0:1, Increment=Nhl82.Is(game.Club)?1m:.1m,
-				Maximum = Career.StaffMax232,
-				Value = game.Request23(p,null),
-				Dock = DockStyle.Top
-			};
-			Button button = new Button();
-			button.Dock = DockStyle.Bottom;
-			button.Height = 38;
-			button.Text = NhlMoney82.Caption(game.Club,"Предложить годовой оклад, млн ₽");
-			button.Enabled = game.CanApproach(p);
-			Button button2 = button;
-            button2.Click+=(s,e)=>ConfirmHire232(f,p,null,Pay29.Input(pay),game.Fee23(p,null),result=>{
-                info.Text=result;
-                if(game.Post23(game.Club,p.Role)?.Name==p.Name)f.Close();
-            });
-			f.Controls.Add(pay);
-			f.Controls.Add(info);
-			f.Controls.Add(button2);
-			ShowDesk(f);
-		}
 
 		private void OpenFarm(int initial = 0,string focusId=null)
 		{
@@ -4769,22 +4763,13 @@ namespace HockeyOffice
 				FinancialOpinion();
 			});
 			more.Click+=(s,e)=>{ if (Selected!=null) ShowActions42(more,new Point(0,more.Height),Selected.Id,true); else Desk14.Note(this,"Выберите хоккеиста в таблице рынка."); };
-			Panel scroll = new Panel
-			{
-				AutoScroll = true
-			};
-			Place(market, scroll, 586, 70, 393, 173);
-			card.AutoSize = true;
-			card.MaximumSize = new Size(360, 0);
 			card.ForeColor = ink;
-			scroll.Controls.Add(card);
-			scroll.SizeChanged += delegate
-			{
-				card.MaximumSize = new Size(Math.Max(100, scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
-			};
+			marketCard = new MarketPlayerCard(card);
+			Place(market, marketCard, 586, 70, 389, 173);
 			wageLabel82=LabelAt(market, "Оклад, млн ₽", 586, 251, 109, 23);
-			LabelAt(market, "Лет", 699, 251, 45, 23);
-			LabelAt(market, "Роль", 751, 251, 129, 23);
+			var yearLabel=LabelAt(market, "Лет", 699, 251, 45, 23);
+			var roleLabel=LabelAt(market, "Роль", 751, 251, 129, 23);
+			offerFields=new Control[]{wageLabel82,yearLabel,roleLabel,wage,years,role};
 			feeLabel82=LabelAt(market, "Клубу, млн ₽", 885, 251, 99, 23);
 			TermHelp21.Mark(wageLabel82,"Оклад игрока за сезон. Проверьте валюту и единицу суммы над полем.");
             TermHelp21.Mark(feeLabel82,"Разовая сумма за переход. Её получит клуб, которому принадлежит игрок.");
@@ -4793,18 +4778,11 @@ namespace HockeyOffice
 			Place(market, role, 751, 277, 126, 29);
 			Place(market, fee, 885, 277, 90, 29);
 			role.DropDownWidth=195;
-			Panel termScroll = new Panel
-			{
-				AutoScroll = true
-			};
-			Place(market, termScroll, 586, 309, 393, 86);
+			var termScroll = new Panel{AutoScroll=true};
+			Place(market, termScroll, 586, 309, 389, 86);
 			terms.AutoSize = true;
-			terms.MaximumSize = new Size(360, 0);
-			termScroll.Controls.Add(terms);
-			termScroll.SizeChanged += delegate
-			{
-				terms.MaximumSize = new Size(Math.Max(100, termScroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 3), 0);
-			};
+			terms.Margin=Padding.Empty;
+			termScroll.Controls.AddRange(new Control[]{signingWarning,terms});
 			send.Text = "Сделать предложение";
 			ClubUi.ActiveColor(send,blue);
 			send.ForeColor = Color.White;
@@ -4815,6 +4793,7 @@ namespace HockeyOffice
 				Player p = Selected;
 				if (p != null)
 				{
+                    if(YouthRoute9(p)){OpenYouthMarket9(p.Id);return;}
                     if(game.HasNhl82 && !game.Domestic82(game.Club,p)){OpenNegotiation36(p);return;}
                     if(Nhl82.Is(p.Team)){OpenTrade82(p.Id);return;}
                     if(ExchangeOnly87(p)){OpenSwap(p);return;}
@@ -8104,48 +8083,9 @@ namespace HockeyOffice
 
 		private void ShowPortrait(Player p)
 		{
-			string text = ((p == null) ? null : p.Id);
-			if ((string)portrait.Tag == text)
-			{
-				return;
-			}
-			Panel panel = rosterCard.Parent as Panel;
-			if (panel != null)
-			{
+			if ((string)portrait.Tag != p?.Id && rosterCard.Parent is Panel panel)
 				panel.AutoScrollPosition = Point.Empty;
-			}
-			Image image = portrait.Image;
-			portrait.Image = null;
-			if (image != null)
-			{
-				image.Dispose();
-			}
-			portrait.Tag = text;
-			if (text == null || Path.GetFileName(text) != text)
-			{
-				return;
-			}
-			string text2 = Mammoth9.Portrait(text);
-			if (File.Exists(text2))
-			{
-				try
-				{
-					using (Image original = Image.FromFile(text2))
-					{
-						portrait.Image = new Bitmap(original);
-					}
-				}
-				catch (ArgumentException)
-				{
-				}
-				catch (IOException)
-				{
-				}
-				catch (OutOfMemoryException)
-				{
-				}
-			}
-			portrait.AccessibleName = p.Name;
+			portrait.Present(p?.Id,p?.Name);
 		}
 
         private void EditNumber(Player p)
@@ -8375,6 +8315,9 @@ namespace HockeyOffice
 					TextBox textBox2 = details;
 					textBox2.Text = (p.Role == 5 ? "" : Career.SpecialtyNote41(p) + "\r\n") + textBox2.Text + "\r\n" + game.Evaluation(p);
 					if(quote!=null)details.Text=quote.Info+"\r\n"+details.Text;
+                    var hire=game.Hire232(game.Local232(),p,staffContract,game.Request23(p,staffContract),
+                        game.Fee23(p,staffContract),false);
+                    if(!hire.Ok)details.Text="Найм на этих условиях недоступен. "+hire.Text+"\r\n\r\n"+details.Text;
 				}
 			};
 			Action refresh = delegate
@@ -8444,11 +8387,7 @@ namespace HockeyOffice
 				if (p != null)
 				{
 					StaffContract staffContract = game.StaffDeals.FirstOrDefault((StaffContract d) => d.Name == p.Name);
-					if (staffContract != null)
-					{
-						NegotiateStaff(p, staffContract);
-					}
-					else OfferOutside(p);
+					NegotiateStaff(p, staffContract);
 				}
 			};
 			dossier.Click += delegate
@@ -8503,55 +8442,6 @@ namespace HockeyOffice
 			ShowDesk(form, refresh);
 		}
 
-		private void NegotiateStaff(StaffCandidate p, StaffContract deal)
-		{
-            Form dlg = new Form
-			{
-				Text = "Переговоры · " + p.Name,
-				Font = Font,
-				StartPosition = FormStartPosition.CenterParent,
-				ClientSize = new Size(500, 230)
-			};
-			int seller = deal.Club;
-			Label note = new Label
-			{
-				Text = Hockey.Clubs[seller] + " запрашивает " + ClubMoney86.Cash(game.Club,game.Fee23(p,deal)*1000000L) + " за досрочный переход."
-			};
-			note.SetBounds(14, 12, 465, 52);
-			dlg.Controls.Add(note);
-			LabelAt(dlg, NhlMoney82.Caption(game.Club,"Клубу, млн ₽"), 14, 70, 275, 28);
-			LabelAt(dlg, NhlMoney82.Caption(game.Club,"Оклад за год, млн ₽"), 14, 110, 275, 28);
-			NumericUpDown fee = new NumericUpDown
-			{
-				Maximum = Career.FeeMax232,
-				Value = Math.Min(Career.FeeMax232,game.Fee23(p,deal))
-			};
-			NumericUpDown pay = new NumericUpDown
-			{
-				Minimum = game.Request23(p,deal),
-                DecimalPlaces=Nhl82.Is(game.Club)?0:1, Increment=Nhl82.Is(game.Club)?1m:.1m,
-				Maximum = Career.StaffMax232,
-				Value = game.Request23(p,deal)
-			};
-			fee.SetBounds(300, 68, 110, 28);
-			pay.SetBounds(300, 110, 110, 28);
-			dlg.Controls.Add(fee);
-			dlg.Controls.Add(pay);
-			Button button = new Button();
-			button.Text = "Сделать предложение";
-			button.AutoSize = true;
-			Button button2 = button;
-			button2.SetBounds(14, 164, 215, 34);
-			dlg.Controls.Add(button2);
-			button2.Click += delegate
-			{
-                ConfirmHire232(dlg,p,deal,Pay29.Input(pay),(int)fee.Value,result=>{
-                    note.Text=result;
-                    if(game.StaffDeals.Any(d=>d.Club==game.Club && d.Name==p.Name))dlg.Close();
-                });
-			};
-			ShowDesk(dlg);
-		}
 
 		private void LinkAwards()
 		{

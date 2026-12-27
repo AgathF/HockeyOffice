@@ -67,12 +67,14 @@ namespace HockeyOffice
             if(!Limited20(t))return null;
             if(x.NewOwner && fee>0 && payroll<=AnnualWages(t) && Shortage15(Ready20(t))!="")
                 return "Новый владелец · сначала укомплектуйте минимальный состав.";
-            if(operation>Single20(t))return "Санация · одна сделка не более "+Rub16(Single20(t))+".";
+            if(operation>Single20(t))return OverLimit(t,"Санация · лимит одной сделки",Single20(t),operation);
             long current=AnnualWages(t);
             if(payroll<current && fee<=0)return null;
             long pending=AgentOffers.Where(o=>o.Club==t && o.PlayerId!=except).Sum(o=>o.Rub29+o.Signing*Million41);
-            if(payroll+pending+Spent20(t)+fee>Limit20(t))
-                return "Санация · лимит "+Rub16(Limit20(t))+". Продайте или обменяйте дорогие контракты.";
+            long total=payroll+pending+Spent20(t)+fee;
+            if(total>Limit20(t))
+                return OverLimit(t,"Санация · лимит на сезон "+SeasonName(SeasonYear),Limit20(t),total)+
+                    " Учтены оклады, открытые заявки и разовые расходы.";
             return null;
         }
 
@@ -84,8 +86,12 @@ namespace HockeyOffice
             long amount=Pay29.Rub(wage,cut29);
             long next=OtherPayroll[t]*Million41+amount+ContractsOf41(t).Where(q=>q!=p && q.ContractEnd41+q.NextTerm41>year)
                 .Sum(q=>WageRub29(q,year));
-            if(Suspended16(t) || amount>Single20(t) || next>Limit20(t) ||
-                Overage20(t)>0 && amount>=Pay29.Rub(p.Wage,p.Cut29))return "Санация · продление не укладывается в утверждённую ведомость.";
+            if(Suspended16(t))return "Санация · регистрация договоров приостановлена.";
+            if(amount>Single20(t))return OverLimit(t,"Санация · лимит одной сделки",Single20(t),amount);
+            if(next>Limit20(t))return OverLimit(t,"Санация · лимит на сезон "+SeasonName(year),Limit20(t),next);
+            if(Overage20(t)>0 && amount>=Pay29.Rub(p.Wage,p.Cut29))
+                return "Санация · ведомость выше лимита на "+SigningMoney(t,Overage20(t))+
+                    ". Предложите меньше текущего оклада "+SigningMoney(t,Pay29.Rub(p.Wage,p.Cut29))+".";
             return null;
         }
 
