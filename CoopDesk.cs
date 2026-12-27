@@ -40,6 +40,7 @@ namespace HockeyOffice
         internal bool Busy;
         Query pending;
         bool offline;
+        internal bool CanSkip=>host && !Busy && !offline && State!=null && !IsDisposed && !Disposing;
 
 
         internal CoopDesk(Func<Query,Response> call, bool host, bool hotseat, Action codes)

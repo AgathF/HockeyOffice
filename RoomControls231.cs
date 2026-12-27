@@ -43,7 +43,7 @@ namespace HockeyOffice
             {
                 bar.Controls.Add(Label("Дней"));
                 bar.Controls.Add(days);
-                bar.Controls.Add(Button("Пропустить…",Skip));
+                bar.Controls.Add(Button("Пропустить…",()=>Skip(desk,(int)days.Value)));
                 if(codes!=null)bar.Controls.Add(Button("Приглашения",codes));
             }
             bar.Controls.Add(Button("Выйти",desk.Close));
@@ -80,16 +80,18 @@ namespace HockeyOffice
             return diagnose==null?fault.Message:LanFault.Map(fault).Message;
         }
 
-        void Skip()
+        internal int SkipLimit=>(int)days.Maximum;
+        internal bool Skip(Form owner,int n)
         {
-            if(desk.Busy || desk.State==null)return;
+            if(!desk.CanSkip || n<1 || n>SkipLimit)return false;
             var state=desk.State;
-            int n=(int)days.Value;
             var order=Order.Make(state,"skip").With(n,true);
-            if(MessageBox.Show(desk,"Хост переведёт дату на "+Date(state.League.Day+n)+
-                ". Матчи будут рассчитаны, сроки заявок могут истечь. Готовность сбросится, пропуск попадёт в журнал. Продолжить?",
+            if(MessageBox.Show(owner,"Хост переведёт дату на "+Date(state.League.Day+n)+
+                ". Матчи пройдут автоматически, включая выбранный день. Сроки заявок могут истечь. Готовность сбросится, пропуск попадёт в журнал. Продолжить?",
                 "Принудительный переход",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)
-                ==DialogResult.Yes && state==desk.State)desk.Fetch(DeskCommands231.Request(order));
+                !=DialogResult.Yes || !desk.CanSkip || state!=desk.State)return false;
+            desk.Fetch(DeskCommands231.Request(order));
+            return true;
         }
     }
 }

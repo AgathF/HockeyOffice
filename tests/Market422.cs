@@ -111,6 +111,7 @@ namespace HockeyOffice
             var calendar=Desks.Single(d=>d.Name=="LeagueOverview82");
             var month=field<HockeyMonth>(calendar,"SeasonMonth422");
             var table=field<SortableTable>(calendar,"SeasonTable422");
+            var simulate=field<Button>(calendar,"SimulateToDate426");
             var clubBox=field<ComboBox>(calendar,"LeagueClub22");
             var stages=field<ComboBox>(calendar,"SeasonStage422");
             shot(calendar,"month");
@@ -144,7 +145,9 @@ namespace HockeyOffice
             check(table.Visible && table.SelectedItems[0]==other,"open day from month");
             stages.SelectedIndex=2;
             choose(calendar,"MonthView");Application.DoEvents();
-            check(table.Items.Count==0 && month.AccessibleDescription.Contains("Нет событий"),"empty playoff calendar");
+            check(table.Items.Count==0 && month.AccessibleDescription.Contains("Нет событий") && !simulate.Enabled,"empty playoff calendar");
+            month.SelectDay(game.Day+1);
+            check(simulate.Enabled && simulate.Text.Contains(game.DateOf(game.Day+1)),"date independent of fixture filter");
             stages.SelectedIndex=0;
             clubBox.SelectedIndex=0;
             var division=field<ComboBox>(calendar,"League82");
@@ -152,7 +155,9 @@ namespace HockeyOffice
             {
                 division.SelectedIndex=i;
                 month.Refresh();
-                check(month.Days>=28 && (table.Items.Count==0 || table.Items.Cast<ListViewItem>()
+                check(month.Days>=28 && simulate.Enabled==(month.SelectedDay>game.Day) &&
+                    (!simulate.Enabled || simulate.Text.Contains(game.DateOf(month.SelectedDay))) &&
+                    (table.Items.Count==0 || table.Items.Cast<ListViewItem>()
                     .Any(r=>((GameRow)r.Tag).Day==month.SelectedDay)),"projected month "+division.Text);
             }
             choose(calendar,"TableView");

@@ -90,6 +90,23 @@ namespace HockeyOffice
             if(mode=="players"){CheckPlayers424(Shot,Assert);return;}
             if(mode=="views"){CheckViews422(Shot,Assert);return;}
             if(mode=="market"){CheckMarket425(root,Assert);return;}
+            if(mode=="calendar")
+            {
+                // RunCalendar awaits a modeless form. Keep the WinForms message loop
+                // alive so its continuation runs on the UI thread, as in Program.Main.
+                using(var loop=new ApplicationContext())
+                {
+                    Exception failure=null;
+                    BeginInvoke(new Action(()=>{
+                        try{CheckCalendar426(Shot,Assert);}
+                        catch(Exception ex){failure=ex;}
+                        finally{loop.ExitThread();}
+                    }));
+                    Application.Run(loop);
+                    if(failure!=null)throw new InvalidOperationException("Calendar",failure);
+                }
+                return;
+            }
             bool quick=mode=="quick";
             Shot(this,"office28");
             var firstMail=game.Inbox[(int)desk28.Mail[1].Tag];
