@@ -4467,6 +4467,9 @@ namespace HockeyOffice
 			career.ReleaseAgents040();
 			career.InitFarm();
 			career.Migrate41(true);
+			// Only the creation of a playable world changes the opening cohort.
+			// Loading a save or building its historical reference must not add players.
+			if (!reference341) career.EnrolOpeningMammoth9();
             if(solo73)career.StartWorld73(club);
 			career.HistoryStart5=0;
 			career.Migrate9();

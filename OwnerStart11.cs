@@ -77,6 +77,14 @@ namespace HockeyOffice
                 Open(f);refreshMarket();
                 var grid=Get<DataGridView>(f,"YouthGrid9");
                 market=grid.Rows.Count;
+                var search=Get<TextBox>(f,"YouthSearch9");
+                search.Text=Mammoth9.Surname(Mammoth9.PublicName);
+                var row=grid.Rows.Cast<DataGridViewRow>().Single(r=>((YouthRow9)r.Tag).Player.Id==Mammoth9.Id);
+                var junior=((YouthRow9)row.Tag).Player;
+                if(!game.SpecialIntake9 || !game.YouthAllowed9(junior) || junior.BirthMD9!=322 ||
+                    (string)row.Cells[0].Value!=Mammoth9.Name(false) || game.Badges.Earned.Contains(Mammoth9.Award))
+                    throw new InvalidDataException("Профиль воспитанника на старте.");
+                search.Clear();
                 Get<ComboBox>(f,"YouthRole9").SelectedIndex=3;
                 keepers=grid.Rows.Count;
                 if(keepers==0 || market<=keepers || string.IsNullOrWhiteSpace(Get<TextBox>(f,"YouthTerms9").Text) ||
@@ -117,10 +125,12 @@ namespace HockeyOffice
                 }
             }
             var loaded=Saves.Read(activeSave);
+            if(!loaded.SpecialIntake9 || loaded.Youth41.Single(q=>q.Id==Mammoth9.Id).Name!=Mammoth9.Name(false))
+                throw new InvalidDataException("Воспитанник после загрузки.");
             if(loaded.Department9(0)!=1 || loaded.OfficeIntel9(0).Mode!=1 || opening-loaded.Money(0)!=3000000)
                 throw new InvalidDataException("Бюджет и поручения.");
             File.WriteAllText(Path.Combine(root,"Windows9.txt"),"market="+market+" keepers="+keepers+" coaches="+coaches+
-                " own exact=OK, rival ranges=OK, budget=3000000, delegated=1, reload=OK");
+                " own exact=OK, rival ranges=OK, budget=3000000, delegated=1, opening junior=OK, reload=OK");
         }
     }
 }

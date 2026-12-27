@@ -15,14 +15,16 @@ namespace HockeyOffice
         internal const int Award = 76;
         internal static string Surname(string name) =>
             name==PublicName ? name.Split(' ')[0] : name.Split(' ').Last();
-        internal readonly int Year, School, Weight, Aggression, Discipline;
+        internal readonly int LegacyYear, School, Weight, Aggression, Discipline;
         internal readonly string Role, Hand;
         internal readonly Candidate9 Candidate;
 
         internal Mammoth9(int seed)
         {
             var rng = new Random(seed ^ 0x4d484c);
-            Year = rng.Next(2027,2030);
+            // Older saves still need this draw. Preserve the sequence for the
+            // school, role and attributes in every world.
+            LegacyYear = rng.Next(2027,2030);
             School = rng.Next(2)==0 ? 24 : 30;
             Weight = rng.Next(90,106);
             int position = rng.Next(100);
@@ -170,21 +172,34 @@ namespace HockeyOffice
             if(!SpecialIntake9 && SeasonYear<2027)return;
             var p=Everyone31().Concat(Reserve82).Concat(DeferredAgents84)
                 .Concat(Draft84?.Unsigned ?? Enumerable.Empty<Player>()).FirstOrDefault(q=>q.Id==Mammoth9.Id);
-            if(p!=null)p.Name=Mammoth9.Name(Room!=null);
+            if(p!=null)p.Name=Mammoth9.Name(Forming23 || Room!=null);
             if(p!=null || Exits9.Any(x=>x.Id==Mammoth9.Id))SpecialIntake9=true;
         }
 
+        // The shared world is still being formed before Room is attached.
+        // Only a local career may persist a private display name.
+        void AddMammoth9(Mammoth9 draw)
+        {
+            var c=draw.Candidate;
+            NewJunior41(Mammoth9.Id,Mammoth9.Name(Forming23 || Room!=null),draw.School,draw.Role,
+                SeasonYear-c.Age,c.Ready,0,0,true,c,draw);
+            SpecialIntake9=true;
+        }
+
+        void EnrolOpeningMammoth9()
+        {
+            if(!SpecialIntake9)AddMammoth9(new Mammoth9(BargainingSeed));
+        }
+
+        // A pre-0.42.3 career without this player keeps its scheduled intake.
         bool EnrolMammoth9(int club)
         {
             if(SpecialIntake9 || SeasonYear<2027 || (club!=24 && club!=30))return false;
             var draw = new Mammoth9(BargainingSeed);
-            if(draw.School!=club || SeasonYear<draw.Year)return false;
+            if(draw.School!=club || SeasonYear<draw.LegacyYear)return false;
             // Leave an existing full team intact. The next intake retries the same draw.
             if(Youth41.Count(q=>q.JuniorClub41==club && !q.Retired && AgeMhl9(q))>=35)return false;
-            var c = draw.Candidate;
-            NewJunior41(Mammoth9.Id,Mammoth9.Name(Room!=null),club,draw.Role,
-                SeasonYear-c.Age,c.Ready,0,0,true,c,draw);
-            SpecialIntake9=true;
+            AddMammoth9(draw);
             return true;
         }
 

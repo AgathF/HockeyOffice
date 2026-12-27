@@ -16,7 +16,7 @@ namespace HockeyOffice
 
         static int Seed(int club) => Enumerable.Range(1,10000).First(seed=>{
             var m=new Mammoth9(seed);
-            return m.School==club && m.Year==2027 && m.Role=="Защитник" && m.Candidate.Age==18;
+            return m.School==club && m.LegacyYear==2027 && m.Role=="Защитник" && m.Candidate.Age==18;
         });
 
         static void Distribution()
@@ -26,7 +26,7 @@ namespace HockeyOffice
             int core=draws.Count(d=>d.Candidate.Max>=85 && d.Candidate.Max<=90);
             int fox=draws.Count(d=>d.School==24);
             Require(draws.All(d=>d.School==30 || d.School==24) && fox>9600 && fox<10400,"schools");
-            Require(draws.Select(d=>d.Year).Distinct().OrderBy(i=>i).SequenceEqual(new[]{2027,2028,2029}),"dates");
+            Require(draws.Select(d=>d.LegacyYear).Distinct().OrderBy(i=>i).SequenceEqual(new[]{2027,2028,2029}),"legacy dates");
             Require(draws.Select(d=>d.Weight).Distinct().OrderBy(i=>i).SequenceEqual(Enumerable.Range(90,16)),"weight");
             Require(draws.Select(d=>d.Candidate.Max).Distinct().OrderBy(i=>i).SequenceEqual(Enumerable.Range(82,15)) &&
                 rare>850 && rare<1150 && core>15600 && core<16400,"potential");
@@ -95,7 +95,7 @@ namespace HockeyOffice
             File.Copy(source,input);
             int goalie=Enumerable.Range(1,100000).First(n=>{
                 var d=new Mammoth9(n);
-                return d.School==30 && d.Year==2027 && d.Role=="Вратарь" && d.Candidate.Age==age &&
+                return d.School==30 && d.LegacyYear==2027 && d.Role=="Вратарь" && d.Candidate.Age==age &&
                     d.Aggression==20 && d.Discipline==88;
             });
             var c=Career.LoadIntakeBoundary9(input,goalie);
@@ -120,6 +120,13 @@ namespace HockeyOffice
             Environment.SetEnvironmentVariable("HOCKEY_HOME",root);
             try
             {
+                if(args.Length==2 && args[0]=="opening")
+                {
+                    string copy=Path.Combine(root,"older-opening.xml");
+                    File.Copy(args[1],copy);
+                    Career.AuditOlderOpening423(copy);
+                    return 0;
+                }
                 if(args.Length==2 && args[0]=="legacy")
                 {
                     CheckLegacy(root,args[1],16);
@@ -137,6 +144,7 @@ namespace HockeyOffice
                 Distribution();
                 Gallery(root);
                 Career.AuditMammothDraws9();
+                Career.AuditOpeningTeams423();
                 foreach(int school in new[]{24,30})Career.AuditMammothCareer9(root,school,Seed(school));
                 Career.AuditMammothMarket9(Seed(24));
                 return 0;
@@ -147,6 +155,46 @@ namespace HockeyOffice
 
     public partial class Career
     {
+        internal static void AuditOlderOpening423(string path)
+        {
+            var old=Saves.Read(path);
+            var draw=new Mammoth9(old.BargainingSeed);
+            bool absent()=>!old.SpecialIntake9 && !old.Everyone31().Any(x=>x.Id==Mammoth9.Id);
+            Mammoth9Test.Require(old.Day==0 && absent(),"older opening unchanged");
+            Saves.Write(old,path);
+            old=Saves.Read(path);
+            Mammoth9Test.Require(absent(),"old slot round trip");
+            while(old.SeasonYear<draw.LegacyYear)
+            {
+                Mammoth9Test.Require(absent(),"no early intake in old slot");
+                old.Day=August(++old.SeasonYear);
+                old.FarmYear();old.AcademyYear41();
+            }
+            var p=old.Youth41.Single(q=>q.Id==Mammoth9.Id);
+            Mammoth9Test.Require(p.Registered9 && p.JuniorClub41==draw.School && old.SpecialIntake9,
+                "old slot keeps original draw");
+            Console.WriteLine("PASS older opening unchanged, scheduled intake in "+draw.LegacyYear);
+        }
+
+        internal static void AuditOpeningTeams423()
+        {
+            foreach(int age in new[]{16,17,18})
+            {
+                int seed=Enumerable.Range(1,10000).First(n=>{
+                    var d=new Mammoth9(n);
+                    return d.LegacyYear==2027+age-16 && d.Candidate.Age==age && d.Role=="Вратарь";
+                });
+                bool shared=age==17;
+                var world=NewOffice31(age==16?Registry7.First:age==17?0:NhlRules82.Team("LAK"),seed,true,shared);
+                var p=world.Everyone31().Single(x=>x.Id==Mammoth9.Id);
+                var r=world.Draft84.Find(p.Id);
+                Mammoth9Test.Require(world.Day==0 && world.YouthAllowed9(p) && p.AgeIn(2026)==age && p.BirthMD9==322 &&
+                    p.Name==(shared?Mammoth9.PublicName:Mammoth9.Name(false)) &&
+                    (age==16?r==null:r!=null && r.Born==p.BirthYear*10000+322 && r.Name==p.Name),"opening ages, rights, privacy");
+                Console.WriteLine("PASS day one · "+world.LeagueName7(world.Club)+" · age "+age+" · shared="+shared);
+            }
+        }
+
         internal static Career LoadIntakeBoundary9(string input,int seed)
         {
             var c=Saves.Read(input);
@@ -162,7 +210,7 @@ namespace HockeyOffice
             for(int seed=1;seed<=200;seed++)
             {
                 var draw=new Mammoth9(seed);
-                var c=new Career{BargainingSeed=seed,SeasonYear=draw.Year-1,Day=August(draw.Year)};
+                var c=new Career{BargainingSeed=seed,SeasonYear=draw.LegacyYear-1,Day=August(draw.LegacyYear)};
                 Mammoth9Test.Require(!c.EnrolMammoth9(draw.School),"early");
                 c.SeasonYear++;
                 Mammoth9Test.Require(!c.EnrolMammoth9(54-draw.School) && c.EnrolMammoth9(draw.School),"school");
@@ -195,14 +243,12 @@ namespace HockeyOffice
 
         internal static void AuditMammothMarket9(int seed)
         {
-            var draw=new Mammoth9(seed);
             foreach(bool staff in new[]{true,false})
             {
                 var c=New(12,seed,true);
-                c.NewJunior41(Mammoth9.Id,Mammoth9.PublicName,24,draw.Role,2004,
-                    draw.Candidate.Ready,0,0,true,draw.Candidate,draw);
-                var p=c.Youth41.Last();
+                var p=c.Youth41.Single(q=>q.Id==Mammoth9.Id);
                 c.Youth41.Remove(p);
+                p.BirthYear=2004;
                 c.Free9(p,12,"Школа",History5.M);
                 int wage=Math.Max(c.MinimumOffer41(p,12,2,0),c.Quote(p,12,false,2,0,2).Accept);
                 string Offer()=>c.SubmitFreeAgentOffer(p,12,wage,2,0,automatic:staff);
@@ -222,19 +268,19 @@ namespace HockeyOffice
         {
             void Test(bool ok,string reason)=>Mammoth9Test.Require(ok,reason);
             var c=New(12,seed,true);
-            Test(!c.SpecialIntake9 && c.Offices7.Count()==84 && !c.Everyone31().Any(q=>q.Id==Mammoth9.Id),"opening unchanged");
+            Test(c.SpecialIntake9 && c.Offices7.Count()==84 && c.Date==new DateTime(2026,8,1),"opening cohort");
             var slot=Path.Combine(root,"school"+school+".xml");
             Saves.Write(c,slot);
             var replay=Saves.Read(slot);
             Player Intake(Career world)
             {
-                world.SeasonYear=2027;world.Day=August(2027);
-                world.FarmYear();world.AcademyYear41();
-                world.Replenish41();
-                var kid=world.Youth41.Single(x=>x.Id==Mammoth9.Id);
-                Test(kid.JuniorClub41==school && kid.Registered9 && world.SpecialIntake9 &&
+                var kid=world.Everyone31().Single(x=>x.Id==Mammoth9.Id);
+                Test(kid.JuniorClub41==school && world.YouthAllowed9(kid) && world.SpecialIntake9 &&
+                    world.YouthMarket9().Single(x=>x.Id==Mammoth9.Id)==kid && kid.BirthMD9==322 &&
+                    kid.AgeIn(2026)==18 && kid.Name==Mammoth9.Name(false) &&
                     kid.Team==(school==24?12:-1) && kid.JuniorRights && !kid.Signed &&
                     world.Youth41.Count(q=>q.Registered9 && q.JuniorClub41==school)<=35,"intake");
+                Test(world.Draft84.Find(kid.Id)?.Born==kid.BirthYear*10000+322,"opening draft");
                 return kid;
             }
             var p=Intake(c);
@@ -242,12 +288,10 @@ namespace HockeyOffice
             Test(p.Profile31.Points.SequenceEqual(twin.Profile31.Points) && p.Ceiling==twin.Ceiling && p.BaseWeightKg==twin.BaseWeightKg &&
                 p.Contact==twin.Contact && p.FoulRisk==twin.FoulRisk,"replay");
             Test(!c.Badges.Earned.Contains(76),"spawn did not unlock");
-            // The synthetic year above isolates school turnover. Move the same player to
-            // a fully consistent opening world to run real commands and save validations.
-            c=New(12,seed,true);
-            p.BirthYear--;p.BodyYear9--;p.JuniorEnd9--;p.AssignedDay=p.Profile31.Day=c.Day;
-            c.Youth41.Remove(c.Youth41.First(x=>x.JuniorClub41==school && x.Position==p.Position));
-            c.Youth41.Add(p);c.SpecialIntake9=true;c.RegisterYouth9();
+            replay.SeasonYear=2027;replay.Day=August(2027);
+            replay.FarmYear();replay.AcademyYear41();replay.Replenish41();
+            Test(replay.Everyone31().Single(x=>x.Id==Mammoth9.Id)==twin,"no duplicate after next intake");
+            Console.WriteLine("PASS day one, school {0}, reload, draft, next intake",school);
             if(school==30)
             {
                 // Two competing managers, one world. No transport is needed to exercise the authority.
@@ -315,7 +359,6 @@ namespace HockeyOffice
         {
             void Test(bool ok,string reason)=>Mammoth9Test.Require(ok,reason);
             game=Career.New(12,seed,true);
-            game.AuditYear9(false);
             var p=game.Youth41.Single(x=>x.Id==Mammoth9.Id);
             LinkAwards();
             Location=new Point(-3200,0);StartPosition=FormStartPosition.Manual;ShowInTaskbar=false;

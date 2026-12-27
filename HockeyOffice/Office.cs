@@ -15,6 +15,12 @@ namespace HockeyOffice
 	{
 		private sealed class AwardNotice : Form
 		{
+			internal static Point Corner(Rectangle area, Size size)
+			{
+				return new Point(Math.Max(area.Left, area.Right - size.Width - 16),
+					Math.Max(area.Top, area.Bottom - size.Height - 18));
+			}
+
 			protected override bool ShowWithoutActivation
 			{
 				get
@@ -5300,8 +5306,19 @@ namespace HockeyOffice
 			{
 				form = this;
 			}
-			Rectangle workingArea = Screen.FromControl(form).WorkingArea;
-			toast.Location = new Point(Math.Max(workingArea.Left, Math.Min(form.Right, workingArea.Right) - toast.Width - 16), Math.Max(workingArea.Top, Math.Min(form.Bottom, workingArea.Bottom) - toast.Height - 18));
+			// A small editor selects the monitor, never the boundaries of the notice.
+			// Recheck after Windows applies the final size and when moving between displays.
+			void PlaceAward(object sender, EventArgs e)
+			{
+				if (toast.IsDisposed || toast.Disposing) return;
+				var target = form.IsDisposed || !form.Visible || form.WindowState == FormWindowState.Minimized ? this : form;
+				toast.Location = AwardNotice.Corner(Screen.FromControl(target).WorkingArea, toast.Size);
+			}
+			PlaceAward(null, EventArgs.Empty);
+			toast.Shown += PlaceAward;
+			toast.SizeChanged += PlaceAward;
+			form.LocationChanged += PlaceAward;
+			form.SizeChanged += PlaceAward;
 			Timer duration = new Timer
 			{
 				Interval = 3900
@@ -5323,6 +5340,8 @@ namespace HockeyOffice
 			}
 			toast.FormClosed += delegate
 			{
+				form.LocationChanged -= PlaceAward;
+				form.SizeChanged -= PlaceAward;
 				duration.Dispose();
 				badge.Dispose();
 				notice = null;
@@ -5331,7 +5350,7 @@ namespace HockeyOffice
 					BeginInvoke(new Action(DisplayAward));
 				}
 			};
-			toast.Show();
+			toast.Show(this);
 			duration.Start();
 		}
 

@@ -6,7 +6,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $game=(Get-Item -LiteralPath $WindowsDirectory).FullName
 $version=(Get-Content -LiteralPath (Join-Path $game 'VERSION') -Raw).Trim()
-$release42 = $version -in '0.42.0','0.42.1','0.42.2'
+$release42 = $version -in '0.42.0','0.42.1','0.42.2','0.42.3'
 # RC14 through RC17 use the exact RC13 resource set. Verify all hashes and the embedded receipt.
 if($release42 -or $version -match '^0\.42\.0-(?:rc18-(?:g9(?:[1-6]|-mammoth(?:-v2)?)|staff-v[23])|rc19-integration|rc20-integration|rc21-integration|rc22-integration|rc23-integration|rc24-integration|rc25-integration|rc26-integration|rc27-integration|rc28-integration|rc29-integration|rc30-integration|rc20-performance-v1)$'){$version='0.42.0-rc13-g43-save'}
 if($version -in '0.42.0-rc14-windows','0.42.0-rc14-finance','0.42.0-rc14-nhl','0.42.0-rc14-integration','0.42.0-rc15-nhl','0.42.0-rc15-rosters','0.42.0-rc16-merge','0.42.0-rc16-integration','0.42.0-rc16-fund','0.42.0-rc17-ai','0.42.0-rc17-market-fix','0.42.0-rc17-club-ai-v2','0.42.0-rc18-finance','0.42.0-rc18-rosters','0.42.0-rc18-staff','0.42.0-rc18-integration'){$version='0.42.0-rc13-g43-save'}
