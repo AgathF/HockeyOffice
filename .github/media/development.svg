@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="24" viewBox="0 0 158 24" role="img" aria-label="В разработке 0.42.7">
+  <title>В разработке 0.42.7</title>
+  <rect width="158" height="24" rx="5" fill="#125A80"/>
+  <g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6" r="2"/><circle cx="10" cy="18" r="2"/><circle cx="19" cy="8" r="2"/><path d="M10 8v8m9-6c0 5-9 1-9 6"/></g>
+  <text x="29" y="16.3" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="12" fill="#fff">В разработке 0.42.7</text>
+</svg>
