@@ -139,7 +139,7 @@ namespace HockeyOffice
                 }
                 // A migrated RC5 save may have usable windows but no RC6 ledger.
                 var old=p.Usage42;
-                if(old?.Club!=p.Team || old.LastDay<s.From)continue;
+                if(old?.Club!=p.Team || old.Farm427 || old.LastDay<s.From)continue;
                 s.Last=old.LastDay;
                 foreach(var w in new[]{old.Previous,old.Current}.Where(w=>w!=null && w.Games>0))
                 {

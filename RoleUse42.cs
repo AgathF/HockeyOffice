@@ -14,11 +14,11 @@ namespace HockeyOffice
         public int Average => Played==0 ? 0 : Seconds/Played;
         public int Share => GoalieSeconds==0 ? 0 : (int)(100L*Seconds/GoalieSeconds);
 
-        internal string Summary(bool goalie)
+        internal string Summary(bool goalie,bool farm=false)
         {
             string s = "Выходы "+Played+" из "+Games+" · среднее за выход "+(Played==0 ? "—" : MatchPlayer.Clock(Average));
             if (goalie) return s+"\r\nСтартов "+Starts+" · замен "+Relief+" · доля времени в воротах "+Share+"%";
-            return s+(Played==0 ? "" : "\r\nСредний номер звена / пары "+(LineSum/(double)Played).ToString("F1")+
+            return s+(Played==0 || farm ? "" : "\r\nСредний номер звена / пары "+(LineSum/(double)Played).ToString("F1")+
                 " · в первых двух "+Top+" из "+Played+"\r\nВ среднем в большинстве "+MatchPlayer.Clock(Power/Played)+
                 " · в меньшинстве "+MatchPlayer.Clock(Kill/Played));
         }
@@ -28,13 +28,27 @@ namespace HockeyOffice
     {
         [XmlAttribute] public int Club, LastDay=-1, Misses, Completed, Ignored;
         [XmlAttribute] public bool WaitForReview;
+        // The scope belongs to the agreement. A recall or a demotion alone never rewrites it.
+        [XmlAttribute,System.ComponentModel.DefaultValue(false)] public bool Farm427;
+        [XmlAttribute,System.ComponentModel.DefaultValue(0)] public int ChanceYear427;
         public IceWindow42 Current=new IceWindow42();
         public IceWindow42 Previous;
+
+        internal IceWindow42 Complete()
+        {
+            Previous=Current;
+            Current=new IceWindow42();
+            Completed++;
+            WaitForReview=false;
+            return Previous;
+        }
     }
 
     public partial class Player
     {
         public RoleUse42 Usage42;
+        internal bool FarmRole427 => Usage42?.Farm427==true && Usage42.Club==Team;
+        internal string RoleLabel427 => FarmRole427 ? Role+" (ВХЛ)" : Role;
     }
 
     public partial class Career
@@ -42,14 +56,14 @@ namespace HockeyOffice
         internal const int Window42=10;
         static readonly int[] Appear42={3,7,8}, Starts42={1,3,5}, Share42={8,25,45};
         static readonly int[] Forward42={7,11,15}, Defence42={9,14,18};
-        static int Promised42(Player p) => Array.IndexOf(Hockey.Roles,p.Role);
+        static int Promised42(Player p) => p.FarmRole427 ? -1 : Array.IndexOf(Hockey.Roles,p.Role);
         static bool Keeper42(Player p) => p.Position=="Вратарь";
         static int Target42(Player p,int role) => (p.Position=="Защитник" ? Defence42 : Forward42)[role]*60;
         static int Misses42(Player p) => p.Usage42?.Club==p.Team ? p.Usage42.Misses : 0;
         internal static bool Refuses42(Player p) => Misses42(p)>=2;
         internal static bool WantsTrade42(Player p) => Misses42(p)>=3 || (p.Team>=0 && p.LeagueRequest7==p.Team+1);
 
-        internal static string RoleTerms42(string position,int role)
+        internal static string RoleTerms42(string position,int role,bool farm=false)
         {
             if (role<0 || role>2) return "Выберите роль.";
             if (position=="Вратарь")
@@ -57,7 +71,7 @@ namespace HockeyOffice
                     " и от "+Share42[role]+"% времени в воротах.";
             int minutes=(position=="Защитник" ? Defence42 : Forward42)[role];
             return "За 10 игр · выходов от "+Appear42[role]+" · в среднем от "+minutes+" мин."+
-                (role==2 ? " В половине выходов — первые две "+(position=="Защитник"?"пары":"тройки")+
+                (role==2 && !farm ? " В половине выходов — первые две "+(position=="Защитник"?"пары":"тройки")+
                  " или в среднем 1 мин в спецбригадах либо ещё 2 мин на льду." : "");
         }
 
@@ -79,7 +93,7 @@ namespace HockeyOffice
                 if (w.Played<Appear42[role]) reasons.Add("выходов "+w.Played+" из нужных "+Appear42[role]);
                 if (w.Played>0 && w.Average<target)
                     reasons.Add("среднее "+MatchPlayer.Clock(w.Average)+" при цели "+MatchPlayer.Clock(target));
-                if (role==2 && w.Top*2<w.Played && w.Power+w.Kill<60*w.Played && w.Average<target+120)
+                if (!p.FarmRole427 && role==2 && w.Top*2<w.Played && w.Power+w.Kill<60*w.Played && w.Average<target+120)
                     reasons.Add("редко в первых двух звеньях или парах, не хватает времени в спецбригадах");
             }
             return string.Join(", ",reasons);
@@ -107,7 +121,7 @@ namespace HockeyOffice
                 var assigned=Farm.Where(x=>x.Team==team && !x.Retired && !x.Relief && !x.JuniorRights && Promised42(x)>=0);
                 foreach(var p in roster.Concat(assigned))
                 {
-                    if (p.ClubEntryDay>Day || p.ReviewFrom>Day) continue;
+                    if (p.FarmRole427 || p.ClubEntryDay>Day || p.ReviewFrom>Day) continue;
                     if (p.Usage42==null || p.Usage42.Club!=team)
                     {
                         p.Usage42=new RoleUse42 { Club=team };
@@ -151,10 +165,7 @@ namespace HockeyOffice
 
         private void ReviewRoles(Player p,RoleUse42 use)
         {
-            var w=use.Previous=use.Current;
-            use.Current=new IceWindow42();
-            use.Completed++;
-            use.WaitForReview=false;
+            var w=use.Complete();
             p.ReviewFrom=Day+1;
             int role=Promised42(p);
             if (role<0) return; // Old contract with no promise. Usage is still available.
@@ -175,7 +186,7 @@ namespace HockeyOffice
                     if (pending!=null) Resolve(pending,"Игровое время восстановлено.");
                     return;
                 }
-                string body=p.Role+" · "+p.RoleReview+"\r\n"+w.Summary(Keeper42(p))+"\r\n"+Conflict42(p);
+                string body=LeagueName7(p.Team)+" · "+p.Role+" · "+p.RoleReview+"\r\n"+w.Summary(Keeper42(p))+"\r\n"+Conflict42(p);
                 if (pending!=null) Resolve(pending,"Новая оценка за следующие 10 игр.");
                 Receive(p.Name,"Обещанная роль",body,Day);
                 Inbox.Last().PlayerId=p.Id;
@@ -186,7 +197,9 @@ namespace HockeyOffice
         {
             if (WantsTrade42(p)) return "Прошу обмен. Не буду обсуждать продление, пока договорённость не выполнена.";
             if (Refuses42(p)) return "Два периода подряд без нужной нагрузки. Пока отказываюсь от продления.";
-            return Misses42(p)>0 ? "Хочу обсудить игровое время. Откройте карточку и выберите «Обсудить роль»." : "";
+            if (Misses42(p)==0) return "";
+            return p.InSystem ? "Мы договаривались об играх за основную команду. Обсудить роль можно после вызова из фарма." :
+                "Хочу обсудить игровое время. В основном составе откройте мою карточку и выберите «Обсудить роль по контракту».";
         }
     }
 }

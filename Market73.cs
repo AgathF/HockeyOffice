@@ -78,7 +78,8 @@ namespace HockeyOffice
         {
             if(!Cross73(p.Team,buyer) && wage==p.Wage && years==p.ContractEnd41-FinanceYear41)return null;
             long guaranteed=(long)p.Wage*Math.Max(1,p.ContractEnd41-FinanceYear41);
-            if((long)wage*years<guaranteed && !WantsTrade42(p) && role<=Promised42(p))
+            // A VHL assignment still has a signed wage guarantee.
+            if((long)wage*years<guaranteed && !WantsTrade42(p) && role<=Array.IndexOf(Hockey.Roles,p.Role))
                 return p.Name+" не готов терять гарантированный доход действующего договора. Увеличьте срок или оклад.";
             if(Lower7(buyer) && !Lower7(p.Team) && Estimate9(buyer,p)>=81 && (role<2 || wage<p.Wage*1.50 ||
                 Estimate9(buyer,p)>=85 && p.AgeIn(SeasonYear)<33 && !WantsTrade42(p)))

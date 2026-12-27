@@ -33,6 +33,9 @@ namespace HockeyOffice
                 int team=p.Team, entry=p.ClubEntryDay, location=p.LocationClub, jersey=p.Jersey;
                 var terms=p.TermsG41;
                 var spell=p.Spell64;
+                var usage=p.Usage42;
+                string role=p.Role,review=p.RoleReview;
+                int owner=p.TrustOwner,coach=p.TrustCoach;
                 int sponsor=terms?.SponsorAd ?? 0, qualified=terms?.QualifiedAd ?? 0;
                 bool injury=terms?.InjuryCertificate ?? false, second=terms?.SecondTeamCertified ?? false;
                 var line=Line41(team,p);
@@ -40,6 +43,8 @@ namespace HockeyOffice
                 undo.Push(() => {
                     p.Team=team;
                     p.Spell64=spell;
+                    p.Usage42=usage;p.Role=role;p.RoleReview=review;
+                    p.TrustOwner=owner;p.TrustCoach=coach;
                     p.ClubEntryDay=entry;
                     p.LocationClub=location;
                     p.Jersey=jersey;

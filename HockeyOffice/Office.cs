@@ -1426,6 +1426,8 @@ namespace HockeyOffice
 			case "Ответ по игровой системе":
 				return 2;
 			case "Обещанная роль":
+			case Career.Chance427:
+			case Career.Cancelled427:
 			case "Разговор о работе с тренером":
 			case "После подписания":
 				return 3;
@@ -2306,7 +2308,8 @@ namespace HockeyOffice
                     profile.Notes231=Projection.ProfileNotes(game,player,profile);
                 }
                 else content.Map.SetVisible(profile,player.Position);
-                content.Present(PlayerHeading41(player),CardText(player,profile)+"\r\n"+SportPresentation231.Details(profile));
+                string agreement=game.OwnNow27(player) && (player.FarmRole427 || player.InSystem) ? profile.Contract : null;
+                content.Present(PlayerHeading41(player),CardText(player,profile)+"\r\n"+SportPresentation231.Details(profile,agreement));
 			};
 			action();
 			var top41=new TableLayoutPanel{Dock=DockStyle.Top,Height=40,RowCount=1,ColumnCount=2,Padding=Padding.Empty,Margin=Padding.Empty};
@@ -2504,7 +2507,7 @@ namespace HockeyOffice
 					response.SelectedIndex = 0;
 				}
 				answer.Text = selectedLetter?.Staff64!=null ? (answer.Enabled?"Обсудить":"Закрыто") : (flag ? (selectedLetter.Package42==null ? "Принять обмен" : "Обсудить пакет") : (flag3 ? "Ответить" : ((selectedLetter == null) ? "Принять к сведению" : AnswerFor(selectedLetter))));
-				SetLinkedText(letterBody, (selectedLetter == null) ? "Нет выбранного обращения." : (selectedLetter.Sender + "\r\n" + selectedLetter.Subject + "\r\n\r\n" + selectedLetter.Body + (string.IsNullOrEmpty(selectedLetter.Resolution) ? "" : ("\r\n\r\n" + (selectedLetter.Staff64==null?"Ваш ответ: ":"") + selectedLetter.Resolution))), selectedLetter != null, selectedLetter);
+				SetLinkedText(letterBody, (selectedLetter == null) ? "Нет выбранного обращения." : (selectedLetter.Sender + "\r\n" + selectedLetter.Subject + "\r\n\r\n" + selectedLetter.Body + (string.IsNullOrEmpty(selectedLetter.Resolution) ? "" : ("\r\n\r\n" + (selectedLetter.Staff64==null && selectedLetter.Subject!=Career.Cancelled427?"Ваш ответ: ":"") + selectedLetter.Resolution))), selectedLetter != null, selectedLetter);
 			}
 		}
 
@@ -2874,6 +2877,8 @@ namespace HockeyOffice
 			string age = game.OwnNow27(p)?"":game.IntelNote9(game.Club,p) + "\r\n";
             if(TesterView21.Enabled)age+=p.BirthOrigin21()+"\r\n";
 			string club = p.InSystem ? game.ClubNameV2(p) : game.World73 ? game.Card73(p) : "";
+            if(game.OwnNow27(p) && p.FarmRole427)
+                club+="\r\nРоль в ВХЛ · "+p.Role+(p.InSystem?"":" · оценка приостановлена на время вызова");
 			return PlayerHeading41(p) + "\r\n" + (club.Length>0 ? club + "\r\n" : "") +
 				SkillGuideV2.Positions(visible) + "  ·  " + Visible31.Hand(visible,p.Position=="Вратарь") + "\r\n" +
 				visible.Observed + "\r\n" + ForeignNote(p) + "\r\n" + status + "\r\n" + age +
@@ -5615,7 +5620,7 @@ namespace HockeyOffice
 		private void SetLinkedText(LinkLabel label, string value, bool linkEntities = true, ClubMessage message = null)
 		{
 			Player[] array = ((message == null) ? new Player[0] : (from id in (message.Package42?.Ids ?? new string[2] { message.PlayerId, message.OfferedId }).Where((string id) => !string.IsNullOrEmpty(id)).Distinct()
-				select game.Players.Find((Player x) => x.Id == id) into p
+				select game.Players.Find(x=>x.Id==id) ?? game.Farm.Find(x=>x.Id==id && x.Team==game.Club) into p
 				where p != null
 				select p).ToArray());
 			Player[] array2 = array;

@@ -28,7 +28,7 @@ namespace HockeyOffice
         static double RolePractice84(Player p)
         {
             var use=p.Usage42;
-            if(use==null || use.Club!=p.Team) return 1;
+            if(use==null || use.Club!=p.Team || use.Farm427) return 1;
             var w=use.Current?.Played>=3 ? use.Current : use.Previous;
             if(w==null || w.Played<3) return 1;
             double responsibility=Keeper42(p)

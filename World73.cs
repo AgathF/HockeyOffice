@@ -54,6 +54,7 @@ namespace HockeyOffice
                 }
             }
             if(HasSkills341)ApplyOpening8();
+            StartFarmRoles427();
             foreach(int t in Vhl7())
             {
                 OpenOffice7(t);

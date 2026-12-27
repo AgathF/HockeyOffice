@@ -86,6 +86,26 @@ namespace HockeyOffice
             pick.AcceptButton.PerformClick();
             Application.DoEvents();
             Assert(game!=null && Visible && roster.Items.Count>0 && pages.SelectedTab==home28,"first run opens office");
+            if(mode=="roles")
+            {
+                if(snapshot!=null)Activate(Saves.Read(snapshot),snapshot);
+                var forward=game.Farm.Single(x=>x.Id=="vhl41188");
+                OpenProfile(forward);Application.DoEvents();
+                var form=Desks.Single(d=>d.Name=="PlayerProfile36");
+                var body=Descendants14(form).OfType<TextBox>().Single(b=>b.Text.Contains("Финансовые условия"));
+                Assert(body.Text.Contains("Роль в ВХЛ · Ротация") && body.Text.Contains("СКА-ВМФ") &&
+                    !body.Text.Contains("Хочу обсудить игровое время"),"private farm role in the player profile");
+                Shot(form,"farm-role");
+                ButtonOf(form,"Цена и контракт").PerformClick();Application.DoEvents();
+                int marker=body.Text.LastIndexOf("Место в КХЛ не обещано.",StringComparison.Ordinal);
+                Assert(body.SelectionStart>0 && marker>body.SelectionStart && body.GetPositionFromCharIndex(marker).Y>=0 &&
+                    body.GetPositionFromCharIndex(marker).Y<body.ClientSize.Height,
+                    "role details under contract");
+                Shot(form,"farm-practice");
+                ButtonOf(form,"К профилю").PerformClick();Application.DoEvents();
+                Assert(body.SelectionStart==0,"return to player heading");
+                form.Close();return;
+            }
             if(mode=="awards"){CheckAwards423(Shot,Assert);return;}
             if(mode=="players"){CheckPlayers424(Shot,Assert);return;}
             if(mode=="views"){CheckViews422(Shot,Assert);return;}

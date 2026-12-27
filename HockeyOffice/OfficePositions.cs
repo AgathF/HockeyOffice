@@ -199,8 +199,7 @@ namespace HockeyOffice
             body.Text=text;
             if (price)
             {
-                body.Select(Math.Max(0,text.LastIndexOf("Финансовые условия",StringComparison.Ordinal)),0);
-                body.ScrollToCaret();
+                SportPresentation231.ScrollContract(body,Math.Max(0,text.LastIndexOf("Финансовые условия",StringComparison.Ordinal)));
             }
         }
 

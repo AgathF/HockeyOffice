@@ -2868,7 +2868,7 @@ namespace HockeyOffice
 			}
 		}
 
-		private void EndPlayerCommitments(Player p)
+		private void EndPlayerCommitments(Player p,bool toFarm=false)
 		{
 			ClearAds87(p);
 			p.ListedUntil42=0;
@@ -2880,7 +2880,7 @@ namespace HockeyOffice
 				item.ReviewGames = 0;
 			}
 			Mentoring.RemoveAll((MentoringPair x) => x.Student == p.Id || x.Mentor == p.Id);
-			foreach (ClubMessage item2 in Inbox.Where((ClubMessage x) => (x.Subject == "Разговор о работе с тренером" || x.Subject=="Обещанная роль") && x.PlayerId == p.Id && string.IsNullOrEmpty(x.Resolution)))
+			foreach (ClubMessage item2 in Inbox.Where((ClubMessage x) => (x.Subject == "Разговор о работе с тренером" || !toFarm && x.Subject=="Обещанная роль") && x.PlayerId == p.Id && string.IsNullOrEmpty(x.Resolution)))
 			{
 				Resolve(item2, "Игрок сменил клуб.");
 			}
@@ -3405,7 +3405,7 @@ namespace HockeyOffice
 			if(reason!=null)return reason;
 			if(World73 && Registration73(Registry7.VSlot(affiliate),p,loan:true) is string limit24)return limit24;
 			var sent=Begin41("фарм",p,p.Team,automatic:!Managed(p.Team));
-			EndPlayerCommitments(p);
+			EndPlayerCommitments(p,toFarm:true);
 			p.AssignedDay = Day;
 			p.AffiliateId = affiliate;
 			p.ShortUntil = 0;
@@ -5207,7 +5207,12 @@ namespace HockeyOffice
 				if(terms!=null){terms.SponsorAd=terms.QualifiedAd=0;terms.InjuryCertificate=terms.SecondTeamCertified=false;}
 			}
 			if(Room!=null && p.Team!=club && Managed(p.Team)) EndDeparting23(p,p.Team);
-            if (p.Team!=club) { p.Spell64=null; p.Usage42=null; p.RoleReview=null; p.TrustOwner=p.TrustCoach=50; }
+            if (p.Team!=club)
+            {
+                // A trade without new terms can't turn a farm target into a senior promise.
+                if(p.FarmRole427)p.Role=null;
+                p.Spell64=null; p.Usage42=null; p.RoleReview=null; p.TrustOwner=p.TrustCoach=50;
+            }
 			if (Room != null && p.Team != club) RecordTransfer(p, club, dealId);
 			if (p.Team < 0 && club >= 0)
 			{
@@ -5337,7 +5342,12 @@ namespace HockeyOffice
 			if (m.Subject == "Обещанная роль")
 			{
 				Player player = Players.Find((Player x) => x.Id == m.PlayerId && x.Team == Club);
-				if (player == null)
+				if (player == null && Farm.Any(p=>p.Id==m.PlayerId && p.Team==Club))
+				{
+					if (!Replies232(m).Contains(choice)) return "";
+					choice += ". Игрок в фарме. Для выполнения обещания нужны матчи основной команды.";
+				}
+				else if (player == null)
 				{
 					choice = "Игрок покинул клуб";
 				}

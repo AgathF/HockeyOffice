@@ -202,7 +202,7 @@ namespace HockeyOffice
             f.Populate(players,visible.Values);
         }
 
-        internal static string Details(CardInfo card)
+        internal static string Details(CardInfo card,string agreement=null)
         {
             var n=card.Notes231;
             var parts=new List<string> {card.Stats23,card.Form23,card.Relations23,card.Opinion23,card.Scout,card.Talk,card.Request};
@@ -217,10 +217,20 @@ namespace HockeyOffice
                 if(n.Styles!=null)parts.AddRange(n.Styles);
                 if(n.Observation!=null)parts.Add("\r\n"+n.Observation+
                     "\r\nМатчи, скаутский отдел и отчёты скаутов уточняют прогноз развития.");
-                parts.Add("\r\nФинансовые условия\r\n"+n.Financial);
+                parts.Add("\r\nФинансовые условия");
+                parts.Add(agreement);
+                parts.Add(n.Financial);
                 if(n.Season!=null)parts.Add("\r\nДинамика сезона\r\n"+n.Season);
             }
             return string.Join("\r\n",parts.Where(s=>!string.IsNullOrWhiteSpace(s)));
+        }
+
+        internal static void ScrollContract(TextBox body,int target)
+        {
+            // ScrollToCaret alone leaves the heading at the bottom of a long card.
+            if(target>0){body.Select(body.TextLength,0);body.ScrollToCaret();}
+            body.Select(target,0);
+            body.ScrollToCaret();
         }
 
         internal static void BindContract(Button button,TextBox body)
@@ -228,16 +238,16 @@ namespace HockeyOffice
             button.Click+=(s,e)=>{
                 int index=body.Text.LastIndexOf("Финансовые условия",StringComparison.Ordinal);
                 int target=button.Text=="К профилю" || index<0?0:index;
-                body.Select(target,0);body.ScrollToCaret();body.Focus();
+                body.Focus();ScrollContract(body,target);
                 button.Text=target>0?"К профилю":"Цена и контракт";
             };
         }
 
         internal static string Summary(CardInfo card)
         {
-            return String.Join("\r\n",new[]{card.Health23,card.Observed,card.Contract,
+            return String.Join("\r\n",new[]{card.Health23,card.Observed,card.Notes231==null?card.Contract:null,
                 card.Focus!=null?card.Forecast:"Прогноз развития   "+card.Forecast,"Совместимость   "+card.Fit,
-                Details(card)}
+                Details(card,card.Contract)}
                 .Where(s=>!String.IsNullOrWhiteSpace(s)));
         }
 

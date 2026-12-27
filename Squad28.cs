@@ -37,7 +37,7 @@ namespace HockeyOffice
                 Available=available,Ready=available?"Готов":"≈ "+game.Return63(p),
                 Form=Career.FormNames[p.FormTier()],Fatigue=(int)Math.Round(p.Fatigue),
                 Foreign=game.CountsAt64(game.Club,p),
-                Role=string.IsNullOrEmpty(p.Role)?"—":p.Role,
+                Role=string.IsNullOrEmpty(p.Role)?"—":p.RoleLabel427,
                 Peak=game.PeakBand28(p),Games=game.Sample27(p),
                 Focus=v?.Keys.FirstOrDefault(d=>d.Key==v.Focus)?.Name??"По плану штаба",
                 Pay=game.RosterPay14(p),End=end,

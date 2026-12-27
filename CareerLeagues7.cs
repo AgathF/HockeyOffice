@@ -116,6 +116,7 @@ namespace HockeyOffice
 
         internal void FinishLower7(VhlGame g)
         {
+            if(World73 && !g.Forfeit24 && g.Day==Day)RecordFarmRoles427(g,Farm,false);
             int home=Registry7.VSlot(g.Home),away=Registry7.VSlot(g.Away);
             if(!g.Forfeit24 && Offices7.Contains(home) && Day>Accounts[home].LastGate)
             {

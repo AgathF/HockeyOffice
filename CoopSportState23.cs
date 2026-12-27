@@ -148,7 +148,7 @@ namespace HockeyOffice
             card.Health23=c.ConditionV2(p);
             card.Stats23=c.CurrentStats36(p);
             card.Salary23=c.VisibleWage41(p);
-            card.Promise23=p.Team==c.Club ? p.Role??"не согласована" : p.Team<0?"без договора":"нет сведений";
+            card.Promise23=p.Team==c.Club ? p.RoleLabel427??"не согласована" : p.Team<0?"без договора":"нет сведений";
             return card;
         }
         static void FillSport23(Career c,Player p,CardInfo card)
@@ -225,7 +225,7 @@ namespace HockeyOffice
                     Mentor=c.Mentoring.FirstOrDefault(x=>x.Club==c.Club && x.Student==p.Id)?.Mentor,
                     // The client must not reconstruct eligibility from displayed ages.
                     MentorOptions344=c.MentorOptions344(p).Where(m=>c.AvailableMentor344(m,p)).Select(m=>m.Id).ToArray(),
-                    Role=p.Role,Condition=c.ConditionV2(p),Direct=p.CanGoDirect,Rehab=c.RehabLoan(p),
+                    Role=p.RoleLabel427,Condition=c.ConditionV2(p),Direct=p.CanGoDirect,Rehab=c.RehabLoan(p),
                     Unhappy=Career.WantsTrade42(p) || p.Morale<40
                 };
             Reserve23 Row(Player p,string label,bool youth=false,bool prospect=false)

@@ -77,29 +77,36 @@ namespace HockeyOffice
         internal string RolePitch42(Player p,int role,bool renewal=false)
         {
             int likely=renewal?RenewalRole64(p):CredibleRole42(p,Club);
-            return RoleTerms42(p.Position,role)+"\r\nПриоритет — "+PlayerPriority(p)+". По составу — «"+Hockey.Roles[likely]+"»."+
+            var scope=p.Team==Club && p.FarmRole427 ?
+                (renewal?"С начала нового договора":"После согласования")+" роль будет оцениваться по матчам основной команды.\r\n":"";
+            return scope+RoleTerms42(p.Position,role)+"\r\nПриоритет — "+PlayerPriority(p)+". По составу — «"+Hockey.Roles[likely]+"»."+
                 (role>likely ? " Выше в ротации уже есть игроки или действующие обещания. Более громкая роль сама по себе не убедит агента." : "");
         }
 
         internal string RoleCard42(Player p)
         {
             if (p.Team!=Club || p.Retired || p.JuniorRights || p.Relief) return "";
-            int role=Promised42(p);
+            bool farm=p.FarmRole427;
+            int role=Array.IndexOf(Hockey.Roles,p.Role);
             var use=p.Usage42?.Club==Club ? p.Usage42 : null;
             string s=role<0 ? "Роль пока не согласована. Можно обсудить её без нового контракта." :
-                "Обещанная роль · "+p.Role+"\r\n"+RoleTerms42(p.Position,role);
+                (farm?"Роль в ВХЛ · ":"Обещанная роль · "+LeagueName7(p.Team)+" · ")+p.Role+"\r\n"+RoleTerms42(p.Position,role,farm);
+            if(farm)
+                s+="\r\n"+(p.InSystem ? "Учитываются матчи клуба «"+Affiliate.NameOf(p.AffiliateId)+"». Место в КХЛ не обещано." :
+                    "На время вызова оценка в ВХЛ приостановлена. Роль в КХЛ можно согласовать отдельно.");
+            else if(p.InSystem && role>=0)s+="\r\nМатчи фарма не засчитываются в обещанную роль основной команды.";
             if(p.Letter64!=0)s=Appointment344(p)+"\r\n"+s;
             s+="\r\nДоверие к владельцу "+p.TrustOwner+" · к тренеру "+p.TrustCoach+" · настроение "+Math.Round(p.Morale)+"/100";
-            if (role>=0 && !Keeper42(p)) s+="\r\nДо 22 лет включительно и с 34 лет цель ниже на 30 с. При высокой конкуренции ещё на 30 с.";
+            if (role>=0 && !Keeper42(p)) s+="\r\nДо 22 лет включительно и с 34 лет цель ниже на 30 с."+(farm?"":" При высокой конкуренции ещё на 30 с.");
             if (use?.Previous!=null)
             {
-                s+="\r\nПоследние 10 оценённых игр · "+(p.RoleReview ?? "без обещания")+"\r\n"+use.Previous.Summary(Keeper42(p));
+                s+="\r\nПоследние 10 оценённых игр · "+(p.RoleReview ?? "без обещания")+"\r\n"+use.Previous.Summary(Keeper42(p),farm);
                 if (use.Misses>0) s+="\r\n"+Conflict42(p);
             }
             else if (role>=0) s+="\r\nИдёт первый период оценки.";
             if (use?.Previous==null && Misses42(p)>0) s+="\r\n"+Conflict42(p);
             if (use?.Current.Games>0)
-                s+="\r\nТекущий период · "+use.Current.Games+" из 10\r\n"+use.Current.Summary(Keeper42(p));
+                s+="\r\nТекущий период · "+use.Current.Games+" из 10\r\n"+use.Current.Summary(Keeper42(p),farm);
             else s+="\r\nВ новом периоде пока нет матчей.";
             if (use?.Ignored>0) s+="\r\nПропущено по уважительной причине · "+use.Ignored;
             if (p.ReturnDay>Day || p.RehabDays>0 || p.ShortUntil>Day) s+="\r\nОценка приостановлена до восстановления.";
@@ -127,14 +134,14 @@ namespace HockeyOffice
                     return "Игрок не согласен на понижение. Обещание останется прежним.";
             }
             allowed=true;
-            if (!confirm) return "Игрок согласен. Зарплата и срок останутся прежними.";
+            if (!confirm) return (p.FarmRole427?"Игрок согласен на роль в "+LeagueName7(Club)+".":"Игрок согласен.")+" Зарплата и срок останутся прежними.";
             // A discussion never pays a trust reward or erases an unresolved breach.
             // Start the revised deal with a new full window, no overlapping games.
             p.Role=Hockey.Roles[proposal];
             p.ReviewFrom=Day+1;
             p.RoleReview=null;
             p.Usage42=new RoleUse42 { Club=Club, LastDay=Day, WaitForReview=true, Misses=use?.Misses ?? 0 };
-            string result="Согласована роль «"+p.Role+"». Первая проверка через 10 доступных матчей.";
+            string result="Согласована роль «"+p.Role+"». Первая проверка через 10 доступных матчей "+LeagueName7(Club)+".";
             foreach (var msg in Inbox.Where(m=>m.PlayerId==p.Id && m.Subject=="Обещанная роль" && string.IsNullOrEmpty(m.Resolution)).ToList())
                 Resolve(msg,result);
             Receive(p.Name,"Роль согласована",result,Day);

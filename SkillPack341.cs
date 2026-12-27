@@ -197,6 +197,13 @@ namespace HockeyOffice
             p.Wage=p.StartingMarketWage=r.Pay;
             p.Role=Hockey.Roles[r.Promise];
         }
+        internal static bool OriginalVhlRole427(Player p)
+        {
+            var origin=p.Profile31?.Origin341;
+            return origin!=null && origin.SourceId==p.Id &&
+                (origin.Full11?full:original).Value.Rows.TryGetValue(p.Id,out var r) &&
+                r.League=="VHL" && p.Role==Hockey.Roles[r.Promise];
+        }
         internal static IEnumerable<int> PreviewKhl(int team)
         {
             return data.Value.Rows.Values.Where(x=>x.League=="KHL" && x.Club==team)
