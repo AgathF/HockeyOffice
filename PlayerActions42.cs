@@ -33,8 +33,17 @@ namespace HockeyOffice
             return true;
         }
 
+        void SelectTrend428(Player p)
+        {
+            var window=Desks.FirstOrDefault(x=>x.Name=="PlayerProfile36" && x.Tag as string==p.Id);
+            var tabs=window?.Controls.OfType<TabControl>().FirstOrDefault(t=>t.Name=="ProfileTabs428");
+            if(tabs!=null)tabs.SelectedIndex=2;
+        }
+
         private static string RowId42(object tag)
         {
+            if (tag is SearchHit428 hit) return hit.Id;
+            if (tag is YouthRow9 youth) return youth.Player?.Id;
             if (tag is Player p) return p.Id;
             if (tag is PlayerRow choice) return choice.Id;
             if (tag is NhlTradePlayer82 trade) return trade.Id;
@@ -92,7 +101,8 @@ namespace HockeyOffice
             if (source is DataGridView table)
             {
                 var hit=table.HitTest(at.X,at.Y);
-                if (hit.RowIndex<0 || hit.ColumnIndex<0) return null;
+                if (hit.RowIndex<0 || hit.ColumnIndex<0 || table.Columns[hit.ColumnIndex] is DataGridViewButtonColumn ||
+                    table.Columns[hit.ColumnIndex] is DataGridViewCheckBoxColumn)return null;
                 return RowId42(table.Rows[hit.RowIndex].Tag);
             }
             return null;
@@ -103,7 +113,7 @@ namespace HockeyOffice
             if (e.Button!=MouseButtons.Right || game==null || closingDesks || refreshing) return;
             var source=(Control)sender;
             if (source.IsDisposed || !source.ClientRectangle.Contains(e.Location)) return;
-            ShowActions42(source,e.Location,HitPlayer42(source,e.Location));
+            if(source.Name!="YouthGrid9")ShowActions42(source,e.Location,HitPlayer42(source,e.Location));
         }
 
         private void PlayerDoubleClick424(object sender,MouseEventArgs e)
@@ -124,7 +134,11 @@ namespace HockeyOffice
             var p=Resolve42(HitPlayer42(source,e.Location));
             if(p==null)return;
             if(p.Retired)OpenPlayerHistory(p);
-            else OpenProfile(p,source.FindForm());
+            else
+            {
+                OpenProfile(p,source.FindForm());
+                if(source.Name=="TeamProgress428")SelectTrend428(p);
+            }
         }
 
         // A paragraph may contain several names. LinkClicked identifies the link

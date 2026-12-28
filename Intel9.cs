@@ -215,6 +215,8 @@ namespace HockeyOffice
                 obs.First=Day;
                 Band9(t,p,out obs.Low,out obs.High);
             }
+            if(strength>0 && t!=p.Team && Managed(t) && !AiScouts36.Any(x=>x.Club==t && x.Reports==Reports))
+                AsManager(t,()=>Sample428(p));
         }
 
         IEnumerable<Player> IntelPool9()

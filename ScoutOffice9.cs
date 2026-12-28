@@ -21,6 +21,7 @@ namespace HockeyOffice
     {
         public string Title,Summary,Annual,Queue;
         public DepartmentOption9[] Options;
+        public SearchPage428 Search;
     }
     internal sealed class DepartmentOption9
     {
@@ -58,7 +59,10 @@ namespace HockeyOffice
         internal int AwayUntil9(int team,string author)
         {
             var d=Departments9.Find(x=>x.Team==team);
-            return d!=null && d.Scout==author && d.Through>Day?d.Through:Day;
+            int free=d!=null && d.Scout==author && d.Through>Day?d.Through:Day;
+            foreach(var j in Searches428)
+                if(!j.Done && j.Team==team && j.Due>free && ScoutProfile.Market[j.Scout].Name==author)free=j.Due;
+            return free;
         }
 
         static readonly string[] Areas9={"Свои игроки","Соперник","Последний матч","Запад","Восток","Поколение МХЛ","Северная Америка"};
@@ -124,7 +128,7 @@ namespace HockeyOffice
             if(d.Scout!=null)return Denied232("Сначала завершите обзор · "+DateOf(d.Through));
             int level=Department9(t);
             string specialty=area==5?"МХЛ":area==6?"НХЛ":LeagueName7(t);
-            var available=ScoutProfile.Market.Where(s=>EmployedThrough(s)>Day && Working(s)==null)
+            var available=ScoutProfile.Market.Where(s=>EmployedThrough(s)>Day && Working(s)==null && AwayUntil9(t,s.Name)<=Day)
                 .OrderByDescending(s=>(s.League==specialty?20:0)+(s.Region==Areas9[area]?12:0)+(area==5?s.Youth:s.Accuracy))
                 .Where(s=>Day+Turn9(level)+Math.Max(0,s.Days-3)<=EmployedThrough(s)).FirstOrDefault();
             if(available==null)return Denied232("Нужен свободный скаут с действующим договором.");
@@ -173,10 +177,11 @@ namespace HockeyOffice
             bool auto=d.Mode!=0;
             Add("delegate9",auto?"Вернуть ручное управление":"Поручить обзоры штабу",auto?0:1,Plan232(
                 auto?"Текущий обзор будет завершён.":"Обзоры по очереди · без новых трат, не меняет индивидуальные задания.",()=>{}));
-            return new DepartmentPage9{Title="Скаутский отдел · "+Hockey.Clubs[Club],
+            return new DepartmentPage9{Search=SearchesPage428(),Title="Скаутский отдел · "+Hockey.Clubs[Club],
                 Summary=Programs9[level]+" · бюджет программы "+ClubMoney86.Cash(Club,d.Investment+d.Running)+
                     " · скаутов "+Scouts.Count(s=>s.ThroughDay>Day)+" · охват "+d.Seen.Count+" · "+(auto?"делегировано":"вручную"),
-                Queue=(d.Scout==null?"Обзор не назначен":d.Scout+" · "+Areas9[d.Area]+" · до "+DateOf(d.Through))+
+                Queue=string.Concat(Searches428.Where(j=>j.Team==Club && !j.Done).Select(j=>
+                    j.Title+" · "+j.Progress(Day)+" · "+DateOf(j.Due)+"\r\n"))+(d.Scout==null?"Обзор не назначен":d.Scout+" · "+Areas9[d.Area]+" · до "+DateOf(d.Through))+
                     "\r\n"+(d.Last??"Здесь появится сводка по итогам обзора."),
                 Annual=(d.Annual??"Первое сравнение появится по итогам сезона.")+"\r\n"+d.Previous,
                 Options=options.ToArray()};

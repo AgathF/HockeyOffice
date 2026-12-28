@@ -845,7 +845,7 @@ namespace HockeyOffice
 					career.CareerName = career.SaveLabel;
 				}
                 bool rewrite=!isAuto || career.SaveLabel!=null || career.Storage21==0 ||
-                    career.PreviousSlot31!=null || career.OldFile9!=null || career.BackupBeforeCompact!=null;
+                    career.OldSlot428!=null || career.PreviousSlot31!=null || career.OldFile9!=null || career.BackupBeforeCompact!=null;
 				career.SaveLabel = null;
 				string path = (isAuto ? source : NewSlot(career.Club, false));
 				Saves.Write(game, activeSave);
@@ -1679,10 +1679,13 @@ namespace HockeyOffice
 				OpenCounter(SelectedLetter);
 			});
 			counter.Visible = false;
+            searchMail428=ActionAt(inbox,"Поручить поиск скаутам",580,391,369,(s,e)=>OpenSearch428(SelectedLetter));
+            searchMail428.Visible=false;
 			Place(inbox, response, 580, 302, 370, 30);
 			letters.DoubleClick+=(s,e)=>{
 				var msg=SelectedLetter;
-				if(msg?.Staff64!=null && string.IsNullOrEmpty(msg.Resolution))Consult64(msg);
+				if(msg?.Sender=="Скаутский отдел" && game.Linked428(msg)!=null){OpenSearch428(msg);return;}
+                if(msg?.Staff64!=null && string.IsNullOrEmpty(msg.Resolution))Consult64(msg);
                 if(msg?.Subject==Alerts26.Subject)ShowStars26();
                 if(msg?.Subject=="Отчёт готов")OpenScoutReportV2(Resolve42(msg.PlayerId));
                 if(msg?.Subject==Career.ListingSubject87 && Resolve42(msg.PlayerId) is Player own && own.Team==game.Club)
@@ -1762,7 +1765,9 @@ namespace HockeyOffice
 			{
 				OpenScoutMarket();
 			});
-			Place(scouting, targetName, 16, 215, 230, 68);
+			ActionAt(scouting,"Скаутский отдел",485,158,208,(s,e)=>OpenDepartment9());
+            ActionAt(scouting,"Найти игроков",706,158,226,(s,e)=>OpenSearch428());
+            Place(scouting, targetName, 16, 215, 230, 68);
 			Place(scouting, taskDetails, 265, 213, 690, 59);
 			assign = ActionAt(scouting, "Выбрать скаута", 265, 278, 205, delegate
 			{
@@ -2319,7 +2324,7 @@ namespace HockeyOffice
             var price41=new Button{Text="Цена и контракт",Dock=DockStyle.Fill,BackColor=Color.FromArgb(229,240,250),FlatStyle=FlatStyle.Flat};
             SportPresentation231.BindContract(price41,body);
             top41.Controls.Add(team,0,0);top41.Controls.Add(price41,1,0);
-            var seasons51=new Button{Text="Статистика по сезонам",Name="PlayerSeasons51"};
+            var seasons51=new Button{Text="Архив в отдельном окне",Name="PlayerSeasons51"};
             seasons51.Click+=(s,e)=>OpenPlayerHistory(player);
             var history=new Button{Text="Карьера и награды"};
             history.Click+=(s,e)=>HistoryWindow5(2,id:player.Id);
@@ -2346,6 +2351,8 @@ namespace HockeyOffice
                 AddProfileScoutV2(player,actions,ref action);
             actions.Add(more);
             SetupProfileWindow(dialog,content,top41,actions.ToArray());
+            action+=ProfileTabs428.Attach(dialog,player.Name,player.Position,
+                ()=>Projection.Seasons51(game,player),()=>game.TrendView428(player));
 			body.Select(0, 0);
 			ShowDesk(dialog, action);
 		}
@@ -2507,7 +2514,8 @@ namespace HockeyOffice
 					response.SelectedIndex = 0;
 				}
 				answer.Text = selectedLetter?.Staff64!=null ? (answer.Enabled?"Обсудить":"Закрыто") : (flag ? (selectedLetter.Package42==null ? "Принять обмен" : "Обсудить пакет") : (flag3 ? "Ответить" : ((selectedLetter == null) ? "Принять к сведению" : AnswerFor(selectedLetter))));
-				SetLinkedText(letterBody, (selectedLetter == null) ? "Нет выбранного обращения." : (selectedLetter.Sender + "\r\n" + selectedLetter.Subject + "\r\n\r\n" + selectedLetter.Body + (string.IsNullOrEmpty(selectedLetter.Resolution) ? "" : ("\r\n\r\n" + (selectedLetter.Staff64==null && selectedLetter.Subject!=Career.Cancelled427?"Ваш ответ: ":"") + selectedLetter.Resolution))), selectedLetter != null, selectedLetter);
+				string searchStatus=MailStatus428(selectedLetter);
+				SetLinkedText(letterBody, (selectedLetter == null) ? "Нет выбранного обращения." : (selectedLetter.Sender + "\r\n" + selectedLetter.Subject + "\r\n\r\n" + selectedLetter.Body + searchStatus + (string.IsNullOrEmpty(selectedLetter.Resolution) ? "" : ("\r\n\r\n" + (selectedLetter.Staff64==null && selectedLetter.Subject!=Career.Cancelled427?"Ваш ответ: ":"") + selectedLetter.Resolution))), selectedLetter != null, selectedLetter);
 			}
 		}
 
@@ -3083,11 +3091,11 @@ namespace HockeyOffice
 			{
 				UpdateOffer29();
 			};
-			grid.DoubleClick += delegate
+			grid.MouseDoubleClick += (s,e)=>
 			{
-				if (grid.SelectedItems.Count != 1) return;
-				string id = (string)grid.SelectedItems[0].Tag;
-				OpenProfile(game.FindPro(id) ?? game.Youth41.Find(p => p.Id == id), f);
+                if(e.Button!=MouseButtons.Left)return;
+                string id=grid.HitTest(e.Location).Item?.Tag as string;
+                OpenProfile(Resolve42(id),f);
 			};
 			sign.Click += delegate
 			{
@@ -4122,8 +4130,8 @@ namespace HockeyOffice
 								orderby s.Goals + s.Assists descending, s.Minutes descending
 								select s)
 							{
-								Player player = game.FindPro(item2.Id);
-								action2(player, new object[11]
+								Player player = Resolve42(item2.Id);
+								action2((object)player??item2, new object[11]
 								{
 									item2.Name,
 									Affiliate.NameOf(item2.Team),
@@ -7157,6 +7165,7 @@ namespace HockeyOffice
 		private void OpenProgress(bool body = false)
 		{
 			string text = (body ? "Физическая форма" : "Динамика сезона");
+            bool nhl=Nhl82.Is(game.Club);
 			if (FocusDesk(text))
 			{
 				return;
@@ -7207,7 +7216,7 @@ namespace HockeyOffice
 			};
 			Button card = new Button
 			{
-				Text = "Карточка игрока",
+				Text = body?"Карточка игрока":"Динамика игрока",
 				AutoSize = true,
 				FlatStyle = FlatStyle.Flat,
 				BackColor = blue,
@@ -7220,7 +7229,7 @@ namespace HockeyOffice
 				card,
 				new Label
 				{
-					Text = (body ? "Изменения за сезон, кг" : "Δ по оценкам штаба   ·   Цены в млн ₽"),
+					Text = (body ? "Изменения за сезон, кг" : nhl?"Обменная ценность в баллах":"Цена перехода в млн ₽"),
 					AutoSize = true,
 					Margin = new Padding(10, 8, 0, 0)
 				}
@@ -7261,7 +7270,8 @@ namespace HockeyOffice
 			grid.DefaultCellStyle.SelectionBackColor = blue;
 			grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(244, 248, 251);
 			string[] array = new string[9] { "Хоккеист", "Было", "Сейчас", "Δ оц.", "Цена была", "Цена сейчас", "Δ цена", "Δ оценок", "Сдвиг оценки" };
-			int[] array2 = new int[9] { 184, 66, 74, 60, 78, 87, 74, 86, 190 };
+			int[] array2 = new int[9] { 184, 66, 74, 60, 88, 98, 80, 86, 190 };
+            if(nhl){array[4]="Баллы ранее";array[5]="Баллы сейчас";array[6]="Δ баллов";}
 			if (body)
 			{
 				array = new string[9] { "Хоккеист", "Рост, см", "Было, кг", "Вес, кг", "Δ вес", "Δ мышцы", "Δ жир", "Усталость", "Форма" };
@@ -7276,6 +7286,7 @@ namespace HockeyOffice
 				dataGridViewTextBoxColumn.SortMode = DataGridViewColumnSortMode.Automatic;
 				dataGridViewTextBoxColumn.ValueType = ((j == 0 || j == 8 || !body && (j == 1 || j == 2)) ? typeof(string) : ((body && j >= 2 && j <= 6) ? typeof(double) : typeof(int)));
 				DataGridViewTextBoxColumn dataGridViewTextBoxColumn2 = dataGridViewTextBoxColumn;
+                if(!body && j>=4 && j<=6)dataGridViewTextBoxColumn2.ValueType=typeof(decimal);
 				if (j != 0 && j != 8)
 				{
 					dataGridViewTextBoxColumn2.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -7286,7 +7297,7 @@ namespace HockeyOffice
 				}
 				if (!body && (j == 3 || j == 6 || j == 7))
 				{
-					dataGridViewTextBoxColumn2.DefaultCellStyle.Format = "+0;−0;0";
+					dataGridViewTextBoxColumn2.DefaultCellStyle.Format = nhl && j==6?"+0.#;−0.#;0":"+0;−0;0";
 				}
 				dataGridViewTextBoxColumn2.DefaultCellStyle.NullValue = "—";
 				grid.Columns.Add(dataGridViewTextBoxColumn2);
@@ -7371,7 +7382,7 @@ namespace HockeyOffice
 				ProgressRow[] source = (from r in game.ClubProgress()
 					where role.SelectedIndex == 0 || r.P.Position == role.Text
 					select r).ToArray();
-				ProgressRow[] visible = source.Where((ProgressRow r) => !only.Checked || r.BodyChanged || (!body && (r.RatingDelta != 0 || r.MarketDelta != 0 || r.FeeDelta.GetValueOrDefault() != 0 || r.Start.Wage != r.P.Wage || Enumerable.Range(0,6).Any(i=>r.Change(i)!=0)))).ToArray();
+				ProgressRow[] visible = source.Where((ProgressRow r) => !only.Checked || r.BodyChanged || (!body && (r.RatingDelta != 0 || r.MarketDelta != 0 || r.Change428.GetValueOrDefault() != 0 || r.Start.Wage != r.P.Wage || Enumerable.Range(0,6).Any(i=>r.Change(i)!=0)))).ToArray();
 				Action<int, string, Func<ProgressRow, int>, string> action = delegate(int num3, string label, Func<ProgressRow, int> metric, string unit)
 				{
 					ProgressRow progressRow = visible.OrderByDescending(metric).ThenBy((ProgressRow r) => r.P.Name).FirstOrDefault();
@@ -7386,7 +7397,9 @@ namespace HockeyOffice
 				else
 				{
 					action(0, "ОЦЕНКА ШТАБА", (ProgressRow r) => r.RatingDelta, "");
-					action(1, "ЦЕНА ПЕРЕХОДА", (ProgressRow r) => r.FeeDelta.GetValueOrDefault(), " млн ₽");
+					var leader=visible.OrderByDescending(r=>r.Change428).FirstOrDefault();
+                    summary[1].Text=(nhl?"ОБМЕННАЯ ЦЕННОСТЬ":"ЦЕНА ПЕРЕХОДА")+"\r\n"+
+                        (leader?.Change428>0?leader.P.Name+"  +"+leader.Change428.Value.ToString("0.#")+(nhl?" балла":" млн ₽"):"Пока без роста");
 					action(2, "СУММА ОЦЕНОК", (ProgressRow r) => r.Gain, "");
 				}
 				updating = true;
@@ -7396,10 +7409,10 @@ namespace HockeyOffice
 					grid.Rows.Clear();
 					foreach (ProgressRow item in visible.OrderBy((ProgressRow r) => r.P.Name))
 					{
-						int index2 = (body ? grid.Rows.Add(item.P.Name, item.P.HeightCm, Math.Round(item.Start.WeightKg, 1), Math.Round(item.P.WeightKg, 1), item.WeightDelta, item.MuscleDelta, item.FatDelta, (int)Math.Round(item.P.Fatigue), Career.FormNames[item.P.FormTier()]) : grid.Rows.Add(item.P.Name, item.StartBand9, item.CurrentBand9, item.RatingDelta, (item.Start.Team < 0) ? ((int?)null) : new int?(item.Start.Fee), item.Fee, item.FeeDelta, item.Gain, item.KeyChange));
+						int index2 = (body ? grid.Rows.Add(item.P.Name, item.P.HeightCm, Math.Round(item.Start.WeightKg, 1), Math.Round(item.P.WeightKg, 1), item.WeightDelta, item.MuscleDelta, item.FatDelta, (int)Math.Round(item.P.Fatigue), Career.FormNames[item.P.FormTier()]) : grid.Rows.Add(item.P.Name, item.StartBand9, item.CurrentBand9, item.RatingDelta, item.First428.Value, item.Last428.Value, item.Change428, item.Gain, item.KeyChange));
 						DataGridViewRow dataGridViewRow = grid.Rows[index2];
 						dataGridViewRow.Tag = item;
-						dataGridViewRow.Cells[0].ToolTipText = (TesterView21.Enabled?item.Start.Source+" · ":"")+game.DateOf(item.Start.Day) + " · двойной щелчок открывает карточку";
+						dataGridViewRow.Cells[0].ToolTipText = (TesterView21.Enabled?item.Start.Source+" · ":"")+game.DateOf(body?item.Start.Day:item.First428.Day) + " · двойной щелчок открывает карточку";
 						if (body)
 						{
 							if (item.MuscleDelta != 0.0)
@@ -7416,7 +7429,7 @@ namespace HockeyOffice
 							int[] array3 = new int[3] { 3, 6, 7 };
 							foreach (int index3 in array3)
 							{
-								int num2 = Convert.ToInt32(dataGridViewRow.Cells[index3].Value);
+								decimal num2 = Convert.ToDecimal(dataGridViewRow.Cells[index3].Value);
 								if (num2 != 0)
 								{
 									dataGridViewRow.Cells[index3].Style.ForeColor = ((num2 > 0) ? Color.SeaGreen : Color.Firebrick);
@@ -7466,15 +7479,10 @@ namespace HockeyOffice
 				if (progressRow != null)
 				{
 					OpenProfile(progressRow.P, f);
+                    if(!body)SelectTrend428(progressRow.P);
 				}
 			};
-			grid.CellDoubleClick += delegate(object s, DataGridViewCellEventArgs e)
-			{
-				if (e.RowIndex >= 0)
-				{
-					card.PerformClick();
-				}
-			};
+			grid.Name=body?"BodyProgress428":"TeamProgress428";
 			f.Controls.Add(grid);
 			f.Controls.Add(detail);
 			f.Controls.Add(flowLayoutPanel2);

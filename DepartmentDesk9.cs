@@ -42,7 +42,8 @@ namespace HockeyOffice
                         f.DialogResult=DialogResult.OK;
                     },true);
                     var close=Button("Закрыть",f.Close);f.CancelButton=close;
-                    var buttons=Row(apply,close);
+                    var buttons=Row(Button("Найти игроков",()=>{f.Close();Search428();},true),
+                        Button("Задания и отчёты",()=>{f.Close();Search428(log:true);}),apply,close);
                     var heading=Look73.Title(page.Summary,11,true);
                     layout.Controls.Add(heading,0,0);layout.Controls.Add(list,0,1);
                     layout.Controls.Add(note,0,2);layout.Controls.Add(tabs,0,3);layout.Controls.Add(buttons,0,4);

@@ -22,7 +22,9 @@ namespace HockeyOffice
         }
 
         internal int Queued36(ScoutProfile s) =>
-            Reports.Count(r=>r.Author==s.Name && r.ReadyDay>Day)+(AwayUntil9(Club,s.Name)>Day?1:0);
+            Reports.Count(r=>r.Author==s.Name && r.ReadyDay>Day)+
+            Searches428.Count(j=>!j.Done && j.Team==Club && j.Due>Day && ScoutProfile.Market[j.Scout]==s)+
+            (Departments9.Any(d=>d.Team==Club && d.Scout==s.Name && d.Through>Day)?1:0);
 
         internal string HireIssue36(ScoutProfile s)
         {
@@ -155,6 +157,7 @@ namespace HockeyOffice
                 r.FinalTerms=FinancialEstimate(p,r.Span);
                 NotifyScoutV2(p,r);
             }
+            FinishSearches428();
         }
     }
 }

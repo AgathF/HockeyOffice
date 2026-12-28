@@ -252,7 +252,7 @@ namespace HockeyOffice
                 menu.Show(target,at);
             }
             grid.SelectionChanged+=(s,e)=>Detail();
-            grid.CellDoubleClick+=(s,e)=>{if(e.RowIndex>=0)profile.PerformClick();};
+            // The common ID-based mouse handler opens profiles. Keep this table’s action menu.
             grid.CellMouseDown+=(s,e)=>{if(e.Button==MouseButtons.Right && e.RowIndex>=0 && e.ColumnIndex>=0)
                 grid.CurrentCell=grid[e.ColumnIndex,e.RowIndex];};
             grid.MouseUp+=(s,e)=>{if(e.Button==MouseButtons.Right && grid.HitTest(e.X,e.Y).RowIndex>=0)Actions(grid,e.Location);};

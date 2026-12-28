@@ -109,6 +109,7 @@ namespace HockeyOffice
                     else for(int i=1;i<capacity;i++) s.Data.Invitations.Add(Wire.Token());
                     s.Data.Key=Wire.Token();
                 }
+                s.game.TrendsDay428();
                 s.Persist();
                 return s;
             }

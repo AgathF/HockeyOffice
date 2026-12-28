@@ -87,7 +87,7 @@ namespace HockeyOffice
                 }
             dialog.AutoScaleMode = AutoScaleMode.None;
             dialog.BackColor = Color.White;
-            dialog.Size = new Size((int)(790*lastScale), (int)(550*lastScale));
+            dialog.Size = new Size((int)(1020*lastScale), (int)(682*lastScale));
             dialog.Controls.Add(content);
             dialog.Controls.Add(footer);
             dialog.Controls.Add(top);

@@ -102,8 +102,24 @@ namespace HockeyOffice
             split.Panel1.Controls.Add(inbox);split.Panel2.Controls.Add(letter);
             messages.Controls.Add(split);
             messages.Controls.Add(Row(Button("Обсудить",Reply23,true),Button("Совет штаба",()=>Consult64(null)),Button("Почта клуба",ClubMail23),Button("Прочитано",ReadMail),Button("Прочитать все",()=>Act("readAll")),Button("Принять обмен",()=>Swap(true)),Button("Изменить обмен",MailCounter23),Button("Отказаться",()=>Swap(false))));
-            inbox.SelectedIndexChanged+=(a,b)=>letter.Text=(Selected(inbox) as Letter)?.Body??"";
+            var search428=Button("Поручить поиск скаутам",()=>Search428(Selected(inbox) as Letter),true);
+            search428.Dock=DockStyle.Bottom;search428.Visible=false;
+            split.Panel2.Controls.Add(search428);
+            void DisplayMail()
+            {
+                var m=Selected(inbox) as Letter;
+                var page=State?.Sport?.Department9?.Search;
+                var j=page?.Linked(m);
+                var caption=page?.ActionText(m);
+                search428.Visible=caption!=null;
+                search428.Text=caption??"";
+                letter.Text=(m?.Body??"")+(j==null?"":"\r\n"+j.Title+" · "+j.Progress(page.Day));
+            }
+            showLetter428=DisplayMail;
+            inbox.SelectedIndexChanged+=(a,b)=>DisplayMail();
             inbox.DoubleClick+=(a,b)=>{
+                if(Selected(inbox) is Letter report428 && State?.Sport?.Department9?.Search?.Jobs.Any(x=>x.Title==report428.Subject)==true)
+                    Search428(report428);
                 if(Selected(inbox) is Letter digest && digest.Subject==Alerts26.Subject)ShowStars26();
                 if(Selected(inbox) is Letter topic && topic.Staff64 && topic.Choices?.Length>0)Consult64(topic);
                 if(Selected(inbox) is Letter mail && mail.Subject=="Отчёт готов" && Person23(mail.Player) is PlayerRow p)
@@ -202,6 +218,7 @@ namespace HockeyOffice
             bool change=next || State.Next!=v.Next || State.Total!=v.Total;
             if(!first && (State.League.Room!=v.League.Room || State.Club!=v.Club))
             {
+                searches428?.Close();
                 ClearViews31();
                 throw new InvalidOperationException("Сменился участник. Заново войдите в свой кабинет.");
             }
@@ -220,6 +237,7 @@ namespace HockeyOffice
 
             if(change || first || v.League.Version!=previousVersion)
             {
+                if(v.Sport?.Department9?.Search!=null)searches428?.RefreshPage(v.Sport.Department9.Search);
                 draftDesk84?.Present(v.Draft84);
                 worldDesk85?.Present(v.International85);
                 if(season.Items.Count!=v.League.Year-Archive22.First+1) {season.Items.Clear();for(int y=Archive22.First;y<=v.League.Year;y++)season.Items.Add(Career.SeasonName(y));season.SelectedIndex=season.Items.Count-1;}
@@ -234,7 +252,7 @@ namespace HockeyOffice
                 if(first || next && previousYear24!=v.League.Year)division24.SelectedIndex=Nhl82.Is(v.Club)?3:v.Leagues24?.Lower.Contains(v.Club)==true?1:0;
                 previousYear24=v.League.Year;DrawTable24();
                 Fill(inbox,v.Mail.Select(m=>Item(m,Date(m.Day),m.From,m.Subject,m.Read?"":"Новое")),x=>((Letter)x).Index.ToString());
-                letter.Text=(Selected(inbox) as Letter)?.Body??"";
+                showLetter428();
                 Fill(bids,v.Offers.Select(b=>Item(b,BidName23(b),Team(b.Buyer),Team(b.Seller),
                     b.Take==null && b.Buyer==v.Club?b.Salary.ToString():"—",b.Take==null && b.Buyer==v.Club?b.Term.ToString():"—",
                     b.Fee,Date(b.Until))),x=>((BidInfo)x).Id);
@@ -268,6 +286,11 @@ namespace HockeyOffice
                 bool recovered=offline;
                 offline=false;pending=null;
                 if(r.View!=null)Render(r.View);
+                if(q.Command?.Kind=="search428" && r.Result.Ok && searches428!=null)
+                {
+                    var jobs=State.Sport.Department9.Search;
+                    searches428.RefreshPage(jobs,number:jobs.Jobs.FirstOrDefault()?.Number??0);
+                }
                 ResultClub23(q,r);
                 if(recovered)Selected31();
                 roomUi.Connected(r.Online);
@@ -326,6 +349,7 @@ namespace HockeyOffice
                 if(IsDisposed)return;
                 ClearViews31();
                 offline=true;
+                searches428?.Close();
                 draftDesk84?.Close();
                 worldDesk85?.Close();
                 string problem=roomUi.Paused(e);

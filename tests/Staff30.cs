@@ -125,7 +125,7 @@ namespace HockeyOffice
                 c.Post23(0,5).Salary==12.7m && cap==c.AnnualWages(0),"one payment "+answer.Text);
             c=Reload15(c,"staff");
             var d=c.Post23(0,5);
-            Require30(c.Storage21==3 && d.Salary==12.7m && c.Exit23(d)==4.5m,"exact contract and severance");
+            Require30(c.Storage21==4 && d.Salary==12.7m && c.Exit23(d)==4.5m,"exact contract and severance");
             d.Salary=12.71m;
             bool rejected=false;
             try{c.ValidateStaff30();}catch(InvalidDataException){rejected=true;}

@@ -112,7 +112,7 @@ namespace HockeyOffice
             Check(reply.Ok && c.AgentOffers.Any(o=>o.PlayerId==free.Id && o.Rub29==12700000) &&
                 c.AnnualWages(t)==start,"two-day offer "+reply.Text);
             c=Load(c,"offer");
-            Check(c.Storage21==2 && c.AgentOffers.Single(o=>o.PlayerId==free.Id).Rub29==12700000 &&
+            Check(c.Storage21==4 && c.AgentOffers.Single(o=>o.PlayerId==free.Id).Rub29==12700000 &&
                 c.Calendar18(t).Sheets.First().Offers==12700000,"pending offer reload, exact reserve");
             c.Advance();c.Advance();
             var hired=c.Players.Single(p=>p.Id==free.Id);

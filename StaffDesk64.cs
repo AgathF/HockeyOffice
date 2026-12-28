@@ -27,7 +27,7 @@ namespace HockeyOffice
             }
         }
 
-        internal StaffDesk64(Font font,StaffPitch64[] pitches,string[] answers)
+        internal StaffDesk64(Font font,StaffPitch64[] pitches,string[] answers,string search=null)
         {
             Text="Совет штаба";
             Font=font;
@@ -61,6 +61,7 @@ namespace HockeyOffice
                 b.Click+=(s,e)=>{click();Accept14();};
                 row.Controls.Add(b);return b;
             }
+            if(search!=null)Link(actions,search,()=>Route64="search428",true);
             var open=Link(actions,"Открыть вариант",()=>Route64=Selected64.Action,true);
             var player=Link(actions,"Профиль",()=>Route64="player");
             var scout=Link(actions,"Назначить скаута",()=>Route64="scout");
@@ -101,7 +102,9 @@ namespace HockeyOffice
             {
                 Desk14.Note(this,response64.Result.Ok?"У работающих специалистов нет срочных предложений. Для поиска кандидата откройте «Подбор».":response64.Result.Text,"Совет штаба");return;
             }
-            var f=new StaffDesk64(Font,response64.Briefs64,m==null?Array.Empty<string>():Projection.Replies23(m));
+            var job=game.Linked428(m);
+            var search=job!=null || game.Request428(m)!=null?SearchJob428.ActionText(job,game.Day):null;
+            var f=new StaffDesk64(Font,response64.Briefs64,m==null?Array.Empty<string>():Projection.Replies23(m),search);
             var current=Current14(()=>m==null || game.Inbox.Contains(m));
             f.Accepted14=()=>{
                 if(!current()){Desk14.Note(f,Stale14);return;}
@@ -111,6 +114,7 @@ namespace HockeyOffice
                     Decide231(Order.Local(game,"reply",key).With(f.Reply64));
                     f.Close();
                 }
+                else if(f.Route64=="search428")OpenSearch428(m);
                 else OpenStaffOption64(f.Selected64,f.Route64);
             };
             ShowDesk(f);
@@ -155,10 +159,12 @@ namespace HockeyOffice
             poll.Stop();
             try
             {
-                using(var f=new StaffDesk64(Font,r.Briefs64,mail?.Choices??Array.Empty<string>()))
+                var search=State.Sport?.Department9?.Search?.ActionText(mail);
+                using(var f=new StaffDesk64(Font,r.Briefs64,mail?.Choices??Array.Empty<string>(),search))
                 {
                     if(f.ShowDialog(this)!=DialogResult.OK)return;
                     if(f.Reply64>=0){Act("reply",o.Target,f.Reply64);return;}
+                    if(f.Route64=="search428"){Search428(mail);return;}
                     OpenStaffOption64(f.Selected64,f.Route64);
                 }
             }

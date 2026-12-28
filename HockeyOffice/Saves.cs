@@ -36,6 +36,7 @@ namespace HockeyOffice
 
 		public static void Write(Career c, string path)
 		{
+			c.Check428();
 			c.ValidateNhl82();
             c.RestorePensions19(); c.ValidateDraft84(); c.ValidateExits9(); c.CheckOffice9(); c.CheckIntel9();
             c.ValidateInternational85();
@@ -58,7 +59,8 @@ namespace HockeyOffice
 				{
 					if (string.Equals(c.OldFile9,path,StringComparison.OrdinalIgnoreCase) || string.Equals(c.PreviousSlot31, path, StringComparison.OrdinalIgnoreCase) ||
                         string.Equals(c.LegacySlot21,path,StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(c.OldFarmSlot427,path,StringComparison.OrdinalIgnoreCase))
+                        string.Equals(c.OldFarmSlot427,path,StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(c.OldSlot428,path,StringComparison.OrdinalIgnoreCase))
                     {
                         // Compare a re-read before replacing the old slot. The rollback copy
                         // survives further cooperative autosaves and rotation of .bak.
@@ -67,16 +69,17 @@ namespace HockeyOffice
                             verified.Everyone31().Count()!=c.Everyone31().Count() ||
                             verified.Room?.Id!=c.Room?.Id || verified.OfficialSheets.Count!=c.OfficialSheets.Count ||
                             verified.Transactions41.Count!=c.Transactions41.Count || verified.VhlGames.Count!=c.VhlGames.Count ||
-                            verified.FarmRoles427!=c.FarmRoles427 ||
+                            verified.FarmRoles427!=c.FarmRoles427 || verified.Searches428.Count!=c.Searches428.Count ||
+                            verified.Trends428.Sum(s=>s.Points.Count)!=c.Trends428.Sum(s=>s.Points.Count) ||
                             verified.Farm.Concat(verified.Players).Count(p=>p.FarmRole427)!=c.Farm.Concat(c.Players).Count(p=>p.FarmRole427) ||
                             verified.JuniorGames41.Count!=c.JuniorGames41.Count || c.Offices7.Any(t=>
                                 verified.Money(t)!=c.Money(t) || verified.Accounts[t].Journal.Count!=c.Accounts[t].Journal.Count))
                             throw new InvalidDataException("Не удалось проверить перенос. Исходный слот сохранён.");
                         var backup=path+(c.OldFile9!=null?".pre-g9.bak":c.Preserve343?".pre-g343.bak":c.Migrated342?".pre-g342.bak":
-                            c.PreviousSlot31!=null?".pre-0415.bak":c.LegacySlot21!=null?".pre-perf21.bak":".pre-0427.bak");
+                            c.PreviousSlot31!=null?".pre-0415.bak":c.LegacySlot21!=null?".pre-perf21.bak":c.OldFarmSlot427!=null?".pre-0427.bak":".pre-0428.bak");
                         if(File.Exists(backup)) backup+="."+Guid.NewGuid().ToString("N");
                         File.Replace(text,path,backup);
-                        c.PreviousSlot31=c.OldFile9=c.LegacySlot21=c.OldFarmSlot427=null;
+                        c.PreviousSlot31=c.OldFile9=c.LegacySlot21=c.OldFarmSlot427=c.OldSlot428=null;
                     }
                     else File.Replace(text, path, c.Room == null ? Backup41(path, c) : path + ".bak");
 					if (string.Equals(c.BackupBeforeCompact, path, StringComparison.OrdinalIgnoreCase)) c.BackupBeforeCompact = null;
@@ -178,6 +181,7 @@ namespace HockeyOffice
                 career.CheckIntel9();career.CheckOffice9();
                 if(career.Departments9.Count==0)career.StartOffice9();
                 career.RestoreFarmRoles427(path);
+                career.Restore428(path);
                 career.BeginImportance64();
                 return career;
 			}

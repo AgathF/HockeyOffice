@@ -4484,6 +4484,7 @@ namespace HockeyOffice
 			career.TrackOffice();
 			career.Welcome82();
 			career.CaptureSeason();
+            if(!reference341 && !forming23)career.TrendsDay428();
 			foreach (int t in career.Offices7) career.RefreshShop6(t);
 			if(!forming23)career.OpenPlans17();
 			career.Log("Открыта предсезонная подготовка клубов.");
@@ -4662,6 +4663,7 @@ namespace HockeyOffice
             if(HasNhl82) PracticeReserve84();
             Sweep14();
             DecideFundDay16();
+            TrendsDay428(closing:true);
 			Day++;
 			if(HasNhl82) DraftDay84();
             CaptainDay64();
@@ -4691,6 +4693,7 @@ namespace HockeyOffice
             ForManagers(ScoutMorning36);
             ScoutAiDay36();
             OfficeDay9();
+            TrendsDay428();
 			ForManagers(TrackOffice);
 			if (!beforeFixtures || !DueFixtures86())
 			{
@@ -7307,8 +7310,15 @@ namespace HockeyOffice
 			ProgressRow progressRow = new ProgressRow();
 			progressRow.P = p;
 			progressRow.Start = p.Opening;
-			CompareStart9(progressRow);
-			progressRow.Fee = ClubFee(p);
+            var series=TrendView428(p).Seasons[0].Points;
+            var first=progressRow.First428=series.First();
+            var last=progressRow.Last428=series.Last();
+            progressRow.StartBand9=first.At(0);
+            progressRow.CurrentBand9=last.At(0);
+            progressRow.EstimateChange9=last.Low[0]-first.Low[0];
+            progressRow.Last9=p.Attributes;
+            progressRow.Initial9=Enumerable.Range(1,6).Select(i=>(int)first.Low[i]).ToArray();
+            progressRow.Fee = last.Unit==1?last.Price:0;
 			progressRow.Market = MarketWage(p);
 			return progressRow;
 		}

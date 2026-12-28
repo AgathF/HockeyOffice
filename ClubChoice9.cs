@@ -53,26 +53,5 @@ namespace HockeyOffice
             p.Opening.Baseline9=Perceived9(p.Team,p);
         }
 
-        void CompareStart9(ProgressRow row)
-        {
-            var p=row.P;
-            if(OwnNow27(p) && p.Opening.Team==Club && p.Opening.Rating>0 && p.Opening.Skills?.Length==6)
-            {
-                row.CurrentBand9=p.Overall.ToString();
-                row.StartBand9=p.Opening.Rating.ToString();
-                row.EstimateChange9=p.Overall-p.Opening.Rating;
-                row.Last9=p.Attributes;
-                row.Initial9=p.Opening.Skills;
-                return;
-            }
-            row.Last9=OwnNow27(p)?p.Attributes:Perceived9(Club,p);
-            RatingBand36(p,out int lo,out int hi);
-            row.CurrentBand9=Range(lo,hi);
-            var first=p.Opening;
-            bool known=first.Observer9==Club+1 && first.Baseline9?.Length==6 && first.Low9<first.High9;
-            row.StartBand9=known?Range(first.Low9,first.High9):"нет замера";
-            row.EstimateChange9=known?(lo+hi)/2-(first.Low9+first.High9)/2:0;
-            row.Initial9=known?first.Baseline9:row.Last9;
-        }
     }
 }

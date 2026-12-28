@@ -47,7 +47,7 @@ namespace HockeyOffice
                 Button("Дать задание",()=>ForSelected23(scouts23,Scout23),true),
                 Button("Отчёт",()=>ForSelected23(scouts23,Report23)),Button("Сравнить",()=>ForSelected23(scouts23,Compare23)),
                 Button("Наблюдение ±",()=>ForSelected23(scouts23,Watch23)),scoutSummary36));
-            hub.Controls.Add(Row(Button("★ Избранное ±",()=>ForSelected23(scouts23,ToggleStar26)),
+            hub.Controls.Add(Row(Button("Найти игроков",()=>Search428(),true),Button("★ Избранное ±",()=>ForSelected23(scouts23,ToggleStar26)),
                 Button("Уведомления…",()=>ForSelected23(scouts23,Options26)),
                 Button("Прочитано",()=>ForSelected23(scouts23,ReadStar26))));
             hub.Controls.Add(Row(scope23,find23,position23,ClubUi.Label("Рейтинг от"),min23,ClubUi.Label("Лет до"),maxAge23));

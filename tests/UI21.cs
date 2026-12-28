@@ -86,6 +86,7 @@ namespace HockeyOffice
             pick.AcceptButton.PerformClick();
             Application.DoEvents();
             Assert(game!=null && Visible && roster.Items.Count>0 && pages.SelectedTab==home28,"first run opens office");
+            if(mode=="scouting"){CheckWindows428(Shot,Assert);return;}
             if(mode=="roles")
             {
                 if(snapshot!=null)Activate(Saves.Read(snapshot),snapshot);

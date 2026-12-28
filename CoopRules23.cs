@@ -84,6 +84,7 @@ namespace HockeyOffice
             Add("favoriteRead",o=>Only(o,"to") && o.Option>=0,d=>d.Favorite26());
             Add("scout",o=>Only(o,"to"),d=>d.Scout());
             Add("department9",o=>Only(o,"o") && o.Option>=1 && o.Option<=3,d=>d.Department9(),Impact231.Public);
+            Add("search428",o=>Only(o,"tab") && Token(o.Arg) && Token(o.Ref23) && Criteria428.Parse(o.Arg)!=null,d=>d.Search428());
             Add("trip9",o=>Only(o,"o") && o.Option>=0 && o.Option<=6,d=>d.Department9());
             Add("delegate9",o=>Only(o,"o") && o.Option>=0 && o.Option<=1,d=>d.Department9());
             Add("scoutDeep",o=>Only(o,"to"),d=>d.Scout());

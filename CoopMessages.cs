@@ -12,9 +12,8 @@ namespace HockeyOffice
     // Manager, ClubMessage, MatchPlayer or another persisted domain object.
     internal static class Wire
     {
-        // G9.5 replaces owner scores with observer-specific intervals and
-        // department options. This is a view policy, never a save version.
-        internal const int Protocol = 7, Fields = 17, Visibility = 12;
+        // Shared cards and department commands require the same projection policy.
+        internal const int Protocol = 7, Fields = 17, Visibility = 13;
         internal static readonly string LanHello = "HO2."+Protocol+"."+Fields+"."+Visibility;
         internal static bool Compatible344(LeagueView view) =>
             view!=null && view.Schema==Fields && view.Policy==Visibility && view.Skills344==OpeningSkills341.Schema &&
@@ -284,7 +283,7 @@ namespace HockeyOffice
                 v.Total=m.Feed.Count;
                 v.Feed=m.Feed.Skip(v.After).Take(500).ToArray();
                 v.Staff36=Staff36(c);
-                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Staff64=x.Staff64!=null, Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
+                v.Mail=c.Inbox.Select((x,i) => new Letter { Index=i, Day=x.Day, From=x.Sender, Staff64=x.Staff64!=null, Search428=c.Source428(x), Choices=Replies23(x), Player=x.PlayerId, Key23=LetterKey23(x,i),
                     Offered=x.OfferedId, Take=x.Package42?.Take.ToArray(), Give=x.Package42?.Give.ToArray(), Payment=x.Package42?.Fee??0,
                     Subject=x.Subject, Body=NhlMoney82.Caption(m.Club,x.Body+(string.IsNullOrEmpty(x.Resolution)?"":"\r\n"+x.Resolution)), Read=x.Seen,
                     Exchange=x.Subject=="Предложение обмена" && string.IsNullOrEmpty(x.Resolution) }).Reverse().OrderByDescending(x=>x.Day).Take(250).ToArray();
@@ -306,6 +305,8 @@ namespace HockeyOffice
             CardInfo result=null;
             c.AsManager(m.Club,()=>{
                 result=PlayerCard231(c,p);
+                result.Trend=c.TrendView428(p);
+                result.History428=Seasons51(c,p);
                 result.Youth9=c.YouthPage9(p);
                 // Keep the host's data provenance out of every wire card.
                 result.Notes231.Sources=null;

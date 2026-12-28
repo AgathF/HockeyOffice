@@ -99,7 +99,7 @@ namespace HockeyOffice
             Func<Player> pick=delegate {
                 if(tabs.SelectedIndex==0) return selected(roster) as Player;
                 var stat=tabs.SelectedIndex==1 ? selected(stats) as JuniorStat41 : null;
-                return stat==null ? null : game.YouthMarket9().FirstOrDefault(p=>p.Id==stat.Id);
+                return stat==null ? null : Resolve42(stat.Id);
             };
             Func<Player,string> restriction=delegate(Player p) {
                 if(p.Team!=game.Club) return "В фарм можно перевести только своего воспитанника.";

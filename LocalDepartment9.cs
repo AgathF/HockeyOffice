@@ -19,7 +19,7 @@ namespace HockeyOffice
             var f=new Form{Name="IntelOffice9",Text=DeptName9,Font=new Font("Segoe UI",10),
                 MinimumSize=new Size(780,570),ClientSize=new Size(1020,660),
                 BackColor=Color.White,Padding=new Padding(10),StartPosition=FormStartPosition.CenterParent};
-            var layout=Look73.Layout(new[]{48,0,96,132,48});
+            var layout=Look73.Layout(new[]{48,50,0,96,132,48});
             var title=Look73.Title("",11,true);
             var table=Look73.Table(new[]{"Бюджет и поручения","Условия"},new[]{270,480});
             table.Name="Options9";
@@ -43,8 +43,14 @@ namespace HockeyOffice
             buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             apply.Dock=close.Dock=DockStyle.Fill;
             buttons.Controls.Add(apply,0,0);buttons.Controls.Add(close,1,0);buttons.Controls.Add(status,2,0);
-            layout.Controls.Add(title,0,0);layout.Controls.Add(table,0,1);layout.Controls.Add(note,0,2);
-            layout.Controls.Add(tabs,0,3);layout.Controls.Add(buttons,0,4);f.Controls.Add(layout);
+            var find=Look73.Button("Найти игроков",true);
+            var results=Look73.Button("Задания и отчёты");
+            find.Click+=(s,e)=>OpenSearch428();results.Click+=(s,e)=>OpenSearch428(log:true);
+            var search=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,WrapContents=false};
+            search.Controls.AddRange(new Control[]{find,results});
+            layout.Controls.Add(title,0,0);layout.Controls.Add(search,0,1);
+            layout.Controls.Add(table,0,2);layout.Controls.Add(note,0,3);
+            layout.Controls.Add(tabs,0,4);layout.Controls.Add(buttons,0,5);f.Controls.Add(layout);
             DepartmentOption9 Current()=>table.CurrentRow?.Tag as DepartmentOption9;
             int day=-1;
             void Select()
@@ -59,6 +65,7 @@ namespace HockeyOffice
                 day=game.Day;
                 int row=table.CurrentRow?.Index??0;
                 var page=game.DepartmentView9();
+                results.Text="Задания и отчёты  ·  "+page.Search.Jobs.Length;
                 title.Text=page.Summary;queue.Text=page.Queue;annual.Text=page.Annual;
                 table.Rows.Clear();
                 foreach(var o in page.Options)

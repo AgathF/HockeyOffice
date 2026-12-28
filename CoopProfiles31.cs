@@ -94,7 +94,7 @@ namespace HockeyOffice
             openCard31?.Close();
             bool goalie=p.Position=="Вратарь";
             var f=new Form();
-            Style(f,"Карточка игрока",800,560);
+            Style(f,"Карточка игрока",1020,682);
             f.MinimumSize=new Size(440,330);
             var text=TextArea();
             var view=new ProfilePositions(text,p.Id);
@@ -106,7 +106,7 @@ namespace HockeyOffice
             var more=ClubUi.Button("Характеристики и сравнение",()=>Fetch(new Query { Kind="compare",Target=p.Id }),true);
             var price=new Button{Text="Цена и контракт",AutoSize=true,FlatStyle=FlatStyle.Flat};
             SportPresentation231.BindContract(price,text);
-            var tools=Row(more,ClubUi.Button("Статистика по сезонам",()=>Fetch(new Query { Kind="seasons51",Target=p.Id })),price);
+            var tools=Row(more,ClubUi.Button("Архив в отдельном окне",()=>Fetch(new Query { Kind="seasons51",Target=p.Id })),price);
             if(p.Actions.HasFlag(PlayerOptions231.Scout))
             {
                 tools.Controls.Add(ClubUi.Button("Назначить скаута",()=>Scout23(p)));
@@ -137,6 +137,8 @@ namespace HockeyOffice
             tools.WrapContents=true;
             tools.Dock=DockStyle.Bottom;
             f.Controls.Add(view); f.Controls.Add(tools);
+            if(x.History428!=null && x.Trend!=null)
+                ProfileTabs428.Attach(f,p.DisplayName9,p.Position,()=>x.History428,()=>x.Trend);
             f.Shown+=(s,e)=>{ text.Select(0,0); text.ScrollToCaret(); };
             openCard31=f;
             f.FormClosed+=(s,e)=>{view.Map.ClearProfile();openCard31=null;};
