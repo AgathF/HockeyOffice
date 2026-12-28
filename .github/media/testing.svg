@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="24" viewBox="0 0 134 24" role="img" aria-label="Закрытый тест">
+  <title>Закрытый тест</title>
+  <rect width="134" height="24" rx="5" fill="#864514"/>
+  <g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="13" height="10" rx="2"/><path d="M11 10V7a3.5 3.5 0 0 1 7 0v3m-3.5 4v2"/></g>
+  <text x="29" y="16.3" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="12" fill="#fff">Закрытый тест</text>
+</svg>
